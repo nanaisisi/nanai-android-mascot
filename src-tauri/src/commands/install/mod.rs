@@ -64,6 +64,8 @@ pub async fn install_ghost_archive(
         let ghosts_base = resolve_asset_path("ghost", &app_handle)?;
         let target_dir = ghosts_base.join(&fallback);
         archive::extract_cab_archive(p, &target_dir)?;
+        nanai_vfs::invalidate_vfs_cache(&target_dir);
+        crate::commands::shell::balloon::invalidate_balloon_cache();
         return Ok(archive::build_extracted_ghost_info(&target_dir, &fallback));
     }
 

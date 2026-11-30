@@ -238,6 +238,10 @@ pub(crate) async fn dispatch_overlay_command(
             ))
         }
         "scan_plugins" => to_json(commands::ext::scan_plugins(app_handle.clone()).await),
+        "trim_memory_command" => {
+            let level: u32 = parse_opt_arg(&args, "level").unwrap_or(80);
+            to_json(commands::android::trim_memory_command(level).await)
+        }
         "load_ghost" => {
             let ghost_name: String =
                 parse_arg(&args, "ghostName").or_else(|_| parse_arg(&args, "ghost_name"))?;

@@ -146,6 +146,7 @@ async fn execute_dir_update(
 
     // 更新後に delete.txt / delete1.txt が存在する場合、旧ファイルのクリーンアップ処理を実行
     crate::commands::install::archive::process_delete_txt(target_dir);
+    nanai_vfs::invalidate_vfs_cache(target_dir);
 
     Ok(UpdateExecutionResult::new(
         true,
@@ -223,7 +224,11 @@ pub async fn update_balloon(
     let missing_msg = format!("バルーン「{}」に homeurl が設定されていません", target_name);
 
     let check_result = check_dir_update(&balloon_dir, &target_name, homeurl, missing_msg).await?;
-    execute_dir_update(&app_handle, &balloon_dir, check_result).await
+    let res = execute_dir_update(&app_handle, &balloon_dir, check_result).await;
+    if res.is_ok() {
+        crate::commands::shell::balloon::invalidate_balloon_cache();
+    }
+    res
 }
 
 async fn update_named_dir(

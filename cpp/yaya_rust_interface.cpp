@@ -57,9 +57,21 @@ int yaya_set_directory(const char* dir_path) {
     if (!dir_path) {
         return 0;
     }
-    
-    strncpy(g_ghost_directory, dir_path, sizeof(g_ghost_directory) - 1);
-    g_ghost_directory[sizeof(g_ghost_directory) - 1] = '\0';
+
+    strncpy(g_ghost_directory, dir_path, sizeof(g_ghost_directory) - 2);
+    g_ghost_directory[sizeof(g_ghost_directory) - 2] = '\0';
+    size_t len = strlen(g_ghost_directory);
+    if (len > 0) {
+        char last = g_ghost_directory[len - 1];
+        if (last != '/' && last != '\\') {
+#if defined(WIN32) || defined(_WIN32_WCE)
+            g_ghost_directory[len] = '\\';
+#else
+            g_ghost_directory[len] = '/';
+#endif
+            g_ghost_directory[len + 1] = '\0';
+        }
+    }
     return 1;
 }
 

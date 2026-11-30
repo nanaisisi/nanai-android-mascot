@@ -108,6 +108,27 @@ pub(crate) fn resolve_and_load_shiori_engine(
     );
 
     let engine_name = detect_shiori_engine_name(shiori_spec.as_deref());
+
+    #[cfg(target_os = "android")]
+    if engine_name == "yaya" {
+        let mut yaya_engine = crate::shiori::cpp::YayaStaticShioriEngine::new();
+        match yaya_engine.load(ghost_master_dir) {
+            Ok(()) => {
+                println!(
+                    "🎉 Android static YAYA SHIORI activated for {:?}",
+                    ghost_master_dir
+                );
+                return Ok((Box::new(yaya_engine), true));
+            }
+            Err(err) => {
+                eprintln!(
+                    "⚠️ Android static YAYA SHIORI load failed for {:?}: {} (falling back to stub)",
+                    ghost_master_dir, err
+                );
+            }
+        }
+    }
+
     let mut static_engine = NativeShioriEngine::new(engine_name);
     static_engine.load(ghost_master_dir)?;
     println!(

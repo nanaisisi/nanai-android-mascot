@@ -7,8 +7,13 @@ fn main() {
     // Tauri build
     tauri_build::build();
 
-    // YAYA C++統合スタブのビルド
-    build_yaya_shiori_stub();
+    let target = std::env::var("TARGET").unwrap_or_default();
+    if target.contains("android") {
+        build_yaya_shiori_android();
+    } else {
+        // YAYA C++統合スタブのビルド
+        build_yaya_shiori_stub();
+    }
 }
 
 /// Windows 64bit ターゲット時のみ、32bit DLL 用ヘルパー shiori-host32.exe をビルドする
@@ -98,4 +103,153 @@ fn build_yaya_shiori_stub() {
     build.compile("yaya_shiori_stub");
 
     println!("cargo:rustc-link-lib=static=yaya_shiori_stub");
+}
+
+fn write_if_changed(path: &Path, content: &[u8]) {
+    if let Ok(existing) = std::fs::read(path)
+        && existing == content
+    {
+        return;
+    }
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    std::fs::write(path, content).expect("failed to write converted YAYA source");
+}
+
+fn build_yaya_shiori_android() {
+    let yaya_dir = Path::new("../cpp/yaya-shiori");
+    let cpp_dir = Path::new("../cpp");
+    let shim_dir = Path::new("../cpp/android_iconv_shim");
+    println!("cargo:rerun-if-changed=../cpp/yaya_rust_interface.cpp");
+    println!("cargo:rerun-if-changed=../cpp/yaya_rust_interface.h");
+    println!("cargo:rerun-if-changed=../cpp/android_iconv_shim/iconv.h");
+    println!("cargo:rerun-if-changed=../cpp/android_iconv_shim/nanai_android_compat.h");
+
+    if !yaya_dir.exists() {
+        println!(
+            "cargo:warning=cpp/yaya-shiori が存在しないためスタブビルドへフォールバックします"
+        );
+        build_yaya_shiori_stub();
+        return;
+    }
+
+    let out_dir = std::path::PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR not set"));
+    let utf8_root = out_dir.join("yaya_utf8");
+
+    let cpp_sources = [
+        "aya5.cpp",
+        "ayavm.cpp",
+        "basis.cpp",
+        "ccct.cpp",
+        "comment.cpp",
+        "digest.cpp",
+        "dir_enum.cpp",
+        "duplevinfo.cpp",
+        "file.cpp",
+        "file1.cpp",
+        "function.cpp",
+        "globalvariable.cpp",
+        "html.cpp",
+        "jsonxml.cpp",
+        "lib.cpp",
+        "lib1.cpp",
+        "localvariable.cpp",
+        "log.cpp",
+        "logexcode.cpp",
+        "manifest.cpp",
+        "messages.cpp",
+        "misc.cpp",
+        "mt19937ar.cpp",
+        "parser0.cpp",
+        "parser1.cpp",
+        "proccapture.cpp",
+        "selecter.cpp",
+        "sqlitedb.cpp",
+        "sysfunc.cpp",
+        "value.cpp",
+        "variable.cpp",
+        "workthread.cpp",
+        "wsex.cpp",
+        "yamltoml.cpp",
+        "posix_utils.cpp",
+        "tinyxml2/tinyxml2.cpp",
+        "uka_regexp/uka_regexp.cpp",
+    ];
+
+    let mut converted_cpp_paths = Vec::with_capacity(cpp_sources.len());
+    for rel in cpp_sources {
+        let src_path = yaya_dir.join(rel);
+        println!("cargo:rerun-if-changed={}", src_path.display());
+        let raw_bytes = std::fs::read(&src_path)
+            .unwrap_or_else(|e| panic!("failed to read {}: {e}", src_path.display()));
+        let (decoded, _, _) = encoding_rs::SHIFT_JIS.decode(&raw_bytes);
+        let canonical_src = std::fs::canonicalize(&src_path).unwrap_or_else(|_| src_path.clone());
+        let escaped_path = canonical_src.to_string_lossy().replace('\\', "/");
+        let content = format!("#line 1 \"{escaped_path}\"\n{decoded}");
+        let out_path = utf8_root.join(rel);
+        write_if_changed(&out_path, content.as_bytes());
+        converted_cpp_paths.push(out_path);
+    }
+
+    let compat_header = std::fs::canonicalize(shim_dir.join("nanai_android_compat.h"))
+        .unwrap_or_else(|_| shim_dir.join("nanai_android_compat.h"));
+    let compat_header_str = compat_header.to_string_lossy().replace('\\', "/");
+
+    let mut cpp_build = cc::Build::new();
+    cpp_build
+        .cpp(true)
+        .std("c++14")
+        .define("POSIX", None)
+        .define("ANDROID", None)
+        .define("_FILE_OFFSET_BITS", Some("64"))
+        .flag("-include")
+        .flag(&compat_header_str)
+        .flag_if_supported("-fexceptions")
+        .flag_if_supported("-frtti")
+        .flag_if_supported("-Wno-everything")
+        .include(shim_dir)
+        .include(yaya_dir)
+        .include(yaya_dir.join("tinyxml2"))
+        .include(yaya_dir.join("uka_regexp"))
+        .include(cpp_dir);
+    for p in &converted_cpp_paths {
+        cpp_build.file(p);
+    }
+    cpp_build.file(cpp_dir.join("yaya_rust_interface.cpp"));
+    cpp_build.compile("yaya_shiori_native");
+
+    let c_sources = [
+        "sqlite3_yaya.c",
+        "parson/parson.c",
+        "gumbo/src/attribute.c",
+        "gumbo/src/char_ref.c",
+        "gumbo/src/char_ref_gperf.c",
+        "gumbo/src/error.c",
+        "gumbo/src/parser.c",
+        "gumbo/src/string_buffer.c",
+        "gumbo/src/string_piece.c",
+        "gumbo/src/tag.c",
+        "gumbo/src/tokenizer.c",
+        "gumbo/src/utf8.c",
+        "gumbo/src/util.c",
+        "gumbo/src/vector.c",
+    ];
+    let mut c_build = cc::Build::new();
+    c_build
+        .cpp(false)
+        .define("POSIX", None)
+        .define("ANDROID", None)
+        .define("_FILE_OFFSET_BITS", Some("64"))
+        .flag_if_supported("-Wno-everything")
+        .include(yaya_dir);
+    for rel in c_sources {
+        let p = yaya_dir.join(rel);
+        println!("cargo:rerun-if-changed={}", p.display());
+        c_build.file(p);
+    }
+    c_build.compile("yaya_shiori_c_deps");
+
+    println!("cargo:rustc-link-lib=dl");
+    println!("cargo:rustc-link-lib=m");
 }

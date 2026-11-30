@@ -4,7 +4,7 @@
 //! YAYAとSATORIYAのC++コードとのFFI（Foreign Function Interface）定義およびShioriInterfaceラッパー
 
 use crate::ui_adapter::shiori::{ShioriEngine, ShioriLifecycleState};
-use libc::{c_int, c_long, c_void};
+use libc::{c_char, c_int, c_long, c_void};
 use std::ffi::CString;
 use std::path::Path;
 
@@ -16,7 +16,7 @@ pub type HGLOBAL = *mut c_void;
 unsafe extern "C" {
     pub fn yaya_load(h: HGLOBAL, len: c_long) -> c_int;
     pub fn yaya_unload() -> c_int;
-    pub fn yaya_request(h: HGLOBAL, len: *mut c_long) -> HGLOBAL;
+    pub fn yaya_request(h: HGLOBAL, len: *mut c_long) -> *mut c_char;
 }
 
 /// SHIORI関数の安全なRustラッパー

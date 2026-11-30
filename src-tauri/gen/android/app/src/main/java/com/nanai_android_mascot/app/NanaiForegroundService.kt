@@ -62,17 +62,17 @@ class NanaiForegroundService : Service() {
       }
       ACTION_SHOW_OVERLAY -> {
         setOverlayVisible(true)
-        return START_STICKY
+        return START_NOT_STICKY
       }
       ACTION_TOGGLE_CLICK_THROUGH -> {
         updateClickThrough(!isClickThrough)
         val nm = getSystemService(NotificationManager::class.java)
         nm.notify(NOTIFICATION_ID, buildNotification())
-        return START_STICKY
+        return START_NOT_STICKY
       }
     }
     ensureOverlayWindow()
-    return START_STICKY
+    return START_NOT_STICKY
   }
 
   override fun onDestroy() {
@@ -203,8 +203,12 @@ class NanaiForegroundService : Service() {
           val url = request.url
           if (url.host == "appassets.androidplatform.net") {
             val reqPath = url.encodedPath ?: "/"
-            val bytes = nativeOverlayLoadAsset(reqPath)
-            if (bytes != null) {
+            val bytes = try {
+              nativeOverlayLoadAsset(reqPath)
+            } catch (_: UnsatisfiedLinkError) {
+              null
+            }
+            if (bytes != null && bytes.isNotEmpty()) {
               val mime = guessMimeType(reqPath)
               val headers = mapOf("Access-Control-Allow-Origin" to "*")
               return WebResourceResponse(
@@ -400,6 +404,10 @@ class NanaiForegroundService : Service() {
     dragState: OverlayDragState,
   ) {
     mainHandler.post {
+      Log.i(
+        "NanaiOverlay",
+        "startSlotDrag(isTouchDown=${dragState.isTouchDown}, isDragging=${dragState.isDragging}, hasView=${viewProvider() != null})"
+      )
       if (!dragState.isTouchDown) return@post
       if (!dragState.isDragging) {
         dragState.isDragging = true
@@ -539,6 +547,7 @@ class NanaiForegroundService : Service() {
   }
 
   fun showMenuOverlay(xDp: Double, yDp: Double, scope: Int) {
+    Log.i("NanaiOverlay", "showMenuOverlay(x=$xDp, y=$yDp, scope=$scope)")
     val density = resources.displayMetrics.density
     val existingW = menuSlot.params?.width?.let {
       val logical = if (density > 0f) it / density.toDouble() else 220.0
@@ -621,6 +630,7 @@ class NanaiForegroundService : Service() {
     widthDp: Double,
     heightDp: Double,
   ) {
+    Log.i("NanaiOverlay", "showBalloonOverlay(scope=$scopeId, w=$widthDp, h=$heightDp)")
     mainHandler.post {
       val slot = balloonSlots.getOrPut(scopeId) {
         PopupOverlaySlot("https://appassets.androidplatform.net/balloon.html?scope=$scopeId&overlay=1")
@@ -862,6 +872,13 @@ class NanaiForegroundService : Service() {
   }
 
   companion object {
+    init {
+      try {
+        System.loadLibrary("nanai_android_mascot_lib")
+      } catch (_: Throwable) {
+      }
+    }
+
     @Volatile
     private var instance: NanaiForegroundService? = null
 

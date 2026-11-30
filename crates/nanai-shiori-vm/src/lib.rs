@@ -107,7 +107,7 @@ pub unsafe extern "C" fn free(_ptr: *mut u8) {
 ///
 /// # Safety
 /// `dir_ptr` must point to valid UTF-8 bytes of length `len` if `len > 0`.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub unsafe extern "C" fn load(dir_ptr: *const u8, len: usize) -> i32 {
     let dir = if !dir_ptr.is_null() && len > 0 {
         let slice = unsafe { std::slice::from_raw_parts(dir_ptr, len) };
@@ -128,7 +128,7 @@ pub unsafe extern "C" fn load(dir_ptr: *const u8, len: usize) -> i32 {
 ///
 /// # Safety
 /// Calls `load`.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub unsafe extern "C" fn shiori_load(dir_ptr: *const u8, len: usize) -> i32 {
     unsafe { load(dir_ptr, len) }
 }
@@ -137,7 +137,7 @@ pub unsafe extern "C" fn shiori_load(dir_ptr: *const u8, len: usize) -> i32 {
 ///
 /// # Safety
 /// `req_ptr` must point to request string; `len_ptr` points to length in and length out.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub unsafe extern "C" fn request(req_ptr: *const u8, len_ptr: *mut usize) -> *mut u8 {
     if req_ptr.is_null() || len_ptr.is_null() {
         return std::ptr::null_mut();
@@ -180,13 +180,13 @@ pub unsafe extern "C" fn request(req_ptr: *const u8, len_ptr: *mut usize) -> *mu
 ///
 /// # Safety
 /// Calls `request`.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub unsafe extern "C" fn shiori_request(req_ptr: *const u8, len_ptr: *mut usize) -> *mut u8 {
     unsafe { request(req_ptr, len_ptr) }
 }
 
 /// SHIORI 3.0 `unload()`
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub extern "C" fn unload() -> i32 {
     if let Ok(mut state) = GUEST_STATE.lock() {
         state.mark_unloaded();
@@ -197,7 +197,7 @@ pub extern "C" fn unload() -> i32 {
 }
 
 /// Backward compatibility alias
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub extern "C" fn shiori_unload() -> i32 {
     unload()
 }

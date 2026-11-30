@@ -2,6 +2,7 @@ export function resolveContainedImageRect(
 	rect: { left: number; top: number; width: number; height: number },
 	naturalWidth: number,
 	naturalHeight: number,
+	alignY: "center" | "bottom" = "center",
 ): { left: number; top: number; width: number; height: number } {
 	if (
 		naturalWidth <= 0 ||
@@ -17,9 +18,13 @@ export function resolveContainedImageRect(
 	);
 	const width = naturalWidth * scale;
 	const height = naturalHeight * scale;
+	const top =
+		alignY === "bottom"
+			? rect.top + (rect.height - height)
+			: rect.top + (rect.height - height) / 2;
 	return {
 		left: rect.left + (rect.width - width) / 2,
-		top: rect.top + (rect.height - height) / 2,
+		top,
 		width,
 		height,
 	};

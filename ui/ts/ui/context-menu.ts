@@ -1,7 +1,6 @@
 import {
 	getOverlayWindowOrigin,
 	invoke,
-	isAndroidMobile,
 	isNativeMultiWindow,
 	isOverlayIpcAvailable,
 	isTauriAvailable,
@@ -27,11 +26,6 @@ function syncInlineSubmenuModeClass() {
 		document.body?.classList?.remove?.("inline-submenu-mode");
 	} else {
 		document.body?.classList?.add?.("inline-submenu-mode");
-	}
-	if (isAndroidMobile() || isOverlayIpcAvailable()) {
-		document.documentElement?.setAttribute?.("data-android-touch", "1");
-	} else {
-		document.documentElement?.removeAttribute?.("data-android-touch");
 	}
 }
 syncInlineSubmenuModeClass();
@@ -383,16 +377,9 @@ export function computeMenuWindowSize(): {
 		measuredWidth = Math.ceil(bodyWidth);
 	}
 
-	const containerScrollHeight =
-		typeof (container as HTMLElement | null)?.scrollHeight === "number"
-			? (container as HTMLElement).scrollHeight
-			: 0;
 	const rawHeight =
 		containerRect && containerRect.height > 0
-			? Math.max(
-					containerRect.height,
-					containerScrollHeight > 0 ? containerScrollHeight + 2 : 0,
-				)
+			? containerRect.height
 			: document.body?.scrollHeight ||
 				document.documentElement?.scrollHeight ||
 				0;
@@ -402,7 +389,7 @@ export function computeMenuWindowSize(): {
 	}
 
 	const width = Math.min(380, Math.max(150, measuredWidth || 220));
-	const height = Math.min(650, Math.max(100, Math.ceil(rawHeight)));
+	const height = Math.min(650, Math.max(48, Math.ceil(rawHeight)));
 	return { width, height };
 }
 

@@ -498,24 +498,23 @@ test("computeMenuWindowSize fits sidebar + container width and clamps bounds", (
 		}) as unknown as typeof globalThis.document.querySelector;
 		assert.deepEqual(computeMenuWindowSize(), { width: 380, height: 650 });
 
-		// Scrollable container: honor scrollHeight when larger than clamped rect height
+		// Compact subchar-mode menu height (< 100px) should not be padded up to 100px
 		globalThis.document.querySelector = ((sel: string) => {
 			if (sel === ".menu-sidebar") {
-				return { getBoundingClientRect: () => ({ width: 20, height: 220 }) };
+				return { getBoundingClientRect: () => ({ width: 20, height: 84 }) };
 			}
 			if (sel === ".menu-container") {
 				return {
-					scrollHeight: 410,
 					getBoundingClientRect: () => ({
-						width: 190,
-						height: 220,
-						right: 210,
+						width: 165,
+						height: 84,
+						right: 185,
 					}),
 				};
 			}
 			return null;
 		}) as unknown as typeof globalThis.document.querySelector;
-		assert.deepEqual(computeMenuWindowSize(), { width: 210, height: 412 });
+		assert.deepEqual(computeMenuWindowSize(), { width: 185, height: 84 });
 	} finally {
 		globalThis.document.querySelector = origQuerySelector;
 	}

@@ -1,10 +1,17 @@
 // @ts-nocheck
-import { emit, invoke, isTauriAvailable } from "../tauri-helper.js";
+import { trimBalloonTopTransparency } from "../../ghost/balloon-window/theme.js";
+import {
+	emit,
+	invoke,
+	isAndroidMobile,
+	isTauriAvailable,
+} from "../tauri-helper.js";
 import {
 	BALLOON_SCALE_MAP,
 	MAX_BALLOON_SCALE,
 	MIN_BALLOON_SCALE,
 } from "./balloon-theme-constants.js";
+import { parseValidRect } from "./balloon-theme-dom.js";
 
 export interface BalloonThemeManagerInterface {
 	userScale: number;
@@ -237,6 +244,49 @@ export async function setBalloonThemeImpl(
 						| null
 						| undefined;
 					balloonDisplay?.style?.setProperty?.("--balloon-bg-image", cssUrl);
+
+					if (isAndroidMobile()) {
+						void trimBalloonTopTransparency(dataUrl)
+							.then((trimmed) => {
+								if (trimmed.trimTop <= 0) return;
+								const trimmedUrl = `url("${trimmed.dataUrl}")`;
+								if (typeof document !== "undefined") {
+									const root = document.documentElement;
+									root?.style?.setProperty?.("--balloon-bg-image", trimmedUrl);
+									const currentPadding = root?.style
+										?.getPropertyValue?.("--balloon-padding")
+										?.trim();
+									const parts = currentPadding
+										? currentPadding.split(/\s+/)
+										: null;
+									const rect = parseValidRect(props);
+									const topVal = parts?.[0]
+										? Number.parseInt(parts[0], 10)
+										: rect.top;
+									const effectiveTop = Math.max(
+										8,
+										(Number.isNaN(topVal) ? rect.top : topVal) -
+											trimmed.trimTop,
+									);
+									const nextPadding =
+										parts && parts.length === 4
+											? `${effectiveTop}px ${parts[1]} ${parts[2]} ${parts[3]}`
+											: `${effectiveTop}px ${rect.right}px ${rect.bottom}px ${rect.left}px`;
+									root?.style?.setProperty?.("--balloon-padding", nextPadding);
+									document.querySelectorAll?.(".balloon").forEach((el) => {
+										const bEl = el as HTMLElement;
+										if (bEl?.style) {
+											bEl.style.padding = nextPadding;
+										}
+									});
+								}
+								balloonDisplay?.style?.setProperty?.(
+									"--balloon-bg-image",
+									trimmedUrl,
+								);
+							})
+							.catch(() => {});
+					}
 				};
 
 				const bgImage = props["balloon.image"] || props.balloon_image;

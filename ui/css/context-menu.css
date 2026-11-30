@@ -109,6 +109,9 @@ body:not(.subchar-mode) .subchar-only {
 
 .menu-sidebar-content {
 	display: none;
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
 	flex-direction: column;
 	align-items: center;
 	justify-content: flex-end;
@@ -378,38 +381,4 @@ body.inline-submenu-mode .menu-container {
 	overflow-y: auto;
 	cursor: default;
 	border-color: var(--balloon-border-color, #cccccc);
-}
-
-html[data-android-touch="1"] body:not(.inline-submenu-mode) {
-	justify-content: flex-start;
-}
-
-html[data-android-touch="1"] .menu-container {
-	padding: 4px 0;
-	max-height: 100vh;
-	overflow-y: auto;
-	border-radius: 6px;
-}
-
-html[data-android-touch="1"] .menu-item,
-html[data-android-touch="1"] .inline-submenu-panel .menu-item {
-	padding: 0.35rem 0.65rem;
-	min-height: 30px;
-	min-width: 0;
-	font-size: var(--menu-font-size, 0.8125rem);
-	line-height: 1.25;
-}
-
-html[data-android-touch="1"] .menu-item::after {
-	width: 0.9rem;
-	margin-left: 0.25rem;
-}
-
-html[data-android-touch="1"] .menu-separator {
-	margin: 3px 6px;
-}
-
-html[data-android-touch="1"] .inline-submenu-panel {
-	padding: 4px 0;
-	border-radius: 6px;
 }

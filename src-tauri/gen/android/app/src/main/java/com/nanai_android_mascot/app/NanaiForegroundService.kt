@@ -436,7 +436,7 @@ class NanaiForegroundService : Service() {
     val screenH = resources.displayMetrics.heightPixels
     val marginPx = (8 * density).toInt()
     val minWPx = (120 * density).toInt()
-    val minHPx = (80 * density).toInt()
+    val minHPx = (48 * density).toInt()
     val maxWPx = (screenW - marginPx * 2).coerceAtLeast(minWPx)
     val maxHPx = ((screenH - marginPx * 2) * 0.9f).toInt().coerceAtLeast(minHPx)
     val wPx = (widthDp * density).toInt().coerceIn(minWPx, maxWPx)
@@ -557,7 +557,7 @@ class NanaiForegroundService : Service() {
       val logical = if (density > 0f) it / density.toDouble() else 220.0
       if (logical in 150.0..380.0) logical else null
     } ?: 220.0
-    val heightDp = if (scope > 0) 220.0 else 460.0
+    val heightDp = if (scope > 0) 96.0 else 420.0
     showPopupSlot(
       slot = menuSlot,
       xDp = xDp,

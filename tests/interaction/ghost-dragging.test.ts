@@ -504,4 +504,36 @@ describe("ghost-dragging interaction submodule", () => {
 			transparentHarness.restoreGlobals();
 		}
 	});
+
+	test("fast single-frame touch swipe (> 50px) still initiates shell drag without stroke suppression", () => {
+		const harness = createMockHarness(false);
+		let dragStarted = 0;
+		const { isInteractingOrDragging, cleanup } = setupGhostDragging(
+			harness.mockTarget,
+			() => {},
+			() => {},
+			{
+				onGhostDragStart: () => {
+					dragStarted++;
+				},
+			},
+			{ isPixelTransparent: harness.isPixelTransparent },
+		);
+
+		try {
+			harness.emitTarget("touchstart", {
+				touches: [{ clientX: 50, clientY: 50 }],
+			});
+			harness.emitGlobal("touchmove", {
+				touches: [{ clientX: 160, clientY: 90 }],
+			});
+			assert.equal(dragStarted, 1);
+			assert.equal(isInteractingOrDragging(), true);
+			assert.equal(harness.mockTarget.style.left, "170px");
+			assert.equal(harness.mockTarget.style.top, "100px");
+		} finally {
+			cleanup();
+			harness.restoreGlobals();
+		}
+	});
 });

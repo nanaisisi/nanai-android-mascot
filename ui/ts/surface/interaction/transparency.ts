@@ -47,6 +47,7 @@ export function isPixelTransparent(
 	if (img?.tagName !== "IMG") return false;
 	try {
 		const htmlImg = img as HTMLImageElement;
+		if (htmlImg.naturalWidth <= 0 || htmlImg.naturalHeight <= 0) return false;
 		const rawRect = htmlImg.getBoundingClientRect();
 		if (rawRect.width === 0 || rawRect.height === 0) return true;
 

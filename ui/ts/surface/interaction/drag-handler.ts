@@ -149,6 +149,8 @@ type PointerEventEx = Event & {
 	button?: number;
 	clientX?: number;
 	clientY?: number;
+	screenX?: number;
+	screenY?: number;
 	pointerType?: string;
 	changedTouches?: Array<{
 		clientX?: number;
@@ -237,6 +239,8 @@ export function setupGhostDragging(
 	};
 	let lastX = 0;
 	let lastY = 0;
+	let startScreenX = 0;
+	let startScreenY = 0;
 	let initialLeft = 0;
 	let initialTop = 0;
 	let rafPending = false;
@@ -343,12 +347,11 @@ export function setupGhostDragging(
 
 		if (e.button !== undefined && e.button !== 0) return;
 
-		if (e.cancelable) {
-			e.preventDefault();
-		}
-
 		if (img && checkTransparency(img, clientX, clientY)) {
 			return;
+		}
+		if (e.cancelable) {
+			e.preventDefault();
 		}
 
 		dragInternalState.isInteracting = true;
@@ -365,6 +368,8 @@ export function setupGhostDragging(
 
 		dragInternalState.startX = clientX;
 		dragInternalState.startY = clientY;
+		startScreenX = Number(e.screenX ?? clientX);
+		startScreenY = Number(e.screenY ?? clientY);
 		lastX = clientX;
 		lastY = clientY;
 
@@ -457,13 +462,18 @@ export function setupGhostDragging(
 		const moveTarget = resolveMoveTarget(target);
 		const isDocked = isElementDocked(moveTarget);
 
-		if (!isDocked && !dragInternalState.isDragging) {
+		if (
+			!isDocked &&
+			!dragInternalState.isDragging &&
+			!dragInternalState.hasMoved
+		) {
 			strokeTracker.addDistance(stepDist, clientX, clientY);
 		}
 
-		if (!strokeTracker.isTriggered() && dragInternalState.hasMoved) {
+		if (dragInternalState.hasMoved) {
 			if (!dragInternalState.isDragging) {
 				dragInternalState.isDragging = true;
+				strokeTracker.reset();
 				target.classList.add("is-dragging");
 				if (moveTarget !== target) {
 					moveTarget.classList.add("is-dragging");
@@ -480,10 +490,20 @@ export function setupGhostDragging(
 			}
 
 			if (nativeDrag.hasStarted()) {
-				nativeDrag.moveNativeWindow(
-					clientX - dragInternalState.startX,
-					clientY - dragInternalState.startY,
-				);
+				const dpr =
+					typeof globalThis.devicePixelRatio === "number" &&
+					globalThis.devicePixelRatio > 0
+						? globalThis.devicePixelRatio
+						: 1;
+				const nativeDx =
+					typeof e.screenX === "number"
+						? (e.screenX - startScreenX) * dpr
+						: clientX - dragInternalState.startX;
+				const nativeDy =
+					typeof e.screenY === "number"
+						? (e.screenY - startScreenY) * dpr
+						: clientY - dragInternalState.startY;
+				nativeDrag.moveNativeWindow(nativeDx, nativeDy);
 				return;
 			}
 
@@ -502,7 +522,11 @@ export function setupGhostDragging(
 			if (overlayBridge?.startDragging) {
 				if (!overlayDragStarted) {
 					overlayDragStarted = true;
-					void startDraggingWindow();
+					try {
+						overlayBridge.startDragging();
+					} catch (_err) {
+						void startDraggingWindow();
+					}
 				}
 				return;
 			}
@@ -528,22 +552,28 @@ export function setupGhostDragging(
 				boundsHeight,
 			);
 
+			const applyDomPosition = () => {
+				rafPending = false;
+				if (!dragInternalState.isInteracting && !dragInternalState.isDragging)
+					return;
+				moveTarget.style.right = "auto";
+				moveTarget.style.bottom = "auto";
+				moveTarget.style.left = `${newX}px`;
+				moveTarget.style.top = `${newY}px`;
+				moveTarget.style.transform = "translate(-50%, -50%)";
+
+				if (moveTarget === target) {
+					context.updateFollowPosition?.(newX, newY);
+				}
+			};
+
 			if (!rafPending) {
 				rafPending = true;
-				requestAnimationFrame(() => {
-					rafPending = false;
-					if (!dragInternalState.isInteracting && !dragInternalState.isDragging)
-						return;
-					moveTarget.style.right = "auto";
-					moveTarget.style.bottom = "auto";
-					moveTarget.style.left = `${newX}px`;
-					moveTarget.style.top = `${newY}px`;
-					moveTarget.style.transform = "translate(-50%, -50%)";
-
-					if (moveTarget === target) {
-						context.updateFollowPosition?.(newX, newY);
-					}
-				});
+				if (typeof requestAnimationFrame === "function") {
+					requestAnimationFrame(applyDomPosition);
+				} else {
+					applyDomPosition();
+				}
 			}
 		}
 	};

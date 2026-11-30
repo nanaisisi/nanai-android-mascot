@@ -2,6 +2,15 @@
  * @file asset-cache.ts
  * @brief Nanai アプリ全体の三層アセットキャッシュ・プリロード統合マネージャー
  *
+ * 責務分担:
+ * - AssetCacheManager (本モジュール):
+ *   1. 汎用 LRU 実装 (`LruMap` / `attachLruToMap`) の提供
+ *   2. `HTMLImageElement` ベースの三層プリロードキャッシュ (`character` / `balloon` / `menu*`)
+ *   3. メモリ逼迫時や一括破棄時のクリアフック統括 (`registerClearHook` / `clearAllCaches`)
+ * - ghost-surface-loader.ts:
+ *   サーフィス固有の IPC ロード Promise キャッシュ (`_surfaceAssetCache`) および
+ *   `SurfaceManager` 上の `chromaKeyCache` / `baseCanvasCache` の LRU 境界・Canvas 解放管理
+ *
  * キャッシュ構造規定:
  * 1. CharacterCache: アプリ起動・表示ウィンドウ常時保持系 (Scope 0 / Scope 1+)
  * 2. BalloonCache: アクティブバルーン初期プリロード + スキン切り替えロード系
@@ -20,6 +29,107 @@ export interface CacheEntry {
 	image: HTMLImageElement;
 	category: CacheCategory;
 	timestamp: number;
+}
+
+const lruWrappedMaps = new WeakSet<Map<unknown, unknown>>();
+
+function attachLruBehavior<K, V>(
+	map: Map<K, V>,
+	maxEntries: number,
+	onEvict?: (key: K, value: V) => void,
+): Map<K, V> {
+	if (lruWrappedMaps.has(map as Map<unknown, unknown>)) {
+		return map;
+	}
+	const limit = Math.max(0, Math.floor(maxEntries));
+	const rawGet = Map.prototype.get.bind(map);
+	const rawSet = Map.prototype.set.bind(map);
+	const rawDelete = Map.prototype.delete.bind(map);
+	const rawClear = Map.prototype.clear.bind(map);
+
+	const trimToLimit = (targetSize: number): void => {
+		while (map.size > targetSize) {
+			const oldest = map.entries().next().value as [K, V] | undefined;
+			if (!oldest) break;
+			rawDelete(oldest[0]);
+			onEvict?.(oldest[0], oldest[1]);
+		}
+	};
+
+	map.get = (key: K): V | undefined => {
+		if (!map.has(key)) return undefined;
+		const value = rawGet(key) as V;
+		rawDelete(key);
+		rawSet(key, value);
+		return value;
+	};
+
+	map.set = (key: K, value: V): Map<K, V> => {
+		if (limit <= 0) {
+			return map;
+		}
+		if (map.has(key)) {
+			const prev = rawGet(key) as V;
+			rawDelete(key);
+			rawSet(key, value);
+			if (prev !== value) {
+				onEvict?.(key, prev);
+			}
+			return map;
+		}
+		trimToLimit(limit - 1);
+		return rawSet(key, value);
+	};
+
+	map.delete = (key: K): boolean => {
+		if (!map.has(key)) return false;
+		const prev = rawGet(key) as V;
+		const deleted = rawDelete(key);
+		if (deleted) {
+			onEvict?.(key, prev);
+		}
+		return deleted;
+	};
+
+	map.clear = (): void => {
+		if (onEvict && map.size > 0) {
+			const entries = Array.from(map.entries());
+			rawClear();
+			for (const [k, v] of entries) {
+				onEvict(k, v);
+			}
+			return;
+		}
+		rawClear();
+	};
+
+	trimToLimit(limit);
+	lruWrappedMaps.add(map as Map<unknown, unknown>);
+	return map;
+}
+
+/**
+ * 既存の `Map` インスタンスの参照を保ったまま LRU 上限・退避フックを付与する
+ */
+export function attachLruToMap<K, V>(
+	map: Map<K, V>,
+	maxEntries: number,
+	onEvict?: (key: K, value: V) => void,
+): Map<K, V> {
+	return attachLruBehavior(map, maxEntries, onEvict);
+}
+
+/**
+ * 件数上限付きの汎用 LRU Map
+ */
+export class LruMap<K, V> extends Map<K, V> {
+	public readonly maxEntries: number;
+
+	constructor(maxEntries: number, onEvict?: (key: K, value: V) => void) {
+		super();
+		this.maxEntries = Math.max(0, Math.floor(maxEntries));
+		attachLruBehavior(this, this.maxEntries, onEvict);
+	}
 }
 
 const CATEGORY_CACHE_LIMITS: Record<CacheCategory, number> = {
@@ -41,12 +151,43 @@ function isMenuCategory(category: CacheCategory): boolean {
 }
 
 class AssetCacheManager {
-	private characterCache = new Map<string, CacheEntry>();
-	private balloonCache = new Map<string, CacheEntry>();
-	private menuCache = new Map<string, CacheEntry>();
-	private menuMainCache = new Map<string, CacheEntry>();
-	private menuSubCache = new Map<string, CacheEntry>();
+	private characterCache = new LruMap<string, CacheEntry>(
+		CATEGORY_CACHE_LIMITS.character,
+	);
+	private balloonCache = new LruMap<string, CacheEntry>(
+		CATEGORY_CACHE_LIMITS.balloon,
+	);
+	private menuCache = new LruMap<string, CacheEntry>(
+		CATEGORY_CACHE_LIMITS.menu,
+	);
+	private menuMainCache = new LruMap<string, CacheEntry>(
+		CATEGORY_CACHE_LIMITS["menu-main"],
+	);
+	private menuSubCache = new LruMap<string, CacheEntry>(
+		CATEGORY_CACHE_LIMITS["menu-sub"],
+	);
 	private menuCachelessOverride: boolean | null = null;
+	private clearHooks = new Set<() => void>();
+
+	/**
+	 * メモリ逼迫時・一括破棄時に連動してクリアする外部キャッシュフックを登録する
+	 */
+	public registerClearHook(hook: () => void): () => void {
+		this.clearHooks.add(hook);
+		return () => {
+			this.clearHooks.delete(hook);
+		};
+	}
+
+	/**
+	 * 全カテゴリの画像キャッシュおよび登録済み外部キャッシュ（サーフィス/サムネイル等）を一括破棄する
+	 */
+	public clearAllCaches(): void {
+		this.clear();
+		for (const hook of Array.from(this.clearHooks)) {
+			hook();
+		}
+	}
 
 	/**
 	 * メニューキャッシュ無効（キャッシュレス）モードかどうかを返す
@@ -92,8 +233,6 @@ class AssetCacheManager {
 			const cached = targetMap.get(url);
 			if (cached) {
 				cached.timestamp = Date.now();
-				targetMap.delete(url);
-				targetMap.set(url, cached);
 				return cached.image;
 			}
 		}
@@ -104,12 +243,6 @@ class AssetCacheManager {
 			const img = new Image();
 			img.onload = () => {
 				if (!bypassCache) {
-					const limit = CATEGORY_CACHE_LIMITS[category];
-					while (targetMap.size >= limit) {
-						const oldestKey = targetMap.keys().next().value;
-						if (oldestKey === undefined) break;
-						targetMap.delete(oldestKey);
-					}
 					const entry: CacheEntry = {
 						url,
 						image: img,

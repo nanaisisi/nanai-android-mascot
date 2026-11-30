@@ -1,9 +1,30 @@
 import { invoke } from "@tauri-apps/api/core";
+import { assetCache, LruMap } from "../../core/asset-cache.js";
 import { isTauriAvailable } from "../../core/tauri-helper.js";
 import type { MenuDispatcher } from "../menu-dispatcher.js";
 import type { MenuShellItem } from "./menu-theme-renderer.js";
 
-const shellThumbnailCache = new Map<string, string | null>();
+export const SHELL_THUMBNAIL_CACHE_LIMIT = 64;
+
+const shellThumbnailCache = new LruMap<string, string | null>(
+	SHELL_THUMBNAIL_CACHE_LIMIT,
+);
+
+/**
+ * シェルサムネイルキャッシュを明示的に破棄する
+ */
+export function clearShellThumbnailCache(): void {
+	shellThumbnailCache.clear();
+}
+
+/**
+ * 現在のシェルサムネイルキャッシュエントリ数を返す
+ */
+export function getShellThumbnailCacheSize(): number {
+	return shellThumbnailCache.size;
+}
+
+assetCache.registerClearHook(clearShellThumbnailCache);
 
 async function fetchShellThumbnail(
 	ghostName: string,

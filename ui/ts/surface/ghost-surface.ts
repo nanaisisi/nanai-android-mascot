@@ -80,7 +80,7 @@ export const ghostSurfaceMethods = {
 					selector: "#sakura-placeholder img",
 					placeholder: byId("sakura-placeholder"),
 					container: byId("ghost-display"),
-					slot: byId("ghost-container"),
+					slot: byId("ghost-container") || byId("sakura-slot"),
 					fallbackSurface: 0,
 					isMain: true,
 				};
@@ -199,7 +199,12 @@ export const ghostSurfaceMethods = {
 			return;
 		}
 
-		const useMultiWindow = isTauriAvailable() && isNativeMultiWindow();
+		// Androidオーバーレイでは scope 0 がメインオーバーレイWebView自身に描画されるため、
+		// 別ウィンドウへ委譲するのは scope >= 1 のみとする
+		const useMultiWindow =
+			isTauriAvailable() &&
+			isNativeMultiWindow() &&
+			!(isOverlayWindow() && scopeId === 0);
 		if (useMultiWindow) {
 			if (slot) slot.style.display = "none";
 			if (container) container.style.display = "none";

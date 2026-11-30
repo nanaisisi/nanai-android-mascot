@@ -14,6 +14,7 @@ import {
 	getCurrentWindowPosition,
 	getOverlayWindowOrigin,
 	invoke,
+	isOverlayIpcAvailable,
 	isTauriAvailable,
 	listen,
 	moveCurrentWindowBy,
@@ -1188,6 +1189,9 @@ function initCharacterWindow() {
 		if (img && isTransparentPixel(img, clientX, clientY)) {
 			return;
 		}
+		if (device === "touch" && e.cancelable !== false) {
+			e.preventDefault?.();
+		}
 
 		clearHoverTimer();
 		const sessionId = ++dragSessionId;
@@ -1375,7 +1379,9 @@ function initCharacterWindow() {
 
 		if (!hasMoved && Math.hypot(deltaX, deltaY) > DRAG_THRESHOLD) {
 			hasMoved = true;
-			snapContextPromise = loadSnapContext();
+			if (!isOverlayIpcAvailable()) {
+				snapContextPromise = loadSnapContext();
+			}
 			if (longPressTimer) {
 				clearTimeout(longPressTimer as number);
 				longPressTimer = null;
@@ -1384,8 +1390,11 @@ function initCharacterWindow() {
 			if (isTauriAvailable()) {
 				// Tauri デスクトップでは OS ネイティブの startDraggingWindow() で滑らかに移動しつつ、
 				// rAF でスナップ予測と #coord-popup 更新・バルーン追従を行い、ドロップ時に確定座標を適用する
+				// Android オーバーレイでは __NANAI_OVERLAY_IPC__.startDragging() 経由でネイティブ移動を開始する
 				void startDraggingWindow();
-				startDragFollowLoop(dragSessionId);
+				if (!isOverlayIpcAvailable()) {
+					startDragFollowLoop(dragSessionId);
+				}
 			}
 			emitGhostMouseEvent({
 				type: "dragstart",
@@ -1396,6 +1405,9 @@ function initCharacterWindow() {
 		}
 
 		if (hasMoved) {
+			if ((e.touches || e.changedTouches) && e.cancelable !== false) {
+				e.preventDefault?.();
+			}
 			if (!isTauriAvailable() && origin) {
 				const fallbackArea = getFallbackWorkArea();
 				const fallbackSize = getFallbackWindowSize(fallbackArea.scaleFactor);
@@ -1413,7 +1425,7 @@ function initCharacterWindow() {
 				void moveCurrentWindowBy(snap.x - origin.x, snap.y - origin.y, origin);
 				showCoordPopup(snap.x, snap.y, snap.snapXType, snap.snapYType);
 			}
-			if (isTauriAvailable()) {
+			if (isTauriAvailable() && !isOverlayIpcAvailable()) {
 				if (dragRafId === null) {
 					startDragFollowLoop(dragSessionId);
 				} else {
@@ -1566,7 +1578,7 @@ function initCharacterWindow() {
 		const rect = getImageRect(img, root);
 
 		if (hasMoved) {
-			if (isTauriAvailable()) {
+			if (isTauriAvailable() && !isOverlayIpcAvailable()) {
 				void commitSnapOnDragEnd(sessionId, pendingSnapContext);
 			}
 			emitGhostMouseEvent({
@@ -1792,6 +1804,7 @@ function initCharacterWindow() {
 		passive: false,
 	});
 	globalThis.addEventListener("touchend", onPointerUp as EventListener);
+	globalThis.addEventListener("touchcancel", onPointerUp as EventListener);
 }
 
 if (document.readyState === "loading") {

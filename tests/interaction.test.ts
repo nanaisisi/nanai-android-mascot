@@ -421,3 +421,155 @@ test("touch tap with small jitter fires click and resolveContainedImageRect acco
 	assert.equal(clicked.length, 1);
 	assert.deepEqual(clicked[0], { x: 158, y: 200, device: "touch" });
 });
+
+test("InteractionManager routes overlay touch drag via startDragging or non-zero moveWindowBy delta", () => {
+	const origOverlayIpc = (g as { __NANAI_OVERLAY_IPC__?: unknown })
+		.__NANAI_OVERLAY_IPC__;
+	const origTauri = g.__TAURI_INTERNALS__;
+	const origAdd = g.addEventListener;
+	const origRemove = (g as { removeEventListener?: unknown })
+		.removeEventListener;
+
+	const setupTarget = () => {
+		const listeners: Record<string, (e?: Record<string, unknown>) => void> = {};
+		const globalListeners: Record<
+			string,
+			Array<(e?: Record<string, unknown>) => void>
+		> = {};
+		g.addEventListener = (
+			type: string,
+			cb: (e?: Record<string, unknown>) => void,
+		) => {
+			globalListeners[type] = globalListeners[type] || [];
+			globalListeners[type].push(cb);
+		};
+		(g as { removeEventListener?: unknown }).removeEventListener = () => {};
+		const target = {
+			style: {},
+			classList: { add() {}, remove() {}, contains: () => false },
+			getBoundingClientRect: () => ({
+				left: 100,
+				top: 100,
+				width: 200,
+				height: 400,
+			}),
+			querySelector: () => null,
+			addEventListener(
+				type: string,
+				cb: (e?: Record<string, unknown>) => void,
+			) {
+				listeners[type] = cb;
+			},
+			removeEventListener() {},
+		} as unknown as HTMLElement;
+		return { listeners, globalListeners, target };
+	};
+
+	try {
+		delete g.__TAURI_INTERNALS__;
+
+		// 1. startDragging available: calls startDragging() once on drag start
+		let startDraggingCount = 0;
+		(g as { __NANAI_OVERLAY_IPC__?: unknown }).__NANAI_OVERLAY_IPC__ = {
+			invoke: () => {},
+			startDragging: () => {
+				startDraggingCount++;
+			},
+			moveWindowBy: () => {},
+		};
+		const manager1 = new InteractionManager({ toggleMenu() {} });
+		const s1 = setupTarget();
+		const drag1 = manager1.setupDragging(
+			s1.target,
+			undefined,
+			undefined,
+		) as unknown as {
+			cleanup?: () => void;
+		};
+
+		s1.listeners.touchstart?.({
+			type: "touchstart",
+			cancelable: true,
+			preventDefault() {},
+			touches: [{ clientX: 150, clientY: 200 }],
+		});
+		for (const cb of s1.globalListeners.touchmove ?? []) {
+			cb({
+				type: "touchmove",
+				cancelable: true,
+				preventDefault() {},
+				touches: [{ clientX: 170, clientY: 210 }],
+			});
+			cb({
+				type: "touchmove",
+				cancelable: true,
+				preventDefault() {},
+				touches: [{ clientX: 190, clientY: 230 }],
+			});
+		}
+		for (const cb of s1.globalListeners.touchend ?? []) {
+			cb({
+				type: "touchend",
+				changedTouches: [{ clientX: 190, clientY: 230 }],
+			});
+		}
+		drag1?.cleanup?.();
+		assert.equal(startDraggingCount, 1);
+
+		// 2. moveWindowBy fallback: passes non-zero (dx, dy) deltas
+		const deltas: Array<[number, number]> = [];
+		(g as { __NANAI_OVERLAY_IPC__?: unknown }).__NANAI_OVERLAY_IPC__ = {
+			invoke: () => {},
+			moveWindowBy: (dx: number, dy: number) => {
+				deltas.push([dx, dy]);
+			},
+		};
+		const manager2 = new InteractionManager({ toggleMenu() {} });
+		const s2 = setupTarget();
+		const drag2 = manager2.setupDragging(
+			s2.target,
+			undefined,
+			undefined,
+		) as unknown as {
+			cleanup?: () => void;
+		};
+
+		s2.listeners.touchstart?.({
+			type: "touchstart",
+			cancelable: true,
+			preventDefault() {},
+			touches: [{ clientX: 100, clientY: 100 }],
+		});
+		for (const cb of s2.globalListeners.touchmove ?? []) {
+			cb({
+				type: "touchmove",
+				cancelable: true,
+				preventDefault() {},
+				touches: [{ clientX: 120, clientY: 110 }],
+			});
+			cb({
+				type: "touchmove",
+				cancelable: true,
+				preventDefault() {},
+				touches: [{ clientX: 135, clientY: 125 }],
+			});
+		}
+		for (const cb of s2.globalListeners.touchend ?? []) {
+			cb({
+				type: "touchend",
+				changedTouches: [{ clientX: 135, clientY: 125 }],
+			});
+		}
+		drag2?.cleanup?.();
+		assert.deepEqual(deltas, [
+			[20, 10],
+			[15, 15],
+		]);
+	} finally {
+		(g as { __NANAI_OVERLAY_IPC__?: unknown }).__NANAI_OVERLAY_IPC__ =
+			origOverlayIpc;
+		g.__TAURI_INTERNALS__ = origTauri;
+		g.addEventListener = origAdd;
+		(g as { removeEventListener?: unknown }).removeEventListener = origRemove;
+	}
+});

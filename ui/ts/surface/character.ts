@@ -366,8 +366,10 @@ function initCharacterWindow() {
 			(collisionCanvas as unknown as { style: Record<string, string> }).style =
 				{};
 		}
-		collisionCanvas.style.width = `${scaledW}px`;
-		collisionCanvas.style.height = `${scaledH}px`;
+		collisionCanvas.style.width = "100%";
+		collisionCanvas.style.height = "100%";
+		collisionCanvas.style.objectFit = "contain";
+		collisionCanvas.style.objectPosition = "center bottom";
 		collisionCanvas.style.display = "block";
 
 		const computeCharacterBounds = (): {

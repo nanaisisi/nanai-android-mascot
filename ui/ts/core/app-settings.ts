@@ -2,6 +2,7 @@ import {
 	emit,
 	invoke,
 	isNativeMultiWindow,
+	isOverlayWindow,
 	isSinglePageUi,
 	isTauriAvailable,
 } from "./tauri-helper.js";
@@ -225,10 +226,10 @@ export const settingsMethods = {
 		if (balloonText) {
 			balloonText.textContent = text;
 		}
-		if (balloonDisplay && isSinglePageUi()) {
+		if (balloonDisplay && isSinglePageUi() && !isOverlayWindow()) {
 			balloonDisplay.style.display = "block";
 		}
-		if (slotEl) {
+		if (slotEl && !isOverlayWindow()) {
 			slotEl.style.display = "flex";
 		}
 		if (isNativeMultiWindow()) {
@@ -280,7 +281,7 @@ export const settingsMethods = {
 			balloonText.innerHTML = "";
 			balloonText.textContent = "";
 		}
-		if (balloonDisplay && isSinglePageUi()) {
+		if (balloonDisplay && isSinglePageUi() && !isOverlayWindow()) {
 			balloonDisplay.style.display = "none";
 		}
 		if (isNativeMultiWindow()) {

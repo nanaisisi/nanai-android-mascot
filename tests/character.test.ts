@@ -1673,4 +1673,47 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			});
 		}
 	});
+
+	test("touch drag in Android overlay routes startDraggingWindow via __NANAI_OVERLAY_IPC__.startDragging", () => {
+		const gAny = globalThis as unknown as {
+			__NANAI_OVERLAY_IPC__?: {
+				invoke?: () => void;
+				startDragging?: () => void;
+				getWindowPosition?: () => string;
+			};
+		};
+		const origOverlayIpc = gAny.__NANAI_OVERLAY_IPC__;
+		let startDraggingCalls = 0;
+
+		gAny.__NANAI_OVERLAY_IPC__ = {
+			invoke: () => {},
+			getWindowPosition: () => JSON.stringify({ x: 100, y: 200 }),
+			startDragging: () => {
+				startDraggingCalls++;
+			},
+		};
+
+		try {
+			rootEl._listeners?.touchstart?.({
+				touches: [{ clientX: 40, clientY: 50, screenX: 140, screenY: 250 }],
+				cancelable: true,
+				preventDefault() {},
+			});
+			globalListeners.touchmove?.({
+				touches: [{ clientX: 55, clientY: 70 }],
+				cancelable: true,
+				preventDefault() {},
+			});
+			globalListeners.touchend?.({
+				changedTouches: [{ clientX: 55, clientY: 70 }],
+			});
+			assert.equal(startDraggingCalls, 1);
+		} finally {
+			if (origOverlayIpc === undefined) {
+				delete gAny.__NANAI_OVERLAY_IPC__;
+			} else {
+				gAny.__NANAI_OVERLAY_IPC__ = origOverlayIpc;
+			}
+		}
+	});
 });

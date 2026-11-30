@@ -198,6 +198,10 @@ export async function applySurfaceImageToDom(
                                alt="scope${scopeId}" 
                                ${errorAttr}
                                style="width: 100%; height: 100%; object-fit: contain; pointer-events: auto; visibility: visible; opacity: 1;">`;
+		const insertedImg = placeholder.querySelector?.("img");
+		if (insertedImg?.decode) {
+			await insertedImg.decode().catch(() => {});
+		}
 	}
 
 	renderCollisionOverlayForScope(

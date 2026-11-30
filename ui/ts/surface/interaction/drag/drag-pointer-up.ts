@@ -7,7 +7,10 @@ import {
 	getCurrentWindow,
 	primaryMonitor,
 } from "@tauri-apps/api/window";
-import { isTauriAvailable } from "../../../core/tauri-helper.js";
+import {
+	isOverlayIpcAvailable,
+	isTauriAvailable,
+} from "../../../core/tauri-helper.js";
 import { applyDockingSnap, restoreFromDocking } from "./docking.js";
 import {
 	calculateCharacterSnap,
@@ -244,10 +247,12 @@ export function handleGhostPointerUp(
 			applyDockingSnap(dockTarget, globalThis.innerWidth);
 		} else {
 			dockTarget.classList.remove("is-docked-left", "is-docked-right");
-			void snapMainWindowOnDragEnd(
-				target,
-				Boolean((e as { ctrlKey?: boolean }).ctrlKey),
-			);
+			if (!isOverlayIpcAvailable()) {
+				void snapMainWindowOnDragEnd(
+					target,
+					Boolean((e as { ctrlKey?: boolean }).ctrlKey),
+				);
+			}
 		}
 	} else {
 		if (restoreFromDocking(dockTarget, globalThis.innerWidth)) {

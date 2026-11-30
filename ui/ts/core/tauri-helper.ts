@@ -17,6 +17,7 @@ interface AndroidOverlayIpcBridge {
 	invoke?: (reqId: string, cmd: string, argsJson: string) => void;
 	emitEvent?: (eventName: string, payloadJson: string) => void;
 	moveWindowBy?: (dx: number, dy: number) => void;
+	startDragging?: () => void;
 	getWindowPosition?: () => string;
 }
 
@@ -321,6 +322,14 @@ export async function emit(event: string, payload?: unknown): Promise<void> {
  */
 export async function startDraggingWindow(): Promise<void> {
 	if (!isTauriAvailable()) return;
+	if (isOverlayIpcAvailable()) {
+		try {
+			gOverlay.__NANAI_OVERLAY_IPC__?.startDragging?.();
+		} catch (err) {
+			console.warn("startDraggingWindow (overlay) failed:", err);
+		}
+		return;
+	}
 	try {
 		getCurrentWindow()
 			.startDragging()

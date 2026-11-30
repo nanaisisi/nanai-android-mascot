@@ -573,3 +573,18 @@ test("InteractionManager routes overlay touch drag via startDragging or non-zero
 		(g as { removeEventListener?: unknown }).removeEventListener = origRemove;
 	}
 });
+
+test("resolveContainedImageRect supports bottom vertical alignment", async () => {
+	const { resolveContainedImageRect } = await import(
+		"../ui/ts/surface/interaction/transparency.js"
+	);
+	assert.deepEqual(
+		resolveContainedImageRect(
+			{ left: 10, top: 20, width: 140, height: 260 },
+			100,
+			100,
+			"bottom",
+		),
+		{ left: 10, top: 140, width: 140, height: 140 },
+	);
+});

@@ -23,7 +23,12 @@ import {
 } from "./snap.js";
 
 export interface ClickTrackerState {
-	registerClick: (x: number, y: number, buttonKey?: string | number) => number;
+	registerClick: (
+		x: number,
+		y: number,
+		buttonKey?: string | number,
+		maxDistOverride?: number,
+	) => number;
 	reset: () => void;
 }
 
@@ -86,11 +91,13 @@ export function createClickTracker(
 			x: number,
 			y: number,
 			buttonKey: string | number = 0,
+			maxDistOverride?: number,
 		): number {
 			const now = Date.now();
+			const effectiveMaxDist = maxDistOverride ?? maxDist;
 			const isSameButton = lastButtonKey === buttonKey;
 			const isWithinTime = count > 0 && now - lastTime <= windowMs;
-			const isWithinDist = Math.hypot(x - lastX, y - lastY) <= maxDist;
+			const isWithinDist = Math.hypot(x - lastX, y - lastY) <= effectiveMaxDist;
 
 			if (isSameButton && isWithinTime && isWithinDist) {
 				count += 1;
@@ -136,7 +143,12 @@ function dispatchLeftClick(
 	onGhostMultipleClick: PointerUpOptionsLike["onGhostMultipleClick"],
 ) {
 	const clickCount = clickTracker
-		? clickTracker.registerClick(clickX, clickY, 0)
+		? clickTracker.registerClick(
+				clickX,
+				clickY,
+				0,
+				device === "touch" ? 24 : undefined,
+			)
 		: 1;
 
 	if (clickCount >= 3) {

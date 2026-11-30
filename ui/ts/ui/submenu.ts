@@ -10,6 +10,7 @@ import {
 	isTauriAvailable,
 	listen,
 } from "../core/tauri-helper.js";
+import type { SubmenuSyncStatePatch } from "./context-menu-sync.js";
 import type {
 	BalloonMenuItem,
 	DressupMenuPayload,
@@ -24,6 +25,7 @@ import {
 	type PluginMenuItem,
 	renderSubmenuContent,
 } from "./submenu-renderer.js";
+import { submenuStore } from "./submenu-store.js";
 import { applyShellMenuTheme } from "./submenu-theme.js";
 
 interface TauriSubmenuEvent<T> {
@@ -56,16 +58,6 @@ interface SubmenuSyncShellsPayload {
  */
 
 let currentSubmenuType = "ghost";
-let cachedGhosts: MenuGhostInput[] = [];
-let currentGhostName: string | null = null;
-let cachedShells: MenuShellInput[] = [];
-let currentShellName: string | null = null;
-let cachedDressup: DressupMenuPayload | null = null;
-let dressupScope = 0;
-let cachedBalloons: BalloonMenuItem[] = [];
-let currentBalloonTheme: string | null = null;
-let cachedRecentGhosts: RecentGhostInput[] = [];
-let cachedPlugins: PluginMenuItem[] = [];
 
 /**
  * サブメニューのアクションをイベントとして送信
@@ -98,6 +90,8 @@ async function dispatchSubmenuAction(action: string, payload: unknown = null) {
 }
 
 function renderContent(options: { syncShow?: boolean } = {}) {
+	const state = submenuStore.getState();
+	let currentBalloonTheme = state.currentBalloonTheme;
 	if (!currentBalloonTheme) {
 		try {
 			currentBalloonTheme =
@@ -107,19 +101,20 @@ function renderContent(options: { syncShow?: boolean } = {}) {
 		} catch (_e) {
 			currentBalloonTheme = "nam";
 		}
+		submenuStore.update({ currentBalloonTheme });
 	}
 	renderSubmenuContent({
 		currentSubmenuType,
-		cachedGhosts,
-		currentGhostName,
-		cachedShells,
-		currentShellName,
-		cachedDressup,
-		dressupScope,
-		cachedBalloons,
+		cachedGhosts: state.ghosts,
+		currentGhostName: state.currentGhostName,
+		cachedShells: state.shells,
+		currentShellName: state.currentShellName,
+		cachedDressup: submenuStore.getDressup(),
+		dressupScope: state.dressupScope,
+		cachedBalloons: state.balloons,
 		currentBalloonTheme,
-		cachedRecentGhosts,
-		cachedPlugins,
+		cachedRecentGhosts: state.recentGhosts,
+		cachedPlugins: state.plugins,
 		dispatchSubmenuAction,
 	});
 	if (options.syncShow) {
@@ -200,7 +195,7 @@ if (isTauriAvailable()) {
 			if (
 				(currentSubmenuType === "ghost" ||
 					currentSubmenuType === "call-ghost") &&
-				cachedGhosts.length === 0
+				submenuStore.getState().ghosts.length === 0
 			) {
 				void emit("menu-action", { action: "request-sync" });
 				invoke("scan_ghosts", {
@@ -212,9 +207,11 @@ if (isTauriAvailable()) {
 							typeof res === "object" &&
 							Array.isArray((res as { ghosts?: unknown[] }).ghosts) &&
 							(res as { ghosts: unknown[] }).ghosts.length > 0 &&
-							cachedGhosts.length === 0
+							submenuStore.getState().ghosts.length === 0
 						) {
-							cachedGhosts = (res as { ghosts: MenuGhostInput[] }).ghosts;
+							submenuStore.update({
+								ghosts: (res as { ghosts: MenuGhostInput[] }).ghosts,
+							});
 							renderContent();
 						}
 					})
@@ -228,29 +225,37 @@ if (isTauriAvailable()) {
 			rawEvent as TauriSubmenuEvent<SubmenuSyncGhostsPayload | null>;
 		const data = event.payload;
 		if (data) {
-			cachedGhosts = data.ghosts || [];
-			currentGhostName =
+			const currentGhostName =
 				typeof data.currentGhost === "string"
 					? data.currentGhost
 					: (data.currentGhost?.name ?? null);
-			cachedShells = data.shells || [];
-			currentShellName = data.currentShell ?? null;
-			cachedRecentGhosts = data.recentGhosts || [];
+			const patch: SubmenuSyncStatePatch = {
+				ghosts: data.ghosts || [],
+				currentGhostName,
+				shells: data.shells || [],
+				currentShellName: data.currentShell ?? null,
+				recentGhosts: data.recentGhosts || [],
+			};
 			if (Array.isArray(data.plugins)) {
-				cachedPlugins = data.plugins;
-			}
-			if (data.dressup) {
-				cachedDressup = data.dressup;
+				patch.plugins = data.plugins;
 			}
 			if (typeof data.scope === "number") {
-				dressupScope = data.scope;
+				patch.dressupScope = data.scope;
 			}
+			if (data.dressup) {
+				patch.dressup = data.dressup;
+			}
+			submenuStore.update(patch);
 			const activeShell =
 				data.shells?.find(
 					(s) =>
 						typeof s === "object" && s !== null && s.name === data.currentShell,
 				) || data.shells?.[0];
-			applyShellMenuTheme(activeShell, data.shioriMenuTheme, dressupScope);
+			applyShellMenuTheme(
+				activeShell,
+				data.shioriMenuTheme,
+				submenuStore.getState().dressupScope,
+			);
 			renderContent();
 		}
 	});
@@ -260,27 +265,30 @@ if (isTauriAvailable()) {
 			rawEvent as TauriSubmenuEvent<SubmenuSyncShellsPayload | null>;
 		const data = event.payload;
 		if (data) {
-			cachedShells = data.shells || cachedShells;
-			currentShellName = data.currentShell || currentShellName;
+			const prev = submenuStore.getState();
+			const shells = data.shells || prev.shells;
+			const currentShellName = data.currentShell || prev.currentShellName;
+			submenuStore.update({ shells, currentShellName });
 			const activeShell =
-				cachedShells?.find(
+				shells?.find(
 					(s) =>
 						typeof s === "object" && s !== null && s.name === currentShellName,
-				) || cachedShells?.[0];
-			applyShellMenuTheme(activeShell, data.shioriMenuTheme, dressupScope);
+				) || shells?.[0];
+			applyShellMenuTheme(activeShell, data.shioriMenuTheme, prev.dressupScope);
 			renderContent();
 		}
 	});
 
 	listen("sync-balloons", (rawEvent) => {
 		const event = rawEvent as TauriSubmenuEvent<BalloonMenuItem[] | null>;
-		cachedBalloons = event.payload || [];
+		submenuStore.update({ balloons: event.payload || [] });
 		renderContent();
 	});
 
 	listen("sync-theme", (rawEvent) => {
 		const event = rawEvent as TauriSubmenuEvent<string | null | undefined>;
-		currentBalloonTheme = event.payload || null;
+		const currentBalloonTheme = event.payload || null;
+		submenuStore.update({ currentBalloonTheme });
 		document.documentElement.setAttribute(
 			"data-balloon-theme",
 			currentBalloonTheme || "",
@@ -303,7 +311,7 @@ if (isTauriAvailable()) {
 				? event.payload
 				: parseInt(String(event.payload), 10);
 		if (!Number.isNaN(scope)) {
-			dressupScope = scope;
+			submenuStore.update({ dressupScope: scope });
 			if (currentSubmenuType === "dressup") {
 				renderContent();
 			}

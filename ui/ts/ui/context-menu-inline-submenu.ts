@@ -1,41 +1,23 @@
 import type { SubmenuSyncStatePatch } from "./context-menu-sync.js";
 import type { MenuDispatcher } from "./menu-dispatcher.js";
-import type {
-	BalloonMenuItem,
-	DressupMenuPayload,
-	RecentGhostInput,
-} from "./renderers/menu-balloon-dressup-renderer.js";
-import type {
-	MenuGhostInput,
-	MenuShellInput,
-} from "./renderers/menu-ghost-shell-renderer.js";
-import {
-	type PluginMenuItem,
-	renderSubmenuContent,
-} from "./submenu-renderer.js";
+import { renderSubmenuContent } from "./submenu-renderer.js";
+import { type SubmenuStore, submenuStore } from "./submenu-store.js";
 
 /**
  * Android / SinglePageUi 向けの既存 SSP メニュー横展開サブメニューコントローラ
  */
 export class InlineSubmenuController {
 	private readonly dispatcher: Pick<MenuDispatcher, "dispatchAction">;
-	private cachedGhosts: MenuGhostInput[] = [];
-	private currentGhostName: string | null = null;
-	private cachedShells: MenuShellInput[] = [];
-	private currentShellName: string | null = null;
-	private cachedDressupByScope = new Map<number, DressupMenuPayload | null>();
-	private dressupScope = 0;
-	private cachedBalloons: BalloonMenuItem[] = [];
-	private currentBalloonTheme: string | null = null;
-	private cachedRecentGhosts: RecentGhostInput[] = [];
-	private cachedPlugins: PluginMenuItem[] = [];
-	private hasSyncedBalloons = false;
-	private hasSyncedShells = false;
+	private readonly store: SubmenuStore;
 	private activeType: string | null = null;
 	private activeTrigger: Element | null = null;
 
-	constructor(dispatcher: Pick<MenuDispatcher, "dispatchAction">) {
+	constructor(
+		dispatcher: Pick<MenuDispatcher, "dispatchAction">,
+		store: SubmenuStore = submenuStore,
+	) {
 		this.dispatcher = dispatcher;
+		this.store = store;
 	}
 
 	isOpen(): boolean {
@@ -47,38 +29,7 @@ export class InlineSubmenuController {
 	}
 
 	updateData(patch: SubmenuSyncStatePatch): void {
-		if (patch.ghosts !== undefined) {
-			this.cachedGhosts = patch.ghosts;
-		}
-		if (patch.currentGhostName !== undefined) {
-			this.currentGhostName = patch.currentGhostName;
-		}
-		if (patch.shells !== undefined) {
-			this.cachedShells = patch.shells;
-			this.hasSyncedShells = true;
-		}
-		if (patch.currentShellName !== undefined) {
-			this.currentShellName = patch.currentShellName;
-		}
-		if (patch.dressupScope !== undefined) {
-			this.dressupScope = patch.dressupScope;
-		}
-		if (patch.dressup !== undefined) {
-			this.cachedDressupByScope.set(this.dressupScope, patch.dressup);
-		}
-		if (patch.balloons !== undefined) {
-			this.cachedBalloons = patch.balloons;
-			this.hasSyncedBalloons = true;
-		}
-		if (patch.currentBalloonTheme !== undefined) {
-			this.currentBalloonTheme = patch.currentBalloonTheme;
-		}
-		if (patch.recentGhosts !== undefined) {
-			this.cachedRecentGhosts = patch.recentGhosts;
-		}
-		if (patch.plugins !== undefined) {
-			this.cachedPlugins = patch.plugins;
-		}
+		this.store.update(patch);
 
 		if (this.activeType && this.activeTrigger) {
 			const panelEl = document.getElementById("inline-submenu-panel");
@@ -117,19 +68,7 @@ export class InlineSubmenuController {
 		panelEl.setAttribute?.("aria-busy", "false");
 		this.positionPanel(panelEl, triggerBtn);
 
-		if (
-			((menuType === "ghost" || menuType === "call-ghost") &&
-				this.cachedGhosts.length === 0) ||
-			(menuType === "shell" &&
-				(!this.hasSyncedShells || this.cachedShells.length === 0)) ||
-			(menuType === "dressup" &&
-				!this.cachedDressupByScope.get(this.dressupScope)) ||
-			(menuType === "balloon" && this.cachedBalloons.length === 0) ||
-			((menuType === "recent" || menuType === "ghost-history") &&
-				this.cachedRecentGhosts.length === 0) ||
-			((menuType === "plugin" || menuType === "plugins") &&
-				this.cachedPlugins.length === 0)
-		) {
+		if (this.store.needsSync(menuType)) {
 			void this.dispatcher.dispatchAction("request-sync");
 		}
 
@@ -209,22 +148,23 @@ export class InlineSubmenuController {
 	}
 
 	private renderInto(menuType: string, panelEl: HTMLElement): void {
+		const state = this.store.getState();
 		renderSubmenuContent({
 			currentSubmenuType: menuType,
-			cachedGhosts: this.cachedGhosts,
-			currentGhostName: this.currentGhostName,
-			cachedShells: this.cachedShells,
-			currentShellName: this.currentShellName,
-			cachedDressup: this.cachedDressupByScope.get(this.dressupScope) ?? null,
-			dressupScope: this.dressupScope,
-			cachedBalloons: this.cachedBalloons,
-			currentBalloonTheme: this.currentBalloonTheme,
-			cachedRecentGhosts: this.cachedRecentGhosts,
-			cachedPlugins: this.cachedPlugins,
+			cachedGhosts: state.ghosts,
+			currentGhostName: state.currentGhostName,
+			cachedShells: state.shells,
+			currentShellName: state.currentShellName,
+			cachedDressup: this.store.getDressup(),
+			dressupScope: state.dressupScope,
+			cachedBalloons: state.balloons,
+			currentBalloonTheme: state.currentBalloonTheme,
+			cachedRecentGhosts: state.recentGhosts,
+			cachedPlugins: state.plugins,
 			container: panelEl,
 			skipDirectInvoke: true,
-			hasSyncedBalloons: this.hasSyncedBalloons,
-			hasSyncedShells: this.hasSyncedShells,
+			hasSyncedBalloons: state.hasSyncedBalloons,
+			hasSyncedShells: state.hasSyncedShells,
 			dispatchSubmenuAction: (action, payload) => {
 				this.close(false);
 				void this.dispatcher.dispatchAction(action, payload);

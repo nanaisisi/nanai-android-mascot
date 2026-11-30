@@ -278,7 +278,9 @@ body.dark-mode .android-menu-separator {
 #modal-content {
 	padding: clamp(1rem, 3vw, 1.5rem);
 	flex: 1;
-	overflow-y: auto;
+	overflow: auto;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(100, 116, 139, 0.55) rgba(0, 0, 0, 0.06);
 }
 
 .modal-footer,
@@ -356,9 +358,55 @@ body.dark-mode .android-menu-separator {
 	border-radius: 0.375rem;
 	padding: 0.75rem;
 	max-height: 12.5rem;
-	overflow-y: auto;
+	overflow: auto;
 	background: rgba(249, 249, 249, 0.9);
 	font-size: 0.8125rem;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(100, 116, 139, 0.55) rgba(0, 0, 0, 0.06);
+}
+
+#modal-content::-webkit-scrollbar,
+.ghost-list::-webkit-scrollbar,
+.balloon-list::-webkit-scrollbar,
+.scan-results::-webkit-scrollbar,
+.debug-info::-webkit-scrollbar,
+.test-results::-webkit-scrollbar,
+.log-output::-webkit-scrollbar,
+.explorer-table-wrap::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
+}
+
+#modal-content::-webkit-scrollbar-track,
+.ghost-list::-webkit-scrollbar-track,
+.balloon-list::-webkit-scrollbar-track,
+.scan-results::-webkit-scrollbar-track,
+.debug-info::-webkit-scrollbar-track,
+.test-results::-webkit-scrollbar-track,
+.log-output::-webkit-scrollbar-track {
+	background: rgba(0, 0, 0, 0.06);
+	border-radius: 4px;
+}
+
+#modal-content::-webkit-scrollbar-thumb,
+.ghost-list::-webkit-scrollbar-thumb,
+.balloon-list::-webkit-scrollbar-thumb,
+.scan-results::-webkit-scrollbar-thumb,
+.debug-info::-webkit-scrollbar-thumb,
+.test-results::-webkit-scrollbar-thumb,
+.log-output::-webkit-scrollbar-thumb {
+	background: rgba(100, 116, 139, 0.55);
+	border-radius: 4px;
+}
+
+#modal-content::-webkit-scrollbar-thumb:hover,
+.ghost-list::-webkit-scrollbar-thumb:hover,
+.balloon-list::-webkit-scrollbar-thumb:hover,
+.scan-results::-webkit-scrollbar-thumb:hover,
+.debug-info::-webkit-scrollbar-thumb:hover,
+.test-results::-webkit-scrollbar-thumb:hover,
+.log-output::-webkit-scrollbar-thumb:hover {
+	background: rgba(100, 116, 139, 0.8);
 }
 
 /* エクスプローラウィンドウ専用 モダン配色 */
@@ -396,6 +444,22 @@ body.dark-mode .android-menu-separator {
 	border-radius: 8px;
 	background: #0f172a;
 	box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+	scrollbar-width: thin;
+	scrollbar-color: rgba(148, 163, 184, 0.65) rgba(15, 23, 42, 0.6);
+}
+
+.explorer-table-wrap::-webkit-scrollbar-track {
+	background: rgba(15, 23, 42, 0.6);
+	border-radius: 4px;
+}
+
+.explorer-table-wrap::-webkit-scrollbar-thumb {
+	background: rgba(148, 163, 184, 0.65);
+	border-radius: 4px;
+}
+
+.explorer-table-wrap::-webkit-scrollbar-thumb:hover {
+	background: rgba(148, 163, 184, 0.85);
 }
 
 .explorer-table {
@@ -480,6 +544,7 @@ body.dark-mode .android-menu-separator {
 	border-radius: 0.25rem;
 	cursor: pointer;
 	transition: background-color 0.2s;
+	min-width: max-content;
 }
 
 .ghost-item.active,

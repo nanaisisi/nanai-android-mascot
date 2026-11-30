@@ -370,8 +370,8 @@ pub(crate) async fn dispatch_overlay_command(
             let scope_id: i32 = parse_opt_arg(params, "scopeId")
                 .or_else(|| parse_opt_arg(params, "scope_id"))
                 .unwrap_or(0);
-            let width: f64 = parse_opt_arg(params, "width").unwrap_or(240.0);
-            let height: f64 = parse_opt_arg(params, "height").unwrap_or(140.0);
+            let width: f64 = parse_opt_arg(params, "width").unwrap_or(0.0);
+            let height: f64 = parse_opt_arg(params, "height").unwrap_or(0.0);
             let payload_json = serde_json::to_string(params).unwrap_or_else(|_| "{}".to_string());
             call_service_show_balloon(scope_id, &payload_json, width, height)?;
             Ok(Value::Null)

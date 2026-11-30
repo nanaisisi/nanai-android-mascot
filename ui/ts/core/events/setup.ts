@@ -691,6 +691,36 @@ export const setupMethods = {
 			}
 		});
 
+		await listen("balloon-ready", (event: unknown) => {
+			const rawScope = (event as { payload?: { scopeId?: number } })?.payload
+				?.scopeId;
+			const scopeId =
+				typeof rawScope === "number" && Number.isFinite(rawScope)
+					? rawScope
+					: 0;
+			const textEl =
+				scopeId === 0
+					? app.elements?.balloonText ||
+						(typeof document !== "undefined"
+							? document.getElementById("balloon-text")
+							: null)
+					: scopeId === 1
+						? app.elements?.keroBalloonText ||
+							(typeof document !== "undefined"
+								? document.getElementById("kero-balloon-text")
+								: null)
+						: typeof document !== "undefined"
+							? document.getElementById(`char-balloon-text-${scopeId}`)
+							: null;
+			const html = textEl?.innerHTML || textEl?.textContent || "";
+			if (html.trim().length > 0) {
+				void emit(`update-balloon-content-${scopeId}`, {
+					html,
+					theme: app.currentBalloonTheme || "default",
+				});
+			}
+		});
+
 		await listen("request-subchar-image", (event: unknown) => {
 			const scopeId = (event as { payload?: { scopeId?: number } })?.payload
 				?.scopeId;

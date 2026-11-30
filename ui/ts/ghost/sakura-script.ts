@@ -7,6 +7,7 @@ import {
 	emit,
 	frontendLog,
 	invoke,
+	isOverlayWindow,
 	isSinglePageUi,
 } from "../core/tauri-helper.js";
 import type { StepOutput } from "../core/wasm/pkg/nanai_core.js";
@@ -361,7 +362,11 @@ export class SakuraScriptPlayer {
 	): void {
 		const { textEl, dispEl, slotEl } = this.getBalloonElements(app, scope);
 
-		if (slotEl?.style && slotEl.style.display === "none") {
+		if (
+			slotEl?.style &&
+			slotEl.style.display === "none" &&
+			!(isOverlayWindow() && scope >= 1)
+		) {
 			slotEl.style.display = "flex";
 		}
 
@@ -408,7 +413,7 @@ export class SakuraScriptPlayer {
 			return;
 		}
 
-		if (dispEl?.style && isSinglePageUi()) {
+		if (dispEl?.style && isSinglePageUi() && !isOverlayWindow()) {
 			dispEl.style.display = "block";
 		}
 
@@ -419,10 +424,14 @@ export class SakuraScriptPlayer {
 			params: {
 				scopeId: targetScope,
 				theme,
+				html: htmlContent,
+				balloonId: this.scopeBalloonIds.get(targetScope) ?? null,
 			},
 			scope_id: targetScope,
 			scopeId: targetScope,
 			theme,
+			html: htmlContent,
+			balloonId: this.scopeBalloonIds.get(targetScope) ?? null,
 		}).catch((err) => {
 			frontendLog(
 				`❌ show_balloon_window failed for scope ${targetScope}: ${err}`,
@@ -594,7 +603,7 @@ export class SakuraScriptPlayer {
 			textEl.appendChild(btn);
 		}
 
-		if (dispEl?.style && isSinglePageUi()) {
+		if (dispEl?.style && isSinglePageUi() && !isOverlayWindow()) {
 			dispEl.style.display = "block";
 		}
 
@@ -626,7 +635,7 @@ export class SakuraScriptPlayer {
 			textEl.appendChild(markerSpan);
 		}
 
-		if (dispEl?.style && isSinglePageUi()) {
+		if (dispEl?.style && isSinglePageUi() && !isOverlayWindow()) {
 			dispEl.style.display = "block";
 		}
 
@@ -702,7 +711,7 @@ export class SakuraScriptPlayer {
 			textEl.appendChild(a);
 		}
 
-		if (dispEl?.style && isSinglePageUi()) {
+		if (dispEl?.style && isSinglePageUi() && !isOverlayWindow()) {
 			dispEl.style.display = "block";
 		}
 
@@ -731,7 +740,7 @@ export class SakuraScriptPlayer {
 			textEl.appendChild(markerSpan);
 		}
 
-		if (dispEl?.style && isSinglePageUi()) {
+		if (dispEl?.style && isSinglePageUi() && !isOverlayWindow()) {
 			dispEl.style.display = "block";
 		}
 

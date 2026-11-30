@@ -145,11 +145,20 @@ class NanaiForegroundService : Service() {
           it.visibility = View.VISIBLE
           evalOverlayEvent(it, "overlay-sync-ghost", "{}")
         }
+        subcharSlots.values.forEach { slot ->
+          if (slot.wasVisibleBeforeHide) {
+            slot.wasVisibleBeforeHide = false
+            slot.webView?.visibility = View.VISIBLE
+          }
+        }
       } else {
         overlayWebView?.visibility = View.GONE
         hidePopupSlot(menuSlot)
         hidePopupSlot(submenuSlot)
-        subcharSlots.values.forEach { hidePopupSlot(it) }
+        subcharSlots.values.forEach { slot ->
+          slot.wasVisibleBeforeHide = slot.webView?.visibility == View.VISIBLE
+          hidePopupSlot(slot)
+        }
         balloonSlots.values.forEach { hidePopupSlot(it) }
       }
     }
@@ -169,6 +178,7 @@ class NanaiForegroundService : Service() {
     viewProvider: () -> WebView?,
     paramsProvider: () -> WindowManager.LayoutParams?,
     onPageLoaded: ((WebView) -> Unit)? = null,
+    onOutsideTouch: (() -> Unit)? = null,
   ): WebView {
     val dragState = OverlayDragState()
     return WebView(this).apply {
@@ -254,6 +264,9 @@ class NanaiForegroundService : Service() {
           MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
             dragState.isTouchDown = false
             dragState.isDragging = false
+          }
+          MotionEvent.ACTION_OUTSIDE -> {
+            onOutsideTouch?.invoke()
           }
         }
         false
@@ -442,6 +455,8 @@ class NanaiForegroundService : Service() {
     flipUpOnBottomOverflow: Boolean,
     pendingEventName: String,
     pendingPayloadJson: String,
+    watchOutsideTouch: Boolean = false,
+    onOutsideTouch: (() -> Unit)? = null,
   ) {
     mainHandler.post {
       val wm = windowManager ?: return@post
@@ -464,12 +479,16 @@ class NanaiForegroundService : Service() {
         return@post
       }
 
+      var baseFlags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+      if (watchOutsideTouch) {
+        baseFlags = baseFlags or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
+      }
       val params = WindowManager.LayoutParams(
         rect[2],
         rect[3],
         overlayWindowType(),
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-          WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+        baseFlags,
         PixelFormat.TRANSLUCENT
       ).apply {
         gravity = Gravity.TOP or Gravity.START
@@ -486,7 +505,8 @@ class NanaiForegroundService : Service() {
           slot.pendingInitEvent?.let { (ev, payload) ->
             evalOverlayEvent(view, ev, payload)
           }
-        }
+        },
+        onOutsideTouch = onOutsideTouch,
       )
       slot.params = params
       slot.webView = webView
@@ -534,6 +554,12 @@ class NanaiForegroundService : Service() {
       flipUpOnBottomOverflow = true,
       pendingEventName = "sync-menu-scope",
       pendingPayloadJson = scope.toString(),
+      watchOutsideTouch = true,
+      onOutsideTouch = {
+        if (submenuSlot.webView?.visibility != View.VISIBLE) {
+          hideMenuOverlay()
+        }
+      },
     )
   }
 
@@ -563,6 +589,10 @@ class NanaiForegroundService : Service() {
       flipUpOnBottomOverflow = false,
       pendingEventName = "set-submenu-type",
       pendingPayloadJson = payload,
+      watchOutsideTouch = true,
+      onOutsideTouch = {
+        hideSubmenuOverlay()
+      },
     )
   }
 
@@ -596,16 +626,19 @@ class NanaiForegroundService : Service() {
         PopupOverlaySlot("https://appassets.androidplatform.net/balloon.html?scope=$scopeId&overlay=1")
       }
       val (anchorX, anchorY) = anchorForScopeDp(scopeId)
-      val w = if (widthDp > 0.0) widthDp else 240.0
-      val h = if (heightDp > 0.0) heightDp else 140.0
-      val xDp = slot.params?.let {
-        val d = resources.displayMetrics.density.takeIf { d0 -> d0 > 0f } ?: 1f
-        it.x / d.toDouble()
-      } ?: (anchorX - w - 8.0).coerceAtLeast(8.0)
-      val yDp = slot.params?.let {
-        val d = resources.displayMetrics.density.takeIf { d0 -> d0 > 0f } ?: 1f
-        it.y / d.toDouble()
-      } ?: (anchorY - h - 8.0).coerceAtLeast(24.0)
+      val d = resources.displayMetrics.density.takeIf { d0 -> d0 > 0f } ?: 1f
+      val w = if (widthDp > 0.0) {
+        widthDp
+      } else {
+        slot.params?.let { it.width / d.toDouble() } ?: 240.0
+      }
+      val h = if (heightDp > 0.0) {
+        heightDp
+      } else {
+        slot.params?.let { it.height / d.toDouble() } ?: 140.0
+      }
+      val xDp = slot.params?.let { it.x / d.toDouble() } ?: (anchorX - w - 8.0).coerceAtLeast(8.0)
+      val yDp = slot.params?.let { it.y / d.toDouble() } ?: (anchorY - h - 8.0).coerceAtLeast(24.0)
       showPopupSlot(
         slot = slot,
         xDp = xDp,
@@ -680,7 +713,7 @@ class NanaiForegroundService : Service() {
     val eventLit = JSONObject.quote(eventName)
     val payloadLit = JSONObject.quote(payloadJson)
     view.evaluateJavascript(
-      "window.__NANAI_OVERLAY_EVENT_DISPATCH__ && window.__NANAI_OVERLAY_EVENT_DISPATCH__($eventLit, $payloadLit);",
+      "(function(){if(window.__NANAI_OVERLAY_EVENT_DISPATCH__){window.__NANAI_OVERLAY_EVENT_DISPATCH__($eventLit,$payloadLit);}else{window.__NANAI_PENDING_OVERLAY_EVENTS__=window.__NANAI_PENDING_OVERLAY_EVENTS__||[];window.__NANAI_PENDING_OVERLAY_EVENTS__.push({event:$eventLit,payload:$payloadLit});}})();",
       null
     )
   }
@@ -766,6 +799,7 @@ class NanaiForegroundService : Service() {
     var params: WindowManager.LayoutParams? = null
     var isLoaded: Boolean = false
     var pendingInitEvent: Pair<String, String>? = null
+    var wasVisibleBeforeHide: Boolean = false
 
     fun destroy(wm: WindowManager) {
       val view = webView
@@ -773,6 +807,7 @@ class NanaiForegroundService : Service() {
       params = null
       isLoaded = false
       pendingInitEvent = null
+      wasVisibleBeforeHide = false
       if (view != null) {
         try {
           wm.removeView(view)

@@ -234,15 +234,17 @@ export const settingsMethods = {
 		}
 		if (isNativeMultiWindow()) {
 			const activeTheme = app.currentBalloonTheme || "default";
+			const htmlContent = balloonText?.innerHTML || text;
 			invoke("show_balloon_window", {
-				params: { scopeId, theme: activeTheme },
+				params: { scopeId, theme: activeTheme, html: htmlContent },
 				scope_id: scopeId,
 				scopeId,
 				theme: activeTheme,
+				html: htmlContent,
 			})
 				.then(() => {
 					emit(`update-balloon-content-${scopeId}`, {
-						html: balloonText?.innerHTML || text,
+						html: htmlContent,
 						theme: activeTheme,
 					});
 				})

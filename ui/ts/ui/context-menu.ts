@@ -2,6 +2,7 @@ import {
 	getOverlayWindowOrigin,
 	invoke,
 	isNativeMultiWindow,
+	isOverlayIpcAvailable,
 	isTauriAvailable,
 } from "../core/tauri-helper.js";
 import { InlineSubmenuController } from "./context-menu-inline-submenu.js";
@@ -285,7 +286,7 @@ document.querySelectorAll(".menu-item-wrapper").forEach((wrapper) => {
 });
 
 // 初期化時に親ウィンドウへ同期リクエスト & 保存済みテーマの即時適用
-globalThis.addEventListener("DOMContentLoaded", () => {
+function initContextMenu() {
 	syncInlineSubmenuModeClass();
 	try {
 		const savedTheme = localStorage.getItem("nanai_balloon_theme");
@@ -297,7 +298,13 @@ globalThis.addEventListener("DOMContentLoaded", () => {
 	}
 	dispatcher.dispatchAction("request-sync");
 	scheduleMenuWindowResize(true);
-});
+}
+
+if (typeof document !== "undefined" && document.readyState === "loading") {
+	globalThis.addEventListener("DOMContentLoaded", initContextMenu);
+} else {
+	initContextMenu();
+}
 
 // ショートカットキー対応 (T, B, R, P, O, D, A, C, Ctrl+I, Ctrl+W, Escape)
 document.addEventListener("keydown", (e) => {
@@ -321,6 +328,7 @@ globalThis.addEventListener("focus", () => {
 
 // メニューからフォーカスが外れた（blur）際、過渡的blurを除外して自然にメニューウィンドウを閉じる
 globalThis.addEventListener("blur", () => {
+	if (isOverlayIpcAvailable()) return;
 	if (hasActiveSubmenu) return;
 	if (!isTauriAvailable()) {
 		void dispatcher.dispatchAction("close-menu");

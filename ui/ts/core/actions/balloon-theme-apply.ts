@@ -150,7 +150,35 @@ export function applyBalloonScale(
 	return { scale, finalScale, percent };
 }
 
-function applyBalloonImageDimensions(
+export function computeProportionalBalloonDimensions(
+	naturalWidth: number,
+	naturalHeight: number,
+	viewportWidth = 0,
+	viewportHeight = 0,
+): { width: number; height: number } {
+	if (naturalWidth <= 0 || naturalHeight <= 0) {
+		return { width: 0, height: 0 };
+	}
+	let scale = 1;
+	if (viewportWidth > 32) {
+		const maxW = Math.max(120, viewportWidth - 24);
+		if (naturalWidth > maxW) {
+			scale = Math.min(scale, maxW / naturalWidth);
+		}
+	}
+	if (viewportHeight > 64) {
+		const maxH = Math.max(120, Math.floor(viewportHeight * 0.7));
+		if (naturalHeight > maxH) {
+			scale = Math.min(scale, maxH / naturalHeight);
+		}
+	}
+	return {
+		width: Math.max(1, Math.round(naturalWidth * scale)),
+		height: Math.max(1, Math.round(naturalHeight * scale)),
+	};
+}
+
+export function applyBalloonImageDimensions(
 	dataUrl: string,
 	targetEl: HTMLElement | null | undefined,
 	applyToRoot: boolean,
@@ -158,18 +186,35 @@ function applyBalloonImageDimensions(
 	if (!dataUrl || typeof Image === "undefined") return;
 	const img = new Image();
 	img.onload = () => {
-		const w = img.naturalWidth || img.width || 0;
-		const h = img.naturalHeight || img.height || 0;
-		if (w <= 0 || h <= 0) return;
+		const naturalW = img.naturalWidth || img.width || 0;
+		const naturalH = img.naturalHeight || img.height || 0;
+		if (naturalW <= 0 || naturalH <= 0) return;
+		const vw =
+			typeof globalThis.innerWidth === "number" ? globalThis.innerWidth : 0;
+		const vh =
+			typeof globalThis.innerHeight === "number" ? globalThis.innerHeight : 0;
+		const { width: w, height: h } = computeProportionalBalloonDimensions(
+			naturalW,
+			naturalH,
+			vw,
+			vh,
+		);
+		const applyVars = (el: HTMLElement | null | undefined) => {
+			if (!el?.style?.setProperty) return;
+			el.style.setProperty("--balloon-width", `${w}px`);
+			el.style.setProperty("--balloon-height", `${h}px`);
+			el.style.setProperty("--balloon-min-height", `${h}px`);
+			el.style.setProperty("--balloon-max-height", `${h}px`);
+		};
 		if (applyToRoot && typeof document !== "undefined") {
-			const root = document.documentElement;
-			root?.style?.setProperty?.("--balloon-width", `${w}px`);
-			root?.style?.setProperty?.("--balloon-height", `${h}px`);
-			root?.style?.setProperty?.("--balloon-min-height", `${h}px`);
+			applyVars(document.documentElement);
 		}
-		targetEl?.style?.setProperty?.("--balloon-width", `${w}px`);
-		targetEl?.style?.setProperty?.("--balloon-height", `${h}px`);
-		targetEl?.style?.setProperty?.("--balloon-min-height", `${h}px`);
+		applyVars(targetEl);
+		const inner =
+			typeof targetEl?.querySelector === "function"
+				? (targetEl.querySelector(".balloon") as HTMLElement | null)
+				: null;
+		applyVars(inner);
 	};
 	img.src = dataUrl;
 }

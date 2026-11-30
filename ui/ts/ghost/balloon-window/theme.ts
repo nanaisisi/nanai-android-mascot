@@ -560,7 +560,8 @@ export async function applyBalloonDescript({
 			dims.height > 0 ? dims.height : baseHeight,
 		);
 
-		const scopePrefix = scopeId === 1 ? "kero" : "sakura";
+		const scopePrefix =
+			scopeId === 0 ? "sakura" : scopeId === 1 ? "kero" : `char${scopeId}`;
 		const ww = parseInt(
 			props["wordwrappoint.x"] ||
 				props[`${scopePrefix}.wordwrappoint.x`] ||

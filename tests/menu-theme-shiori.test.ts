@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { assetCache } from "../ui/ts/core/asset-cache.js";
+import { menuBalloonDressupRenderer } from "../ui/ts/ui/renderers/menu-balloon-dressup-renderer.js";
 import {
 	extractEdgeColorFromImage,
 	menuThemeRenderer,
@@ -269,5 +270,89 @@ describe("menu-theme-renderer SHIORI Resource priority & edge-color fallback", (
 			(globalThis as unknown as { Image: typeof Image }).Image = origImage;
 			assetCache.clear("menu");
 		}
+	});
+
+	it("renderDressupSubmenu for scope >= 2 does not leak scope 0 sakura dressup items", () => {
+		const children: Array<{ innerHTML: string; className: string }> = [];
+		const container = {
+			innerHTML: "",
+			appendChild: (el: { innerHTML: string; className: string }) => {
+				children.push(el);
+			},
+		};
+		(
+			mockDoc as unknown as { getElementById: (id: string) => unknown }
+		).getElementById = (id: string) =>
+			id === "dressup-submenu" ? container : null;
+		(
+			mockDoc as unknown as { createElement: (tag: string) => unknown }
+		).createElement = () => ({
+			className: "",
+			innerHTML: "",
+			dataset: {},
+			addEventListener: vi.fn(),
+		});
+
+		const ctx = {
+			dispatcher: { dispatchAction: vi.fn() },
+			dressupData: null,
+		};
+		menuBalloonDressupRenderer.renderDressupSubmenu.call(
+			ctx,
+			{
+				sakura: {
+					categories: [
+						{ category: "帽子", parts: [{ part: "リボン", on: true }] },
+					],
+				},
+				kero: { categories: [] },
+			},
+			2,
+		);
+
+		expect(children).toHaveLength(1);
+		expect(children[0].innerHTML).toContain("(着せ替えパーツなし)");
+		expect(children[0].innerHTML).not.toContain("リボン");
+	});
+
+	it("renderDressupSubmenu for scope >= 2 does not leak scope 0 sakura dressup items", () => {
+		const children: Array<{ innerHTML: string; className: string }> = [];
+		const container = {
+			innerHTML: "",
+			appendChild: (el: { innerHTML: string; className: string }) => {
+				children.push(el);
+			},
+		};
+		(
+			mockDoc as unknown as { getElementById: (id: string) => unknown }
+		).getElementById = (id: string) =>
+			id === "dressup-submenu" ? container : null;
+		(
+			mockDoc as unknown as { createElement: (tag: string) => unknown }
+		).createElement = () => ({
+			className: "",
+			innerHTML: "",
+			dataset: {},
+			addEventListener: vi.fn(),
+		});
+
+		const ctx = {
+			dispatcher: { dispatchAction: vi.fn() },
+			dressupData: null,
+		};
+		menuBalloonDressupRenderer.renderDressupSubmenu.call(
+			ctx,
+			{
+				sakura: {
+					categories: [{ category: "帽子", parts: [{ part: "リボン", on: true }] }],
+				},
+				kero: { categories: [] },
+			},
+			2,
+		);
+
+		expect(children).toHaveLength(1);
+		expect(children[0].innerHTML).toContain("(着せ替えパーツなし)");
+		expect(children[0].innerHTML).not.toContain("リボン");
 	});
 });

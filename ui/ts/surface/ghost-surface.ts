@@ -258,21 +258,31 @@ export const ghostSurfaceMethods = {
 				);
 				tauriResult = await applyImageSrc(dataUrl, null, pnaUrl);
 			} catch (err) {
-				console.warn(
-					`⚠️ [Surface] load_surface_image 失敗 (scope=${scopeId}, surface=${surfaceId})、フォールバック(${fallbackSurface})へ移行:`,
-					err,
+				const sm = this.app?.surfaceManager;
+				const hasElements = Boolean(
+					sm?.elements?.[String(surfaceId)]?.length ||
+						sm?.shellManifest?.surfaces?.[String(surfaceId)]?.elements?.length,
 				);
-				try {
-					const fallbackUrl = await load(fallbackSurface);
-					tauriResult = await applyImageSrc(fallbackUrl);
-				} catch (_err) {
-					console.error(
-						`❌ [Surface] サーフィスフォールバックも失敗 (scope=${scopeId}, fallback=${fallbackSurface}):`,
-						_err,
+				if (hasElements) {
+					tauriResult = await applyImageSrc("", null, null);
+				}
+				if (!tauriResult) {
+					console.warn(
+						`⚠️ [Surface] load_surface_image 失敗 (scope=${scopeId}, surface=${surfaceId})、フォールバック(${fallbackSurface})へ移行:`,
+						err,
 					);
-					if (img) img.style.display = "none";
-					if (!isMain && slot) slot.style.display = "none";
-					return null;
+					try {
+						const fallbackUrl = await load(fallbackSurface);
+						tauriResult = await applyImageSrc(fallbackUrl);
+					} catch (_err) {
+						console.error(
+							`❌ [Surface] サーフィスフォールバックも失敗 (scope=${scopeId}, fallback=${fallbackSurface}):`,
+							_err,
+						);
+						if (img) img.style.display = "none";
+						if (!isMain && slot) slot.style.display = "none";
+						return null;
+					}
 				}
 			}
 

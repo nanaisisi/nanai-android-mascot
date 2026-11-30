@@ -178,3 +178,77 @@ test("android overlay renders scope 0 inline and delegates scope 1 to subchar wi
 		}
 	}
 });
+
+test("SurfaceManager defaults scope >= 2 to scope * 10 and composeSurfaceElements renders element-only surfaces without base PNG", async () => {
+	const { SurfaceManager } = await import(
+		"../ui/ts/surface/surface-manager.js"
+	);
+	const { surfaceRenderMethods } = await import(
+		"../ui/ts/surface/surface-render.js"
+	);
+	const sm = new SurfaceManager(null as never);
+	assert.equal(sm.currentSurfaceIdFor(0), 0);
+	assert.equal(sm.currentSurfaceIdFor(1), 10);
+	assert.equal(sm.currentSurfaceIdFor(2), 20);
+	assert.equal(sm.currentSurfaceIdFor(3), 30);
+
+	const origDoc = globalThis.document;
+	const origImage = globalThis.Image;
+	const drawImageCalls: Array<{ x: number; y: number }> = [];
+
+	class MockImage {
+		naturalWidth = 180;
+		naturalHeight = 320;
+		width = 180;
+		height = 320;
+		onload: (() => void) | null = null;
+		onerror: (() => void) | null = null;
+		set src(_v: string) {
+			this.onload?.();
+		}
+	}
+
+	globalThis.Image = MockImage as unknown as typeof Image;
+	globalThis.document = {
+		createElement: () => ({
+			width: 0,
+			height: 0,
+			getContext: () => ({
+				drawImage: (_img: unknown, x: number, y: number) => {
+					drawImageCalls.push({ x, y });
+				},
+			}),
+			toDataURL: () => "data:image/png;base64,ELEMENT_COMPOSED",
+		}),
+	} as unknown as Document;
+
+	try {
+		const ctx = {
+			baseCanvasCache: new Map(),
+			elements: {
+				"201": [
+					{ file: "surface0200.png", x: 0, y: 0, type: "overlay" },
+					{ file: "element0201.png", x: 94, y: 83, type: "overlay" },
+				],
+			},
+			baseWidth: 200,
+			baseHeight: 400,
+		};
+		const composed = await surfaceRenderMethods.composeSurfaceElements.call(
+			ctx as never,
+			201,
+			"",
+			async (file: string) => `data:image/png;base64,${file}`,
+			2,
+			null,
+		);
+		assert.equal(composed, "data:image/png;base64,ELEMENT_COMPOSED");
+		assert.deepEqual(drawImageCalls, [
+			{ x: 0, y: 0 },
+			{ x: 94, y: 83 },
+		]);
+	} finally {
+		globalThis.document = origDoc;
+		globalThis.Image = origImage;
+	}
+});

@@ -66,6 +66,20 @@ pub(crate) async fn dispatch_overlay_command(
                 parse_arg(&args, "ghostName").or_else(|_| parse_arg(&args, "ghost_name"))?;
             to_json(commands::shell::ghost::get_ghost_info(ghost_name, app_handle.clone()).await)
         }
+        "get_balloon_policy" => {
+            let ghost_name: String =
+                parse_arg(&args, "ghostName").or_else(|_| parse_arg(&args, "ghost_name"))?;
+            let shell_name: Option<String> =
+                parse_opt_arg(&args, "shellName").or_else(|| parse_opt_arg(&args, "shell_name"));
+            to_json(
+                commands::shell::ghost::get_balloon_policy(
+                    ghost_name,
+                    shell_name,
+                    app_handle.clone(),
+                )
+                .await,
+            )
+        }
         "get_ghost_readme" => {
             let ghost_name: String =
                 parse_arg(&args, "ghostName").or_else(|_| parse_arg(&args, "ghost_name"))?;

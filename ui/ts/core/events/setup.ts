@@ -1,4 +1,9 @@
 import {
+	type BalloonChoiceApp,
+	dispatchBalloonAnchor,
+	dispatchBalloonChoice,
+} from "../../ghost/balloon-choice-dispatch.js";
+import {
 	type CollisionOverlayController,
 	renderCollisionOverlayForScope,
 } from "../../surface/ghost-surface-dom.js";
@@ -702,6 +707,40 @@ export const setupMethods = {
 			} else {
 				clickApp.hideBalloon?.(scopeId, "close");
 			}
+		});
+
+		await listen("balloon-choice-selected", (event: unknown) => {
+			const payload = (
+				event as {
+					payload?: {
+						scopeId?: number;
+						choiceId?: string | null;
+						choiceText?: string | null;
+					};
+				}
+			)?.payload;
+			void dispatchBalloonChoice(
+				app as unknown as BalloonChoiceApp,
+				payload?.choiceId,
+				payload?.choiceText,
+			);
+		});
+
+		await listen("balloon-anchor-selected", (event: unknown) => {
+			const payload = (
+				event as {
+					payload?: {
+						scopeId?: number;
+						anchorId?: string | null;
+						anchorText?: string | null;
+					};
+				}
+			)?.payload;
+			void dispatchBalloonAnchor(
+				app as unknown as BalloonChoiceApp,
+				payload?.anchorId,
+				payload?.anchorText,
+			);
 		});
 
 		await listen("balloon-ready", (event: unknown) => {

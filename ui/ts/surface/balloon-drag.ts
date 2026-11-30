@@ -101,6 +101,12 @@ export class BalloonDragManager {
 			clientY: number,
 			targetEl: EventTarget | null,
 		) => {
+			const targetAsEl = targetEl as Element | null;
+			if (
+				targetAsEl?.closest?.("a, button, .balloon-choice-btn, .balloon-anchor")
+			) {
+				return false;
+			}
 			const tagName =
 				targetEl && "tagName" in targetEl
 					? String((targetEl as { tagName?: unknown }).tagName ?? "")

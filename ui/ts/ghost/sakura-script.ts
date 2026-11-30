@@ -16,6 +16,11 @@ import {
 	freeSakuraPlayerWasm,
 	stepSakuraPlayerWasm,
 } from "../core/wasm/wasm-sakura.js";
+import {
+	type BalloonChoiceApp,
+	dispatchBalloonAnchor,
+	dispatchBalloonChoice,
+} from "./balloon-choice-dispatch.js";
 
 export interface SyncObjectManagerLike {
 	set: (name: string) => void;
@@ -573,19 +578,15 @@ export class SakuraScriptPlayer {
 			btn.type = "button";
 			btn.className = "balloon-choice-btn";
 			btn.dataset.id = id;
+			btn.dataset.choiceId = id;
 			btn.textContent = title;
-			btn.addEventListener("click", () => {
-				this.clearAllBalloons(app);
-				if (app?.ghostController?.sendShioriEvent) {
-					void app.ghostController.sendShioriEvent("OnChoiceSelect", [
-						id,
-						title,
-					]);
-				}
-				if (!this.isLoopRunning && this.playerInstance) {
-					this.isLoopRunning = true;
-					this.scheduleNextStep(0);
-				}
+			btn.addEventListener("click", (e) => {
+				e.stopPropagation();
+				void dispatchBalloonChoice(
+					app as unknown as BalloonChoiceApp,
+					id,
+					title,
+				);
 			});
 			btn.addEventListener("mouseenter", () => {
 				if (app?.ghostController?.sendShioriEvent) {
@@ -684,16 +685,16 @@ export class SakuraScriptPlayer {
 			const a = document.createElement("a");
 			a.className = "balloon-anchor";
 			a.dataset.id = id;
+			a.dataset.anchorId = id;
 			a.textContent = title;
 			a.addEventListener("click", (e) => {
 				e.preventDefault();
-				this.clearAllBalloons(app);
-				if (app?.ghostController?.sendShioriEvent) {
-					void app.ghostController.sendShioriEvent("OnAnchorSelect", [
-						id,
-						title,
-					]);
-				}
+				e.stopPropagation();
+				void dispatchBalloonAnchor(
+					app as unknown as BalloonChoiceApp,
+					id,
+					title,
+				);
 			});
 			a.addEventListener("mouseenter", () => {
 				if (app?.ghostController?.sendShioriEvent) {

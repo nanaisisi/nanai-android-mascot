@@ -1,9 +1,9 @@
 //! ゴーストネットワーク更新実行コマンド
 
 use super::super::helpers::{
-    ReportProgressParams, read_dir_homeurl, report_progress, resolve_update_balloon_dir,
-    resolve_update_ghost_dir, resolve_update_headline_dir, resolve_update_plugin_dir,
-    validate_update_path,
+    ReportProgressParams, read_dir_homeurl, report_progress, resolve_target_ghost_name,
+    resolve_update_balloon_dir, resolve_update_ghost_dir, resolve_update_headline_dir,
+    resolve_update_plugin_dir, validate_update_path,
 };
 use super::check::{check_dir_update, check_ghost_update};
 use crate::commands::update::dau::*;
@@ -189,15 +189,7 @@ pub async fn update_shell(
     ghost_name: Option<String>,
     ghost_path: Option<String>,
 ) -> Result<UpdateExecutionResult, String> {
-    let target_ghost = if let Some(name) = ghost_name {
-        name
-    } else {
-        state
-            .current_ghost_name
-            .lock()
-            .clone()
-            .unwrap_or_else(|| "とらふぃっく☆とれいん".to_string())
-    };
+    let target_ghost = resolve_target_ghost_name(&state, ghost_name)?;
 
     let ghost_dir = resolve_update_ghost_dir(&target_ghost, ghost_path.as_deref(), &app_handle);
     let shell_dir = ghost_dir.join("shell").join(&shell_name);

@@ -15,6 +15,9 @@ license = "MIT OR Apache-2.0"
 name = "nanai_android_mascot_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
+[features]
+cacheless-menu = []
+
 [build-dependencies]
 tauri-build = { workspace = true }
 cc = { workspace = true }

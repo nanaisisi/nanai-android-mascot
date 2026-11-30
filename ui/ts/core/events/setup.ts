@@ -305,8 +305,20 @@ export const setupMethods = {
 			bind(targetEl, targetScopeId);
 			return;
 		}
-		bind(app.elements?.ghostDisplay, 0);
-		bind(app.elements?.keroDisplay, 1);
+		bind(
+			app.elements?.ghostDisplay ??
+				(typeof document !== "undefined"
+					? document.getElementById("ghost-display")
+					: null),
+			0,
+		);
+		bind(
+			app.elements?.keroDisplay ??
+				(typeof document !== "undefined"
+					? document.getElementById("kero-display")
+					: null),
+			1,
+		);
 
 		const bindBalloon = (
 			el: HTMLElement | null | undefined,

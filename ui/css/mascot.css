@@ -711,3 +711,37 @@ body.is-android-overlay .balloon {
 	height: 10px;
 	cursor: sw-resize;
 }
+
+/* バルーンマーカー類 (balloon-window.css と同等。非オーバーレイ画面用) */
+.clickwait-marker {
+	display: inline-block;
+	width: var(--balloon-clickwait-width, 16px);
+	height: var(--balloon-clickwait-height, 16px);
+	background-image: var(--balloon-clickwait-image, none);
+	background-repeat: no-repeat;
+	background-size: contain;
+	vertical-align: middle;
+	margin-left: 4px;
+}
+
+.balloon-marker {
+	display: inline-block;
+	width: var(--balloon-marker-width, 16px);
+	height: var(--balloon-marker-height, 16px);
+	background-image: var(--balloon-marker-image, none);
+	background-repeat: no-repeat;
+	background-size: contain;
+	vertical-align: middle;
+	margin: 0 2px;
+}
+
+.sstp-marker {
+	display: inline-block;
+	width: var(--balloon-sstpmarker-width, 16px);
+	height: var(--balloon-sstpmarker-height, 16px);
+	background-image: var(--balloon-sstpmarker-image, none);
+	background-repeat: no-repeat;
+	background-size: contain;
+	vertical-align: middle;
+	margin: 0 2px;
+}

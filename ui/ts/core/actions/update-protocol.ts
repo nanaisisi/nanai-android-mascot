@@ -295,6 +295,7 @@ export function createUpdateProgressHandler(
 	gc: UpdateGhostController | null | undefined,
 	onFailedFile?: (filePath: string) => void,
 	isOther: boolean = false,
+	onScript?: (script: string) => void,
 ) {
 	const eventMap = isOther
 		? OTHER_PROGRESS_PHASE_EVENTS
@@ -308,6 +309,25 @@ export function createUpdateProgressHandler(
 		if (evName && gc?.sendShioriEvent) {
 			void gc
 				.sendShioriEvent(evName, buildUpdateArgs(filePath))
+				.then((res) => {
+					if (!onScript || !res || typeof res !== "object") return;
+					const obj = res as {
+						status?: number;
+						value?: unknown;
+						script?: unknown;
+					};
+					if (obj.status !== undefined && obj.status !== 200) return;
+					const raw =
+						typeof obj.value === "string"
+							? obj.value
+							: typeof obj.script === "string"
+								? obj.script
+								: "";
+					const trimmed = raw.trim();
+					if (trimmed) {
+						onScript(trimmed);
+					}
+				})
 				.catch(() => {});
 		}
 		if ((phase === "md5-failed" || phase === "fileio-failed") && onFailedFile) {

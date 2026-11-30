@@ -299,6 +299,36 @@ pub(crate) async fn dispatch_overlay_command(
         "on_second_change" => to_json(commands::shiori_events::on_second_change().await),
         "get_shiori_status" => to_json(commands::shiori_status::get_shiori_status(state).await),
         "get_current_ghost" => to_json(commands::shiori_status::get_current_ghost(state).await),
+        "check_ghost_update" => {
+            let ghost_name: Option<String> =
+                parse_opt_arg(&args, "ghostName").or_else(|| parse_opt_arg(&args, "ghost_name"));
+            let ghost_path: Option<String> =
+                parse_opt_arg(&args, "ghostPath").or_else(|| parse_opt_arg(&args, "ghost_path"));
+            to_json(
+                commands::update::network::commands::check_ghost_update(
+                    state,
+                    app_handle.clone(),
+                    ghost_name,
+                    ghost_path,
+                )
+                .await,
+            )
+        }
+        "execute_ghost_update" => {
+            let ghost_name: Option<String> =
+                parse_opt_arg(&args, "ghostName").or_else(|| parse_opt_arg(&args, "ghost_name"));
+            let ghost_path: Option<String> =
+                parse_opt_arg(&args, "ghostPath").or_else(|| parse_opt_arg(&args, "ghost_path"));
+            to_json(
+                commands::update::network::commands::execute_ghost_update(
+                    state,
+                    app_handle.clone(),
+                    ghost_name,
+                    ghost_path,
+                )
+                .await,
+            )
+        }
         "request_overlay_permission" => {
             to_json(commands::android::request_overlay_permission().await)
         }

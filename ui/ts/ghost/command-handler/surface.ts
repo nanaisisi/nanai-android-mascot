@@ -83,7 +83,7 @@ async function handleAnimAddCommand(
 		const x = Number.parseInt(String(subArgs[2] ?? "0"), 10) || 0;
 		const y = Number.parseInt(String(subArgs[3] ?? "0"), 10) || 0;
 		const currentBase =
-			sm?.currentSurfaceIdFor?.(scope) ?? (scope === 1 ? 10 : 0);
+			sm?.currentSurfaceIdFor?.(scope) ?? (scope === 0 ? 0 : scope * 10);
 
 		if (targetSurface != null && gc?.updateSurface) {
 			const resolvedFile = sm?.resolveSurfaceNumber

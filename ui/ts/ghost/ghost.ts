@@ -41,6 +41,10 @@ export class GhostController {
 		event: string,
 		args?: unknown[],
 	) => Promise<unknown>;
+	declare requestShioriResource?: (
+		resource: string,
+		defaultVal?: string,
+	) => Promise<string>;
 	declare sendBalloonTimeoutNotify?: (
 		script: string,
 		scope?: string | number,

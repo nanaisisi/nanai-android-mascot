@@ -66,7 +66,7 @@ async function renderLayersToCanvas(
 		return null;
 	}
 	const [baseImg, ...layerImgs] = await Promise.all([
-		loadLayerImage(baseImgSrc),
+		baseImgSrc ? loadLayerImage(baseImgSrc) : Promise.resolve(null),
 		...layers.map((layer) =>
 			layer.file
 				? resolveImagePath(layer.file).then((resolved) =>
@@ -75,15 +75,22 @@ async function renderLayersToCanvas(
 				: Promise.resolve(null),
 		),
 	]);
-	if (!baseImg) return null;
+	const firstLayerImg = layerImgs.find((img): img is HTMLImageElement =>
+		Boolean(img),
+	);
+	if (!baseImg && !firstLayerImg) return null;
 
+	const sizeRefImg = baseImg || firstLayerImg;
 	const canvas = document.createElement("canvas");
-	canvas.width = baseImg.naturalWidth || baseImg.width || fallbackWidth;
-	canvas.height = baseImg.naturalHeight || baseImg.height || fallbackHeight;
+	canvas.width = sizeRefImg?.naturalWidth || sizeRefImg?.width || fallbackWidth;
+	canvas.height =
+		sizeRefImg?.naturalHeight || sizeRefImg?.height || fallbackHeight;
 	const ctx = canvas.getContext("2d");
 	if (!ctx) return null;
 
-	ctx.drawImage(baseImg, 0, 0);
+	if (baseImg) {
+		ctx.drawImage(baseImg, 0, 0);
+	}
 	for (let i = 0; i < layers.length; i++) {
 		const img = layerImgs[i];
 		if (img) {

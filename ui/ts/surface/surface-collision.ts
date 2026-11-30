@@ -295,7 +295,8 @@ export const surfaceCollisionMethods = {
 			surfaceId !== null && surfaceId !== undefined
 				? String(surfaceId)
 				: String(
-						this.currentSurfaceIdFor?.(scopeId) ?? (scopeId === 1 ? 10 : 0),
+						this.currentSurfaceIdFor?.(scopeId) ??
+							(scopeId === 0 ? 0 : scopeId * 10),
 					);
 		const colList = collectSurfaceCollisions(this, sid);
 		const iconRect = Array.isArray(this.iconRects?.[sid])
@@ -413,7 +414,8 @@ export const surfaceCollisionMethods = {
 			surfaceId !== null && surfaceId !== undefined
 				? String(surfaceId)
 				: String(
-						this.currentSurfaceIdFor?.(scopeId) ?? (scopeId === 1 ? 10 : 0),
+						this.currentSurfaceIdFor?.(scopeId) ??
+							(scopeId === 0 ? 0 : scopeId * 10),
 					);
 
 		const colList = this.collisions?.[sid] || this.collisions?.default || [];

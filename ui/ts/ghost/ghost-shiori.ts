@@ -282,6 +282,42 @@ export const ghostShioriMethods = {
 		}
 	},
 
+	async requestShioriResource(
+		this: GhostShioriContext,
+		resource: string,
+		defaultVal = "",
+	): Promise<string> {
+		if (!isTauriAvailable() || !resource) {
+			return defaultVal;
+		}
+		try {
+			const ghostName = this.currentGhost?.name || undefined;
+			const request = [
+				"GET SHIORI/3.0",
+				"Sender: Nanai",
+				"Charset: UTF-8",
+				`ID: ${resource}`,
+				"",
+				"",
+			].join("\r\n");
+			const rawRes = await invoke<Record<string, unknown> | string>(
+				"send_shiori_request",
+				{
+					request,
+					ghostId: ghostName,
+				},
+			);
+			const parsed =
+				typeof rawRes === "object" && rawRes !== null
+					? fromRustResponse(rawRes)
+					: null;
+			const val = typeof parsed?.value === "string" ? parsed.value.trim() : "";
+			return val || defaultVal;
+		} catch (_err) {
+			return defaultVal;
+		}
+	},
+
 	async sendTeachInput(this: GhostShioriContext, input: string) {
 		const resObj = await this.sendShioriEvent("OnTeach", [input]);
 		const res = resObj as {

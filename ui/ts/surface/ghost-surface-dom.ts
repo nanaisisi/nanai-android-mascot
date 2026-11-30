@@ -76,8 +76,14 @@ export async function applySurfaceImageToDom(
 		}
 	}
 
+	const hasSurfaceElements = Boolean(
+		controller.app?.surfaceManager?.elements?.[String(surfaceId)]?.length ||
+			controller.app?.surfaceManager?.shellManifest?.surfaces?.[
+				String(surfaceId)
+			]?.elements?.length,
+	);
 	if (
-		transparentSrc &&
+		(transparentSrc || hasSurfaceElements) &&
 		controller.app?.surfaceManager?.composeSurfaceElements
 	) {
 		try {
@@ -157,7 +163,7 @@ export async function applySurfaceImageToDom(
 		} catch (_e) {}
 	}
 
-	if (isStale()) return null;
+	if (isStale() || !transparentSrc) return null;
 
 	if (controller.currentSurfaces) {
 		controller.currentSurfaces.set(scopeId, transparentSrc);
@@ -235,9 +241,13 @@ function resolveSurfaceIdForScope(
 	if (charSurfaceIds?.[scopeId] !== undefined) {
 		return charSurfaceIds[scopeId];
 	}
-	return scopeId === 1
-		? ((sm?.keroSurfaceId as number | string | undefined) ?? 10)
-		: ((sm?.currentSurfaceId as number | string | undefined) ?? 0);
+	if (scopeId === 0) {
+		return (sm?.currentSurfaceId as number | string | undefined) ?? 0;
+	}
+	if (scopeId === 1) {
+		return (sm?.keroSurfaceId as number | string | undefined) ?? 10;
+	}
+	return scopeId * 10;
 }
 
 export function renderCollisionOverlayForScope(
@@ -330,7 +340,11 @@ export function renderCollisionOverlayForScope(
 		ghostDisplayEl ||
 		(typeof document.getElementById === "function"
 			? document.getElementById(
-					scopeId === 1 ? "kero-display" : "ghost-display",
+					scopeId === 0
+						? "ghost-display"
+						: scopeId === 1
+							? "kero-display"
+							: `char-display-${scopeId}`,
 				)
 			: null) ||
 		(typeof document.querySelector === "function"

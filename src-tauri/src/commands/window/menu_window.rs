@@ -1,15 +1,23 @@
 use tauri::Emitter;
 
-#[cfg(desktop)]
+#[cfg(all(desktop, not(feature = "cacheless-menu")))]
 static ACTIVE_MENU_SCOPE: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
-#[cfg(desktop)]
+#[cfg(all(desktop, not(feature = "cacheless-menu")))]
 static LAST_MAIN_MENU_WIDTH_BITS: std::sync::atomic::AtomicU64 =
     std::sync::atomic::AtomicU64::new(0);
-#[cfg(desktop)]
+#[cfg(all(desktop, not(feature = "cacheless-menu")))]
 static LAST_SUB_MENU_WIDTH_BITS: std::sync::atomic::AtomicU64 =
     std::sync::atomic::AtomicU64::new(0);
 
-#[cfg(desktop)]
+#[cfg(all(desktop, not(feature = "cacheless-menu")))]
+fn set_active_menu_scope(scope: i32) {
+    ACTIVE_MENU_SCOPE.store(scope, std::sync::atomic::Ordering::SeqCst);
+}
+
+#[cfg(all(desktop, feature = "cacheless-menu"))]
+fn set_active_menu_scope(_scope: i32) {}
+
+#[cfg(all(desktop, not(feature = "cacheless-menu")))]
 fn load_cached_menu_width(scope: i32) -> f64 {
     let slot = if scope <= 0 {
         &LAST_MAIN_MENU_WIDTH_BITS
@@ -26,8 +34,14 @@ fn load_cached_menu_width(scope: i32) -> f64 {
     220.0
 }
 
-#[cfg(desktop)]
-fn store_cached_menu_width(scope: i32, width: f64) {
+#[cfg(all(desktop, feature = "cacheless-menu"))]
+fn load_cached_menu_width(_scope: i32) -> f64 {
+    220.0
+}
+
+#[cfg(all(desktop, not(feature = "cacheless-menu")))]
+fn store_active_menu_width(width: f64) {
+    let scope = ACTIVE_MENU_SCOPE.load(std::sync::atomic::Ordering::SeqCst);
     let slot = if scope <= 0 {
         &LAST_MAIN_MENU_WIDTH_BITS
     } else {
@@ -35,6 +49,9 @@ fn store_cached_menu_width(scope: i32, width: f64) {
     };
     slot.store(width.to_bits(), std::sync::atomic::Ordering::SeqCst);
 }
+
+#[cfg(all(desktop, feature = "cacheless-menu"))]
+fn store_active_menu_width(_width: f64) {}
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ShowMenuWindowParams {
@@ -81,7 +98,7 @@ pub async fn show_menu_window(
         );
         use tauri::Manager;
         let menu_scope = scope.unwrap_or(0);
-        ACTIVE_MENU_SCOPE.store(menu_scope, std::sync::atomic::Ordering::SeqCst);
+        set_active_menu_scope(menu_scope);
         // Scope ごと（メイン / 2キャラ目以降）にキャッシュされた論理幅を使用（未計測時は 220.0）
         let win_width = load_cached_menu_width(menu_scope);
         let win_height = if menu_scope > 0 { 220.0 } else { 460.0 };
@@ -191,8 +208,7 @@ pub async fn resize_menu_window(
         use tauri::Manager;
         let w = width.clamp(150.0, 380.0);
         let h = height.clamp(100.0, 650.0);
-        let active_scope = ACTIVE_MENU_SCOPE.load(std::sync::atomic::Ordering::SeqCst);
-        store_cached_menu_width(active_scope, w);
+        store_active_menu_width(w);
         if let Some(menu_win) = _app_handle.get_webview_window("menu_window") {
             let _ = menu_win.set_size(tauri::Size::Logical(tauri::LogicalSize {
                 width: w,

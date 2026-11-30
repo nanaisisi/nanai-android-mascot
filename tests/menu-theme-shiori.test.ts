@@ -381,4 +381,49 @@ describe("menu-theme-renderer SHIORI Resource priority & edge-color fallback", (
 		expect(children[0].innerHTML).toContain("(着せ替えパーツなし)");
 		expect(children[0].innerHTML).not.toContain("リボン");
 	});
+
+	it("bypasses menu caches when cacheless mode is enabled without affecting character cache", async () => {
+		const origImage = globalThis.Image;
+		class MockImage {
+			naturalWidth = 24;
+			naturalHeight = 24;
+			onload: (() => void) | null = null;
+			onerror: (() => void) | null = null;
+			set src(_v: string) {
+				this.onload?.();
+			}
+		}
+		(globalThis as unknown as { Image: typeof Image }).Image =
+			MockImage as unknown as typeof Image;
+
+		try {
+			assetCache.setMenuCacheless(true);
+			expect(assetCache.isMenuCacheless()).toBe(true);
+
+			const menuImg = await assetCache.preload(
+				"https://example.com/cacheless_menu.png",
+				"menu-main",
+			);
+			expect(menuImg).not.toBeNull();
+			expect(assetCache.size("menu-main")).toBe(0);
+			expect(
+				assetCache.has("https://example.com/cacheless_menu.png", "menu-main"),
+			).toBe(false);
+			expect(
+				assetCache.get("https://example.com/cacheless_menu.png", "menu-main"),
+			).toBeNull();
+
+			await assetCache.preload(
+				"https://example.com/cacheless_char.png",
+				"character",
+			);
+			expect(
+				assetCache.has("https://example.com/cacheless_char.png", "character"),
+			).toBe(true);
+		} finally {
+			assetCache.setMenuCacheless(null);
+			assetCache.clear("character");
+			(globalThis as unknown as { Image: typeof Image }).Image = origImage;
+		}
+	});
 });

@@ -45,6 +45,10 @@ export default defineConfig({
 		__IS_ANDROID__: JSON.stringify(
 			process.env.TAURI_ENV_PLATFORM === "android",
 		),
+		__CACHELESS_MENU__: JSON.stringify(
+			process.env.NANAI_CACHELESS_MENU === "1" ||
+				process.env.VITE_CACHELESS_MENU === "1",
+		),
 	},
 	build: {
 		outDir: "../dist",

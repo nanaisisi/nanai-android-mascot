@@ -26,6 +26,12 @@ const overlayPending = new Map<
 	{ resolve: (v: unknown) => void; reject: (err: unknown) => void }
 >();
 const overlayEventListeners = new Map<string, Set<(event: unknown) => void>>();
+const overlayBufferedEvents = new Map<
+	string,
+	Array<{ event: string; payload: unknown }>
+>();
+const MAX_BUFFERED_OVERLAY_EVENTS = 20;
+const overlayInstanceId = Math.random().toString(36).slice(2, 10);
 let overlayReqSeq = 0;
 
 const gOverlay = globalThis as unknown as {
@@ -39,19 +45,31 @@ const gOverlay = globalThis as unknown as {
 		eventName: string,
 		payloadJson: string,
 	) => void;
+	__NANAI_PENDING_OVERLAY_EVENTS__?: Array<{
+		event: string;
+		payload: string;
+	}>;
 };
 
 gOverlay.__NANAI_OVERLAY_EVENT_DISPATCH__ = (
 	eventName: string,
 	payloadJson: string,
 ) => {
-	const listeners = overlayEventListeners.get(eventName);
-	if (!listeners || listeners.size === 0) return;
 	let payload: unknown = payloadJson;
 	try {
 		payload = JSON.parse(payloadJson);
 	} catch (_err) {}
 	const eventObj = { event: eventName, payload };
+	const listeners = overlayEventListeners.get(eventName);
+	if (!listeners || listeners.size === 0) {
+		const queue = overlayBufferedEvents.get(eventName) ?? [];
+		queue.push(eventObj);
+		if (queue.length > MAX_BUFFERED_OVERLAY_EVENTS) {
+			queue.shift();
+		}
+		overlayBufferedEvents.set(eventName, queue);
+		return;
+	}
 	for (const handler of Array.from(listeners)) {
 		try {
 			handler(eventObj);
@@ -60,6 +78,20 @@ gOverlay.__NANAI_OVERLAY_EVENT_DISPATCH__ = (
 		}
 	}
 };
+
+if (Array.isArray(gOverlay.__NANAI_PENDING_OVERLAY_EVENTS__)) {
+	const pending = gOverlay.__NANAI_PENDING_OVERLAY_EVENTS__.splice(0);
+	for (const item of pending) {
+		if (item && typeof item.event === "string") {
+			gOverlay.__NANAI_OVERLAY_EVENT_DISPATCH__(
+				item.event,
+				typeof item.payload === "string"
+					? item.payload
+					: JSON.stringify(item.payload ?? null),
+			);
+		}
+	}
+}
 
 gOverlay.__NANAI_OVERLAY_IPC_RESOLVE__ = (
 	reqId: string,
@@ -230,7 +262,7 @@ export async function invoke<T = unknown>(
 
 	try {
 		if (isOverlayIpcAvailable() && gOverlay.__NANAI_OVERLAY_IPC__?.invoke) {
-			const reqId = `ov_${++overlayReqSeq}`;
+			const reqId = `ov_${overlayInstanceId}_${++overlayReqSeq}`;
 			return await new Promise<T>((resolve, reject) => {
 				overlayPending.set(reqId, {
 					resolve: resolve as (v: unknown) => void,
@@ -295,6 +327,20 @@ export async function listen(
 			overlayEventListeners.set(event, set);
 		}
 		set.add(handler);
+		const buffered = overlayBufferedEvents.get(event);
+		if (buffered && buffered.length > 0) {
+			overlayBufferedEvents.delete(event);
+			queueMicrotask(() => {
+				for (const ev of buffered) {
+					if (!set?.has(handler)) break;
+					try {
+						handler(ev);
+					} catch (err) {
+						console.warn(`Overlay buffered event error (${event}):`, err);
+					}
+				}
+			});
+		}
 		return () => {
 			set?.delete(handler);
 		};

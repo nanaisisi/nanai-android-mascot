@@ -74,6 +74,7 @@ interface InteractionEvent {
 const MULTI_CLICK_DELAY = 350;
 const MULTI_CLICK_MAX_DISTANCE = 10;
 const DRAG_THRESHOLD = 5;
+const TOUCH_DRAG_THRESHOLD = 12;
 const GESTURE_MIN_DISTANCE = 20;
 const HOVER_DELAY = 300;
 const STROKE_THRESHOLD = 40;
@@ -234,7 +235,10 @@ function openCharacterMenu(
 			? screenY
 			: winY + safeClientY;
 
-	if (clientX !== undefined && clientX > 0 && winX > 0 && posX < winX) {
+	if (isOverlayIpcAvailable()) {
+		posX = winX + safeClientX;
+		posY = winY + safeClientY;
+	} else if (clientX !== undefined && clientX > 0 && winX > 0 && posX < winX) {
 		posX = winX + clientX;
 		posY = winY + safeClientY;
 	}
@@ -1134,8 +1138,16 @@ function initCharacterWindow() {
 			e.touches?.[0]?.clientY ??
 			e.changedTouches?.[0]?.clientY ??
 			0;
-		const screenX = e.screenX ?? clientX;
-		const screenY = e.screenY ?? clientY;
+		const screenX =
+			e.screenX ??
+			(e.touches?.[0] as { screenX?: number } | undefined)?.screenX ??
+			(e.changedTouches?.[0] as { screenX?: number } | undefined)?.screenX ??
+			clientX;
+		const screenY =
+			e.screenY ??
+			(e.touches?.[0] as { screenY?: number } | undefined)?.screenY ??
+			(e.changedTouches?.[0] as { screenY?: number } | undefined)?.screenY ??
+			clientY;
 		const device = normalizeDevice(e);
 
 		// 1. 右クリック (button === 2): ジェスチャー開始座標を記録し、離した時に距離判定を行う
@@ -1377,7 +1389,9 @@ function initCharacterWindow() {
 		const deltaX = clientX - startX;
 		const deltaY = clientY - startY;
 
-		if (!hasMoved && Math.hypot(deltaX, deltaY) > DRAG_THRESHOLD) {
+		const dragThreshold =
+			startDevice === "touch" ? TOUCH_DRAG_THRESHOLD : DRAG_THRESHOLD;
+		if (!hasMoved && Math.hypot(deltaX, deltaY) > dragThreshold) {
 			hasMoved = true;
 			if (!isOverlayIpcAvailable()) {
 				snapContextPromise = loadSnapContext();

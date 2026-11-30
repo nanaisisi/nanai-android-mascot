@@ -351,3 +351,71 @@ test("eventMethods covers edge branches in setupGhostInteractions (null element)
 	await new Promise((r) => setTimeout(r, 10));
 	assert.ok(true);
 });
+
+test("balloon-ready listener re-emits current balloon HTML for requested scope", async () => {
+	const gAny = globalThis as unknown as {
+		__NANAI_OVERLAY_IPC__?: {
+			invoke?: () => void;
+			emitEvent?: (eventName: string, payloadJson: string) => void;
+		};
+		__NANAI_OVERLAY_EVENT_DISPATCH__?: (
+			eventName: string,
+			payloadJson: string,
+		) => void;
+	};
+	const origOverlayIpc = gAny.__NANAI_OVERLAY_IPC__;
+	const emitted: Array<{ event: string; payload: unknown }> = [];
+	gAny.__NANAI_OVERLAY_IPC__ = {
+		invoke: () => {},
+		emitEvent: (eventName: string, payloadJson: string) => {
+			emitted.push({
+				event: eventName,
+				payload: JSON.parse(payloadJson),
+			});
+		},
+	};
+	try {
+		const mockApp = {
+			...eventMethods,
+			currentBalloonTheme: "nam",
+			interactionManager: { setupDragging() {} },
+			elements: {
+				balloonText: { innerHTML: "<span>Hello</span>", textContent: "Hello" },
+				keroBalloonText: {
+					innerHTML: "<span>Kero</span>",
+					textContent: "Kero",
+				},
+			},
+			ghostController: { currentSurfaces: new Map() },
+			syncMenuGhosts() {},
+			handleMenuAction() {},
+			hideMenu() {},
+		};
+		await mockApp.setupExternalMenuListeners();
+		gAny.__NANAI_OVERLAY_EVENT_DISPATCH__?.(
+			"balloon-ready",
+			JSON.stringify({ scopeId: 0 }),
+		);
+		gAny.__NANAI_OVERLAY_EVENT_DISPATCH__?.(
+			"balloon-ready",
+			JSON.stringify({ scopeId: 1 }),
+		);
+		await new Promise((r) => setTimeout(r, 10));
+		assert.deepEqual(emitted, [
+			{
+				event: "update-balloon-content-0",
+				payload: { html: "<span>Hello</span>", theme: "nam" },
+			},
+			{
+				event: "update-balloon-content-1",
+				payload: { html: "<span>Kero</span>", theme: "nam" },
+			},
+		]);
+	} finally {
+		if (origOverlayIpc === undefined) {
+			delete gAny.__NANAI_OVERLAY_IPC__;
+		} else {
+			gAny.__NANAI_OVERLAY_IPC__ = origOverlayIpc;
+		}
+	}
+});

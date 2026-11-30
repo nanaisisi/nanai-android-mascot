@@ -197,4 +197,39 @@ describe("Android overlay IPC", () => {
 		await startDraggingWindow();
 		assert.equal(startDraggingCalls, 1);
 	});
+
+	test("overlay invoke generates unique non-sequential reqIds and buffers early events until listen()", async () => {
+		delete globalThis.__TAURI_INTERNALS__;
+		const reqIds: string[] = [];
+
+		g.__NANAI_OVERLAY_IPC__ = {
+			invoke: (reqId) => {
+				reqIds.push(reqId);
+				queueMicrotask(() => {
+					g.__NANAI_OVERLAY_IPC_RESOLVE__?.(reqId, true, "null");
+				});
+			},
+		};
+
+		await invoke("get_current_ghost");
+		await invoke("get_current_ghost");
+		assert.equal(reqIds.length, 2);
+		assert.notEqual(reqIds[0], reqIds[1]);
+		assert.match(reqIds[0], /^ov_[a-z0-9]+_\d+$/);
+
+		// Dispatch before listen() is registered -> buffered and replayed on listen()
+		g.__NANAI_OVERLAY_EVENT_DISPATCH__?.(
+			"balloon-update",
+			JSON.stringify({ scopeId: 0, html: "<p>Early</p>" }),
+		);
+
+		const replayed: unknown[] = [];
+		const unlisten = await listen("balloon-update", (ev) => {
+			replayed.push((ev as { payload: unknown }).payload);
+		});
+		await new Promise((r) => setTimeout(r, 10));
+		unlisten();
+
+		assert.deepEqual(replayed, [{ scopeId: 0, html: "<p>Early</p>" }]);
+	});
 });

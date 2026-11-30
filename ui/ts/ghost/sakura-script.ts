@@ -2,6 +2,7 @@
  * SakuraScriptPlayer facade (powered by Pure Rust / WASM core SakuraPlayerEngine)
  */
 import type { NanaiAndroidMascotApp } from "../../main.js";
+import { applyBalloonImageDimensions } from "../core/actions/balloon-theme-apply.js";
 import { recordScriptLog } from "../core/diagnostics/script-log.js";
 import {
 	emit,
@@ -500,6 +501,7 @@ export class SakuraScriptPlayer {
 								cssUrl,
 							);
 						}
+						applyBalloonImageDimensions(bgImage, dispEl, scope === 0);
 					}
 				})
 				.catch(() => {});

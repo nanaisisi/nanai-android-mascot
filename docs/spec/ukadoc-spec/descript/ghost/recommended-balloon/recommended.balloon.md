@@ -1,8 +1,8 @@
-# recommended.balloon,バルーン名
+﻿# recommended.balloon,バルーン名
 
 - **規格**: [recommended.balloon.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/recommended-balloon/) (ukadoc-spec/descript/ghost/recommended-balloon/recommended.balloon.md)
 - **検索語**: recommended.balloon
-- **対応状況**: ⚠️ 一部対応
+- **対応状況**: ✅ 実装済
 
 ## 突合結果
 

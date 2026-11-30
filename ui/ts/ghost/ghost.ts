@@ -1,3 +1,4 @@
+import { fetchBalloonPolicy } from "../core/actions/balloon-recommend-guard.js";
 import { AppConfig } from "../core/config.js";
 import {
 	convertFileSrc,
@@ -304,8 +305,12 @@ export class GhostController {
 						);
 					}
 					// 一旦、読み込んだゴーストのバルーンを使用する形にする
-					if (info.recommended_balloon) {
-						await this.app.setBalloonTheme?.(info.recommended_balloon);
+					const initialShell =
+						this.shells[0] || AppConfig.paths.fallbackShellName;
+					const policy = await fetchBalloonPolicy(ghost.name, initialShell);
+					const balloonName = policy?.effective ?? info.recommended_balloon;
+					if (balloonName) {
+						await this.app.setBalloonTheme?.(balloonName);
 					}
 				}
 			} catch (_e) {
@@ -360,6 +365,32 @@ export class GhostController {
 		} catch (_e) {}
 	}
 
+	/** シェルごとの最後のバルーン (ユーザーがそのシェルで切り替えた履歴の代わり) */
+	private shellBalloonHistory = new Map<string, string>();
+
+	/**
+	 * [標準と推奨の使い分け] シェル切り替え時のバルーン決定:
+	 * シェルで切り替えた履歴 ＞ ゴーストの推奨 ＞ シェルの標準 ＞ ゴーストの標準
+	 */
+	private async applyBalloonForShellChange(
+		prevShell: string,
+		shellName: string,
+	) {
+		const ghostName = this.currentGhost?.name;
+		if (!ghostName || !this.app?.setBalloonTheme) return;
+		try {
+			const current = localStorage.getItem("nanai_balloon_theme");
+			if (current)
+				this.shellBalloonHistory.set(`${ghostName}/${prevShell}`, current);
+			const history = this.shellBalloonHistory.get(`${ghostName}/${shellName}`);
+			const policy = history
+				? null
+				: await fetchBalloonPolicy(ghostName, shellName);
+			const target = history ?? policy?.effective;
+			if (target && target !== current) await this.app.setBalloonTheme(target);
+		} catch (_e) {}
+	}
+
 	async selectShell(shellName: string) {
 		const prevShell = this.currentShell || "";
 		this.currentShell = shellName;
@@ -390,6 +421,9 @@ export class GhostController {
 			} catch (_e) {}
 			await this.updateSurface(0, 0);
 			await this.updateSurface(10, 1);
+			if (prevShell && prevShell !== shellName) {
+				await this.applyBalloonForShellChange(prevShell, shellName);
+			}
 			if (prevShell && prevShell !== shellName && this.sendShioriEvent) {
 				try {
 					await this.sendShioriEvent("OnShellChanged", [shellName, prevShell]);

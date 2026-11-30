@@ -31,6 +31,7 @@ pub fn get_invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool {
         commands::shell::balloon::get_balloon_thumbnail,
         commands::shell::ghost::uninstall_ghost,
         commands::shell::ghost::get_ghost_info,
+        commands::shell::ghost::get_balloon_policy,
         commands::shell::ghost::load_shiori_menu_bitmap,
         commands::shell::ghost::get_ghost_readme,
         commands::shell::ghost::get_ghost_terms,

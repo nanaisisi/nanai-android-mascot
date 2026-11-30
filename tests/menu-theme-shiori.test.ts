@@ -198,7 +198,8 @@ describe("menu-theme-renderer SHIORI Resource priority & edge-color fallback", (
 	});
 
 	it("evicts oldest menu cache entries past limit and clears menu cache on shell switch without async race", async () => {
-		assetCache.clear("menu");
+		assetCache.clear("menu-main");
+		assetCache.clear("menu-sub");
 		const origImage = globalThis.Image;
 		const pendingResolvers: Array<() => void> = [];
 
@@ -227,28 +228,46 @@ describe("menu-theme-renderer SHIORI Resource priority & edge-color fallback", (
 		try {
 			// メニューキャッシュ上限 (16) を超えた場合に最古エントリが破棄されること
 			for (let i = 0; i < 18; i++) {
-				await assetCache.preload(`https://example.com/m_${i}.png`, "menu");
+				await assetCache.preload(`https://example.com/m_${i}.png`, "menu-main");
 			}
-			expect(assetCache.size("menu")).toBe(16);
-			expect(assetCache.has("https://example.com/m_0.png", "menu")).toBe(false);
-			expect(assetCache.has("https://example.com/m_1.png", "menu")).toBe(false);
-			expect(assetCache.has("https://example.com/m_17.png", "menu")).toBe(true);
+			expect(assetCache.size("menu-main")).toBe(16);
+			expect(assetCache.has("https://example.com/m_0.png", "menu-main")).toBe(
+				false,
+			);
+			expect(assetCache.has("https://example.com/m_1.png", "menu-main")).toBe(
+				false,
+			);
+			expect(assetCache.has("https://example.com/m_17.png", "menu-main")).toBe(
+				true,
+			);
+
+			// Scope 1+ (2キャラクター目以降) のキャッシュは独立して保持されること
+			await assetCache.preload("https://example.com/sub_0.png", "menu-sub");
+			expect(assetCache.size("menu-sub")).toBe(1);
 
 			// シェルA（遅延ロード）を適用し、完了前にシェルBへ切り替えた場合
-			menuThemeRenderer.applyShellTheme({
-				path: "C:/ghosts/ghost_a/shell/master",
-				menu_theme: {
-					background_bitmap: "slow_old_bg.png",
-					background_color: "rgb(10, 10, 10)",
+			menuThemeRenderer.applyShellTheme(
+				{
+					path: "C:/ghosts/ghost_a/shell/master",
+					menu_theme: {
+						background_bitmap: "slow_old_bg.png",
+						background_color: "rgb(10, 10, 10)",
+					},
 				},
-			});
-			menuThemeRenderer.applyShellTheme({
-				path: "C:/ghosts/ghost_b/shell/master",
-				menu_theme: {
-					background_bitmap: "fast_new_bg.png",
-					background_color: "rgb(200, 210, 220)",
+				null,
+				0,
+			);
+			menuThemeRenderer.applyShellTheme(
+				{
+					path: "C:/ghosts/ghost_b/shell/master",
+					menu_theme: {
+						background_bitmap: "fast_new_bg.png",
+						background_color: "rgb(200, 210, 220)",
+					},
 				},
-			});
+				null,
+				0,
+			);
 
 			// 遅延していたシェルAの onload を発火しても、シェルBのスタイルが上書きされないこと
 			for (const flush of pendingResolvers) {
@@ -263,12 +282,17 @@ describe("menu-theme-renderer SHIORI Resource priority & edge-color fallback", (
 			);
 			expect(style.getPropertyValue("--balloon-bg")).toBe("rgb(200, 210, 220)");
 			// 古いシェル用の m_* キャッシュはシェル切替時にクリアされていること
-			expect(assetCache.has("https://example.com/m_17.png", "menu")).toBe(
+			expect(assetCache.has("https://example.com/m_17.png", "menu-main")).toBe(
 				false,
+			);
+			// Scope 0 のシェル切替で Scope 1+ のキャッシュが消えないこと
+			expect(assetCache.has("https://example.com/sub_0.png", "menu-sub")).toBe(
+				true,
 			);
 		} finally {
 			(globalThis as unknown as { Image: typeof Image }).Image = origImage;
-			assetCache.clear("menu");
+			assetCache.clear("menu-main");
+			assetCache.clear("menu-sub");
 		}
 	});
 
@@ -344,7 +368,9 @@ describe("menu-theme-renderer SHIORI Resource priority & edge-color fallback", (
 			ctx,
 			{
 				sakura: {
-					categories: [{ category: "帽子", parts: [{ part: "リボン", on: true }] }],
+					categories: [
+						{ category: "帽子", parts: [{ part: "リボン", on: true }] },
+					],
 				},
 				kero: { categories: [] },
 			},

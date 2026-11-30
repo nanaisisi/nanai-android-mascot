@@ -250,7 +250,7 @@ if (isTauriAvailable()) {
 					(s) =>
 						typeof s === "object" && s !== null && s.name === data.currentShell,
 				) || data.shells?.[0];
-			applyShellMenuTheme(activeShell, data.shioriMenuTheme);
+			applyShellMenuTheme(activeShell, data.shioriMenuTheme, dressupScope);
 			renderContent();
 		}
 	});
@@ -267,7 +267,7 @@ if (isTauriAvailable()) {
 					(s) =>
 						typeof s === "object" && s !== null && s.name === currentShellName,
 				) || cachedShells?.[0];
-			applyShellMenuTheme(activeShell, data.shioriMenuTheme);
+			applyShellMenuTheme(activeShell, data.shioriMenuTheme, dressupScope);
 			renderContent();
 		}
 	});

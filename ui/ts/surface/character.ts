@@ -37,6 +37,7 @@ import {
 	type SnapWindowRect,
 	saveCharacterBoundsForSnap,
 } from "./interaction/drag/snap.js";
+import { resolveContainedImageRect } from "./interaction/transparency.js";
 
 const urlParams = new URLSearchParams(globalThis.location.search);
 const scopeId = parseInt(urlParams.get("scope") || "0", 10);
@@ -73,6 +74,7 @@ interface InteractionEvent {
 
 const MULTI_CLICK_DELAY = 350;
 const MULTI_CLICK_MAX_DISTANCE = 10;
+const TOUCH_MULTI_CLICK_MAX_DISTANCE = 24;
 const DRAG_THRESHOLD = 5;
 const TOUCH_DRAG_THRESHOLD = 12;
 const GESTURE_MIN_DISTANCE = 20;
@@ -123,11 +125,26 @@ export function getImageRect(
 		typeof imgRect.height === "number" &&
 		imgRect.height > 0
 	) {
-		return {
+		const rawBox = {
 			left: imgRect.left ?? 0,
 			top: imgRect.top ?? 0,
 			width: imgRect.width,
 			height: imgRect.height,
+		};
+		const resolved =
+			naturalWidth > 0 && naturalHeight > 0
+				? resolveContainedImageRect(
+						rawBox,
+						naturalWidth,
+						naturalHeight,
+						"bottom",
+					)
+				: rawBox;
+		return {
+			left: resolved.left,
+			top: resolved.top,
+			width: resolved.width,
+			height: resolved.height,
 			naturalWidth,
 			naturalHeight,
 		};
@@ -191,10 +208,27 @@ function isTransparentPixel(
 	clientX: number,
 	clientY: number,
 ) {
-	const rect = img.getBoundingClientRect();
-	if (!rect.width || !rect.height || !img.naturalWidth || !img.naturalHeight) {
+	const rawRect = img.getBoundingClientRect();
+	if (
+		!rawRect.width ||
+		!rawRect.height ||
+		!img.naturalWidth ||
+		!img.naturalHeight
+	) {
 		return false;
 	}
+
+	const rect = resolveContainedImageRect(
+		{
+			left: rawRect.left ?? 0,
+			top: rawRect.top ?? 0,
+			width: rawRect.width,
+			height: rawRect.height,
+		},
+		img.naturalWidth,
+		img.naturalHeight,
+		"bottom",
+	);
 
 	const x = Math.floor((clientX - rect.left) * (img.naturalWidth / rect.width));
 	const y = Math.floor(
@@ -1614,11 +1648,15 @@ function initCharacterWindow() {
 
 		if (!hasMoved && !longPressTriggered) {
 			const now = Date.now();
+			const multiClickMaxDist =
+				device === "touch"
+					? TOUCH_MULTI_CLICK_MAX_DISTANCE
+					: MULTI_CLICK_MAX_DISTANCE;
 			const count =
 				lastLeftClick &&
 				now - lastLeftClick.time <= MULTI_CLICK_DELAY &&
 				Math.hypot(clientX - lastLeftClick.x, clientY - lastLeftClick.y) <=
-					MULTI_CLICK_MAX_DISTANCE
+					multiClickMaxDist
 					? lastLeftClick.count + 1
 					: 1;
 			lastLeftClick = { count, time: now, x: clientX, y: clientY };

@@ -333,9 +333,9 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			),
 		).toEqual({
 			left: 12,
-			top: 24,
+			top: 64,
 			width: 120,
-			height: 240,
+			height: 200,
 			naturalWidth: 300,
 			naturalHeight: 500,
 		});
@@ -1715,5 +1715,31 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 				gAny.__NANAI_OVERLAY_IPC__ = origOverlayIpc;
 			}
 		}
+	});
+
+	test("getImageRect resolves bottom-aligned contained image rect for letterboxed subchar", () => {
+		const rect = getImageRect(
+			{
+				getBoundingClientRect: () => ({
+					left: 0,
+					top: 0,
+					width: 140,
+					height: 260,
+				}),
+				naturalWidth: 100,
+				naturalHeight: 100,
+			},
+			null,
+		);
+		// 140x260 に 100x100 を object-fit: contain; object-position: center bottom 配置すると
+		// 描画領域は 140x140、top = 260 - 140 = 120 になる
+		assert.deepEqual(rect, {
+			left: 0,
+			top: 120,
+			width: 140,
+			height: 140,
+			naturalWidth: 100,
+			naturalHeight: 100,
+		});
 	});
 });

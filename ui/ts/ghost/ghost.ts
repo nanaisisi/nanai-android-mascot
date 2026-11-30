@@ -130,6 +130,7 @@ export class GhostController {
 	_secondSending?: boolean;
 	_previousGhostName?: string;
 	_currentLoadToken?: unknown;
+	_scanGhostsPromise?: Promise<GhostInfo[]>;
 	[key: string]: unknown;
 
 	constructor(app: import("../../main.js").NanaiAndroidMascotApp) {
@@ -201,17 +202,25 @@ export class GhostController {
 		if (!isTauriAvailable()) {
 			return this.ghosts;
 		}
-		try {
-			const result = await invoke<{ ghosts?: GhostInfo[] }>("scan_ghosts", {
-				ghostPath: AppConfig.paths.defaultGhostDir,
-			});
-			if (result && Array.isArray(result.ghosts)) {
-				this.ghosts = result.ghosts;
-			}
-		} catch (e) {
-			console.error("ゴーストスキャン失敗:", e);
+		if (this._scanGhostsPromise) {
+			return this._scanGhostsPromise;
 		}
-		return this.ghosts;
+		this._scanGhostsPromise = (async () => {
+			try {
+				const result = await invoke<{ ghosts?: GhostInfo[] }>("scan_ghosts", {
+					ghostPath: AppConfig.paths.defaultGhostDir,
+				});
+				if (result && Array.isArray(result.ghosts)) {
+					this.ghosts = result.ghosts;
+				}
+			} catch (e) {
+				console.error("ゴーストスキャン失敗:", e);
+			} finally {
+				this._scanGhostsPromise = undefined;
+			}
+			return this.ghosts;
+		})();
+		return this._scanGhostsPromise;
 	}
 
 	async scanAndLoadFirstGhost() {

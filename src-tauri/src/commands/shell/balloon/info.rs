@@ -1,8 +1,14 @@
 use crate::common::paths::{open_text_file, resolve_asset_path};
 use crate::ui_adapter::shell::Descript;
 use base64::Engine;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
+use std::sync::{LazyLock, Mutex};
+
+static BALLOON_SCAN_CACHE: LazyLock<Mutex<Option<Vec<BalloonInfo>>>> =
+    LazyLock::new(|| Mutex::new(None));
+static BALLOON_DIR_CACHE: LazyLock<Mutex<HashMap<String, PathBuf>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
 
 pub fn balloon_descript_map(dir: &Path) -> BTreeMap<String, String> {
     let descript = dir.join("descript.txt");
@@ -89,31 +95,17 @@ pub fn scan_balloons(app_handle: tauri::AppHandle) -> Result<Vec<BalloonInfo>, S
     let mut scanned_dirs = std::collections::HashSet::new();
 
     for base_dir in search_paths {
-        println!("🔍 [Balloon Scan] 探索ベースディレクトリ: {}", base_dir);
         if let Ok(resolved) = resolve_asset_path(&base_dir, &app_handle) {
-            println!(
-                "🔍 [Balloon Scan] 解決済みパス: {:?}, exists={}, is_dir={}",
-                resolved,
-                resolved.exists(),
-                resolved.is_dir()
-            );
             if resolved.exists()
                 && resolved.is_dir()
                 && let Ok(entries) = std::fs::read_dir(&resolved)
             {
                 for entry in entries.flatten() {
                     let path = entry.path();
-                    println!("📁 [Balloon Scan] エントリ発見: {:?}", path);
                     if path.is_dir() {
                         let dir_name = entry.file_name().to_string_lossy().to_string();
-                        println!("📂 [Balloon Scan] ディレクトリ名: {}", dir_name);
                         if !dir_name.starts_with('.') && scanned_dirs.insert(dir_name.clone()) {
                             let descript = balloon_descript_map(&path);
-                            println!(
-                                "📝 [Balloon Scan] descript プロパティ数: {}, path={:?}",
-                                descript.len(),
-                                path
-                            );
                             let name = descript
                                 .get("name")
                                 .cloned()
@@ -134,8 +126,6 @@ pub fn scan_balloons(app_handle: tauri::AppHandle) -> Result<Vec<BalloonInfo>, S
                     }
                 }
             }
-        } else {
-            println!("⚠️ [Balloon Scan] 解決失敗: {}", base_dir);
         }
     }
 
@@ -145,6 +135,13 @@ pub fn scan_balloons(app_handle: tauri::AppHandle) -> Result<Vec<BalloonInfo>, S
     }
     let mut result: Vec<_> = unique.into_values().collect();
     result.sort_by(|a, b| a.name.cmp(&b.name));
+
+    if let Ok(mut scan_cache) = BALLOON_SCAN_CACHE.lock() {
+        *scan_cache = Some(result.clone());
+    }
+    if let Ok(mut dir_cache) = BALLOON_DIR_CACHE.lock() {
+        dir_cache.clear();
+    }
 
     println!("🎉 [Balloon Scan] スキャン完了: 総数={}個", result.len());
     Ok(result)
@@ -267,23 +264,44 @@ fn resolve_candidate_balloon_dir(dir_name: &str, app_handle: &tauri::AppHandle) 
 }
 
 pub fn resolve_balloon_dir(name: &str, app_handle: &tauri::AppHandle) -> Result<PathBuf, String> {
-    println!("🔍 [Balloon] resolve_balloon_dir 呼び出し: name='{}'", name);
     let effective_name = if name.is_empty() || name.eq_ignore_ascii_case("default") {
         "nam"
     } else {
         name
     };
+    let norm_target = effective_name.trim().to_lowercase();
 
-    let scanned_opt = scan_balloons(app_handle.clone()).ok();
+    if let Ok(dir_cache) = BALLOON_DIR_CACHE.lock()
+        && let Some(cached) = dir_cache.get(&norm_target)
+        && cached.is_dir()
+    {
+        return Ok(cached.clone());
+    }
+
+    let cache_and_return = |resolved: PathBuf| -> Result<PathBuf, String> {
+        if let Ok(mut dir_cache) = BALLOON_DIR_CACHE.lock() {
+            dir_cache.insert(norm_target.clone(), resolved.clone());
+        }
+        Ok(resolved)
+    };
+
+    if let Some(resolved) = resolve_candidate_balloon_dir(effective_name, app_handle) {
+        return cache_and_return(resolved);
+    }
+
+    let cached_scan = BALLOON_SCAN_CACHE
+        .lock()
+        .ok()
+        .and_then(|guard| guard.clone());
+    let scanned_opt = cached_scan.or_else(|| scan_balloons(app_handle.clone()).ok());
     if let Some(ref scanned) = scanned_opt {
-        let norm_target = effective_name.trim().to_lowercase();
         for b in scanned {
             let b_dir = b.dir_name.trim().to_lowercase();
             let b_name = b.name.trim().to_lowercase();
             if (b_dir == norm_target || b_name == norm_target)
                 && let Some(resolved) = resolve_candidate_balloon_dir(&b.dir_name, app_handle)
             {
-                return Ok(resolved);
+                return cache_and_return(resolved);
             }
         }
         for b in scanned {
@@ -294,7 +312,7 @@ pub fn resolve_balloon_dir(name: &str, app_handle: &tauri::AppHandle) -> Result<
                 || b_name.contains(&norm_target))
                 && let Some(resolved) = resolve_candidate_balloon_dir(&b.dir_name, app_handle)
             {
-                return Ok(resolved);
+                return cache_and_return(resolved);
             }
         }
     }
@@ -336,7 +354,7 @@ pub fn resolve_balloon_dir(name: &str, app_handle: &tauri::AppHandle) -> Result<
         if let Ok(resolved) = resolve_asset_path(base, app_handle)
             && resolved.is_dir()
         {
-            return Ok(resolved);
+            return cache_and_return(resolved);
         }
     }
 
@@ -344,7 +362,7 @@ pub fn resolve_balloon_dir(name: &str, app_handle: &tauri::AppHandle) -> Result<
         && let Some(first) = scanned.first()
         && let Some(resolved) = resolve_candidate_balloon_dir(&first.dir_name, app_handle)
     {
-        return Ok(resolved);
+        return cache_and_return(resolved);
     }
 
     if let Ok(resolved_root) = resolve_asset_path("assets/balloon", app_handle)
@@ -354,7 +372,7 @@ pub fn resolve_balloon_dir(name: &str, app_handle: &tauri::AppHandle) -> Result<
         for entry in entries.flatten() {
             let p = entry.path();
             if p.is_dir() {
-                return Ok(p);
+                return cache_and_return(p);
             }
         }
     }

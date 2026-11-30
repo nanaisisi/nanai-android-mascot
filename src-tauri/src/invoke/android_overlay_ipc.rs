@@ -13,6 +13,7 @@ static OVERLAY_APP_HANDLE: OnceLock<tauri::AppHandle> = OnceLock::new();
 
 pub(crate) fn register_overlay_app_handle(app_handle: tauri::AppHandle) {
     let _ = OVERLAY_APP_HANDLE.set(app_handle);
+    commands::window::lifecycle::register_shutdown_hook(stop_overlay_service_for_exit);
 }
 
 fn get_overlay_app_handle() -> Option<tauri::AppHandle> {
@@ -605,7 +606,7 @@ fn call_service_hide_overlay() -> Result<(), String> {
     Ok(())
 }
 
-pub(crate) fn stop_overlay_service_for_exit() {
+fn stop_overlay_service_for_exit() {
     #[cfg(target_os = "android")]
     {
         let _ = call_service_static("stopAndExitFromNative", jni::jni_sig!(() -> void), &[]);

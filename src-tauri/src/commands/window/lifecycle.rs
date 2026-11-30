@@ -1,5 +1,11 @@
 use tauri::Manager;
 
+static ON_SHUTDOWN_HOOK: std::sync::OnceLock<fn()> = std::sync::OnceLock::new();
+
+pub(crate) fn register_shutdown_hook(hook: fn()) {
+    let _ = ON_SHUTDOWN_HOOK.set(hook);
+}
+
 /// デバッグ用のテストコマンド
 #[tauri::command]
 #[specta::specta]
@@ -34,8 +40,9 @@ pub fn shutdown_application(app_handle: &tauri::AppHandle) {
         let _ = engine.unload();
     }
 
-    #[cfg(target_os = "android")]
-    crate::invoke::android_overlay_ipc::stop_overlay_service_for_exit();
+    if let Some(hook) = ON_SHUTDOWN_HOOK.get() {
+        hook();
+    }
 
     #[cfg(windows)]
     {

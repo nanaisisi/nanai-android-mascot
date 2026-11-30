@@ -14,8 +14,17 @@ use std::path::Path;
 use super::descript::read_descript_file;
 use theme::extract_shell_menu_theme;
 
-/// ゴースト内の全シェル（shell/ 配下）をスキャン
+/// ゴースト内の全シェル（shell/ 配下）をスキャン（メニューテーマ画像含む）
 pub fn scan_shells_from_ghost(ghost_dir: &Path) -> Vec<ShellInfo> {
+    scan_shells_from_ghost_inner(ghost_dir, true)
+}
+
+/// ゴースト一覧スキャン用の軽量シェルスキャン（メニューテーマ画像の base64 読み込みを省略）
+pub(crate) fn scan_shells_from_ghost_metadata(ghost_dir: &Path) -> Vec<ShellInfo> {
+    scan_shells_from_ghost_inner(ghost_dir, false)
+}
+
+fn scan_shells_from_ghost_inner(ghost_dir: &Path, include_menu_theme: bool) -> Vec<ShellInfo> {
     let mut shells = Vec::new();
     let shell_base = nanai_vfs::resolve_vfs_path(ghost_dir, "shell")
         .filter(|p| p.is_dir())
@@ -52,7 +61,7 @@ pub fn scan_shells_from_ghost(ghost_dir: &Path) -> Vec<ShellInfo> {
                         }
                     }
 
-                    if !merged.is_empty() {
+                    if include_menu_theme && !merged.is_empty() {
                         menu_theme =
                             extract_shell_menu_theme(&merged, &path, &ghost_master_dir, ghost_dir);
                     }

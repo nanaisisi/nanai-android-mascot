@@ -31,6 +31,7 @@ export interface GhostInfo {
 	path?: string;
 	shells?: Array<string | GhostShellMeta>;
 	assets?: GhostAssets;
+	_shellsThemeLoaded?: boolean;
 	[key: string]: unknown;
 }
 
@@ -282,6 +283,7 @@ export class GhostController {
 					}
 					if (Array.isArray(info.shells) && info.shells.length > 0) {
 						ghost.shells = info.shells;
+						ghost._shellsThemeLoaded = true;
 						this.shells = info.shells.map((s) =>
 							typeof s === "object" && s !== null && "name" in s
 								? s.name

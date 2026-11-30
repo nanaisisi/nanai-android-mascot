@@ -35,6 +35,7 @@ interface SubmenuSyncGhostsPayload {
 	currentGhost?: MenuGhostItem | string | null;
 	shells?: MenuShellInput[];
 	currentShell?: string | null;
+	shioriMenuTheme?: Record<string, string> | null;
 	recentGhosts?: RecentGhostInput[];
 	plugins?: PluginMenuItem[];
 	dressup?: DressupMenuPayload | null;
@@ -44,6 +45,7 @@ interface SubmenuSyncGhostsPayload {
 interface SubmenuSyncShellsPayload {
 	shells?: MenuShellInput[];
 	currentShell?: string | null;
+	shioriMenuTheme?: Record<string, string> | null;
 }
 
 /**
@@ -248,7 +250,7 @@ if (isTauriAvailable()) {
 					(s) =>
 						typeof s === "object" && s !== null && s.name === data.currentShell,
 				) || data.shells?.[0];
-			applyShellMenuTheme(activeShell);
+			applyShellMenuTheme(activeShell, data.shioriMenuTheme);
 			renderContent();
 		}
 	});
@@ -265,7 +267,7 @@ if (isTauriAvailable()) {
 					(s) =>
 						typeof s === "object" && s !== null && s.name === currentShellName,
 				) || cachedShells?.[0];
-			applyShellMenuTheme(activeShell);
+			applyShellMenuTheme(activeShell, data.shioriMenuTheme);
 			renderContent();
 		}
 	});

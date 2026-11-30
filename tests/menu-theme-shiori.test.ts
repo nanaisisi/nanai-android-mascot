@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { assetCache } from "../ui/ts/core/asset-cache.js";
 import {
 	extractEdgeColorFromImage,
 	menuThemeRenderer,
@@ -193,5 +194,80 @@ describe("menu-theme-renderer SHIORI Resource priority & edge-color fallback", (
 		expect(style.getPropertyValue("--menu-sidebar-image")).toBe("");
 		expect(Array.from(mockDoc.body.classList)).not.toContain("has-sidebar");
 		expect(Array.from(mockDoc.body.classList)).toContain("menu-theme-ready");
+	});
+
+	it("evicts oldest menu cache entries past limit and clears menu cache on shell switch without async race", async () => {
+		assetCache.clear("menu");
+		const origImage = globalThis.Image;
+		const pendingResolvers: Array<() => void> = [];
+
+		class MockImage {
+			naturalWidth = 24;
+			naturalHeight = 24;
+			onload: (() => void) | null = null;
+			onerror: (() => void) | null = null;
+			private _src = "";
+			get src() {
+				return this._src;
+			}
+			set src(v: string) {
+				this._src = v;
+				if (v.includes("slow_old_bg.png")) {
+					pendingResolvers.push(() => this.onload?.());
+				} else {
+					this.onload?.();
+				}
+			}
+		}
+
+		(globalThis as unknown as { Image: typeof Image }).Image =
+			MockImage as unknown as typeof Image;
+
+		try {
+			// メニューキャッシュ上限 (16) を超えた場合に最古エントリが破棄されること
+			for (let i = 0; i < 18; i++) {
+				await assetCache.preload(`https://example.com/m_${i}.png`, "menu");
+			}
+			expect(assetCache.size("menu")).toBe(16);
+			expect(assetCache.has("https://example.com/m_0.png", "menu")).toBe(false);
+			expect(assetCache.has("https://example.com/m_1.png", "menu")).toBe(false);
+			expect(assetCache.has("https://example.com/m_17.png", "menu")).toBe(true);
+
+			// シェルA（遅延ロード）を適用し、完了前にシェルBへ切り替えた場合
+			menuThemeRenderer.applyShellTheme({
+				path: "C:/ghosts/ghost_a/shell/master",
+				menu_theme: {
+					background_bitmap: "slow_old_bg.png",
+					background_color: "rgb(10, 10, 10)",
+				},
+			});
+			menuThemeRenderer.applyShellTheme({
+				path: "C:/ghosts/ghost_b/shell/master",
+				menu_theme: {
+					background_bitmap: "fast_new_bg.png",
+					background_color: "rgb(200, 210, 220)",
+				},
+			});
+
+			// 遅延していたシェルAの onload を発火しても、シェルBのスタイルが上書きされないこと
+			for (const flush of pendingResolvers) {
+				flush();
+			}
+			await Promise.resolve();
+			await Promise.resolve();
+
+			const style = mockDoc.documentElement.style;
+			expect(style.getPropertyValue("--menu-bg-image")).toContain(
+				"fast_new_bg.png",
+			);
+			expect(style.getPropertyValue("--balloon-bg")).toBe("rgb(200, 210, 220)");
+			// 古いシェル用の m_* キャッシュはシェル切替時にクリアされていること
+			expect(assetCache.has("https://example.com/m_17.png", "menu")).toBe(
+				false,
+			);
+		} finally {
+			(globalThis as unknown as { Image: typeof Image }).Image = origImage;
+			assetCache.clear("menu");
+		}
 	});
 });

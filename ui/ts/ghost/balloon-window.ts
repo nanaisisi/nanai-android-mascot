@@ -6,6 +6,7 @@
 import {
 	emit,
 	invoke,
+	isOverlayWindow,
 	isTauriAvailable,
 	listen,
 } from "../core/tauri-helper.js";
@@ -379,6 +380,10 @@ export function initBalloonWindow() {
 	currentBalloonId = null;
 	currentSide = "auto";
 	applyingKey = null;
+
+	if (typeof document !== "undefined" && isOverlayWindow()) {
+		document.documentElement?.setAttribute?.("data-overlay", "1");
+	}
 
 	const balloonBox = document.getElementById("balloon-box");
 	const balloonText = document.getElementById("balloon-text");

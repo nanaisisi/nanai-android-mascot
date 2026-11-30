@@ -6,7 +6,11 @@ import { applyAssetProperties } from "../../core/actions/balloon-descript/assets
 import { applyFontProperties } from "../../core/actions/balloon-descript/font.js";
 import { applyLayoutProperties } from "../../core/actions/balloon-descript/layout.js";
 import { parseValidRect } from "../../core/actions/balloon-theme-dom.js";
-import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
+import {
+	invoke,
+	isOverlayWindow,
+	isTauriAvailable,
+} from "../../core/tauri-helper.js";
 import { processChromaKey } from "../../surface/surface-compositor.js";
 import { updateBalloonWindowScale } from "./scale.js";
 
@@ -127,6 +131,24 @@ export function getBalloonBaseDimensions(
 	);
 }
 
+export function computeOverlayFitScale(
+	width: number,
+	requestedScale: number,
+): number {
+	if (!isOverlayWindow()) return requestedScale;
+	const screenW =
+		typeof globalThis.screen?.width === "number" &&
+		globalThis.screen.width >= 200
+			? globalThis.screen.width
+			: 0;
+	if (screenW <= 0 || width <= 0) return requestedScale;
+	const maxWidth = Math.max(160, screenW - 16);
+	if (width * requestedScale > maxWidth) {
+		return +(maxWidth / width).toFixed(4);
+	}
+	return requestedScale;
+}
+
 export function resizeBalloonWindowForScale(
 	balloonBox: HTMLElement | null,
 	scopeId: number,
@@ -135,9 +157,14 @@ export function resizeBalloonWindowForScale(
 ) {
 	if (!isTauriAvailable()) return;
 	const { width, height } = getBalloonBaseDimensions(balloonBox, scopeId);
-	const finalScale = +((userScale || 1) * (dpiScale || 1)).toFixed(4);
-	const safeWidth = Math.ceil(width * finalScale + BALLOON_WINDOW_PADDING);
-	const safeHeight = Math.ceil(height * finalScale + BALLOON_WINDOW_PADDING);
+	const rawScale = +((userScale || 1) * (dpiScale || 1)).toFixed(4);
+	const finalScale = computeOverlayFitScale(width, rawScale);
+	if (isOverlayWindow() && finalScale !== rawScale) {
+		updateBalloonWindowScale(balloonBox, finalScale, 1);
+	}
+	const windowPadding = isOverlayWindow() ? 0 : BALLOON_WINDOW_PADDING;
+	const safeWidth = Math.ceil(width * finalScale + windowPadding);
+	const safeHeight = Math.ceil(height * finalScale + windowPadding);
 	void invoke("resize_balloon_window", {
 		params: {
 			scope_id: scopeId,

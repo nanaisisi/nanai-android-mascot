@@ -123,3 +123,21 @@ body.has-sidebar .menu-sidebar {
 	width: var(--menu-sidebar-width, 28px);
 	min-width: var(--menu-sidebar-min-width, 28px);
 }
+
+html[data-android-touch="1"] .submenu-window-container {
+	padding: 4px 0;
+	max-height: 100vh;
+	border-radius: 6px;
+}
+
+html[data-android-touch="1"] .submenu-window-container .menu-item {
+	padding: 0.35rem 0.65rem;
+	min-height: 30px;
+	min-width: 0;
+	font-size: var(--menu-font-size, 0.8125rem);
+	line-height: 1.25;
+}
+
+html[data-android-touch="1"] .submenu-window-container .menu-separator {
+	margin: 3px 6px;
+}

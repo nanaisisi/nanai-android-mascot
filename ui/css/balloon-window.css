@@ -25,6 +25,10 @@ body {
 	overflow: hidden;
 }
 
+html[data-overlay="1"] .balloon-window-container {
+	padding: 0;
+}
+
 .balloon {
 	position: relative;
 	flex: 0 0 auto;

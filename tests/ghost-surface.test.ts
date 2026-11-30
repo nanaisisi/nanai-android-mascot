@@ -252,3 +252,22 @@ test("SurfaceManager defaults scope >= 2 to scope * 10 and composeSurfaceElement
 		globalThis.Image = origImage;
 	}
 });
+
+test("high-numbered surfaces on scope 0 are not rerouted to scope 2 or other characters", async () => {
+	calls.length = 0;
+	const gc = makeController();
+	gc.app.wasmBridge = {
+		resolveScopeForSurface: (id: number) =>
+			id < 100 ? 0 : Math.floor(id / 100),
+	};
+
+	await gc.updateSurface(201, 0);
+
+	assert.equal(gc.currentSurfaces.get(0), "data:image/png;base64,201");
+	assert.equal(gc.currentSurfaces.has(2), false);
+	const emittedEvents = calls
+		.filter((c) => c.cmd === "plugin:event|emit")
+		.map((c) => (c.args as { event?: string }).event);
+	assert.ok(emittedEvents.includes("update-subchar-image-0"));
+	assert.ok(!emittedEvents.includes("update-subchar-image-2"));
+});

@@ -25,6 +25,7 @@ pub fn get_invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool {
         commands::shell::balloon::scan_balloons,
         commands::shell::balloon::list_balloons,
         commands::shell::balloon::balloon_manifest,
+        commands::shell::balloon::get_balloon_identity,
         commands::shell::balloon::load_balloon_image,
         commands::shell::balloon::load_balloon_ui_asset,
         commands::shell::balloon::get_balloon_readme,

@@ -133,3 +133,32 @@ pub fn merge_balloon_option_files(
         }
     }
 }
+
+#[derive(Debug, Clone, serde::Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct BalloonIdentity {
+    /// descript.txt の name (無ければディレクトリ名)
+    pub name: String,
+    /// バルーンディレクトリの絶対パス
+    pub path: String,
+}
+
+/// OnNotifySelfInfo の Reference5/6 (現在のバルーン名・絶対パス) 用。
+#[tauri::command]
+pub fn get_balloon_identity(
+    name: String,
+    app_handle: tauri::AppHandle,
+) -> Result<BalloonIdentity, String> {
+    let dir = resolve_balloon_dir(&name, &app_handle)?;
+    let map = balloon_descript_map(&dir);
+    let display = map
+        .get("name")
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or(name);
+    let path = crate::common::paths::clean_verbatim_path(&dir.to_string_lossy());
+    Ok(BalloonIdentity {
+        name: display,
+        path,
+    })
+}

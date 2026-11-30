@@ -6,8 +6,9 @@
 
 ## 突合結果
 
-OnBalloonChange SHIORIイベント送信処理を実装 (ui/js/ghost/shiori-notify.js -> sendShioriNotify)。
+バルーン切り替え時に `OnBalloonChange` SHIORI イベントを送信。Reference0 には `descript.txt` の `name`（取得できない場合はディレクトリ名）を渡す。Reference1（切り替え先バルーンパス）は未設定。
 
 ## 実装箇所
 
-- `ui/js/ghost/shiori-notify.js:16` `* - OnBalloonChange, OnBasewareUpdated, OnBasewareUpdating, OnBoot, OnCacheResto`
+- `ui/ts/core/actions/balloon-theme-apply.ts:386` `.then(() => gc.sendShioriEvent?.("OnBalloonChange", [balloonDisplayName]))`
+- `ui/ts/ghost/command-handler/ghost.ts:76` `await gc.sendShioriEvent("OnBalloonChange", [name, fromBalloon]);`

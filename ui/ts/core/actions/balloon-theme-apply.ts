@@ -31,6 +31,7 @@ export interface BalloonThemeManagerInterface {
 				beforeY: number,
 			) => unknown;
 			sendShioriEvent?: (event: string, args?: string[]) => unknown;
+			sendSelfInfoNotify?: () => Promise<unknown>;
 			[key: string]: unknown;
 		};
 		showBalloon?: (message: string) => unknown;
@@ -286,12 +287,17 @@ export async function setBalloonThemeImpl(
 
 	manager.clearValidRectCache();
 	manager.resetDescript();
+	// OnBalloonChange の Reference0 は descript.txt の name (ディレクトリ名ではない)
+	let balloonDisplayName = themeName;
 	if (isTauriAvailable()) {
 		try {
 			const props = (await invoke("balloon_manifest", {
 				name: themeName,
 			})) as Record<string, string>;
 			if (props && typeof props === "object") {
+				if (typeof props.name === "string" && props.name.trim()) {
+					balloonDisplayName = props.name.trim();
+				}
 				manager.app?.applyBalloonDescript?.(props);
 
 				const applyBgCss = (dataUrl: string) => {
@@ -374,7 +380,10 @@ export async function setBalloonThemeImpl(
 	// UKADOC 準拠: OnBalloonChange イベント送信
 	const gc = manager.app?.ghostController;
 	if (gc?.sendShioriEvent) {
-		void Promise.resolve(gc.sendShioriEvent("OnBalloonChange", [themeName]))
+		// NOTIFY OnNotifySelfInfo (Reference5/6 = 新しいバルーン名/パス) を先に送る
+		void Promise.resolve(gc.sendSelfInfoNotify?.())
+			.catch(() => {})
+			.then(() => gc.sendShioriEvent?.("OnBalloonChange", [balloonDisplayName]))
 			.then((res: unknown) => {
 				const script =
 					typeof res === "string"

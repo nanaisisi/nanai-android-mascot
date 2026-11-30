@@ -6,11 +6,10 @@
 
 ## 突合結果
 
-実装コードに「OnNotifySelfInfo」が見つからない。
-
+`OnNotifySelfInfo`（Reference0〜6: ゴースト名 / 本体側名 / 相方側名 / シェル名 / シェル絶対パス / バルーン名 / バルーン絶対パス）を実装済み。起動時（`sendBootNotifyEvents`）およびバルーン・シェル切り替え時に `get_balloon_identity` で `descript.txt` の `name` と絶対パスを取得して送信する。
 
 ## 実装箇所
 
-- `ui/js/ghost/shiori-notify.js:16` `* - OnNotifyOSInfo, OnNotifySelfInfo, OnNotifyBalloonInfo`
-- `ui/js/ghost/shiori-notify.js:76` `* 自身（ゴースト本体）情報通知 (OnNotifySelfInfo) を送信 (UKADOC 規格準拠)`
-- `ui/js/ghost/shiori-notify.js:87` `return await this.sendShioriNotify("OnNotifySelfInfo", [`
+- `ui/ts/ghost/shiori-notify/environment.ts:38` `return await this.sendShioriNotify("OnNotifySelfInfo", [`
+- `ui/ts/ghost/shiori-notify/ghost-lifecycle/boot.ts:71` `async sendSelfInfoNotify(this: BootContext)`
+- `src-tauri/src/commands/shell/balloon/manifest.rs:148` `pub fn get_balloon_identity(`

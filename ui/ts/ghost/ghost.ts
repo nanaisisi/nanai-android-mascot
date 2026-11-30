@@ -423,6 +423,11 @@ export class GhostController {
 			await this.updateSurface(10, 1);
 			if (prevShell && prevShell !== shellName) {
 				await this.applyBalloonForShellChange(prevShell, shellName);
+				try {
+					await (
+						this as unknown as { sendSelfInfoNotify?: () => Promise<unknown> }
+					).sendSelfInfoNotify?.();
+				} catch (_e) {}
 			}
 			if (prevShell && prevShell !== shellName && this.sendShioriEvent) {
 				try {

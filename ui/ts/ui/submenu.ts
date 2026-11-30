@@ -7,6 +7,8 @@ import { AppConfig } from "../core/config.js";
 import {
 	emit,
 	invoke,
+	isAndroidMobile,
+	isOverlayIpcAvailable,
 	isTauriAvailable,
 	listen,
 } from "../core/tauri-helper.js";
@@ -64,6 +66,13 @@ let cachedBalloons: BalloonMenuItem[] = [];
 let currentBalloonTheme: string | null = null;
 let cachedRecentGhosts: RecentGhostInput[] = [];
 let cachedPlugins: PluginMenuItem[] = [];
+
+if (
+	typeof document !== "undefined" &&
+	(isAndroidMobile() || isOverlayIpcAvailable())
+) {
+	document.documentElement?.setAttribute?.("data-android-touch", "1");
+}
 
 /**
  * サブメニューのアクションをイベントとして送信
@@ -141,8 +150,13 @@ export function computeSubmenuWindowSize(): {
 	if (!rect || rect.width <= 0 || rect.height <= 0) {
 		return null;
 	}
+	const scrollHeight =
+		typeof container?.scrollHeight === "number" && container.scrollHeight > 0
+			? container.scrollHeight
+			: 0;
+	const measuredHeight = Math.max(rect.height, scrollHeight);
 	const width = Math.min(360, Math.max(120, Math.ceil(rect.width)));
-	const height = Math.min(520, Math.max(32, Math.ceil(rect.height)));
+	const height = Math.min(520, Math.max(32, Math.ceil(measuredHeight)));
 	return { width, height };
 }
 

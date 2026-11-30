@@ -1,6 +1,7 @@
 import {
 	getOverlayWindowOrigin,
 	invoke,
+	isAndroidMobile,
 	isNativeMultiWindow,
 	isOverlayIpcAvailable,
 	isTauriAvailable,
@@ -26,6 +27,11 @@ function syncInlineSubmenuModeClass() {
 		document.body?.classList?.remove?.("inline-submenu-mode");
 	} else {
 		document.body?.classList?.add?.("inline-submenu-mode");
+	}
+	if (isAndroidMobile() || isOverlayIpcAvailable()) {
+		document.documentElement?.setAttribute?.("data-android-touch", "1");
+	} else {
+		document.documentElement?.removeAttribute?.("data-android-touch");
 	}
 }
 syncInlineSubmenuModeClass();
@@ -377,9 +383,16 @@ export function computeMenuWindowSize(): {
 		measuredWidth = Math.ceil(bodyWidth);
 	}
 
+	const containerScrollHeight =
+		typeof (container as HTMLElement | null)?.scrollHeight === "number"
+			? (container as HTMLElement).scrollHeight
+			: 0;
 	const rawHeight =
 		containerRect && containerRect.height > 0
-			? containerRect.height
+			? Math.max(
+					containerRect.height,
+					containerScrollHeight > 0 ? containerScrollHeight + 2 : 0,
+				)
 			: document.body?.scrollHeight ||
 				document.documentElement?.scrollHeight ||
 				0;

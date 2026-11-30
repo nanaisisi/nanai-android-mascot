@@ -61,8 +61,8 @@ export function setupContextMenuSync(
 					? event.payload
 					: parseInt(String(event.payload), 10);
 			if (!Number.isNaN(scope)) {
-				onScopeSync?.();
 				dispatcher.setScope(scope);
+				onScopeSync?.();
 				renderer.renderDressupSubmenu(null, scope);
 				onDataSync?.({ dressupScope: scope });
 				dispatcher.dispatchAction("request-sync");

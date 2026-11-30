@@ -280,6 +280,13 @@ function openCharacterMenu(
 	if (Number.isNaN(posX)) posX = winX + 100;
 	if (Number.isNaN(posY)) posY = winY + 100;
 
+	if (isOverlayIpcAvailable()) {
+		void emit("menu-action", {
+			action: "request-sync",
+			payload: { scope: scopeId },
+		}).catch(() => {});
+	}
+
 	void invoke("show_menu_window", {
 		params: {
 			x: posX,

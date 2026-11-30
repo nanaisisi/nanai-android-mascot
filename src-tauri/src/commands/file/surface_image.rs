@@ -112,41 +112,7 @@ pub fn load_surface_image(
         }
     }
 
-    if let Some(surface_id_num) = parsed_id {
-        let fallback_candidates = if (10..20).contains(&surface_id_num) {
-            vec![
-                shell_dir.join("surface0010.png"),
-                shell_dir.join("surface10.png"),
-                master_dir.join("surface0010.png"),
-                master_dir.join("surface10.png"),
-                shell_dir.join("surface0000.png"),
-                shell_dir.join("surface0.png"),
-            ]
-        } else {
-            vec![
-                shell_dir.join("surface0000.png"),
-                shell_dir.join("surface0.png"),
-                master_dir.join("surface0000.png"),
-                master_dir.join("surface0.png"),
-            ]
-        };
-        for candidate in &fallback_candidates {
-            if let Some(target) = find_file_case_insensitive(candidate)
-                && target.is_file()
-                && let Ok(bytes) = fs::read(&target)
-            {
-                println!(
-                    "🔄 [Rust File] load_surface_image: surface{} 個別ファイル未検出のため適切なスコープフォールバックを利用します: {:?}",
-                    sid, target
-                );
-                if let Some(data_url) = process_chromakey_image_bytes(&bytes) {
-                    return Ok(data_url);
-                }
-                let b64 = base64::engine::general_purpose::STANDARD.encode(&bytes);
-                return Ok(format!("data:image/png;base64,{b64}"));
-            }
-        }
-    }
+    let _ = parsed_id;
 
     println!(
         "⚠️ [Rust File] load_surface_image: 指定されたサーフィス画像が見つかりません (surface_id={}, shell={}).",

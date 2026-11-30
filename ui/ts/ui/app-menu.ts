@@ -16,6 +16,7 @@ type MenuAppContext = NanaiAndroidMascotApp & {
 	availablePlugins?: unknown[];
 	_menuIframeLoadBound?: boolean;
 	_activeHtmlMenuScope?: number;
+	_menuSyncSeq?: number;
 };
 
 /** メニュー/クイックパネル関連メソッド (NanaiAndroidMascotApp に mixin) */
@@ -244,49 +245,17 @@ export const menuMethods = {
 				: g,
 		);
 
-		let shioriMenuTheme: Record<string, string> | undefined;
-		try {
-			const fetched = await menuThemeRenderer.fetchShioriMenuTheme(gc);
-			if (Object.keys(fetched).length > 0) {
-				shioriMenuTheme = fetched;
-			}
-		} catch (_err) {}
+		const syncSeq = (app._menuSyncSeq ?? 0) + 1;
+		app._menuSyncSeq = syncSeq;
 
-		if (isTauriAvailable() && isNativeMultiWindow()) {
-			emit("sync-ghosts", {
-				ghosts: lightweightGhosts,
-				currentGhost: gc.currentGhost?.name || gc.currentGhost,
-				shells: fullShells,
-				currentShell: currentShellName,
-				shioriMenuTheme,
-				scope,
-				dressup,
-				recentGhosts,
-				plugins: app.availablePlugins || [],
-				captions: app.cachedMenuCaptions || {},
-			});
-			emit("sync-theme", app.currentBalloonTheme);
-			if (app.availableBalloons) {
-				emit("sync-balloons", app.availableBalloons);
-			}
-		}
-
-		const win = (document.getElementById("menu-iframe") as HTMLIFrameElement)
-			?.contentWindow;
-		if (win) {
-			win.postMessage(
-				{
-					type: "sync-scope",
-					scope,
-					resetSubmenu: Boolean(options.resetSubmenu),
-				},
-				"*",
-			);
-			win.postMessage(
-				{
-					type: "sync-ghosts",
+		const dispatchSyncPayload = (
+			shioriMenuTheme?: Record<string, string>,
+			isFollowUp = false,
+		) => {
+			if (isTauriAvailable() && isNativeMultiWindow()) {
+				emit("sync-ghosts", {
 					ghosts: lightweightGhosts,
-					currentGhost: gc.currentGhost,
+					currentGhost: gc.currentGhost?.name || gc.currentGhost,
 					shells: fullShells,
 					currentShell: currentShellName,
 					shioriMenuTheme,
@@ -295,35 +264,90 @@ export const menuMethods = {
 					recentGhosts,
 					plugins: app.availablePlugins || [],
 					captions: app.cachedMenuCaptions || {},
-				},
-				"*",
-			);
-			win.postMessage(
-				{
-					type: "sync-shells",
-					shells: fullShells,
-					currentShell: currentShellName,
-					currentGhost: gc.currentGhost?.name || gc.currentGhost,
-					shioriMenuTheme,
-				},
-				"*",
-			);
-			win.postMessage(
-				{
-					type: "sync-theme",
-					theme: app.currentBalloonTheme,
-				},
-				"*",
-			);
-			if (app.availableBalloons) {
+				});
+				if (!isFollowUp) {
+					emit("sync-theme", app.currentBalloonTheme);
+					if (app.availableBalloons) {
+						emit("sync-balloons", app.availableBalloons);
+					}
+				}
+			}
+
+			const win = (document.getElementById("menu-iframe") as HTMLIFrameElement)
+				?.contentWindow;
+			if (win) {
+				if (!isFollowUp) {
+					win.postMessage(
+						{
+							type: "sync-scope",
+							scope,
+							resetSubmenu: Boolean(options.resetSubmenu),
+						},
+						"*",
+					);
+				}
 				win.postMessage(
 					{
-						type: "sync-balloons",
-						balloons: app.availableBalloons,
+						type: "sync-ghosts",
+						ghosts: lightweightGhosts,
+						currentGhost: gc.currentGhost,
+						shells: fullShells,
+						currentShell: currentShellName,
+						shioriMenuTheme,
+						scope,
+						dressup,
+						recentGhosts,
+						plugins: app.availablePlugins || [],
+						captions: app.cachedMenuCaptions || {},
 					},
 					"*",
 				);
+				win.postMessage(
+					{
+						type: "sync-shells",
+						shells: fullShells,
+						currentShell: currentShellName,
+						currentGhost: gc.currentGhost?.name || gc.currentGhost,
+						shioriMenuTheme,
+					},
+					"*",
+				);
+				if (!isFollowUp) {
+					win.postMessage(
+						{
+							type: "sync-theme",
+							theme: app.currentBalloonTheme,
+						},
+						"*",
+					);
+					if (app.availableBalloons) {
+						win.postMessage(
+							{
+								type: "sync-balloons",
+								balloons: app.availableBalloons,
+							},
+							"*",
+						);
+					}
+				}
 			}
+		};
+
+		// シェルテーマを即時同期（スコープ 0 / 1+ で同じ初速描画にする）
+		dispatchSyncPayload(undefined, false);
+
+		// SHIORI 動的メニューリソースが取得できた場合のみ追記反映（古いスコープの遅延応答は無視）
+		if (
+			typeof (gc as { requestShioriResource?: unknown })
+				.requestShioriResource === "function"
+		) {
+			try {
+				const fetched = await menuThemeRenderer.fetchShioriMenuTheme(gc);
+				if (app._menuSyncSeq !== syncSeq) return;
+				if (Object.keys(fetched).length > 0) {
+					dispatchSyncPayload(fetched, true);
+				}
+			} catch (_err) {}
 		}
 	},
 

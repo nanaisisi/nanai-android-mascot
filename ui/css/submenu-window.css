@@ -3,6 +3,7 @@ body {
 	padding: 0;
 	background: transparent;
 	overflow: hidden;
+	overscroll-behavior: none;
 	font-family: var(--balloon-font-family);
 	color: var(--balloon-text-color, #111111);
 	user-select: none;

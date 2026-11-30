@@ -93,6 +93,7 @@ class MainActivity : TauriActivity() {
 
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
+    webView.overScrollMode = android.view.View.OVER_SCROLL_NEVER
     webView.setBackgroundColor(Color.TRANSPARENT)
     (webView.parent as? android.view.View)?.setBackgroundColor(Color.TRANSPARENT)
     window.decorView.setBackgroundColor(Color.TRANSPARENT)

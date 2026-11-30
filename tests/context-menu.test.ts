@@ -633,3 +633,38 @@ test("mouseover on same active submenu item does not re-trigger show_submenu_win
 		internals.invoke = origInvoke;
 	}
 });
+
+test("sync-ghosts with scope 0 does not overwrite subchar-mode set by sync-menu-scope 1", async () => {
+	const origAdd = globalThis.document.body.classList.add;
+	const origRemove = globalThis.document.body.classList.remove;
+	const classes = new Set<string>();
+	globalThis.document.body.classList.add = (c: string) => {
+		classes.add(c);
+	};
+	globalThis.document.body.classList.remove = (c: string) => {
+		classes.delete(c);
+	};
+
+	try {
+		await tauriListeners["sync-menu-scope"]?.({ payload: 1 });
+		assert.equal(classes.has("subchar-mode"), true);
+
+		await tauriListeners["sync-ghosts"]?.({
+			payload: {
+				ghosts: [],
+				currentGhost: "emily4",
+				shells: ["master"],
+				currentShell: "master",
+				scope: 0,
+			},
+		});
+		assert.equal(classes.has("subchar-mode"), true);
+
+		// Restore scope 0 for cleanliness
+		await tauriListeners["sync-menu-scope"]?.({ payload: 0 });
+		assert.equal(classes.has("subchar-mode"), false);
+	} finally {
+		globalThis.document.body.classList.add = origAdd;
+		globalThis.document.body.classList.remove = origRemove;
+	}
+});

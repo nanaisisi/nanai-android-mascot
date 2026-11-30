@@ -16,24 +16,23 @@
 
 | キャッシュ名称 | 実装箇所 | 保持内容・上限 | クリア / 無効化条件 |
 | :--- | :--- | :--- | :--- |
-| `AssetCacheManager` (`characterCache`) | [asset-cache.ts](../../../../ui/ts/core/asset-cache.ts) | `HTMLImageElement`（上限 64） | `assetCache.clear("character")` |
-| `AssetCacheManager` (`balloonCache`) | [asset-cache.ts](../../../../ui/ts/core/asset-cache.ts) | `HTMLImageElement`（上限 32） | `assetCache.clear("balloon")` |
-| `AssetCacheManager` (`menuCache` / `menuMainCache` / `menuSubCache`) | [asset-cache.ts](../../../../ui/ts/core/asset-cache.ts) | メニューテーマ画像 `HTMLImageElement`（各上限 16） | シェル切替時・`__CACHELESS_MENU__` でバイパス可 |
-| `_surfaceAssetCache` | [ghost-surface-loader.ts](../../../../ui/ts/surface/ghost-surface-loader.ts) | サーフィス画像ロード `Promise<string>`（上限 64） | `clearSurfaceAssetCache()`（ゴースト切替等） |
-| `chromaKeyCache` / `baseCanvasCache` | [ghost-surface-loader.ts](../../../../ui/ts/surface/ghost-surface-loader.ts) | クロマキー処理済み URL / 合成ベース `HTMLCanvasElement`（上限なし） | `clearSurfaceAssetCache()` |
+| `AssetCacheManager` (`characterCache`) | [asset-cache.ts](../../../../ui/ts/core/asset-cache.ts) | `HTMLImageElement`（`LruMap` 上限 64） | `assetCache.clear("character")` / `clearAllCaches()` |
+| `AssetCacheManager` (`balloonCache`) | [asset-cache.ts](../../../../ui/ts/core/asset-cache.ts) | `HTMLImageElement`（`LruMap` 上限 32） | `assetCache.clear("balloon")` / `clearAllCaches()` |
+| `AssetCacheManager` (`menuCache` / `menuMainCache` / `menuSubCache`) | [asset-cache.ts](../../../../ui/ts/core/asset-cache.ts) | メニューテーマ画像 `HTMLImageElement`（`LruMap` 各上限 16） | シェル切替時・`clearAllCaches()`・`__CACHELESS_MENU__` でバイパス可 |
+| `_surfaceAssetCache` | [ghost-surface-loader.ts](../../../../ui/ts/surface/ghost-surface-loader.ts) | サーフィス画像ロード `Promise<string>`（`attachLruToMap` 上限 64） | `clearSurfaceAssetCache()` / `assetCache.clearAllCaches()` |
+| `chromaKeyCache` / `baseCanvasCache` | [ghost-surface-loader.ts](../../../../ui/ts/surface/ghost-surface-loader.ts) | クロマキー処理済み URL（上限 64）/ 合成ベース `HTMLCanvasElement`（上限 32、退避時 `width=0; height=0` 解放） | `clearSurfaceAssetCache()` / `assetCache.clearAllCaches()` |
 | `_validRectCache` | [balloon-theme.ts](../../../../ui/ts/core/actions/balloon-theme.ts) | バルーン `ValidRectLayoutResult`（DOM 計測結果） | `clearValidRectCache()`（テーマ変更時等） |
-| `shellThumbnailCache` | [menu-ghost-shell-renderer.ts](../../../../ui/ts/ui/renderers/menu-ghost-shell-renderer.ts) | シェルサムネイル URL `string \| null`（上限なし） | 自動クリアなし |
+| `shellThumbnailCache` | [menu-ghost-shell-renderer.ts](../../../../ui/ts/ui/renderers/menu-ghost-shell-renderer.ts) | シェルサムネイル URL `string \| null`（`LruMap` 上限 64） | `clearShellThumbnailCache()` / `assetCache.clearAllCaches()` |
 | `cachedMenuCaptions` | [app-menu.ts](../../../../ui/ts/ui/app-menu.ts) | SHIORI 取得メニューキャプションマップ | 次回同期時に上書き |
-| `InlineSubmenuController` キャッシュ群 | [context-menu-inline-submenu.ts](../../../../ui/ts/ui/context-menu-inline-submenu.ts) | `cachedGhosts`, `cachedShells`, `cachedDressupByScope` 等 | `updateData()` で上書き |
-| `submenu.ts` キャッシュ群 | [submenu.ts](../../../../ui/ts/ui/submenu.ts) | `cachedGhosts`, `cachedShells`, `cachedDressup` 等 | Tauri イベント受信時に上書き |
+| `SubmenuStore` (`submenuStore`) | [submenu-store.ts](../../../../ui/ts/ui/submenu-store.ts) | 共有サブメニュー状態（`ghosts`, `shells`, `balloons`, `dressupByScope`, 同期済みフラグ） | [submenu.ts](../../../../ui/ts/ui/submenu.ts) / [context-menu-inline-submenu.ts](../../../../ui/ts/ui/context-menu-inline-submenu.ts) 双方から同期更新 |
 
 ### 1.2 バックエンド（Rust / Workspace Crates）
 
 | キャッシュ名称 | 実装箇所 | 保持内容・上限 | クリア / 無効化条件 |
 | :--- | :--- | :--- | :--- |
-| `GLOBAL_SURFACE_CACHE` (`SurfaceLruCache`) | [cache.rs](../../../../crates/nanai-surface/src/compositor/cache.rs) | 合成済み `SurfaceFrameBuffer`（20 MB LRU） | 容量超過時 LRU 退避・`clear()` |
-| `VfsResolver` (`resolve_cache` / `dir_entries_cache`) | [mod.rs](../../../../crates/nanai-vfs/src/resolver/mod.rs) | VFS 大文字小文字無視パス解決・ディレクトリ索引 | `clear_cache()` |
-| `BALLOON_SCAN_CACHE` / `BALLOON_DIR_CACHE` | [info.rs](../../../../src-tauri/src/commands/shell/balloon/info.rs) | スキャン済みバルーン一覧・パス解決マップ | `scan_balloons()` 実行時に `BALLOON_DIR_CACHE` をクリア |
+| `GLOBAL_SURFACE_CACHE` (`SurfaceLruCache`) | [cache.rs](../../../../crates/nanai-surface/src/compositor/cache.rs) | 合成済み `SurfaceFrameBuffer`（20 MB LRU） | 容量超過時 LRU 退避・ゴースト終了/切替/削除・`trim_memory_command` で `clear()` |
+| `VfsResolver` (`GLOBAL_VFS_RESOLVERS`) | [mod.rs](../../../../crates/nanai-vfs/src/resolver/mod.rs) | VFS 大文字小文字無視パス解決・ディレクトリ索引（最大 128 ルート） | `clear_vfs_cache()` / `invalidate_vfs_cache(path)`（アーカイブ展開・更新・削除・`trim_memory_command`） |
+| `BALLOON_SCAN_CACHE` / `BALLOON_DIR_CACHE` | [info.rs](../../../../src-tauri/src/commands/shell/balloon/info.rs) | スキャン済みバルーン一覧・パス解決マップ | `invalidate_balloon_cache()` / `update_balloon_scan_cache()`（再スキャン・インストール・更新・削除） |
 | `LAST_MAIN_MENU_WIDTH_BITS` / `LAST_SUB_MENU_WIDTH_BITS` | [menu_window.rs](../../../../src-tauri/src/commands/window/menu_window.rs) | Scope 0 / Scope 1+ 別のメニュー論理幅 | `cacheless-menu` feature で無効化可 |
 
 ---
@@ -135,11 +134,26 @@
 
 ## 6. 段階的アクションプラン
 
-1. **実測評価（メニュー系キャッシュの要否判定）**
+1. **実測評価（メニュー系キャッシュの要否判定）** — 実機検証待ち
    - `NANAI_CACHELESS_MENU=1` + `--features cacheless-menu` でメニュー表示時のチラつき・サイズ追従を実機検証し、メニュー系キャッシュを維持するか完全廃止するかを確定する。
-2. **無制限キャッシュの上限導入**
-   - `chromaKeyCache`、`baseCanvasCache`、`shellThumbnailCache` に LRU 上限（件数またはメモリ見積もり）を設定する。
-3. **フロントエンドキャッシュ窓口の一本化**
-   - `AssetCacheManager` と `ghost-surface-loader.ts` の責務を整理し、`docs/doc/architecture/asset-caching-strategy.md` の記述を実態に合わせて更新する。
-4. **キャッシュ無効化イベントの監査**
-   - ゴースト切替、シェル切替、NAR インポート、ネットワーク更新、メモリ逼迫（Android）の各イベントで対応するキャッシュが確実に破棄されることをチェックリスト化する。
+2. **無制限キャッシュの上限導入** — 実装済み
+   - `_surfaceAssetCache`（64）、`chromaKeyCache`（64）、`baseCanvasCache`（32、退避時 Canvas 解放）、`shellThumbnailCache`（64）に `LruMap` / `attachLruToMap` による上限を導入し、`GLOBAL_VFS_RESOLVERS` を最大 128 ルートへ制限。
+3. **フロントエンドキャッシュ窓口の一本化** — 実装済み
+   - `AssetCacheManager` に `registerClearHook()` / `clearAllCaches()` を追加し、`ghost-surface-loader.ts` および `shellThumbnailCache` と連携。サブメニュー状態は [submenu-store.ts](../../../../ui/ts/ui/submenu-store.ts) へ統合し、[asset-caching-strategy.md](../../architecture/asset-caching-strategy.md) を更新。
+4. **キャッシュ無効化イベントの監査** — 実装・チェックリスト化済み
+   - ゴースト切替、シェル切替、NAR インポート、ネットワーク更新、バルーン追加/削除、メモリ逼迫（Android）の各イベントに対する無効化経路を整理（下表）。
+
+---
+
+## 7. キャッシュ無効化イベントチェックリスト
+
+各ライフサイクルイベント発生時にクリア・更新される対象キャッシュと実装経路を以下に定義します。
+
+| イベント | 対象キャッシュ（Rust / TS） | 実装経路・確認状況 |
+| :--- | :--- | :--- |
+| **ゴースト切替 / 終了 / アンインストール** | `GLOBAL_SURFACE_CACHE`, `VfsResolver`, `BALLOON_SCAN_CACHE` / `BALLOON_DIR_CACHE`, `_surfaceAssetCache`, `chromaKeyCache`, `baseCanvasCache`, `AssetCacheManager("character")` | Rust: [load.rs](../../../../src-tauri/src/commands/shiori_lifecycle/load.rs) / [close.rs](../../../../src-tauri/src/commands/shiori_lifecycle/close.rs) / [ghost.rs](../../../../src-tauri/src/commands/shell/ghost.rs) でクリア。TS: `clearSurfaceAssetCache()` が `assetCache.clear("character")` と連動。 |
+| **シェル切替** | `AssetCacheManager("menu" / "menu-main" / "menu-sub")`, `shellThumbnailCache`, サーフィスキャッシュ | TS: シェル切替時の `clearSurfaceAssetCache()` / `assetCache.clear("menu")` および `clearShellThumbnailCache()` で破棄。 |
+| **NAR / ZIP / CAB インポート（アーカイブ展開）** | `VfsResolver`, `BALLOON_SCAN_CACHE` / `BALLOON_DIR_CACHE` | Rust: [install/mod.rs](../../../../src-tauri/src/commands/install/mod.rs) / [archive/mod.rs](../../../../src-tauri/src/commands/archive/mod.rs) で `invalidate_vfs_cache()` および `invalidate_balloon_cache()` を呼び出し。 |
+| **ネットワーク更新** | `VfsResolver` | Rust: [execute.rs](../../../../src-tauri/src/commands/update/network/commands/execute.rs) で更新対象パスの VFS キャッシュを無効化。 |
+| **バルーンインストール / 削除 / 再スキャン** | `BALLOON_SCAN_CACHE`, `BALLOON_DIR_CACHE`, `_validRectCache`, `AssetCacheManager("balloon")` | Rust: [info.rs](../../../../src-tauri/src/commands/shell/balloon/info.rs) の `invalidate_balloon_cache()` / `update_balloon_scan_cache()` で統一更新。TS: テーマ変更時に `clearValidRectCache()` を実行。 |
+| **Android 低メモリ通知** | `GLOBAL_SURFACE_CACHE`, `VfsResolver`, TS 全アセットキャッシュ | Rust: [android.rs](../../../../src-tauri/src/commands/android.rs) の `trim_memory_command`（[android_overlay_ipc.rs](../../../../src-tauri/src/invoke/android_overlay_ipc.rs) 登録済み）で `GLOBAL_SURFACE_CACHE` と `clear_vfs_cache()` をクリア。TS: `assetCache.clearAllCaches()` で登録済みフックを一括解放。なお Android ネイティブ側の `MainActivity.kt` `onTrimMemory` 呼び出し連携は未実装（スタブ状態）であり実機未検証。 |

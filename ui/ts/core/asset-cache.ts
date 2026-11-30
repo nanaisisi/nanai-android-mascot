@@ -30,12 +30,45 @@ const CATEGORY_CACHE_LIMITS: Record<CacheCategory, number> = {
 	"menu-sub": 16,
 };
 
+function isBuildMenuCacheless(): boolean {
+	return typeof __CACHELESS_MENU__ !== "undefined" && __CACHELESS_MENU__;
+}
+
+function isMenuCategory(category: CacheCategory): boolean {
+	return (
+		category === "menu" || category === "menu-main" || category === "menu-sub"
+	);
+}
+
 class AssetCacheManager {
 	private characterCache = new Map<string, CacheEntry>();
 	private balloonCache = new Map<string, CacheEntry>();
 	private menuCache = new Map<string, CacheEntry>();
 	private menuMainCache = new Map<string, CacheEntry>();
 	private menuSubCache = new Map<string, CacheEntry>();
+	private menuCachelessOverride: boolean | null = null;
+
+	/**
+	 * メニューキャッシュ無効（キャッシュレス）モードかどうかを返す
+	 * ビルド時定数 (__CACHELESS_MENU__) を既定値とし、ランタイム上書きも許容する
+	 */
+	public isMenuCacheless(): boolean {
+		return this.menuCachelessOverride !== null
+			? this.menuCachelessOverride
+			: isBuildMenuCacheless();
+	}
+
+	/**
+	 * メニューキャッシュレスモードのランタイム上書き（検証・テスト用）
+	 */
+	public setMenuCacheless(enabled: boolean | null): void {
+		this.menuCachelessOverride = enabled;
+		if (enabled) {
+			this.menuCache.clear();
+			this.menuMainCache.clear();
+			this.menuSubCache.clear();
+		}
+	}
 
 	/**
 	 * scope に応じたメニューキャッシュカテゴリを返す (Scope 0: メイン, Scope 1+: サブ)
@@ -53,13 +86,16 @@ class AssetCacheManager {
 	): Promise<HTMLImageElement | null> {
 		if (!url) return null;
 
+		const bypassCache = isMenuCategory(category) && this.isMenuCacheless();
 		const targetMap = this.getCategoryMap(category);
-		const cached = targetMap.get(url);
-		if (cached) {
-			cached.timestamp = Date.now();
-			targetMap.delete(url);
-			targetMap.set(url, cached);
-			return cached.image;
+		if (!bypassCache) {
+			const cached = targetMap.get(url);
+			if (cached) {
+				cached.timestamp = Date.now();
+				targetMap.delete(url);
+				targetMap.set(url, cached);
+				return cached.image;
+			}
 		}
 
 		if (typeof Image === "undefined") return null;
@@ -67,19 +103,21 @@ class AssetCacheManager {
 		return new Promise((resolve) => {
 			const img = new Image();
 			img.onload = () => {
-				const limit = CATEGORY_CACHE_LIMITS[category];
-				while (targetMap.size >= limit) {
-					const oldestKey = targetMap.keys().next().value;
-					if (oldestKey === undefined) break;
-					targetMap.delete(oldestKey);
+				if (!bypassCache) {
+					const limit = CATEGORY_CACHE_LIMITS[category];
+					while (targetMap.size >= limit) {
+						const oldestKey = targetMap.keys().next().value;
+						if (oldestKey === undefined) break;
+						targetMap.delete(oldestKey);
+					}
+					const entry: CacheEntry = {
+						url,
+						image: img,
+						category,
+						timestamp: Date.now(),
+					};
+					targetMap.set(url, entry);
 				}
-				const entry: CacheEntry = {
-					url,
-					image: img,
-					category,
-					timestamp: Date.now(),
-				};
-				targetMap.set(url, entry);
 
 				if (img.decode) {
 					img
@@ -121,6 +159,7 @@ class AssetCacheManager {
 	 * キャッシュされているか確認
 	 */
 	public has(url: string, category: CacheCategory): boolean {
+		if (isMenuCategory(category) && this.isMenuCacheless()) return false;
 		return this.getCategoryMap(category).has(url);
 	}
 
@@ -128,6 +167,7 @@ class AssetCacheManager {
 	 * キャッシュから取得
 	 */
 	public get(url: string, category: CacheCategory): HTMLImageElement | null {
+		if (isMenuCategory(category) && this.isMenuCacheless()) return null;
 		return this.getCategoryMap(category).get(url)?.image ?? null;
 	}
 

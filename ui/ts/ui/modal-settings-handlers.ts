@@ -8,6 +8,8 @@ import { invoke, isTauriAvailable } from "../core/tauri-helper.js";
 import {
 	getSurfaceDisplayName,
 	getVisibleSurfaceTableGroups,
+	isPartsSurfaceName,
+	isSurfaceAllowedByTable,
 	type RawShellManifest,
 } from "../surface/shell-manifest.js";
 import type { AppModalTarget, ModalManager } from "./modal.js";
@@ -604,8 +606,19 @@ export class ModalSettingsHandlers {
 		)?.surfaceManager;
 		const manifest = surfaceManager?.shellManifest;
 
-		const applySurface = (surfaceId: number) => {
-			const scopeId = Number.parseInt(scopeSelect?.value ?? "0", 10) || 0;
+		const applySurface = (surfaceId: number, overrideScopeId?: number) => {
+			if (!isSurfaceAllowedByTable(manifest, surfaceId)) {
+				if (statusEl) {
+					statusEl.textContent = `未定義のため無視: ${surfaceId}`;
+				}
+				return;
+			}
+			const scopeId =
+				overrideScopeId ??
+				(Number.parseInt(scopeSelect?.value ?? "0", 10) || 0);
+			if (overrideScopeId !== undefined && scopeSelect) {
+				scopeSelect.value = String(overrideScopeId);
+			}
 			surfaceManager?.setSurfaceId?.(surfaceId, scopeId);
 			if (idInput) {
 				idInput.value = String(surfaceId);
@@ -642,7 +655,10 @@ export class ModalSettingsHandlers {
 			const title = document.createElement("div");
 			title.style.cssText =
 				"font-weight: bold; margin-bottom: 4px; color: #333; border-bottom: 1px solid #e0e0e0; padding-bottom: 2px;";
-			title.textContent = group.name ?? "";
+			title.textContent =
+				group.scope != null
+					? `${group.name ?? ""} (scope:${group.scope})`
+					: (group.name ?? "");
 			section.appendChild(title);
 
 			const list = document.createElement("div");
@@ -654,13 +670,15 @@ export class ModalSettingsHandlers {
 				btn.type = "button";
 				btn.style.cssText =
 					"padding: 3px 8px; font-size: 11px; border: 1px solid #ccc; border-radius: 3px; background: #fff; cursor: pointer;";
-				const displayName =
-					getSurfaceDisplayName(manifest, surfaceId) ?? entry.name;
+				const displayName = isPartsSurfaceName(entry.name)
+					? null
+					: (getSurfaceDisplayName(manifest, surfaceId) ??
+						(entry.name || null));
 				btn.textContent = displayName
 					? `${surfaceId}: ${displayName}`
 					: String(surfaceId);
 				btn.addEventListener("click", () => {
-					applySurface(surfaceId);
+					applySurface(surfaceId, group.scope ?? undefined);
 				});
 				list.appendChild(btn);
 			}

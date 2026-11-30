@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
 	getSurfaceDisplayName,
 	getVisibleSurfaceTableGroups,
+	hasDisableNoDefineSurfacesOption,
+	isPartsSurfaceName,
+	isSurfaceAllowedByTable,
 	type RawShellManifest,
 	type RawSurfaceTable,
 } from "../ui/ts/surface/shell-manifest";
@@ -47,5 +50,37 @@ describe("surfacetable helpers", () => {
 		expect(getSurfaceDisplayName(manifest, 99)).toBeNull();
 		expect(getSurfaceDisplayName(manifest, 2)).toBeNull();
 		expect(getSurfaceDisplayName(manifest, 404)).toBeNull();
+	});
+
+	it("treats __parts as unnamed and handles DisableNoDefineSurfaces", () => {
+		expect(isPartsSurfaceName("__parts")).toBe(true);
+		expect(isPartsSurfaceName("通常")).toBe(false);
+
+		const tableWithOpt: RawSurfaceTable = {
+			version: 1,
+			options: [["DisableNoDefineSurfaces"]],
+			groups: [
+				{
+					name: "本体",
+					scope: 0,
+					entries: [
+						{ surface_id: 0, name: "素" },
+						{ surface_id: 19, name: "__parts" },
+					],
+				},
+			],
+		};
+		const manifest: RawShellManifest = {
+			name: "master",
+			surfaces: [{ number: 5, definition: {} } as never],
+			surface_table: tableWithOpt,
+		};
+
+		expect(getSurfaceDisplayName(manifest, 19)).toBeNull();
+		expect(hasDisableNoDefineSurfacesOption(tableWithOpt)).toBe(true);
+		expect(isSurfaceAllowedByTable(manifest, 0)).toBe(true);
+		expect(isSurfaceAllowedByTable(manifest, 5)).toBe(true);
+		expect(isSurfaceAllowedByTable(manifest, 19)).toBe(true);
+		expect(isSurfaceAllowedByTable(manifest, 999)).toBe(false);
 	});
 });

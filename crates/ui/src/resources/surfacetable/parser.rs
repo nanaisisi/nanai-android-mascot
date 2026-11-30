@@ -34,15 +34,27 @@ pub fn parse_surface_table(text: &str) -> SurfaceTable {
                 table.charset = Some(value.trim().to_string());
             }
             "version" => {
-                table.version = value.trim().parse().unwrap_or(0);
+                if let Ok(v) = value.trim().parse::<u32>() {
+                    table.version = v;
+                }
             }
             "scope" => {
-                table.scope = value.trim().parse().ok();
+                let parsed_scope = value.trim().parse().ok();
+                if let Some(group) = current_group.as_mut() {
+                    group.scope = parsed_scope;
+                } else {
+                    table.scope = parsed_scope;
+                }
             }
             "option" => {
-                table
-                    .options
-                    .push(value.split(',').map(|s| s.trim().to_string()).collect());
+                let opts: Vec<String> = value
+                    .split(',')
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty())
+                    .collect();
+                if !opts.is_empty() {
+                    table.options.push(opts);
+                }
             }
             "group" => {
                 // 前の group がまだ閉じられていない場合にも対応（閉じて記録）
@@ -52,6 +64,7 @@ pub fn parse_surface_table(text: &str) -> SurfaceTable {
                 let name = value.trim().trim_end_matches('{').trim().to_string();
                 current_group = Some(SurfTableGroup {
                     name,
+                    scope: None,
                     entries: Vec::new(),
                 });
             }

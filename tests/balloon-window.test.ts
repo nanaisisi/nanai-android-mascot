@@ -550,6 +550,22 @@ test("balloon-window updates scroll on content, invokes resize_balloon_window on
 		assert.strictEqual(arrowUp.getAttribute("data-visible"), "true");
 		assert.strictEqual(arrowDown.getAttribute("data-visible"), null);
 
+		// balloon-update event from Android overlay native slot also updates content
+		const balloonUpdateListener = capturedListeners["balloon-update"];
+		assert.ok(balloonUpdateListener);
+		await balloonUpdateListener({
+			payload: { scopeId: 1, html: "<p>Other scope</p>" },
+		});
+		assert.strictEqual(balloonText.innerHTML, "<p>Line 1</p><p>Line 2</p>");
+		await balloonUpdateListener({
+			payload: { scopeId: 0, html: "<p>From overlay</p>", theme: "nam" },
+		});
+		assert.strictEqual(balloonText.innerHTML, "<p>From overlay</p>");
+		assert.strictEqual(
+			document.documentElement.getAttribute("data-balloon-theme"),
+			"nam",
+		);
+
 		// Blank/whitespace content clears text, hides balloonBox & arrows, and invokes hide_balloon_window
 		hideCalls.length = 0;
 		await contentListener({

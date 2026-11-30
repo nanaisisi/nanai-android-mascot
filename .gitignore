@@ -52,7 +52,7 @@ assets/balloon/*
 # User & temporary import data
 userData/
 imported_ghosts/
-.cargo\config.toml
+.cargo/config.toml
 
 # WASM compiled artifacts & generated binaries
 public/wasm/*.wasm

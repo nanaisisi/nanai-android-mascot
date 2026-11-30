@@ -180,3 +180,63 @@ test("BalloonDragManager centers balloon relative to offsetParent and preserves 
 		globalThis.document.getElementById = origGetEl;
 	}
 });
+
+test("BalloonDragManager drags scope 1 kero-balloon-display independently and persists nanai_balloon_offset_1", () => {
+	const keroBalloon = {
+		offsetParent: null,
+		style: {} as Record<string, string>,
+		_listeners: {} as Record<string, (e?: unknown) => void>,
+		getBoundingClientRect: () => ({
+			left: 50,
+			top: 60,
+			width: 160,
+			height: 100,
+		}),
+		addEventListener(type: string, cb: (e?: unknown) => void) {
+			this._listeners[type] = cb;
+		},
+	};
+	const origGetEl = globalThis.document.getElementById;
+	globalThis.document.getElementById = ((id: string) =>
+		id === "kero-balloon-display" ? keroBalloon : null) as typeof origGetEl;
+
+	try {
+		const manager = new BalloonDragManager({} as InteractionManager);
+		const keroTarget = {
+			getBoundingClientRect: () => ({
+				left: 40,
+				top: 200,
+				width: 100,
+				height: 160,
+			}),
+		} as unknown as HTMLElement;
+		manager.setupBalloonDragging(keroTarget, 1);
+
+		let movePrevented = false;
+		keroBalloon._listeners.touchstart?.({
+			touches: [{ clientX: 120, clientY: 110 }],
+			target: { tagName: "DIV" },
+			stopPropagation() {},
+		});
+		assert.equal(keroBalloon.style.cursor, "grabbing");
+
+		globalListeners.touchmove?.({
+			cancelable: true,
+			preventDefault() {
+				movePrevented = true;
+			},
+			touches: [{ clientX: 150, clientY: 140 }],
+		});
+		assert.equal(movePrevented, true);
+		assert.equal(keroBalloon.style.left, "160px");
+		assert.equal(keroBalloon.style.top, "140px");
+
+		globalListeners.touchcancel?.();
+		assert.equal(keroBalloon.style.cursor, "");
+		const stored = globalThis.localStorage.getItem("nanai_balloon_offset_1");
+		assert.ok(stored);
+		assert.deepEqual(JSON.parse(stored), { x: 70, y: -140 });
+	} finally {
+		globalThis.document.getElementById = origGetEl;
+	}
+});

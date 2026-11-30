@@ -8,7 +8,6 @@ import { applyLayoutProperties } from "../../core/actions/balloon-descript/layou
 import { parseValidRect } from "../../core/actions/balloon-theme-dom.js";
 import {
 	invoke,
-	isAndroidMobile,
 	isOverlayWindow,
 	isTauriAvailable,
 } from "../../core/tauri-helper.js";
@@ -132,24 +131,6 @@ export function getBalloonBaseDimensions(
 	);
 }
 
-export function computeOverlayFitScale(
-	width: number,
-	requestedScale: number,
-): number {
-	if (!isOverlayWindow()) return requestedScale;
-	const screenW =
-		typeof globalThis.screen?.width === "number" &&
-		globalThis.screen.width >= 200
-			? globalThis.screen.width
-			: 0;
-	if (screenW <= 0 || width <= 0) return requestedScale;
-	const maxWidth = Math.max(160, screenW - 16);
-	if (width * requestedScale > maxWidth) {
-		return +(maxWidth / width).toFixed(4);
-	}
-	return requestedScale;
-}
-
 export function resizeBalloonWindowForScale(
 	balloonBox: HTMLElement | null,
 	scopeId: number,
@@ -158,11 +139,7 @@ export function resizeBalloonWindowForScale(
 ) {
 	if (!isTauriAvailable()) return;
 	const { width, height } = getBalloonBaseDimensions(balloonBox, scopeId);
-	const rawScale = +((userScale || 1) * (dpiScale || 1)).toFixed(4);
-	const finalScale = computeOverlayFitScale(width, rawScale);
-	if (isOverlayWindow() && finalScale !== rawScale) {
-		updateBalloonWindowScale(balloonBox, finalScale, 1);
-	}
+	const finalScale = +((userScale || 1) * (dpiScale || 1)).toFixed(4);
 	const windowPadding = isOverlayWindow() ? 0 : BALLOON_WINDOW_PADDING;
 	const safeWidth = Math.ceil(width * finalScale + windowPadding);
 	const safeHeight = Math.ceil(height * finalScale + windowPadding);
@@ -197,83 +174,6 @@ const getImageDimensions = (
 		img.src = url;
 	});
 };
-
-export async function trimBalloonTopTransparency(dataUrl: string): Promise<{
-	dataUrl: string;
-	trimTop: number;
-	width: number;
-	height: number;
-}> {
-	if (
-		!dataUrl ||
-		typeof Image === "undefined" ||
-		typeof document === "undefined" ||
-		typeof document.createElement !== "function"
-	) {
-		return { dataUrl, trimTop: 0, width: 0, height: 0 };
-	}
-
-	return new Promise((resolve) => {
-		const img = new Image();
-		img.onload = () => {
-			const w = img.naturalWidth || img.width || 0;
-			const h = img.naturalHeight || img.height || 0;
-			if (w <= 0 || h <= 0) {
-				resolve({ dataUrl, trimTop: 0, width: w, height: h });
-				return;
-			}
-			try {
-				const canvas = document.createElement("canvas");
-				canvas.width = w;
-				canvas.height = h;
-				const ctx = canvas.getContext?.("2d");
-				if (!ctx) {
-					resolve({ dataUrl, trimTop: 0, width: w, height: h });
-					return;
-				}
-				ctx.drawImage(img, 0, 0, w, h);
-				const data = ctx.getImageData(0, 0, w, h).data;
-				let trimTop = 0;
-				for (let y = 0; y < h; y++) {
-					const rowStart = y * w * 4;
-					let hasOpaque = false;
-					for (let x = 0; x < w; x++) {
-						if (data[rowStart + x * 4 + 3] > 0) {
-							hasOpaque = true;
-							break;
-						}
-					}
-					if (hasOpaque) {
-						trimTop = y;
-						break;
-					}
-				}
-				if (trimTop > 0 && trimTop < h - 16) {
-					const cropped = document.createElement("canvas");
-					const newH = h - trimTop;
-					cropped.width = w;
-					cropped.height = newH;
-					const cctx = cropped.getContext?.("2d");
-					if (cctx) {
-						cctx.drawImage(img, 0, trimTop, w, newH, 0, 0, w, newH);
-						resolve({
-							dataUrl: cropped.toDataURL("image/png"),
-							trimTop,
-							width: w,
-							height: newH,
-						});
-						return;
-					}
-				}
-			} catch {
-				// Fallback to untrimmed image
-			}
-			resolve({ dataUrl, trimTop: 0, width: w, height: h });
-		};
-		img.onerror = () => resolve({ dataUrl, trimTop: 0, width: 0, height: 0 });
-		img.src = dataUrl;
-	});
-}
 
 /**
  * バルーンの背景画像およびPNAアルファマスクのロード
@@ -632,23 +532,9 @@ export async function applyBalloonDescript({
 		let baseWidth = DEFAULT_BALLOON_WIDTH;
 		let baseHeight = DEFAULT_BALLOON_HEIGHT;
 		let dims = { width: 0, height: 0 };
-		let trimTop = 0;
-		let origWidth = 0;
-		let origHeight = 0;
 
 		if (bgImage) {
 			dims = await getImageDimensions(bgImage);
-			origWidth = dims.width;
-			origHeight = dims.height;
-			let effectiveBgImage = bgImage;
-			if (isAndroidMobile() || isOverlayWindow()) {
-				const trimmed = await trimBalloonTopTransparency(bgImage);
-				if (trimmed.trimTop > 0 && trimmed.height > 0) {
-					effectiveBgImage = trimmed.dataUrl;
-					trimTop = trimmed.trimTop;
-					dims = { width: trimmed.width, height: trimmed.height };
-				}
-			}
 			if (dims.width > 0) {
 				baseWidth = dims.width;
 			}
@@ -656,17 +542,10 @@ export async function applyBalloonDescript({
 				baseHeight = dims.height;
 			}
 
-			root.style.setProperty(
-				"--balloon-bg-image",
-				`url("${effectiveBgImage}")`,
-			);
+			root.style.setProperty("--balloon-bg-image", `url("${bgImage}")`);
 			if (balloonBox?.style) {
-				setCssProperty(
-					balloonBox,
-					"--balloon-bg-image",
-					`url("${effectiveBgImage}")`,
-				);
-				balloonBox.style.backgroundImage = `url("${effectiveBgImage}")`;
+				setCssProperty(balloonBox, "--balloon-bg-image", `url("${bgImage}")`);
+				balloonBox.style.backgroundImage = `url("${bgImage}")`;
 			}
 		}
 
@@ -677,8 +556,8 @@ export async function applyBalloonDescript({
 			left: sliceLeft,
 		} = parseValidRect(
 			props,
-			origWidth > 0 ? origWidth : baseWidth,
-			origHeight > 0 ? origHeight : baseHeight,
+			dims.width > 0 ? dims.width : baseWidth,
+			dims.height > 0 ? dims.height : baseHeight,
 		);
 
 		const scopePrefix = scopeId === 1 ? "kero" : "sakura";
@@ -697,22 +576,7 @@ export async function applyBalloonDescript({
 			effectiveRight = Math.max(sliceRight, baseWidth - ww);
 		}
 
-		const effectiveTop =
-			trimTop > 0 ? Math.max(8, sliceTop - trimTop) : sliceTop;
-		const paddingValue = `${effectiveTop}px ${effectiveRight}px ${sliceBottom}px ${sliceLeft}px`;
-		if (trimTop > 0) {
-			for (const propName of ["--balloon-arrow0-top", "--balloon-arrow0-y"]) {
-				const rawVal =
-					readCssProperty(balloonBox, propName) ||
-					readCssProperty(root, propName);
-				const parsed = Number.parseInt(rawVal, 10);
-				if (!Number.isNaN(parsed) && parsed > 0) {
-					const shifted = `${Math.max(4, parsed - trimTop)}px`;
-					root.style.setProperty(propName, shifted);
-					setCssProperty(balloonBox, propName, shifted);
-				}
-			}
-		}
+		const paddingValue = `${sliceTop}px ${effectiveRight}px ${sliceBottom}px ${sliceLeft}px`;
 		root.style.setProperty("--balloon-padding", paddingValue);
 		root.style.setProperty("--balloon-max-width", "100%");
 		root.style.setProperty("--balloon-width", `${baseWidth}px`);

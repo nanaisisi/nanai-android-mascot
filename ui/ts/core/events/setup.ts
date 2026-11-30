@@ -234,6 +234,7 @@ export const setupMethods = {
 						),
 					onGhostWheel: (x: number, y: number, rect: unknown, delta: number) =>
 						app.onGhostWheel(x, y, rect, delta, scopeId),
+					scopeId,
 					onGhostDragStart: (x: number, y: number, rect: unknown) =>
 						app.onGhostDragStart(x, y, rect, scopeId),
 					onGhostDragEnd: (x: number, y: number, rect: unknown) =>
@@ -887,7 +888,12 @@ export const setupMethods = {
 			if (event.data?.type !== "menu-action") return;
 			const action = event.data.action;
 			if (action === "request-sync") {
-				const reqScope = event.data.payload?.scope ?? 0;
+				const activeHtmlScope = (app as { _activeHtmlMenuScope?: number })
+					._activeHtmlMenuScope;
+				const reqScope =
+					typeof activeHtmlScope === "number"
+						? activeHtmlScope
+						: (event.data.payload?.scope ?? 0);
 				app.syncMenuGhosts(reqScope);
 				return;
 			}

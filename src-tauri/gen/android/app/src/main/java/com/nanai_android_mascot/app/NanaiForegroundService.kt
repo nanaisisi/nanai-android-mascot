@@ -43,6 +43,8 @@ class NanaiForegroundService : Service() {
   private val balloonSlots = mutableMapOf<Int, PopupOverlaySlot>()
   private var isClickThrough = false
   private var isOverlayVisible = false
+  private var lastMenuScope = 0
+  private val lastMenuHeightByScope = mutableMapOf<Int, Double>()
 
   override fun onCreate() {
     super.onCreate()
@@ -552,12 +554,13 @@ class NanaiForegroundService : Service() {
 
   fun showMenuOverlay(xDp: Double, yDp: Double, scope: Int) {
     Log.i("NanaiOverlay", "showMenuOverlay(x=$xDp, y=$yDp, scope=$scope)")
+    lastMenuScope = scope
     val density = resources.displayMetrics.density
     val existingW = menuSlot.params?.width?.let {
       val logical = if (density > 0f) it / density.toDouble() else 220.0
       if (logical in 150.0..380.0) logical else null
     } ?: 220.0
-    val heightDp = if (scope > 0) 96.0 else 420.0
+    val heightDp = lastMenuHeightByScope[scope] ?: if (scope > 0) 96.0 else 360.0
     showPopupSlot(
       slot = menuSlot,
       xDp = xDp,
@@ -582,6 +585,10 @@ class NanaiForegroundService : Service() {
   }
 
   fun resizeMenuOverlay(widthDp: Double, heightDp: Double) {
+    if (heightDp > 0.0) {
+      lastMenuHeightByScope[lastMenuScope] = heightDp
+    }
+    Log.i("NanaiOverlay", "resizeMenuOverlay(scope=$lastMenuScope, w=$widthDp, h=$heightDp)")
     resizePopupSlot(menuSlot, widthDp, heightDp)
   }
 
@@ -946,6 +953,27 @@ class NanaiForegroundService : Service() {
     @JvmStatic
     fun hideSubcharFromNative(scopeId: Int) {
       instance?.hideSubcharOverlay(scopeId)
+    }
+
+    @JvmStatic
+    fun hideOverlayFromNative() {
+      instance?.setOverlayVisible(false)
+    }
+
+    @JvmStatic
+    fun stopAndExitFromNative() {
+      instance?.let { svc ->
+        svc.mainHandler.post {
+          svc.removeOverlayWindow()
+          svc.stopForeground(STOP_FOREGROUND_REMOVE)
+          svc.stopSelf()
+        }
+      }
+      MainActivity.getInstance()?.let { act ->
+        act.runOnUiThread {
+          act.finishAndRemoveTask()
+        }
+      }
     }
 
     @JvmStatic

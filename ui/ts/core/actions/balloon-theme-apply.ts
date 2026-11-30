@@ -1,17 +1,10 @@
 // @ts-nocheck
-import { trimBalloonTopTransparency } from "../../ghost/balloon-window/theme.js";
-import {
-	emit,
-	invoke,
-	isAndroidMobile,
-	isTauriAvailable,
-} from "../tauri-helper.js";
+import { emit, invoke, isTauriAvailable } from "../tauri-helper.js";
 import {
 	BALLOON_SCALE_MAP,
 	MAX_BALLOON_SCALE,
 	MIN_BALLOON_SCALE,
 } from "./balloon-theme-constants.js";
-import { parseValidRect } from "./balloon-theme-dom.js";
 
 export interface BalloonThemeManagerInterface {
 	userScale: number;
@@ -157,6 +150,30 @@ export function applyBalloonScale(
 	return { scale, finalScale, percent };
 }
 
+function applyBalloonImageDimensions(
+	dataUrl: string,
+	targetEl: HTMLElement | null | undefined,
+	applyToRoot: boolean,
+) {
+	if (!dataUrl || typeof Image === "undefined") return;
+	const img = new Image();
+	img.onload = () => {
+		const w = img.naturalWidth || img.width || 0;
+		const h = img.naturalHeight || img.height || 0;
+		if (w <= 0 || h <= 0) return;
+		if (applyToRoot && typeof document !== "undefined") {
+			const root = document.documentElement;
+			root?.style?.setProperty?.("--balloon-width", `${w}px`);
+			root?.style?.setProperty?.("--balloon-height", `${h}px`);
+			root?.style?.setProperty?.("--balloon-min-height", `${h}px`);
+		}
+		targetEl?.style?.setProperty?.("--balloon-width", `${w}px`);
+		targetEl?.style?.setProperty?.("--balloon-height", `${h}px`);
+		targetEl?.style?.setProperty?.("--balloon-min-height", `${h}px`);
+	};
+	img.src = dataUrl;
+}
+
 export async function setBalloonThemeImpl(
 	manager: BalloonThemeManagerInterface,
 	themeName: string | undefined,
@@ -244,49 +261,7 @@ export async function setBalloonThemeImpl(
 						| null
 						| undefined;
 					balloonDisplay?.style?.setProperty?.("--balloon-bg-image", cssUrl);
-
-					if (isAndroidMobile()) {
-						void trimBalloonTopTransparency(dataUrl)
-							.then((trimmed) => {
-								if (trimmed.trimTop <= 0) return;
-								const trimmedUrl = `url("${trimmed.dataUrl}")`;
-								if (typeof document !== "undefined") {
-									const root = document.documentElement;
-									root?.style?.setProperty?.("--balloon-bg-image", trimmedUrl);
-									const currentPadding = root?.style
-										?.getPropertyValue?.("--balloon-padding")
-										?.trim();
-									const parts = currentPadding
-										? currentPadding.split(/\s+/)
-										: null;
-									const rect = parseValidRect(props);
-									const topVal = parts?.[0]
-										? Number.parseInt(parts[0], 10)
-										: rect.top;
-									const effectiveTop = Math.max(
-										8,
-										(Number.isNaN(topVal) ? rect.top : topVal) -
-											trimmed.trimTop,
-									);
-									const nextPadding =
-										parts && parts.length === 4
-											? `${effectiveTop}px ${parts[1]} ${parts[2]} ${parts[3]}`
-											: `${effectiveTop}px ${rect.right}px ${rect.bottom}px ${rect.left}px`;
-									root?.style?.setProperty?.("--balloon-padding", nextPadding);
-									document.querySelectorAll?.(".balloon").forEach((el) => {
-										const bEl = el as HTMLElement;
-										if (bEl?.style) {
-											bEl.style.padding = nextPadding;
-										}
-									});
-								}
-								balloonDisplay?.style?.setProperty?.(
-									"--balloon-bg-image",
-									trimmedUrl,
-								);
-							})
-							.catch(() => {});
-					}
+					applyBalloonImageDimensions(dataUrl, balloonDisplay, true);
 				};
 
 				const bgImage = props["balloon.image"] || props.balloon_image;
@@ -315,6 +290,31 @@ export async function setBalloonThemeImpl(
 							.then((dataUrl) => {
 								if (dataUrl) {
 									applyBgCss(dataUrl);
+								}
+							})
+							.catch(() => {});
+						void Promise.resolve(loadSkin.call(manager, themeName, 1))
+							.then((keroDataUrl) => {
+								if (!keroDataUrl) return;
+								const keroBalloonDisplay =
+									(manager.app?.elements?.keroBalloonDisplay as
+										| HTMLElement
+										| null
+										| undefined) ||
+									(typeof document !== "undefined" &&
+									typeof document.getElementById === "function"
+										? document.getElementById("kero-balloon-display")
+										: null);
+								if (keroBalloonDisplay) {
+									keroBalloonDisplay.style?.setProperty?.(
+										"--balloon-bg-image",
+										`url("${keroDataUrl}")`,
+									);
+									applyBalloonImageDimensions(
+										keroDataUrl,
+										keroBalloonDisplay,
+										false,
+									);
 								}
 							})
 							.catch(() => {});

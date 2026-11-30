@@ -15,6 +15,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.webkit.ConsoleMessage
@@ -169,6 +170,7 @@ class NanaiForegroundService : Service() {
     paramsProvider: () -> WindowManager.LayoutParams?,
     onPageLoaded: ((WebView) -> Unit)? = null,
   ): WebView {
+    val dragState = OverlayDragState()
     return WebView(this).apply {
       setBackgroundColor(Color.TRANSPARENT)
       settings.javaScriptEnabled = true
@@ -223,9 +225,39 @@ class NanaiForegroundService : Service() {
         }
       }
       addJavascriptInterface(
-        OverlayJsBridge(this@NanaiForegroundService, viewProvider, paramsProvider),
+        OverlayJsBridge(this@NanaiForegroundService, viewProvider, paramsProvider, dragState),
         "__NANAI_OVERLAY_IPC__"
       )
+      setOnTouchListener { _, event ->
+        when (event.actionMasked) {
+          MotionEvent.ACTION_DOWN -> {
+            dragState.isTouchDown = true
+            dragState.isDragging = false
+            dragState.downRawX = event.rawX
+            dragState.downRawY = event.rawY
+            dragState.lastRawX = event.rawX
+            dragState.lastRawY = event.rawY
+            val currentParams = paramsProvider()
+            dragState.startWinX = currentParams?.x ?: 0
+            dragState.startWinY = currentParams?.y ?: 0
+          }
+          MotionEvent.ACTION_POINTER_DOWN -> {
+            dragState.isDragging = false
+          }
+          MotionEvent.ACTION_MOVE -> {
+            dragState.lastRawX = event.rawX
+            dragState.lastRawY = event.rawY
+            if (dragState.isDragging && event.pointerCount == 1) {
+              applyNativeDragMove(viewProvider(), paramsProvider(), dragState)
+            }
+          }
+          MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+            dragState.isTouchDown = false
+            dragState.isDragging = false
+          }
+        }
+        false
+      }
       loadUrl(url)
     }
   }
@@ -324,6 +356,43 @@ class NanaiForegroundService : Service() {
 
   fun moveOverlayBy(dxDp: Float, dyDp: Float) {
     moveSlotBy(overlayWebView, overlayParams, dxDp, dyDp)
+  }
+
+  private fun applyNativeDragMove(
+    view: WebView?,
+    params: WindowManager.LayoutParams?,
+    dragState: OverlayDragState,
+  ) {
+    val wm = windowManager ?: return
+    val targetView = view ?: return
+    val targetParams = params ?: return
+    val screenW = resources.displayMetrics.widthPixels
+    val screenH = resources.displayMetrics.heightPixels
+    val dx = (dragState.lastRawX - dragState.downRawX).toInt()
+    val dy = (dragState.lastRawY - dragState.downRawY).toInt()
+    val nextX = (dragState.startWinX + dx).coerceIn(0, (screenW - targetParams.width).coerceAtLeast(0))
+    val nextY = (dragState.startWinY + dy).coerceIn(0, (screenH - targetParams.height).coerceAtLeast(0))
+    if (nextX == targetParams.x && nextY == targetParams.y) return
+    targetParams.x = nextX
+    targetParams.y = nextY
+    try {
+      wm.updateViewLayout(targetView, targetParams)
+    } catch (_: IllegalArgumentException) {
+    }
+  }
+
+  private fun startSlotDrag(
+    viewProvider: () -> WebView?,
+    paramsProvider: () -> WindowManager.LayoutParams?,
+    dragState: OverlayDragState,
+  ) {
+    mainHandler.post {
+      if (!dragState.isTouchDown) return@post
+      if (!dragState.isDragging) {
+        dragState.isDragging = true
+        applyNativeDragMove(viewProvider(), paramsProvider(), dragState)
+      }
+    }
   }
 
   fun getPositionJson(params: WindowManager.LayoutParams?): String {
@@ -570,9 +639,17 @@ class NanaiForegroundService : Service() {
         PopupOverlaySlot("https://appassets.androidplatform.net/character.html?scope=$scopeId&overlay=1")
       }
       val (mainX, mainY) = anchorForScopeDp(0)
-      val w = if (widthDp > 0.0) widthDp else 140.0
-      val h = if (heightDp > 0.0) heightDp else 260.0
       val d = resources.displayMetrics.density.takeIf { d0 -> d0 > 0f } ?: 1f
+      val w = if (widthDp > 0.0) {
+        widthDp
+      } else {
+        slot.params?.let { it.width / d.toDouble() } ?: 140.0
+      }
+      val h = if (heightDp > 0.0) {
+        heightDp
+      } else {
+        slot.params?.let { it.height / d.toDouble() } ?: 260.0
+      }
       val xDp = slot.params?.let { it.x / d.toDouble() } ?: (mainX - w * scopeId - 8.0).coerceAtLeast(8.0)
       val yDp = slot.params?.let { it.y / d.toDouble() } ?: mainY
       val syncPayload = JSONObject().put("scopeId", scopeId).toString()
@@ -706,10 +783,22 @@ class NanaiForegroundService : Service() {
     }
   }
 
+  private class OverlayDragState {
+    var isTouchDown: Boolean = false
+    var isDragging: Boolean = false
+    var downRawX: Float = 0f
+    var downRawY: Float = 0f
+    var lastRawX: Float = 0f
+    var lastRawY: Float = 0f
+    var startWinX: Int = 0
+    var startWinY: Int = 0
+  }
+
   private class OverlayJsBridge(
     private val service: NanaiForegroundService,
     private val viewProvider: () -> WebView?,
     private val paramsProvider: () -> WindowManager.LayoutParams?,
+    private val dragState: OverlayDragState,
   ) {
     @JavascriptInterface
     fun invoke(reqId: String, cmd: String, argsJson: String) {
@@ -724,6 +813,11 @@ class NanaiForegroundService : Service() {
     @JavascriptInterface
     fun moveWindowBy(dx: Float, dy: Float) {
       service.moveSlotBy(viewProvider(), paramsProvider(), dx, dy)
+    }
+
+    @JavascriptInterface
+    fun startDragging() {
+      service.startSlotDrag(viewProvider, paramsProvider, dragState)
     }
 
     @JavascriptInterface

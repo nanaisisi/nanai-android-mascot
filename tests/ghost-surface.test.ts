@@ -126,3 +126,55 @@ test("a slower older surface update does not overwrite a newer one", async () =>
 	assert.equal(gc.currentSurfaces.get(0), "data:image/png;base64,6");
 	assert.deepEqual(emitted(), ["data:image/png;base64,6"]);
 });
+
+test("android overlay renders scope 0 inline and delegates scope 1 to subchar window", async () => {
+	calls.length = 0;
+	const origLocation = globalThis.location;
+	const origDoc = globalThis.document;
+	const mkEl = (display = "") => ({
+		style: { display, visibility: "", opacity: "", width: "", height: "" },
+		innerHTML: "",
+		querySelector: () => null,
+	});
+	const els: Record<string, ReturnType<typeof mkEl>> = {
+		"sakura-slot": mkEl("none"),
+		"ghost-display": mkEl("none"),
+		"sakura-placeholder": mkEl(""),
+		"kero-slot": mkEl("flex"),
+		"kero-display": mkEl("flex"),
+		"kero-placeholder": mkEl(""),
+	};
+	Object.defineProperty(globalThis, "location", {
+		configurable: true,
+		value: { search: "?overlay=1" } as Location,
+	});
+	globalThis.document = {
+		getElementById: (id: string) => els[id] ?? null,
+		querySelector: () => null,
+		querySelectorAll: () => [],
+	} as unknown as Document;
+
+	try {
+		const gc = makeController();
+		await gc.updateSurface(0, 0);
+		assert.equal(els["sakura-slot"].style.display, "flex");
+		assert.equal(els["ghost-display"].style.display, "flex");
+		assert.equal(els["ghost-display"].style.visibility, "visible");
+		assert.equal(count("show_subchar_window"), 0);
+
+		await gc.updateSurface(10, 1);
+		assert.equal(els["kero-slot"].style.display, "none");
+		assert.equal(els["kero-display"].style.display, "none");
+		assert.equal(count("show_subchar_window"), 1);
+	} finally {
+		globalThis.document = origDoc;
+		if (origLocation === undefined) {
+			delete (globalThis as { location?: Location }).location;
+		} else {
+			Object.defineProperty(globalThis, "location", {
+				configurable: true,
+				value: origLocation,
+			});
+		}
+	}
+});

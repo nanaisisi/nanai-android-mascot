@@ -11,12 +11,14 @@ import {
 	isTauriAvailable,
 	listen,
 	moveCurrentWindowBy,
+	startDraggingWindow,
 } from "../ui/ts/core/tauri-helper.js";
 
 type OverlayBridge = {
 	invoke: (reqId: string, cmd: string, argsJson: string) => void;
 	emitEvent?: (eventName: string, payloadJson: string) => void;
 	moveWindowBy?: (dx: number, dy: number) => void;
+	startDragging?: () => void;
 	getWindowPosition?: () => string;
 };
 
@@ -179,5 +181,20 @@ describe("Android overlay IPC", () => {
 
 		await moveCurrentWindowBy(30, -20, { x: 100, y: 200 });
 		assert.deepEqual(await getCurrentWindowPosition(), { x: 130, y: 180 });
+	});
+
+	test("startDraggingWindow routes via __NANAI_OVERLAY_IPC__.startDragging", async () => {
+		delete globalThis.__TAURI_INTERNALS__;
+		let startDraggingCalls = 0;
+
+		g.__NANAI_OVERLAY_IPC__ = {
+			invoke: () => {},
+			startDragging: () => {
+				startDraggingCalls++;
+			},
+		};
+
+		await startDraggingWindow();
+		assert.equal(startDraggingCalls, 1);
 	});
 });

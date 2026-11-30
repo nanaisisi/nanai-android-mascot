@@ -1,3 +1,4 @@
+import { startDraggingWindow } from "../../core/tauri-helper.js";
 import {
 	DOCK_LEFT_THRESHOLD,
 	DOCK_RESTORE_OFFSET,
@@ -259,6 +260,7 @@ export function setupGhostDragging(
 	};
 
 	const nativeDrag = createNativeDragSession();
+	let overlayDragStarted = false;
 
 	const longPress = createLongPressController({
 		delay: LONG_PRESS_DELAY,
@@ -352,6 +354,7 @@ export function setupGhostDragging(
 		dragInternalState.isInteracting = true;
 		dragInternalState.isDragging = false;
 		dragInternalState.hasMoved = false;
+		overlayDragStarted = false;
 		nativeDrag.reset();
 		strokeTracker.reset();
 		longPress.reset();
@@ -439,7 +442,9 @@ export function setupGhostDragging(
 
 		const deltaX = clientX - dragInternalState.startX;
 		const deltaY = clientY - dragInternalState.startY;
-		const stepDist = Math.hypot(clientX - lastX, clientY - lastY);
+		const prevX = lastX;
+		const prevY = lastY;
+		const stepDist = Math.hypot(clientX - prevX, clientY - prevY);
 		lastX = clientX;
 		lastY = clientY;
 
@@ -482,18 +487,31 @@ export function setupGhostDragging(
 				return;
 			}
 
+			if (isTouchEvt && e.cancelable) {
+				e.preventDefault();
+			}
+
 			const overlayBridge = (
 				globalThis as unknown as {
 					__NANAI_OVERLAY_IPC__?: {
 						moveWindowBy?: (dx: number, dy: number) => void;
+						startDragging?: () => void;
 					};
 				}
 			).__NANAI_OVERLAY_IPC__;
+			if (overlayBridge?.startDragging) {
+				if (!overlayDragStarted) {
+					overlayDragStarted = true;
+					void startDraggingWindow();
+				}
+				return;
+			}
 			if (overlayBridge?.moveWindowBy) {
-				overlayBridge.moveWindowBy(
-					stepDist > 0 ? clientX - lastX : 0,
-					stepDist > 0 ? clientY - lastY : 0,
-				);
+				const moveDx = clientX - prevX;
+				const moveDy = clientY - prevY;
+				if (moveDx !== 0 || moveDy !== 0) {
+					overlayBridge.moveWindowBy(moveDx, moveDy);
+				}
 				return;
 			}
 
@@ -619,6 +637,7 @@ export function setupGhostDragging(
 		}
 
 		rafPending = false;
+		overlayDragStarted = false;
 		const moveTarget = resolveMoveTarget(target);
 		handleGhostPointerUp(
 			evt,
@@ -648,6 +667,7 @@ export function setupGhostDragging(
 		passive: false,
 	});
 	globalThis.addEventListener("touchend", onPointerUp as EventListener);
+	globalThis.addEventListener("touchcancel", onPointerUp as EventListener);
 
 	const cleanup = () => {
 		longPress.cleanup();
@@ -655,6 +675,7 @@ export function setupGhostDragging(
 		exClickTracker.reset();
 		activeExPress = null;
 		rightDragState.active = false;
+		overlayDragStarted = false;
 		target.removeEventListener("mousedown", onPointerDown as EventListener);
 		globalThis.removeEventListener("mousemove", onPointerMove as EventListener);
 		globalThis.removeEventListener("mouseup", onPointerUp as EventListener);
@@ -662,6 +683,7 @@ export function setupGhostDragging(
 		target.removeEventListener("touchstart", onPointerDown as EventListener);
 		globalThis.removeEventListener("touchmove", onPointerMove as EventListener);
 		globalThis.removeEventListener("touchend", onPointerUp as EventListener);
+		globalThis.removeEventListener("touchcancel", onPointerUp as EventListener);
 	};
 
 	return {

@@ -46,6 +46,7 @@
 
 ### 📐 設計・ロードマップ (`doc/design`)
 
+- **[cache-system-reassessment.md](doc/design/cache-and-async/cache-system-reassessment.md)** - 全キャッシュシステムの棚卸し・課題整理・再検討方針（維持 / 統合 / 廃止候補）
 - **[ghost-loading-and-animation-policy.md](doc/design/cache-and-async/ghost-loading-and-animation-policy.md)** - ゴースト読み込み・バナー・会話表示・サーフィス描画の負荷対策コンセプト
 - **[implementation-plan-and-spec.md](doc/design/planning/implementation-plan-and-spec.md)** - 次期フェーズ実装計画 & 統合技術仕様書 (Phase 2+)
 - **[spec-implementation-and-assurance-plan.md](doc/design/planning/spec-implementation-and-assurance-plan.md)** - 仕様実装・動作保証 通貫計画（保証レベル L0〜L4・Phase A〜F）

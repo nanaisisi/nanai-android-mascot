@@ -23,7 +23,7 @@ export class InlineSubmenuController {
 	private currentGhostName: string | null = null;
 	private cachedShells: MenuShellInput[] = [];
 	private currentShellName: string | null = null;
-	private cachedDressup: DressupMenuPayload | null = null;
+	private cachedDressupByScope = new Map<number, DressupMenuPayload | null>();
 	private dressupScope = 0;
 	private cachedBalloons: BalloonMenuItem[] = [];
 	private currentBalloonTheme: string | null = null;
@@ -60,11 +60,11 @@ export class InlineSubmenuController {
 		if (patch.currentShellName !== undefined) {
 			this.currentShellName = patch.currentShellName;
 		}
-		if (patch.dressup !== undefined) {
-			this.cachedDressup = patch.dressup;
-		}
 		if (patch.dressupScope !== undefined) {
 			this.dressupScope = patch.dressupScope;
+		}
+		if (patch.dressup !== undefined) {
+			this.cachedDressupByScope.set(this.dressupScope, patch.dressup);
 		}
 		if (patch.balloons !== undefined) {
 			this.cachedBalloons = patch.balloons;
@@ -122,7 +122,8 @@ export class InlineSubmenuController {
 				this.cachedGhosts.length === 0) ||
 			(menuType === "shell" &&
 				(!this.hasSyncedShells || this.cachedShells.length === 0)) ||
-			(menuType === "dressup" && !this.cachedDressup) ||
+			(menuType === "dressup" &&
+				!this.cachedDressupByScope.get(this.dressupScope)) ||
 			(menuType === "balloon" && this.cachedBalloons.length === 0) ||
 			((menuType === "recent" || menuType === "ghost-history") &&
 				this.cachedRecentGhosts.length === 0) ||
@@ -214,7 +215,7 @@ export class InlineSubmenuController {
 			currentGhostName: this.currentGhostName,
 			cachedShells: this.cachedShells,
 			currentShellName: this.currentShellName,
-			cachedDressup: this.cachedDressup,
+			cachedDressup: this.cachedDressupByScope.get(this.dressupScope) ?? null,
 			dressupScope: this.dressupScope,
 			cachedBalloons: this.cachedBalloons,
 			currentBalloonTheme: this.currentBalloonTheme,

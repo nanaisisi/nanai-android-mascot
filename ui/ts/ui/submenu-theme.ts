@@ -3,34 +3,41 @@
  * @brief シェルの descript.txt 由来のカスタムメニュー配色・背景ビットマップテーマ適用および画像プリロードモジュール
  */
 
-import { assetCache } from "../core/asset-cache.js";
+import { assetCache, type CacheCategory } from "../core/asset-cache.js";
 import {
 	type MenuShellItem,
 	mergeShioriMenuTheme,
 } from "./renderers/menu-theme-renderer.js";
 
 let applySubmenuThemeSeq = 0;
-let lastSubmenuShellKey: string | null = null;
+const lastSubmenuShellKeyByCategory = new Map<string, string | null>();
 
-function preloadImage(url: string | null): Promise<HTMLImageElement | null> {
-	return assetCache.preload(url, "menu");
+function preloadImage(
+	url: string | null,
+	category: CacheCategory = "menu-main",
+): Promise<HTMLImageElement | null> {
+	return assetCache.preload(url, category);
 }
 
 export function applyShellMenuTheme(
 	activeShell: MenuShellItem | string | null | undefined,
 	shioriResources?: Record<string, string> | null,
+	scope = 0,
 ) {
 	const seq = ++applySubmenuThemeSeq;
+	const cacheCategory = assetCache.resolveMenuCategory(scope);
 	const rootStyle = document.documentElement.style;
 	const shellObj =
 		activeShell && typeof activeShell === "object" ? activeShell : null;
 	const shellKey = shellObj
 		? `${shellObj.path || ""}|${shellObj.name || ""}`
 		: "";
+	const lastSubmenuShellKey =
+		lastSubmenuShellKeyByCategory.get(cacheCategory) ?? null;
 	if (lastSubmenuShellKey !== null && lastSubmenuShellKey !== shellKey) {
-		assetCache.clear("menu");
+		assetCache.clear(cacheCategory);
 	}
-	lastSubmenuShellKey = shellKey;
+	lastSubmenuShellKeyByCategory.set(cacheCategory, shellKey);
 	const theme = mergeShioriMenuTheme(shellObj?.menu_theme, shioriResources);
 	const setOrRemove = (property: string, value: string | null | undefined) => {
 		if (value) rootStyle.setProperty(property, value);
@@ -92,9 +99,9 @@ export function applyShellMenuTheme(
 	const sideUrl = resolveImg(theme?.sidebar_bitmap);
 
 	void Promise.all([
-		preloadImage(bgUrl),
-		preloadImage(fgUrl),
-		preloadImage(sideUrl),
+		preloadImage(bgUrl, cacheCategory),
+		preloadImage(fgUrl, cacheCategory),
+		preloadImage(sideUrl, cacheCategory),
 	]);
 
 	const applyAlignment = (alignRaw: string | undefined, prefix: string) => {
@@ -152,14 +159,14 @@ export function applyShellMenuTheme(
 			"--menu-sidebar-position",
 			sideAlign.includes("top") ? "left top" : "left bottom",
 		);
-		const cachedImg = assetCache.get(sideUrl, "menu");
+		const cachedImg = assetCache.get(sideUrl, cacheCategory);
 		if (cachedImg && cachedImg.naturalWidth > 0) {
 			rootStyle.setProperty(
 				"--menu-sidebar-width",
 				`${cachedImg.naturalWidth}px`,
 			);
 		} else {
-			void preloadImage(sideUrl).then((loadedImg) => {
+			void preloadImage(sideUrl, cacheCategory).then((loadedImg) => {
 				if (seq !== applySubmenuThemeSeq) return;
 				if (loadedImg && loadedImg.naturalWidth > 0) {
 					rootStyle.setProperty(

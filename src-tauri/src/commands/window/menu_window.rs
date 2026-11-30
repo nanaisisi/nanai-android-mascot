@@ -1,5 +1,41 @@
 use tauri::Emitter;
 
+#[cfg(desktop)]
+static ACTIVE_MENU_SCOPE: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+#[cfg(desktop)]
+static LAST_MAIN_MENU_WIDTH_BITS: std::sync::atomic::AtomicU64 =
+    std::sync::atomic::AtomicU64::new(0);
+#[cfg(desktop)]
+static LAST_SUB_MENU_WIDTH_BITS: std::sync::atomic::AtomicU64 =
+    std::sync::atomic::AtomicU64::new(0);
+
+#[cfg(desktop)]
+fn load_cached_menu_width(scope: i32) -> f64 {
+    let slot = if scope <= 0 {
+        &LAST_MAIN_MENU_WIDTH_BITS
+    } else {
+        &LAST_SUB_MENU_WIDTH_BITS
+    };
+    let bits = slot.load(std::sync::atomic::Ordering::SeqCst);
+    if bits != 0 {
+        let w = f64::from_bits(bits);
+        if (150.0..=380.0).contains(&w) {
+            return w;
+        }
+    }
+    220.0
+}
+
+#[cfg(desktop)]
+fn store_cached_menu_width(scope: i32, width: f64) {
+    let slot = if scope <= 0 {
+        &LAST_MAIN_MENU_WIDTH_BITS
+    } else {
+        &LAST_SUB_MENU_WIDTH_BITS
+    };
+    slot.store(width.to_bits(), std::sync::atomic::Ordering::SeqCst);
+}
+
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ShowMenuWindowParams {
     x: f64,
@@ -45,20 +81,9 @@ pub async fn show_menu_window(
         );
         use tauri::Manager;
         let menu_scope = scope.unwrap_or(0);
-        // 既存ウィンドウが実測幅へフィット済みならその論理幅を再利用し、未生成時等は 220.0 を使用
-        let win_width = app_handle
-            .get_webview_window("menu_window")
-            .and_then(|w| {
-                let size = w.inner_size().ok()?;
-                let scale = w.scale_factor().ok().filter(|&s| s > 0.0)?;
-                let logical_w = size.width as f64 / scale;
-                if (150.0..=380.0).contains(&logical_w) {
-                    Some(logical_w)
-                } else {
-                    None
-                }
-            })
-            .unwrap_or(220.0);
+        ACTIVE_MENU_SCOPE.store(menu_scope, std::sync::atomic::Ordering::SeqCst);
+        // Scope ごと（メイン / 2キャラ目以降）にキャッシュされた論理幅を使用（未計測時は 220.0）
+        let win_width = load_cached_menu_width(menu_scope);
         let win_height = if menu_scope > 0 { 220.0 } else { 460.0 };
 
         let mut target_x = x;
@@ -166,6 +191,8 @@ pub async fn resize_menu_window(
         use tauri::Manager;
         let w = width.clamp(150.0, 380.0);
         let h = height.clamp(100.0, 650.0);
+        let active_scope = ACTIVE_MENU_SCOPE.load(std::sync::atomic::Ordering::SeqCst);
+        store_cached_menu_width(active_scope, w);
         if let Some(menu_win) = _app_handle.get_webview_window("menu_window") {
             let _ = menu_win.set_size(tauri::Size::Logical(tauri::LogicalSize {
                 width: w,

@@ -97,7 +97,11 @@ export function setupContextMenuSync(
 							s !== null &&
 							s.name === data.currentShell,
 					) || data.shells?.[0];
-				renderer.applyShellTheme(activeShell, data.shioriMenuTheme);
+				renderer.applyShellTheme(
+					activeShell,
+					data.shioriMenuTheme,
+					data.scope ?? dispatcher.currentScope,
+				);
 				if (data.captions) {
 					renderer.applyCaptions(data.captions);
 				}
@@ -180,6 +184,10 @@ export function setupContextMenuSync(
 				Array.isArray(event.data.shells) && event.data.shells.length > 0
 					? event.data.shells
 					: undefined;
+			const msgScope =
+				typeof event.data.scope === "number"
+					? event.data.scope
+					: dispatcher.currentScope;
 			if (syncedShells) {
 				const activeShellName = event.data.currentShell || "master";
 				renderer.renderShellSubmenu(syncedShells, activeShellName, ghostName);
@@ -188,9 +196,13 @@ export function setupContextMenuSync(
 						(s: MenuShellInput) =>
 							typeof s === "object" && s !== null && s.name === activeShellName,
 					) || syncedShells[0];
-				renderer.applyShellTheme(activeShell, event.data.shioriMenuTheme);
+				renderer.applyShellTheme(
+					activeShell,
+					event.data.shioriMenuTheme,
+					msgScope,
+				);
 			} else if (event.data.shioriMenuTheme) {
-				renderer.applyShellTheme(null, event.data.shioriMenuTheme);
+				renderer.applyShellTheme(null, event.data.shioriMenuTheme, msgScope);
 			}
 			if (event.data.dressup) {
 				renderer.renderDressupSubmenu(
@@ -230,9 +242,17 @@ export function setupContextMenuSync(
 						typeof s === "object" && s !== null && s.name === currentShell,
 				) || shells[0];
 			if (activeShell) {
-				renderer.applyShellTheme(activeShell, event.data.shioriMenuTheme);
+				renderer.applyShellTheme(
+					activeShell,
+					event.data.shioriMenuTheme,
+					dispatcher.currentScope,
+				);
 			} else {
-				renderer.applyShellTheme(null, event.data.shioriMenuTheme);
+				renderer.applyShellTheme(
+					null,
+					event.data.shioriMenuTheme,
+					dispatcher.currentScope,
+				);
 			}
 			if (event.data.captions) {
 				renderer.applyCaptions(event.data.captions);

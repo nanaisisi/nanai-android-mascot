@@ -296,7 +296,7 @@ body.is-android-overlay .character-slot.kero-slot {
 	transform: none;
 	transform-origin: center center;
 	z-index: 100;
-	max-width: min(92vw, 24rem);
+	max-width: calc(100vw - 1rem);
 	touch-action: none;
 }
 
@@ -342,12 +342,12 @@ body.is-android-overlay .balloon-display.kero-balloon {
 	position: relative;
 	display: flex;
 	flex-direction: column;
-	width: min(var(--balloon-width, max-content), calc(100vw - 1.5rem));
-	min-width: min(12rem, 70vw);
-	max-width: min(92vw, var(--balloon-width, 28rem));
+	width: var(--balloon-width, max-content);
+	min-width: 0;
+	max-width: none;
 	height: var(--balloon-height, auto);
 	min-height: var(--balloon-min-height, auto);
-	max-height: clamp(10rem, 45dvh, 26rem);
+	max-height: var(--balloon-max-height, none);
 	overflow: hidden;
 	box-sizing: border-box;
 	font-family: var(--balloon-font-family, inherit);
@@ -362,9 +362,9 @@ body.is-android-overlay .balloon-display.kero-balloon {
 }
 
 body.is-android-overlay .balloon {
-	min-width: min(11rem, 80vw);
-	max-width: calc(100vw - 1.5rem);
-	max-height: clamp(8rem, 38dvh, 18rem);
+	min-width: 0;
+	max-width: none;
+	max-height: var(--balloon-max-height, none);
 }
 
 .balloon-display.kero-balloon .balloon {

@@ -365,14 +365,10 @@ export function renderCollisionOverlayForScope(
 	) as HTMLImageElement | null;
 	const baseW = Number(sm?.baseWidth) || 200;
 	const baseH = Number(sm?.baseHeight) || 400;
-	const w = Math.max(
-		baseW,
-		img?.naturalWidth || img?.width || container.clientWidth || 200,
-	);
-	const h = Math.max(
-		baseH,
-		img?.naturalHeight || img?.height || container.clientHeight || 400,
-	);
+	const natW = img?.naturalWidth || img?.width || 0;
+	const natH = img?.naturalHeight || img?.height || 0;
+	const w = natW > 0 ? natW : Math.max(baseW, container.clientWidth || 200);
+	const h = natH > 0 ? natH : Math.max(baseH, container.clientHeight || 400);
 
 	canvas.width = w;
 	canvas.height = h;

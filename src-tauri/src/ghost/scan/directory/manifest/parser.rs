@@ -64,11 +64,7 @@ pub fn parse_ghost_manifest(path: &Path, dir_name: &str) -> GhostManifest {
 
     let group = meta_map.as_ref().and_then(|m| m.get("group").cloned());
 
-    let recommended_balloon = meta_map.as_ref().and_then(|m| {
-        m.get("recommended.balloon")
-            .cloned()
-            .or_else(|| m.get("balloon").cloned())
-    });
+    let recommended_balloon = meta_map.as_ref().and_then(resolve_balloon_name);
 
     let recommended_balloon_path = meta_map
         .as_ref()
@@ -222,5 +218,98 @@ pub fn parse_ghost_manifest(path: &Path, dir_name: &str) -> GhostManifest {
         dont_need_bind,
         dont_need_seriko_talk,
         name_allowoverride,
+    }
+}
+
+fn non_empty_value(v: Option<&String>) -> Option<String> {
+    v.map(|s| s.trim())
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+}
+
+fn path_leaf(v: Option<&String>) -> Option<String> {
+    let raw = v?.trim().trim_end_matches(['/', '\\']);
+    raw.rsplit(['/', '\\'])
+        .next()
+        .filter(|s| !s.is_empty() && *s != "." && *s != "..")
+        .map(str::to_string)
+}
+
+/// 「推奨」バルーン: recommended.balloon > recommended.balloon.path
+/// (パス指定は末尾ディレクトリ名をバルーン名として扱う。UUID も値としてそのまま返す)
+pub fn resolve_recommended_balloon(
+    m: &std::collections::HashMap<String, String>,
+) -> Option<String> {
+    non_empty_value(m.get("recommended.balloon"))
+        .or_else(|| path_leaf(m.get("recommended.balloon.path")))
+}
+
+/// 「標準」バルーン: balloon > default.balloon.path
+pub fn resolve_standard_balloon(m: &std::collections::HashMap<String, String>) -> Option<String> {
+    non_empty_value(m.get("balloon")).or_else(|| path_leaf(m.get("default.balloon.path")))
+}
+
+/// バルーン名を優先順位で解決する (ゴースト単体)。
+/// recommended.balloon > recommended.balloon.path > balloon > default.balloon.path
+pub fn resolve_balloon_name(m: &std::collections::HashMap<String, String>) -> Option<String> {
+    resolve_recommended_balloon(m).or_else(|| resolve_standard_balloon(m))
+}
+
+/// シェル切り替え時のバルーン決定: ゴーストの推奨 ＞ シェルの標準 ＞ ゴーストの標準
+pub fn resolve_balloon_for_shell(
+    ghost: &std::collections::HashMap<String, String>,
+    shell: Option<&std::collections::HashMap<String, String>>,
+) -> Option<String> {
+    resolve_recommended_balloon(ghost)
+        .or_else(|| shell.and_then(resolve_standard_balloon))
+        .or_else(|| resolve_standard_balloon(ghost))
+}
+#[cfg(test)]
+mod balloon_name_tests {
+    use super::resolve_balloon_name;
+    use std::collections::HashMap;
+
+    fn map(pairs: &[(&str, &str)]) -> HashMap<String, String> {
+        pairs
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect()
+    }
+
+    #[test]
+    fn shell_standard_sits_between_recommended_and_ghost_standard() {
+        use super::resolve_balloon_for_shell;
+        let ghost = map(&[("balloon", "G")]);
+        let shell = map(&[("balloon", "S")]);
+        assert_eq!(
+            resolve_balloon_for_shell(&ghost, Some(&shell)).as_deref(),
+            Some("S")
+        );
+        let ghost = map(&[("recommended.balloon", "R"), ("balloon", "G")]);
+        assert_eq!(
+            resolve_balloon_for_shell(&ghost, Some(&shell)).as_deref(),
+            Some("R")
+        );
+        assert_eq!(
+            resolve_balloon_for_shell(&map(&[("balloon", "G")]), None).as_deref(),
+            Some("G")
+        );
+    }
+
+    #[test]
+    fn priority_order() {
+        let m = map(&[
+            ("recommended.balloon", "A"),
+            ("recommended.balloon.path", "x/B"),
+            ("balloon", "C"),
+            ("default.balloon.path", "y/D"),
+        ]);
+        assert_eq!(resolve_balloon_name(&m).as_deref(), Some("A"));
+        let m = map(&[("recommended.balloon.path", "x/B/"), ("balloon", "C")]);
+        assert_eq!(resolve_balloon_name(&m).as_deref(), Some("B"));
+        let m = map(&[("balloon", "C"), ("default.balloon.path", "y\\D")]);
+        assert_eq!(resolve_balloon_name(&m).as_deref(), Some("C"));
+        let m = map(&[("default.balloon.path", "y\\D")]);
+        assert_eq!(resolve_balloon_name(&m).as_deref(), Some("D"));
     }
 }

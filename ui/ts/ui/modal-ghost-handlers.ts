@@ -2,6 +2,8 @@
  * @file modal-ghost-handlers.ts
  * @brief ゴースト・バルーン・導入関連のモーダルハンドラ管理クラス（ファイル選択・アーカイブインポート対応）
  */
+
+import { confirmBalloonSwitch } from "../core/actions/balloon-recommend-guard.js";
 import {
 	installGhostArchiveFile,
 	pickAndInstallGhostArchive,
@@ -379,7 +381,13 @@ export class ModalGhostHandlers {
 			selectBtn.textContent = isCurrent ? "使用中" : "切り替え";
 			selectBtn.addEventListener("click", async (e) => {
 				e.stopPropagation();
-				if (b.dir_name) {
+				if (
+					b.dir_name &&
+					(await confirmBalloonSwitch(
+						this.app?.ghostController?.currentGhost?.name,
+						b.dir_name,
+					))
+				) {
 					await this.app?.setBalloonTheme?.(b.dir_name);
 				}
 				this.renderBalloonList();
@@ -407,7 +415,13 @@ export class ModalGhostHandlers {
 			}
 
 			item.addEventListener("click", async () => {
-				if (b.dir_name) {
+				if (
+					b.dir_name &&
+					(await confirmBalloonSwitch(
+						this.app?.ghostController?.currentGhost?.name,
+						b.dir_name,
+					))
+				) {
 					await this.app?.setBalloonTheme?.(b.dir_name);
 				}
 				this.renderBalloonList();

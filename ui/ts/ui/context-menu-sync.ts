@@ -72,12 +72,6 @@ export function setupContextMenuSync(
 			const event = rawEvent as TauriSyncEvent<SyncGhostsPayload | null>;
 			const data = event.payload;
 			if (data) {
-				if (
-					typeof data.scope === "number" &&
-					data.scope !== dispatcher.currentScope
-				) {
-					dispatcher.setScope(data.scope);
-				}
 				const ghostName =
 					typeof data.currentGhost === "string"
 						? data.currentGhost
@@ -92,10 +86,7 @@ export function setupContextMenuSync(
 					);
 				}
 				if (data.dressup) {
-					renderer.renderDressupSubmenu(
-						data.dressup,
-						data.scope ?? dispatcher.currentScope,
-					);
+					renderer.renderDressupSubmenu(data.dressup, dispatcher.currentScope);
 				}
 				renderer.renderRecentSubmenu(data.recentGhosts || []);
 				const activeShell =
@@ -115,7 +106,7 @@ export function setupContextMenuSync(
 					shells: data.shells,
 					currentShellName: data.currentShell ?? null,
 					dressup: data.dressup,
-					dressupScope: data.scope ?? dispatcher.currentScope,
+					dressupScope: dispatcher.currentScope,
 					recentGhosts: data.recentGhosts || [],
 					plugins: data.plugins,
 				});

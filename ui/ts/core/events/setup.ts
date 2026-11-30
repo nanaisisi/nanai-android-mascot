@@ -153,10 +153,18 @@ export const setupMethods = {
 		).setupExternalMenuListeners();
 	},
 
-	setupGhostInteractions() {
-		const app = this as unknown as SetupAppContext;
-		const bind = (el: HTMLElement | null, scopeId: number) => {
-			if (!el || !app.interactionManager) return;
+	setupGhostInteractions(
+		targetEl?: HTMLElement | null,
+		targetScopeId?: number,
+	) {
+		const app = this as unknown as SetupAppContext & {
+			_boundGhostElements?: WeakSet<object>;
+		};
+		app._boundGhostElements ??= new WeakSet<object>();
+		const boundElements = app._boundGhostElements;
+		const bind = (el: HTMLElement | null | undefined, scopeId: number) => {
+			if (!el || !app.interactionManager || boundElements.has(el)) return;
+			boundElements.add(el);
 			app.interactionManager.setupDragging(
 				el,
 				(
@@ -288,6 +296,10 @@ export const setupMethods = {
 				app.toggleMenu(e.screenX, e.screenY, scopeId);
 			});
 		};
+		if (targetEl && typeof targetScopeId === "number") {
+			bind(targetEl, targetScopeId);
+			return;
+		}
 		bind(app.elements?.ghostDisplay, 0);
 		bind(app.elements?.keroDisplay, 1);
 

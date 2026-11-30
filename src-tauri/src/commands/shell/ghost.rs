@@ -126,7 +126,14 @@ pub async fn uninstall_ghost(
         return Ok(false);
     };
     std::fs::remove_dir_all(&dir)
-        .map(|_| true)
+        .map(|_| {
+            nanai_vfs::invalidate_vfs_cache(&dir);
+            crate::commands::shell::balloon::invalidate_balloon_cache();
+            if let Ok(mut cache) = nanai_surface::GLOBAL_SURFACE_CACHE.lock() {
+                cache.clear();
+            }
+            true
+        })
         .map_err(|e| format!("ゴーストの削除に失敗しました: {e}"))
 }
 

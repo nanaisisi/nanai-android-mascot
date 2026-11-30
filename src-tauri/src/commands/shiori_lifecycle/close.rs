@@ -46,6 +46,9 @@ pub(crate) async fn unload_current_ghost(
     if let Some(mut engine) = state.shiori_engine.lock().take() {
         let _ = engine.unload();
     }
+    if let Ok(mut cache) = nanai_surface::GLOBAL_SURFACE_CACHE.lock() {
+        cache.clear();
+    }
     #[cfg(not(target_os = "android"))]
     {
         let _ = crate::tray::reset_tray_to_default(&app_handle);

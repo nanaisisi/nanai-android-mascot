@@ -179,7 +179,16 @@ export async function setBalloonThemeImpl(
 			root.setAttribute("data-balloon-theme", themeName);
 		}
 		if (document.body) {
-			document.body.className = `balloon-theme-${themeName}`;
+			if (document.body.classList) {
+				for (const cls of Array.from(document.body.classList)) {
+					if (cls.startsWith("balloon-theme-")) {
+						document.body.classList.remove(cls);
+					}
+				}
+				document.body.classList.add(`balloon-theme-${themeName}`);
+			} else {
+				document.body.className = `balloon-theme-${themeName}`;
+			}
 		}
 	}
 	manager.app?.elements?.balloonDisplay?.setAttribute(

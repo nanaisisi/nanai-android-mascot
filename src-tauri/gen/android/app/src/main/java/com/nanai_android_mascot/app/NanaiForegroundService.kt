@@ -434,11 +434,15 @@ class NanaiForegroundService : Service() {
     val density = resources.displayMetrics.density
     val screenW = resources.displayMetrics.widthPixels
     val screenH = resources.displayMetrics.heightPixels
-    val wPx = (widthDp * density).toInt().coerceIn((120 * density).toInt(), screenW)
-    val hPx = (heightDp * density).toInt().coerceIn((80 * density).toInt(), (screenH * 0.9f).toInt())
+    val marginPx = (8 * density).toInt()
+    val minWPx = (120 * density).toInt()
+    val minHPx = (80 * density).toInt()
+    val maxWPx = (screenW - marginPx * 2).coerceAtLeast(minWPx)
+    val maxHPx = ((screenH - marginPx * 2) * 0.9f).toInt().coerceAtLeast(minHPx)
+    val wPx = (widthDp * density).toInt().coerceIn(minWPx, maxWPx)
+    val hPx = (heightDp * density).toInt().coerceIn(minHPx, maxHPx)
     var xPx = (xDp * density).toInt()
     var yPx = (yDp * density).toInt()
-    val marginPx = (8 * density).toInt()
 
     if (xPx + wPx > screenW - marginPx) {
       xPx = (screenW - wPx - marginPx).coerceAtLeast(marginPx)
@@ -640,12 +644,12 @@ class NanaiForegroundService : Service() {
       val w = if (widthDp > 0.0) {
         widthDp
       } else {
-        slot.params?.let { it.width / d.toDouble() } ?: 240.0
+        slot.params?.let { it.width / d.toDouble() } ?: 280.0
       }
       val h = if (heightDp > 0.0) {
         heightDp
       } else {
-        slot.params?.let { it.height / d.toDouble() } ?: 140.0
+        slot.params?.let { it.height / d.toDouble() } ?: 120.0
       }
       val xDp = slot.params?.let { it.x / d.toDouble() } ?: (anchorX - w - 8.0).coerceAtLeast(8.0)
       val yDp = slot.params?.let { it.y / d.toDouble() } ?: (anchorY - h - 8.0).coerceAtLeast(24.0)

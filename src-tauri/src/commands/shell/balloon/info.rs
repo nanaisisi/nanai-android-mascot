@@ -10,6 +10,25 @@ static BALLOON_SCAN_CACHE: LazyLock<Mutex<Option<Vec<BalloonInfo>>>> =
 static BALLOON_DIR_CACHE: LazyLock<Mutex<HashMap<String, PathBuf>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
+/// バルーンスキャンキャッシュとディレクトリ解決キャッシュを一括無効化する
+pub fn invalidate_balloon_cache() {
+    if let Ok(mut scan_cache) = BALLOON_SCAN_CACHE.lock() {
+        *scan_cache = None;
+    }
+    if let Ok(mut dir_cache) = BALLOON_DIR_CACHE.lock() {
+        dir_cache.clear();
+    }
+}
+
+fn update_balloon_scan_cache(result: &[BalloonInfo]) {
+    if let Ok(mut scan_cache) = BALLOON_SCAN_CACHE.lock() {
+        *scan_cache = Some(result.to_vec());
+    }
+    if let Ok(mut dir_cache) = BALLOON_DIR_CACHE.lock() {
+        dir_cache.clear();
+    }
+}
+
 pub fn balloon_descript_map(dir: &Path) -> BTreeMap<String, String> {
     let descript = dir.join("descript.txt");
     let path_str = descript.to_string_lossy();
@@ -136,12 +155,7 @@ pub fn scan_balloons(app_handle: tauri::AppHandle) -> Result<Vec<BalloonInfo>, S
     let mut result: Vec<_> = unique.into_values().collect();
     result.sort_by(|a, b| a.name.cmp(&b.name));
 
-    if let Ok(mut scan_cache) = BALLOON_SCAN_CACHE.lock() {
-        *scan_cache = Some(result.clone());
-    }
-    if let Ok(mut dir_cache) = BALLOON_DIR_CACHE.lock() {
-        dir_cache.clear();
-    }
+    update_balloon_scan_cache(&result);
 
     println!("🎉 [Balloon Scan] スキャン完了: 総数={}個", result.len());
     Ok(result)

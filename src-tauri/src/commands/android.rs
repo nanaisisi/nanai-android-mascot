@@ -175,10 +175,10 @@ pub async fn resize_overlay_window(width: u32, height: u32) -> Result<(u32, u32)
 #[tauri::command]
 #[specta::specta]
 pub async fn trim_memory_command(level: u32) -> Result<u32, String> {
-    #[cfg(target_os = "android")]
-    {
-        // ネイティブ側キャッシュ・グラフィックバッファの解放処理
+    if let Ok(mut cache) = nanai_surface::GLOBAL_SURFACE_CACHE.lock() {
+        cache.clear();
     }
+    nanai_vfs::clear_vfs_cache();
     Ok(level)
 }
 
@@ -206,7 +206,14 @@ mod tests {
         assert_eq!(resize_overlay_window(320, 200).await.unwrap(), (320, 200));
         assert!(resize_overlay_window(0, 10).await.is_err());
 
+        if let Ok(mut cache) = nanai_surface::GLOBAL_SURFACE_CACHE.lock() {
+            cache.insert("trim_test", nanai_surface::SurfaceFrameBuffer::new(4, 4));
+            assert!(!cache.is_empty());
+        }
         let trim = trim_memory_command(80).await.unwrap();
         assert_eq!(trim, 80);
+        if let Ok(cache) = nanai_surface::GLOBAL_SURFACE_CACHE.lock() {
+            assert!(cache.is_empty());
+        }
     }
 }

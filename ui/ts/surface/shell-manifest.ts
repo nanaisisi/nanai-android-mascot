@@ -160,6 +160,7 @@ export interface RawSurfTableEntry {
 
 export interface RawSurfTableGroup {
 	name?: string;
+	scope?: number | null;
 	entries?: RawSurfTableEntry[];
 }
 
@@ -633,6 +634,53 @@ export function getVisibleSurfaceTableGroups(
 }
 
 /**
+ * `surfacetable.txt` の `__parts` 指定（パーツ用サーフィス）か判定する
+ */
+export function isPartsSurfaceName(name: string | null | undefined): boolean {
+	return Boolean(name?.includes("__parts"));
+}
+
+/**
+ * `surfacetable.txt` に `DisableNoDefineSurfaces` オプションが指定されているか判定する
+ */
+export function hasDisableNoDefineSurfacesOption(
+	table: RawSurfaceTable | null | undefined,
+): boolean {
+	if (!table?.options) return false;
+	for (const row of table.options) {
+		for (const opt of row) {
+			if (opt.trim().toLowerCase() === "disablenodefinesurfaces") {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+/**
+ * `DisableNoDefineSurfaces` 指定時に、指定サーフィスIDが定義済みまたは明示されているか判定する
+ */
+export function isSurfaceAllowedByTable(
+	manifest: RawShellManifest | null | undefined,
+	surfaceId: number,
+): boolean {
+	if (!manifest) return true;
+	if (!hasDisableNoDefineSurfacesOption(manifest.surface_table)) {
+		return true;
+	}
+	const definedInSurfaces =
+		manifest.surfaces?.some((s) => s.number === surfaceId) ?? false;
+	if (definedInSurfaces) return true;
+	const groups = manifest.surface_table?.groups ?? [];
+	for (const group of groups) {
+		for (const entry of group.entries ?? []) {
+			if (entry.surface_id === surfaceId) return true;
+		}
+	}
+	return false;
+}
+
+/**
  * マニフェストの `surface_table` または `surfaces` からサーフィス番号の表示名を解決する
  */
 export function getSurfaceDisplayName(
@@ -644,7 +692,10 @@ export function getSurfaceDisplayName(
 		for (const group of manifest.surface_table.groups) {
 			if (group.name === "__disabled") continue;
 			for (const entry of group.entries ?? []) {
-				if (entry.surface_id === surfaceId && entry.name) {
+				if (entry.surface_id === surfaceId) {
+					if (!entry.name || isPartsSurfaceName(entry.name)) {
+						return null;
+					}
 					return entry.name;
 				}
 			}

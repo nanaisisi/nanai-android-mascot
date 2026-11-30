@@ -326,6 +326,45 @@ export function applyAssetProperties(
 				? `markerp${scopeId}def.png`
 				: "markers.png";
 
+	// 透過情報を持たない画像 (BMP / 不透明 PNG) は、UKADOC 規定どおり左上 (0,0) の
+	// ピクセルと同色の画素を透過扱いにする。アルファを持つ画像はそのまま使う。
+	const applyTopLeftKey = (dataUrl: string): Promise<string> =>
+		new Promise((resolve) => {
+			if (typeof Image === "undefined" || typeof document === "undefined") {
+				resolve(dataUrl);
+				return;
+			}
+			const img = new Image();
+			img.onerror = () => resolve(dataUrl);
+			img.onload = () => {
+				try {
+					const w = img.naturalWidth || img.width;
+					const h = img.naturalHeight || img.height;
+					if (!w || !h) return resolve(dataUrl);
+					const canvas = document.createElement("canvas");
+					canvas.width = w;
+					canvas.height = h;
+					const ctx = canvas.getContext("2d", { willReadFrequently: true });
+					if (!ctx) return resolve(dataUrl);
+					ctx.drawImage(img, 0, 0);
+					const imgData = ctx.getImageData(0, 0, w, h);
+					const d = imgData.data;
+					for (let i = 3; i < d.length; i += 4) {
+						if (d[i] < 255) return resolve(dataUrl);
+					}
+					const [kr, kg, kb] = [d[0], d[1], d[2]];
+					for (let i = 0; i < d.length; i += 4) {
+						if (d[i] === kr && d[i + 1] === kg && d[i + 2] === kb) d[i + 3] = 0;
+					}
+					ctx.putImageData(imgData, 0, 0);
+					resolve(canvas.toDataURL("image/png"));
+				} catch {
+					resolve(dataUrl);
+				}
+			};
+			img.src = dataUrl;
+		});
+
 	const resolveAssetChain = (candidates: string[], cssVar: string) => {
 		const uniqueCandidates = [...new Set(candidates.filter(Boolean))];
 		const tryNext = (index: number) => {
@@ -335,8 +374,10 @@ export function applyAssetProperties(
 				void invoke("load_balloon_image", { name: themeName, file })
 					.then((dataUrl) => {
 						if (dataUrl) {
-							preloadBalloonAsset(dataUrl as string);
-							root.style.setProperty(cssVar, `url("${dataUrl}")`);
+							void applyTopLeftKey(dataUrl as string).then((keyed) => {
+								preloadBalloonAsset(keyed);
+								root.style.setProperty(cssVar, `url("${keyed}")`);
+							});
 						} else {
 							tryNext(index + 1);
 						}

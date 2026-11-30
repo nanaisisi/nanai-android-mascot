@@ -1,7 +1,7 @@
 //! ゴーストディレクトリ並列スキャン処理
 
 use super::super::date::{compute_ghost_dates, format_system_time};
-use super::super::shell::scan_shells_from_ghost;
+use super::super::shell::scan_shells_from_ghost_metadata;
 use super::filter::{parse_developer_options, should_skip_directory};
 use super::manifest::parse_ghost_manifest;
 use super::types::ScanResult;
@@ -75,7 +75,7 @@ pub async fn scan_ghost_directory(
                 Some("-".to_string())
             };
 
-            let shells = scan_shells_from_ghost(&path);
+            let shells = scan_shells_from_ghost_metadata(&path);
 
             Some(GhostInfo {
                 assets: crate::ghost::scan::assets::discover_ghost_assets(&path),
@@ -138,7 +138,7 @@ pub async fn scan_ghost_directory(
     if ghosts.is_empty() {
         let mock_nanai_path = ghost_path.join("mock_nanai");
         if mock_nanai_path.exists() {
-            let shells = scan_shells_from_ghost(&mock_nanai_path);
+            let shells = scan_shells_from_ghost_metadata(&mock_nanai_path);
             let (install_date, update_date) = if let Ok(meta) = std::fs::metadata(&mock_nanai_path)
             {
                 let modified = meta.modified().ok().and_then(format_system_time);

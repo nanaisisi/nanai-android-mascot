@@ -161,6 +161,33 @@ export function getMenuTypeFromButton(btn: Element): string {
 	return type;
 }
 
+function isScrollableSubmenuTarget(target: EventTarget | null): boolean {
+	const element = target as Element | null;
+	return Boolean(
+		element?.closest?.("#inline-submenu-panel, .submenu-container"),
+	);
+}
+
+document.addEventListener(
+	"touchmove",
+	(e) => {
+		if (!isScrollableSubmenuTarget(e.target) && e.cancelable) {
+			e.preventDefault();
+		}
+	},
+	{ passive: false },
+);
+
+document.addEventListener(
+	"wheel",
+	(e) => {
+		if (!isScrollableSubmenuTarget(e.target) && e.cancelable) {
+			e.preventDefault();
+		}
+	},
+	{ passive: false },
+);
+
 document.addEventListener("click", (e) => {
 	const target = e.target as Element | null;
 	if (target?.closest?.("#inline-submenu-panel")) {
@@ -386,7 +413,7 @@ export function computeMenuWindowSize(): {
 				document.documentElement?.scrollHeight ||
 				0;
 
-	if (rawHeight <= 50) {
+	if (rawHeight <= 20) {
 		return null;
 	}
 

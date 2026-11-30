@@ -125,6 +125,9 @@ function preloadImage(url: string | null): Promise<HTMLImageElement | null> {
 	return assetCache.preload(url, "menu");
 }
 
+let applyThemeSeq = 0;
+let lastShellKey: string | null = null;
+
 export const menuThemeRenderer = {
 	/**
 	 * @param {string} theme
@@ -154,14 +157,19 @@ export const menuThemeRenderer = {
 		)?.requestShioriResource;
 		if (!requester) return {};
 		const result: Record<string, string> = {};
-		for (const { resource } of SHIORI_MENU_RESOURCE_MAP) {
-			try {
-				const val = await requester.call(ghostController, resource, "");
-				if (val && val !== "0") {
-					result[resource] = val;
+		const entries = await Promise.all(
+			SHIORI_MENU_RESOURCE_MAP.map(async ({ resource }) => {
+				try {
+					const val = await requester.call(ghostController, resource, "");
+					return [resource, val] as const;
+				} catch {
+					return [resource, ""] as const;
 				}
-			} catch {
-				// フォールバック継続
+			}),
+		);
+		for (const [resource, val] of entries) {
+			if (val && val !== "0") {
+				result[resource] = val;
 			}
 		}
 		return result;
@@ -175,9 +183,17 @@ export const menuThemeRenderer = {
 		activeShell: MenuShellItem | string | null | undefined,
 		shioriResources?: Record<string, string> | null,
 	) {
+		const seq = ++applyThemeSeq;
 		const rootStyle = document.documentElement.style;
 		const resolvedShell =
 			activeShell && typeof activeShell === "object" ? activeShell : null;
+		const shellKey = resolvedShell
+			? `${resolvedShell.path || ""}|${resolvedShell.name || ""}`
+			: "";
+		if (lastShellKey !== null && lastShellKey !== shellKey) {
+			assetCache.clear("menu");
+		}
+		lastShellKey = shellKey;
 
 		const mt = mergeShioriMenuTheme(resolvedShell?.menu_theme, shioriResources);
 		if (mt) {
@@ -411,10 +427,10 @@ export const menuThemeRenderer = {
 			// 即時適用
 			applyStyles(false);
 
-			const resolveAndroidBitmap = async (
+			const resolveTauriBitmap = async (
 				relPath?: string | null,
 			): Promise<string | null> => {
-				if (!relPath || !isAndroidMobile() || !isTauriAvailable()) return null;
+				if (!relPath || !isTauriAvailable()) return null;
 				if (
 					relPath.startsWith("data:") ||
 					relPath.startsWith("http://") ||
@@ -443,19 +459,55 @@ export const menuThemeRenderer = {
 			void (async () => {
 				if (isAndroidMobile() && isTauriAvailable()) {
 					const [bgData, fgData, sideData] = await Promise.all([
-						resolveAndroidBitmap(mt.background_bitmap),
-						resolveAndroidBitmap(mt.foreground_bitmap),
-						resolveAndroidBitmap(mt.sidebar_bitmap),
+						resolveTauriBitmap(mt.background_bitmap),
+						resolveTauriBitmap(mt.foreground_bitmap),
+						resolveTauriBitmap(mt.sidebar_bitmap),
 					]);
+					if (seq !== applyThemeSeq) return;
 					if (bgData) bgUrl = bgData;
 					if (fgData) fgUrl = fgData;
 					if (sideData) sideUrl = sideData;
 				}
-				const [, , sideImg] = await Promise.all([
+				let [bgImg, fgImg, sideImg] = await Promise.all([
 					preloadImage(bgUrl),
 					preloadImage(fgUrl),
 					preloadImage(sideUrl),
 				]);
+				if (seq !== applyThemeSeq) return;
+				if (!isAndroidMobile() && isTauriAvailable()) {
+					const fallbackTasks: Promise<void>[] = [];
+					if (!bgImg && mt.background_bitmap) {
+						fallbackTasks.push(
+							resolveTauriBitmap(mt.background_bitmap).then(async (data) => {
+								if (!data || seq !== applyThemeSeq) return;
+								bgUrl = data;
+								bgImg = await preloadImage(bgUrl);
+							}),
+						);
+					}
+					if (!fgImg && mt.foreground_bitmap) {
+						fallbackTasks.push(
+							resolveTauriBitmap(mt.foreground_bitmap).then(async (data) => {
+								if (!data || seq !== applyThemeSeq) return;
+								fgUrl = data;
+								fgImg = await preloadImage(fgUrl);
+							}),
+						);
+					}
+					if (!sideImg && mt.sidebar_bitmap) {
+						fallbackTasks.push(
+							resolveTauriBitmap(mt.sidebar_bitmap).then(async (data) => {
+								if (!data || seq !== applyThemeSeq) return;
+								sideUrl = data;
+								sideImg = await preloadImage(sideUrl);
+							}),
+						);
+					}
+					if (fallbackTasks.length > 0) {
+						await Promise.all(fallbackTasks);
+						if (seq !== applyThemeSeq) return;
+					}
+				}
 				const sideLoadFailed =
 					Boolean(sideUrl) &&
 					typeof Image !== "undefined" &&

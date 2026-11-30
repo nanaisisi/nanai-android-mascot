@@ -9,6 +9,7 @@ import {
 	isTauriAvailable,
 } from "../core/tauri-helper.js";
 import { dressupMenuPayload } from "../surface/bind-menu.js";
+import { menuThemeRenderer } from "./renderers/menu-theme-renderer.js";
 
 type MenuAppContext = NanaiAndroidMascotApp & {
 	cachedMenuCaptions?: Record<string, string>;
@@ -120,7 +121,18 @@ export const menuMethods = {
 			matchedGhost.shells.length > 0
 		) {
 			rawShells = matchedGhost.shells;
-		} else if (isTauriAvailable()) {
+		}
+		const hasShellMenuTheme = rawShells.some(
+			(s) =>
+				typeof s === "object" &&
+				s !== null &&
+				"menu_theme" in s &&
+				Boolean((s as { menu_theme?: unknown }).menu_theme),
+		);
+		const needsFullShellInfo =
+			rawShells.length === 0 ||
+			(!hasShellMenuTheme && !gc.currentGhost?._shellsThemeLoaded);
+		if (needsFullShellInfo && isTauriAvailable()) {
 			const targetGhostName =
 				gc.currentGhost?.name ||
 				(typeof ghosts[0] === "object" && ghosts[0] !== null
@@ -138,6 +150,7 @@ export const menuMethods = {
 							gc.currentGhost.shells = info.shells as NonNullable<
 								typeof gc.currentGhost
 							>["shells"];
+							gc.currentGhost._shellsThemeLoaded = true;
 							if (typeof info.path === "string" && info.path.length > 0) {
 								gc.currentGhost.path = info.path;
 							}
@@ -224,12 +237,28 @@ export const menuMethods = {
 			await app.scanBalloons?.();
 		}
 
+		// 非アクティブゴーストのシェル情報を除去し、ペイロード肥大化・キャッシュ滞留を防止
+		const lightweightGhosts = ghosts.map((g) =>
+			typeof g === "object" && g !== null && "shells" in g
+				? { ...g, shells: undefined }
+				: g,
+		);
+
+		let shioriMenuTheme: Record<string, string> | undefined;
+		try {
+			const fetched = await menuThemeRenderer.fetchShioriMenuTheme(gc);
+			if (Object.keys(fetched).length > 0) {
+				shioriMenuTheme = fetched;
+			}
+		} catch (_err) {}
+
 		if (isTauriAvailable() && isNativeMultiWindow()) {
 			emit("sync-ghosts", {
-				ghosts,
+				ghosts: lightweightGhosts,
 				currentGhost: gc.currentGhost?.name || gc.currentGhost,
 				shells: fullShells,
 				currentShell: currentShellName,
+				shioriMenuTheme,
 				scope,
 				dressup,
 				recentGhosts,
@@ -256,10 +285,11 @@ export const menuMethods = {
 			win.postMessage(
 				{
 					type: "sync-ghosts",
-					ghosts,
+					ghosts: lightweightGhosts,
 					currentGhost: gc.currentGhost,
 					shells: fullShells,
 					currentShell: currentShellName,
+					shioriMenuTheme,
 					scope,
 					dressup,
 					recentGhosts,
@@ -274,6 +304,7 @@ export const menuMethods = {
 					shells: fullShells,
 					currentShell: currentShellName,
 					currentGhost: gc.currentGhost?.name || gc.currentGhost,
+					shioriMenuTheme,
 				},
 				"*",
 			);

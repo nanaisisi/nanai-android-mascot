@@ -296,7 +296,9 @@ function initContextMenu() {
 	} catch (_err) {
 		// LocalStorage access restricted or unavailable
 	}
-	dispatcher.dispatchAction("request-sync");
+	if (!isOverlayIpcAvailable()) {
+		dispatcher.dispatchAction("request-sync");
+	}
 	scheduleMenuWindowResize(true);
 }
 

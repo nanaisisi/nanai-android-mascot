@@ -509,3 +509,49 @@ test("toggleHtmlMenu tracks scope 1 across switch and request-sync, and Interact
 		globalThis.clearTimeout = origClearTimeout;
 	}
 });
+
+test("setupGhostInteractions(targetEl, 2) binds scope 2 without re-binding scope 0 or 1", async () => {
+	const { setupMethods } = await import("../ui/ts/core/events/setup.js");
+	const setupCalls: Array<{ el: unknown; scopeId: number | undefined }> = [];
+	const makeEl = () => ({
+		addEventListener() {},
+	});
+	const ghostDisplay = makeEl();
+	const keroDisplay = makeEl();
+	const charDisplay2 = makeEl();
+
+	const fakeApp = {
+		elements: { ghostDisplay, keroDisplay },
+		interactionManager: {
+			setupDragging(
+				el: unknown,
+				_onClick: unknown,
+				_onStroke: unknown,
+				opts?: { scopeId?: number },
+			) {
+				setupCalls.push({ el, scopeId: opts?.scopeId });
+			},
+		},
+		onGhostClick() {},
+		onGhostStroke() {},
+		onGhostMouseDown() {},
+		onGhostMouseUp() {},
+		onGhostWheel() {},
+		onGhostDragStart() {},
+		onGhostDragEnd() {},
+		onGhostHover() {},
+		toggleMenu() {},
+		setupGhostInteractions: setupMethods.setupGhostInteractions,
+	};
+
+	fakeApp.setupGhostInteractions();
+	fakeApp.setupGhostInteractions(charDisplay2 as unknown as HTMLElement, 2);
+	fakeApp.setupGhostInteractions(charDisplay2 as unknown as HTMLElement, 2);
+
+	assert.equal(setupCalls.length, 3);
+	assert.deepEqual(
+		setupCalls.map((c) => c.scopeId),
+		[0, 1, 2],
+	);
+	assert.equal(setupCalls[2].el, charDisplay2);
+});

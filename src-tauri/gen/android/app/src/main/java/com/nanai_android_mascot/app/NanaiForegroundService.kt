@@ -185,6 +185,9 @@ class NanaiForegroundService : Service() {
     val dragState = OverlayDragState()
     return WebView(this).apply {
       setBackgroundColor(Color.TRANSPARENT)
+      overScrollMode = View.OVER_SCROLL_NEVER
+      isVerticalScrollBarEnabled = false
+      isHorizontalScrollBarEnabled = false
       settings.javaScriptEnabled = true
       settings.domStorageEnabled = true
       settings.allowFileAccess = false
@@ -441,8 +444,8 @@ class NanaiForegroundService : Service() {
     val minHPx = (48 * density).toInt()
     val maxWPx = (screenW - marginPx * 2).coerceAtLeast(minWPx)
     val maxHPx = ((screenH - marginPx * 2) * 0.9f).toInt().coerceAtLeast(minHPx)
-    val wPx = (widthDp * density).toInt().coerceIn(minWPx, maxWPx)
-    val hPx = (heightDp * density).toInt().coerceIn(minHPx, maxHPx)
+    val wPx = kotlin.math.ceil(widthDp * density).toInt().coerceIn(minWPx, maxWPx)
+    val hPx = kotlin.math.ceil(heightDp * density).toInt().coerceIn(minHPx, maxHPx)
     var xPx = (xDp * density).toInt()
     var yPx = (yDp * density).toInt()
 
@@ -560,7 +563,7 @@ class NanaiForegroundService : Service() {
       val logical = if (density > 0f) it / density.toDouble() else 220.0
       if (logical in 150.0..380.0) logical else null
     } ?: 220.0
-    val heightDp = lastMenuHeightByScope[scope] ?: if (scope > 0) 96.0 else 360.0
+    val heightDp = lastMenuHeightByScope[scope] ?: if (scope > 0) 110.0 else 414.0
     showPopupSlot(
       slot = menuSlot,
       xDp = xDp,

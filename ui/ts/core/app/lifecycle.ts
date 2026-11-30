@@ -20,7 +20,10 @@ import type { AppSettings } from "./types.js";
 export class NanaiAndroidMascotApp {
 	declare loadSettings: () => void;
 	declare setupEventListeners: () => Promise<void>;
-	declare setupGhostInteractions: () => void;
+	declare setupGhostInteractions: (
+		targetEl?: HTMLElement | null,
+		targetScopeId?: number,
+	) => void;
 	declare setupUiButtons: () => void;
 	declare setupGlobalListeners: () => void;
 	declare setupExternalMenuListeners: () => Promise<void>;

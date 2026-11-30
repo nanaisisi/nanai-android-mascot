@@ -41,6 +41,7 @@
 ### 開発者向け (`doc/developer`)
 
 - **[architecture.md](doc/developer/architecture.md)** - システムアーキテクチャ（Frontend / Tauri Bridge / Rust Backend）
+- **[build-configuration.md](doc/developer/build-configuration.md)** - ビルド設定リファレンス（Vite / Cargo Features / キャッシュレスビルド / 検証コマンド）
 - **[dpi-patch-spec.md](doc/developer/specs/dpi-patch-spec.md)** - dpi クレート改変仕様・記録書 (patches/dpi)
 
 ### 📐 設計・ロードマップ (`doc/design`)

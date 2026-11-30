@@ -223,8 +223,10 @@ body.dark-mode .android-menu-separator {
 	display: block;
 	border: none;
 	width: 100%;
-	height: min(75vh, 32rem);
-	max-height: 85vh;
+	height: min(88dvh, 36rem);
+	max-height: calc(100dvh - 3.5rem);
+	overflow: hidden;
+	overscroll-behavior: none;
 	background: transparent;
 	pointer-events: auto;
 }

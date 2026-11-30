@@ -32,6 +32,12 @@
 	border: 0;
 }
 
+html {
+	overflow: hidden;
+	overscroll-behavior: none;
+	touch-action: none;
+}
+
 body {
 	font-family: var(--menu-font-family, sans-serif);
 	background: transparent;
@@ -40,6 +46,7 @@ body {
 	-webkit-user-select: none;
 	overflow: hidden;
 	overscroll-behavior: none;
+	touch-action: none;
 	padding: 0;
 	margin: 0;
 	display: flex;
@@ -71,6 +78,8 @@ body:not(.subchar-mode) .subchar-only {
 	min-height: auto;
 	overflow-y: visible;
 	overflow-x: visible;
+	overscroll-behavior: none;
+	touch-action: none;
 	background-color: #ffffff;
 	color: #111111;
 	background-image: var(--menu-bg-image, var(--balloon-pattern, none));
@@ -189,12 +198,10 @@ body.subchar-mode.has-sidebar .menu-sidebar {
 	background-size: 100% auto;
 }
 
-.menu-container::-webkit-scrollbar,
 .submenu-container::-webkit-scrollbar {
 	width: 4px;
 }
 
-.menu-container::-webkit-scrollbar-thumb,
 .submenu-container::-webkit-scrollbar-thumb {
 	background: rgba(128, 128, 128, 0.4);
 	border-radius: 2px;
@@ -323,6 +330,7 @@ body.subchar-mode.has-sidebar .menu-sidebar {
 	max-width: min(240px, calc(100vw - 8px));
 	max-height: calc(100vh - 8px);
 	overflow-y: auto;
+	overscroll-behavior: none;
 	background-color: var(--balloon-bg, #ffffff);
 	color: var(--balloon-text-color, #111111);
 	background-image: var(--menu-bg-image, var(--balloon-pattern, none));
@@ -370,16 +378,16 @@ body.subchar-mode.has-sidebar .menu-sidebar {
 body.inline-submenu-mode {
 	width: 100%;
 	height: max-content;
-	max-height: 100vh;
+	max-height: none;
 	justify-content: flex-end;
 	align-items: flex-start;
-	overflow: visible;
+	overflow: hidden;
 }
 
 body.inline-submenu-mode .menu-container {
 	flex-grow: 0;
-	max-height: 100vh;
-	overflow-y: auto;
+	max-height: none;
+	overflow: hidden;
 	cursor: default;
 	border-color: var(--balloon-border-color, #cccccc);
 }

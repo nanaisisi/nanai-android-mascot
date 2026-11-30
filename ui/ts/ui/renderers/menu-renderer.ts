@@ -154,8 +154,11 @@ export class MenuRenderer {
 	 * シェル定義によるメニュースキン・背景テーマの適用
 	 * @param {MenuShellItem | string | null | undefined} activeShell
 	 */
-	applyShellTheme(activeShell: MenuShellItem | string | null | undefined) {
-		menuThemeRenderer.applyShellTheme(activeShell);
+	applyShellTheme(
+		activeShell: MenuShellItem | string | null | undefined,
+		shioriResources?: Record<string, string> | null,
+	) {
+		menuThemeRenderer.applyShellTheme(activeShell, shioriResources);
 	}
 
 	/**

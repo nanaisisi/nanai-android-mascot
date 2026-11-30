@@ -35,6 +35,7 @@ interface SyncGhostsPayload {
 	currentGhost?: MenuGhostItem | string | null;
 	shells?: MenuShellInput[];
 	currentShell?: string | null;
+	shioriMenuTheme?: Record<string, string> | null;
 	scope?: number;
 	dressup?: DressupMenuPayload | null;
 	recentGhosts?: RecentGhostInput[];
@@ -96,7 +97,7 @@ export function setupContextMenuSync(
 							s !== null &&
 							s.name === data.currentShell,
 					) || data.shells?.[0];
-				renderer.applyShellTheme(activeShell);
+				renderer.applyShellTheme(activeShell, data.shioriMenuTheme);
 				if (data.captions) {
 					renderer.applyCaptions(data.captions);
 				}
@@ -180,11 +181,16 @@ export function setupContextMenuSync(
 					? event.data.shells
 					: undefined;
 			if (syncedShells) {
-				renderer.renderShellSubmenu(
-					syncedShells,
-					event.data.currentShell || "master",
-					ghostName,
-				);
+				const activeShellName = event.data.currentShell || "master";
+				renderer.renderShellSubmenu(syncedShells, activeShellName, ghostName);
+				const activeShell =
+					syncedShells.find(
+						(s: MenuShellInput) =>
+							typeof s === "object" && s !== null && s.name === activeShellName,
+					) || syncedShells[0];
+				renderer.applyShellTheme(activeShell, event.data.shioriMenuTheme);
+			} else if (event.data.shioriMenuTheme) {
+				renderer.applyShellTheme(null, event.data.shioriMenuTheme);
 			}
 			if (event.data.dressup) {
 				renderer.renderDressupSubmenu(
@@ -224,7 +230,9 @@ export function setupContextMenuSync(
 						typeof s === "object" && s !== null && s.name === currentShell,
 				) || shells[0];
 			if (activeShell) {
-				renderer.applyShellTheme(activeShell);
+				renderer.applyShellTheme(activeShell, event.data.shioriMenuTheme);
+			} else {
+				renderer.applyShellTheme(null, event.data.shioriMenuTheme);
 			}
 			if (event.data.captions) {
 				renderer.applyCaptions(event.data.captions);

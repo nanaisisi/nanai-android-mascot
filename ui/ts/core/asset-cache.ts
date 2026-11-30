@@ -15,6 +15,13 @@ export interface CacheEntry {
 	timestamp: number;
 }
 
+const CATEGORY_CACHE_LIMITS: Record<"character" | "balloon" | "menu", number> =
+	{
+		character: 64,
+		balloon: 32,
+		menu: 16,
+	};
+
 class AssetCacheManager {
 	private characterCache = new Map<string, CacheEntry>();
 	private balloonCache = new Map<string, CacheEntry>();
@@ -32,6 +39,9 @@ class AssetCacheManager {
 		const targetMap = this.getCategoryMap(category);
 		const cached = targetMap.get(url);
 		if (cached) {
+			cached.timestamp = Date.now();
+			targetMap.delete(url);
+			targetMap.set(url, cached);
 			return cached.image;
 		}
 
@@ -40,6 +50,12 @@ class AssetCacheManager {
 		return new Promise((resolve) => {
 			const img = new Image();
 			img.onload = () => {
+				const limit = CATEGORY_CACHE_LIMITS[category];
+				while (targetMap.size >= limit) {
+					const oldestKey = targetMap.keys().next().value;
+					if (oldestKey === undefined) break;
+					targetMap.delete(oldestKey);
+				}
 				const entry: CacheEntry = {
 					url,
 					image: img,
@@ -95,6 +111,26 @@ class AssetCacheManager {
 		category: "character" | "balloon" | "menu",
 	): HTMLImageElement | null {
 		return this.getCategoryMap(category).get(url)?.image ?? null;
+	}
+
+	/**
+	 * 指定カテゴリ（または全カテゴリ）のキャッシュを破棄
+	 */
+	public clear(category?: "character" | "balloon" | "menu"): void {
+		if (category) {
+			this.getCategoryMap(category).clear();
+			return;
+		}
+		this.characterCache.clear();
+		this.balloonCache.clear();
+		this.menuCache.clear();
+	}
+
+	/**
+	 * 指定カテゴリのキャッシュエントリ数を取得
+	 */
+	public size(category: "character" | "balloon" | "menu"): number {
+		return this.getCategoryMap(category).size;
 	}
 
 	private getCategoryMap(category: "character" | "balloon" | "menu") {

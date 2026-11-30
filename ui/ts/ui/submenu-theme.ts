@@ -3,40 +3,35 @@
  * @brief シェルの descript.txt 由来のカスタムメニュー配色・背景ビットマップテーマ適用および画像プリロードモジュール
  */
 
-import type { MenuShellItem } from "./renderers/menu-theme-renderer.js";
+import { assetCache } from "../core/asset-cache.js";
+import {
+	type MenuShellItem,
+	mergeShioriMenuTheme,
+} from "./renderers/menu-theme-renderer.js";
 
-const imageCache = new Map<string, HTMLImageElement>();
+let applySubmenuThemeSeq = 0;
+let lastSubmenuShellKey: string | null = null;
 
-function preloadImage(url: string | null): Promise<void> {
-	if (!url) return Promise.resolve();
-	if (imageCache.has(url)) return Promise.resolve();
-	if (typeof Image === "undefined") return Promise.resolve();
-
-	return new Promise((resolve) => {
-		const img = new Image();
-		img.onload = () => {
-			if (img.decode) {
-				img
-					.decode()
-					.then(() => resolve())
-					.catch(() => resolve());
-			} else {
-				resolve();
-			}
-		};
-		img.onerror = () => resolve();
-		img.src = url;
-		imageCache.set(url, img);
-	});
+function preloadImage(url: string | null): Promise<HTMLImageElement | null> {
+	return assetCache.preload(url, "menu");
 }
 
 export function applyShellMenuTheme(
 	activeShell: MenuShellItem | string | null | undefined,
+	shioriResources?: Record<string, string> | null,
 ) {
+	const seq = ++applySubmenuThemeSeq;
 	const rootStyle = document.documentElement.style;
 	const shellObj =
 		activeShell && typeof activeShell === "object" ? activeShell : null;
-	const theme = shellObj?.menu_theme;
+	const shellKey = shellObj
+		? `${shellObj.path || ""}|${shellObj.name || ""}`
+		: "";
+	if (lastSubmenuShellKey !== null && lastSubmenuShellKey !== shellKey) {
+		assetCache.clear("menu");
+	}
+	lastSubmenuShellKey = shellKey;
+	const theme = mergeShioriMenuTheme(shellObj?.menu_theme, shioriResources);
 	const setOrRemove = (property: string, value: string | null | undefined) => {
 		if (value) rootStyle.setProperty(property, value);
 		else rootStyle.removeProperty(property);
@@ -157,15 +152,15 @@ export function applyShellMenuTheme(
 			"--menu-sidebar-position",
 			sideAlign.includes("top") ? "left top" : "left bottom",
 		);
-		const cachedImg = imageCache.get(sideUrl);
+		const cachedImg = assetCache.get(sideUrl, "menu");
 		if (cachedImg && cachedImg.naturalWidth > 0) {
 			rootStyle.setProperty(
 				"--menu-sidebar-width",
 				`${cachedImg.naturalWidth}px`,
 			);
 		} else {
-			void preloadImage(sideUrl).then(() => {
-				const loadedImg = imageCache.get(sideUrl);
+			void preloadImage(sideUrl).then((loadedImg) => {
+				if (seq !== applySubmenuThemeSeq) return;
 				if (loadedImg && loadedImg.naturalWidth > 0) {
 					rootStyle.setProperty(
 						"--menu-sidebar-width",

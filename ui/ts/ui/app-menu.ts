@@ -14,6 +14,7 @@ type MenuAppContext = NanaiAndroidMascotApp & {
 	cachedMenuCaptions?: Record<string, string>;
 	availablePlugins?: unknown[];
 	_menuIframeLoadBound?: boolean;
+	_activeHtmlMenuScope?: number;
 };
 
 /** メニュー/クイックパネル関連メソッド (NanaiAndroidMascotApp に mixin) */
@@ -56,26 +57,32 @@ export const menuMethods = {
 		const menuContainer = app.elements.menuContainer;
 		if (!menuContainer) return;
 		const isVisible = menuContainer.style.display !== "none";
-		const nextState = isVisible ? "none" : "block";
-		menuContainer.style.display = nextState;
-		if (nextState === "block") {
-			if (app.elements.androidMenuPanel) {
-				app.elements.androidMenuPanel.hidden = true;
-			}
-			app.elements.androidMenuBtn?.setAttribute?.("aria-expanded", "false");
-			const iframeEl = document.getElementById("menu-iframe");
-			if (
-				iframeEl &&
-				!app._menuIframeLoadBound &&
-				typeof iframeEl.addEventListener === "function"
-			) {
-				app._menuIframeLoadBound = true;
-				iframeEl.addEventListener("load", () => {
-					void app.syncMenuGhosts(scope, { resetSubmenu: false });
-				});
-			}
-			void app.syncMenuGhosts(scope, { resetSubmenu: true });
+		const isSameScope = app._activeHtmlMenuScope === scope;
+		if (isVisible && isSameScope) {
+			menuContainer.style.display = "none";
+			app._activeHtmlMenuScope = undefined;
+			return;
 		}
+		menuContainer.style.display = "block";
+		app._activeHtmlMenuScope = scope;
+		if (app.elements.androidMenuPanel) {
+			app.elements.androidMenuPanel.hidden = true;
+		}
+		app.elements.androidMenuBtn?.setAttribute?.("aria-expanded", "false");
+		const iframeEl = document.getElementById("menu-iframe");
+		if (
+			iframeEl &&
+			!app._menuIframeLoadBound &&
+			typeof iframeEl.addEventListener === "function"
+		) {
+			app._menuIframeLoadBound = true;
+			iframeEl.addEventListener("load", () => {
+				void app.syncMenuGhosts(app._activeHtmlMenuScope ?? 0, {
+					resetSubmenu: false,
+				});
+			});
+		}
+		void app.syncMenuGhosts(scope, { resetSubmenu: true });
 	},
 
 	async syncMenuGhosts(
@@ -291,6 +298,7 @@ export const menuMethods = {
 
 	hideMenu() {
 		const app = this as unknown as MenuAppContext;
+		app._activeHtmlMenuScope = undefined;
 		if (isTauriAvailable() && isNativeMultiWindow()) {
 			void invoke("hide_menu_window").catch(() => {});
 		}

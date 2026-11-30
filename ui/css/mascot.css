@@ -297,6 +297,7 @@ body.is-android-overlay .character-slot.kero-slot {
 	transform-origin: center center;
 	z-index: 100;
 	max-width: min(92vw, 24rem);
+	touch-action: none;
 }
 
 @media (min-width: 640px) {
@@ -339,15 +340,20 @@ body.is-android-overlay .balloon-display.kero-balloon {
 	box-shadow: var(--balloon-box-shadow, none);
 	padding: var(--balloon-padding, 12px 16px 14px 14px);
 	position: relative;
-	width: max-content;
+	display: flex;
+	flex-direction: column;
+	width: min(var(--balloon-width, max-content), calc(100vw - 1.5rem));
 	min-width: min(12rem, 70vw);
-	max-width: min(85vw, 28rem);
+	max-width: min(92vw, var(--balloon-width, 28rem));
+	height: var(--balloon-height, auto);
+	min-height: var(--balloon-min-height, auto);
 	max-height: clamp(10rem, 45dvh, 26rem);
-	overflow-y: auto;
-	overflow-x: hidden;
+	overflow: hidden;
 	box-sizing: border-box;
 	font-family: var(--balloon-font-family, inherit);
 	color: var(--balloon-text-color, #111111);
+	cursor: grab;
+	touch-action: none;
 	transition: all 0.25s ease;
 	word-wrap: break-word;
 	word-break: break-word;
@@ -368,9 +374,13 @@ body.is-android-overlay .balloon {
 }
 
 .balloon-text {
-	pointer-events: none;
+	pointer-events: auto;
+	flex: 1 1 auto;
+	min-height: 0;
 	width: 100%;
 	max-width: 100%;
+	overflow-y: auto;
+	overflow-x: hidden;
 	box-sizing: border-box;
 	overflow-wrap: anywhere;
 	color: var(--balloon-text-color);

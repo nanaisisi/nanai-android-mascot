@@ -34,6 +34,9 @@ pub fn shutdown_application(app_handle: &tauri::AppHandle) {
         let _ = engine.unload();
     }
 
+    #[cfg(target_os = "android")]
+    crate::invoke::android_overlay_ipc::stop_overlay_service_for_exit();
+
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;

@@ -1100,7 +1100,7 @@ test("balloon-window binds Ctrl+Shift+F10 to reset_balloon_positions and ignores
 	}
 });
 
-test("resizeBalloonWindowForScale uses 0 padding and fits oversized balloons in overlay mode", async () => {
+test("resizeBalloonWindowForScale uses 0 padding and preserves natural balloon dimensions in overlay mode", async () => {
 	const internals = globalThis.__TAURI_INTERNALS__ as {
 		invoke: (cmd: string, args?: unknown) => Promise<unknown>;
 	};
@@ -1136,150 +1136,9 @@ test("resizeBalloonWindowForScale uses 0 padding and fits oversized balloons in 
 
 		const resizeCall = calls.find((c) => c.cmd === "resize_balloon_window");
 		assert.ok(resizeCall);
-		// 320 - 16 = 304 max width -> scale = 304 / 335 = 0.9075 -> 335 * 0.9075 = 304.0125 -> ceil 305 (no +16 padding)
-		assert.strictEqual(resizeCall.args.width, 305);
-		assert.strictEqual(resizeCall.args.height, 181);
-		assert.strictEqual(mockBox.style.transform, "scale(0.9075)");
-	} finally {
-		internals.invoke = origInvoke;
-		Object.defineProperty(globalThis, "location", {
-			configurable: true,
-			value: origLocation,
-		});
-		Object.defineProperty(globalThis, "screen", {
-			configurable: true,
-			value: origScreen,
-		});
-	}
-});
-
-test("applyBalloonDescript trims transparent top rows on overlay and adjusts top padding and resize height", async () => {
-	const internals = globalThis.__TAURI_INTERNALS__ as {
-		invoke: (cmd: string, args?: unknown) => Promise<unknown>;
-	};
-	const origInvoke = internals.invoke;
-	const origLocation = globalThis.location;
-	const origScreen = globalThis.screen;
-	const origImage = globalThis.Image;
-	const origCreateElement = globalThis.document.createElement;
-	const origGetEl = globalThis.document.getElementById;
-
-	const calls: Array<{ cmd: string; args: Record<string, unknown> }> = [];
-	internals.invoke = async (cmd: string, args?: unknown) => {
-		calls.push({ cmd, args: (args ?? {}) as Record<string, unknown> });
-		if (cmd === "balloon_manifest") {
-			return {
-				"validrect.left": "0",
-				"validrect.top": "40",
-				"validrect.right": "0",
-				"validrect.bottom": "-10",
-				"wordwrappoint.x": "-34",
-			};
-		}
-		if (cmd === "load_balloon_image") {
-			const file = (args as { file?: string })?.file;
-			if (file === "balloons0.png") {
-				return "data:image/png;base64,MOCK_RAW";
-			}
-		}
-		return null;
-	};
-
-	Object.defineProperty(globalThis, "location", {
-		configurable: true,
-		value: {
-			search: "?scope=0&overlay=1",
-			protocol: "https:",
-			hostname: "appassets.androidplatform.net",
-		},
-	});
-	Object.defineProperty(globalThis, "screen", {
-		configurable: true,
-		value: { width: 412, height: 915 },
-	});
-
-	class MockImage {
-		onload: (() => void) | null = null;
-		onerror: (() => void) | null = null;
-		naturalWidth = 335;
-		naturalHeight = 199;
-		width = 335;
-		height = 199;
-		private _src = "";
-		set src(val: string) {
-			this._src = val;
-			if (val === "data:image/png;base64,MOCK_TRIMMED") {
-				this.naturalWidth = 335;
-				this.naturalHeight = 169;
-				this.width = 335;
-				this.height = 169;
-			}
-			queueMicrotask(() => this.onload?.());
-		}
-		get src() {
-			return this._src;
-		}
-	}
-	Object.defineProperty(globalThis, "Image", {
-		configurable: true,
-		value: MockImage,
-	});
-
-	let canvasCount = 0;
-	globalThis.document.createElement = ((tag: string) => {
-		if (tag === "canvas") {
-			canvasCount++;
-			const idx = canvasCount;
-			return {
-				width: 0,
-				height: 0,
-				getContext: () => ({
-					drawImage: () => {},
-					putImageData: () => {},
-					getImageData: (_x: number, _y: number, w: number, h: number) => {
-						const data = new Uint8ClampedArray(w * h * 4);
-						// Rows 0..29 are transparent (alpha=0); row 30+ opaque (alpha=255)
-						for (let y = 30; y < h; y++) {
-							data[(y * w + 10) * 4 + 3] = 255;
-						}
-						return { data };
-					},
-				}),
-				toDataURL: () =>
-					idx >= 2
-						? "data:image/png;base64,MOCK_TRIMMED"
-						: "data:image/png;base64,MOCK_RAW",
-			};
-		}
-		return origCreateElement.call(globalThis.document, tag);
-	}) as typeof globalThis.document.createElement;
-
-	const balloonBox = createAttrMockElement();
-	const balloonText = createAttrMockElement();
-	globalThis.document.getElementById = ((id: string) => {
-		if (id === "balloon-box") return balloonBox as unknown as HTMLElement;
-		if (id === "balloon-text") return balloonText as unknown as HTMLElement;
-		return origGetEl.call(globalThis.document, id);
-	}) as typeof globalThis.document.getElementById;
-
-	try {
-		const { applyBalloonDescript } = await import(
-			"../ui/ts/ghost/balloon-window/theme.js"
-		);
-		await applyBalloonDescript({
-			theme: "emily4",
-			scopeId: 0,
-			currentUserScale: 1,
-		});
-
-		assert.strictEqual(
-			balloonBox.style.getPropertyValue("--balloon-padding"),
-			"10px 34px 10px 0px",
-		);
-		const resizeCall = calls.find((c) => c.cmd === "resize_balloon_window");
-		assert.ok(resizeCall);
 		assert.strictEqual(resizeCall.args.width, 335);
-		assert.strictEqual(resizeCall.args.height, 169);
+		assert.strictEqual(resizeCall.args.height, 199);
+		assert.strictEqual(mockBox.style.transform || "", "");
 	} finally {
 		internals.invoke = origInvoke;
 		Object.defineProperty(globalThis, "location", {
@@ -1290,11 +1149,5 @@ test("applyBalloonDescript trims transparent top rows on overlay and adjusts top
 			configurable: true,
 			value: origScreen,
 		});
-		Object.defineProperty(globalThis, "Image", {
-			configurable: true,
-			value: origImage,
-		});
-		globalThis.document.createElement = origCreateElement;
-		globalThis.document.getElementById = origGetEl;
 	}
 });

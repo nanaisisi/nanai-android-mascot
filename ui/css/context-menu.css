@@ -44,7 +44,7 @@ body {
 	display: flex;
 	flex-direction: row;
 	justify-content: flex-end;
-	align-items: stretch;
+	align-items: flex-start;
 	gap: 0;
 	width: max-content;
 	height: max-content;
@@ -65,7 +65,7 @@ body:not(.subchar-mode) .subchar-only {
 	max-width: 320px;
 	flex-grow: 1;
 	flex-shrink: 0;
-	align-self: stretch;
+	align-self: flex-start;
 	height: auto;
 	min-height: auto;
 	overflow-y: visible;

@@ -417,9 +417,15 @@ pub(crate) async fn dispatch_overlay_command(
         | "set_character_scale"
         | "reset_character_positions"
         | "reset_balloon_positions"
-        | "set_balloon_offset"
-        | "minimize_app"
-        | "exit_app" => Ok(Value::Null),
+        | "set_balloon_offset" => Ok(Value::Null),
+        "minimize_app" => {
+            call_service_hide_overlay()?;
+            to_json(commands::window::lifecycle::minimize_app(app_handle.clone()).await)
+        }
+        "exit_app" => {
+            stop_overlay_service_for_exit();
+            to_json(commands::window::lifecycle::exit_app(app_handle.clone()).await)
+        }
         _ => Err(format!("Unsupported overlay command: {cmd}")),
     }
 }
@@ -587,6 +593,22 @@ fn call_service_resize_submenu(width: f64, height: f64) -> Result<(), String> {
     {
         let _ = (width, height);
         Ok(())
+    }
+}
+
+fn call_service_hide_overlay() -> Result<(), String> {
+    #[cfg(target_os = "android")]
+    {
+        return call_service_static("hideOverlayFromNative", jni::jni_sig!(() -> void), &[]);
+    }
+    #[cfg(not(target_os = "android"))]
+    Ok(())
+}
+
+pub(crate) fn stop_overlay_service_for_exit() {
+    #[cfg(target_os = "android")]
+    {
+        let _ = call_service_static("stopAndExitFromNative", jni::jni_sig!(() -> void), &[]);
     }
 }
 

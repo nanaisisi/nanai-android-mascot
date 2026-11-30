@@ -76,11 +76,12 @@ export class InteractionManager {
 		target: HTMLElement,
 		onGhostClick: unknown,
 		onGhostStroke: unknown,
-		options: DragOptions & HoverWheelOptions = {},
+		options: DragOptions & HoverWheelOptions & { scopeId?: number } = {},
 	) {
 		if (!target) return;
 
 		const {
+			scopeId,
 			onGhostWheel,
 			onGhostHover,
 			onGhostMouseEnter,
@@ -98,8 +99,17 @@ export class InteractionManager {
 			{
 				toggleMenu: () =>
 					(
-						this.app as { toggleMenu?: () => void } | null | undefined
-					)?.toggleMenu?.(),
+						this.app as
+							| {
+									toggleMenu?: (
+										x?: number | null,
+										y?: number | null,
+										scope?: number,
+									) => void;
+							  }
+							| null
+							| undefined
+					)?.toggleMenu?.(null, null, scopeId ?? 0),
 				updateFollowPosition: (newX: number, newY: number) => {
 					this.balloonDragManager.updateFollowPosition(newX, newY);
 				},
@@ -124,10 +134,10 @@ export class InteractionManager {
 			isInteractingOrDragging,
 		);
 
-		this.setupBalloonDragging(target);
+		this.setupBalloonDragging(target, scopeId ?? 0);
 	}
 
-	setupBalloonDragging(ghostTarget: HTMLElement) {
-		this.balloonDragManager.setupBalloonDragging(ghostTarget);
+	setupBalloonDragging(ghostTarget: HTMLElement, scopeId = 0) {
+		this.balloonDragManager.setupBalloonDragging(ghostTarget, scopeId);
 	}
 }

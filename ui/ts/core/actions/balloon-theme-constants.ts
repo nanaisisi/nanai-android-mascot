@@ -33,4 +33,7 @@ export const BALLOON_CSS_VARS = [
 	"--balloon-text-shadow",
 	"--balloon-font-shadow-style",
 	"--balloon-font-shadowstyle",
+	"--balloon-width",
+	"--balloon-height",
+	"--balloon-min-height",
 ];

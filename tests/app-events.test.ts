@@ -419,3 +419,93 @@ test("balloon-ready listener re-emits current balloon HTML for requested scope",
 		}
 	}
 });
+
+test("toggleHtmlMenu tracks scope 1 across switch and request-sync, and InteractionManager passes scopeId", async () => {
+	const { menuMethods } = await import("../ui/ts/ui/app-menu.js");
+	const { InteractionManager } = await import(
+		"../ui/ts/surface/interaction.js"
+	);
+
+	const syncedScopes: number[] = [];
+	const menuContainer = { style: { display: "none" } };
+	const fakeApp = {
+		elements: { menuContainer },
+		_activeHtmlMenuScope: undefined as number | undefined,
+		syncMenuGhosts: async (scope = 0) => {
+			syncedScopes.push(scope);
+		},
+		handleMenuAction: () => {},
+		hideMenu: menuMethods.hideMenu,
+		toggleHtmlMenu: menuMethods.toggleHtmlMenu,
+	};
+
+	// Open scope 0, then switch to scope 1 without closing, then close on second scope 1 toggle
+	fakeApp.toggleHtmlMenu(0);
+	assert.equal(menuContainer.style.display, "block");
+	assert.equal(fakeApp._activeHtmlMenuScope, 0);
+
+	fakeApp.toggleHtmlMenu(1);
+	assert.equal(menuContainer.style.display, "block");
+	assert.equal(fakeApp._activeHtmlMenuScope, 1);
+	assert.deepEqual(syncedScopes, [0, 1]);
+
+	// request-sync from embedded iframe without scope keeps _activeHtmlMenuScope (1)
+	const activeHtmlScope = fakeApp._activeHtmlMenuScope;
+	const resolvedScope =
+		typeof activeHtmlScope === "number" ? activeHtmlScope : 0;
+	assert.equal(resolvedScope, 1);
+
+	fakeApp.toggleHtmlMenu(1);
+	assert.equal(menuContainer.style.display, "none");
+	assert.equal(fakeApp._activeHtmlMenuScope, undefined);
+
+	// InteractionManager passes scopeId=1 to toggleMenu on long press
+	let toggledScope: number | undefined;
+	const origSetTimeout = globalThis.setTimeout;
+	const origClearTimeout = globalThis.clearTimeout;
+	const origGetElById = globalThis.document.getElementById;
+	let scheduledCb: (() => void) | null = null;
+	globalThis.document.getElementById = (() =>
+		null) as unknown as typeof globalThis.document.getElementById;
+	globalThis.setTimeout = ((cb: () => void) => {
+		scheduledCb = cb;
+		return 1 as unknown as ReturnType<typeof setTimeout>;
+	}) as typeof setTimeout;
+	globalThis.clearTimeout = (() => {}) as typeof clearTimeout;
+
+	try {
+		const listeners: Record<string, (e: unknown) => void> = {};
+		const target = {
+			addEventListener: (ev: string, fn: (e: unknown) => void) => {
+				listeners[ev] = fn;
+			},
+			removeEventListener: () => {},
+			querySelector: () => null,
+			getBoundingClientRect: () => ({
+				left: 0,
+				top: 0,
+				width: 100,
+				height: 100,
+			}),
+		} as unknown as HTMLElement;
+
+		const manager = new InteractionManager({
+			toggleMenu: (_x?: number | null, _y?: number | null, scope?: number) => {
+				toggledScope = scope;
+			},
+		});
+		manager.setupDragging(target, undefined, undefined, { scopeId: 1 });
+		listeners.touchstart?.({
+			type: "touchstart",
+			cancelable: true,
+			preventDefault() {},
+			touches: [{ clientX: 50, clientY: 50 }],
+		});
+		(scheduledCb as (() => void) | null)?.();
+		assert.equal(toggledScope, 1);
+	} finally {
+		globalThis.document.getElementById = origGetElById;
+		globalThis.setTimeout = origSetTimeout;
+		globalThis.clearTimeout = origClearTimeout;
+	}
+});

@@ -121,7 +121,7 @@ pub fn execute_makoto_dll(dll_path: &Path, script: &str) -> Result<String, Strin
         let result = if resp_h.is_null() || resp_len <= 0 {
             Ok(script.to_string())
         } else {
-            let locked = GlobalLock(resp_h as *mut c_void);
+            let locked = GlobalLock(resp_h);
             let raw = if locked.is_null() {
                 String::from_utf8_lossy(std::slice::from_raw_parts(
                     resp_h as *const u8,
@@ -134,10 +134,10 @@ pub fn execute_makoto_dll(dll_path: &Path, script: &str) -> Result<String, Strin
                     resp_len as usize,
                 ))
                 .into_owned();
-                let _ = GlobalUnlock(resp_h as *mut c_void);
+                let _ = GlobalUnlock(resp_h);
                 s
             };
-            let _ = GlobalFree(resp_h as *mut c_void);
+            let _ = GlobalFree(resp_h);
 
             match parse_makoto_response(&raw)? {
                 Some(translated) => Ok(translated),

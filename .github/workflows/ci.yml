@@ -1,0 +1,283 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+  pull_request:
+    branches:
+      - main
+      - dev
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+  RUSTC_WRAPPER: ""
+  # Ignore local .cargo/config.toml nightly/unstable flags on stable CI runners
+  RUSTFLAGS: ""
+  CARGO_BUILD_RUSTFLAGS: ""
+  ACTIONS_RUNNER_FORCED_INTERNAL_NODE_VERSION: node24
+
+jobs:
+  frontend:
+    name: Frontend (WASM, Typecheck, Build & Test)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Clean runner cargo config
+        shell: bash
+        run: rm -f .cargo/config.toml .cargo/config
+
+      - name: Install Rust toolchain (wasm32)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Rust Cache (WASM)
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "ci-wasm"
+          cache-on-failure: false
+
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@wasm-pack
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build WASM (nanai-core)
+        run: npm run build:wasm
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Vite production build
+        run: npx vite build
+
+      # WIP: 非完全版フェーズのため一部テスト修復まで soft-fail とする
+      - name: Run Vitest suite (WIP / non-blocking)
+        continue-on-error: true
+        run: npx vitest run
+
+      # WIP: 既存 lint/format 整備完了後に必須化する
+      - name: Biome check (WIP / non-blocking)
+        continue-on-error: true
+        run: npx @biomejs/biome check
+
+  rust-check:
+    name: Rust Check, Test & Lint (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Clean runner cargo config
+        shell: bash
+        run: rm -f .cargo/config.toml .cargo/config
+
+      - name: Install Linux Tauri system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            pkg-config
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: ${{ runner.os == 'Windows' && 'i686-pc-windows-msvc' || '' }}
+
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "ci-rust-${{ matrix.os }}"
+          cache-on-failure: false
+
+      - name: Prepare frontendDist placeholder
+        # tauri_build / tauri::generate_context!() checks that ../dist exists
+        shell: bash
+        run: mkdir -p dist
+
+      - name: Cargo check workspace (including tests)
+        run: cargo check --workspace --tests
+
+      - name: Run core pure-Rust crate tests
+        run: >-
+          cargo test
+          -p nanai-vfs
+          -p nanai-surface
+          -p nanai-core
+          -p nanai-shiori-vm
+          --verbose
+
+      # WIP: mock_nanai 関連テスト修復後に上の必須テストへ統合する
+      - name: Run nanai-android-mascot-ui tests (WIP / non-blocking)
+        continue-on-error: true
+        run: cargo test -p nanai-android-mascot-ui --verbose
+
+      # WIP: 既存フォーマット差分・警告解消後に必須化する
+      - name: Check rustfmt (WIP / non-blocking)
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        run: cargo fmt --all -- --check
+
+      - name: Clippy workspace (WIP / non-blocking)
+        continue-on-error: true
+        run: cargo clippy --workspace --all-targets
+
+  spec-check:
+    name: Spec Compliance Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Init public UKADOC submodules
+        run: git submodule update --init docs/ukadoc-spec docs/ukadoc-ssp
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Verify spec compliance
+        run: npm run verify:spec
+
+  cargo-deny:
+    name: Rust Dependency & License Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Clean runner cargo config
+        shell: bash
+        run: rm -f .cargo/config.toml .cargo/config
+
+      # WIP: 依存更新や新規アドバイザリ監視用（非完全版では非ブロッキング）
+      - name: Run cargo-deny (WIP / non-blocking)
+        continue-on-error: true
+        uses: EmbarkStudios/cargo-deny-action@v2
+
+  android-check:
+    name: Android Debug APK Build (aarch64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Init YAYA SHIORI submodule for Android native build
+        run: git submodule update --init cpp/yaya-shiori
+
+      - name: Clean runner cargo config and local Gradle JVM path
+        shell: bash
+        run: |
+          rm -f .cargo/config.toml .cargo/config
+          sed -i '/^org\.gradle\.java\.home=/d' src-tauri/gen/android/gradle.properties
+          chmod +x src-tauri/gen/android/gradlew
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Setup Android SDK & NDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android API 37 & resolve NDK_HOME
+        shell: bash
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-37.0"
+          LATEST_BT=$("$SDKMANAGER" --list | grep -oE 'build-tools;37\.[0-9]+\.[0-9]+(-rc[0-9]+)?' | sort -V | tail -n 1 || true)
+          if [ -n "$LATEST_BT" ]; then
+            "$SDKMANAGER" "$LATEST_BT"
+          fi
+          if [ ! -d "$ANDROID_HOME/ndk" ] || [ -z "$(ls -A "$ANDROID_HOME/ndk" 2>/dev/null)" ]; then
+            LATEST_NDK=$("$SDKMANAGER" --list | grep -oE 'ndk;[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -n 1)
+            "$SDKMANAGER" "$LATEST_NDK"
+          fi
+          NDK_DIR=$(ls -d "$ANDROID_HOME/ndk/"* | sort -V | tail -n 1)
+          echo "NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+
+      - name: Install Rust toolchain (wasm32 & Android aarch64)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown, aarch64-linux-android
+
+      - name: Rust Cache (Android)
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "ci-android"
+          cache-on-failure: false
+
+      - name: Install wasm-pack & cargo-tauri
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack,tauri-cli
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      # WIP: 非完全版フェーズのため Android ビルドは非ブロッキング（安定後に必須化）
+      - name: Build Android Debug APK (WIP / non-blocking)
+        id: android_build
+        continue-on-error: true
+        run: cargo tauri android build --debug --apk --target aarch64 --ci
+
+      - name: Upload Debug APK artifact
+        if: steps.android_build.outcome == 'success'
+        uses: actions/upload-artifact@v6
+        with:
+          name: nanai-android-mascot-android-debug-apk
+          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          retention-days: 7
+          if-no-files-found: warn

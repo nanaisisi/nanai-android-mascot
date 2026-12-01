@@ -70,12 +70,19 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
-      - name: Build 32-bit SHIORI host helper
-        run: >-
-          cargo build
-          --release
-          --target i686-pc-windows-msvc
-          --manifest-path src-tauri/shiori-host/Cargo.toml
+      - name: Sync Tauri version from git tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          TAG_VER="${GITHUB_REF_NAME#v}"
+          node -e '
+            const fs = require("fs");
+            const p = "src-tauri/tauri.conf.json";
+            const c = JSON.parse(fs.readFileSync(p, "utf8"));
+            c.version = process.argv[1];
+            fs.writeFileSync(p, JSON.stringify(c, null, "\t") + "\n");
+          ' "$TAG_VER"
+          echo "Synced tauri.conf.json version to $TAG_VER"
 
       - name: Build Tauri Windows bundles
         run: cargo tauri build --ci
@@ -84,6 +91,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p stage_release
+          VERSION="${GITHUB_REF_NAME:-dev}"
           for bundle_dir in target/release/bundle src-tauri/target/release/bundle; do
             if [ -d "$bundle_dir" ]; then
               find "$bundle_dir" -maxdepth 3 -type f \( \
@@ -92,6 +100,25 @@ jobs:
               \) -exec cp {} stage_release/ \;
             fi
           done
+
+          # Package portable ZIP
+          PORTABLE_DIR="$RUNNER_TEMP/portable/nanai-android-mascot-${VERSION}-windows-x86_64"
+          mkdir -p "$PORTABLE_DIR/ghost" "$PORTABLE_DIR/balloon"
+          for exe_path in target/release/nanai-android-mascot.exe src-tauri/target/release/nanai-android-mascot.exe; do
+            if [ -f "$exe_path" ]; then
+              cp "$exe_path" "$PORTABLE_DIR/"
+              break
+            fi
+          done
+          if [ -f target_shiori_host/i686-pc-windows-msvc/release/shiori-host32.exe ]; then
+            cp target_shiori_host/i686-pc-windows-msvc/release/shiori-host32.exe "$PORTABLE_DIR/"
+          fi
+          cp -r assets/ghost/mock_nanai "$PORTABLE_DIR/ghost/"
+          cp -r assets/balloon/nam "$PORTABLE_DIR/balloon/"
+          cp -r assets/balloon/nam_vertical "$PORTABLE_DIR/balloon/"
+          7z a -tzip "stage_release/nanai-android-mascot-${VERSION}-windows-x86_64-portable.zip" "$PORTABLE_DIR"
+          rm -rf "$RUNNER_TEMP/portable"
+
           ls -la stage_release/
 
       - name: Upload Windows artifacts
@@ -178,6 +205,20 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
+      - name: Sync Tauri version from git tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          TAG_VER="${GITHUB_REF_NAME#v}"
+          node -e '
+            const fs = require("fs");
+            const p = "src-tauri/tauri.conf.json";
+            const c = JSON.parse(fs.readFileSync(p, "utf8"));
+            c.version = process.argv[1];
+            fs.writeFileSync(p, JSON.stringify(c, null, "\t") + "\n");
+          ' "$TAG_VER"
+          echo "Synced tauri.conf.json version to $TAG_VER"
+
       - name: Build Android Release APK & AAB
         shell: bash
         env:
@@ -197,8 +238,8 @@ jobs:
           mkdir -p stage_android
           VERSION="${GITHUB_REF_NAME:-dev}"
 
-          APK_SRC=$(find src-tauri/gen/android/app/build/outputs/apk -path "*/release/*" -type f -name "*.apk" | head -n 1 || true)
-          AAB_SRC=$(find src-tauri/gen/android/app/build/outputs/bundle -path "*/release/*" -type f -name "*.aab" | head -n 1 || true)
+          mapfile -t APK_SRCS < <(find src-tauri/gen/android/app/build/outputs/apk -path "*/release/*" -type f -name "*.apk" | sort)
+          mapfile -t AAB_SRCS < <(find src-tauri/gen/android/app/build/outputs/bundle -path "*/release/*" -type f -name "*.aab" | sort)
 
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
             echo "Signing Android release artifacts using repository secrets..."
@@ -207,9 +248,14 @@ jobs:
 
             BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
 
-            if [ -n "$APK_SRC" ]; then
-              ALIGNED_APK="$RUNNER_TEMP/aligned.apk"
-              SIGNED_APK="stage_android/nanai-android-mascot-${VERSION}-android.apk"
+            for APK_SRC in "${APK_SRCS[@]}"; do
+              APK_BASE=$(basename "$APK_SRC")
+              if [ "${#APK_SRCS[@]}" -eq 1 ]; then
+                SIGNED_APK="stage_android/nanai-android-mascot-${VERSION}-android.apk"
+              else
+                SIGNED_APK="stage_android/nanai-android-mascot-${VERSION}-${APK_BASE}"
+              fi
+              ALIGNED_APK="$RUNNER_TEMP/aligned-${APK_BASE}"
               "$BUILD_TOOLS_DIR/zipalign" -f -p 4 "$APK_SRC" "$ALIGNED_APK"
               "$BUILD_TOOLS_DIR/apksigner" sign \
                 --ks "$KEYSTORE_PATH" \
@@ -219,10 +265,16 @@ jobs:
                 --out "$SIGNED_APK" \
                 "$ALIGNED_APK"
               "$BUILD_TOOLS_DIR/apksigner" verify "$SIGNED_APK"
-            fi
+              rm -f "$ALIGNED_APK"
+            done
 
-            if [ -n "$AAB_SRC" ]; then
-              SIGNED_AAB="stage_android/nanai-android-mascot-${VERSION}-android.aab"
+            for AAB_SRC in "${AAB_SRCS[@]}"; do
+              AAB_BASE=$(basename "$AAB_SRC")
+              if [ "${#AAB_SRCS[@]}" -eq 1 ]; then
+                SIGNED_AAB="stage_android/nanai-android-mascot-${VERSION}-android.aab"
+              else
+                SIGNED_AAB="stage_android/nanai-android-mascot-${VERSION}-${AAB_BASE}"
+              fi
               cp "$AAB_SRC" "$SIGNED_AAB"
               jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
                 -keystore "$KEYSTORE_PATH" \
@@ -230,17 +282,27 @@ jobs:
                 -keypass:env ANDROID_KEY_PASSWORD \
                 "$SIGNED_AAB" \
                 "$ANDROID_KEY_ALIAS"
-            fi
+            done
 
-            rm -f "$KEYSTORE_PATH" "$RUNNER_TEMP/aligned.apk"
+            rm -f "$KEYSTORE_PATH"
           else
             echo "Android signing secrets not configured; staging unsigned artifacts."
-            if [ -n "$APK_SRC" ]; then
-              cp "$APK_SRC" "stage_android/nanai-android-mascot-${VERSION}-android-unsigned.apk"
-            fi
-            if [ -n "$AAB_SRC" ]; then
-              cp "$AAB_SRC" "stage_android/nanai-android-mascot-${VERSION}-android-unsigned.aab"
-            fi
+            for APK_SRC in "${APK_SRCS[@]}"; do
+              APK_BASE=$(basename "$APK_SRC")
+              if [ "${#APK_SRCS[@]}" -eq 1 ]; then
+                cp "$APK_SRC" "stage_android/nanai-android-mascot-${VERSION}-android-unsigned.apk"
+              else
+                cp "$APK_SRC" "stage_android/nanai-android-mascot-${VERSION}-unsigned-${APK_BASE}"
+              fi
+            done
+            for AAB_SRC in "${AAB_SRCS[@]}"; do
+              AAB_BASE=$(basename "$AAB_SRC")
+              if [ "${#AAB_SRCS[@]}" -eq 1 ]; then
+                cp "$AAB_SRC" "stage_android/nanai-android-mascot-${VERSION}-android-unsigned.aab"
+              else
+                cp "$AAB_SRC" "stage_android/nanai-android-mascot-${VERSION}-unsigned-${AAB_BASE}"
+              fi
+            done
           fi
 
           ls -la stage_android/

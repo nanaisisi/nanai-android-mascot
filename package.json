@@ -22,7 +22,7 @@
 		"tauri": "tauri"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.3",
+		"@biomejs/biome": "2.6.9",
 		"@types/node": "^26.6.6",
 		"@vitest/coverage-v8": "^5.0.5",
 		"markuplint": "^5.5.0",

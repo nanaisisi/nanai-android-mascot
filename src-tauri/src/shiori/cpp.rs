@@ -38,8 +38,8 @@ unsafe extern "C" {
 /// SHIORI エンジンタイプ
 #[derive(Debug, Clone, PartialEq)]
 pub enum EngineType {
-    YAYA,
-    SATORIYA,
+    Yaya,
+    Satoriya,
     None,
 }
 
@@ -69,7 +69,7 @@ impl YayaEngine {
         let mut state = SHIORI_STATE.lock();
 
         if state.initialized
-            && state.engine == EngineType::YAYA
+            && state.engine == EngineType::Yaya
             && state.ghost_path.as_deref() == Some(ghost_dir)
         {
             return Ok(());
@@ -100,7 +100,7 @@ impl YayaEngine {
             yaya_set_encoding(65001);
         }
 
-        state.engine = EngineType::YAYA;
+        state.engine = EngineType::Yaya;
         state.initialized = true;
         state.ghost_path = Some(ghost_dir.to_string());
 
@@ -111,7 +111,7 @@ impl YayaEngine {
     pub fn load() -> Result<i32, String> {
         let state = SHIORI_STATE.lock();
 
-        if !state.initialized || state.engine != EngineType::YAYA {
+        if !state.initialized || state.engine != EngineType::Yaya {
             return Err("YAYA not initialized".to_string());
         }
 
@@ -125,7 +125,7 @@ impl YayaEngine {
     pub fn unload() -> Result<i32, String> {
         let state = SHIORI_STATE.lock();
 
-        if !state.initialized || state.engine != EngineType::YAYA {
+        if !state.initialized || state.engine != EngineType::Yaya {
             return Err("YAYA not initialized".to_string());
         }
 
@@ -139,7 +139,7 @@ impl YayaEngine {
     pub fn request(input: &str) -> Result<String, String> {
         let state = SHIORI_STATE.lock();
 
-        if !state.initialized || state.engine != EngineType::YAYA {
+        if !state.initialized || state.engine != EngineType::Yaya {
             return Err("YAYA not initialized".to_string());
         }
 
@@ -190,7 +190,7 @@ impl YayaEngine {
     }
 
     fn cleanup_internal(state: &mut MutexGuard<ShioriState>) -> Result<(), String> {
-        if state.initialized && state.engine == EngineType::YAYA {
+        if state.initialized && state.engine == EngineType::Yaya {
             unsafe {
                 yaya_finalize();
             }
@@ -239,7 +239,7 @@ impl IntegratedShiori {
             || ghost_path.join("yaya.dll").exists()
         {
             YayaEngine::initialize(ghost_dir)?;
-            return Ok(EngineType::YAYA);
+            return Ok(EngineType::Yaya);
         }
 
         // SATORIYA検出ロジック（satori.dll等）
@@ -263,8 +263,8 @@ impl IntegratedShiori {
         let engine_type = Self::current_engine()?;
 
         match engine_type {
-            EngineType::YAYA => YayaEngine::request(input),
-            EngineType::SATORIYA => SatoriyaEngine::request(input),
+            EngineType::Yaya => YayaEngine::request(input),
+            EngineType::Satoriya => SatoriyaEngine::request(input),
             EngineType::None => Err("No SHIORI engine initialized".to_string()),
         }
     }
@@ -274,8 +274,8 @@ impl IntegratedShiori {
         let engine_type = Self::current_engine()?;
 
         match engine_type {
-            EngineType::YAYA => YayaEngine::load(),
-            EngineType::SATORIYA => SatoriyaEngine::load(),
+            EngineType::Yaya => YayaEngine::load(),
+            EngineType::Satoriya => SatoriyaEngine::load(),
             EngineType::None => Err("No SHIORI engine initialized".to_string()),
         }
     }
@@ -285,8 +285,8 @@ impl IntegratedShiori {
         let engine_type = Self::current_engine()?;
 
         match engine_type {
-            EngineType::YAYA => YayaEngine::unload(),
-            EngineType::SATORIYA => SatoriyaEngine::unload(),
+            EngineType::Yaya => YayaEngine::unload(),
+            EngineType::Satoriya => SatoriyaEngine::unload(),
             EngineType::None => Err("No SHIORI engine initialized".to_string()),
         }
     }
@@ -296,8 +296,8 @@ impl IntegratedShiori {
         let engine_type = Self::current_engine()?;
 
         match engine_type {
-            EngineType::YAYA => YayaEngine::finalize(),
-            EngineType::SATORIYA => Ok(()), // 未実装
+            EngineType::Yaya => YayaEngine::finalize(),
+            EngineType::Satoriya => Ok(()), // 未実装
             EngineType::None => Ok(()),
         }
     }

@@ -149,12 +149,13 @@ fn get_os_ver_and_build() -> (String, u32, u32, u32) {
     use windows_sys::Win32::System::SystemInformation::OSVERSIONINFOEXW;
     type RtlGetVersionFn = unsafe extern "system" fn(*mut OSVERSIONINFOEXW) -> i32;
     unsafe {
-        let ntdll =
-            windows_sys::Win32::System::LibraryLoader::GetModuleHandleA(b"ntdll.dll\0".as_ptr());
+        let ntdll = windows_sys::Win32::System::LibraryLoader::GetModuleHandleA(
+            c"ntdll.dll".as_ptr().cast(),
+        );
         if !ntdll.is_null() {
             let proc = windows_sys::Win32::System::LibraryLoader::GetProcAddress(
                 ntdll,
-                b"RtlGetVersion\0".as_ptr(),
+                c"RtlGetVersion".as_ptr().cast(),
             );
             if let Some(rtl_get_version) = proc {
                 let rtl_get_version: RtlGetVersionFn = std::mem::transmute(rtl_get_version);
@@ -205,12 +206,13 @@ fn get_os_ver_and_build() -> (String, u32, u32, u32) {
 #[cfg(target_os = "windows")]
 fn check_wine_parent() -> (String, String) {
     unsafe {
-        let ntdll =
-            windows_sys::Win32::System::LibraryLoader::GetModuleHandleA(b"ntdll.dll\0".as_ptr());
+        let ntdll = windows_sys::Win32::System::LibraryLoader::GetModuleHandleA(
+            c"ntdll.dll".as_ptr().cast(),
+        );
         if !ntdll.is_null() {
             let proc = windows_sys::Win32::System::LibraryLoader::GetProcAddress(
                 ntdll,
-                b"wine_get_version\0".as_ptr(),
+                c"wine_get_version".as_ptr().cast(),
             );
             if proc.is_some() {
                 return ("Wine".to_string(), "Linux".to_string());

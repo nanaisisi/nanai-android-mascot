@@ -1,0 +1,138 @@
+> **AI 関与について**: このドキュメントは Antigravity の支援により作成されました。本ドキュメントは NAM（Nanai Android Mascot）における Windows 版のインストール先およびデータ・ログ・アセット配置方針（`%LOCALAPPDATA%\Programs\NAM` 案）の検討書（未決定）であり、採用・実装を決定するものではありません。
+
+# Windows 版インストール先およびデータディレクトリ配置 検討書
+
+> **ステータス**: 検討案（ドラフト・未決定）  
+> **対象スコープ**: Windows 版における実行ファイル・同梱リソース・ゴースト・バルーン・プラグイン・設定・ログの配置先整理、および SSP に倣った `%LOCALAPPDATA%\Programs\NAM` 採用の可否・設計課題の検討。
+
+関連ドキュメント:
+
+- [installation.md](../user/installation.md) - インストールガイド
+- [encoding-and-vfs-spec.md](../nas-spec/platform/encoding-and-vfs-spec/index.md) - 文字コード変換 & 仮想ファイルシステム（VFS）仕様
+- [shiori-integration.md](./shiori-integration.md) - SHIORI 組み込み統合技術仕様
+
+---
+
+## 1. 背景と課題（ファイル変更周りの不安定さ）
+
+現在のコードベースおよび設定を確認すると、Windows 版の配置先とファイル書き込み先について以下の課題・懸念が存在する。
+
+### 1.1 現行の実装・設定状況
+
+1. **バンドル・インストール設定が未指定（Tauri デフォルト依存）**
+   - [../../../src-tauri/tauri.conf.json](../../../src-tauri/tauri.conf.json) では `productName` が `nanai-android-mascot`、`identifier` が `com.nanai-android-mascot.app`、`bundle.targets` が `"all"` となっており、`bundle.windows`（NSIS / WiX）のインストール先指定は行われていない。
+   - `bundle.resources` により `ghost/mock_nanai`、`balloon/nam`、`balloon/nam_vertical` がリソースディレクトリへ同梱される構成になっている。
+2. **パス解決が多段フォールバックで分散している**
+   - [../../../src-tauri/src/common/paths.rs](../../../src-tauri/src/common/paths.rs) の `resolve_asset_path` および `resolve_ghost_directory` は、以下のルートを順に探索している。
+     - カレントディレクトリ基準のプロジェクトルート（開発時向け）
+     - `app_handle.path().resource_dir()`
+     - `app_handle.path().app_data_dir()` および `app_data_dir()/files`
+     - `userData/ghost` と `ghost` の混在探索
+   - [../../../src-tauri/src/commands/ext.rs](../../../src-tauri/src/commands/ext.rs)（`plugin` / `headline`）、[../../../src-tauri/src/ghost/scan/directory/scan.rs](../../../src-tauri/src/ghost/scan/directory/scan.rs)（`userData/ghost`）、[../../../src-tauri/src/commands/calendar.rs](../../../src-tauri/src/commands/calendar.rs)（`schedules.json`）、[../../../src-tauri/src/commands/shell/balloon/info.rs](../../../src-tauri/src/commands/shell/balloon/info.rs) は、いずれも `app_data_dir()`（Windows では `%APPDATA%\com.nanai-android-mascot.app` 系）を基準に参照・保存している。
+3. **実行ファイル基準・ログ出力先の未統一**
+   - [../../../src-tauri/src/shiori/dynamic/host.rs](../../../src-tauri/src/shiori/dynamic/host.rs) では `std::env::current_exe()` を参照している箇所がある。
+   - [../../../src-tauri/src/tray/logging.rs](../../../src-tauri/src/tray/logging.rs) の `log_tray` は現在 `std::println!` のみであり、ファイルログの出力先・ローテーション方針が未整備である。
+
+### 1.2 「ファイル変更が怪しい」と感じられる具体的な要因
+
+伺か互換ベースウェアは一般的なアプリと異なり、**アプリやコンテンツ自身によるファイル書き込み・差し替え・削除**が頻繁に発生する。
+
+- **SHIORI / SAORI による動的ファイル書き込み**: YAYA（`yaya_variable.cfg` 等）、里々、華和梨などの DLL は、ゴーストディレクトリ配下の辞書・セーブデータ・ログに対して直接読み書きを行う。
+- **ネットワーク更新・`.nar` インストール**: ゴースト・バルーン・プラグインの追加・更新・削除では、既存ファイルの上書きや削除が発生する。
+- **UAC / Program Files 制約との衝突**: 仮に `C:\Program Files\...` 配下に配置された場合、通常ユーザー権限ではアプリ配下への書き込みが拒否されるか、Windows の VirtualStore へリダイレクトされ、ファイル変更が反映されない・消える・別パスに書かれるといった不整合が起きる。
+- **探索ルートの重複によるシャドウイング**: `resource_dir()` と `app_data_dir()` と `app_data_dir()/files` と `userData/` が並存しているため、同名ゴーストや同名ファイルが存在した際に「どこが読まれ、どこに変更が保存されたのか」を把握しづらい。
+- **SSP 運用とのギャップ**: SSP ユーザーは書き込み可能な単一のアプリフォルダを開き、その直下の `ghost/`・`balloon/`・`plugin/` を直接確認・編集・バックアップする運用に慣れている。`%APPDATA%\com.nanai-android-mascot.app` 配下への分散は発見性・運用性が低い。
+
+---
+
+## 2. 提案方針：`%LOCALAPPDATA%\Programs\NAM` への配置
+
+SSP に倣い、Windows 版の標準配置先を **`%LOCALAPPDATA%\Programs\NAM`** とする案を検討する。
+
+### 2.1 `%LOCALAPPDATA%\Programs\NAM` の特徴
+
+| 項目 | 特徴・評価 |
+| --- | --- |
+| 権限要件 | ユーザー領域のため UAC（管理者権限）不要でインストール・更新・ファイル変更が可能 |
+| 書き込み耐性 | VirtualStore リダイレクトが発生せず、SHIORI セーブ・ネットワーク更新・ログ出力がそのまま書き込める |
+| パス長・文字種 | パスが短くスペースを含まないため、古い SHIORI DLL / SAORI での長大パス・特殊文字トラブルを抑制できる |
+| ユーザー発見性 | エクスプローラーから追いやすく、VS Code や他ユーザーアプリと同じ Windows 標準の Per-User 配置（`Programs\`）に揃う |
+| 既存環境との識別 | フォルダ名が `NAM` と簡潔で、`com.nanai-android-mascot.app` より直感的 |
+
+---
+
+## 3. 配置モデル比較（案 A / 案 B / 案 C）
+
+`%LOCALAPPDATA%\Programs\NAM` を基準とした場合でも、「本体とユーザーデータの境界をどう引くか」により以下の 3 案が考えられる。
+
+| 観点 | 案 A: Tauri 標準分離型（現状維持） | 案 B: 完全 SSP 型（単一ディレクトリ同居） | 案 C: `%LOCALAPPDATA%\Programs\NAM` 内サブディレクトリ分離型（推奨候補） |
+| --- | --- | --- | --- |
+| インストール先 | `Program Files` または `AppData\Local\<productName>` | `%LOCALAPPDATA%\Programs\NAM` | `%LOCALAPPDATA%\Programs\NAM` |
+| ゴースト・バルーン・プラグイン | `%APPDATA%\com.nanai-android-mascot.app` と `resource_dir` に分散 | `NAM\ghost\`・`NAM\balloon\`・`NAM\plugin\` に同居 | `NAM\userData\ghost\`（または `NAM\ghost\`）へ統一 |
+| 設定・スケジュール・ログ | `%APPDATA%\com.nanai-android-mascot.app` | `NAM\config\`・`NAM\logs\` に同居 | `NAM\config\`・`NAM\logs\`（または `NAM\userData\` 配下）に集約 |
+| メリット | Tauri 標準 API のみで完結する | SSP とほぼ同じ感覚でフォルダを直接管理・バックアップ・ポータブル運用できる | SSP 的な見通しやすさと、本体ファイル／ユーザーデータの分離を両立できる |
+| デメリット / リスク | 探索パスが複雑化し、ファイル変更の所在が分かりにくい | アップデータ／アンインストーラが `NAM\` を丸ごと削除するとユーザーデータも消える | インストーラ／アップデータ側で保護対象フォルダを明示する必要がある |
+
+### 3.1 案 C で想定するディレクトリ構成イメージ
+
+案 B の「`NAM` フォルダを開けばすべて揃う」体験を維持しつつ、本体更新・アンインストール時の事故を防ぐため、本体バイナリとユーザー書き込み領域の境界を明確にする構成案を示す。
+
+```text
+%LOCALAPPDATA%\Programs\NAM\
+  ├── nanai-android-mascot.exe   # アプリ本体（更新時に差し替え）
+  ├── resources\                 # 同梱初期リソース（読み取り専用扱い・更新時に差し替え）
+  │   ├── ghost\mock_nanai\
+  │   └── balloon\
+  ├── ghost\                     # ユーザー導入ゴースト・SHIORI セーブ・ネットワーク更新先（保持対象）
+  ├── balloon\                   # ユーザー導入バルーン（保持対象）
+  ├── plugin\                    # ユーザー導入プラグイン（保持対象）
+  ├── headline\                  # ヘッドライン（保持対象）
+  ├── config\                    # schedules.json 等の設定ファイル（保持対象）
+  └── logs\                      # アプリ・トレイ・SHIORI ログ（保持対象）
+```
+
+> **補足**: `ghost/` 等を直下に置くか `userData/ghost/` 配下にまとめるかは、SSP 互換の見通しやすさ（直下配置）とアンインストーラ保護の実装容易性（`userData/` 1 フォルダのみ除外）のトレードオフとなる。
+
+---
+
+## 4. 技術的論点と対策が必要なポイント
+
+### 4.1 インストーラ・アップデータによるユーザーデータ消失の防止（最重要）
+
+`%LOCALAPPDATA%\Programs\NAM` 配下にユーザー導入ゴーストやセーブデータを置く場合、以下を必ず設計する必要がある。
+
+1. **NSIS / WiX のアンインストール挙動**:
+   - デフォルトのアンインストーラがインストールディレクトリ全体を削除する設定になっていると、アンインストールや再インストール時にユーザーのゴースト・セーブデータが失われる。
+   - **対策**: アンインストール時は本体ファイル・`resources\` のみを削除し、ユーザーデータ（`ghost\`・`balloon\`・`plugin\`・`config\`・`logs\` 等）は残す（または確認ダイアログで削除可否を選択させる）。
+2. **Tauri Updater / 上書き更新時の保護**:
+   - 自動更新・手動上書きインストールの際、既存の `ghost\` や `config\` を上書き・初期化しないこと。
+
+### 4.2 同梱アセット（`mock_nanai` 等）の更新とユーザー変更の競合回避
+
+- `resources\` に同梱されている `mock_nanai` 等をユーザーが改造・更新するケース、あるいはアプリ更新で同梱版が更新されるケースを切り分ける必要がある。
+- 案:
+  - 同梱ゴーストは `resources\ghost\` から読み込む、または初回起動時のみ `ghost\` へ展開し、以降はユーザー側を優先する。
+  - ただし SHIORI が書き込みを行う場合は読み取り専用では動作しないため、**初回展開（または書き込み可能コピー）** とし、アプリ更新時にユーザー変更済みのフォルダを無断上書きしないルールが必要。
+
+### 4.3 `paths.rs` の探索ルート整理と単純化
+
+現行の [../../../src-tauri/src/common/paths.rs](../../../src-tauri/src/common/paths.rs) にある `app_data_dir()` と `app_data_dir()/files` と `userData/*` の多段フォールバックを整理し、論理ルートを一本化する。
+
+- **開発時（`cargo tauri dev`）**: ワークスペースルート（`assets/` または開発用データディレクトリ）
+- **Windows 本番時**: 実行ファイル基準の `%LOCALAPPDATA%\Programs\NAM`（環境変数または設定によるポータブル／カスタムルート上書きも許容）
+- **Android 本番時**: OS 制約によりアプリ固有ストレージ（`app_data_dir()`）＋ SAF 連携（[encoding-and-vfs-spec.md](../nas-spec/platform/encoding-and-vfs-spec/index.md) 準拠）
+
+### 4.4 ログ・診断出力の統合
+
+- [../../../src-tauri/src/tray/logging.rs](../../../src-tauri/src/tray/logging.rs) の `println!` 出力を含め、Windows 版では `NAM\logs\` 配下へ日次または世代ローテーション付きで書き出すことで、「何が書き換わったか / どこで失敗したか」を後から追跡できるようにする。
+
+---
+
+## 5. 決定事項・今後の検討タスク
+
+現時点では本ドキュメントは検討段階であり、実装前に以下を決定する必要がある。
+
+1. **Windows インストーラ方式の選定**: Tauri NSIS（Per-User、`installMode: "currentUser"` 等）で `%LOCALAPPDATA%\Programs\NAM` を既定インストール先にするか、ポータブル ZIP 配布を主軸にするか。
+2. **ディレクトリ階層の確定**: `NAM\ghost\` 等のように SSP と同じ直下配置にするか、`NAM\userData\ghost\` のように 1 段まとめるか。
+3. **既存 `%APPDATA%\com.nanai-android-mascot.app` からの移行方針**: 既存ユーザー環境がある場合に自動マイグレーション（コピー／移動）を行うか、パス参照のフォールバックを残すか。
+4. **アンインストーラ保護ルール**: ユーザーデータの保護仕様と、明示的な完全削除オプションの有無。

@@ -203,7 +203,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Init YAYA SHIORI submodule for Android native build
-        run: git submodule update --init cpp/yaya-shiori
+        run: git submodule update --init --recursive cpp/yaya-shiori
 
       - name: Clean runner cargo config and local Gradle JVM path
         shell: bash

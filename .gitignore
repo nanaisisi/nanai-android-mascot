@@ -58,8 +58,6 @@ imported_ghosts/
 public/wasm/*.wasm
 *.wasm
 
-package-lock.json
-
 src-tauri/shiori-host/target
 coverage
 ui/coverage

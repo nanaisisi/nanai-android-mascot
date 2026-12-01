@@ -60,7 +60,7 @@
         android:authorities="${applicationId}.androidx-startup"
         android:exported="false"
         tools:node="merge">
-        <meta-data android:name="${applicationId}.SplitInitializer"
+        <meta-data android:name="com.nanai_android_mascot.app.SplitInitializer"
             android:value="androidx.startup" />
     </provider>
     </application>

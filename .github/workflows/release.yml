@@ -135,7 +135,7 @@ jobs:
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" "platforms;android-37"
+          "$SDKMANAGER" "platforms;android-37.0"
           LATEST_BT=$("$SDKMANAGER" --list | grep -oE 'build-tools;37\.[0-9]+\.[0-9]+(-rc[0-9]+)?' | sort -V | tail -n 1 || true)
           if [ -n "$LATEST_BT" ]; then
             "$SDKMANAGER" "$LATEST_BT"

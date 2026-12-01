@@ -84,6 +84,7 @@ _(※現在各ドメインごとに整理中)_
 - **[android-unified-overlay.md](doc/nam-spec/android-unified-overlay.md)** - Android 全キャラ単一ウインドウ統合表示（opt-in）
 - **[android-overlay-return-to-app-study.md](doc/nam-spec/android-overlay-return-to-app-study.md)** - Android オーバーレイからアプリ画面へ戻る導線の検討書（現状整理・BAL 制約・復帰案比較・段階導入案）
 - **[custom-operation-system-study.md](doc/nam-spec/custom-operation-system-study.md)** - NAM 独自操作システムおよびメニュー・サブメニュー拡張 検討書（機能互換・表示維持・3種選択式・Desktop/Android 差分対応）
+- **[windows-install-and-data-directory-study.md](doc/nam-spec/windows-install-and-data-directory-study.md)** - Windows 版インストール先およびデータディレクトリ配置 検討書（SSP 準拠 `%LOCALAPPDATA%\Programs\NAM` 案）
 - **[plugin-and-shiori-fallback-spec.md](doc/nam-spec/plugin-and-shiori-fallback-spec.md)** - プラグイン & SHIORI 読込み・代替読込み (Fallback) 仕様書
 - **[wasm-and-plugin-extensibility.md](doc/nam-spec/wasm-and-plugin-extensibility.md)** - WASM化指針 & JavaScript拡張システム仕様書
 - **[shiori-support-design.md](doc/architecture/shiori-support-design.md)** - SHIORI 対応検討・実行アーキテクチャ設計（単一ゴースト複数キャラクター前提）

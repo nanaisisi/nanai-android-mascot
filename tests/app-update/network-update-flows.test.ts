@@ -12,6 +12,8 @@ test("updateMethods.startNetworkUpdate covers 100% of network update flows, prog
 	let scriptReturn: string | null = null;
 	let resExScript = "handled";
 
+	const playedScripts: string[] = [];
+
 	const mockApp = {
 		...updateMethods,
 		ghostController: {
@@ -23,6 +25,9 @@ test("updateMethods.startNetworkUpdate covers 100% of network update flows, prog
 				return { script: "custom" };
 			},
 			selectGhost() {},
+		},
+		playSakuraScript(script: string) {
+			playedScripts.push(script);
 		},
 		showBalloon() {},
 	};
@@ -36,6 +41,7 @@ test("updateMethods.startNetworkUpdate covers 100% of network update flows, prog
 	const savedInternals = globalThis.__TAURI_INTERNALS__;
 	delete globalThis.__TAURI_INTERNALS__;
 	await mockApp.startNetworkUpdate();
+	assert.equal(playedScripts.includes("custom script"), true);
 
 	// 2. Browser fallback (Tauri unavailable)
 	scriptReturn = null;

@@ -15,10 +15,9 @@ pub use encoding::{
 pub use mock::MockVfs;
 pub use overlay::OverlayVfs;
 pub use path::{
-    is_safe_vfs_path, is_windows_reserved_name, normalize_vfs_path, resolve_vfs_path,
-    sanitize_vfs_path,
+    is_safe_vfs_path, is_windows_reserved_name, normalize_vfs_path, sanitize_vfs_path,
 };
-pub use resolver::VfsResolver;
+pub use resolver::{VfsResolver, clear_vfs_cache, invalidate_vfs_cache, resolve_vfs_path};
 pub use traits::{VirtualFileSystem, wildcard_match};
 
 #[allow(non_camel_case_types)]

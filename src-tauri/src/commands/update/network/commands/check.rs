@@ -1,7 +1,8 @@
 //! ゴーストネットワーク更新チェックコマンド
 
 use super::super::helpers::{
-    is_noupdate_excluded, read_noupdate_patterns, resolve_update_ghost_dir, validate_update_path,
+    is_noupdate_excluded, read_noupdate_patterns, resolve_target_ghost_name,
+    resolve_update_ghost_dir, validate_update_path,
 };
 use crate::commands::update::dau::*;
 
@@ -134,15 +135,7 @@ pub async fn check_ghost_update(
     ghost_name: Option<String>,
     ghost_path: Option<String>,
 ) -> Result<UpdateCheckResult, String> {
-    let target_ghost = if let Some(name) = ghost_name {
-        name
-    } else {
-        state
-            .current_ghost_name
-            .lock()
-            .clone()
-            .unwrap_or_else(|| "とらふぃっく☆とれいん".to_string())
-    };
+    let target_ghost = resolve_target_ghost_name(&state, ghost_name)?;
 
     let ghost_dir = resolve_update_ghost_dir(&target_ghost, ghost_path.as_deref(), &app_handle);
     let homeurl = get_ghost_homeurl(&ghost_dir);

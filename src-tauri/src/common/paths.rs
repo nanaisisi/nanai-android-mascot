@@ -51,6 +51,21 @@ impl PathsInterface for AppPathResolver {
     }
 }
 
+fn expand_app_data_roots(app_data_dir: &Path) -> Vec<PathBuf> {
+    vec![app_data_dir.to_path_buf(), app_data_dir.join("files")]
+}
+
+fn strip_assets_prefix(clean: &str) -> Option<PathBuf> {
+    if clean == "assets" {
+        return Some(PathBuf::from("."));
+    }
+    clean
+        .strip_prefix("assets/")
+        .or_else(|| clean.strip_prefix(r"assets\"))
+        .filter(|s| !s.is_empty())
+        .map(PathBuf::from)
+}
+
 pub fn resolve_asset_path(
     relative_path: &str,
     app_handle: &tauri::AppHandle,
@@ -65,7 +80,7 @@ pub fn resolve_asset_path(
         return Ok(path);
     }
 
-    let path_candidates = vec![
+    let mut path_candidates = vec![
         {
             let current_dir = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
             let project_root = current_dir
@@ -94,6 +109,26 @@ pub fn resolve_asset_path(
             .unwrap_or_else(|_| PathBuf::from("."))
             .join(&path),
     ];
+
+    if let Ok(app_dir) = app_handle.path().app_data_dir() {
+        for base in expand_app_data_roots(&app_dir) {
+            let candidate = base.join(&path);
+            if !path_candidates.contains(&candidate) {
+                path_candidates.push(candidate);
+            }
+        }
+    }
+
+    if let Some(stripped) = strip_assets_prefix(&clean) {
+        if let Ok(app_dir) = app_handle.path().app_data_dir() {
+            for base in expand_app_data_roots(&app_dir) {
+                path_candidates.push(base.join(&stripped));
+            }
+        }
+        if let Ok(resource_dir) = app_handle.path().resource_dir() {
+            path_candidates.push(resource_dir.join(&stripped));
+        }
+    }
 
     for candidate in &path_candidates {
         if candidate.exists() {
@@ -141,8 +176,10 @@ pub fn resolve_ghost_directory(
 
     let mut roots = Vec::new();
     if let Ok(app_data_dir) = app_handle.path().app_data_dir() {
-        roots.push(app_data_dir.join("userData").join("ghost"));
-        roots.push(app_data_dir.join("ghost"));
+        for base in expand_app_data_roots(&app_data_dir) {
+            roots.push(base.join("userData").join("ghost"));
+            roots.push(base.join("ghost"));
+        }
     }
     for root in ["assets/ghost", "ghost"] {
         if let Ok(resolved_root) = resolve_asset_path(root, app_handle) {
@@ -170,7 +207,7 @@ pub fn resolve_ghost_directory(
             ];
             if descriptors
                 .iter()
-                .filter_map(|p| crate::ghost::scan::read_descript_file(p))
+                .filter_map(|p| read_descript_file(p))
                 .any(|meta| {
                     meta.get("name").is_some_and(|name| name == ghost_name)
                         || meta.get("directory").is_some_and(|dir| dir == ghost_name)
@@ -190,6 +227,41 @@ pub fn clean_verbatim_path(path_str: &str) -> String {
         s = stripped.to_string();
     }
     s.replace('/', std::path::MAIN_SEPARATOR_STR)
+}
+
+/// descript.txt の内容をパース（Shift_JIS / UTF-8 両対応）
+pub fn read_descript_file(file_path: &Path) -> Option<std::collections::HashMap<String, String>> {
+    if !file_path.exists() {
+        return None;
+    }
+    let bytes = std::fs::read(file_path).ok()?;
+    let text = if let Ok(utf8_str) = std::str::from_utf8(&bytes) {
+        if utf8_str.to_lowercase().contains("charset,shift_jis")
+            || utf8_str.to_lowercase().contains("charset,sjis")
+        {
+            let (sjis_decoded, _, _) = encoding_rs::SHIFT_JIS.decode(&bytes);
+            sjis_decoded.into_owned()
+        } else {
+            utf8_str.to_string()
+        }
+    } else {
+        let (sjis_decoded, _, _) = encoding_rs::SHIFT_JIS.decode(&bytes);
+        sjis_decoded.into_owned()
+    };
+
+    let mut map = std::collections::HashMap::new();
+    for line in text.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed.starts_with("//") || trimmed.starts_with('#') {
+            continue;
+        }
+        if let Some((key, val)) = trimmed.split_once(',') {
+            map.insert(key.trim().to_lowercase(), val.trim().to_string());
+        } else if let Some((key, val)) = trimmed.split_once(':') {
+            map.insert(key.trim().to_lowercase(), val.trim().to_string());
+        }
+    }
+    Some(map)
 }
 
 pub fn normalize_path(path: &Path) -> PathBuf {
@@ -231,5 +303,28 @@ mod tests {
         );
         let expected = format!("normal{}path", std::path::MAIN_SEPARATOR);
         assert_eq!(clean_verbatim_path("normal/path"), expected);
+    }
+
+    #[test]
+    fn test_strip_assets_prefix() {
+        assert_eq!(
+            strip_assets_prefix("assets/ghost/mock_nanai"),
+            Some(PathBuf::from("ghost/mock_nanai"))
+        );
+        assert_eq!(
+            strip_assets_prefix(r"assets\balloon\nam"),
+            Some(PathBuf::from(r"balloon\nam"))
+        );
+        assert_eq!(strip_assets_prefix("ghost/mock_nanai"), None);
+        assert_eq!(strip_assets_prefix("assets"), Some(PathBuf::from(".")));
+    }
+
+    #[test]
+    fn test_expand_app_data_roots() {
+        let base = Path::new("/data/user/0/com.nanai_android_mascot.app");
+        assert_eq!(
+            expand_app_data_roots(base),
+            vec![base.to_path_buf(), base.join("files")]
+        );
     }
 }

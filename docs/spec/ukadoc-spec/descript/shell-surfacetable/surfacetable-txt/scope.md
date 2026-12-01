@@ -1,17 +1,16 @@
-﻿# scope,数値
+# scope,数値
 
 - **規格**: [scope.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/scope/) (ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/scope.md)
 - **検索語**: scope
-- **対応状況**: ✅ 対応済 (surfacetable.rs)
+- **対応状況**: ✅ 対応済 (`surfacetable/parser.rs`, `types.rs`, `modal-settings-handlers.ts`)
 
 ## 突合結果
 
-surface-parser.js / surface-animation-manager.js に該当の解析・処理は確認できない。
+グループ内の `scope,<数値>` を `SurfTableGroup::scope` に格納し、サーフィステスト UI でのグループ別スコープ選択・適用に反映している。
 
 ## 実装箇所
 
-- `src-tauri/src/commands/shell/balloon.rs:103` `scope_id: Option<i32>,`
-- `src-tauri/src/commands/shell/balloon.rs:110` `if let Some(sid) = scope_id {`
-- `src-tauri/src/commands/window/character_window.rs:6` `scope_id: i32,`
-- `src-tauri/src/commands/window/character_window.rs:17` `let label = format!("subchar_window_{}", scope_id);`
-- `src-tauri/src/commands/window/character_window.rs:32` `let (mut target_x, mut target_y) = if scope_id == 0 {`
+- `crates/ui/src/resources/surfacetable/types.rs` `SurfTableGroup::scope`
+- `crates/ui/src/resources/surfacetable/parser.rs` `"scope"` ハンドラ（グループ内優先）
+- `ui/ts/surface/shell-manifest.ts` `RawSurfTableGroup.scope`
+- `ui/ts/ui/modal-settings-handlers.ts` `setupSurfaceTestListeners`（`group.scope` を使用）

@@ -11,6 +11,20 @@ import type {
 	MenuGhostItem,
 	MenuShellInput,
 } from "./renderers/menu-ghost-shell-renderer.js";
+import type { PluginMenuItem } from "./submenu-renderer.js";
+
+export interface SubmenuSyncStatePatch {
+	ghosts?: MenuGhostInput[];
+	currentGhostName?: string | null;
+	shells?: MenuShellInput[];
+	currentShellName?: string | null;
+	dressup?: DressupMenuPayload | null;
+	dressupScope?: number;
+	balloons?: BalloonMenuItem[];
+	currentBalloonTheme?: string | null;
+	recentGhosts?: RecentGhostInput[];
+	plugins?: PluginMenuItem[];
+}
 
 interface TauriSyncEvent<T> {
 	payload: T;
@@ -21,9 +35,11 @@ interface SyncGhostsPayload {
 	currentGhost?: MenuGhostItem | string | null;
 	shells?: MenuShellInput[];
 	currentShell?: string | null;
+	shioriMenuTheme?: Record<string, string> | null;
 	scope?: number;
 	dressup?: DressupMenuPayload | null;
 	recentGhosts?: RecentGhostInput[];
+	plugins?: PluginMenuItem[];
 	captions?: Record<string, string>;
 }
 
@@ -35,6 +51,8 @@ export function setupContextMenuSync(
 	dispatcher: MenuDispatcher,
 	renderer: MenuSubmenuRenderer,
 	onScopeSync?: () => void,
+	onContentUpdate?: () => void,
+	onDataSync?: (patch: SubmenuSyncStatePatch) => void,
 ) {
 	if (isTauriAvailable()) {
 		listen("sync-menu-scope", (rawEvent) => {
@@ -44,9 +62,10 @@ export function setupContextMenuSync(
 					? event.payload
 					: parseInt(String(event.payload), 10);
 			if (!Number.isNaN(scope)) {
-				onScopeSync?.();
 				dispatcher.setScope(scope);
+				onScopeSync?.();
 				renderer.renderDressupSubmenu(null, scope);
+				onDataSync?.({ dressupScope: scope });
 				dispatcher.dispatchAction("request-sync");
 			}
 		});
@@ -54,12 +73,6 @@ export function setupContextMenuSync(
 			const event = rawEvent as TauriSyncEvent<SyncGhostsPayload | null>;
 			const data = event.payload;
 			if (data) {
-				if (
-					typeof data.scope === "number" &&
-					data.scope !== dispatcher.currentScope
-				) {
-					dispatcher.setScope(data.scope);
-				}
 				const ghostName =
 					typeof data.currentGhost === "string"
 						? data.currentGhost
@@ -74,10 +87,7 @@ export function setupContextMenuSync(
 					);
 				}
 				if (data.dressup) {
-					renderer.renderDressupSubmenu(
-						data.dressup,
-						data.scope ?? dispatcher.currentScope,
-					);
+					renderer.renderDressupSubmenu(data.dressup, dispatcher.currentScope);
 				}
 				renderer.renderRecentSubmenu(data.recentGhosts || []);
 				const activeShell =
@@ -87,10 +97,25 @@ export function setupContextMenuSync(
 							s !== null &&
 							s.name === data.currentShell,
 					) || data.shells?.[0];
-				renderer.applyShellTheme(activeShell);
+				renderer.applyShellTheme(
+					activeShell,
+					data.shioriMenuTheme,
+					data.scope ?? dispatcher.currentScope,
+				);
 				if (data.captions) {
 					renderer.applyCaptions(data.captions);
 				}
+				onDataSync?.({
+					ghosts: data.ghosts || [],
+					currentGhostName: ghostName ?? null,
+					shells: data.shells,
+					currentShellName: data.currentShell ?? null,
+					dressup: data.dressup,
+					dressupScope: dispatcher.currentScope,
+					recentGhosts: data.recentGhosts || [],
+					plugins: data.plugins,
+				});
+				onContentUpdate?.();
 			}
 		});
 		listen("sync-menu-captions", (rawEvent) => {
@@ -99,6 +124,7 @@ export function setupContextMenuSync(
 			>;
 			if (event.payload) {
 				renderer.applyCaptions(event.payload);
+				onContentUpdate?.();
 			}
 		});
 		listen("sync-theme", (rawEvent) => {
@@ -109,9 +135,11 @@ export function setupContextMenuSync(
 				document.documentElement.getAttribute("data-balloon-theme") ||
 				localStorage.getItem("nanai_balloon_theme") ||
 				"nam";
+			onDataSync?.({ currentBalloonTheme: theme });
 			if (syncGlobal._lastBalloons) {
 				renderer.renderBalloonSubmenu(syncGlobal._lastBalloons, theme);
 			}
+			onContentUpdate?.();
 		});
 		listen("sync-balloons", (rawEvent) => {
 			const event = rawEvent as TauriSyncEvent<BalloonMenuItem[] | null>;
@@ -121,6 +149,10 @@ export function setupContextMenuSync(
 				localStorage.getItem("nanai_balloon_theme") ||
 				"nam";
 			renderer.renderBalloonSubmenu(event.payload, theme);
+			onDataSync?.({
+				balloons: event.payload || [],
+				currentBalloonTheme: theme,
+			});
 		});
 	}
 
@@ -131,15 +163,47 @@ export function setupContextMenuSync(
 					? event.data.scope
 					: parseInt(event.data.scope, 10);
 			if (!Number.isNaN(scope)) {
-				onScopeSync?.();
 				dispatcher.setScope(scope);
+				if (event.data.resetSubmenu !== false) {
+					onScopeSync?.();
+				}
 				renderer.renderDressupSubmenu(null, scope);
+				onDataSync?.({ dressupScope: scope });
 			}
 		} else if (event.data?.type === "sync-ghosts") {
+			const ghostName =
+				typeof event.data.currentGhost === "string"
+					? event.data.currentGhost
+					: event.data.currentGhost?.name;
 			renderer.renderGhostSubmenu(
 				event.data.ghosts || [],
 				event.data.currentGhost,
 			);
+			renderer.renderCallGhostSubmenu(event.data.ghosts || []);
+			const syncedShells =
+				Array.isArray(event.data.shells) && event.data.shells.length > 0
+					? event.data.shells
+					: undefined;
+			const msgScope =
+				typeof event.data.scope === "number"
+					? event.data.scope
+					: dispatcher.currentScope;
+			if (syncedShells) {
+				const activeShellName = event.data.currentShell || "master";
+				renderer.renderShellSubmenu(syncedShells, activeShellName, ghostName);
+				const activeShell =
+					syncedShells.find(
+						(s: MenuShellInput) =>
+							typeof s === "object" && s !== null && s.name === activeShellName,
+					) || syncedShells[0];
+				renderer.applyShellTheme(
+					activeShell,
+					event.data.shioriMenuTheme,
+					msgScope,
+				);
+			} else if (event.data.shioriMenuTheme) {
+				renderer.applyShellTheme(null, event.data.shioriMenuTheme, msgScope);
+			}
 			if (event.data.dressup) {
 				renderer.renderDressupSubmenu(
 					event.data.dressup,
@@ -147,29 +211,57 @@ export function setupContextMenuSync(
 				);
 			}
 			renderer.renderRecentSubmenu(event.data.recentGhosts || []);
+			if (event.data.captions) {
+				renderer.applyCaptions(event.data.captions);
+			}
+			onDataSync?.({
+				ghosts: event.data.ghosts || [],
+				currentGhostName: ghostName ?? null,
+				shells: syncedShells,
+				currentShellName:
+					event.data.currentShell ?? (syncedShells ? "master" : undefined),
+				dressup: event.data.dressup,
+				dressupScope: event.data.scope ?? dispatcher.currentScope,
+				recentGhosts: event.data.recentGhosts || [],
+				plugins: event.data.plugins,
+			});
 		} else if (event.data?.type === "sync-shells") {
 			const ghostName =
 				typeof event.data.currentGhost === "string"
 					? event.data.currentGhost
 					: event.data.currentGhost?.name;
-			renderer.renderShellSubmenu(
-				event.data.shells || ["master"],
-				event.data.currentShell || "master",
-				ghostName,
-			);
+			const shells =
+				Array.isArray(event.data.shells) && event.data.shells.length > 0
+					? event.data.shells
+					: ["master"];
+			const currentShell = event.data.currentShell || "master";
+			renderer.renderShellSubmenu(shells, currentShell, ghostName);
 			const activeShell =
-				event.data.shells?.find(
+				shells.find(
 					(s: MenuShellInput) =>
-						typeof s === "object" &&
-						s !== null &&
-						s.name === event.data.currentShell,
-				) || event.data.shells?.[0];
+						typeof s === "object" && s !== null && s.name === currentShell,
+				) || shells[0];
 			if (activeShell) {
-				renderer.applyShellTheme(activeShell);
+				renderer.applyShellTheme(
+					activeShell,
+					event.data.shioriMenuTheme,
+					dispatcher.currentScope,
+				);
+			} else {
+				renderer.applyShellTheme(
+					null,
+					event.data.shioriMenuTheme,
+					dispatcher.currentScope,
+				);
 			}
 			if (event.data.captions) {
 				renderer.applyCaptions(event.data.captions);
 			}
+			onDataSync?.({
+				shells,
+				currentShellName: currentShell,
+				currentGhostName: ghostName ?? undefined,
+			});
 		} else if (event.data?.type === "sync-menu-captions") {
 			if (event.data.captions) {
 				renderer.applyCaptions(event.data.captions);
@@ -181,6 +273,7 @@ export function setupContextMenuSync(
 				document.documentElement.getAttribute("data-balloon-theme") ||
 				localStorage.getItem("nanai_balloon_theme") ||
 				"nam";
+			onDataSync?.({ currentBalloonTheme: theme });
 			if (syncGlobal._lastBalloons) {
 				renderer.renderBalloonSubmenu(syncGlobal._lastBalloons, theme);
 			}
@@ -191,6 +284,10 @@ export function setupContextMenuSync(
 				localStorage.getItem("nanai_balloon_theme") ||
 				"nam";
 			renderer.renderBalloonSubmenu(event.data.balloons, theme);
+			onDataSync?.({
+				balloons: event.data.balloons || [],
+				currentBalloonTheme: theme,
+			});
 		}
 	});
 }

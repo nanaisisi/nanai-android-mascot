@@ -1,5 +1,10 @@
 import { actionMethods } from "../app-actions.js";
-import { invoke, isTauriAvailable } from "../tauri-helper.js";
+import {
+	invoke,
+	isOverlayWindow,
+	isSinglePageUi,
+	isTauriAvailable,
+} from "../tauri-helper.js";
 
 export async function scanBalloons(appContext: {
 	scanBalloons?: () => Promise<unknown[]>;
@@ -26,12 +31,47 @@ export async function scanPlugins(appContext: {
 	}
 }
 
+const BG_STORAGE_KEY = "nanai_android_bg_image";
+
+export function applyAndroidBackgroundImage(dataUrl?: string | null): void {
+	if (typeof document === "undefined" || !document.body) return;
+	const url =
+		dataUrl !== undefined ? dataUrl : localStorage.getItem(BG_STORAGE_KEY);
+	if (url) {
+		document.body.style.backgroundImage = `url("${url}")`;
+		document.body.style.backgroundSize = "cover";
+		document.body.style.backgroundPosition = "center";
+		document.body.style.backgroundRepeat = "no-repeat";
+	} else {
+		document.body.style.backgroundImage = "";
+	}
+}
+
+export function saveAndroidBackgroundImage(dataUrl: string | null): void {
+	if (dataUrl) {
+		localStorage.setItem(BG_STORAGE_KEY, dataUrl);
+	} else {
+		localStorage.removeItem(BG_STORAGE_KEY);
+	}
+	applyAndroidBackgroundImage(dataUrl);
+}
+
 export function initUIEnvironment(appContext: {
 	elements: Record<string, HTMLElement | null>;
 }): void {
-	if (isTauriAvailable()) {
+	if (isTauriAvailable() && !isSinglePageUi()) {
 		const menuBtn = document.getElementById("menu-btn");
 		if (menuBtn) menuBtn.style.display = "none";
+		const androidMenuBtn = document.getElementById("android-menu-btn");
+		if (androidMenuBtn) androidMenuBtn.style.display = "none";
+	}
+	if (isOverlayWindow() && typeof document !== "undefined" && document.body) {
+		document.body.classList.add("is-android-overlay");
+		const topRightMenu = document.querySelector<HTMLElement>(".top-right-menu");
+		if (topRightMenu) topRightMenu.style.display = "none";
+	}
+	if (isSinglePageUi() && !isOverlayWindow()) {
+		applyAndroidBackgroundImage();
 	}
 	const ids: Record<string, string> = {
 		ghostDisplay: "ghost-display",
@@ -46,6 +86,8 @@ export function initUIEnvironment(appContext: {
 		keroBalloonText: "kero-balloon-text",
 		menuContainer: "menu-iframe-container",
 		menuBtn: "menu-btn",
+		androidMenuBtn: "android-menu-btn",
+		androidMenuPanel: "android-menu-panel",
 		quickBubble: "quick-bubble",
 		quickActionsPanel: "quick-actions-panel",
 	};

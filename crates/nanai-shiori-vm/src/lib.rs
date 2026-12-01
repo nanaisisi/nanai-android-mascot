@@ -8,10 +8,10 @@ use std::sync::{LazyLock, Mutex};
 /// Global in-memory SHIORI state for WASM target (guest mode)
 #[derive(Default)]
 pub struct ShioriGuestState {
-    pub(crate) is_loaded: bool,
-    pub(crate) dir_path: String,
-    pub(crate) virtual_fs: HashMap<String, Vec<u8>>,
-    pub(crate) request_count: usize,
+    is_loaded: bool,
+    dir_path: String,
+    virtual_fs: HashMap<String, Vec<u8>>,
+    request_count: usize,
 }
 
 #[allow(dead_code)]
@@ -28,6 +28,15 @@ impl ShioriGuestState {
     }
     pub fn request_count(&self) -> usize {
         self.request_count
+    }
+
+    pub(crate) fn mark_loaded(&mut self, dir_path: String) {
+        self.is_loaded = true;
+        self.dir_path = dir_path;
+    }
+
+    pub(crate) fn mark_unloaded(&mut self) {
+        self.is_loaded = false;
     }
 }
 
@@ -51,19 +60,7 @@ impl ShioriGuestState {
             return "SHIORI/3.0 200 OK\r\nCharset: UTF-8\r\nValue: NanaiWasm\r\n\r\n".to_string();
         }
 
-        if request.contains("ID: OnBoot") {
-            return "SHIORI/3.0 200 OK\r\nCharset: UTF-8\r\nValue: \\0\\s[0]こんにちは。WASM版SHIORIが起動しました。\\e\r\n\r\n".to_string();
-        }
-
-        if request.contains("ID: OnClose") {
-            return "SHIORI/3.0 200 OK\r\nCharset: UTF-8\r\nValue: \\0\\s[0]さようなら。\\w9\\-\\e\r\n\r\n".to_string();
-        }
-
-        if request.contains("ID: OnSecondChange") {
-            return "SHIORI/3.0 204 No Content\r\nCharset: UTF-8\r\n\r\n".to_string();
-        }
-
-        "SHIORI/3.0 200 OK\r\nCharset: UTF-8\r\nValue: \\0\\s[0]WASM SHIORIが応答しました。\\e\r\n\r\n".to_string()
+        "SHIORI/3.0 204 No Content\r\nCharset: UTF-8\r\n\r\n".to_string()
     }
 }
 
@@ -110,7 +107,7 @@ pub unsafe extern "C" fn free(_ptr: *mut u8) {
 ///
 /// # Safety
 /// `dir_ptr` must point to valid UTF-8 bytes of length `len` if `len > 0`.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub unsafe extern "C" fn load(dir_ptr: *const u8, len: usize) -> i32 {
     let dir = if !dir_ptr.is_null() && len > 0 {
         let slice = unsafe { std::slice::from_raw_parts(dir_ptr, len) };
@@ -120,8 +117,7 @@ pub unsafe extern "C" fn load(dir_ptr: *const u8, len: usize) -> i32 {
     };
 
     if let Ok(mut state) = GUEST_STATE.lock() {
-        state.is_loaded = true;
-        state.dir_path = dir;
+        state.mark_loaded(dir);
         1
     } else {
         0
@@ -132,7 +128,7 @@ pub unsafe extern "C" fn load(dir_ptr: *const u8, len: usize) -> i32 {
 ///
 /// # Safety
 /// Calls `load`.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub unsafe extern "C" fn shiori_load(dir_ptr: *const u8, len: usize) -> i32 {
     unsafe { load(dir_ptr, len) }
 }
@@ -141,7 +137,7 @@ pub unsafe extern "C" fn shiori_load(dir_ptr: *const u8, len: usize) -> i32 {
 ///
 /// # Safety
 /// `req_ptr` must point to request string; `len_ptr` points to length in and length out.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub unsafe extern "C" fn request(req_ptr: *const u8, len_ptr: *mut usize) -> *mut u8 {
     if req_ptr.is_null() || len_ptr.is_null() {
         return std::ptr::null_mut();
@@ -156,7 +152,7 @@ pub unsafe extern "C" fn request(req_ptr: *const u8, len_ptr: *mut usize) -> *mu
     };
 
     let response = if let Ok(mut state) = GUEST_STATE.lock() {
-        if !state.is_loaded {
+        if !state.is_loaded() {
             "SHIORI/3.0 500 Internal Server Error\r\nCharset: UTF-8\r\n\r\n".to_string()
         } else {
             state.handle_request(&req_str)
@@ -184,16 +180,16 @@ pub unsafe extern "C" fn request(req_ptr: *const u8, len_ptr: *mut usize) -> *mu
 ///
 /// # Safety
 /// Calls `request`.
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub unsafe extern "C" fn shiori_request(req_ptr: *const u8, len_ptr: *mut usize) -> *mut u8 {
     unsafe { request(req_ptr, len_ptr) }
 }
 
 /// SHIORI 3.0 `unload()`
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub extern "C" fn unload() -> i32 {
     if let Ok(mut state) = GUEST_STATE.lock() {
-        state.is_loaded = false;
+        state.mark_unloaded();
         1
     } else {
         0
@@ -201,7 +197,7 @@ pub extern "C" fn unload() -> i32 {
 }
 
 /// Backward compatibility alias
-#[unsafe(no_mangle)]
+#[cfg_attr(target_arch = "wasm32", unsafe(no_mangle))]
 pub extern "C" fn shiori_unload() -> i32 {
     unload()
 }
@@ -220,12 +216,12 @@ mod tests {
         assert!(res_version.contains("Nanai Wasm SHIORI"));
 
         let res_boot = state.handle_request("GET SHIORI/3.0\r\nID: OnBoot\r\n\r\n");
-        assert!(res_boot.contains("OnBoot") || res_boot.contains("起動しました"));
+        assert!(res_boot.contains("204 No Content"));
 
         let res_close = state.handle_request("GET SHIORI/3.0\r\nID: OnClose\r\n\r\n");
-        assert!(res_close.contains("さようなら"));
+        assert!(res_close.contains("204 No Content"));
 
-        assert_eq!(state.request_count, 4);
+        assert_eq!(state.request_count(), 4);
     }
 
     #[test]

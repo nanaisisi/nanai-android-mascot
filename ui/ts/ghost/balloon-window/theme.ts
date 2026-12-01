@@ -6,7 +6,11 @@ import { applyAssetProperties } from "../../core/actions/balloon-descript/assets
 import { applyFontProperties } from "../../core/actions/balloon-descript/font.js";
 import { applyLayoutProperties } from "../../core/actions/balloon-descript/layout.js";
 import { parseValidRect } from "../../core/actions/balloon-theme-dom.js";
-import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
+import {
+	invoke,
+	isOverlayWindow,
+	isTauriAvailable,
+} from "../../core/tauri-helper.js";
 import { processChromaKey } from "../../surface/surface-compositor.js";
 import { updateBalloonWindowScale } from "./scale.js";
 
@@ -136,8 +140,9 @@ export function resizeBalloonWindowForScale(
 	if (!isTauriAvailable()) return;
 	const { width, height } = getBalloonBaseDimensions(balloonBox, scopeId);
 	const finalScale = +((userScale || 1) * (dpiScale || 1)).toFixed(4);
-	const safeWidth = Math.ceil(width * finalScale + BALLOON_WINDOW_PADDING);
-	const safeHeight = Math.ceil(height * finalScale + BALLOON_WINDOW_PADDING);
+	const windowPadding = isOverlayWindow() ? 0 : BALLOON_WINDOW_PADDING;
+	const safeWidth = Math.ceil(width * finalScale + windowPadding);
+	const safeHeight = Math.ceil(height * finalScale + windowPadding);
 	void invoke("resize_balloon_window", {
 		params: {
 			scope_id: scopeId,
@@ -555,7 +560,8 @@ export async function applyBalloonDescript({
 			dims.height > 0 ? dims.height : baseHeight,
 		);
 
-		const scopePrefix = scopeId === 1 ? "kero" : "sakura";
+		const scopePrefix =
+			scopeId === 0 ? "sakura" : scopeId === 1 ? "kero" : `char${scopeId}`;
 		const ww = parseInt(
 			props["wordwrappoint.x"] ||
 				props[`${scopePrefix}.wordwrappoint.x`] ||

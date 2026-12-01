@@ -7,7 +7,8 @@
 .main-display {
 	position: relative;
 	width: 100vw;
-	height: 100vh;
+	height: 100dvh;
+	margin-top: 0;
 	pointer-events: none;
 	overflow: hidden;
 }
@@ -15,9 +16,12 @@
 /* キャラクタースロット（キャラとバルーンを1つの単位として管理） */
 .character-slot {
 	position: absolute;
-	left: 50%;
-	top: 50%;
-	transform: translate(-50%, -50%);
+	right: clamp(0.75rem, 4vw, 5rem);
+	bottom: 0;
+	left: auto;
+	top: auto;
+	transform: none;
+	transform-origin: center center;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -32,8 +36,29 @@
 }
 
 .character-slot.kero-slot {
-	left: calc(50% + clamp(6.25rem, 20vw, 12rem));
+	right: clamp(9.5rem, 38vw, 20rem);
+	bottom: 0;
+	left: auto;
 	z-index: 49;
+}
+
+body.is-android-overlay .top-right-menu {
+	display: none;
+}
+
+body.is-android-overlay .character-slot {
+	right: 0;
+	bottom: 0;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	justify-content: flex-end;
+	align-items: center;
+}
+
+body.is-android-overlay .character-slot.kero-slot {
+	display: none;
 }
 
 .character-slot.is-dragging {
@@ -68,18 +93,22 @@
 }
 
 /* 画面端ドッキング（スナップ退避）状態 */
+.character-slot.is-docked-left,
 .ghost-display.is-docked-left {
 	left: 0;
 	transform: translate(-70%, -50%);
 	opacity: 1;
 }
 
+.character-slot.is-docked-right,
 .ghost-display.is-docked-right {
 	left: 100vw;
 	transform: translate(-30%, -50%);
 	opacity: 1;
 }
 
+.character-slot.is-docked-left:hover,
+.character-slot.is-docked-right:hover,
 .ghost-display.is-docked-left:hover,
 .ghost-display.is-docked-right:hover {
 	opacity: 1;
@@ -127,6 +156,8 @@
 	left: 0;
 	width: 100%;
 	height: 100%;
+	object-fit: contain;
+	object-position: center center;
 	pointer-events: none;
 	z-index: 10;
 }
@@ -135,10 +166,6 @@
 .ghost-character,
 .character-placeholder {
 	pointer-events: auto;
-}
-
-.ghost-character:active {
-	transform: scale(0.97);
 }
 
 /* クイックアクション（⚡）ラッパー & パレット */
@@ -243,7 +270,6 @@
 	align-items: center;
 	justify-content: center;
 	filter: drop-shadow(0.125rem 0.125rem 0.5rem rgba(0, 0, 0, 0.3));
-	animation: float 3s ease-in-out infinite;
 }
 
 .character-placeholder img {
@@ -251,16 +277,6 @@
 	height: 100%;
 	object-fit: contain;
 	filter: drop-shadow(0.125rem 0.125rem 0.5rem rgba(0, 0, 0, 0.3));
-}
-
-@keyframes float {
-	0%,
-	100% {
-		transform: translateY(0);
-	}
-	50% {
-		transform: translateY(-0.625rem);
-	}
 }
 
 /* バルーン表示 */
@@ -273,34 +289,71 @@
 
 .balloon-display {
 	position: absolute;
-	top: clamp(1rem, 5vh, 2.5rem);
-	left: 50%;
-	transform: translateX(-50%);
+	bottom: calc(100% + 0.35rem);
+	right: 0;
+	top: auto;
+	left: auto;
+	transform: none;
+	transform-origin: center center;
 	z-index: 100;
-	max-width: 90vw;
+	max-width: calc(100vw - 1rem);
+	touch-action: none;
+}
+
+@media (min-width: 640px) {
+	.balloon-display {
+		top: 0;
+		bottom: auto;
+		right: calc(100% + 0.75rem);
+		left: auto;
+	}
+
+	.balloon-display.kero-balloon {
+		right: calc(100% + 0.75rem);
+		left: auto;
+	}
+}
+
+.balloon-display.kero-balloon {
+	right: auto;
+	left: 0;
+}
+
+body.is-android-overlay .balloon-display,
+body.is-android-overlay .balloon-display.kero-balloon {
+	top: auto;
+	bottom: calc(100% + 0.35rem);
+	right: 0;
+	left: auto;
+	max-width: calc(100vw - 1rem);
 }
 
 .balloon {
-	background-color: var(--balloon-bg, rgba(255, 255, 255, 0.95));
+	background-color: var(--balloon-bg, transparent);
 	background-image: var(--balloon-bg-image, var(--balloon-pattern, none));
 	background-repeat: var(--balloon-bg-repeat, no-repeat);
 	background-size: var(--balloon-bg-size, 100% 100%);
 	background-position: var(--balloon-bg-position, center);
-	border-radius: var(--balloon-border-radius, 8px);
-	border: var(--balloon-border-width, 1px) var(--balloon-border-style, solid)
-		var(--balloon-border-color, rgba(0, 0, 0, 0.15));
-	box-shadow: var(--balloon-box-shadow, 0 4px 12px rgba(0, 0, 0, 0.15));
-	padding: var(--balloon-padding, 1.25rem 1.4rem 1.4rem 1.4rem);
+	border-radius: var(--balloon-border-radius, 0);
+	border: var(--balloon-border-width, 0) var(--balloon-border-style, none)
+		var(--balloon-border-color, transparent);
+	box-shadow: var(--balloon-box-shadow, none);
+	padding: var(--balloon-padding, 12px 16px 14px 14px);
 	position: relative;
-	width: max-content;
-	min-width: clamp(14rem, 40vw, 20rem);
-	max-width: clamp(16rem, 85vw, 28rem);
-	max-height: clamp(14rem, 60vh, 26rem);
-	overflow-y: auto;
-	overflow-x: hidden;
+	display: flex;
+	flex-direction: column;
+	width: var(--balloon-width, max-content);
+	min-width: 0;
+	max-width: none;
+	height: var(--balloon-height, auto);
+	min-height: var(--balloon-min-height, auto);
+	max-height: var(--balloon-max-height, none);
+	overflow: hidden;
 	box-sizing: border-box;
 	font-family: var(--balloon-font-family, inherit);
 	color: var(--balloon-text-color, #111111);
+	cursor: grab;
+	touch-action: none;
 	transition: all 0.25s ease;
 	word-wrap: break-word;
 	word-break: break-word;
@@ -308,15 +361,26 @@
 	scrollbar-color: var(--balloon-border-color, rgba(0, 0, 0, 0.25)) transparent;
 }
 
+body.is-android-overlay .balloon {
+	min-width: 0;
+	max-width: none;
+	max-height: var(--balloon-max-height, none);
+}
+
 .balloon-display.kero-balloon .balloon {
-	background: rgba(240, 248, 255, 0.95);
-	border: 1px solid rgba(100, 149, 237, 0.3);
+	background-color: var(--balloon-bg, transparent);
+	border: var(--balloon-border-width, 0) var(--balloon-border-style, none)
+		var(--balloon-border-color, transparent);
 }
 
 .balloon-text {
-	pointer-events: none;
+	pointer-events: auto;
+	flex: 1 1 auto;
+	min-height: 0;
 	width: 100%;
 	max-width: 100%;
+	overflow-y: auto;
+	overflow-x: hidden;
 	box-sizing: border-box;
 	overflow-wrap: anywhere;
 	color: var(--balloon-text-color);
@@ -646,4 +710,38 @@
 	width: 10px;
 	height: 10px;
 	cursor: sw-resize;
+}
+
+/* バルーンマーカー類 (balloon-window.css と同等。非オーバーレイ画面用) */
+.clickwait-marker {
+	display: inline-block;
+	width: var(--balloon-clickwait-width, 16px);
+	height: var(--balloon-clickwait-height, 16px);
+	background-image: var(--balloon-clickwait-image, none);
+	background-repeat: no-repeat;
+	background-size: contain;
+	vertical-align: middle;
+	margin-left: 4px;
+}
+
+.balloon-marker {
+	display: inline-block;
+	width: var(--balloon-marker-width, 16px);
+	height: var(--balloon-marker-height, 16px);
+	background-image: var(--balloon-marker-image, none);
+	background-repeat: no-repeat;
+	background-size: contain;
+	vertical-align: middle;
+	margin: 0 2px;
+}
+
+.sstp-marker {
+	display: inline-block;
+	width: var(--balloon-sstpmarker-width, 16px);
+	height: var(--balloon-sstpmarker-height, 16px);
+	background-image: var(--balloon-sstpmarker-image, none);
+	background-repeat: no-repeat;
+	background-size: contain;
+	vertical-align: middle;
+	margin: 0 2px;
 }

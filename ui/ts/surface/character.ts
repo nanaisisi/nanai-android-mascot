@@ -12,7 +12,9 @@ import {
 import {
 	emit,
 	getCurrentWindowPosition,
+	getOverlayWindowOrigin,
 	invoke,
+	isOverlayIpcAvailable,
 	isTauriAvailable,
 	listen,
 	moveCurrentWindowBy,
@@ -35,6 +37,7 @@ import {
 	type SnapWindowRect,
 	saveCharacterBoundsForSnap,
 } from "./interaction/drag/snap.js";
+import { resolveContainedImageRect } from "./interaction/transparency.js";
 
 const urlParams = new URLSearchParams(globalThis.location.search);
 const scopeId = parseInt(urlParams.get("scope") || "0", 10);
@@ -71,7 +74,9 @@ interface InteractionEvent {
 
 const MULTI_CLICK_DELAY = 350;
 const MULTI_CLICK_MAX_DISTANCE = 10;
+const TOUCH_MULTI_CLICK_MAX_DISTANCE = 24;
 const DRAG_THRESHOLD = 5;
+const TOUCH_DRAG_THRESHOLD = 12;
 const GESTURE_MIN_DISTANCE = 20;
 const HOVER_DELAY = 300;
 const STROKE_THRESHOLD = 40;
@@ -120,11 +125,26 @@ export function getImageRect(
 		typeof imgRect.height === "number" &&
 		imgRect.height > 0
 	) {
-		return {
+		const rawBox = {
 			left: imgRect.left ?? 0,
 			top: imgRect.top ?? 0,
 			width: imgRect.width,
 			height: imgRect.height,
+		};
+		const resolved =
+			naturalWidth > 0 && naturalHeight > 0
+				? resolveContainedImageRect(
+						rawBox,
+						naturalWidth,
+						naturalHeight,
+						"bottom",
+					)
+				: rawBox;
+		return {
+			left: resolved.left,
+			top: resolved.top,
+			width: resolved.width,
+			height: resolved.height,
 			naturalWidth,
 			naturalHeight,
 		};
@@ -188,10 +208,27 @@ function isTransparentPixel(
 	clientX: number,
 	clientY: number,
 ) {
-	const rect = img.getBoundingClientRect();
-	if (!rect.width || !rect.height || !img.naturalWidth || !img.naturalHeight) {
+	const rawRect = img.getBoundingClientRect();
+	if (
+		!rawRect.width ||
+		!rawRect.height ||
+		!img.naturalWidth ||
+		!img.naturalHeight
+	) {
 		return false;
 	}
+
+	const rect = resolveContainedImageRect(
+		{
+			left: rawRect.left ?? 0,
+			top: rawRect.top ?? 0,
+			width: rawRect.width,
+			height: rawRect.height,
+		},
+		img.naturalWidth,
+		img.naturalHeight,
+		"bottom",
+	);
 
 	const x = Math.floor((clientX - rect.left) * (img.naturalWidth / rect.width));
 	const y = Math.floor(
@@ -216,8 +253,9 @@ function openCharacterMenu(
 	clientX?: number,
 	clientY?: number,
 ) {
-	const winX = window.screenX ?? globalThis.screenX ?? 0;
-	const winY = window.screenY ?? globalThis.screenY ?? 0;
+	const origin = getOverlayWindowOrigin();
+	const winX = origin.x;
+	const winY = origin.y;
 
 	const safeClientX = clientX ?? 100;
 	const safeClientY = clientY ?? 100;
@@ -231,13 +269,23 @@ function openCharacterMenu(
 			? screenY
 			: winY + safeClientY;
 
-	if (clientX !== undefined && clientX > 0 && winX > 0 && posX < winX) {
+	if (isOverlayIpcAvailable()) {
+		posX = winX + safeClientX;
+		posY = winY + safeClientY;
+	} else if (clientX !== undefined && clientX > 0 && winX > 0 && posX < winX) {
 		posX = winX + clientX;
 		posY = winY + safeClientY;
 	}
 
 	if (Number.isNaN(posX)) posX = winX + 100;
 	if (Number.isNaN(posY)) posY = winY + 100;
+
+	if (isOverlayIpcAvailable()) {
+		void emit("menu-action", {
+			action: "request-sync",
+			payload: { scope: scopeId },
+		}).catch(() => {});
+	}
 
 	void invoke("show_menu_window", {
 		params: {
@@ -325,8 +373,10 @@ function initCharacterWindow() {
 			(collisionCanvas as unknown as { style: Record<string, string> }).style =
 				{};
 		}
-		collisionCanvas.style.width = `${scaledW}px`;
-		collisionCanvas.style.height = `${scaledH}px`;
+		collisionCanvas.style.width = "100%";
+		collisionCanvas.style.height = "100%";
+		collisionCanvas.style.objectFit = "contain";
+		collisionCanvas.style.objectPosition = "center bottom";
 		collisionCanvas.style.display = "block";
 
 		const computeCharacterBounds = (): {
@@ -1131,8 +1181,16 @@ function initCharacterWindow() {
 			e.touches?.[0]?.clientY ??
 			e.changedTouches?.[0]?.clientY ??
 			0;
-		const screenX = e.screenX ?? clientX;
-		const screenY = e.screenY ?? clientY;
+		const screenX =
+			e.screenX ??
+			(e.touches?.[0] as { screenX?: number } | undefined)?.screenX ??
+			(e.changedTouches?.[0] as { screenX?: number } | undefined)?.screenX ??
+			clientX;
+		const screenY =
+			e.screenY ??
+			(e.touches?.[0] as { screenY?: number } | undefined)?.screenY ??
+			(e.changedTouches?.[0] as { screenY?: number } | undefined)?.screenY ??
+			clientY;
 		const device = normalizeDevice(e);
 
 		// 1. 右クリック (button === 2): ジェスチャー開始座標を記録し、離した時に距離判定を行う
@@ -1185,6 +1243,9 @@ function initCharacterWindow() {
 
 		if (img && isTransparentPixel(img, clientX, clientY)) {
 			return;
+		}
+		if (device === "touch" && e.cancelable !== false) {
+			e.preventDefault?.();
 		}
 
 		clearHoverTimer();
@@ -1371,9 +1432,13 @@ function initCharacterWindow() {
 		const deltaX = clientX - startX;
 		const deltaY = clientY - startY;
 
-		if (!hasMoved && Math.hypot(deltaX, deltaY) > DRAG_THRESHOLD) {
+		const dragThreshold =
+			startDevice === "touch" ? TOUCH_DRAG_THRESHOLD : DRAG_THRESHOLD;
+		if (!hasMoved && Math.hypot(deltaX, deltaY) > dragThreshold) {
 			hasMoved = true;
-			snapContextPromise = loadSnapContext();
+			if (!isOverlayIpcAvailable()) {
+				snapContextPromise = loadSnapContext();
+			}
 			if (longPressTimer) {
 				clearTimeout(longPressTimer as number);
 				longPressTimer = null;
@@ -1382,8 +1447,11 @@ function initCharacterWindow() {
 			if (isTauriAvailable()) {
 				// Tauri デスクトップでは OS ネイティブの startDraggingWindow() で滑らかに移動しつつ、
 				// rAF でスナップ予測と #coord-popup 更新・バルーン追従を行い、ドロップ時に確定座標を適用する
+				// Android オーバーレイでは __NANAI_OVERLAY_IPC__.startDragging() 経由でネイティブ移動を開始する
 				void startDraggingWindow();
-				startDragFollowLoop(dragSessionId);
+				if (!isOverlayIpcAvailable()) {
+					startDragFollowLoop(dragSessionId);
+				}
 			}
 			emitGhostMouseEvent({
 				type: "dragstart",
@@ -1394,6 +1462,9 @@ function initCharacterWindow() {
 		}
 
 		if (hasMoved) {
+			if ((e.touches || e.changedTouches) && e.cancelable !== false) {
+				e.preventDefault?.();
+			}
 			if (!isTauriAvailable() && origin) {
 				const fallbackArea = getFallbackWorkArea();
 				const fallbackSize = getFallbackWindowSize(fallbackArea.scaleFactor);
@@ -1411,7 +1482,7 @@ function initCharacterWindow() {
 				void moveCurrentWindowBy(snap.x - origin.x, snap.y - origin.y, origin);
 				showCoordPopup(snap.x, snap.y, snap.snapXType, snap.snapYType);
 			}
-			if (isTauriAvailable()) {
+			if (isTauriAvailable() && !isOverlayIpcAvailable()) {
 				if (dragRafId === null) {
 					startDragFollowLoop(dragSessionId);
 				} else {
@@ -1564,7 +1635,7 @@ function initCharacterWindow() {
 		const rect = getImageRect(img, root);
 
 		if (hasMoved) {
-			if (isTauriAvailable()) {
+			if (isTauriAvailable() && !isOverlayIpcAvailable()) {
 				void commitSnapOnDragEnd(sessionId, pendingSnapContext);
 			}
 			emitGhostMouseEvent({
@@ -1586,11 +1657,15 @@ function initCharacterWindow() {
 
 		if (!hasMoved && !longPressTriggered) {
 			const now = Date.now();
+			const multiClickMaxDist =
+				device === "touch"
+					? TOUCH_MULTI_CLICK_MAX_DISTANCE
+					: MULTI_CLICK_MAX_DISTANCE;
 			const count =
 				lastLeftClick &&
 				now - lastLeftClick.time <= MULTI_CLICK_DELAY &&
 				Math.hypot(clientX - lastLeftClick.x, clientY - lastLeftClick.y) <=
-					MULTI_CLICK_MAX_DISTANCE
+					multiClickMaxDist
 					? lastLeftClick.count + 1
 					: 1;
 			lastLeftClick = { count, time: now, x: clientX, y: clientY };
@@ -1780,16 +1855,17 @@ function initCharacterWindow() {
 
 	if (typeof img?.addEventListener === "function") {
 		img.addEventListener("touchstart", onPointerDown as EventListener, {
-			passive: true,
+			passive: false,
 		});
 	}
 	root?.addEventListener("touchstart", onPointerDown as EventListener, {
-		passive: true,
+		passive: false,
 	});
 	globalThis.addEventListener("touchmove", onPointerMove as EventListener, {
-		passive: true,
+		passive: false,
 	});
 	globalThis.addEventListener("touchend", onPointerUp as EventListener);
+	globalThis.addEventListener("touchcancel", onPointerUp as EventListener);
 }
 
 if (document.readyState === "loading") {

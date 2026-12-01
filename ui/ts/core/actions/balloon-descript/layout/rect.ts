@@ -11,8 +11,19 @@ export function applyValidRectProperties(
 		left: sliceLeft,
 	} = parseValidRect(props);
 
+	const wwRaw =
+		props["wordwrappoint.x"] ||
+		props["sakura.wordwrappoint.x"] ||
+		props["kero.wordwrappoint.x"] ||
+		"";
+	const ww = parseInt(wwRaw, 10);
+	const effectiveRight =
+		!Number.isNaN(ww) && ww < 0
+			? Math.max(sliceRight, Math.abs(ww))
+			: sliceRight;
+
 	const padTop = `${sliceTop}px`;
-	const padRight = `${sliceRight}px`;
+	const padRight = `${effectiveRight}px`;
 	const padBottom = `${sliceBottom}px`;
 	const padLeft = `${sliceLeft}px`;
 
@@ -26,18 +37,15 @@ export function applyValidRectProperties(
 	);
 
 	// [wordwrappoint.x,座標], [wordwrappoint.y,座標]:
-	if (props["wordwrappoint.x"]) {
-		const ww = parseInt(props["wordwrappoint.x"], 10);
-		if (!Number.isNaN(ww) && (ww > 50 || ww < 0)) {
-			const maxWidth = ww > 50 ? `${ww}px` : `calc(100% - ${Math.abs(ww)}px)`;
-			const textEl = document.querySelector(
-				".balloon-text",
-			) as HTMLElement | null;
-			if (textEl) {
-				textEl.style.maxWidth = maxWidth;
-			}
-			root.style.setProperty("--balloon-max-width", maxWidth);
+	if (!Number.isNaN(ww) && (ww > 50 || ww < 0)) {
+		const maxWidth = ww > 50 ? `${ww}px` : "100%";
+		const textEl = document.querySelector(
+			".balloon-text",
+		) as HTMLElement | null;
+		if (textEl) {
+			textEl.style.maxWidth = maxWidth;
 		}
+		root.style.setProperty("--balloon-max-width", maxWidth);
 	}
 
 	const wwY = parseInt(props["wordwrappoint.y"], 10);

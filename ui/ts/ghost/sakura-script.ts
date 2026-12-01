@@ -2,11 +2,13 @@
  * SakuraScriptPlayer facade (powered by Pure Rust / WASM core SakuraPlayerEngine)
  */
 import type { NanaiAndroidMascotApp } from "../../main.js";
+import { applyBalloonImageDimensions } from "../core/actions/balloon-theme-apply.js";
 import { recordScriptLog } from "../core/diagnostics/script-log.js";
 import {
 	emit,
 	frontendLog,
 	invoke,
+	isOverlayWindow,
 	isSinglePageUi,
 } from "../core/tauri-helper.js";
 import type { StepOutput } from "../core/wasm/pkg/nanai_core.js";
@@ -15,6 +17,11 @@ import {
 	freeSakuraPlayerWasm,
 	stepSakuraPlayerWasm,
 } from "../core/wasm/wasm-sakura.js";
+import {
+	type BalloonChoiceApp,
+	dispatchBalloonAnchor,
+	dispatchBalloonChoice,
+} from "./balloon-choice-dispatch.js";
 
 export interface SyncObjectManagerLike {
 	set: (name: string) => void;
@@ -361,8 +368,12 @@ export class SakuraScriptPlayer {
 	): void {
 		const { textEl, dispEl, slotEl } = this.getBalloonElements(app, scope);
 
-		if (slotEl?.style && slotEl.style.display === "none") {
-			slotEl.style.display = "block";
+		if (
+			slotEl?.style &&
+			slotEl.style.display === "none" &&
+			!(isOverlayWindow() && scope >= 1)
+		) {
+			slotEl.style.display = "flex";
 		}
 
 		if (textEl) {
@@ -408,7 +419,7 @@ export class SakuraScriptPlayer {
 			return;
 		}
 
-		if (dispEl?.style && isSinglePageUi()) {
+		if (dispEl?.style && isSinglePageUi() && !isOverlayWindow()) {
 			dispEl.style.display = "block";
 		}
 
@@ -419,10 +430,14 @@ export class SakuraScriptPlayer {
 			params: {
 				scopeId: targetScope,
 				theme,
+				html: htmlContent,
+				balloonId: this.scopeBalloonIds.get(targetScope) ?? null,
 			},
 			scope_id: targetScope,
 			scopeId: targetScope,
 			theme,
+			html: htmlContent,
+			balloonId: this.scopeBalloonIds.get(targetScope) ?? null,
 		}).catch((err) => {
 			frontendLog(
 				`❌ show_balloon_window failed for scope ${targetScope}: ${err}`,
@@ -486,6 +501,7 @@ export class SakuraScriptPlayer {
 								cssUrl,
 							);
 						}
+						applyBalloonImageDimensions(bgImage, dispEl, scope === 0);
 					}
 				})
 				.catch(() => {});
@@ -564,19 +580,15 @@ export class SakuraScriptPlayer {
 			btn.type = "button";
 			btn.className = "balloon-choice-btn";
 			btn.dataset.id = id;
+			btn.dataset.choiceId = id;
 			btn.textContent = title;
-			btn.addEventListener("click", () => {
-				this.clearAllBalloons(app);
-				if (app?.ghostController?.sendShioriEvent) {
-					void app.ghostController.sendShioriEvent("OnChoiceSelect", [
-						id,
-						title,
-					]);
-				}
-				if (!this.isLoopRunning && this.playerInstance) {
-					this.isLoopRunning = true;
-					this.scheduleNextStep(0);
-				}
+			btn.addEventListener("click", (e) => {
+				e.stopPropagation();
+				void dispatchBalloonChoice(
+					app as unknown as BalloonChoiceApp,
+					id,
+					title,
+				);
 			});
 			btn.addEventListener("mouseenter", () => {
 				if (app?.ghostController?.sendShioriEvent) {
@@ -594,7 +606,7 @@ export class SakuraScriptPlayer {
 			textEl.appendChild(btn);
 		}
 
-		if (dispEl?.style && isSinglePageUi()) {
+		if (dispEl?.style && isSinglePageUi() && !isOverlayWindow()) {
 			dispEl.style.display = "block";
 		}
 
@@ -626,7 +638,7 @@ export class SakuraScriptPlayer {
 			textEl.appendChild(markerSpan);
 		}
 
-		if (dispEl?.style && isSinglePageUi()) {
+		if (dispEl?.style && isSinglePageUi() && !isOverlayWindow()) {
 			dispEl.style.display = "block";
 		}
 
@@ -675,16 +687,16 @@ export class SakuraScriptPlayer {
 			const a = document.createElement("a");
 			a.className = "balloon-anchor";
 			a.dataset.id = id;
+			a.dataset.anchorId = id;
 			a.textContent = title;
 			a.addEventListener("click", (e) => {
 				e.preventDefault();
-				this.clearAllBalloons(app);
-				if (app?.ghostController?.sendShioriEvent) {
-					void app.ghostController.sendShioriEvent("OnAnchorSelect", [
-						id,
-						title,
-					]);
-				}
+				e.stopPropagation();
+				void dispatchBalloonAnchor(
+					app as unknown as BalloonChoiceApp,
+					id,
+					title,
+				);
 			});
 			a.addEventListener("mouseenter", () => {
 				if (app?.ghostController?.sendShioriEvent) {
@@ -702,7 +714,7 @@ export class SakuraScriptPlayer {
 			textEl.appendChild(a);
 		}
 
-		if (dispEl?.style && isSinglePageUi()) {
+		if (dispEl?.style && isSinglePageUi() && !isOverlayWindow()) {
 			dispEl.style.display = "block";
 		}
 
@@ -731,7 +743,7 @@ export class SakuraScriptPlayer {
 			textEl.appendChild(markerSpan);
 		}
 
-		if (dispEl?.style && isSinglePageUi()) {
+		if (dispEl?.style && isSinglePageUi() && !isOverlayWindow()) {
 			dispEl.style.display = "block";
 		}
 

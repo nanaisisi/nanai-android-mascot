@@ -235,22 +235,32 @@ export class BalloonThemeManager implements BalloonThemeManagerInterface {
 	/**
 	 * 利用可能なバルーン一覧を取得
 	 */
+	private _scanBalloonsPromise?: Promise<Array<BalloonInfoItem | string>>;
+
 	async scanAvailableBalloons(): Promise<Array<BalloonInfoItem | string>> {
-		if (isTauriAvailable()) {
-			try {
-				let res = await invoke("list_balloons").catch(() => null);
-				if (!res) {
-					res = await invoke("scan_balloons").catch(() => null);
-				}
-				if (Array.isArray(res)) {
-					this.availableBalloons = res as Array<BalloonInfoItem | string>;
-					return this.availableBalloons;
-				}
-			} catch (e) {
-				console.error("Failed to scan balloons:", e);
-			}
+		if (this._scanBalloonsPromise) {
+			return this._scanBalloonsPromise;
 		}
-		return [];
+		this._scanBalloonsPromise = (async () => {
+			if (isTauriAvailable()) {
+				try {
+					let res = await invoke("list_balloons").catch(() => null);
+					if (!res) {
+						res = await invoke("scan_balloons").catch(() => null);
+					}
+					if (Array.isArray(res)) {
+						this.availableBalloons = res as Array<BalloonInfoItem | string>;
+						return this.availableBalloons;
+					}
+				} catch (e) {
+					console.error("Failed to scan balloons:", e);
+				}
+			}
+			return [];
+		})().finally(() => {
+			this._scanBalloonsPromise = undefined;
+		});
+		return this._scanBalloonsPromise;
 	}
 
 	async scanBalloons(): Promise<Array<BalloonInfoItem | string>> {

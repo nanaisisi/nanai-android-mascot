@@ -157,7 +157,11 @@ export const menuBalloonDressupRenderer = {
 		container.innerHTML = "";
 
 		const data =
-			scope === 1 ? this.dressupData?.kero : this.dressupData?.sakura;
+			scope === 0
+				? this.dressupData?.sakura
+				: scope === 1
+					? this.dressupData?.kero
+					: undefined;
 		const categories = data?.categories ?? [];
 		if (categories.length === 0) {
 			const empty = document.createElement("div");

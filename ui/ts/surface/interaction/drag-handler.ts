@@ -1,8 +1,10 @@
+import { startDraggingWindow } from "../../core/tauri-helper.js";
 import {
 	DOCK_LEFT_THRESHOLD,
 	DOCK_RESTORE_OFFSET,
 	DOCK_RIGHT_THRESHOLD,
 	DRAG_MIN_MOVE,
+	DRAG_MIN_MOVE_TOUCH,
 	DRAG_PADDING,
 	LONG_PRESS_DELAY,
 	STROKE_THRESHOLD,
@@ -24,7 +26,39 @@ import {
 } from "./drag/drag-pointer-up.js";
 import { createLongPressController } from "./drag/long-press.js";
 import { createStrokeTracker } from "./drag/stroke.js";
-import { isPixelTransparent } from "./transparency.js";
+import {
+	isPixelTransparent,
+	resolveContainedImageRect,
+} from "./transparency.js";
+
+function getInteractionRect(target: HTMLElement):
+	| DOMRect
+	| {
+			left: number;
+			top: number;
+			width: number;
+			height: number;
+			naturalWidth?: number;
+			naturalHeight?: number;
+	  } {
+	const img = target.querySelector?.("img") as HTMLImageElement | null;
+	if (img && typeof img.getBoundingClientRect === "function") {
+		const imgRect = img.getBoundingClientRect();
+		if (imgRect.width > 0 && imgRect.height > 0) {
+			const contained = resolveContainedImageRect(
+				imgRect,
+				img.naturalWidth,
+				img.naturalHeight,
+			);
+			return {
+				...contained,
+				...(img.naturalWidth > 0 ? { naturalWidth: img.naturalWidth } : {}),
+				...(img.naturalHeight > 0 ? { naturalHeight: img.naturalHeight } : {}),
+			};
+		}
+	}
+	return target.getBoundingClientRect();
+}
 
 // Re-export submodules for direct usage
 export {
@@ -44,6 +78,10 @@ export {
 	restoreFromDocking,
 	STROKE_THRESHOLD,
 };
+
+function resolveMoveTarget(target: HTMLElement): HTMLElement {
+	return (target.closest?.(".character-slot") as HTMLElement | null) ?? target;
+}
 
 export interface DragOptions {
 	onGhostMouseDown?: (
@@ -111,6 +149,8 @@ type PointerEventEx = Event & {
 	button?: number;
 	clientX?: number;
 	clientY?: number;
+	screenX?: number;
+	screenY?: number;
 	pointerType?: string;
 	changedTouches?: Array<{
 		clientX?: number;
@@ -199,6 +239,8 @@ export function setupGhostDragging(
 	};
 	let lastX = 0;
 	let lastY = 0;
+	let startScreenX = 0;
+	let startScreenY = 0;
 	let initialLeft = 0;
 	let initialTop = 0;
 	let rafPending = false;
@@ -222,6 +264,7 @@ export function setupGhostDragging(
 	};
 
 	const nativeDrag = createNativeDragSession();
+	let overlayDragStarted = false;
 
 	const longPress = createLongPressController({
 		delay: LONG_PRESS_DELAY,
@@ -234,8 +277,8 @@ export function setupGhostDragging(
 		threshold: STROKE_THRESHOLD,
 		onStroke: (clientX: unknown, clientY: unknown) => {
 			if (typeof onGhostStroke === "function") {
-				const rect = target.getBoundingClientRect();
-				(onGhostStroke as (x: unknown, y: unknown, rect: DOMRect) => unknown)(
+				const rect = getInteractionRect(target);
+				(onGhostStroke as (x: unknown, y: unknown, rect: unknown) => unknown)(
 					clientX,
 					clientY,
 					rect,
@@ -304,17 +347,17 @@ export function setupGhostDragging(
 
 		if (e.button !== undefined && e.button !== 0) return;
 
-		if (e.cancelable) {
-			e.preventDefault();
-		}
-
 		if (img && checkTransparency(img, clientX, clientY)) {
 			return;
+		}
+		if (e.cancelable) {
+			e.preventDefault();
 		}
 
 		dragInternalState.isInteracting = true;
 		dragInternalState.isDragging = false;
 		dragInternalState.hasMoved = false;
+		overlayDragStarted = false;
 		nativeDrag.reset();
 		strokeTracker.reset();
 		longPress.reset();
@@ -325,12 +368,22 @@ export function setupGhostDragging(
 
 		dragInternalState.startX = clientX;
 		dragInternalState.startY = clientY;
+		startScreenX = Number(e.screenX ?? clientX);
+		startScreenY = Number(e.screenY ?? clientY);
 		lastX = clientX;
 		lastY = clientY;
 
-		const rect = target.getBoundingClientRect();
-		initialLeft = rect.left + rect.width / 2;
-		initialTop = rect.top + rect.height / 2;
+		const rect = getInteractionRect(target);
+		const moveTarget = resolveMoveTarget(target);
+		const moveRect =
+			moveTarget === target
+				? target.getBoundingClientRect()
+				: moveTarget.getBoundingClientRect();
+		const parentRect = (
+			moveTarget.offsetParent as HTMLElement | null
+		)?.getBoundingClientRect?.() ?? { left: 0, top: 0 };
+		initialLeft = moveRect.left - parentRect.left + moveRect.width / 2;
+		initialTop = moveRect.top - parentRect.top + moveRect.height / 2;
 
 		if (onGhostMouseDown) {
 			const button = e.button !== undefined ? e.button : 0;
@@ -394,62 +447,133 @@ export function setupGhostDragging(
 
 		const deltaX = clientX - dragInternalState.startX;
 		const deltaY = clientY - dragInternalState.startY;
-		const stepDist = Math.hypot(clientX - lastX, clientY - lastY);
+		const prevX = lastX;
+		const prevY = lastY;
+		const stepDist = Math.hypot(clientX - prevX, clientY - prevY);
 		lastX = clientX;
 		lastY = clientY;
 
-		if (
-			!dragInternalState.hasMoved &&
-			Math.hypot(deltaX, deltaY) > DRAG_MIN_MOVE
-		) {
+		const minMove = isTouchEvt ? DRAG_MIN_MOVE_TOUCH : DRAG_MIN_MOVE;
+		if (!dragInternalState.hasMoved && Math.hypot(deltaX, deltaY) > minMove) {
 			dragInternalState.hasMoved = true;
 			longPress.cancel();
 		}
 
-		const isDocked = isElementDocked(target);
+		const moveTarget = resolveMoveTarget(target);
+		const isDocked = isElementDocked(moveTarget);
 
-		if (!isDocked && !dragInternalState.isDragging) {
+		if (
+			!isDocked &&
+			!dragInternalState.isDragging &&
+			!dragInternalState.hasMoved
+		) {
 			strokeTracker.addDistance(stepDist, clientX, clientY);
 		}
 
-		if (!strokeTracker.isTriggered() && dragInternalState.hasMoved) {
+		if (dragInternalState.hasMoved) {
 			if (!dragInternalState.isDragging) {
 				dragInternalState.isDragging = true;
+				strokeTracker.reset();
 				target.classList.add("is-dragging");
+				if (moveTarget !== target) {
+					moveTarget.classList.add("is-dragging");
+					if (target.style) {
+						target.style.left = "";
+						target.style.top = "";
+						target.style.transform = "";
+					}
+				}
 				if (onGhostDragStart) {
-					const rect = target.getBoundingClientRect();
+					const rect = getInteractionRect(target);
 					onGhostDragStart(clientX, clientY, rect);
 				}
 			}
 
 			if (nativeDrag.hasStarted()) {
-				nativeDrag.moveNativeWindow(
-					clientX - dragInternalState.startX,
-					clientY - dragInternalState.startY,
-				);
+				const dpr =
+					typeof globalThis.devicePixelRatio === "number" &&
+					globalThis.devicePixelRatio > 0
+						? globalThis.devicePixelRatio
+						: 1;
+				const nativeDx =
+					typeof e.screenX === "number"
+						? (e.screenX - startScreenX) * dpr
+						: clientX - dragInternalState.startX;
+				const nativeDy =
+					typeof e.screenY === "number"
+						? (e.screenY - startScreenY) * dpr
+						: clientY - dragInternalState.startY;
+				nativeDrag.moveNativeWindow(nativeDx, nativeDy);
 				return;
 			}
 
+			if (isTouchEvt && e.cancelable) {
+				e.preventDefault();
+			}
+
+			const overlayBridge = (
+				globalThis as unknown as {
+					__NANAI_OVERLAY_IPC__?: {
+						moveWindowBy?: (dx: number, dy: number) => void;
+						startDragging?: () => void;
+					};
+				}
+			).__NANAI_OVERLAY_IPC__;
+			if (overlayBridge?.startDragging) {
+				if (!overlayDragStarted) {
+					overlayDragStarted = true;
+					try {
+						overlayBridge.startDragging();
+					} catch (_err) {
+						void startDraggingWindow();
+					}
+				}
+				return;
+			}
+			if (overlayBridge?.moveWindowBy) {
+				const moveDx = clientX - prevX;
+				const moveDy = clientY - prevY;
+				if (moveDx !== 0 || moveDy !== 0) {
+					overlayBridge.moveWindowBy(moveDx, moveDy);
+				}
+				return;
+			}
+
+			const offsetParent = moveTarget.offsetParent as HTMLElement | null;
+			const boundsWidth = offsetParent?.clientWidth || globalThis.innerWidth;
+			const boundsHeight = offsetParent?.clientHeight || globalThis.innerHeight;
 			const { x: newX, y: newY } = calculateClampedCoordinates(
 				initialLeft,
 				initialTop,
 				deltaX,
 				deltaY,
 				DRAG_PADDING,
+				boundsWidth,
+				boundsHeight,
 			);
+
+			const applyDomPosition = () => {
+				rafPending = false;
+				if (!dragInternalState.isInteracting && !dragInternalState.isDragging)
+					return;
+				moveTarget.style.right = "auto";
+				moveTarget.style.bottom = "auto";
+				moveTarget.style.left = `${newX}px`;
+				moveTarget.style.top = `${newY}px`;
+				moveTarget.style.transform = "translate(-50%, -50%)";
+
+				if (moveTarget === target) {
+					context.updateFollowPosition?.(newX, newY);
+				}
+			};
 
 			if (!rafPending) {
 				rafPending = true;
-				requestAnimationFrame(() => {
-					rafPending = false;
-					if (!dragInternalState.isInteracting && !dragInternalState.isDragging)
-						return;
-					target.style.left = `${newX}px`;
-					target.style.top = `${newY}px`;
-					target.style.transform = "translate(-50%, -50%)";
-
-					context.updateFollowPosition?.(newX, newY);
-				});
+				if (typeof requestAnimationFrame === "function") {
+					requestAnimationFrame(applyDomPosition);
+				} else {
+					applyDomPosition();
+				}
 			}
 		}
 	};
@@ -543,6 +667,8 @@ export function setupGhostDragging(
 		}
 
 		rafPending = false;
+		overlayDragStarted = false;
+		const moveTarget = resolveMoveTarget(target);
 		handleGhostPointerUp(
 			evt,
 			dragInternalState,
@@ -555,6 +681,8 @@ export function setupGhostDragging(
 			onGhostDragEnd,
 			onGhostMouseUp,
 			leftClickTracker,
+			moveTarget,
+			getInteractionRect(target),
 		);
 	};
 
@@ -563,12 +691,13 @@ export function setupGhostDragging(
 	globalThis.addEventListener("mouseup", onPointerUp as EventListener);
 
 	target.addEventListener("touchstart", onPointerDown as EventListener, {
-		passive: true,
+		passive: false,
 	});
 	globalThis.addEventListener("touchmove", onPointerMove as EventListener, {
-		passive: true,
+		passive: false,
 	});
 	globalThis.addEventListener("touchend", onPointerUp as EventListener);
+	globalThis.addEventListener("touchcancel", onPointerUp as EventListener);
 
 	const cleanup = () => {
 		longPress.cleanup();
@@ -576,6 +705,7 @@ export function setupGhostDragging(
 		exClickTracker.reset();
 		activeExPress = null;
 		rightDragState.active = false;
+		overlayDragStarted = false;
 		target.removeEventListener("mousedown", onPointerDown as EventListener);
 		globalThis.removeEventListener("mousemove", onPointerMove as EventListener);
 		globalThis.removeEventListener("mouseup", onPointerUp as EventListener);
@@ -583,6 +713,7 @@ export function setupGhostDragging(
 		target.removeEventListener("touchstart", onPointerDown as EventListener);
 		globalThis.removeEventListener("touchmove", onPointerMove as EventListener);
 		globalThis.removeEventListener("touchend", onPointerUp as EventListener);
+		globalThis.removeEventListener("touchcancel", onPointerUp as EventListener);
 	};
 
 	return {

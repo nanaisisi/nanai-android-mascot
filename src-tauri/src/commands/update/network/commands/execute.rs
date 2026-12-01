@@ -1,9 +1,9 @@
 //! ゴーストネットワーク更新実行コマンド
 
 use super::super::helpers::{
-    ReportProgressParams, read_dir_homeurl, report_progress, resolve_update_balloon_dir,
-    resolve_update_ghost_dir, resolve_update_headline_dir, resolve_update_plugin_dir,
-    validate_update_path,
+    ReportProgressParams, read_dir_homeurl, report_progress, resolve_target_ghost_name,
+    resolve_update_balloon_dir, resolve_update_ghost_dir, resolve_update_headline_dir,
+    resolve_update_plugin_dir, validate_update_path,
 };
 use super::check::{check_dir_update, check_ghost_update};
 use crate::commands::update::dau::*;
@@ -146,6 +146,7 @@ async fn execute_dir_update(
 
     // 更新後に delete.txt / delete1.txt が存在する場合、旧ファイルのクリーンアップ処理を実行
     crate::commands::install::archive::process_delete_txt(target_dir);
+    nanai_vfs::invalidate_vfs_cache(target_dir);
 
     Ok(UpdateExecutionResult::new(
         true,
@@ -189,15 +190,7 @@ pub async fn update_shell(
     ghost_name: Option<String>,
     ghost_path: Option<String>,
 ) -> Result<UpdateExecutionResult, String> {
-    let target_ghost = if let Some(name) = ghost_name {
-        name
-    } else {
-        state
-            .current_ghost_name
-            .lock()
-            .clone()
-            .unwrap_or_else(|| "とらふぃっく☆とれいん".to_string())
-    };
+    let target_ghost = resolve_target_ghost_name(&state, ghost_name)?;
 
     let ghost_dir = resolve_update_ghost_dir(&target_ghost, ghost_path.as_deref(), &app_handle);
     let shell_dir = ghost_dir.join("shell").join(&shell_name);
@@ -231,7 +224,11 @@ pub async fn update_balloon(
     let missing_msg = format!("バルーン「{}」に homeurl が設定されていません", target_name);
 
     let check_result = check_dir_update(&balloon_dir, &target_name, homeurl, missing_msg).await?;
-    execute_dir_update(&app_handle, &balloon_dir, check_result).await
+    let res = execute_dir_update(&app_handle, &balloon_dir, check_result).await;
+    if res.is_ok() {
+        crate::commands::shell::balloon::invalidate_balloon_cache();
+    }
+    res
 }
 
 async fn update_named_dir(

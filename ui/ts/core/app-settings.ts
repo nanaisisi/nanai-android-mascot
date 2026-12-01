@@ -2,9 +2,75 @@ import {
 	emit,
 	invoke,
 	isNativeMultiWindow,
+	isOverlayWindow,
 	isSinglePageUi,
 	isTauriAvailable,
 } from "./tauri-helper.js";
+
+/**
+ * シングルページ/オーバーレイ上で全キャラクター表示枠を実寸比率＋シェル倍率で統一サイズ調整する
+ */
+export function applyCharacterScaleToDom(
+	app: import("../../main.js").NanaiAndroidMascotApp,
+	explicitScalePercent?: number,
+): void {
+	if (typeof document === "undefined") return;
+	const scalePercent =
+		explicitScalePercent ??
+		(parseInt(
+			String((app.settings?.shellScale as string | number) ?? "100"),
+			10,
+		) ||
+			100);
+	const factor = scalePercent / 100;
+
+	const getEl = (id: string) =>
+		typeof document.getElementById === "function"
+			? document.getElementById(id)
+			: null;
+	const sakuraImg =
+		typeof document.querySelector === "function"
+			? document.querySelector<HTMLImageElement>("#sakura-placeholder img")
+			: null;
+	const sakuraNaturalH = sakuraImg?.naturalHeight ?? 0;
+	const baseFitScale =
+		sakuraNaturalH > 0 ? Math.min(1.5, 360 / sakuraNaturalH) : 1.0;
+
+	const containers: HTMLElement[] = [];
+	const mainDisplay = app.elements?.ghostDisplay || getEl("ghost-display");
+	if (mainDisplay) containers.push(mainDisplay);
+	const keroDisplay = getEl("kero-display");
+	if (keroDisplay) containers.push(keroDisplay);
+	if (typeof document.querySelectorAll === "function") {
+		for (const el of document.querySelectorAll<HTMLElement>(
+			"[id^='char-display-']",
+		)) {
+			containers.push(el);
+		}
+	}
+
+	for (const container of containers) {
+		const img =
+			typeof container.querySelector === "function"
+				? container.querySelector<HTMLImageElement>("img")
+				: null;
+		const natW = img?.naturalWidth ?? 0;
+		const natH = img?.naturalHeight ?? 0;
+		if (natW > 0 && natH > 0) {
+			const w = Math.max(48, Math.round(natW * baseFitScale * factor));
+			const h = Math.max(48, Math.round(natH * baseFitScale * factor));
+			container.style.aspectRatio = "auto";
+			container.style.width = `${w}px`;
+			container.style.height = `${h}px`;
+		} else {
+			const isMain = container === mainDisplay;
+			const baseW = isMain ? 200 : 140;
+			const baseH = isMain ? 400 : 280;
+			container.style.width = `${Math.round(baseW * factor)}px`;
+			container.style.height = `${Math.round(baseH * factor)}px`;
+		}
+	}
+}
 
 export const settingsMethods = {
 	loadSettings() {
@@ -75,11 +141,7 @@ export const settingsMethods = {
 		const shellScaleVal =
 			(app.settings?.shellScale as string | number) ?? "100";
 		const scalePercent = parseInt(String(shellScaleVal), 10) || 100;
-		const ghostDisplay = app.elements?.ghostDisplay;
-		if (ghostDisplay) {
-			ghostDisplay.style.width = `${Math.round((200 * scalePercent) / 100)}px`;
-			ghostDisplay.style.height = `${Math.round((400 * scalePercent) / 100)}px`;
-		}
+		applyCharacterScaleToDom(app, scalePercent);
 		if (isTauriAvailable()) {
 			invoke("set_character_scale", { scalePercent }).catch(() => {});
 		}
@@ -90,8 +152,14 @@ export const settingsMethods = {
 		const balloonPercent = parseInt(String(balloonScaleVal), 10) || 100;
 		const balloonDisplay = app.elements?.balloonDisplay;
 		if (balloonDisplay) {
-			balloonDisplay.style.transform = `translateX(-50%) scale(${balloonPercent / 100})`;
-			balloonDisplay.style.transformOrigin = "top left";
+			const hasCenterTranslate = balloonDisplay.style.transform?.includes(
+				"translate(-50%, -50%)",
+			);
+			const parts: string[] = [];
+			if (hasCenterTranslate) parts.push("translate(-50%, -50%)");
+			if (balloonPercent !== 100) parts.push(`scale(${balloonPercent / 100})`);
+			balloonDisplay.style.transform = parts.join(" ");
+			balloonDisplay.style.transformOrigin = "center center";
 		}
 
 		app.applyBalloonTheme?.();
@@ -158,23 +226,25 @@ export const settingsMethods = {
 		if (balloonText) {
 			balloonText.textContent = text;
 		}
-		if (balloonDisplay && isSinglePageUi()) {
+		if (balloonDisplay && isSinglePageUi() && !isOverlayWindow()) {
 			balloonDisplay.style.display = "block";
 		}
-		if (slotEl) {
-			slotEl.style.display = "block";
+		if (slotEl && !isOverlayWindow()) {
+			slotEl.style.display = "flex";
 		}
 		if (isNativeMultiWindow()) {
 			const activeTheme = app.currentBalloonTheme || "default";
+			const htmlContent = balloonText?.innerHTML || text;
 			invoke("show_balloon_window", {
-				params: { scopeId, theme: activeTheme },
+				params: { scopeId, theme: activeTheme, html: htmlContent },
 				scope_id: scopeId,
 				scopeId,
 				theme: activeTheme,
+				html: htmlContent,
 			})
 				.then(() => {
 					emit(`update-balloon-content-${scopeId}`, {
-						html: balloonText?.innerHTML || text,
+						html: htmlContent,
 						theme: activeTheme,
 					});
 				})
@@ -213,7 +283,7 @@ export const settingsMethods = {
 			balloonText.innerHTML = "";
 			balloonText.textContent = "";
 		}
-		if (balloonDisplay && isSinglePageUi()) {
+		if (balloonDisplay && isSinglePageUi() && !isOverlayWindow()) {
 			balloonDisplay.style.display = "none";
 		}
 		if (isNativeMultiWindow()) {

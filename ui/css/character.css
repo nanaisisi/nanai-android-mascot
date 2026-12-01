@@ -28,6 +28,7 @@ body {
 	justify-content: center;
 	align-items: flex-end;
 	cursor: grab;
+	touch-action: none;
 	pointer-events: auto;
 }
 
@@ -43,6 +44,7 @@ body {
 	max-height: 100%;
 	object-fit: contain;
 	object-position: center bottom;
+	touch-action: none;
 	pointer-events: auto;
 	user-select: none;
 	-webkit-user-select: none;

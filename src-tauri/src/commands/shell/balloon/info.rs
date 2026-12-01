@@ -114,34 +114,33 @@ pub fn scan_balloons(app_handle: tauri::AppHandle) -> Result<Vec<BalloonInfo>, S
     let mut scanned_dirs = std::collections::HashSet::new();
 
     for base_dir in search_paths {
-        if let Ok(resolved) = resolve_asset_path(&base_dir, &app_handle) {
-            if resolved.exists()
-                && resolved.is_dir()
-                && let Ok(entries) = std::fs::read_dir(&resolved)
-            {
-                for entry in entries.flatten() {
-                    let path = entry.path();
-                    if path.is_dir() {
-                        let dir_name = entry.file_name().to_string_lossy().to_string();
-                        if !dir_name.starts_with('.') && scanned_dirs.insert(dir_name.clone()) {
-                            let descript = balloon_descript_map(&path);
-                            let name = descript
-                                .get("name")
-                                .cloned()
-                                .unwrap_or_else(|| dir_name.clone());
+        if let Ok(resolved) = resolve_asset_path(&base_dir, &app_handle)
+            && resolved.exists()
+            && resolved.is_dir()
+            && let Ok(entries) = std::fs::read_dir(&resolved)
+        {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.is_dir() {
+                    let dir_name = entry.file_name().to_string_lossy().to_string();
+                    if !dir_name.starts_with('.') && scanned_dirs.insert(dir_name.clone()) {
+                        let descript = balloon_descript_map(&path);
+                        let name = descript
+                            .get("name")
+                            .cloned()
+                            .unwrap_or_else(|| dir_name.clone());
 
-                            let thumbnail = read_balloon_thumbnail_from_dir(&path);
+                        let thumbnail = read_balloon_thumbnail_from_dir(&path);
 
-                            let readme = read_balloon_readme_from_dir(&path);
+                        let readme = read_balloon_readme_from_dir(&path);
 
-                            balloons.push(BalloonInfo {
-                                dir_name,
-                                name,
-                                descript,
-                                thumbnail,
-                                readme,
-                            });
-                        }
+                        balloons.push(BalloonInfo {
+                            dir_name,
+                            name,
+                            descript,
+                            thumbnail,
+                            readme,
+                        });
                     }
                 }
             }

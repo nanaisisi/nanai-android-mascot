@@ -1,0 +1,291 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      android_targets:
+        description: "Android ABI targets (space-separated: aarch64, armv7, i686, x86_64)"
+        required: false
+        default: "aarch64"
+        type: string
+      draft_release:
+        description: "Create GitHub Release as draft (tag push only)"
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+  RUSTC_WRAPPER: ""
+  # Ignore local .cargo/config.toml nightly/unstable flags on stable CI runners
+  RUSTFLAGS: ""
+  CARGO_BUILD_RUSTFLAGS: ""
+  ACTIONS_RUNNER_FORCED_INTERNAL_NODE_VERSION: node24
+
+jobs:
+  build-windows:
+    name: Build Windows (x86_64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Clean runner cargo config
+        shell: bash
+        run: rm -f .cargo/config.toml .cargo/config
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown, i686-pc-windows-msvc
+
+      - name: Rust Cache (Windows)
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "release-windows-x86_64"
+          cache-on-failure: false
+
+      - name: Install wasm-pack & cargo-tauri
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack,cargo-tauri
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build 32-bit SHIORI host helper
+        run: >-
+          cargo build
+          --release
+          --target i686-pc-windows-msvc
+          --manifest-path src-tauri/shiori-host/Cargo.toml
+
+      - name: Build Tauri Windows bundles
+        run: cargo tauri build --ci
+
+      - name: Stage Windows release artifacts
+        shell: bash
+        run: |
+          mkdir -p stage_release
+          for bundle_dir in target/release/bundle src-tauri/target/release/bundle; do
+            if [ -d "$bundle_dir" ]; then
+              find "$bundle_dir" -maxdepth 3 -type f \( \
+                -name "*.msi" -o \
+                -name "*.exe" \
+              \) -exec cp {} stage_release/ \;
+            fi
+          done
+          ls -la stage_release/
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: windows-x86_64
+          path: stage_release/*
+          if-no-files-found: error
+
+  build-android:
+    name: Build Android (APK & AAB)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Init YAYA SHIORI submodule for Android native build
+        run: git submodule update --init cpp/yaya-shiori
+
+      - name: Clean runner cargo config and local Gradle JVM path
+        shell: bash
+        run: |
+          rm -f .cargo/config.toml .cargo/config
+          sed -i '/^org\.gradle\.java\.home=/d' src-tauri/gen/android/gradle.properties
+          chmod +x src-tauri/gen/android/gradlew
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Setup Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android API 37 & resolve NDK_HOME
+        shell: bash
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-37"
+          LATEST_BT=$("$SDKMANAGER" --list | grep -oE 'build-tools;37\.[0-9]+\.[0-9]+(-rc[0-9]+)?' | sort -V | tail -n 1 || true)
+          if [ -n "$LATEST_BT" ]; then
+            "$SDKMANAGER" "$LATEST_BT"
+          fi
+          if [ ! -d "$ANDROID_HOME/ndk" ] || [ -z "$(ls -A "$ANDROID_HOME/ndk" 2>/dev/null)" ]; then
+            LATEST_NDK=$("$SDKMANAGER" --list | grep -oE 'ndk;[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -n 1)
+            "$SDKMANAGER" "$LATEST_NDK"
+          fi
+          NDK_DIR=$(ls -d "$ANDROID_HOME/ndk/"* | sort -V | tail -n 1)
+          echo "NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+
+      - name: Install Rust toolchain (wasm32 & Android ABIs)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: >-
+            wasm32-unknown-unknown,
+            aarch64-linux-android,
+            armv7-linux-androideabi,
+            i686-linux-android,
+            x86_64-linux-android
+
+      - name: Rust Cache (Android Release)
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "release-android"
+          cache-on-failure: false
+
+      - name: Install wasm-pack & cargo-tauri
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack,cargo-tauri
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build Android Release APK & AAB
+        shell: bash
+        env:
+          ANDROID_TARGETS: ${{ inputs.android_targets || 'aarch64' }}
+        run: |
+          read -ra TARGET_ARGS <<< "$ANDROID_TARGETS"
+          cargo tauri android build --apk --aab --target "${TARGET_ARGS[@]}" --ci
+
+      - name: Stage & optionally sign Android artifacts
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p stage_android
+          VERSION="${GITHUB_REF_NAME:-dev}"
+
+          APK_SRC=$(find src-tauri/gen/android/app/build/outputs/apk -path "*/release/*" -type f -name "*.apk" | head -n 1 || true)
+          AAB_SRC=$(find src-tauri/gen/android/app/build/outputs/bundle -path "*/release/*" -type f -name "*.aab" | head -n 1 || true)
+
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "Signing Android release artifacts using repository secrets..."
+            KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+
+            BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+
+            if [ -n "$APK_SRC" ]; then
+              ALIGNED_APK="$RUNNER_TEMP/aligned.apk"
+              SIGNED_APK="stage_android/nanai-android-mascot-${VERSION}-android.apk"
+              "$BUILD_TOOLS_DIR/zipalign" -f -p 4 "$APK_SRC" "$ALIGNED_APK"
+              "$BUILD_TOOLS_DIR/apksigner" sign \
+                --ks "$KEYSTORE_PATH" \
+                --ks-pass "env:ANDROID_KEYSTORE_PASSWORD" \
+                --ks-key-alias "$ANDROID_KEY_ALIAS" \
+                --key-pass "env:ANDROID_KEY_PASSWORD" \
+                --out "$SIGNED_APK" \
+                "$ALIGNED_APK"
+              "$BUILD_TOOLS_DIR/apksigner" verify "$SIGNED_APK"
+            fi
+
+            if [ -n "$AAB_SRC" ]; then
+              SIGNED_AAB="stage_android/nanai-android-mascot-${VERSION}-android.aab"
+              cp "$AAB_SRC" "$SIGNED_AAB"
+              jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
+                -keystore "$KEYSTORE_PATH" \
+                -storepass:env ANDROID_KEYSTORE_PASSWORD \
+                -keypass:env ANDROID_KEY_PASSWORD \
+                "$SIGNED_AAB" \
+                "$ANDROID_KEY_ALIAS"
+            fi
+
+            rm -f "$KEYSTORE_PATH" "$RUNNER_TEMP/aligned.apk"
+          else
+            echo "Android signing secrets not configured; staging unsigned artifacts."
+            if [ -n "$APK_SRC" ]; then
+              cp "$APK_SRC" "stage_android/nanai-android-mascot-${VERSION}-android-unsigned.apk"
+            fi
+            if [ -n "$AAB_SRC" ]; then
+              cp "$AAB_SRC" "stage_android/nanai-android-mascot-${VERSION}-android-unsigned.aab"
+            fi
+          fi
+
+          ls -la stage_android/
+
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: android-release
+          path: stage_android/*
+          if-no-files-found: error
+
+  release:
+    name: Create GitHub Release
+    needs: [build-windows, build-android]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v7
+        with:
+          path: artifacts
+
+      - name: Flatten artifacts & generate checksums
+        shell: bash
+        run: |
+          mkdir -p release_assets
+          find artifacts -type f -exec cp {} release_assets/ \;
+          (cd release_assets && sha256sum * > SHA256SUMS.txt)
+          ls -la release_assets/
+
+      - name: Detect prerelease tag
+        id: tag_meta
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "$TAG" == *"-"* ]]; then
+            echo "is_prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: release_assets/*
+          draft: ${{ inputs.draft_release != false }}
+          prerelease: ${{ steps.tag_meta.outputs.is_prerelease == 'true' }}
+          generate_release_notes: true

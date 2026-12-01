@@ -59,7 +59,7 @@ jobs:
       - name: Install wasm-pack & cargo-tauri
         uses: taiki-e/install-action@v2
         with:
-          tool: wasm-pack,cargo-tauri
+          tool: wasm-pack,tauri-cli
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -167,7 +167,7 @@ jobs:
       - name: Install wasm-pack & cargo-tauri
         uses: taiki-e/install-action@v2
         with:
-          tool: wasm-pack,cargo-tauri
+          tool: wasm-pack,tauri-cli
 
       - name: Setup Node.js
         uses: actions/setup-node@v7

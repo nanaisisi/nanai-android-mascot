@@ -52,3 +52,5 @@
 
 - **[native-architecture-study.md](./native-architecture-study.md)**
   - Windows / Android 横断でのネイティブ化アーキテクチャ検討案（直近の局所対応と全面的な破壊的変更オプションの分離整理）。
+- **[external-crate-sharing-study.md](./external-crate-sharing-study.md)**
+  - 他ベースウェア等との共通化検討（既存外部クレートの利用方針、外部クレート化・重複整理案、段階的移行ステップ）。

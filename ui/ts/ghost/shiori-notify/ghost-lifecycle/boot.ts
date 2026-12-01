@@ -3,11 +3,12 @@
  * @brief 起動時の Capability / Boot 通知
  */
 
-import { isTauriAvailable } from "../../../core/tauri-helper.js";
+import { invoke, isTauriAvailable } from "../../../core/tauri-helper.js";
 
 export interface BootContext {
 	sendShioriNotify: (event: string, refs?: unknown[]) => Promise<unknown>;
 	sendCapabilityNotify: () => Promise<unknown>;
+	sendSelfInfoNotify: () => Promise<unknown>;
 	currentGhost?: {
 		name?: string;
 		path?: string;
@@ -60,6 +61,51 @@ export const shioriNotifyBoot = {
 			"response.x-sstp-passthru",
 		];
 		return await this.sendShioriNotify("capability", capabilities);
+	},
+
+	/**
+	 * OnNotifySelfInfo を送信。現在のシェル名・パス、バルーン名・パスを通知する。
+	 * ゴースト側 (YAYA FW 等) は Reference5 をバルーン名として判定に使うため、
+	 * 起動時とシェル/バルーン切り替え後に呼ぶ。
+	 */
+	async sendSelfInfoNotify(this: BootContext) {
+		if (!isTauriAvailable()) return null;
+		const ghost = this.currentGhost;
+		if (!ghost) return null;
+		const shellName = (this.currentShell as string | undefined) || "master";
+		const sep = (ghost.path || "").includes("\\") ? "\\" : "/";
+		const shellPath = ghost.path
+			? `${ghost.path.replace(/[\\/]+$/, "")}${sep}shell${sep}${shellName}`
+			: "";
+		let balloonName = "";
+		let balloonPath = "";
+		const theme =
+			((this.app as { currentBalloonTheme?: string } | undefined)
+				?.currentBalloonTheme as string | undefined) ||
+			(typeof localStorage !== "undefined"
+				? localStorage.getItem("nanai_balloon_theme")
+				: null) ||
+			"";
+		if (theme) {
+			try {
+				const id = (await invoke("get_balloon_identity", {
+					name: theme,
+				})) as { name?: string; path?: string };
+				balloonName = id?.name || theme;
+				balloonPath = id?.path || "";
+			} catch {
+				balloonName = theme;
+			}
+		}
+		return await this.sendShioriNotify("OnNotifySelfInfo", [
+			ghost.name || "",
+			ghost.sakura_name || ghost.name || "",
+			ghost.kero_name || "",
+			shellName,
+			shellPath,
+			balloonName,
+			balloonPath,
+		]);
 	},
 
 	/**
@@ -190,6 +236,7 @@ export const shioriNotifyBoot = {
 			);
 		}
 		await this.sendShioriNotify("ownerghostname", [ghost.name || ""]);
+		await this.sendSelfInfoNotify();
 
 		await this.sendShioriNotify("configuredbiffname", ["default"]);
 

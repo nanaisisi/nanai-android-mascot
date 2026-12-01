@@ -1,10 +1,47 @@
 //! サーフィス画像および PNA マスク読み込みコマンド
 
 use super::helpers::{find_file_case_insensitive, process_chromakey_image_bytes};
-use crate::common::paths::{clean_verbatim_path, resolve_asset_path};
+use crate::common::paths::{
+    clean_verbatim_path, resolve_asset_path, resolve_ghost_directory, resolve_vfs_path,
+};
+use crate::common::win_icon::{
+    CursorAssetData, decode_cursor_asset_from_bytes, encode_win_icon_or_cursor_data_url,
+};
 use base64::Engine;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+
+fn resolve_shell_dirs_from_ghost_root(base_ghost_path: &Path, sn: &str) -> (PathBuf, PathBuf) {
+    let shell_root = resolve_vfs_path(base_ghost_path, "shell")
+        .filter(|p| p.is_dir())
+        .unwrap_or_else(|| base_ghost_path.join("shell"));
+    let shell_dir = resolve_vfs_path(&shell_root, sn)
+        .filter(|p| p.is_dir())
+        .unwrap_or_else(|| shell_root.join(sn));
+    let master_dir = resolve_vfs_path(&shell_root, "master")
+        .filter(|p| p.is_dir())
+        .unwrap_or_else(|| shell_root.join("master"));
+    (shell_dir, master_dir)
+}
+
+fn resolve_ghost_and_shell_dirs(
+    gp: &str,
+    sn: &str,
+    app_handle: &tauri::AppHandle<tauri::Wry>,
+) -> (PathBuf, PathBuf, PathBuf) {
+    let clean_gp = clean_verbatim_path(gp);
+    let mut base_ghost_path =
+        resolve_asset_path(&clean_gp, app_handle).unwrap_or_else(|_| PathBuf::from(&clean_gp));
+    if !base_ghost_path.is_dir()
+        && let Some(ghost_name) = Path::new(&clean_gp).file_name().and_then(|n| n.to_str())
+        && !ghost_name.is_empty()
+        && let Ok(resolved_dir) = resolve_ghost_directory(ghost_name, app_handle)
+    {
+        base_ghost_path = resolved_dir;
+    }
+    let (shell_dir, master_dir) = resolve_shell_dirs_from_ghost_root(&base_ghost_path, sn);
+    (base_ghost_path, shell_dir, master_dir)
+}
 
 // サーフィス画像を読み込んでData URL (Base64) として返すコマンド
 #[tauri::command]
@@ -21,17 +58,13 @@ pub fn load_surface_image(
     let sn = shell_name.or(shellName).unwrap_or_default();
     let sid = surface_id.or(surfaceId).unwrap_or_else(|| "0".to_string());
 
-    let clean_gp = clean_verbatim_path(&gp);
-    let base_ghost_path =
-        resolve_asset_path(&clean_gp, &app_handle).unwrap_or_else(|_| PathBuf::from(&clean_gp));
+    let (base_ghost_path, shell_dir, master_dir) =
+        resolve_ghost_and_shell_dirs(&gp, &sn, &app_handle);
 
     println!(
         "🖼️ [Rust File] load_surface_image: ghost_path={}, shell={}, surface={}, base_path={:?}",
         gp, sn, sid, base_ghost_path
     );
-
-    let shell_dir = base_ghost_path.join("shell").join(&sn);
-    let master_dir = base_ghost_path.join("shell").join("master");
 
     let parsed_id = sid.parse::<u32>().ok();
     let candidates = build_surface_image_candidates(&shell_dir, &master_dir, &sid, parsed_id);
@@ -51,6 +84,10 @@ pub fn load_surface_image(
                 .and_then(|e| e.to_str())
                 .unwrap_or("png")
                 .to_lowercase();
+
+            if let Some(data_url) = encode_win_icon_or_cursor_data_url(&ext, &bytes) {
+                return Ok(data_url);
+            }
 
             if ext != "svg"
                 && ext != "pna"
@@ -75,41 +112,7 @@ pub fn load_surface_image(
         }
     }
 
-    if let Some(surface_id_num) = parsed_id {
-        let fallback_candidates = if (10..20).contains(&surface_id_num) {
-            vec![
-                shell_dir.join("surface0010.png"),
-                shell_dir.join("surface10.png"),
-                master_dir.join("surface0010.png"),
-                master_dir.join("surface10.png"),
-                shell_dir.join("surface0000.png"),
-                shell_dir.join("surface0.png"),
-            ]
-        } else {
-            vec![
-                shell_dir.join("surface0000.png"),
-                shell_dir.join("surface0.png"),
-                master_dir.join("surface0000.png"),
-                master_dir.join("surface0.png"),
-            ]
-        };
-        for candidate in &fallback_candidates {
-            if let Some(target) = find_file_case_insensitive(candidate)
-                && target.is_file()
-                && let Ok(bytes) = fs::read(&target)
-            {
-                println!(
-                    "🔄 [Rust File] load_surface_image: surface{} 個別ファイル未検出のため適切なスコープフォールバックを利用します: {:?}",
-                    sid, target
-                );
-                if let Some(data_url) = process_chromakey_image_bytes(&bytes) {
-                    return Ok(data_url);
-                }
-                let b64 = base64::engine::general_purpose::STANDARD.encode(&bytes);
-                return Ok(format!("data:image/png;base64,{b64}"));
-            }
-        }
-    }
+    let _ = parsed_id;
 
     println!(
         "⚠️ [Rust File] load_surface_image: 指定されたサーフィス画像が見つかりません (surface_id={}, shell={}).",
@@ -135,12 +138,8 @@ pub fn load_surface_pna(
     let sn = shell_name.or(shellName).unwrap_or_default();
     let sid = surface_id.or(surfaceId).unwrap_or_else(|| "0".to_string());
 
-    let clean_gp = clean_verbatim_path(&gp);
-    let base_ghost_path =
-        resolve_asset_path(&clean_gp, &app_handle).unwrap_or_else(|_| PathBuf::from(&clean_gp));
-
-    let shell_dir = base_ghost_path.join("shell").join(&sn);
-    let master_dir = base_ghost_path.join("shell").join("master");
+    let (_base_ghost_path, shell_dir, master_dir) =
+        resolve_ghost_and_shell_dirs(&gp, &sn, &app_handle);
     let parsed_id = sid.parse::<u32>().ok();
     let candidates = build_surface_pna_candidates(&shell_dir, &master_dir, &sid, parsed_id);
 
@@ -157,6 +156,76 @@ pub fn load_surface_pna(
     Err(format!("PNA file not found for surface_id: {sid}"))
 }
 
+/// `.cur` / `.ani` / `.ico` 等のカーソルアセットをフレーム列（Data URL + ホットスポット + 待ち時間）として読み込む
+#[tauri::command]
+#[specta::specta]
+pub fn load_cursor_asset(
+    base_kind: String,
+    file: String,
+    ghost_path: Option<String>,
+    shell_name: Option<String>,
+    balloon_name: Option<String>,
+    app_handle: tauri::AppHandle<tauri::Wry>,
+) -> Result<Option<CursorAssetData>, String> {
+    let clean_file = file.trim().trim_start_matches(['/', '\\']);
+    if clean_file.is_empty() {
+        return Ok(None);
+    }
+
+    let mut search_paths: Vec<PathBuf> = Vec::new();
+    match base_kind.as_str() {
+        "balloon" => {
+            if let Some(name) = balloon_name
+                && let Ok(dir) =
+                    crate::commands::shell::balloon::resolve_balloon_dir(&name, &app_handle)
+            {
+                search_paths.push(dir.join(clean_file));
+            }
+        }
+        "shell" => {
+            if let Some(gp) = ghost_path {
+                let sn = shell_name.unwrap_or_else(|| "master".to_string());
+                let (base_gp, shell_dir, master_dir) =
+                    resolve_ghost_and_shell_dirs(&gp, &sn, &app_handle);
+                search_paths.push(shell_dir.join(clean_file));
+                search_paths.push(master_dir.join(clean_file));
+                search_paths.push(base_gp.join("ghost").join("master").join(clean_file));
+            }
+        }
+        "ghost" => {
+            if let Some(gp) = ghost_path {
+                let clean_gp = clean_verbatim_path(&gp);
+                let base_gp = resolve_asset_path(&clean_gp, &app_handle)
+                    .unwrap_or_else(|_| PathBuf::from(&clean_gp));
+                search_paths.push(base_gp.join("ghost").join("master").join(clean_file));
+                search_paths.push(base_gp.join(clean_file));
+            }
+        }
+        _ => {
+            let clean_path = clean_verbatim_path(clean_file);
+            let resolved = resolve_asset_path(&clean_path, &app_handle)
+                .unwrap_or_else(|_| PathBuf::from(&clean_path));
+            search_paths.push(resolved);
+        }
+    }
+
+    for candidate in search_paths {
+        if let Some(target) = find_file_case_insensitive(&candidate)
+            && target.is_file()
+            && let Ok(bytes) = fs::read(&target)
+        {
+            let ext = target
+                .extension()
+                .and_then(|e| e.to_str())
+                .unwrap_or("png")
+                .to_lowercase();
+            return Ok(decode_cursor_asset_from_bytes(&ext, &bytes));
+        }
+    }
+
+    Ok(None)
+}
+
 fn build_surface_image_candidates(
     shell_dir: &std::path::Path,
     master_dir: &std::path::Path,
@@ -168,10 +237,16 @@ fn build_surface_image_candidates(
             shell_dir.join(format!("{sid}.png")),
             shell_dir.join(format!("{sid}.bmp")),
             shell_dir.join(format!("{sid}.svg")),
+            shell_dir.join(format!("{sid}.ico")),
+            shell_dir.join(format!("{sid}.cur")),
+            shell_dir.join(format!("{sid}.ani")),
             shell_dir.join(format!("{sid}.pna")),
             master_dir.join(format!("{sid}.png")),
             master_dir.join(format!("{sid}.bmp")),
             master_dir.join(format!("{sid}.svg")),
+            master_dir.join(format!("{sid}.ico")),
+            master_dir.join(format!("{sid}.cur")),
+            master_dir.join(format!("{sid}.ani")),
             master_dir.join(format!("{sid}.pna")),
         ];
     };
@@ -187,6 +262,12 @@ fn build_surface_image_candidates(
         shell_dir.join(format!("surface{surface_id_num:04}.gif")),
         shell_dir.join(format!("surface{sid}.webp")),
         shell_dir.join(format!("surface{surface_id_num:04}.webp")),
+        shell_dir.join(format!("surface{sid}.ico")),
+        shell_dir.join(format!("surface{surface_id_num:04}.ico")),
+        shell_dir.join(format!("surface{sid}.cur")),
+        shell_dir.join(format!("surface{surface_id_num:04}.cur")),
+        shell_dir.join(format!("surface{sid}.ani")),
+        shell_dir.join(format!("surface{surface_id_num:04}.ani")),
         shell_dir.join(format!("surface{sid}.jpg")),
         shell_dir.join(format!("surface{sid}.jpeg")),
         shell_dir.join(format!("surface{sid}.pna")),
@@ -202,6 +283,12 @@ fn build_surface_image_candidates(
         master_dir.join(format!("surface{surface_id_num:04}.gif")),
         master_dir.join(format!("surface{sid}.webp")),
         master_dir.join(format!("surface{surface_id_num:04}.webp")),
+        master_dir.join(format!("surface{sid}.ico")),
+        master_dir.join(format!("surface{surface_id_num:04}.ico")),
+        master_dir.join(format!("surface{sid}.cur")),
+        master_dir.join(format!("surface{surface_id_num:04}.cur")),
+        master_dir.join(format!("surface{sid}.ani")),
+        master_dir.join(format!("surface{surface_id_num:04}.ani")),
         master_dir.join(format!("surface{sid}.jpg")),
         master_dir.join(format!("surface{sid}.jpeg")),
     ];
@@ -276,8 +363,28 @@ fn is_apng(bytes: &[u8]) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{build_surface_image_candidates, build_surface_pna_candidates, is_apng};
+    use super::{
+        build_surface_image_candidates, build_surface_pna_candidates, is_apng,
+        resolve_shell_dirs_from_ghost_root,
+    };
     use std::path::Path;
+
+    #[test]
+    fn test_case_insensitive_shell_dirs_from_ghost_root() {
+        let dir = std::env::temp_dir().join(format!("nam_shell_dirs_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let custom_shell = dir.join("Shell").join("AltShell");
+        let master_shell = dir.join("Shell").join("Master");
+        std::fs::create_dir_all(&custom_shell).unwrap();
+        std::fs::create_dir_all(&master_shell).unwrap();
+
+        let (resolved_shell, resolved_master) =
+            resolve_shell_dirs_from_ghost_root(&dir, "altshell");
+        assert_eq!(resolved_shell, custom_shell);
+        assert_eq!(resolved_master, master_shell);
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn test_non_numeric_element_filename_resolution() {
@@ -321,7 +428,13 @@ mod tests {
         let candidates = build_surface_image_candidates(shell_dir, master_dir, "0", Some(0));
         assert!(candidates.contains(&shell_dir.join("surface0.gif")));
         assert!(candidates.contains(&shell_dir.join("surface0.webp")));
+        assert!(candidates.contains(&shell_dir.join("surface0.ico")));
+        assert!(candidates.contains(&shell_dir.join("surface0.cur")));
+        assert!(candidates.contains(&shell_dir.join("surface0.ani")));
         assert!(candidates.contains(&master_dir.join("surface0.gif")));
+        assert!(candidates.contains(&master_dir.join("surface0.ico")));
+        assert!(candidates.contains(&master_dir.join("surface0.cur")));
+        assert!(candidates.contains(&master_dir.join("surface0.ani")));
 
         // PNG signature + acTL chunk before IDAT
         let mut apng = b"\x89PNG\r\n\x1a\n".to_vec();

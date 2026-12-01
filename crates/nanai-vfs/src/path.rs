@@ -1,4 +1,4 @@
-use std::path::{Path, PathBuf};
+//! VFS パス正規化・セキュリティサニタイズ・予約語判定モジュール
 
 /// Windowsの予約デバイス名（CON, PRN, AUX, NUL, COM1-9, LPT1-9）に該当するか判定
 pub fn is_windows_reserved_name(name: &str) -> bool {
@@ -116,53 +116,4 @@ pub fn sanitize_vfs_path(path: &str) -> Option<String> {
     }
     let norm = normalize_vfs_path(path);
     if norm.is_empty() { None } else { Some(norm) }
-}
-
-/// 大文字・小文字の差異を吸収してファイルパスを解決する VFS リゾルバー（Linux/Android対応）
-pub fn resolve_vfs_path(base_dir: &Path, relative_path: &str) -> Option<PathBuf> {
-    let norm = normalize_vfs_path(relative_path);
-    let path_str = if norm.is_empty() {
-        relative_path
-    } else {
-        &norm
-    };
-
-    let mut current = base_dir.to_path_buf();
-
-    // 高速パス: base_dir + path_str で直接ファイルまたはディレクトリが存在する場合
-    let direct_combined = base_dir.join(path_str);
-    if direct_combined.exists() {
-        return Some(direct_combined);
-    }
-
-    for part in path_str.split(['/', '\\']) {
-        if part.is_empty() || part == "." {
-            continue;
-        }
-        if part == ".." {
-            current.pop();
-            continue;
-        }
-
-        // 高速パス: その階層で直接一致するエントリが存在する場合
-        let direct_step = current.join(part);
-        if direct_step.exists() {
-            current = direct_step;
-            continue;
-        }
-
-        // 大文字小文字を無視して一致するエントリを探索
-        let target_lower = part.to_lowercase();
-        let mut matched = None;
-        if let Ok(entries) = std::fs::read_dir(&current) {
-            for entry in entries.flatten() {
-                if entry.file_name().to_string_lossy().to_lowercase() == target_lower {
-                    matched = Some(entry.path());
-                    break;
-                }
-            }
-        }
-        current = matched?;
-    }
-    Some(current)
 }

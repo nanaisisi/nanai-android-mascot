@@ -123,11 +123,9 @@ pub fn build_extracted_ghost_info(target_dir: &Path, safe_dir_name: &str) -> Gho
         .and_then(|m| m.get("craftmanurl").cloned());
     let group = meta_map.as_ref().and_then(|m| m.get("group").cloned());
 
-    let recommended_balloon = meta_map.as_ref().and_then(|m| {
-        m.get("recommended.balloon")
-            .cloned()
-            .or_else(|| m.get("balloon").cloned())
-    });
+    let recommended_balloon = meta_map
+        .as_ref()
+        .and_then(crate::ghost::scan::directory::manifest::resolve_balloon_name);
     let recommended_balloon_path = meta_map
         .as_ref()
         .and_then(|m| m.get("recommended.balloon.path").cloned());

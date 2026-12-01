@@ -12,7 +12,7 @@ import { settingsMethods } from "../app-settings.js";
 import { updateMethods } from "../app-update.js";
 import { AppConfig, loadAppConfig } from "../config.js";
 import { InternalWindowManager } from "../internal-window-manager.js";
-import { invoke, isTauriAvailable } from "../tauri-helper.js";
+import { invoke, isTauriAvailable, listen } from "../tauri-helper.js";
 import { wasmBridge } from "../wasm-bridge.js";
 import { initUIEnvironment, scanBalloons, scanPlugins } from "./environment.js";
 import type { AppSettings } from "./types.js";
@@ -20,7 +20,10 @@ import type { AppSettings } from "./types.js";
 export class NanaiAndroidMascotApp {
 	declare loadSettings: () => void;
 	declare setupEventListeners: () => Promise<void>;
-	declare setupGhostInteractions: () => void;
+	declare setupGhostInteractions: (
+		targetEl?: HTMLElement | null,
+		targetScopeId?: number,
+	) => void;
 	declare setupUiButtons: () => void;
 	declare setupGlobalListeners: () => void;
 	declare setupExternalMenuListeners: () => Promise<void>;
@@ -54,6 +57,8 @@ export class NanaiAndroidMascotApp {
 		y?: number,
 		rect?: unknown,
 		scopeId?: number,
+		clickType?: "single" | "double",
+		device?: string,
 	) => unknown;
 	declare onGhostStroke: (
 		x?: number,
@@ -103,7 +108,10 @@ export class NanaiAndroidMascotApp {
 		scopeId?: number,
 	) => unknown;
 	declare handleMenuAction: (action: string, payload?: unknown) => unknown;
-	declare syncMenuGhosts: (reqScope?: unknown) => void;
+	declare syncMenuGhosts: (
+		reqScope?: unknown,
+		options?: { resetSubmenu?: boolean },
+	) => void;
 	declare switchToNextGhost: () => void;
 	declare startNetworkUpdate: (
 		targetGhostName?: string | null,
@@ -152,7 +160,7 @@ export class NanaiAndroidMascotApp {
 		this.ghostId = urlParams.get("ghost_id") || "main";
 		this.initialGhostName =
 			urlParams.get("ghost_name") ||
-			(search ? AppConfig.paths.fallbackGhostName : null);
+			(urlParams.get("ghost_id") ? AppConfig.paths.fallbackGhostName : null);
 
 		this.balloonThemeManager = new BalloonThemeManager(
 			this as unknown as ConstructorParameters<typeof BalloonThemeManager>[0],
@@ -255,6 +263,23 @@ export class NanaiAndroidMascotApp {
 		try {
 			this.startSecondTimer?.();
 		} catch (_e) {}
+
+		if (isTauriAvailable()) {
+			void listen("overlay-sync-ghost", async () => {
+				try {
+					const active = await invoke<{ name?: string } | null>(
+						"get_current_ghost",
+					).catch(() => null);
+					const activeName = active?.name;
+					if (
+						activeName &&
+						this.ghostController?.currentGhost?.name !== activeName
+					) {
+						await this.ghostController?.selectGhost?.(activeName);
+					}
+				} catch (_e) {}
+			});
+		}
 
 		console.log("✅ Nanai Android Mascot 初期化完了");
 	}

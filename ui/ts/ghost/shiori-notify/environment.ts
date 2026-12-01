@@ -23,14 +23,26 @@ export const shioriNotifyEnvironment = {
 	 */
 	async notifySelfInfo(
 		this: LifecycleContext,
-		ghostName: string,
-		shellName = "master",
-		balloonName = "default",
+		info: {
+			ghostName: string;
+			sakuraName?: string;
+			keroName?: string;
+			shellName?: string;
+			shellPath?: string;
+			balloonName?: string;
+			balloonPath?: string;
+		},
 	) {
+		// Reference0..6: ゴースト名 / 本体側名 / 相方側名 / シェル名 / シェル絶対パス /
+		// バルーン名 / バルーン絶対パス
 		return await this.sendShioriNotify("OnNotifySelfInfo", [
-			ghostName,
-			shellName,
-			balloonName,
+			info.ghostName,
+			info.sakuraName ?? "",
+			info.keroName ?? "",
+			info.shellName ?? "master",
+			info.shellPath ?? "",
+			info.balloonName ?? "",
+			info.balloonPath ?? "",
 		]);
 	},
 

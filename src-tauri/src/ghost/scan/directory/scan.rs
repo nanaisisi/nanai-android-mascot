@@ -1,7 +1,7 @@
 //! ゴーストディレクトリ並列スキャン処理
 
 use super::super::date::{compute_ghost_dates, format_system_time};
-use super::super::shell::scan_shells_from_ghost;
+use super::super::shell::scan_shells_from_ghost_metadata;
 use super::filter::{parse_developer_options, should_skip_directory};
 use super::manifest::parse_ghost_manifest;
 use super::types::ScanResult;
@@ -23,13 +23,15 @@ pub async fn scan_ghost_directory(
 
     let mut paths_to_scan = Vec::new();
     if let Ok(app_data_dir) = app_handle.path().app_data_dir() {
-        let user_ghost_dir = app_data_dir.join("userData").join("ghost");
-        if user_ghost_dir.exists() {
-            paths_to_scan.push(user_ghost_dir);
-        }
-        let alt_user_ghost_dir = app_data_dir.join("ghost");
-        if alt_user_ghost_dir.exists() && !paths_to_scan.contains(&alt_user_ghost_dir) {
-            paths_to_scan.push(alt_user_ghost_dir);
+        for base in [app_data_dir.clone(), app_data_dir.join("files")] {
+            let user_ghost_dir = base.join("userData").join("ghost");
+            if user_ghost_dir.exists() && !paths_to_scan.contains(&user_ghost_dir) {
+                paths_to_scan.push(user_ghost_dir);
+            }
+            let alt_user_ghost_dir = base.join("ghost");
+            if alt_user_ghost_dir.exists() && !paths_to_scan.contains(&alt_user_ghost_dir) {
+                paths_to_scan.push(alt_user_ghost_dir);
+            }
         }
     }
     if !paths_to_scan.contains(&ghost_path) {
@@ -73,7 +75,7 @@ pub async fn scan_ghost_directory(
                 Some("-".to_string())
             };
 
-            let shells = scan_shells_from_ghost(&path);
+            let shells = scan_shells_from_ghost_metadata(&path);
 
             Some(GhostInfo {
                 assets: crate::ghost::scan::assets::discover_ghost_assets(&path),
@@ -136,7 +138,7 @@ pub async fn scan_ghost_directory(
     if ghosts.is_empty() {
         let mock_nanai_path = ghost_path.join("mock_nanai");
         if mock_nanai_path.exists() {
-            let shells = scan_shells_from_ghost(&mock_nanai_path);
+            let shells = scan_shells_from_ghost_metadata(&mock_nanai_path);
             let (install_date, update_date) = if let Ok(meta) = std::fs::metadata(&mock_nanai_path)
             {
                 let modified = meta.modified().ok().and_then(format_system_time);

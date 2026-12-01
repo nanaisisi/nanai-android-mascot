@@ -1,21 +1,18 @@
 //! Nanai Core - Pure Rust logic (parsers for sakura script, descript, fmo, manifest, update/install protocols)
 
-pub mod balloon_descript;
-pub mod balloon_layout;
+mod balloon;
 pub mod descript_parser;
-pub mod install_protocol;
-pub mod sakura_player;
-pub mod sakura_script;
-pub mod seriko_animation;
-pub mod shiori_protocol;
-pub mod shiori_protocol_core;
-pub mod shiori_protocol_helpers;
-pub mod sstp_fmo;
+mod protocol;
+mod sakura;
+mod shiori;
 pub mod state;
-pub mod surface_collision;
-pub mod surface_compositor;
-pub mod surfaces_parser;
-pub mod update_protocol;
+mod surface;
+
+pub use balloon::{balloon_descript, balloon_layout};
+pub use protocol::{install_protocol, sstp_fmo, update_protocol};
+pub use sakura::{sakura_player, sakura_script};
+pub use shiori::{shiori_protocol, shiori_protocol_core, shiori_protocol_helpers};
+pub use surface::{seriko_animation, surface_collision, surface_compositor, surfaces_parser};
 
 pub use balloon_descript::*;
 pub use balloon_layout::*;
@@ -172,19 +169,7 @@ impl MascotEngine {
         self.inner.clear_script_queue();
     }
 
-    pub fn handle_event(&mut self, event_name: &str, _args: wasm_bindgen::JsValue) {
-        match event_name {
-            "OnBoot" | "OnFirstBoot" => {
-                let default_script = r"\0\s[0]こんにちは！\1\s[10]よろしくね。\e";
-                self.inner.enqueue_script(default_script);
-            }
-            "OnClose" => {
-                let close_script = r"\0\s[0]またね！\e";
-                self.inner.enqueue_script(close_script);
-            }
-            _ => {}
-        }
-    }
+    pub fn handle_event(&mut self, _event_name: &str, _args: wasm_bindgen::JsValue) {}
 
     pub fn tick(&mut self, delta_ms: f64) {
         self.inner.tick(delta_ms);

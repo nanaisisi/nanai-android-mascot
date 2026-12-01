@@ -1,5 +1,5 @@
-use super::{open_text_file, resolve_ghost_directory};
 use crate::common::models::GhostInfo;
+use crate::common::paths::{open_text_file, resolve_ghost_directory};
 use crate::ghost::scan::assets::{discover_ghost_assets, load_ghost_thumbnail_data_url};
 use crate::ghost::scan::directory::manifest::parse_ghost_manifest;
 use crate::ghost::scan::directory::package_files::{
@@ -9,7 +9,7 @@ use crate::ghost::scan::shell::{load_shiori_menu_bitmap_data_url, scan_shells_fr
 use crate::ghost::scan::translator::{find_ghost_makoto, find_shell_makoto, translate_order};
 use std::path::{Path, PathBuf};
 
-pub fn resolve_ghost_dir_opt(ghost_name: &str, app_handle: &tauri::AppHandle) -> Option<PathBuf> {
+fn resolve_ghost_dir_opt(ghost_name: &str, app_handle: &tauri::AppHandle) -> Option<PathBuf> {
     resolve_ghost_directory(ghost_name, app_handle).ok()
 }
 
@@ -63,6 +63,74 @@ pub async fn get_ghost_info(
         dont_need_seriko_talk: manifest.dont_need_seriko_talk(),
         name_allowoverride: manifest.name_allowoverride(),
     })
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct BalloonPolicy {
+    /// 切り替え先として決まったバルーンのディレクトリ名 (推奨 ＞ シェル標準 ＞ ゴースト標準)
+    pub effective: Option<String>,
+    /// ゴースト側「推奨」バルーンのディレクトリ名 (他へ切り替える際の警告判定に使う)
+    pub recommended: Option<String>,
+}
+
+/// バルーン名または UUID を、インストール済みバルーンのディレクトリ名へ解決する。
+fn resolve_balloon_ref(
+    value: &str,
+    balloons: &[crate::commands::shell::balloon::BalloonInfo],
+) -> String {
+    let wanted = value.trim();
+    balloons
+        .iter()
+        .find(|b| {
+            b.descript()
+                .get("uuid")
+                .is_some_and(|u| u.trim().eq_ignore_ascii_case(wanted))
+        })
+        .map(|b| b.dir_name().to_string())
+        .unwrap_or_else(|| wanted.to_string())
+}
+
+pub fn compute_balloon_policy(
+    ghost_dir: &Path,
+    shell_name: Option<&str>,
+    balloons: &[crate::commands::shell::balloon::BalloonInfo],
+) -> BalloonPolicy {
+    use crate::ghost::scan::directory::manifest::{
+        resolve_balloon_for_shell, resolve_recommended_balloon,
+    };
+    use crate::ghost::scan::read_descript_file;
+
+    let ghost_map =
+        read_descript_file(&ghost_dir.join("ghost").join("master").join("descript.txt"))
+            .or_else(|| read_descript_file(&ghost_dir.join("descript.txt")))
+            .unwrap_or_default();
+    let shell_map = shell_name
+        .filter(|s| !s.is_empty())
+        .and_then(|s| read_descript_file(&ghost_dir.join("shell").join(s).join("descript.txt")));
+    BalloonPolicy {
+        effective: resolve_balloon_for_shell(&ghost_map, shell_map.as_ref())
+            .map(|v| resolve_balloon_ref(&v, balloons)),
+        recommended: resolve_recommended_balloon(&ghost_map)
+            .map(|v| resolve_balloon_ref(&v, balloons)),
+    }
+}
+
+#[tauri::command]
+pub async fn get_balloon_policy(
+    ghost_name: String,
+    shell_name: Option<String>,
+    app_handle: tauri::AppHandle,
+) -> Result<BalloonPolicy, String> {
+    let dir = resolve_ghost_dir_opt(&ghost_name, &app_handle)
+        .ok_or_else(|| format!("Ghost not found: {}", ghost_name))?;
+    let balloons =
+        crate::commands::shell::balloon::scan_balloons(app_handle.clone()).unwrap_or_default();
+    Ok(compute_balloon_policy(
+        &dir,
+        shell_name.as_deref(),
+        &balloons,
+    ))
 }
 
 #[tauri::command]
@@ -126,7 +194,14 @@ pub async fn uninstall_ghost(
         return Ok(false);
     };
     std::fs::remove_dir_all(&dir)
-        .map(|_| true)
+        .map(|_| {
+            nanai_vfs::invalidate_vfs_cache(&dir);
+            crate::commands::shell::balloon::invalidate_balloon_cache();
+            if let Ok(mut cache) = nanai_surface::GLOBAL_SURFACE_CACHE.lock() {
+                cache.clear();
+            }
+            true
+        })
         .map_err(|e| format!("ゴーストの削除に失敗しました: {e}"))
 }
 

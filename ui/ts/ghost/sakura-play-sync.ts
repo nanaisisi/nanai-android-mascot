@@ -33,9 +33,17 @@ export function createBalloonSyncManager(
 			for (const sc of syncPendingScopes) {
 				const htmlContent = (sc === 1 ? keroText : sakuraText)?.innerHTML || "";
 				if (isNativeMultiWindow() && htmlContent.trim().length > 0) {
+					const activeTheme = app.currentBalloonTheme || "default";
 					void invoke("show_balloon_window", {
+						params: {
+							scopeId: sc,
+							theme: activeTheme,
+							html: htmlContent,
+						},
 						scope_id: sc,
-						theme: app.currentBalloonTheme || "default",
+						scopeId: sc,
+						theme: activeTheme,
+						html: htmlContent,
 					}).catch(() => {});
 				}
 				void emit(`update-balloon-content-${sc}`, {

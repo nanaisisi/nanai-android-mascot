@@ -1,5 +1,10 @@
 import { assetCache } from "../../core/asset-cache.js";
-import { convertFileSrc } from "../../core/tauri-helper.js";
+import {
+	convertFileSrc,
+	invoke,
+	isAndroidMobile,
+	isTauriAvailable,
+} from "../../core/tauri-helper.js";
 
 export interface ShellMenuTheme {
 	background_color?: string;
@@ -15,6 +20,10 @@ export interface ShellMenuTheme {
 	background_bitmap?: string;
 	foreground_bitmap?: string;
 	sidebar_bitmap?: string;
+	sidebar_color?: string;
+	sidebar_font_color?: string;
+	sidebar_text?: string;
+	sidebar_width?: number | string;
 	background_alignment?: string;
 	foreground_alignment?: string;
 	sidebar_alignment?: string;
@@ -35,6 +44,10 @@ export const SHIORI_MENU_RESOURCE_MAP: ReadonlyArray<{
 	{ resource: "menu.background.bitmap.filename", field: "background_bitmap" },
 	{ resource: "menu.foreground.bitmap.filename", field: "foreground_bitmap" },
 	{ resource: "menu.sidebar.bitmap.filename", field: "sidebar_bitmap" },
+	{ resource: "menu.sidebar.color", field: "sidebar_color" },
+	{ resource: "menu.sidebar.font.color", field: "sidebar_font_color" },
+	{ resource: "menu.sidebar.text", field: "sidebar_text" },
+	{ resource: "menu.sidebar.width", field: "sidebar_width" },
 	{ resource: "menu.background.alignment", field: "background_alignment" },
 	{ resource: "menu.foreground.alignment", field: "foreground_alignment" },
 	{ resource: "menu.sidebar.alignment", field: "sidebar_alignment" },
@@ -105,14 +118,18 @@ export function extractEdgeColorFromImage(
 	}
 }
 
-let lastValidShellTheme: MenuShellItem | null = null;
-
 /**
  * 画像アセットをメモリ・GPUへ事前デコード読み込み (初回メニュー表示時のチラつき・ロード不全防止)
  */
-function preloadImage(url: string | null): Promise<HTMLImageElement | null> {
-	return assetCache.preload(url, "menu");
+function preloadImage(
+	url: string | null,
+	category: "menu" | "menu-main" | "menu-sub" = "menu-main",
+): Promise<HTMLImageElement | null> {
+	return assetCache.preload(url, category);
 }
+
+let applyThemeSeq = 0;
+const lastShellKeyByCategory = new Map<string, string | null>();
 
 export const menuThemeRenderer = {
 	/**
@@ -143,14 +160,19 @@ export const menuThemeRenderer = {
 		)?.requestShioriResource;
 		if (!requester) return {};
 		const result: Record<string, string> = {};
-		for (const { resource } of SHIORI_MENU_RESOURCE_MAP) {
-			try {
-				const val = await requester.call(ghostController, resource, "");
-				if (val && val !== "0") {
-					result[resource] = val;
+		const entries = await Promise.all(
+			SHIORI_MENU_RESOURCE_MAP.map(async ({ resource }) => {
+				try {
+					const val = await requester.call(ghostController, resource, "");
+					return [resource, val] as const;
+				} catch {
+					return [resource, ""] as const;
 				}
-			} catch {
-				// フォールバック継続
+			}),
+		);
+		for (const [resource, val] of entries) {
+			if (val && val !== "0") {
+				result[resource] = val;
 			}
 		}
 		return result;
@@ -159,19 +181,26 @@ export const menuThemeRenderer = {
 	/**
 	 * @param {MenuShellItem | string | null | undefined} activeShell
 	 * @param {Record<string, string> | null | undefined} shioriResources
+	 * @param {number} [scope=0]
 	 */
 	applyShellTheme(
 		activeShell: MenuShellItem | string | null | undefined,
 		shioriResources?: Record<string, string> | null,
+		scope = 0,
 	) {
+		const seq = ++applyThemeSeq;
+		const cacheCategory = assetCache.resolveMenuCategory(scope);
 		const rootStyle = document.documentElement.style;
-		let resolvedShell =
+		const resolvedShell =
 			activeShell && typeof activeShell === "object" ? activeShell : null;
-		if (resolvedShell?.menu_theme) {
-			lastValidShellTheme = resolvedShell;
-		} else if (!resolvedShell?.menu_theme && lastValidShellTheme) {
-			resolvedShell = lastValidShellTheme;
+		const shellKey = resolvedShell
+			? `${resolvedShell.path || ""}|${resolvedShell.name || ""}`
+			: "";
+		const lastShellKey = lastShellKeyByCategory.get(cacheCategory) ?? null;
+		if (lastShellKey !== null && lastShellKey !== shellKey) {
+			assetCache.clear(cacheCategory);
 		}
+		lastShellKeyByCategory.set(cacheCategory, shellKey);
 
 		const mt = mergeShioriMenuTheme(resolvedShell?.menu_theme, shioriResources);
 		if (mt) {
@@ -290,20 +319,31 @@ export const menuThemeRenderer = {
 				rootStyle.setProperty(`--${prefix}-repeat`, repeat);
 			};
 
-			const bgUrl = resolveImg(
+			let bgUrl = resolveImg(
 				mt.background_bitmap,
 				Boolean(shioriResources?.["menu.background.bitmap.filename"]?.trim()),
 			);
-			const fgUrl = resolveImg(
+			let fgUrl = resolveImg(
 				mt.foreground_bitmap,
 				Boolean(shioriResources?.["menu.foreground.bitmap.filename"]?.trim()),
 			);
-			const sideUrl = resolveImg(
+			let sideUrl = resolveImg(
 				mt.sidebar_bitmap,
 				Boolean(shioriResources?.["menu.sidebar.bitmap.filename"]?.trim()),
 			);
 
-			const applyStyles = () => {
+			const parsedSidebarWidth = Number.parseInt(
+				String(mt.sidebar_width ?? ""),
+				10,
+			);
+			const explicitSidebarWidth =
+				Number.isFinite(parsedSidebarWidth) && parsedSidebarWidth > 0
+					? `${parsedSidebarWidth}px`
+					: null;
+			const sidebarLabelEl = document.getElementById?.("menu-sidebar-label");
+			const customSidebarText = mt.sidebar_text?.trim() || "";
+
+			const applyStyles = (sideLoadFailed = false) => {
 				if (bgUrl) {
 					rootStyle.setProperty("--menu-bg-image", `url("${bgUrl}")`);
 					applyAlignment(mt.background_alignment, "menu-bg");
@@ -311,7 +351,7 @@ export const menuThemeRenderer = {
 						!mt.background_color &&
 						rootStyle.getPropertyValue?.("--menu-bg-repeat") !== "repeat"
 					) {
-						const cachedBg = assetCache.get(bgUrl, "menu");
+						const cachedBg = assetCache.get(bgUrl, cacheCategory);
 						if (cachedBg) {
 							const edgeColor = extractEdgeColorFromImage(
 								cachedBg,
@@ -337,7 +377,24 @@ export const menuThemeRenderer = {
 					rootStyle.removeProperty("--menu-fg-repeat");
 				}
 
-				if (sideUrl) {
+				if (mt.sidebar_color) {
+					rootStyle.setProperty("--menu-sidebar-bg", mt.sidebar_color);
+				} else {
+					rootStyle.removeProperty("--menu-sidebar-bg");
+				}
+
+				if (mt.sidebar_font_color) {
+					rootStyle.setProperty("--menu-sidebar-color", mt.sidebar_font_color);
+				} else {
+					rootStyle.removeProperty("--menu-sidebar-color");
+				}
+
+				if (sidebarLabelEl) {
+					sidebarLabelEl.textContent = customSidebarText || "NANAI";
+				}
+
+				const hasActiveSidebarImage = Boolean(sideUrl) && !sideLoadFailed;
+				if (hasActiveSidebarImage && sideUrl) {
 					rootStyle.setProperty("--menu-sidebar-image", `url("${sideUrl}")`);
 					const sideAlign = String(mt.sidebar_alignment || "top").toLowerCase();
 					rootStyle.setProperty(
@@ -345,8 +402,11 @@ export const menuThemeRenderer = {
 						sideAlign.includes("bottom") ? "left bottom" : "left top",
 					);
 					document.body.classList.add("has-sidebar");
-					const cachedImg = assetCache.get(sideUrl, "menu");
-					if (cachedImg && cachedImg.naturalWidth > 0) {
+					document.body.classList.remove("has-sidebar-custom");
+					const cachedImg = assetCache.get(sideUrl, cacheCategory);
+					if (explicitSidebarWidth) {
+						rootStyle.setProperty("--menu-sidebar-width", explicitSidebarWidth);
+					} else if (cachedImg && cachedImg.naturalWidth > 0) {
 						rootStyle.setProperty(
 							"--menu-sidebar-width",
 							`${cachedImg.naturalWidth}px`,
@@ -357,22 +417,110 @@ export const menuThemeRenderer = {
 				} else {
 					rootStyle.removeProperty("--menu-sidebar-image");
 					rootStyle.removeProperty("--menu-sidebar-position");
-					rootStyle.removeProperty("--menu-sidebar-width");
 					document.body.classList.remove("has-sidebar");
+					if (explicitSidebarWidth) {
+						rootStyle.setProperty("--menu-sidebar-width", explicitSidebarWidth);
+					} else {
+						rootStyle.removeProperty("--menu-sidebar-width");
+					}
+					if (customSidebarText || mt.sidebar_color) {
+						document.body.classList.add("has-sidebar-custom");
+					} else {
+						document.body.classList.remove("has-sidebar-custom");
+					}
 				}
 			};
 
 			// 即時適用
-			applyStyles();
+			applyStyles(false);
+
+			const resolveTauriBitmap = async (
+				relPath?: string | null,
+			): Promise<string | null> => {
+				if (!relPath || !isTauriAvailable()) return null;
+				if (
+					relPath.startsWith("data:") ||
+					relPath.startsWith("http://") ||
+					relPath.startsWith("https://")
+				) {
+					return relPath;
+				}
+				const match = shellPath
+					.replace(/\\/g, "/")
+					.match(/\/ghost\/([^/]+)\/shell\/([^/]+)/i);
+				const ghostName = match?.[1];
+				const shellName = match?.[2] || resolvedShell?.name || "master";
+				if (!ghostName) return null;
+				try {
+					return await invoke<string | null>("load_shiori_menu_bitmap", {
+						ghostName,
+						shellName,
+						relPath: relPath.replace(/\\/g, "/"),
+					});
+				} catch (_err) {
+					return null;
+				}
+			};
 
 			// 事前ロード完了時に幅の再計算と確定適用
-			void Promise.all([
-				preloadImage(bgUrl),
-				preloadImage(fgUrl),
-				preloadImage(sideUrl),
-			]).then(() => {
-				applyStyles();
-			});
+			void (async () => {
+				if (isAndroidMobile() && isTauriAvailable()) {
+					const [bgData, fgData, sideData] = await Promise.all([
+						resolveTauriBitmap(mt.background_bitmap),
+						resolveTauriBitmap(mt.foreground_bitmap),
+						resolveTauriBitmap(mt.sidebar_bitmap),
+					]);
+					if (seq !== applyThemeSeq) return;
+					if (bgData) bgUrl = bgData;
+					if (fgData) fgUrl = fgData;
+					if (sideData) sideUrl = sideData;
+				}
+				let [bgImg, fgImg, sideImg] = await Promise.all([
+					preloadImage(bgUrl, cacheCategory),
+					preloadImage(fgUrl, cacheCategory),
+					preloadImage(sideUrl, cacheCategory),
+				]);
+				if (seq !== applyThemeSeq) return;
+				if (!isAndroidMobile() && isTauriAvailable()) {
+					const fallbackTasks: Promise<void>[] = [];
+					if (!bgImg && mt.background_bitmap) {
+						fallbackTasks.push(
+							resolveTauriBitmap(mt.background_bitmap).then(async (data) => {
+								if (!data || seq !== applyThemeSeq) return;
+								bgUrl = data;
+								bgImg = await preloadImage(bgUrl, cacheCategory);
+							}),
+						);
+					}
+					if (!fgImg && mt.foreground_bitmap) {
+						fallbackTasks.push(
+							resolveTauriBitmap(mt.foreground_bitmap).then(async (data) => {
+								if (!data || seq !== applyThemeSeq) return;
+								fgUrl = data;
+								fgImg = await preloadImage(fgUrl, cacheCategory);
+							}),
+						);
+					}
+					if (!sideImg && mt.sidebar_bitmap) {
+						fallbackTasks.push(
+							resolveTauriBitmap(mt.sidebar_bitmap).then(async (data) => {
+								if (!data || seq !== applyThemeSeq) return;
+								sideUrl = data;
+								sideImg = await preloadImage(sideUrl, cacheCategory);
+							}),
+						);
+					}
+					if (fallbackTasks.length > 0) {
+						await Promise.all(fallbackTasks);
+						if (seq !== applyThemeSeq) return;
+					}
+				}
+				const sideLoadFailed =
+					Boolean(sideUrl) &&
+					typeof Image !== "undefined" &&
+					(!sideImg || sideImg.naturalWidth <= 0);
+				applyStyles(sideLoadFailed);
+			})();
 		} else {
 			rootStyle.removeProperty("--balloon-bg");
 			rootStyle.removeProperty("--balloon-highlight-bg");
@@ -392,7 +540,15 @@ export const menuThemeRenderer = {
 			rootStyle.removeProperty("--menu-sidebar-image");
 			rootStyle.removeProperty("--menu-sidebar-position");
 			rootStyle.removeProperty("--menu-sidebar-width");
+			rootStyle.removeProperty("--menu-sidebar-bg");
+			rootStyle.removeProperty("--menu-sidebar-color");
 			document.body.classList.remove("has-sidebar");
+			document.body.classList.remove("has-sidebar-custom");
+			const sidebarLabelEl = document.getElementById?.("menu-sidebar-label");
+			if (sidebarLabelEl) {
+				sidebarLabelEl.textContent = "NANAI";
+			}
 		}
+		document.body.classList.add("menu-theme-ready");
 	},
 };

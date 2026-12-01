@@ -7,7 +7,11 @@ import {
 	getCurrentWindow,
 	primaryMonitor,
 } from "@tauri-apps/api/window";
-import { isTauriAvailable } from "../../../core/tauri-helper.js";
+import {
+	isOverlayIpcAvailable,
+	isSinglePageUi,
+	isTauriAvailable,
+} from "../../../core/tauri-helper.js";
 import { applyDockingSnap, restoreFromDocking } from "./docking.js";
 import {
 	calculateCharacterSnap,
@@ -20,7 +24,12 @@ import {
 } from "./snap.js";
 
 export interface ClickTrackerState {
-	registerClick: (x: number, y: number, buttonKey?: string | number) => number;
+	registerClick: (
+		x: number,
+		y: number,
+		buttonKey?: string | number,
+		maxDistOverride?: number,
+	) => number;
 	reset: () => void;
 }
 
@@ -83,11 +92,13 @@ export function createClickTracker(
 			x: number,
 			y: number,
 			buttonKey: string | number = 0,
+			maxDistOverride?: number,
 		): number {
 			const now = Date.now();
+			const effectiveMaxDist = maxDistOverride ?? maxDist;
 			const isSameButton = lastButtonKey === buttonKey;
 			const isWithinTime = count > 0 && now - lastTime <= windowMs;
-			const isWithinDist = Math.hypot(x - lastX, y - lastY) <= maxDist;
+			const isWithinDist = Math.hypot(x - lastX, y - lastY) <= effectiveMaxDist;
 
 			if (isSameButton && isWithinTime && isWithinDist) {
 				count += 1;
@@ -133,7 +144,12 @@ function dispatchLeftClick(
 	onGhostMultipleClick: PointerUpOptionsLike["onGhostMultipleClick"],
 ) {
 	const clickCount = clickTracker
-		? clickTracker.registerClick(clickX, clickY, 0)
+		? clickTracker.registerClick(
+				clickX,
+				clickY,
+				0,
+				device === "touch" ? 24 : undefined,
+			)
 		: 1;
 
 	if (clickCount >= 3) {
@@ -157,8 +173,9 @@ function dispatchLeftClick(
 				y: number,
 				rect: unknown,
 				clickType?: "single" | "double",
+				device?: string,
 			) => unknown
-		)(clickX, clickY, currentRect, clickType);
+		)(clickX, clickY, currentRect, clickType, device);
 	}
 }
 
@@ -174,12 +191,15 @@ export function handleGhostPointerUp(
 	onGhostDragEnd: unknown,
 	onGhostMouseUp: unknown,
 	clickTracker?: ClickTrackerState,
+	dockTarget: HTMLElement = target,
+	interactionRect?: unknown,
 ) {
 	if (!state.isInteracting) return false;
 	const ev = (e || {}) as PointerEventLike;
 	const wasDragging = state.isDragging;
 	state.isInteracting = false;
 	target.classList.remove("is-dragging");
+	dockTarget.classList.remove("is-dragging");
 
 	const lp = longPress as LongPressLike;
 	const st = strokeTracker as StrokeTrackerLike;
@@ -191,7 +211,7 @@ export function handleGhostPointerUp(
 	const touchPoint = ev.changedTouches?.[0] ?? ev.touches?.[0];
 	const clientX = Number(ev.clientX ?? touchPoint?.clientX ?? state.startX);
 	const clientY = Number(ev.clientY ?? touchPoint?.clientY ?? state.startY);
-	const rect = target.getBoundingClientRect();
+	const rect = (interactionRect ?? target.getBoundingClientRect()) as DOMRect;
 	const button = ev.button !== undefined ? ev.button : 0;
 	const device = normalizePointerDevice(ev);
 
@@ -237,16 +257,18 @@ export function handleGhostPointerUp(
 
 	if (state.isDragging) {
 		if (!isTauriAvailable()) {
-			applyDockingSnap(target, globalThis.innerWidth);
+			applyDockingSnap(dockTarget, globalThis.innerWidth);
 		} else {
-			target.classList.remove("is-docked-left", "is-docked-right");
-			void snapMainWindowOnDragEnd(
-				target,
-				Boolean((e as { ctrlKey?: boolean }).ctrlKey),
-			);
+			dockTarget.classList.remove("is-docked-left", "is-docked-right");
+			if (!isOverlayIpcAvailable() && !isSinglePageUi()) {
+				void snapMainWindowOnDragEnd(
+					target,
+					Boolean((e as { ctrlKey?: boolean }).ctrlKey),
+				);
+			}
 		}
 	} else {
-		if (restoreFromDocking(target, globalThis.innerWidth)) {
+		if (restoreFromDocking(dockTarget, globalThis.innerWidth)) {
 			return true;
 		}
 

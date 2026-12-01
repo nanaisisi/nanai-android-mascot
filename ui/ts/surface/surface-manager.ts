@@ -813,7 +813,9 @@ export class SurfaceManager {
 	}
 
 	currentSurfaceIdFor(scopeId = 0): number | string {
-		return this.currentSurfaceIds.get(scopeId) ?? (scopeId === 1 ? 10 : 0);
+		return (
+			this.currentSurfaceIds.get(scopeId) ?? (scopeId === 0 ? 0 : scopeId * 10)
+		);
 	}
 
 	setSurfaceId(surfaceId: number | string, scopeId = 0): void {

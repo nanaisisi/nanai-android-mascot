@@ -144,4 +144,63 @@ describe("surface-test modal", () => {
 		expect(idInputEl?.value).toBe("10");
 		expect(statusEl?.textContent).toBe("表示中: 10 (笑顔)");
 	});
+
+	test("ModalManager uses group.scope, treats __parts as unnamed, and respects DisableNoDefineSurfaces", () => {
+		const { elements } = createMockDom();
+		const setSurfaceId = vi.fn();
+
+		const app = {
+			surfaceManager: {
+				shellManifest: {
+					surfaces: [{ number: 0, definition: {} }],
+					surface_table: {
+						version: 1,
+						options: [["DisableNoDefineSurfaces"]],
+						groups: [
+							{
+								name: "相方",
+								scope: 1,
+								entries: [
+									{ surface_id: 10, name: "素" },
+									{ surface_id: 19, name: "__parts" },
+								],
+							},
+						],
+					},
+				},
+				setSurfaceId,
+			},
+		};
+
+		const manager = new ModalManager(app as never);
+		manager.show("surface-test-modal-content");
+
+		const scopeEl = elements.get("surface-test-scope");
+		const idInputEl = elements.get("surface-test-id-input");
+		const applyBtn = elements.get("surface-test-apply-btn");
+		const statusEl = elements.get("surface-test-status");
+		const groupsEl = elements.get("surface-test-groups");
+
+		// 未定義ID 999 は DisableNoDefineSurfaces により無視される
+		if (idInputEl) idInputEl.value = "999";
+		(applyBtn?.click as (() => void) | undefined)?.();
+		expect(setSurfaceId).not.toHaveBeenCalled();
+		expect(statusEl?.textContent).toBe("未定義のため無視: 999");
+
+		const sections =
+			(groupsEl?.children as Array<Record<string, unknown>>) ?? [];
+		expect(sections.length).toBe(1);
+		const titleEl = (sections[0].children as Array<Record<string, unknown>>)[0];
+		expect(titleEl.textContent).toBe("相方 (scope:1)");
+
+		const list = (sections[0].children as Array<Record<string, unknown>>)[1];
+		const btns = list.children as Array<Record<string, unknown>>;
+		expect(btns[0].textContent).toBe("10: 素");
+		expect(btns[1].textContent).toBe("19");
+
+		// group.scope = 1 が適用される
+		(btns[0].click as (() => void) | undefined)?.();
+		expect(setSurfaceId).toHaveBeenCalledWith(10, 1);
+		expect(scopeEl?.value).toBe("1");
+	});
 });

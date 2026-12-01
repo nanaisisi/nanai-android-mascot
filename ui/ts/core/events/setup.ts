@@ -1,4 +1,9 @@
 import {
+	type BalloonChoiceApp,
+	dispatchBalloonAnchor,
+	dispatchBalloonChoice,
+} from "../../ghost/balloon-choice-dispatch.js";
+import {
 	type CollisionOverlayController,
 	renderCollisionOverlayForScope,
 } from "../../surface/ghost-surface-dom.js";
@@ -7,6 +12,7 @@ import {
 	emit,
 	frontendLog,
 	invoke,
+	isOverlayWindow,
 	isTauriAvailable,
 	listen,
 } from "../tauri-helper.js";
@@ -152,10 +158,18 @@ export const setupMethods = {
 		).setupExternalMenuListeners();
 	},
 
-	setupGhostInteractions() {
-		const app = this as unknown as SetupAppContext;
-		const bind = (el: HTMLElement | null, scopeId: number) => {
-			if (!el || !app.interactionManager) return;
+	setupGhostInteractions(
+		targetEl?: HTMLElement | null,
+		targetScopeId?: number,
+	) {
+		const app = this as unknown as SetupAppContext & {
+			_boundGhostElements?: WeakSet<object>;
+		};
+		app._boundGhostElements ??= new WeakSet<object>();
+		const boundElements = app._boundGhostElements;
+		const bind = (el: HTMLElement | null | undefined, scopeId: number) => {
+			if (!el || !app.interactionManager || boundElements.has(el)) return;
+			boundElements.add(el);
 			app.interactionManager.setupDragging(
 				el,
 				(
@@ -163,7 +177,11 @@ export const setupMethods = {
 					y: number,
 					rect: unknown,
 					clickType?: "single" | "double",
-				) => app.onGhostClick(x, y, rect, scopeId, clickType),
+					device?: string,
+				) =>
+					device !== undefined
+						? app.onGhostClick(x, y, rect, scopeId, clickType, device)
+						: app.onGhostClick(x, y, rect, scopeId, clickType),
 				(x: number, y: number, rect: unknown) => {
 					void trackPartTransition(app, x, y, rect, scopeId);
 					return app.onGhostStroke(x, y, rect, scopeId);
@@ -229,6 +247,7 @@ export const setupMethods = {
 						),
 					onGhostWheel: (x: number, y: number, rect: unknown, delta: number) =>
 						app.onGhostWheel(x, y, rect, delta, scopeId),
+					scopeId,
 					onGhostDragStart: (x: number, y: number, rect: unknown) =>
 						app.onGhostDragStart(x, y, rect, scopeId),
 					onGhostDragEnd: (x: number, y: number, rect: unknown) =>
@@ -282,8 +301,24 @@ export const setupMethods = {
 				app.toggleMenu(e.screenX, e.screenY, scopeId);
 			});
 		};
-		bind(app.elements?.ghostDisplay, 0);
-		bind(app.elements?.keroDisplay, 1);
+		if (targetEl && typeof targetScopeId === "number") {
+			bind(targetEl, targetScopeId);
+			return;
+		}
+		bind(
+			app.elements?.ghostDisplay ??
+				(typeof document !== "undefined"
+					? document.getElementById("ghost-display")
+					: null),
+			0,
+		);
+		bind(
+			app.elements?.keroDisplay ??
+				(typeof document !== "undefined"
+					? document.getElementById("kero-display")
+					: null),
+			1,
+		);
 
 		const bindBalloon = (
 			el: HTMLElement | null | undefined,
@@ -348,6 +383,150 @@ export const setupMethods = {
 			(
 				this as unknown as import("../../../main.js").NanaiAndroidMascotApp
 			).toggleMenu(e.screenX || sX + rect.right, e.screenY || sY + rect.bottom);
+		});
+
+		const app =
+			this as unknown as import("../../../main.js").NanaiAndroidMascotApp;
+		const androidBtn = app.elements?.androidMenuBtn;
+		const androidPanel = app.elements?.androidMenuPanel;
+		const readScalePercent = (
+			settingKey: "shellScale" | "balloonScale",
+			legacyKey: string,
+		): number => {
+			const fromSettings = (
+				app.settings as Record<string, unknown> | undefined
+			)?.[settingKey];
+			const parsedSettings =
+				fromSettings !== undefined && fromSettings !== null
+					? Number.parseInt(String(fromSettings), 10)
+					: Number.NaN;
+			if (Number.isFinite(parsedSettings) && parsedSettings > 0) {
+				return parsedSettings;
+			}
+			try {
+				const raw =
+					localStorage.getItem(legacyKey) || localStorage.getItem(settingKey);
+				const parsed = raw ? Number.parseInt(raw, 10) : Number.NaN;
+				if (Number.isFinite(parsed) && parsed > 0) return parsed;
+			} catch (_e) {}
+			return 100;
+		};
+		const syncAndroidScaleLabels = () => {
+			const shellValEl = document.getElementById("android-shell-scale-value");
+			if (shellValEl) {
+				shellValEl.textContent = `${readScalePercent("shellScale", "nanai_shell_scale")}%`;
+			}
+			const balloonValEl = document.getElementById(
+				"android-balloon-scale-value",
+			);
+			if (balloonValEl) {
+				balloonValEl.textContent = `${readScalePercent("balloonScale", "nanai_balloon_scale")}%`;
+			}
+		};
+		const closeAndroidMenu = () => {
+			if (androidPanel) {
+				androidPanel.hidden = true;
+			}
+			androidBtn?.setAttribute("aria-expanded", "false");
+		};
+		androidBtn?.addEventListener("click", (e: MouseEvent) => {
+			e.stopPropagation();
+			if (!androidPanel) return;
+			const nextOpen = androidPanel.hidden;
+			if (nextOpen && app.elements?.menuContainer) {
+				app.elements.menuContainer.style.display = "none";
+			}
+			if (nextOpen) {
+				syncAndroidScaleLabels();
+			}
+			androidPanel.hidden = !nextOpen;
+			androidBtn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+		});
+		androidPanel?.addEventListener("click", (e: MouseEvent) => {
+			e.stopPropagation();
+			const scaleBtn = (e.target as HTMLElement | null)?.closest?.(
+				"[data-android-scale]",
+			) as HTMLElement | null;
+			const scaleSpec = scaleBtn?.dataset?.androidScale;
+			if (scaleSpec) {
+				const [kind, op] = scaleSpec.split(":");
+				const isBalloon = kind === "balloon";
+				const current = readScalePercent(
+					isBalloon ? "balloonScale" : "shellScale",
+					isBalloon ? "nanai_balloon_scale" : "nanai_shell_scale",
+				);
+				const nextRaw =
+					op === "100" ? 100 : current + (Number.parseInt(op, 10) || 0);
+				const next = Math.max(25, Math.min(300, nextRaw));
+				if (app.settings) {
+					(app.settings as Record<string, unknown>)[
+						isBalloon ? "balloonScale" : "shellScale"
+					] = String(next);
+					(app as { saveSettings?: () => void }).saveSettings?.();
+				}
+				void app.handleMenuAction(
+					isBalloon ? `balloon-scale-${next}` : `scale-${next}`,
+				);
+				syncAndroidScaleLabels();
+				return;
+			}
+
+			const target = (e.target as HTMLElement | null)?.closest?.(
+				"[data-android-action]",
+			) as HTMLElement | null;
+			const action = target?.dataset?.androidAction;
+			if (!action) return;
+			closeAndroidMenu();
+			switch (action) {
+				case "toggle-overlay": {
+					void (async () => {
+						try {
+							if (isOverlayWindow()) {
+								frontendLog("オーバーレイ表示を終了し、アプリ画面へ戻ります");
+								await invoke("setup_foreground_service", { enabled: false });
+								return;
+							}
+							const granted = await invoke<boolean>(
+								"get_overlay_permission_state",
+							).catch((err) => {
+								frontendLog(
+									`get_overlay_permission_state failed: ${err}`,
+									"warn",
+								);
+								return false;
+							});
+							if (!granted) {
+								frontendLog("オーバーレイ権限が未許可のため設定画面を開きます");
+								await invoke("request_overlay_permission");
+								return;
+							}
+							frontendLog("オーバーレイ表示へ切り替えます");
+							await invoke("setup_foreground_service", { enabled: true });
+						} catch (err) {
+							frontendLog(`toggle-overlay failed: ${err}`, "warn");
+							console.warn("toggle-overlay failed:", err);
+						}
+					})();
+					break;
+				}
+				case "import-nar":
+					void app.handleMenuAction("open-file");
+					break;
+				case "ghost-manager":
+					app.modalManager?.show("ghost-modal-content");
+					break;
+				case "balloon-manager":
+					app.modalManager?.show("balloon-modal-content");
+					break;
+				case "shell-scale-other":
+				case "balloon-scale-other":
+				case "reset-shell-position":
+				case "reset-balloon-position":
+				case "settings":
+				case "close-all":
+					void app.handleMenuAction(action);
+					break;
+			}
 		});
 
 		(
@@ -542,6 +721,70 @@ export const setupMethods = {
 			}
 		});
 
+		await listen("balloon-choice-selected", (event: unknown) => {
+			const payload = (
+				event as {
+					payload?: {
+						scopeId?: number;
+						choiceId?: string | null;
+						choiceText?: string | null;
+					};
+				}
+			)?.payload;
+			void dispatchBalloonChoice(
+				app as unknown as BalloonChoiceApp,
+				payload?.choiceId,
+				payload?.choiceText,
+			);
+		});
+
+		await listen("balloon-anchor-selected", (event: unknown) => {
+			const payload = (
+				event as {
+					payload?: {
+						scopeId?: number;
+						anchorId?: string | null;
+						anchorText?: string | null;
+					};
+				}
+			)?.payload;
+			void dispatchBalloonAnchor(
+				app as unknown as BalloonChoiceApp,
+				payload?.anchorId,
+				payload?.anchorText,
+			);
+		});
+
+		await listen("balloon-ready", (event: unknown) => {
+			const rawScope = (event as { payload?: { scopeId?: number } })?.payload
+				?.scopeId;
+			const scopeId =
+				typeof rawScope === "number" && Number.isFinite(rawScope)
+					? rawScope
+					: 0;
+			const textEl =
+				scopeId === 0
+					? app.elements?.balloonText ||
+						(typeof document !== "undefined"
+							? document.getElementById("balloon-text")
+							: null)
+					: scopeId === 1
+						? app.elements?.keroBalloonText ||
+							(typeof document !== "undefined"
+								? document.getElementById("kero-balloon-text")
+								: null)
+						: typeof document !== "undefined"
+							? document.getElementById(`char-balloon-text-${scopeId}`)
+							: null;
+			const html = textEl?.innerHTML || textEl?.textContent || "";
+			if (html.trim().length > 0) {
+				void emit(`update-balloon-content-${scopeId}`, {
+					html,
+					theme: app.currentBalloonTheme || "default",
+				});
+			}
+		});
+
 		await listen("request-subchar-image", (event: unknown) => {
 			const scopeId = (event as { payload?: { scopeId?: number } })?.payload
 				?.scopeId;
@@ -708,7 +951,12 @@ export const setupMethods = {
 			if (event.data?.type !== "menu-action") return;
 			const action = event.data.action;
 			if (action === "request-sync") {
-				const reqScope = event.data.payload?.scope ?? 0;
+				const activeHtmlScope = (app as { _activeHtmlMenuScope?: number })
+					._activeHtmlMenuScope;
+				const reqScope =
+					typeof activeHtmlScope === "number"
+						? activeHtmlScope
+						: (event.data.payload?.scope ?? 0);
 				app.syncMenuGhosts(reqScope);
 				return;
 			}

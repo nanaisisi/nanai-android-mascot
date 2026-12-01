@@ -278,4 +278,29 @@ pub unsafe extern "C" fn request(h: *mut c_void, len: *mut i32) -> *mut c_void {
         assert!(set_dll_directory(p));
         reset_dll_directory();
     }
+
+    #[test]
+    fn test_process_command_multibyte_utf8_over_100_bytes_no_panic() {
+        // バイトインデックス 100 が日本語 UTF-8 マルチバイト文字の途中に落ちるリクエストでもパニックしないこと
+        let payload = concat!(
+            "GET SHIORI/3.0\r\n",
+            "Charset: UTF-8\r\n",
+            "Sender: NanaiMascot\r\n",
+            "ID: OnChoiceSelectEx\r\n",
+            "Reference0: なんか話して\r\n",
+            "Reference1: AITALK\r\n\r\n"
+        );
+        assert!(payload.len() > 100);
+        assert!(!payload.is_char_boundary(100));
+
+        let mut stdout = Vec::new();
+        assert!(process_single_command(
+            2,
+            payload.as_bytes(),
+            &mut stdout,
+            load,
+            unload,
+            request
+        ));
+    }
 }

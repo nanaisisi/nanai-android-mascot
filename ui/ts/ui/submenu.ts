@@ -10,6 +10,7 @@ import {
 	isTauriAvailable,
 	listen,
 } from "../core/tauri-helper.js";
+import type { SubmenuSyncStatePatch } from "./context-menu-sync.js";
 import type {
 	BalloonMenuItem,
 	DressupMenuPayload,
@@ -20,7 +21,11 @@ import type {
 	MenuGhostItem,
 	MenuShellInput,
 } from "./renderers/menu-ghost-shell-renderer.js";
-import { renderSubmenuContent } from "./submenu-renderer.js";
+import {
+	type PluginMenuItem,
+	renderSubmenuContent,
+} from "./submenu-renderer.js";
+import { submenuStore } from "./submenu-store.js";
 import { applyShellMenuTheme } from "./submenu-theme.js";
 
 interface TauriSubmenuEvent<T> {
@@ -32,7 +37,9 @@ interface SubmenuSyncGhostsPayload {
 	currentGhost?: MenuGhostItem | string | null;
 	shells?: MenuShellInput[];
 	currentShell?: string | null;
+	shioriMenuTheme?: Record<string, string> | null;
 	recentGhosts?: RecentGhostInput[];
+	plugins?: PluginMenuItem[];
 	dressup?: DressupMenuPayload | null;
 	scope?: number;
 }
@@ -40,6 +47,7 @@ interface SubmenuSyncGhostsPayload {
 interface SubmenuSyncShellsPayload {
 	shells?: MenuShellInput[];
 	currentShell?: string | null;
+	shioriMenuTheme?: Record<string, string> | null;
 }
 
 /**
@@ -50,15 +58,6 @@ interface SubmenuSyncShellsPayload {
  */
 
 let currentSubmenuType = "ghost";
-let cachedGhosts: MenuGhostInput[] = [];
-let currentGhostName: string | null = null;
-let cachedShells: MenuShellInput[] = [];
-let currentShellName: string | null = null;
-let cachedDressup: DressupMenuPayload | null = null;
-let dressupScope = 0;
-let cachedBalloons: BalloonMenuItem[] = [];
-let currentBalloonTheme: string | null = null;
-let cachedRecentGhosts: RecentGhostInput[] = [];
 
 /**
  * サブメニューのアクションをイベントとして送信
@@ -90,7 +89,9 @@ async function dispatchSubmenuAction(action: string, payload: unknown = null) {
 	}
 }
 
-function renderContent() {
+function renderContent(options: { syncShow?: boolean } = {}) {
+	const state = submenuStore.getState();
+	let currentBalloonTheme = state.currentBalloonTheme;
 	if (!currentBalloonTheme) {
 		try {
 			currentBalloonTheme =
@@ -100,20 +101,89 @@ function renderContent() {
 		} catch (_e) {
 			currentBalloonTheme = "nam";
 		}
+		submenuStore.update({ currentBalloonTheme });
 	}
 	renderSubmenuContent({
 		currentSubmenuType,
-		cachedGhosts,
-		currentGhostName,
-		cachedShells,
-		currentShellName,
-		cachedDressup,
-		dressupScope,
-		cachedBalloons,
+		cachedGhosts: state.ghosts,
+		currentGhostName: state.currentGhostName,
+		cachedShells: state.shells,
+		currentShellName: state.currentShellName,
+		cachedDressup: submenuStore.getDressup(),
+		dressupScope: state.dressupScope,
+		cachedBalloons: state.balloons,
 		currentBalloonTheme,
-		cachedRecentGhosts,
+		cachedRecentGhosts: state.recentGhosts,
+		cachedPlugins: state.plugins,
 		dispatchSubmenuAction,
 	});
+	if (options.syncShow) {
+		void adjustSubmenuWindowSize(true, true);
+	} else {
+		scheduleSubmenuWindowResize(false, false);
+	}
+}
+
+let lastSubmenuWidth: number | null = null;
+let lastSubmenuHeight: number | null = null;
+
+export function computeSubmenuWindowSize(): {
+	width: number;
+	height: number;
+} | null {
+	const container = document.getElementById("submenu-content");
+	const rect =
+		container?.getBoundingClientRect?.() ||
+		document.body?.getBoundingClientRect?.();
+	if (!rect || rect.width <= 0 || rect.height <= 0) {
+		return null;
+	}
+	const width = Math.min(360, Math.max(120, Math.ceil(rect.width)));
+	const height = Math.min(520, Math.max(32, Math.ceil(rect.height)));
+	return { width, height };
+}
+
+export async function adjustSubmenuWindowSize(force = false, show = false) {
+	if (!isTauriAvailable()) return;
+	const measured = computeSubmenuWindowSize();
+	const size = measured ?? (show ? { width: 220, height: 320 } : null);
+	if (!size) return;
+	if (
+		!force &&
+		!show &&
+		lastSubmenuWidth === size.width &&
+		lastSubmenuHeight === size.height
+	) {
+		return;
+	}
+	try {
+		await invoke("resize_submenu_window", {
+			width: size.width,
+			height: size.height,
+			show,
+		});
+		lastSubmenuWidth = size.width;
+		lastSubmenuHeight = size.height;
+	} catch (e) {
+		console.warn("Failed to resize submenu window:", e);
+	}
+}
+
+export function scheduleSubmenuWindowResize(force = false, show = false) {
+	if (typeof requestAnimationFrame === "function") {
+		requestAnimationFrame(() => {
+			void adjustSubmenuWindowSize(force, show);
+		});
+	} else {
+		void adjustSubmenuWindowSize(force, show);
+	}
+}
+
+if (isTauriAvailable() && typeof ResizeObserver !== "undefined") {
+	const observer = new ResizeObserver(() => {
+		scheduleSubmenuWindowResize(false, false);
+	});
+	observer.observe(document.body);
 }
 
 if (isTauriAvailable()) {
@@ -121,11 +191,11 @@ if (isTauriAvailable()) {
 		const event = rawEvent as TauriSubmenuEvent<{ type?: string } | null>;
 		if (event.payload?.type) {
 			currentSubmenuType = event.payload.type;
-			renderContent();
+			renderContent({ syncShow: true });
 			if (
 				(currentSubmenuType === "ghost" ||
 					currentSubmenuType === "call-ghost") &&
-				cachedGhosts.length === 0
+				submenuStore.getState().ghosts.length === 0
 			) {
 				void emit("menu-action", { action: "request-sync" });
 				invoke("scan_ghosts", {
@@ -137,9 +207,11 @@ if (isTauriAvailable()) {
 							typeof res === "object" &&
 							Array.isArray((res as { ghosts?: unknown[] }).ghosts) &&
 							(res as { ghosts: unknown[] }).ghosts.length > 0 &&
-							cachedGhosts.length === 0
+							submenuStore.getState().ghosts.length === 0
 						) {
-							cachedGhosts = (res as { ghosts: MenuGhostInput[] }).ghosts;
+							submenuStore.update({
+								ghosts: (res as { ghosts: MenuGhostInput[] }).ghosts,
+							});
 							renderContent();
 						}
 					})
@@ -153,26 +225,37 @@ if (isTauriAvailable()) {
 			rawEvent as TauriSubmenuEvent<SubmenuSyncGhostsPayload | null>;
 		const data = event.payload;
 		if (data) {
-			cachedGhosts = data.ghosts || [];
-			currentGhostName =
+			const currentGhostName =
 				typeof data.currentGhost === "string"
 					? data.currentGhost
 					: (data.currentGhost?.name ?? null);
-			cachedShells = data.shells || [];
-			currentShellName = data.currentShell ?? null;
-			cachedRecentGhosts = data.recentGhosts || [];
-			if (data.dressup) {
-				cachedDressup = data.dressup;
+			const patch: SubmenuSyncStatePatch = {
+				ghosts: data.ghosts || [],
+				currentGhostName,
+				shells: data.shells || [],
+				currentShellName: data.currentShell ?? null,
+				recentGhosts: data.recentGhosts || [],
+			};
+			if (Array.isArray(data.plugins)) {
+				patch.plugins = data.plugins;
 			}
 			if (typeof data.scope === "number") {
-				dressupScope = data.scope;
+				patch.dressupScope = data.scope;
 			}
+			if (data.dressup) {
+				patch.dressup = data.dressup;
+			}
+			submenuStore.update(patch);
 			const activeShell =
 				data.shells?.find(
 					(s) =>
 						typeof s === "object" && s !== null && s.name === data.currentShell,
 				) || data.shells?.[0];
-			applyShellMenuTheme(activeShell);
+			applyShellMenuTheme(
+				activeShell,
+				data.shioriMenuTheme,
+				submenuStore.getState().dressupScope,
+			);
 			renderContent();
 		}
 	});
@@ -182,27 +265,30 @@ if (isTauriAvailable()) {
 			rawEvent as TauriSubmenuEvent<SubmenuSyncShellsPayload | null>;
 		const data = event.payload;
 		if (data) {
-			cachedShells = data.shells || cachedShells;
-			currentShellName = data.currentShell || currentShellName;
+			const prev = submenuStore.getState();
+			const shells = data.shells || prev.shells;
+			const currentShellName = data.currentShell || prev.currentShellName;
+			submenuStore.update({ shells, currentShellName });
 			const activeShell =
-				cachedShells?.find(
+				shells?.find(
 					(s) =>
 						typeof s === "object" && s !== null && s.name === currentShellName,
-				) || cachedShells?.[0];
-			applyShellMenuTheme(activeShell);
+				) || shells?.[0];
+			applyShellMenuTheme(activeShell, data.shioriMenuTheme, prev.dressupScope);
 			renderContent();
 		}
 	});
 
 	listen("sync-balloons", (rawEvent) => {
 		const event = rawEvent as TauriSubmenuEvent<BalloonMenuItem[] | null>;
-		cachedBalloons = event.payload || [];
+		submenuStore.update({ balloons: event.payload || [] });
 		renderContent();
 	});
 
 	listen("sync-theme", (rawEvent) => {
 		const event = rawEvent as TauriSubmenuEvent<string | null | undefined>;
-		currentBalloonTheme = event.payload || null;
+		const currentBalloonTheme = event.payload || null;
+		submenuStore.update({ currentBalloonTheme });
 		document.documentElement.setAttribute(
 			"data-balloon-theme",
 			currentBalloonTheme || "",
@@ -225,7 +311,7 @@ if (isTauriAvailable()) {
 				? event.payload
 				: parseInt(String(event.payload), 10);
 		if (!Number.isNaN(scope)) {
-			dressupScope = scope;
+			submenuStore.update({ dressupScope: scope });
 			if (currentSubmenuType === "dressup") {
 				renderContent();
 			}

@@ -87,6 +87,17 @@ export interface WindowGestureOptions {
 	onUserScaleChange: (newScale: number) => void;
 }
 
+function isInteractiveBalloonTarget(
+	target: EventTarget | null | undefined,
+): boolean {
+	const el = target as Element | null;
+	return Boolean(
+		el?.closest?.(
+			".balloon-choice-btn, .balloon-anchor, button, a, input, textarea",
+		),
+	);
+}
+
 /**
  * バルーンウィンドウのマウス・タッチジェスチャーを設定
  * @param {HTMLElement | null} balloonBox
@@ -226,7 +237,8 @@ export function setupWindowGestures(
 	}
 
 	// バルーン本体のクリックでスキップまたは改ページ通知
-	balloonBox.addEventListener("click", () => {
+	balloonBox.addEventListener("click", (e?: MouseEvent) => {
+		if (isInteractiveBalloonTarget(e?.target)) return;
 		void emit("balloon-clicked", { scopeId });
 	});
 
@@ -274,8 +286,9 @@ export function setupWindowGestures(
 	}
 
 	// ドラッグ移動 (Tauri v2 startDragging)
-	balloonBox.addEventListener("mousedown", (e: MouseEvent) => {
-		if (e.button === 0 && !getIsBalloonDontMove()) {
+	balloonBox.addEventListener("mousedown", (e?: MouseEvent) => {
+		if (isInteractiveBalloonTarget(e?.target)) return;
+		if (e && e.button === 0 && !getIsBalloonDontMove()) {
 			isDragging = true;
 			dragStartBalloonPos = null;
 			lastRenderedOffset = null;
@@ -332,7 +345,8 @@ export function setupWindowGestures(
 
 	balloonBox.addEventListener(
 		"touchstart",
-		(e: TouchEvent) => {
+		(e?: TouchEvent) => {
+			if (!e || isInteractiveBalloonTarget(e.target)) return;
 			if (e.touches.length === 1) {
 				const now = Date.now();
 				// ダブルタップでバルーン倍率切替 (100% <-> 125%)

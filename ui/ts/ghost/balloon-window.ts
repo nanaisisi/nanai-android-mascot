@@ -6,6 +6,7 @@
 import {
 	emit,
 	invoke,
+	isOverlayWindow,
 	isTauriAvailable,
 	listen,
 } from "../core/tauri-helper.js";
@@ -380,6 +381,10 @@ export function initBalloonWindow() {
 	currentSide = "auto";
 	applyingKey = null;
 
+	if (typeof document !== "undefined" && isOverlayWindow()) {
+		document.documentElement?.setAttribute?.("data-overlay", "1");
+	}
+
 	const balloonBox = document.getElementById("balloon-box");
 	const balloonText = document.getElementById("balloon-text");
 
@@ -419,18 +424,16 @@ export function initBalloonWindow() {
 
 	if (!isTauriAvailable()) return;
 
-	void listen(`update-balloon-content-${scopeId}`, (event: unknown) => {
-		const ev = event as {
-			payload?: {
-				html?: string;
-				theme?: string;
-				balloonId?: number | null;
-				side?: BalloonSide;
-				isSstp?: boolean;
-				sstp?: boolean;
-			};
-		};
-		const { html, theme, balloonId, side, isSstp, sstp } = ev.payload || {};
+	const applyBalloonContentUpdate = (payload?: {
+		scopeId?: number;
+		html?: string;
+		theme?: string;
+		balloonId?: number | null;
+		side?: BalloonSide;
+		isSstp?: boolean;
+		sstp?: boolean;
+	}) => {
+		const { html, theme, balloonId, side, isSstp, sstp } = payload || {};
 		const hasTheme = typeof theme === "string" && theme.length > 0;
 		const hasBalloonId = typeof balloonId === "number" || balloonId === null;
 		const hasSide = isValidBalloonSide(side);
@@ -495,6 +498,40 @@ export function initBalloonWindow() {
 				updateBalloonScrollArrows(balloonBox, targetText);
 			}
 		}
+	};
+
+	void listen(`update-balloon-content-${scopeId}`, (event: unknown) => {
+		const ev = event as {
+			payload?: {
+				html?: string;
+				theme?: string;
+				balloonId?: number | null;
+				side?: BalloonSide;
+				isSstp?: boolean;
+				sstp?: boolean;
+			};
+		};
+		applyBalloonContentUpdate(ev.payload);
+	});
+
+	void listen("balloon-update", (event: unknown) => {
+		const ev = event as {
+			payload?: {
+				scopeId?: number;
+				html?: string;
+				theme?: string;
+				balloonId?: number | null;
+				side?: BalloonSide;
+				isSstp?: boolean;
+				sstp?: boolean;
+			};
+		};
+		const payload = ev.payload;
+		if (!payload) return;
+		if (payload.scopeId !== undefined && Number(payload.scopeId) !== scopeId) {
+			return;
+		}
+		applyBalloonContentUpdate(payload);
 	});
 
 	void listen("balloon-state-changed", (event: unknown) => {

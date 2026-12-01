@@ -7,7 +7,7 @@
 
 use parking_lot::{Mutex, MutexGuard};
 use std::ffi::{CStr, CString};
-use std::os::raw::{c_char, c_int, c_long};
+use std::os::raw::{c_char, c_int, c_long, c_void};
 use std::sync::LazyLock;
 
 // YAYA C++関数への外部宣言
@@ -18,13 +18,14 @@ unsafe extern "C" {
     fn yaya_set_directory(dir: *const c_char) -> c_int;
 
     // SHIORI/3.0標準関数（YAYA C++実装）
-    fn yaya_load(h: c_long, length: c_long) -> c_int;
+    fn yaya_load(h: *mut c_void, length: c_long) -> c_int;
     fn yaya_unload() -> c_int;
-    fn yaya_request(h: c_long, length: *mut c_long) -> *mut c_char;
+    fn yaya_request(h: *mut c_void, length: *mut c_long) -> *mut c_char;
 
     // YAYA特殊関数
     fn yaya_get_version() -> *const c_char;
     fn yaya_set_encoding(encoding: c_int) -> c_int;
+    fn yaya_free_string(str_ptr: *mut c_char);
 }
 
 // SATORIYA関数への外部宣言（将来実装用）
@@ -67,7 +68,10 @@ impl YayaEngine {
     pub fn initialize(ghost_dir: &str) -> Result<(), String> {
         let mut state = SHIORI_STATE.lock();
 
-        if state.initialized && state.engine == EngineType::YAYA {
+        if state.initialized
+            && state.engine == EngineType::YAYA
+            && state.ghost_path.as_deref() == Some(ghost_dir)
+        {
             return Ok(());
         }
 
@@ -112,7 +116,7 @@ impl YayaEngine {
         }
 
         unsafe {
-            let result = yaya_load(0, 0);
+            let result = yaya_load(std::ptr::null_mut(), 0);
             Ok(result)
         }
     }
@@ -142,8 +146,8 @@ impl YayaEngine {
         let input_cstr = CString::new(input).map_err(|_| "Invalid input string")?;
 
         unsafe {
-            let mut output_length: c_long = 0;
-            let input_ptr = input_cstr.as_ptr() as c_long;
+            let mut output_length: c_long = input_cstr.as_bytes().len() as c_long;
+            let input_ptr = input_cstr.as_ptr() as *mut c_void;
 
             let output_ptr = yaya_request(input_ptr, &mut output_length);
 
@@ -151,8 +155,15 @@ impl YayaEngine {
                 return Err("YAYA request failed".to_string());
             }
 
-            let output_cstr = CStr::from_ptr(output_ptr);
-            let output = output_cstr.to_string_lossy().into_owned();
+            let output = if output_length > 0 {
+                let bytes =
+                    std::slice::from_raw_parts(output_ptr.cast::<u8>(), output_length as usize);
+                String::from_utf8_lossy(bytes).into_owned()
+            } else {
+                let output_cstr = CStr::from_ptr(output_ptr);
+                output_cstr.to_string_lossy().into_owned()
+            };
+            yaya_free_string(output_ptr);
 
             Ok(output)
         }
@@ -288,6 +299,62 @@ impl IntegratedShiori {
             EngineType::YAYA => YayaEngine::finalize(),
             EngineType::SATORIYA => Ok(()), // 未実装
             EngineType::None => Ok(()),
+        }
+    }
+}
+
+/// `ShioriEngine` トレイトを実装する静的リンク YAYA ラッパー
+pub struct YayaStaticShioriEngine {
+    loaded: bool,
+}
+
+impl YayaStaticShioriEngine {
+    pub fn new() -> Self {
+        Self { loaded: false }
+    }
+}
+
+impl Default for YayaStaticShioriEngine {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl crate::ui_adapter::shiori::ShioriEngine for YayaStaticShioriEngine {
+    fn load(&mut self, dir_path: &std::path::Path) -> Result<(), String> {
+        let dir_str = dir_path.to_string_lossy();
+        YayaEngine::initialize(&dir_str)?;
+        let res = YayaEngine::load()?;
+        if res == 0 {
+            let _ = YayaEngine::finalize();
+            return Err(format!("yaya_load returned 0 for {dir_str}"));
+        }
+        self.loaded = true;
+        Ok(())
+    }
+
+    fn request(&self, request_str: &str) -> Result<String, String> {
+        if !self.loaded {
+            return Err("YayaStaticShioriEngine is not loaded".to_string());
+        }
+        YayaEngine::request(request_str)
+    }
+
+    fn unload(&mut self) -> Result<(), String> {
+        self.loaded = false;
+        let _ = YayaEngine::unload();
+        YayaEngine::finalize()
+    }
+
+    fn is_loaded(&self) -> bool {
+        self.loaded
+    }
+
+    fn lifecycle_state(&self) -> crate::ui_adapter::shiori::ShioriLifecycleState {
+        if self.loaded {
+            crate::ui_adapter::shiori::ShioriLifecycleState::Active
+        } else {
+            crate::ui_adapter::shiori::ShioriLifecycleState::Unloaded
         }
     }
 }

@@ -3,10 +3,18 @@
  * @file ghost-surface.js
  * @brief サーフィスおよびキャラクター表示メソッド (GhostController mixin)
  */
+import { applyCharacterScaleToDom } from "../core/app-settings.js";
 import { AppConfig } from "../core/config.js";
+import {
+	applyAnimatedElementsCursor,
+	type CursorAssetData,
+	stopAnimatedCursor,
+} from "../core/cursor-animator.js";
 import {
 	convertFileSrc,
 	invoke,
+	isNativeMultiWindow,
+	isOverlayWindow,
 	isTauriAvailable,
 } from "../core/tauri-helper.js";
 import { showBalloonContextMenu } from "../ui/balloon-context-menu.js";
@@ -46,22 +54,6 @@ export const ghostSurfaceMethods = {
 			`${AppConfig.paths.defaultGhostDir}/${ghostName}`;
 		const shell = this.currentShell || AppConfig.paths.fallbackShellName;
 
-		// WASM (descript準拠) またはサーフェス定義から所属スコープIDを解決
-		const parsedSurfaceNum = parseInt(String(surfaceId), 10);
-		if (!Number.isNaN(parsedSurfaceNum) && scopeId === 0) {
-			const inferredScope = this.app?.wasmBridge?.resolveScopeForSurface
-				? this.app.wasmBridge.resolveScopeForSurface(parsedSurfaceNum)
-				: parsedSurfaceNum < 100
-					? 0
-					: Math.floor(parsedSurfaceNum / 100);
-			if (inferredScope > 0) {
-				scopeId = inferredScope;
-				console.log(
-					`🔍 [Surface/WASM] サーフィス番号 ${surfaceId} から descript 準拠でスコープ ${scopeId} を解決しました`,
-				);
-			}
-		}
-
 		console.log(
 			`🖼️ [Surface] updateSurface 呼び出し: scope=${scopeId}, surface=${surfaceId}, ghost=${ghostName}, shell=${shell}, tauri=${isTauriAvailable()}`,
 		);
@@ -72,7 +64,7 @@ export const ghostSurfaceMethods = {
 					selector: "#sakura-placeholder img",
 					placeholder: byId("sakura-placeholder"),
 					container: byId("ghost-display"),
-					slot: byId("ghost-container"),
+					slot: byId("ghost-container") || byId("sakura-slot"),
 					fallbackSurface: 0,
 					isMain: true,
 				};
@@ -191,7 +183,13 @@ export const ghostSurfaceMethods = {
 			return;
 		}
 
-		if (isTauriAvailable()) {
+		// Androidオーバーレイでは scope 0 がメインオーバーレイWebView自身に描画されるため、
+		// 別ウィンドウへ委譲するのは scope >= 1 のみとする
+		const useMultiWindow =
+			isTauriAvailable() &&
+			isNativeMultiWindow() &&
+			!(isOverlayWindow() && scopeId === 0);
+		if (useMultiWindow) {
 			if (slot) slot.style.display = "none";
 			if (container) container.style.display = "none";
 			// 既存のウィンドウが開いていない初回等の初期化時のみshow_subchar_windowを先行要求
@@ -233,21 +231,33 @@ export const ghostSurfaceMethods = {
 					() => null,
 				);
 
-			return await Promise.all([load(surfaceId), loadPna(surfaceId)])
-				.then(([dataUrl, pnaUrl]) => {
-					console.log(
-						`✨ [Surface] Tauri サーフィスアセットロード成功: scope=${scopeId}, surface=${surfaceId}, hasData=${Boolean(dataUrl)}`,
-					);
-					return applyImageSrc(dataUrl, null, pnaUrl);
-				})
-				.catch(async (err) => {
+			let tauriResult = null;
+			try {
+				const [dataUrl, pnaUrl] = await Promise.all([
+					load(surfaceId),
+					loadPna(surfaceId),
+				]);
+				console.log(
+					`✨ [Surface] Tauri サーフィスアセットロード成功: scope=${scopeId}, surface=${surfaceId}, hasData=${Boolean(dataUrl)}`,
+				);
+				tauriResult = await applyImageSrc(dataUrl, null, pnaUrl);
+			} catch (err) {
+				const sm = this.app?.surfaceManager;
+				const hasElements = Boolean(
+					sm?.elements?.[String(surfaceId)]?.length ||
+						sm?.shellManifest?.surfaces?.[String(surfaceId)]?.elements?.length,
+				);
+				if (hasElements) {
+					tauriResult = await applyImageSrc("", null, null);
+				}
+				if (!tauriResult) {
 					console.warn(
 						`⚠️ [Surface] load_surface_image 失敗 (scope=${scopeId}, surface=${surfaceId})、フォールバック(${fallbackSurface})へ移行:`,
 						err,
 					);
 					try {
 						const fallbackUrl = await load(fallbackSurface);
-						return await applyImageSrc(fallbackUrl);
+						tauriResult = await applyImageSrc(fallbackUrl);
 					} catch (_err) {
 						console.error(
 							`❌ [Surface] サーフィスフォールバックも失敗 (scope=${scopeId}, fallback=${fallbackSurface}):`,
@@ -257,7 +267,43 @@ export const ghostSurfaceMethods = {
 						if (!isMain && slot) slot.style.display = "none";
 						return null;
 					}
-				});
+				}
+			}
+
+			if (!isAnimationFrame && this.app) {
+				applyCharacterScaleToDom(this.app);
+				if (isOverlayWindow() && scopeId === 0 && container) {
+					const fitW = Math.round(
+						Number.parseFloat(container.style.width) ||
+							container.clientWidth ||
+							180,
+					);
+					const fitH = Math.round(
+						Number.parseFloat(container.style.height) ||
+							container.clientHeight ||
+							320,
+					);
+					if (fitW > 0 && fitH > 0) {
+						void invoke("resize_overlay_window", {
+							width: fitW,
+							height: fitH,
+						}).catch(() => {});
+					}
+				}
+			}
+			if (!useMultiWindow) {
+				await notifySurfaceChangeEvents(
+					this,
+					scopeId,
+					surfaceId,
+					img,
+					isAnimationFrame,
+				);
+				if (this.currentGhost) {
+					this.currentGhost.currentSurface = surfaceId;
+				}
+			}
+			return tauriResult;
 		}
 
 		const imgUrl = convertFileSrc(
@@ -273,6 +319,9 @@ export const ghostSurfaceMethods = {
 			`${ghostPath}/shell/${shell}/surface${fallbackSurface}.svg`,
 		);
 		const result = await applyImageSrc(imgUrl, fallbackSvgUrl, pnaUrl);
+		if (!isAnimationFrame && this.app) {
+			applyCharacterScaleToDom(this.app);
+		}
 
 		// サーフィス切り替え完了時、UKADOC OnSurfaceChange / OnOtherSurfaceChange を通知
 		await notifySurfaceChangeEvents(
@@ -305,11 +354,42 @@ export const ghostSurfaceMethods = {
 		)
 			return;
 		const cursors = this.currentGhost?.assets?.cursors;
-		const cursorValue =
-			Array.isArray(cursors) && cursors.length > 0
-				? `url("${convertFileSrc(cursors[0])}"), auto`
-				: "";
 		const slots = document.querySelectorAll<HTMLElement>(".character-slot");
+		if (!Array.isArray(cursors) || cursors.length === 0) {
+			stopAnimatedCursor("ghost-slot-cursor");
+			for (const slot of slots) {
+				slot.style.cursor = "";
+			}
+			return;
+		}
+		if (globalThis.__TAURI__) {
+			void invoke<CursorAssetData | null>("load_cursor_asset", {
+				baseKind: "path",
+				file: cursors[0],
+			})
+				.then((asset) => {
+					if (asset && Array.isArray(asset.frames) && asset.frames.length > 0) {
+						applyAnimatedElementsCursor(
+							"ghost-slot-cursor",
+							slots,
+							asset.frames,
+						);
+						return;
+					}
+					const fallback = `url("${convertFileSrc(cursors[0])}"), auto`;
+					for (const slot of slots) {
+						slot.style.cursor = fallback;
+					}
+				})
+				.catch(() => {
+					const fallback = `url("${convertFileSrc(cursors[0])}"), auto`;
+					for (const slot of slots) {
+						slot.style.cursor = fallback;
+					}
+				});
+			return;
+		}
+		const cursorValue = `url("${convertFileSrc(cursors[0])}"), auto`;
 		for (const slot of slots) {
 			slot.style.cursor = cursorValue;
 		}

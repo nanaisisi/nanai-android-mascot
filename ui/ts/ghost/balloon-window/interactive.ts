@@ -17,9 +17,13 @@ export function setupInteractiveElements(
 
 	// 選択肢ボタン (\q)
 	balloonText.querySelectorAll(".balloon-choice-btn").forEach((btn) => {
+		const btnEl = btn as HTMLElement;
+		if (btnEl.dataset?.choiceBound === "1") return;
+		if (btnEl.dataset) btnEl.dataset.choiceBound = "1";
 		btn.addEventListener("click", (e: Event) => {
 			e.stopPropagation();
-			const choiceId = btn.getAttribute("data-choice-id");
+			const choiceId =
+				btn.getAttribute("data-choice-id") ?? btn.getAttribute("data-id") ?? "";
 			const choiceText = btn.textContent;
 			void emit("balloon-choice-selected", {
 				scopeId,
@@ -31,10 +35,21 @@ export function setupInteractiveElements(
 
 	// アンカーリンク (\_a)
 	balloonText.querySelectorAll(".balloon-anchor").forEach((anchor) => {
+		const anchorEl = anchor as HTMLElement;
+		if (anchorEl.dataset?.anchorBound === "1") return;
+		if (anchorEl.dataset) anchorEl.dataset.anchorBound = "1";
 		anchor.addEventListener("click", (e: Event) => {
+			e.preventDefault?.();
 			e.stopPropagation();
-			const anchorId = anchor.getAttribute("data-anchor-id");
-			void emit("balloon-anchor-selected", { scopeId, anchorId });
+			const anchorId =
+				anchor.getAttribute("data-anchor-id") ??
+				anchor.getAttribute("data-id") ??
+				"";
+			void emit("balloon-anchor-selected", {
+				scopeId,
+				anchorId,
+				anchorText: anchor.textContent,
+			});
 		});
 	});
 }

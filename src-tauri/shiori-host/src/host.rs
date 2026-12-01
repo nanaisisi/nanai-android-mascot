@@ -21,7 +21,8 @@ pub fn load_and_run(dll: &str, stdin: &mut impl Read, stdout: &mut impl Write) -
         let a: LoadFn = if let Ok(sym) = lib.get::<LoadFn>(b"loadu") {
             *sym
         } else {
-            *lib.get::<LoadFn>(b"load").expect("neither loadu nor load found")
+            *lib.get::<LoadFn>(b"load")
+                .expect("neither loadu nor load found")
         };
         let b: Symbol<UnloadFn> = lib.get(b"unload").expect("unload");
         let c: Symbol<RequestFn> = lib.get(b"request").expect("request");

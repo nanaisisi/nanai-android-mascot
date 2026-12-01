@@ -5,6 +5,7 @@ import {
 import { showDevPalette } from "../../ui/dev-palette.js";
 import { AppConfig } from "../config.js";
 import { invoke, isTauriAvailable } from "../tauri-helper.js";
+import { confirmBalloonSwitch } from "./balloon-recommend-guard.js";
 import { handleSystemMenuAction } from "./menu-action-system.js";
 
 /** SHIORIイベントへ単純転送するアクション */
@@ -362,6 +363,8 @@ export function handleMenuActionImpl(
 			if (el.style) {
 				el.style.left = "";
 				el.style.top = "";
+				el.style.right = "";
+				el.style.bottom = "";
 				el.style.transform = "";
 				el.style.margin = "";
 			}
@@ -408,6 +411,8 @@ export function handleMenuActionImpl(
 				if (bEl?.style) {
 					bEl.style.left = "";
 					bEl.style.top = "";
+					bEl.style.right = "";
+					bEl.style.bottom = "";
 					bEl.style.transform = "";
 				}
 			});
@@ -469,8 +474,12 @@ export function handleMenuActionImpl(
 		return context.cycleBalloonTheme?.();
 	if (action.startsWith("balloon-theme-")) {
 		const theme = action.replace("balloon-theme-", "");
-		context.setBalloonTheme?.(theme);
-		return;
+		return confirmBalloonSwitch(
+			context.ghostController?.currentGhost?.name,
+			theme,
+		).then((ok) => {
+			if (ok) context.setBalloonTheme?.(theme);
+		});
 	}
 	if (action.startsWith("scale-"))
 		return context.applyShellScaleAction?.(action);

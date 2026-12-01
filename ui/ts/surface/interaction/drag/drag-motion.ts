@@ -7,6 +7,8 @@ import {
 } from "@tauri-apps/api/window";
 import {
 	getCurrentWindowPosition,
+	isAndroidMobile,
+	isOverlayIpcAvailable,
 	isTauriAvailable,
 	moveCurrentWindowBy,
 } from "../../../core/tauri-helper.js";
@@ -87,6 +89,8 @@ export function createNativeDragSession() {
 		return (
 			eventType === "mousedown" &&
 			isTauriAvailable() &&
+			!isAndroidMobile() &&
+			!isOverlayIpcAvailable() &&
 			!navigator.userAgent.includes("Android")
 		);
 	};

@@ -1,5 +1,10 @@
-use crate::ui_adapter::shiori::ShioriEngine;
 use tauri::Manager;
+
+static ON_SHUTDOWN_HOOK: std::sync::OnceLock<fn()> = std::sync::OnceLock::new();
+
+pub(crate) fn register_shutdown_hook(hook: fn()) {
+    let _ = ON_SHUTDOWN_HOOK.set(hook);
+}
 
 /// デバッグ用のテストコマンド
 #[tauri::command]
@@ -33,6 +38,10 @@ pub fn shutdown_application(app_handle: &tauri::AppHandle) {
     let mut engines = state.ghost_engines.lock();
     for (_, mut engine) in engines.drain() {
         let _ = engine.unload();
+    }
+
+    if let Some(hook) = ON_SHUTDOWN_HOOK.get() {
+        hook();
     }
 
     #[cfg(windows)]

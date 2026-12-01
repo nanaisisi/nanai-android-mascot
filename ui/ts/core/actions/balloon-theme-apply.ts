@@ -31,6 +31,7 @@ export interface BalloonThemeManagerInterface {
 				beforeY: number,
 			) => unknown;
 			sendShioriEvent?: (event: string, args?: string[]) => unknown;
+			sendSelfInfoNotify?: () => Promise<unknown>;
 			[key: string]: unknown;
 		};
 		showBalloon?: (message: string) => unknown;
@@ -59,6 +60,12 @@ export function applyBalloonScale(
 		rawScale = actionOrScale;
 	} else if (BALLOON_SCALE_MAP[actionOrScale]) {
 		rawScale = parseFloat(BALLOON_SCALE_MAP[actionOrScale]) || 1;
+	} else if (actionOrScale.startsWith("balloon-scale-")) {
+		const pct = Number.parseInt(
+			actionOrScale.replace("balloon-scale-", ""),
+			10,
+		);
+		rawScale = Number.isFinite(pct) && pct > 0 ? pct / 100 : 1;
 	} else {
 		rawScale = parseFloat(actionOrScale) || 1;
 	}
@@ -80,16 +87,32 @@ export function applyBalloonScale(
 	const dpiScale = manager.dpiScale || manager.app?.balloonDpiScale || 1;
 	const finalScale = +(scale * dpiScale).toFixed(4);
 	const percent = Math.round(scale * 100);
+	if (manager.app?.settings) {
+		(manager.app.settings as Record<string, unknown>).balloonScale =
+			String(percent);
+		(manager.app as { saveSettings?: () => void }).saveSettings?.();
+	}
 
 	if (typeof document !== "undefined") {
 		const root = document.documentElement;
 		if (root) {
 			root.style.setProperty("--balloon-user-scale", String(scale));
 		}
-		const balloonEl = document.querySelector(".balloon") as HTMLElement | null;
-		if (balloonEl?.style) {
-			balloonEl.style.transform = `scale(${finalScale})`;
-			balloonEl.style.transformOrigin = "top left";
+		if (typeof document.querySelectorAll === "function") {
+			for (const balloonEl of document.querySelectorAll<HTMLElement>(
+				".balloon",
+			)) {
+				balloonEl.style.transform = `scale(${finalScale})`;
+				balloonEl.style.transformOrigin = "top left";
+			}
+		} else {
+			const balloonEl = document.querySelector(
+				".balloon",
+			) as HTMLElement | null;
+			if (balloonEl?.style) {
+				balloonEl.style.transform = `scale(${finalScale})`;
+				balloonEl.style.transformOrigin = "top left";
+			}
 		}
 	}
 
@@ -128,6 +151,75 @@ export function applyBalloonScale(
 	return { scale, finalScale, percent };
 }
 
+export function computeProportionalBalloonDimensions(
+	naturalWidth: number,
+	naturalHeight: number,
+	viewportWidth = 0,
+	viewportHeight = 0,
+): { width: number; height: number } {
+	if (naturalWidth <= 0 || naturalHeight <= 0) {
+		return { width: 0, height: 0 };
+	}
+	let scale = 1;
+	if (viewportWidth > 32) {
+		const maxW = Math.max(120, viewportWidth - 24);
+		if (naturalWidth > maxW) {
+			scale = Math.min(scale, maxW / naturalWidth);
+		}
+	}
+	if (viewportHeight > 64) {
+		const maxH = Math.max(120, Math.floor(viewportHeight * 0.7));
+		if (naturalHeight > maxH) {
+			scale = Math.min(scale, maxH / naturalHeight);
+		}
+	}
+	return {
+		width: Math.max(1, Math.round(naturalWidth * scale)),
+		height: Math.max(1, Math.round(naturalHeight * scale)),
+	};
+}
+
+export function applyBalloonImageDimensions(
+	dataUrl: string,
+	targetEl: HTMLElement | null | undefined,
+	applyToRoot: boolean,
+) {
+	if (!dataUrl || typeof Image === "undefined") return;
+	const img = new Image();
+	img.onload = () => {
+		const naturalW = img.naturalWidth || img.width || 0;
+		const naturalH = img.naturalHeight || img.height || 0;
+		if (naturalW <= 0 || naturalH <= 0) return;
+		const vw =
+			typeof globalThis.innerWidth === "number" ? globalThis.innerWidth : 0;
+		const vh =
+			typeof globalThis.innerHeight === "number" ? globalThis.innerHeight : 0;
+		const { width: w, height: h } = computeProportionalBalloonDimensions(
+			naturalW,
+			naturalH,
+			vw,
+			vh,
+		);
+		const applyVars = (el: HTMLElement | null | undefined) => {
+			if (!el?.style?.setProperty) return;
+			el.style.setProperty("--balloon-width", `${w}px`);
+			el.style.setProperty("--balloon-height", `${h}px`);
+			el.style.setProperty("--balloon-min-height", `${h}px`);
+			el.style.setProperty("--balloon-max-height", `${h}px`);
+		};
+		if (applyToRoot && typeof document !== "undefined") {
+			applyVars(document.documentElement);
+		}
+		applyVars(targetEl);
+		const inner =
+			typeof targetEl?.querySelector === "function"
+				? (targetEl.querySelector(".balloon") as HTMLElement | null)
+				: null;
+		applyVars(inner);
+	};
+	img.src = dataUrl;
+}
+
 export async function setBalloonThemeImpl(
 	manager: BalloonThemeManagerInterface,
 	themeName: string | undefined,
@@ -157,7 +249,16 @@ export async function setBalloonThemeImpl(
 			root.setAttribute("data-balloon-theme", themeName);
 		}
 		if (document.body) {
-			document.body.className = `balloon-theme-${themeName}`;
+			if (document.body.classList) {
+				for (const cls of Array.from(document.body.classList)) {
+					if (cls.startsWith("balloon-theme-")) {
+						document.body.classList.remove(cls);
+					}
+				}
+				document.body.classList.add(`balloon-theme-${themeName}`);
+			} else {
+				document.body.className = `balloon-theme-${themeName}`;
+			}
 		}
 	}
 	manager.app?.elements?.balloonDisplay?.setAttribute(
@@ -186,12 +287,17 @@ export async function setBalloonThemeImpl(
 
 	manager.clearValidRectCache();
 	manager.resetDescript();
+	// OnBalloonChange の Reference0 は descript.txt の name (ディレクトリ名ではない)
+	let balloonDisplayName = themeName;
 	if (isTauriAvailable()) {
 		try {
 			const props = (await invoke("balloon_manifest", {
 				name: themeName,
 			})) as Record<string, string>;
 			if (props && typeof props === "object") {
+				if (typeof props.name === "string" && props.name.trim()) {
+					balloonDisplayName = props.name.trim();
+				}
 				manager.app?.applyBalloonDescript?.(props);
 
 				const applyBgCss = (dataUrl: string) => {
@@ -206,6 +312,7 @@ export async function setBalloonThemeImpl(
 						| null
 						| undefined;
 					balloonDisplay?.style?.setProperty?.("--balloon-bg-image", cssUrl);
+					applyBalloonImageDimensions(dataUrl, balloonDisplay, true);
 				};
 
 				const bgImage = props["balloon.image"] || props.balloon_image;
@@ -237,6 +344,31 @@ export async function setBalloonThemeImpl(
 								}
 							})
 							.catch(() => {});
+						void Promise.resolve(loadSkin.call(manager, themeName, 1))
+							.then((keroDataUrl) => {
+								if (!keroDataUrl) return;
+								const keroBalloonDisplay =
+									(manager.app?.elements?.keroBalloonDisplay as
+										| HTMLElement
+										| null
+										| undefined) ||
+									(typeof document !== "undefined" &&
+									typeof document.getElementById === "function"
+										? document.getElementById("kero-balloon-display")
+										: null);
+								if (keroBalloonDisplay) {
+									keroBalloonDisplay.style?.setProperty?.(
+										"--balloon-bg-image",
+										`url("${keroDataUrl}")`,
+									);
+									applyBalloonImageDimensions(
+										keroDataUrl,
+										keroBalloonDisplay,
+										false,
+									);
+								}
+							})
+							.catch(() => {});
 					}
 				}
 			}
@@ -248,7 +380,10 @@ export async function setBalloonThemeImpl(
 	// UKADOC 準拠: OnBalloonChange イベント送信
 	const gc = manager.app?.ghostController;
 	if (gc?.sendShioriEvent) {
-		void Promise.resolve(gc.sendShioriEvent("OnBalloonChange", [themeName]))
+		// NOTIFY OnNotifySelfInfo (Reference5/6 = 新しいバルーン名/パス) を先に送る
+		void Promise.resolve(gc.sendSelfInfoNotify?.())
+			.catch(() => {})
+			.then(() => gc.sendShioriEvent?.("OnBalloonChange", [balloonDisplayName]))
 			.then((res: unknown) => {
 				const script =
 					typeof res === "string"

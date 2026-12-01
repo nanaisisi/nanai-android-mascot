@@ -10,6 +10,7 @@ body {
 	height: 100%;
 	background: transparent;
 	overflow: hidden;
+	overscroll-behavior: none;
 	user-select: none;
 	-webkit-user-select: none;
 }
@@ -23,6 +24,10 @@ body {
 	align-items: flex-start;
 	justify-content: flex-start;
 	overflow: hidden;
+}
+
+html[data-overlay="1"] .balloon-window-container {
+	padding: 0;
 }
 
 .balloon {

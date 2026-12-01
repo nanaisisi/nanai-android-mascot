@@ -2,15 +2,16 @@
    Nanai Android Mascot - メニュー & モーダルスタイル
    = */
 
-/* 右上メニュー & 終了ボタン */
+/* 右上メニュー & Android用メニュー */
 .top-right-menu {
 	position: fixed;
-	top: clamp(0.5rem, 2vh, 1rem);
-	right: clamp(0.5rem, 2vw, 1rem);
+	top: max(env(safe-area-inset-top, 0px), clamp(0.5rem, 2vh, 1rem));
+	right: max(env(safe-area-inset-right, 0px), clamp(0.5rem, 2vw, 1rem));
 	z-index: 9999;
 	pointer-events: auto;
 	display: flex;
-	align-items: center;
+	flex-direction: column;
+	align-items: flex-end;
 	gap: 0.5rem;
 }
 
@@ -52,14 +53,165 @@
 	color: #b71c1c;
 }
 
+.android-menu-panel {
+	position: absolute;
+	top: calc(100% + 0.375rem);
+	right: 0;
+	z-index: 10001;
+	min-width: 14rem;
+	max-width: min(17rem, 90vw);
+	padding: 0.375rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	background: rgba(255, 255, 255, 0.96);
+	border: 1px solid rgba(0, 0, 0, 0.2);
+	border-radius: 0.625rem;
+	box-shadow: 0 0.375rem 1.25rem rgba(0, 0, 0, 0.25);
+	backdrop-filter: blur(0.625rem);
+}
+
+.android-menu-panel[hidden] {
+	display: none;
+}
+
+.android-menu-item {
+	width: 100%;
+	min-height: 2.375rem;
+	padding: 0.4rem 0.75rem;
+	border: none;
+	border-radius: 0.375rem;
+	background: transparent;
+	color: #222;
+	font-size: 0.875rem;
+	font-weight: 500;
+	text-align: left;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	cursor: pointer;
+	box-shadow: none;
+	transform: none;
+}
+
+.android-menu-item:hover,
+.android-menu-item:focus-visible {
+	background: rgba(33, 150, 243, 0.14);
+	color: #0d47a1;
+	transform: none;
+	box-shadow: none;
+	outline: none;
+}
+
+.android-menu-item.is-danger {
+	color: #c62828;
+}
+
+.android-menu-item.is-danger:hover,
+.android-menu-item.is-danger:focus-visible {
+	background: rgba(244, 67, 54, 0.12);
+	color: #b71c1c;
+}
+
+.android-menu-separator {
+	border: none;
+	border-top: 1px solid rgba(0, 0, 0, 0.12);
+	margin: 0.125rem 0;
+}
+
+.android-menu-scale-group {
+	padding: 0.25rem 0.5rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.android-menu-scale-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: #333;
+}
+
+.android-menu-scale-value {
+	font-variant-numeric: tabular-nums;
+	color: #0d47a1;
+}
+
+.android-menu-scale-controls {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 0.25rem;
+}
+
+.android-scale-btn {
+	min-height: 2rem;
+	min-width: 0;
+	padding: 0.25rem 0.375rem;
+	border: 1px solid rgba(0, 0, 0, 0.16);
+	border-radius: 0.375rem;
+	background: rgba(0, 0, 0, 0.04);
+	color: #222;
+	font-size: 0.75rem;
+	font-weight: 600;
+	white-space: nowrap;
+	box-shadow: none;
+	transform: none;
+}
+
+.android-scale-btn:hover,
+.android-scale-btn:focus-visible {
+	background: rgba(33, 150, 243, 0.16);
+	border-color: #2196f3;
+	color: #0d47a1;
+	transform: none;
+	box-shadow: none;
+	outline: none;
+}
+
+body.dark-mode .android-menu-scale-row {
+	color: #e8e8e8;
+}
+
+body.dark-mode .android-menu-scale-value {
+	color: #90caf9;
+}
+
+body.dark-mode .android-scale-btn {
+	background: rgba(255, 255, 255, 0.08);
+	border-color: rgba(255, 255, 255, 0.16);
+	color: #f0f0f0;
+}
+
+body.dark-mode .android-menu-panel {
+	background: rgba(40, 44, 52, 0.96);
+	border-color: rgba(255, 255, 255, 0.16);
+}
+
+body.dark-mode .android-menu-item {
+	color: #f0f0f0;
+}
+
+body.dark-mode .android-menu-item:hover,
+body.dark-mode .android-menu-item:focus-visible {
+	background: rgba(100, 181, 246, 0.2);
+	color: #ffffff;
+}
+
+body.dark-mode .android-menu-separator {
+	border-top-color: rgba(255, 255, 255, 0.12);
+}
+
 /* iframe メニューコンテナ (メインメニュー + 横展開サブメニューを余裕を持って収める) */
 .menu-iframe-container {
 	position: absolute;
-	top: 100%;
+	top: calc(100% + 0.35rem);
 	right: 0;
 	z-index: 10000;
-	width: min(32rem, 96vw);
-	max-width: 96vw;
+	width: min(26rem, calc(100vw - 1rem));
+	max-width: calc(100vw - 1rem);
 	overflow: visible;
 	background: transparent;
 	border: none;
@@ -71,8 +223,10 @@
 	display: block;
 	border: none;
 	width: 100%;
-	height: max-content;
-	max-height: 85vh;
+	height: min(88dvh, 36rem);
+	max-height: calc(100dvh - 3.5rem);
+	overflow: hidden;
+	overscroll-behavior: none;
 	background: transparent;
 	pointer-events: auto;
 }
@@ -124,7 +278,9 @@
 #modal-content {
 	padding: clamp(1rem, 3vw, 1.5rem);
 	flex: 1;
-	overflow-y: auto;
+	overflow: auto;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(100, 116, 139, 0.55) rgba(0, 0, 0, 0.06);
 }
 
 .modal-footer,
@@ -202,9 +358,55 @@
 	border-radius: 0.375rem;
 	padding: 0.75rem;
 	max-height: 12.5rem;
-	overflow-y: auto;
+	overflow: auto;
 	background: rgba(249, 249, 249, 0.9);
 	font-size: 0.8125rem;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(100, 116, 139, 0.55) rgba(0, 0, 0, 0.06);
+}
+
+#modal-content::-webkit-scrollbar,
+.ghost-list::-webkit-scrollbar,
+.balloon-list::-webkit-scrollbar,
+.scan-results::-webkit-scrollbar,
+.debug-info::-webkit-scrollbar,
+.test-results::-webkit-scrollbar,
+.log-output::-webkit-scrollbar,
+.explorer-table-wrap::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
+}
+
+#modal-content::-webkit-scrollbar-track,
+.ghost-list::-webkit-scrollbar-track,
+.balloon-list::-webkit-scrollbar-track,
+.scan-results::-webkit-scrollbar-track,
+.debug-info::-webkit-scrollbar-track,
+.test-results::-webkit-scrollbar-track,
+.log-output::-webkit-scrollbar-track {
+	background: rgba(0, 0, 0, 0.06);
+	border-radius: 4px;
+}
+
+#modal-content::-webkit-scrollbar-thumb,
+.ghost-list::-webkit-scrollbar-thumb,
+.balloon-list::-webkit-scrollbar-thumb,
+.scan-results::-webkit-scrollbar-thumb,
+.debug-info::-webkit-scrollbar-thumb,
+.test-results::-webkit-scrollbar-thumb,
+.log-output::-webkit-scrollbar-thumb {
+	background: rgba(100, 116, 139, 0.55);
+	border-radius: 4px;
+}
+
+#modal-content::-webkit-scrollbar-thumb:hover,
+.ghost-list::-webkit-scrollbar-thumb:hover,
+.balloon-list::-webkit-scrollbar-thumb:hover,
+.scan-results::-webkit-scrollbar-thumb:hover,
+.debug-info::-webkit-scrollbar-thumb:hover,
+.test-results::-webkit-scrollbar-thumb:hover,
+.log-output::-webkit-scrollbar-thumb:hover {
+	background: rgba(100, 116, 139, 0.8);
 }
 
 /* エクスプローラウィンドウ専用 モダン配色 */
@@ -242,6 +444,22 @@
 	border-radius: 8px;
 	background: #0f172a;
 	box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+	scrollbar-width: thin;
+	scrollbar-color: rgba(148, 163, 184, 0.65) rgba(15, 23, 42, 0.6);
+}
+
+.explorer-table-wrap::-webkit-scrollbar-track {
+	background: rgba(15, 23, 42, 0.6);
+	border-radius: 4px;
+}
+
+.explorer-table-wrap::-webkit-scrollbar-thumb {
+	background: rgba(148, 163, 184, 0.65);
+	border-radius: 4px;
+}
+
+.explorer-table-wrap::-webkit-scrollbar-thumb:hover {
+	background: rgba(148, 163, 184, 0.85);
 }
 
 .explorer-table {
@@ -326,6 +544,7 @@
 	border-radius: 0.25rem;
 	cursor: pointer;
 	transition: background-color 0.2s;
+	min-width: max-content;
 }
 
 .ghost-item.active,
@@ -357,8 +576,7 @@ body.dark-mode {
 	color: #e0e0e0;
 }
 
-body.dark-mode .modal,
-body.dark-mode .menu-iframe-container {
+body.dark-mode .modal {
 	background: rgba(43, 43, 43, 0.98);
 	border-color: #555;
 	color: #fff;
@@ -425,4 +643,101 @@ body.dark-mode .license-block {
 
 body.dark-mode .license-block h3 {
 	color: #64b5f6;
+}
+
+/* Android アプリ画面用 読み込みバナー */
+.android-loading-banner {
+	position: fixed;
+	bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 9500;
+	pointer-events: none;
+}
+
+.android-loading-banner[hidden] {
+	display: none;
+}
+
+.android-banner-box {
+	display: flex;
+	flex-direction: column;
+	width: min(296px, calc(100vw - 2rem));
+	height: 86px;
+	background: rgba(18, 24, 38, 0.95);
+	border: 1px solid rgba(80, 140, 220, 0.6);
+	border-radius: 6px;
+	box-shadow:
+		0 4px 16px rgba(0, 0, 0, 0.5),
+		inset 0 1px 0 rgba(255, 255, 255, 0.1);
+	box-sizing: border-box;
+	backdrop-filter: blur(8px);
+	color: #e0e8f5;
+	overflow: hidden;
+}
+
+.android-banner-top {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	align-items: center;
+	padding: 8px 12px 4px 12px;
+	height: 48px;
+	border-bottom: 1px solid rgba(80, 140, 220, 0.25);
+	box-sizing: border-box;
+}
+
+.android-banner-version-box {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.android-banner-app-title {
+	font-size: 10px;
+	letter-spacing: 0.05em;
+	color: #8aa4c8;
+	font-weight: 500;
+	text-transform: uppercase;
+}
+
+.android-banner-version {
+	font-size: 11px;
+	color: #bcd0ea;
+	font-family: Consolas, monospace;
+}
+
+.android-banner-status-badge {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	background: rgba(30, 45, 70, 0.6);
+	border: 1px solid rgba(80, 140, 220, 0.4);
+	padding: 4px 10px;
+	border-radius: 4px;
+}
+
+.android-banner-status-text {
+	font-size: 14px;
+	font-weight: bold;
+	letter-spacing: 0.15em;
+	color: #93c5fd;
+}
+
+.android-banner-bottom {
+	display: flex;
+	align-items: center;
+	padding: 0 12px;
+	height: 38px;
+	background: rgba(10, 15, 26, 0.6);
+	box-sizing: border-box;
+}
+
+.android-banner-ghost-name {
+	font-size: 13px;
+	font-weight: 600;
+	color: #ffffff;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }

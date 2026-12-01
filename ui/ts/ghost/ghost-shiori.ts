@@ -5,6 +5,7 @@
 
 import { recordScriptLog } from "../core/diagnostics/script-log.js";
 import { frontendLog, invoke, isTauriAvailable } from "../core/tauri-helper.js";
+import { hideLoadingBanner } from "../ui/loading-banner-inline.js";
 import { fromRustResponse } from "./shiori-protocol.js";
 
 export interface GhostShioriContext {
@@ -45,7 +46,7 @@ export const ghostShioriMethods = {
 			);
 
 			try {
-				await invoke("hide_loading_banner_window");
+				await hideLoadingBanner();
 			} catch (e) {
 				frontendLog(`⚠️ hide_loading_banner_window error: ${e}`, "warn");
 			}
@@ -178,7 +179,7 @@ export const ghostShioriMethods = {
 				"error",
 			);
 			if (isCurrentLoad()) {
-				invoke("hide_loading_banner_window").catch(() => {});
+				hideLoadingBanner().catch(() => {});
 			}
 		}
 	},
@@ -246,21 +247,19 @@ export const ghostShioriMethods = {
 				});
 			} catch (e1) {
 				console.warn(
-					"⚠️ send_shiori_event_typed failed, trying request_shiori:",
+					"⚠️ send_shiori_event_typed failed, trying send_shiori_event:",
 					e1,
 				);
 				try {
-					rawRes = await invoke("request_shiori", {
-						request: {
-							id: eventId,
-							sender: "NanaiAndroidMascot",
+					rawRes = await invoke("send_shiori_event", {
+						params: {
+							event: eventId,
 							references: references.map(String),
-							securityOrigin: "Local",
-							ghostName,
+							ghost_id: ghostName || undefined,
 						},
 					});
 				} catch (e2) {
-					console.error("❌ request_shiori also failed:", e2);
+					console.error("❌ send_shiori_event also failed:", e2);
 				}
 			}
 			const parsed = fromRustResponse(rawRes as Record<string, unknown>);
@@ -280,6 +279,42 @@ export const ghostShioriMethods = {
 			console.warn(`⚠️ SHIORIイベント送信失敗 (${eventId}):`, err);
 			recordScriptLog("error", `SHIORI失敗: ${eventId}`, String(err));
 			return undefined;
+		}
+	},
+
+	async requestShioriResource(
+		this: GhostShioriContext,
+		resource: string,
+		defaultVal = "",
+	): Promise<string> {
+		if (!isTauriAvailable() || !resource) {
+			return defaultVal;
+		}
+		try {
+			const ghostName = this.currentGhost?.name || undefined;
+			const request = [
+				"GET SHIORI/3.0",
+				"Sender: Nanai",
+				"Charset: UTF-8",
+				`ID: ${resource}`,
+				"",
+				"",
+			].join("\r\n");
+			const rawRes = await invoke<Record<string, unknown> | string>(
+				"send_shiori_request",
+				{
+					request,
+					ghostId: ghostName,
+				},
+			);
+			const parsed =
+				typeof rawRes === "object" && rawRes !== null
+					? fromRustResponse(rawRes)
+					: null;
+			const val = typeof parsed?.value === "string" ? parsed.value.trim() : "";
+			return val || defaultVal;
+		} catch (_err) {
+			return defaultVal;
 		}
 	},
 

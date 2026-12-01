@@ -11,10 +11,10 @@ resolver = "2"
 
 [workspace.dependencies]
 # Tauri & Plugins
-tauri = "2.12.7"
-tauri-build = "2.7.6"
+tauri = "2.13.0"
+tauri-build = "2.8.0"
 tauri-plugin-opener = "2.7.3"
-tauri-plugin-dialog = "2.8.4"
+tauri-plugin-dialog = "2.9.0"
 tauri-specta = "=2.0.0-rc.29"
 specta-typescript = "=0.0.15"
 specta = "=2.0.0-rc.28"
@@ -37,13 +37,13 @@ thiserror = "2.0.21"
 anyhow = "1.0.105"
 libc = "0.2.191"
 walkdir = "2.5.1"
-zip = { version = "9.8.2", default-features = false, features = ["deflate"] }
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 image = "0.25.10"
-cc = "1.11.3"
+cc = "1.12.0"
 libloading = "0.9.1"
 rust-i18n = "4.2.4"
 sys-locale = "0.3.2"
-windows-sys = { version = "0.61.2", features = [
+windows-sys = { version = "0.101.0", features = [
     "Win32_UI_Shell",
     "Win32_System_Com",
     "Win32_UI_WindowsAndMessaging",

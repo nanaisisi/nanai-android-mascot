@@ -200,3 +200,123 @@ test("ghostActions test", () => {
 test("networkActions test", () => {
 	assert.ok(networkActions);
 });
+
+test("setBalloonThemeImpl applies natural image dimensions to inline balloon CSS vars", async () => {
+	const { setBalloonThemeImpl } = await import(
+		"../ui/ts/core/actions/balloon-theme-apply.js"
+	);
+	const origImage = globalThis.Image;
+	const origWindow = (globalThis as { window?: unknown }).window;
+	const origDoc = globalThis.document;
+	const origInternals = (globalThis as { __TAURI_INTERNALS__?: unknown })
+		.__TAURI_INTERNALS__;
+
+	class MockImage {
+		onload: (() => void) | null = null;
+		naturalWidth = 335;
+		naturalHeight = 199;
+		width = 335;
+		height = 199;
+		set src(val: string) {
+			if (val.includes("kero")) {
+				this.naturalWidth = 335;
+				this.naturalHeight = 126;
+				this.width = 335;
+				this.height = 126;
+			}
+			this.onload?.();
+		}
+	}
+	Object.defineProperty(globalThis, "Image", {
+		configurable: true,
+		value: MockImage,
+	});
+	(globalThis as { window?: unknown }).window = globalThis;
+	(globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {
+		invoke: async (cmd: string) => {
+			if (cmd === "balloon_manifest") {
+				return {
+					"validrect.left": "0",
+					"validrect.top": "40",
+					"validrect.right": "0",
+					"validrect.bottom": "-10",
+				};
+			}
+			return null;
+		},
+	};
+
+	const makeStyle = () => {
+		const props: Record<string, string> = {};
+		return {
+			setProperty: (k: string, v: string) => {
+				props[k] = v;
+			},
+			getPropertyValue: (k: string) => props[k] || "",
+		};
+	};
+	const rootStyle = makeStyle();
+	const sakuraDisp = { setAttribute() {}, style: makeStyle() };
+	const keroDisp = { setAttribute() {}, style: makeStyle() };
+	globalThis.document = {
+		documentElement: {
+			setAttribute() {},
+			style: rootStyle,
+		},
+		body: {
+			className: "",
+			classList: {
+				add() {},
+				remove() {},
+				[Symbol.iterator]: function* () {},
+			},
+		},
+		getElementById: (id: string) =>
+			id === "kero-balloon-display" ? keroDisp : null,
+	} as unknown as Document;
+
+	try {
+		await setBalloonThemeImpl(
+			{
+				userScale: 1,
+				currentTheme: "nam",
+				app: {
+					elements: {
+						balloonDisplay: sakuraDisp as unknown as HTMLElement,
+						keroBalloonDisplay: keroDisp as unknown as HTMLElement,
+					},
+				},
+				clearValidRectCache() {},
+				resetDescript() {},
+				computeValidRect() {},
+				loadSkinImages: async (_theme: string, scopeId: number) =>
+					scopeId === 1
+						? "data:image/png;base64,kero"
+						: "data:image/png;base64,sakura",
+			} as unknown as Parameters<typeof setBalloonThemeImpl>[0],
+			"emily4",
+		);
+		await new Promise((r) => setTimeout(r, 10));
+
+		assert.equal(sakuraDisp.style.getPropertyValue("--balloon-width"), "335px");
+		assert.equal(
+			sakuraDisp.style.getPropertyValue("--balloon-height"),
+			"199px",
+		);
+		assert.equal(keroDisp.style.getPropertyValue("--balloon-width"), "335px");
+		assert.equal(keroDisp.style.getPropertyValue("--balloon-height"), "126px");
+	} finally {
+		Object.defineProperty(globalThis, "Image", {
+			configurable: true,
+			value: origImage,
+		});
+		if (origWindow === undefined) {
+			delete (globalThis as { window?: unknown }).window;
+		} else {
+			(globalThis as { window?: unknown }).window = origWindow;
+		}
+		globalThis.document = origDoc;
+		(globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ =
+			origInternals;
+	}
+});

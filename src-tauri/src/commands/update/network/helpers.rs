@@ -3,6 +3,27 @@
 use std::path::{Component, Path, PathBuf};
 use tauri::Emitter;
 
+pub(super) fn resolve_target_ghost_name(
+    state: &crate::common::state::AppState,
+    ghost_name: Option<String>,
+) -> Result<String, String> {
+    if let Some(name) = ghost_name
+        .as_deref()
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+    {
+        return Ok(name.to_string());
+    }
+    state
+        .current_ghost_name
+        .lock()
+        .as_deref()
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .map(str::to_string)
+        .ok_or_else(|| "更新対象のゴーストが指定されていません".to_string())
+}
+
 pub(super) fn resolve_update_ghost_dir(
     ghost_name: &str,
     ghost_path: Option<&str>,

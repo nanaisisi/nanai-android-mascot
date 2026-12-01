@@ -126,3 +126,148 @@ test("a slower older surface update does not overwrite a newer one", async () =>
 	assert.equal(gc.currentSurfaces.get(0), "data:image/png;base64,6");
 	assert.deepEqual(emitted(), ["data:image/png;base64,6"]);
 });
+
+test("android overlay renders scope 0 inline and delegates scope 1 to subchar window", async () => {
+	calls.length = 0;
+	const origLocation = globalThis.location;
+	const origDoc = globalThis.document;
+	const mkEl = (display = "") => ({
+		style: { display, visibility: "", opacity: "", width: "", height: "" },
+		innerHTML: "",
+		querySelector: () => null,
+	});
+	const els: Record<string, ReturnType<typeof mkEl>> = {
+		"sakura-slot": mkEl("none"),
+		"ghost-display": mkEl("none"),
+		"sakura-placeholder": mkEl(""),
+		"kero-slot": mkEl("flex"),
+		"kero-display": mkEl("flex"),
+		"kero-placeholder": mkEl(""),
+	};
+	Object.defineProperty(globalThis, "location", {
+		configurable: true,
+		value: { search: "?overlay=1" } as Location,
+	});
+	globalThis.document = {
+		getElementById: (id: string) => els[id] ?? null,
+		querySelector: () => null,
+		querySelectorAll: () => [],
+	} as unknown as Document;
+
+	try {
+		const gc = makeController();
+		await gc.updateSurface(0, 0);
+		assert.equal(els["sakura-slot"].style.display, "flex");
+		assert.equal(els["ghost-display"].style.display, "flex");
+		assert.equal(els["ghost-display"].style.visibility, "visible");
+		assert.equal(count("show_subchar_window"), 0);
+
+		await gc.updateSurface(10, 1);
+		assert.equal(els["kero-slot"].style.display, "none");
+		assert.equal(els["kero-display"].style.display, "none");
+		assert.equal(count("show_subchar_window"), 1);
+	} finally {
+		globalThis.document = origDoc;
+		if (origLocation === undefined) {
+			delete (globalThis as { location?: Location }).location;
+		} else {
+			Object.defineProperty(globalThis, "location", {
+				configurable: true,
+				value: origLocation,
+			});
+		}
+	}
+});
+
+test("SurfaceManager defaults scope >= 2 to scope * 10 and composeSurfaceElements renders element-only surfaces without base PNG", async () => {
+	const { SurfaceManager } = await import(
+		"../ui/ts/surface/surface-manager.js"
+	);
+	const { surfaceRenderMethods } = await import(
+		"../ui/ts/surface/surface-render.js"
+	);
+	const sm = new SurfaceManager(null as never);
+	assert.equal(sm.currentSurfaceIdFor(0), 0);
+	assert.equal(sm.currentSurfaceIdFor(1), 10);
+	assert.equal(sm.currentSurfaceIdFor(2), 20);
+	assert.equal(sm.currentSurfaceIdFor(3), 30);
+
+	const origDoc = globalThis.document;
+	const origImage = globalThis.Image;
+	const drawImageCalls: Array<{ x: number; y: number }> = [];
+
+	class MockImage {
+		naturalWidth = 180;
+		naturalHeight = 320;
+		width = 180;
+		height = 320;
+		onload: (() => void) | null = null;
+		onerror: (() => void) | null = null;
+		set src(_v: string) {
+			this.onload?.();
+		}
+	}
+
+	globalThis.Image = MockImage as unknown as typeof Image;
+	globalThis.document = {
+		createElement: () => ({
+			width: 0,
+			height: 0,
+			getContext: () => ({
+				drawImage: (_img: unknown, x: number, y: number) => {
+					drawImageCalls.push({ x, y });
+				},
+			}),
+			toDataURL: () => "data:image/png;base64,ELEMENT_COMPOSED",
+		}),
+	} as unknown as Document;
+
+	try {
+		const ctx = {
+			baseCanvasCache: new Map(),
+			elements: {
+				"201": [
+					{ file: "surface0200.png", x: 0, y: 0, type: "overlay" },
+					{ file: "element0201.png", x: 94, y: 83, type: "overlay" },
+				],
+			},
+			baseWidth: 200,
+			baseHeight: 400,
+		};
+		const composed = await surfaceRenderMethods.composeSurfaceElements.call(
+			ctx as never,
+			201,
+			"",
+			async (file: string) => `data:image/png;base64,${file}`,
+			2,
+			null,
+		);
+		assert.equal(composed, "data:image/png;base64,ELEMENT_COMPOSED");
+		assert.deepEqual(drawImageCalls, [
+			{ x: 0, y: 0 },
+			{ x: 94, y: 83 },
+		]);
+	} finally {
+		globalThis.document = origDoc;
+		globalThis.Image = origImage;
+	}
+});
+
+test("high-numbered surfaces on scope 0 are not rerouted to scope 2 or other characters", async () => {
+	calls.length = 0;
+	const gc = makeController();
+	gc.app.wasmBridge = {
+		resolveScopeForSurface: (id: number) =>
+			id < 100 ? 0 : Math.floor(id / 100),
+	};
+
+	await gc.updateSurface(201, 0);
+
+	assert.equal(gc.currentSurfaces.get(0), "data:image/png;base64,201");
+	assert.equal(gc.currentSurfaces.has(2), false);
+	const emittedEvents = calls
+		.filter((c) => c.cmd === "plugin:event|emit")
+		.map((c) => (c.args as { event?: string }).event);
+	assert.ok(emittedEvents.includes("update-subchar-image-0"));
+	assert.ok(!emittedEvents.includes("update-subchar-image-2"));
+});

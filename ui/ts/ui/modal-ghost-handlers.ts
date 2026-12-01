@@ -2,9 +2,16 @@
  * @file modal-ghost-handlers.ts
  * @brief ゴースト・バルーン・導入関連のモーダルハンドラ管理クラス（ファイル選択・アーカイブインポート対応）
  */
+
+import { confirmBalloonSwitch } from "../core/actions/balloon-recommend-guard.js";
+import {
+	installGhostArchiveFile,
+	pickAndInstallGhostArchive,
+} from "../core/actions/ghost-install-action.js";
 import {
 	convertFileSrc,
 	invoke,
+	isAndroidMobile,
 	isTauriAvailable,
 } from "../core/tauri-helper.js";
 import type { GhostAssets } from "../ghost/ghost.js";
@@ -48,6 +55,10 @@ export class ModalGhostHandlers {
 		const fileInput = document.getElementById(
 			"ghost-archive-input",
 		) as HTMLInputElement | null;
+		if (fileInput && isAndroidMobile()) {
+			// Android WebChromeClient maps ".nar" to null MIME and hides .nar files when filtered
+			fileInput.accept = "*/*";
+		}
 
 		importBtn?.addEventListener("click", async () => {
 			const statusEl = document.getElementById("import-ghost-status");
@@ -55,9 +66,10 @@ export class ModalGhostHandlers {
 				try {
 					if (statusEl)
 						statusEl.textContent = "ファイル選択とインストールを実行中...";
-					const result = await invoke<InstalledGhostInfo | null>(
-						"pick_and_install_ghost_archive",
-					);
+					const selectedFile = fileInput?.files?.[0];
+					const result = selectedFile
+						? await installGhostArchiveFile(selectedFile)
+						: await pickAndInstallGhostArchive();
 					if (result) {
 						if (statusEl)
 							statusEl.textContent = `導入成功: ${result.name ?? ""}`;
@@ -100,14 +112,14 @@ export class ModalGhostHandlers {
 			hiddenInput = document.createElement("input");
 			hiddenInput.type = "file";
 			hiddenInput.id = "modal-install-hidden-file-input";
-			hiddenInput.accept = ".nar,.zip";
+			hiddenInput.accept = isAndroidMobile() ? "*/*" : ".nar,.zip";
 			hiddenInput.style.display = "none";
 			document.body.appendChild(hiddenInput);
 		}
 
 		selectBtn?.addEventListener("click", () => {
 			if (isTauriAvailable()) {
-				invoke<InstalledGhostInfo | null>("pick_and_install_ghost_archive")
+				pickAndInstallGhostArchive()
 					.then((result) => {
 						if (result && statusEl) {
 							statusEl.textContent = `導入成功: ${result.name ?? ""}`;
@@ -133,9 +145,7 @@ export class ModalGhostHandlers {
 			if (isTauriAvailable()) {
 				try {
 					if (statusEl) statusEl.textContent = "インストール実行中...";
-					const result = await invoke<InstalledGhostInfo | null>(
-						"pick_and_install_ghost_archive",
-					);
+					const result = await pickAndInstallGhostArchive();
 					if (result && statusEl) {
 						statusEl.textContent = `導入成功: ${result.name ?? ""}`;
 						await this.app?.ghostController?.scanGhosts?.();
@@ -371,7 +381,13 @@ export class ModalGhostHandlers {
 			selectBtn.textContent = isCurrent ? "使用中" : "切り替え";
 			selectBtn.addEventListener("click", async (e) => {
 				e.stopPropagation();
-				if (b.dir_name) {
+				if (
+					b.dir_name &&
+					(await confirmBalloonSwitch(
+						this.app?.ghostController?.currentGhost?.name,
+						b.dir_name,
+					))
+				) {
 					await this.app?.setBalloonTheme?.(b.dir_name);
 				}
 				this.renderBalloonList();
@@ -399,7 +415,13 @@ export class ModalGhostHandlers {
 			}
 
 			item.addEventListener("click", async () => {
-				if (b.dir_name) {
+				if (
+					b.dir_name &&
+					(await confirmBalloonSwitch(
+						this.app?.ghostController?.currentGhost?.name,
+						b.dir_name,
+					))
+				) {
 					await this.app?.setBalloonTheme?.(b.dir_name);
 				}
 				this.renderBalloonList();

@@ -26,16 +26,21 @@ test("menuMethods covers toggleMenu, toggleHtmlMenu, syncMenuGhosts, hideMenu, a
 		elements: {
 			menuContainer: { style: { display: string } };
 			quickActionsPanel: { style: { display: string } };
+			androidMenuPanel?: { hidden: boolean };
+			androidMenuBtn?: { setAttribute: (name: string, val: string) => void };
 		};
 		ghostController: {
 			ghosts: Array<{ name: string }> | null;
 			currentGhost: { name: string; shells: string[] } | null;
 			shells: string[] | null;
 			currentShell: string | null;
+			scanGhosts?: () => Promise<void>;
 		};
 		currentBalloonTheme: string;
 		availableBalloons: Array<{ name: string; dir_name: string }>;
+		availablePlugins?: unknown[];
 		cachedMenuCaptions?: Record<string, string>;
+		scanBalloons?: () => Promise<void>;
 	} = {
 		...menuMethods,
 		elements: {
@@ -74,10 +79,19 @@ test("menuMethods covers toggleMenu, toggleHtmlMenu, syncMenuGhosts, hideMenu, a
 	mockApp.hideQuickActionsPanel();
 	assert.equal(mockApp.elements.quickActionsPanel.style.display, "none");
 
-	// 5. hideMenu
+	// 5. hideMenu (also closes androidMenuPanel)
+	let expandedAttr = "true";
+	mockApp.elements.androidMenuPanel = { hidden: false };
+	mockApp.elements.androidMenuBtn = {
+		setAttribute(name: string, val: string) {
+			if (name === "aria-expanded") expandedAttr = val;
+		},
+	};
 	mockApp.elements.menuContainer.style.display = "block";
 	mockApp.hideMenu();
 	assert.equal(mockApp.elements.menuContainer.style.display, "none");
+	assert.equal(mockApp.elements.androidMenuPanel.hidden, true);
+	assert.equal(expandedAttr, "false");
 
 	// 6. toggleMenu with Tauri available success
 	const tauriInternals: {
@@ -157,9 +171,112 @@ test("menuMethods covers toggleMenu, toggleHtmlMenu, syncMenuGhosts, hideMenu, a
 		transformCallback: (cb: unknown) => cb,
 	};
 	mockApp.cachedMenuCaptions = { "biffbutton.caption": "Check Mail" };
-	mockApp.syncMenuGhosts(0);
+	await mockApp.syncMenuGhosts(0);
 	assert.ok(emitted.length > 0);
 
 	delete globalThis.__TAURI_INTERNALS__;
+
+	// Test SinglePageUi (Android) scans balloons when empty and posts plugins + balloons to #menu-iframe
+	posted.length = 0;
+	mockApp.availableBalloons = [];
+	mockApp.availablePlugins = [{ name: "DemoPlugin" }];
+	let scannedBalloons = false;
+	mockApp.scanBalloons = async () => {
+		scannedBalloons = true;
+		mockApp.availableBalloons = [{ name: "NAM", dir_name: "nam" }];
+	};
+	await mockApp.syncMenuGhosts(0);
+	assert.equal(scannedBalloons, true);
+	const ghostsMsg = posted.find(
+		(p) => (p.msg as { type?: string })?.type === "sync-ghosts",
+	)?.msg as { plugins?: unknown[] } | undefined;
+	assert.deepEqual(ghostsMsg?.plugins, [{ name: "DemoPlugin" }]);
+	const balloonsMsg = posted.find(
+		(p) => (p.msg as { type?: string })?.type === "sync-balloons",
+	)?.msg as { balloons?: unknown[] } | undefined;
+	assert.deepEqual(balloonsMsg?.balloons, [{ name: "NAM", dir_name: "nam" }]);
+	const scopeDefaultMsg = posted.find(
+		(p) => (p.msg as { type?: string })?.type === "sync-scope",
+	)?.msg as { resetSubmenu?: boolean } | undefined;
+	assert.equal(scopeDefaultMsg?.resetSubmenu, false);
+
+	// Test scanGhosts is called when gc.ghosts is empty ([]) and resetSubmenu: true is forwarded
+	posted.length = 0;
+	let scannedGhosts = false;
+	mockApp.ghostController = {
+		ghosts: [],
+		currentGhost: null,
+		shells: ["master"],
+		currentShell: "master",
+		scanGhosts: async () => {
+			scannedGhosts = true;
+			mockApp.ghostController.ghosts = [{ name: "mock_nanai" }];
+		},
+	};
+	await mockApp.syncMenuGhosts(0, { resetSubmenu: true });
+	assert.equal(scannedGhosts, true);
+	const scopeResetMsg = posted.find(
+		(p) => (p.msg as { type?: string })?.type === "sync-scope",
+	)?.msg as { resetSubmenu?: boolean } | undefined;
+	assert.equal(scopeResetMsg?.resetSubmenu, true);
+	const rescannedGhostsMsg = posted.find(
+		(p) => (p.msg as { type?: string })?.type === "sync-ghosts",
+	)?.msg as { ghosts?: Array<{ name: string }> } | undefined;
+	assert.deepEqual(rescannedGhostsMsg?.ghosts, [{ name: "mock_nanai" }]);
+
+	// Test syncMenuGhosts resolves shells from scanned gc.ghosts / get_ghost_info when currentGhost.shells is []
+	posted.length = 0;
+	mockApp.ghostController = {
+		ghosts: [
+			{
+				name: "mock_nanai",
+				shells: [{ name: "master", display_name: "Master" }],
+			} as unknown as { name: string },
+		],
+		currentGhost: { name: "mock_nanai", shells: [] },
+		shells: [],
+		currentShell: "master",
+	};
+	await mockApp.syncMenuGhosts(0);
+	const shellsFromScannedMsg = posted.find(
+		(p) => (p.msg as { type?: string })?.type === "sync-shells",
+	)?.msg as
+		| { shells?: Array<{ name?: string; display_name?: string }> }
+		| undefined;
+	assert.equal(shellsFromScannedMsg?.shells?.[0]?.name, "master");
+	assert.equal(shellsFromScannedMsg?.shells?.[0]?.display_name, "Master");
+
+	posted.length = 0;
+	globalThis.__TAURI_INTERNALS__ = {
+		invoke: async (cmd: string) => {
+			if (cmd === "get_ghost_info") {
+				return {
+					path: "/data/user/0/com.nanai_android_mascot.app/files/ghost/mock_nanai",
+					shells: [{ name: "master", display_name: "Resolved Master" }],
+				};
+			}
+			return undefined;
+		},
+		transformCallback: (cb: unknown) => cb,
+	};
+	mockApp.ghostController = {
+		ghosts: [{ name: "mock_nanai" }],
+		currentGhost: { name: "mock_nanai", shells: [] },
+		shells: [],
+		currentShell: "master",
+	};
+	await mockApp.syncMenuGhosts(0);
+	delete globalThis.__TAURI_INTERNALS__;
+	const shellsFromInfoMsg = posted.find(
+		(p) => (p.msg as { type?: string })?.type === "sync-shells",
+	)?.msg as
+		| { shells?: Array<{ name?: string; display_name?: string }> }
+		| undefined;
+	assert.equal(shellsFromInfoMsg?.shells?.[0]?.display_name, "Resolved Master");
+	assert.equal(
+		(mockApp.ghostController.currentGhost as { path?: string } | null)?.path,
+		"/data/user/0/com.nanai_android_mascot.app/files/ghost/mock_nanai",
+	);
+
 	assert.ok(true);
 });

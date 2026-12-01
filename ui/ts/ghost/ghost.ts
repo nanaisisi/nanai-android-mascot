@@ -1,3 +1,4 @@
+import { fetchBalloonPolicy } from "../core/actions/balloon-recommend-guard.js";
 import { AppConfig } from "../core/config.js";
 import {
 	convertFileSrc,
@@ -5,6 +6,10 @@ import {
 	isTauriAvailable,
 } from "../core/tauri-helper.js";
 import { ghostSurfaceMethods } from "../surface/ghost-surface.js";
+import {
+	hideLoadingBanner,
+	showLoadingBanner,
+} from "../ui/loading-banner-inline.js";
 import { ghostShioriMethods } from "./ghost-shiori.js";
 
 export interface GhostAssets {
@@ -15,11 +20,19 @@ export interface GhostAssets {
 	icons?: string[];
 }
 
+export interface GhostShellMeta {
+	name: string;
+	display_name?: string;
+	path?: string;
+	menu_theme?: unknown;
+}
+
 export interface GhostInfo {
 	name: string;
 	path?: string;
-	shells?: string[];
+	shells?: Array<string | GhostShellMeta>;
 	assets?: GhostAssets;
+	_shellsThemeLoaded?: boolean;
 	[key: string]: unknown;
 }
 
@@ -29,6 +42,10 @@ export class GhostController {
 		event: string,
 		args?: unknown[],
 	) => Promise<unknown>;
+	declare requestShioriResource?: (
+		resource: string,
+		defaultVal?: string,
+	) => Promise<string>;
 	declare sendBalloonTimeoutNotify?: (
 		script: string,
 		scope?: string | number,
@@ -92,6 +109,7 @@ export class GhostController {
 		shell: string,
 		id: number | string,
 	) => Promise<string>;
+	declare clearSurfaceAssetCache?: () => void;
 	declare updateSurface: (
 		surfaceId: number | string,
 		scopeId?: number,
@@ -113,6 +131,7 @@ export class GhostController {
 	_secondSending?: boolean;
 	_previousGhostName?: string;
 	_currentLoadToken?: unknown;
+	_scanGhostsPromise?: Promise<GhostInfo[]>;
 	[key: string]: unknown;
 
 	constructor(app: import("../../main.js").NanaiAndroidMascotApp) {
@@ -130,8 +149,17 @@ export class GhostController {
 		try {
 			await this.scanGhosts();
 
+			let activeGhostName: string | null = null;
+			if (isTauriAvailable()) {
+				const active = await invoke<{ name?: string } | null>(
+					"get_current_ghost",
+				).catch(() => null);
+				activeGhostName = active?.name || null;
+			}
+
 			const targetGhostName =
 				this.app.initialGhostName ||
+				activeGhostName ||
 				AppConfig.state?.last_ghost ||
 				(localStorage.getItem(AppConfig.storageKeys.lastGhost)
 					? JSON.parse(
@@ -175,17 +203,25 @@ export class GhostController {
 		if (!isTauriAvailable()) {
 			return this.ghosts;
 		}
-		try {
-			const result = await invoke<{ ghosts?: GhostInfo[] }>("scan_ghosts", {
-				ghostPath: AppConfig.paths.defaultGhostDir,
-			});
-			if (result && Array.isArray(result.ghosts)) {
-				this.ghosts = result.ghosts;
-			}
-		} catch (e) {
-			console.error("ゴーストスキャン失敗:", e);
+		if (this._scanGhostsPromise) {
+			return this._scanGhostsPromise;
 		}
-		return this.ghosts;
+		this._scanGhostsPromise = (async () => {
+			try {
+				const result = await invoke<{ ghosts?: GhostInfo[] }>("scan_ghosts", {
+					ghostPath: AppConfig.paths.defaultGhostDir,
+				});
+				if (result && Array.isArray(result.ghosts)) {
+					this.ghosts = result.ghosts;
+				}
+			} catch (e) {
+				console.error("ゴーストスキャン失敗:", e);
+			} finally {
+				this._scanGhostsPromise = undefined;
+			}
+			return this.ghosts;
+		})();
+		return this._scanGhostsPromise;
 	}
 
 	async scanAndLoadFirstGhost() {
@@ -218,13 +254,11 @@ export class GhostController {
 		const startTime = Date.now();
 
 		// 【フェーズ 1: プリロードバナー表示 (完全待機)】
-		if (isTauriAvailable()) {
-			try {
-				console.log("👻 [selectGhost] invoking show_loading_banner_window");
-				await invoke("show_loading_banner_window", { ghostName: ghost.name });
-			} catch (e) {
-				console.warn("⚠️ show_loading_banner_window warning:", e);
-			}
+		try {
+			console.log("👻 [selectGhost] invoking showLoadingBanner");
+			await showLoadingBanner(ghost.name);
+		} catch (e) {
+			console.warn("⚠️ show_loading_banner_window warning:", e);
 		}
 
 		// バックグラウンドアセット先行プリロード
@@ -242,29 +276,47 @@ export class GhostController {
 		this.currentGhost = ghost;
 		this.applyGhostCursor?.();
 
+		if (Array.isArray(ghost.shells) && ghost.shells.length > 0) {
+			this.shells = ghost.shells.map((s) =>
+				typeof s === "object" && s !== null && "name" in s ? s.name : String(s),
+			);
+		}
+
 		if (isTauriAvailable()) {
 			try {
 				const info = await invoke<{
-					shells?: unknown[];
+					path?: string;
+					shells?: Array<string | GhostShellMeta>;
 					recommended_balloon?: string;
 				}>("get_ghost_info", {
 					ghostName: ghost.name,
 				});
 				if (info) {
+					if (typeof info.path === "string" && info.path.length > 0) {
+						ghost.path = info.path;
+					}
 					if (Array.isArray(info.shells) && info.shells.length > 0) {
-						this.shells = info.shells.map((s: unknown) =>
+						ghost.shells = info.shells;
+						ghost._shellsThemeLoaded = true;
+						this.shells = info.shells.map((s) =>
 							typeof s === "object" && s !== null && "name" in s
-								? (s as { name: string }).name
+								? s.name
 								: String(s),
 						);
 					}
 					// 一旦、読み込んだゴーストのバルーンを使用する形にする
-					if (info.recommended_balloon) {
-						await this.app.setBalloonTheme?.(info.recommended_balloon);
+					const initialShell =
+						this.shells[0] || AppConfig.paths.fallbackShellName;
+					const policy = await fetchBalloonPolicy(ghost.name, initialShell);
+					const balloonName = policy?.effective ?? info.recommended_balloon;
+					if (balloonName) {
+						await this.app.setBalloonTheme?.(balloonName);
 					}
 				}
 			} catch (_e) {
-				this.shells = [AppConfig.paths.fallbackShellName];
+				if (!Array.isArray(ghost.shells) || ghost.shells.length === 0) {
+					this.shells = [AppConfig.paths.fallbackShellName];
+				}
 			}
 		}
 
@@ -305,16 +357,44 @@ export class GhostController {
 		}
 
 		// アトミック反映完了後にバナー非表示化 (完全待機)
-		if (isTauriAvailable()) {
-			try {
-				await invoke("hide_loading_banner_window");
-			} catch (_e) {}
-		}
+		(
+			this.app as { syncMenuGhosts?: (scope?: number) => unknown }
+		)?.syncMenuGhosts?.(0);
+		try {
+			await hideLoadingBanner();
+		} catch (_e) {}
+	}
+
+	/** シェルごとの最後のバルーン (ユーザーがそのシェルで切り替えた履歴の代わり) */
+	private shellBalloonHistory = new Map<string, string>();
+
+	/**
+	 * [標準と推奨の使い分け] シェル切り替え時のバルーン決定:
+	 * シェルで切り替えた履歴 ＞ ゴーストの推奨 ＞ シェルの標準 ＞ ゴーストの標準
+	 */
+	private async applyBalloonForShellChange(
+		prevShell: string,
+		shellName: string,
+	) {
+		const ghostName = this.currentGhost?.name;
+		if (!ghostName || !this.app?.setBalloonTheme) return;
+		try {
+			const current = localStorage.getItem("nanai_balloon_theme");
+			if (current)
+				this.shellBalloonHistory.set(`${ghostName}/${prevShell}`, current);
+			const history = this.shellBalloonHistory.get(`${ghostName}/${shellName}`);
+			const policy = history
+				? null
+				: await fetchBalloonPolicy(ghostName, shellName);
+			const target = history ?? policy?.effective;
+			if (target && target !== current) await this.app.setBalloonTheme(target);
+		} catch (_e) {}
 	}
 
 	async selectShell(shellName: string) {
 		const prevShell = this.currentShell || "";
 		this.currentShell = shellName;
+		this.clearSurfaceAssetCache?.();
 		if (this.currentGhost) {
 			try {
 				await (
@@ -341,11 +421,22 @@ export class GhostController {
 			} catch (_e) {}
 			await this.updateSurface(0, 0);
 			await this.updateSurface(10, 1);
+			if (prevShell && prevShell !== shellName) {
+				await this.applyBalloonForShellChange(prevShell, shellName);
+				try {
+					await (
+						this as unknown as { sendSelfInfoNotify?: () => Promise<unknown> }
+					).sendSelfInfoNotify?.();
+				} catch (_e) {}
+			}
 			if (prevShell && prevShell !== shellName && this.sendShioriEvent) {
 				try {
 					await this.sendShioriEvent("OnShellChanged", [shellName, prevShell]);
 				} catch (_e) {}
 			}
+			(
+				this.app as { syncMenuGhosts?: (scope?: number) => unknown }
+			)?.syncMenuGhosts?.(0);
 		}
 	}
 

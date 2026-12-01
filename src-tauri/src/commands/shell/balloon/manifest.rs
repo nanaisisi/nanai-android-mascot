@@ -1,6 +1,5 @@
-use super::info::resolve_balloon_dir;
-use crate::commands::shell::{open_text_file, resolve_vfs_path};
-use crate::ui_adapter::shell::Descript;
+use super::info::{balloon_descript_map, resolve_balloon_dir};
+use crate::common::paths::resolve_vfs_path;
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -135,15 +134,31 @@ pub fn merge_balloon_option_files(
     }
 }
 
-pub fn balloon_descript_map(dir: &Path) -> BTreeMap<String, String> {
-    let descript = dir.join("descript.txt");
-    let path_str = descript.to_string_lossy();
-    let clean_path = crate::common::paths::clean_verbatim_path(&path_str);
-    let content = open_text_file(Path::new(&clean_path)).unwrap_or_default();
-    let parsed = Descript::parse(&content);
-    parsed
-        .properties()
-        .clone()
-        .into_iter()
-        .collect::<BTreeMap<_, _>>()
+#[derive(Debug, Clone, serde::Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct BalloonIdentity {
+    /// descript.txt の name (無ければディレクトリ名)
+    pub name: String,
+    /// バルーンディレクトリの絶対パス
+    pub path: String,
+}
+
+/// OnNotifySelfInfo の Reference5/6 (現在のバルーン名・絶対パス) 用。
+#[tauri::command]
+pub fn get_balloon_identity(
+    name: String,
+    app_handle: tauri::AppHandle,
+) -> Result<BalloonIdentity, String> {
+    let dir = resolve_balloon_dir(&name, &app_handle)?;
+    let map = balloon_descript_map(&dir);
+    let display = map
+        .get("name")
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or(name);
+    let path = crate::common::paths::clean_verbatim_path(&dir.to_string_lossy());
+    Ok(BalloonIdentity {
+        name: display,
+        path,
+    })
 }

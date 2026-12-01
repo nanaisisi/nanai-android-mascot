@@ -34,10 +34,16 @@ describe("SHIORI OS Environment & Status Notifications", () => {
 		assert.equal(calls[0].args.references?.[0], "Linux");
 
 		calls.length = 0;
-		await controller.notifySelfInfo("Ghost1", "master", "default");
+		await controller.notifySelfInfo({
+			ghostName: "Ghost1",
+			shellName: "master",
+			balloonName: "default",
+		});
 		assert.equal(calls.length, 1);
 		assert.equal(calls[0].args.event, "OnNotifySelfInfo");
 		assert.equal(calls[0].args.references?.[0], "Ghost1");
+		assert.equal(calls[0].args.references?.[3], "master");
+		assert.equal(calls[0].args.references?.[5], "default");
 
 		calls.length = 0;
 		await controller.notifyBalloonInfo("default", "assets/balloon/default");

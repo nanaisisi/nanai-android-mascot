@@ -1,18 +1,15 @@
-﻿# charset,文字コード
+# charset,文字コード
 
 - **規格**: [charset.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/charset/) (ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/charset.md)
 - **検索語**: charset
-- **対応状況**: ✅ 実装済
+- **対応状況**: ✅ 対応済 (`surfacetable/parser.rs`, `types.rs`)
 
 ## 突合結果
 
-ghost/scan.rs 等で descript の値を読込している。表示・動作への反映は個別未確認。
+`charset,<文字コード>` を解析して `SurfaceTable::charset` に保持し、未指定時は仕様の既定値 `Shift_JIS` を返す `charset_or_default` を提供している。文字コード変換は `nanai_vfs::open_text_file` により読み込み時に行われる。
 
 ## 実装箇所
 
-- `crates/nanai-core/src/descript_parser.rs:44` `pub fn charset(&self) -> Option<&str> {`
-- `src-tauri/src/commands/ext.rs:49` `let _readme_cs = map.get("readme.charset");`
-- `ui/assets/LICENSE-3RD-PARTY.html:4` `<meta charset="UTF-8">`
-- `ui/balloon.html:4` `<meta charset="UTF-8" />`
-- `tests/core-coverage-boost/balloon-descript-coverage.test.ts:111` `"readme.charset": "UTF-8",`
-- `crates/nanai-core/src/descript_parser.rs:45` `self.get("charset")`
+- `crates/ui/src/resources/surfacetable/parser.rs` `"charset"` ハンドラ
+- `crates/ui/src/resources/surfacetable/types.rs` `SurfaceTable::charset`, `SurfaceTable::charset_or_default`
+- `crates/ui/src/resources/shell/core.rs` `open_text_file` による読み込み

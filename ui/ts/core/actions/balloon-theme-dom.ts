@@ -242,6 +242,17 @@ export function resetBalloonDescriptDom(
 				root.style.removeProperty(key);
 			}
 		}
+		if (typeof document.getElementById === "function") {
+			for (const dispId of ["balloon-display", "kero-balloon-display"]) {
+				const dispEl = document.getElementById(dispId);
+				if (dispEl?.style?.removeProperty) {
+					dispEl.style.removeProperty("--balloon-width");
+					dispEl.style.removeProperty("--balloon-height");
+					dispEl.style.removeProperty("--balloon-min-height");
+					dispEl.style.removeProperty("--balloon-bg-image");
+				}
+			}
+		}
 		if (typeof document.querySelectorAll === "function") {
 			const balloonEls = document.querySelectorAll(".balloon");
 			balloonEls.forEach((el) => {

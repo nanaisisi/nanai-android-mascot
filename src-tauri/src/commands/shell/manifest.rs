@@ -1,21 +1,24 @@
-use super::{resolve_ghost_directory, resolve_vfs_path};
+use crate::common::paths::{open_text_file, resolve_ghost_directory, resolve_vfs_path};
 use crate::ui_adapter::shell::{Shell, ShellManifest};
 use nanai_surface::{CompositionLayer, CompositionPlan, DrawMethod};
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::path::PathBuf;
 
-pub fn resolve_shell_dir(
+fn resolve_shell_dir(
     ghost_name: &str,
     shell_name: &str,
     app_handle: &tauri::AppHandle,
 ) -> Result<PathBuf, String> {
     if let Ok(ghost_dir) = resolve_ghost_directory(ghost_name, app_handle) {
-        let dir = ghost_dir.join("shell").join(shell_name);
+        let shell_root = resolve_vfs_path(&ghost_dir, "shell")
+            .filter(|p| p.is_dir())
+            .unwrap_or_else(|| ghost_dir.join("shell"));
+        let dir = shell_root.join(shell_name);
         if dir.is_dir() {
             return Ok(dir);
         }
-        if let Some(resolved_shell) = resolve_vfs_path(&ghost_dir.join("shell"), shell_name)
+        if let Some(resolved_shell) = resolve_vfs_path(&shell_root, shell_name)
             && resolved_shell.is_dir()
         {
             return Ok(resolved_shell);
@@ -171,18 +174,18 @@ pub fn surface_composition_plan(
 }
 
 /// shell/<name>/readme.txt を読み込む（存在しなければ None）。
-pub fn read_shell_readme(shell_dir: &std::path::Path) -> Option<String> {
+fn read_shell_readme(shell_dir: &std::path::Path) -> Option<String> {
     for f in ["readme.txt", "Readme.txt", "README.TXT"] {
         let p = shell_dir.join(f);
         if p.is_file() {
-            return super::open_text_file(&p).ok();
+            return open_text_file(&p).ok();
         }
     }
     None
 }
 
 /// shell/<name>/thumbnail.png を探索してパスを返す。
-pub fn find_shell_thumbnail(shell_dir: &std::path::Path) -> Option<PathBuf> {
+fn find_shell_thumbnail(shell_dir: &std::path::Path) -> Option<PathBuf> {
     for f in ["thumbnail.png", "Thumbnail.png", "THUMBNAIL.PNG"] {
         let p = shell_dir.join(f);
         if p.is_file() {

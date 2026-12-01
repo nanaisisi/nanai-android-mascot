@@ -550,6 +550,22 @@ test("balloon-window updates scroll on content, invokes resize_balloon_window on
 		assert.strictEqual(arrowUp.getAttribute("data-visible"), "true");
 		assert.strictEqual(arrowDown.getAttribute("data-visible"), null);
 
+		// balloon-update event from Android overlay native slot also updates content
+		const balloonUpdateListener = capturedListeners["balloon-update"];
+		assert.ok(balloonUpdateListener);
+		await balloonUpdateListener({
+			payload: { scopeId: 1, html: "<p>Other scope</p>" },
+		});
+		assert.strictEqual(balloonText.innerHTML, "<p>Line 1</p><p>Line 2</p>");
+		await balloonUpdateListener({
+			payload: { scopeId: 0, html: "<p>From overlay</p>", theme: "nam" },
+		});
+		assert.strictEqual(balloonText.innerHTML, "<p>From overlay</p>");
+		assert.strictEqual(
+			document.documentElement.getAttribute("data-balloon-theme"),
+			"nam",
+		);
+
 		// Blank/whitespace content clears text, hides balloonBox & arrows, and invokes hide_balloon_window
 		hideCalls.length = 0;
 		await contentListener({
@@ -642,18 +658,22 @@ test("balloon-window updates scroll on content, invokes resize_balloon_window on
 			height: 128,
 		});
 
-		// Verify rect.ts negative wordwrappoint.x & assets.ts UKADOC arrow0/arrow1 edge CSS vars
+		// Verify rect.ts negative wordwrappoint.x avoids double right-padding & assets.ts UKADOC arrow0/arrow1 edge CSS vars
 		const mockRoot = createAttrMockElement();
 		applyValidRectProperties(mockRoot as unknown as HTMLElement, {
 			"wordwrappoint.x": "-42",
 		});
 		assert.strictEqual(
+			mockRoot.style.getPropertyValue("--balloon-padding"),
+			"16px 42px 16px 16px",
+		);
+		assert.strictEqual(
 			mockRoot.style.getPropertyValue("--balloon-max-width"),
-			"calc(100% - 42px)",
+			"100%",
 		);
 		assert.strictEqual(
 			(balloonText.style as Record<string, string>).maxWidth,
-			"calc(100% - 42px)",
+			"100%",
 		);
 
 		applyAssetProperties(
@@ -1077,5 +1097,57 @@ test("balloon-window binds Ctrl+Shift+F10 to reset_balloon_positions and ignores
 		assert.strictEqual(resetCalls.length, 2);
 	} finally {
 		internals.invoke = origInvoke;
+	}
+});
+
+test("resizeBalloonWindowForScale uses 0 padding and preserves natural balloon dimensions in overlay mode", async () => {
+	const internals = globalThis.__TAURI_INTERNALS__ as {
+		invoke: (cmd: string, args?: unknown) => Promise<unknown>;
+	};
+	const origInvoke = internals.invoke;
+	const origLocation = globalThis.location;
+	const origScreen = globalThis.screen;
+	const calls: Array<{ cmd: string; args: Record<string, unknown> }> = [];
+
+	internals.invoke = async (cmd: string, args?: unknown) => {
+		calls.push({ cmd, args: (args ?? {}) as Record<string, unknown> });
+		return null;
+	};
+	Object.defineProperty(globalThis, "location", {
+		configurable: true,
+		value: {
+			search: "?scope=0&overlay=1",
+			protocol: "https:",
+			hostname: "appassets.androidplatform.net",
+		},
+	});
+	Object.defineProperty(globalThis, "screen", {
+		configurable: true,
+		value: { width: 320, height: 640 },
+	});
+
+	try {
+		const { resizeBalloonWindowForScale, setBalloonBaseDimensions } =
+			await import("../ui/ts/ghost/balloon-window/theme.js");
+		const mockBox = createAttrMockElement() as unknown as HTMLElement;
+		setBalloonBaseDimensions(mockBox, 0, 335, 199);
+
+		resizeBalloonWindowForScale(mockBox, 0, 1, 1);
+
+		const resizeCall = calls.find((c) => c.cmd === "resize_balloon_window");
+		assert.ok(resizeCall);
+		assert.strictEqual(resizeCall.args.width, 335);
+		assert.strictEqual(resizeCall.args.height, 199);
+		assert.strictEqual(mockBox.style.transform || "", "");
+	} finally {
+		internals.invoke = origInvoke;
+		Object.defineProperty(globalThis, "location", {
+			configurable: true,
+			value: origLocation,
+		});
+		Object.defineProperty(globalThis, "screen", {
+			configurable: true,
+			value: origScreen,
+		});
 	}
 });

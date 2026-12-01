@@ -126,13 +126,25 @@ SSP に倣い、Windows 版の標準配置先を **`%LOCALAPPDATA%\Programs\NAM`
 
 - [../../../src-tauri/src/tray/logging.rs](../../../src-tauri/src/tray/logging.rs) の `println!` 出力を含め、Windows 版では `NAM\logs\` 配下へ日次または世代ローテーション付きで書き出すことで、「何が書き換わったか / どこで失敗したか」を後から追跡できるようにする。
 
+### 4.5 将来の MSIX 化を見据えた分離設計（重要）
+
+将来的に Windows の配布形式を **MSIX** へ移行する場合、インストール先（`WindowsApps` 配下）は **完全に読み取り専用** となり、実行ディレクトリ直下への直接書き込みはできなくなる（`LocalCache` への仮想化またはアクセス拒否となる）。
+
+そのため、当面 `%LOCALAPPDATA%\Programs\NAM` を採用する場合でも、コード上の設計は以下の境界を維持しておくことが望ましい。
+
+- **本体・同梱リソースルート（読み取り専用前提）**: `InstallRoot` / `ResourceRoot`
+- **ユーザー書き込みルート（SHIORI セーブ・`.nar` 展開・ネットワーク更新・設定・ログ）**: `UserDataRoot`
+
+この 2 つをコード上で明確に分離（例: 案 C の構造）しておけば、当面は `NAM\` 配下で SSP 的な一括管理を実現しつつ、将来の MSIX 移行時には `UserDataRoot` の既定先（またはユーザー指定フォルダ）を切り替えるだけで破綻なく移行できる。また、MSIX 環境ではユーザーがフォルダを探しづらくなるため、トレイやメニューからの「データフォルダを開く」導線の用意も併せて検討対象とする。
+
 ---
 
 ## 5. 決定事項・今後の検討タスク
 
 現時点では本ドキュメントは検討段階であり、実装前に以下を決定する必要がある。
 
-1. **Windows インストーラ方式の選定**: Tauri NSIS（Per-User、`installMode: "currentUser"` 等）で `%LOCALAPPDATA%\Programs\NAM` を既定インストール先にするか、ポータブル ZIP 配布を主軸にするか。
+1. **Windows インストーラ方式の選定**: 当面は Tauri NSIS（Per-User、`installMode: "currentUser"` 等）で `%LOCALAPPDATA%\Programs\NAM` を既定インストール先にするか、ポータブル ZIP 配布を主軸にするか（将来的な MSIX 移行パスを含む）。
 2. **ディレクトリ階層の確定**: `NAM\ghost\` 等のように SSP と同じ直下配置にするか、`NAM\userData\ghost\` のように 1 段まとめるか。
 3. **既存 `%APPDATA%\com.nanai-android-mascot.app` からの移行方針**: 既存ユーザー環境がある場合に自動マイグレーション（コピー／移動）を行うか、パス参照のフォールバックを残すか。
 4. **アンインストーラ保護ルール**: ユーザーデータの保護仕様と、明示的な完全削除オプションの有無。
+5. **将来の MSIX 移行に向けたルート抽象化**: 本体（読み取り専用）と `UserDataRoot`（書き込み可能）の分離設計を `paths.rs` に先行反映するか。

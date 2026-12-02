@@ -1,6 +1,6 @@
 # 当面の細かい実装段階（Near-Term Implementation Plan）
 
-本文書では、[implementation-roadmap.md](./implementation-roadmap.md) における **Phase 1（当面のもろもろの実装）** を、着手順に細かい作業ステップへ分解して管理します。
+本文書では、[implementation-roadmap.md](./implementation-roadmap.md) における **Phase 2（当面のもろもろの実装）** を、着手順に細かい作業ステップへ分解して管理します（先行するドキュメント整理は [documentation-reclassification-plan.md](./documentation-reclassification-plan.md) を参照）。
 
 ---
 
@@ -57,11 +57,11 @@
 
 ---
 
-## Step 6: Phase 2（リンター対応）への引き継ぎ前チェック
+## Step 6: Phase 3（リンター対応）への引き継ぎ前チェック
 
 - **目的**: 当面の機能追加が一段落した時点でコード品質と検証状態を揃える。
 - **完了条件**:
   - [ ] `cargo fmt --check` / `cargo check --tests` が警告・エラーなしで通過する
   - [ ] `npm run typecheck` / `npx @biomejs/biome check` / `npm test` が通過する
   - [ ] `npm run verify:spec` がリンク切れ・テーブル破損なしで通過する
-  - [ ] `npm run lint:rust`（`cargo-coupling` / `deslop-please`）の新規違反がないことを確認し、Phase 2（既存許容リストの削減）へ移行する
+  - [ ] `npm run lint:rust`（`cargo-coupling` / `deslop-please`）の新規違反がないことを確認し、Phase 3（既存許容リストの削減）へ移行する

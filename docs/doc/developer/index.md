@@ -20,6 +20,7 @@
 | 文書 | 区分 | 概要 |
 | :--- | :--- | :--- |
 | [app-updater.md](./app-updater.md) | 現行記録 / 仕様 | `tauri-plugin-updater` による本体自動アップデーター・署名・分類 |
+| [code-continuity-and-upgrade-policy.md](./code-continuity-and-upgrade-policy.md) | 現行方針 / 運用 | アップデート時の後方互換性・データ移行・コード継続性方針 |
 | [distribution-strategy.md](./distribution-strategy.md) | 現行方針 | 配布形態（ストア vs 直接配布）、形式×経路、アセット保護方針 |
 | [packaging-and-release.md](./packaging-and-release.md) | 現行記録 / 仕様 | Windows / Android パッケージングおよび `release.yml` フロー |
 | [build-configuration.md](./build-configuration.md) | 現行記録 / 仕様 | Vite / Cargo Features / ビルド・検証コマンドリファレンス |

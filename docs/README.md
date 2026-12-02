@@ -56,6 +56,7 @@
 - **[distribution-strategy.md](doc/developer/distribution-strategy.md)** - 配布形態・チャネル戦略（形式×経路・アセット保護）
 - **[packaging-and-release.md](doc/developer/packaging-and-release.md)** - パッケージング・リリース方針（Windows / Android ビルド構成・`release.yml`）
 - **[toml-configuration.md](doc/developer/toml-configuration.md)** - TOML 設定ファイル仕様（`config.initial.toml` / `config.local.toml`）
+- **[code-continuity-and-upgrade-policy.md](doc/developer/code-continuity-and-upgrade-policy.md)** - コードの継続性とアップデート互換性方針（データ・IPC・署名鍵保護）
 - **[dpi-patch-spec.md](doc/developer/specs/dpi-patch-spec.md)** - `dpi` クレート改変仕様・記録書（`patches/dpi` / `#251`）
 
 ### 📐 設計・UI・調査 (`doc/design` — [全目次](doc/design/index.md), `doc/nam-spec`, `doc/architecture` — [全目次](doc/architecture/INDEX.md))

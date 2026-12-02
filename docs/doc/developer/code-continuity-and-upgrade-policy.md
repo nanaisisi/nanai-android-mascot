@@ -58,7 +58,7 @@ Nanai Android Mascot は **Frontend (TypeScript) / WASM (`crates/nanai-core`) / 
 
 ### 3.1 Tauri コマンド・型バインディングの同期
 
-- Rust 側のコマンド（`src-tauri/src/commands/`、`src-tauri/src/invoke/mod.rs`）のシグネチャや DTO を変更した場合は、自動生成される `ui/ts/bindings.ts` を必ず同時に更新する。
+- Rust 側のコマンド（`src-tauri/src/commands/`、`src-tauri/src/invoke/mod.rs`）のシグネチャや DTO を変更した場合は、自動生成される `ui/bindings.ts` を必ず同時に更新する。
 - 変更後は `npm run typecheck` および `npx @biomejs/biome check` を実行し、フロントエンド・バックエンド間の型不整合を残さない。
 
 ### 3.2 イベントペイロードとプラットフォーム差異の吸収

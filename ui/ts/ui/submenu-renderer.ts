@@ -270,8 +270,10 @@ export function renderSubmenuContent({
 			{ action: "archiveviewer", label: "アーカイブビューワ", shortcut: "" },
 			{ action: "backlog", label: "バックログ/発言履歴", shortcut: "Ctrl+B" },
 			{ action: "updatecheck", label: "本体更新をチェック (U)", shortcut: "" },
+						{ type: "separator" },
 			{ action: "speech-recognition", label: "音声認識", shortcut: "" },
 			{ action: "speech-synthesis", label: "音声合成 (V)", shortcut: "" },
+			{ type: "separator" },
 			{
 				action: "addressbar",
 				label: "アドレスバー (A)",
@@ -283,6 +285,7 @@ export function renderSubmenuContent({
 				label: "フォルダを選択する (S)",
 				shortcut: "Ctrl+F",
 			},
+			{ type: "separator" },
 			{
 				action: "script-log",
 				label: "スクリプトログ (L)",
@@ -295,6 +298,7 @@ export function renderSubmenuContent({
 				shortcut: "Ctrl+Shift+D",
 				isDevOnly: true,
 			},
+			{ type: "separator" },
 			{
 				action: "clear-cache",
 				label: "ゴーストキャッシュ開放 (G)",
@@ -302,12 +306,14 @@ export function renderSubmenuContent({
 			},
 			{ action: "update-fmo", label: "FMOの整理/更新 (E)", shortcut: "" },
 			{ action: "reload-info", label: "動作情報再読み込み (R)", shortcut: "" },
+						{ type: "separator" },
 			{ action: "reload-ghost", label: "ゴースト再読み込み (○)", shortcut: "" },
 			{
 				action: "keep-temporary-ghost",
 				label: "一時起動ゴーストを保持 (K)",
 				shortcut: "Ctrl+K",
 			},
+			{ type: "separator" },
 			{
 				action: "reset-shell-position",
 				label: "シェル位置初期化 (H)",
@@ -338,7 +344,17 @@ export function renderSubmenuContent({
 			}
 		} catch (_) {}
 
+		let lastWasSeparator = true;
 		utilityItems.forEach((item) => {
+			if (item.type === "separator") {
+				if (!lastWasSeparator) {
+					const separator = document.createElement("hr");
+					separator.className = "menu-separator";
+					container.appendChild(separator);
+					lastWasSeparator = true;
+				}
+				return;
+			}
 			if (item.isDevOnly && !isDevMode) return;
 
 			const btn = document.createElement("button");
@@ -351,6 +367,7 @@ export function renderSubmenuContent({
 				}
 			});
 			container.appendChild(btn);
+			lastWasSeparator = false;
 		});
 	} else if (
 		currentSubmenuType === "shell-scale-root" ||

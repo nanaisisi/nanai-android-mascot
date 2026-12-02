@@ -35,8 +35,10 @@ export class ModalSettingsHandlers {
 
 	setupSettingsListeners() {
 		// タブ切り替えリスナー
-		const tabBtns = document.querySelectorAll(".nam-tab-btn");
-		const tabContents = document.querySelectorAll(".nam-tab-content");
+		const tabBtns = document.querySelectorAll(".ssp-tab-btn, .nam-tab-btn");
+		const tabContents = document.querySelectorAll(
+			".ssp-tab-content, .nam-tab-content",
+		);
 		tabBtns.forEach((btn) => {
 			btn.addEventListener("click", (e) => {
 				tabBtns.forEach((b) => {
@@ -50,11 +52,15 @@ export class ModalSettingsHandlers {
 				targetBtn.style.background = "#fff";
 				targetBtn.classList.add("active");
 				const tabId = targetBtn.getAttribute("data-tab");
-				const activeContent = document.getElementById(`nam-tab-${tabId}`);
+				const activeContent =
+					document.getElementById(`ssp-tab-${tabId}`) ||
+					document.getElementById(`nam-tab-${tabId}`);
 				if (activeContent) {
 					activeContent.style.display = "block";
 				} else {
-					const defaultContent = document.getElementById("nam-tab-general");
+					const defaultContent =
+						document.getElementById("ssp-tab-general") ||
+						document.getElementById("nam-tab-general");
 					if (defaultContent) defaultContent.style.display = "block";
 				}
 			});
@@ -268,6 +274,8 @@ export class ModalSettingsHandlers {
 			void checkAppUpdate({ silent: false, modalManager: this.manager });
 		});
 
+		this.setupDataRootFolderHandlers();
+
 		const overlayBtn = document.getElementById("open-overlay-settings-btn");
 		overlayBtn?.addEventListener("click", async () => {
 			if (isTauriAvailable()) {
@@ -402,6 +410,111 @@ export class ModalSettingsHandlers {
 				"OnConfigurationDialogHelp",
 				["settings"],
 			);
+		});
+	}
+
+	setupDataRootFolderHandlers() {
+		const modeEl = document.getElementById("data-root-mode");
+		const currentEl = document.getElementById("data-root-current");
+		const inputEl = document.getElementById(
+			"data-root-custom-input",
+		) as HTMLInputElement | null;
+		const migrateCheck = document.getElementById(
+			"migrate-data-root-check",
+		) as HTMLInputElement | null;
+		const browseBtn = document.getElementById("browse-data-root-btn");
+		const applyBtn = document.getElementById(
+			"apply-data-root-btn",
+		) as HTMLButtonElement | null;
+		const resetBtn = document.getElementById(
+			"reset-data-root-btn",
+		) as HTMLButtonElement | null;
+		const statusEl = document.getElementById("data-root-status");
+
+		interface DataRootInfo {
+			current_root: string;
+			default_root: string;
+			custom_root?: string | null;
+			is_portable: boolean;
+		}
+
+		const renderInfo = (info: DataRootInfo) => {
+			if (currentEl) currentEl.textContent = info.current_root;
+			if (modeEl) {
+				modeEl.textContent = info.is_portable
+					? "ポータブルモード"
+					: info.custom_root
+						? "カスタムフォルダ"
+						: "標準";
+			}
+			if (inputEl && info.custom_root) {
+				inputEl.value = info.custom_root;
+			}
+			if (info.is_portable) {
+				if (applyBtn) applyBtn.disabled = true;
+				if (resetBtn) resetBtn.disabled = true;
+				if (statusEl) {
+					statusEl.textContent =
+						"ポータブルモードでは実行ファイルと同階層のデータ領域が自動使用されます。";
+				}
+			}
+		};
+
+		if (isTauriAvailable()) {
+			void invoke<DataRootInfo>("get_user_data_root")
+				.then(renderInfo)
+				.catch((e) => {
+					if (statusEl) statusEl.textContent = `取得失敗: ${String(e)}`;
+				});
+		} else {
+			if (modeEl) modeEl.textContent = "ブラウザプレビュー";
+			if (currentEl) currentEl.textContent = "(Tauri実行時のみ参照可能)";
+		}
+
+		browseBtn?.addEventListener("click", async () => {
+			if (!isTauriAvailable()) return;
+			try {
+				const { open } = await import("@tauri-apps/plugin-dialog");
+				const selected = await open({ directory: true, multiple: false });
+				if (typeof selected === "string" && inputEl) {
+					inputEl.value = selected;
+				}
+			} catch (e) {
+				if (statusEl) statusEl.textContent = `フォルダ選択エラー: ${String(e)}`;
+			}
+		});
+
+		const updateDataRoot = async (customPath: string | null) => {
+			if (!isTauriAvailable()) return;
+			if (statusEl) statusEl.textContent = "データフォルダを更新しています...";
+			try {
+				const info = await invoke<DataRootInfo>("set_user_data_root", {
+					customPath,
+					migrateExisting: migrateCheck?.checked ?? true,
+				});
+				renderInfo(info);
+				if (!customPath && inputEl) inputEl.value = "";
+				if (statusEl) {
+					statusEl.textContent =
+						"データフォルダを更新しました。変更を完全に反映するにはアプリを再起動してください。";
+				}
+			} catch (e) {
+				if (statusEl) statusEl.textContent = `更新失敗: ${String(e)}`;
+			}
+		};
+
+		applyBtn?.addEventListener("click", () => {
+			const val = inputEl?.value?.trim();
+			if (!val) {
+				if (statusEl)
+					statusEl.textContent = "変更先のフォルダを指定してください。";
+				return;
+			}
+			void updateDataRoot(val);
+		});
+
+		resetBtn?.addEventListener("click", () => {
+			void updateDataRoot(null);
 		});
 	}
 

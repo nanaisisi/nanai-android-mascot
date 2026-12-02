@@ -1,6 +1,6 @@
 > **AI 関与について**: このドキュメントは Antigravity の支援により作成されました。本ドキュメントは NAM（Nanai Android Mascot）における独自操作システムおよびメニュー・サブメニュー拡張の検討案（未決定）であり、採用・実装を決定するものではありません。
 
-> **[要慎重検討・センシティブ文書]** このドキュメントは既存メニュー・操作体系に大きな影響を与える検討案（未決定）です。実装着手前に事前の方針合意・UI/操作検証が必要です（位置づけ: [deferred-implementation-plan.md](../developer/deferred-implementation-plan.md)）。
+> **[要慎重検討・未決定の検討案]** 本ドキュメントには、一部に既存メニューや操作体系の変更に関わる論調が含まれます。通常の段階的改善と切り分け、実装着手前に方針合意や検証を行う前提で参照してください（位置づけ: [deferred-implementation-plan.md](../developer/deferred-implementation-plan.md)）。
 
 # NAM 独自操作システムおよびメニュー・サブメニュー拡張 検討書
 

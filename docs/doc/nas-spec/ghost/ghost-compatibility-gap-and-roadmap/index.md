@@ -6,8 +6,8 @@
   - **surfaces.txt / SERIKO 仕様**: [ukadoc-spec: surfaces.txt](https://ukatech.shillest.net/ukadoc-spec/spec/surfaces/) - © UKADOC project (CC BY 4.0)
   - **バルーン仕様**: [ukadoc-spec: balloon](https://ukatech.shillest.net/ukadoc-spec/spec/balloon/) - © UKADOC project (CC BY 4.0)
   - **関連文書**:
-    - [互換実装計画仕様書](../reference/compatibility-implementation-plan.md)
-    - [仕様適合マトリクス](../reference/specification-compliance-matrix.md)
-    - [ローカル開発・試験環境 仕様書](../../../local/LOCAL_DEV_SPEC.md)
+    - [互換実装計画仕様書](../../compatibility-implementation-plan/index.md)
+    - [規格別実装適合度自動集計マスタサマリ (SUMMARY.md)](../../../../spec/SUMMARY.md)
+    - [ローカル外部仕様・試験環境連携仕様](../../../ssp-spec/external-specs/local-reference-and-test-spec/index.md)
 
 ---

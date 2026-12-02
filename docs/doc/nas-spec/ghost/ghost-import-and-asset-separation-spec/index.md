@@ -1,6 +1,6 @@
 # ゴースト取り込み機能・アセット分離・ハードコード廃止仕様書
 
-- **規格**: [ghost-import-and-asset-separation-spec.md](ghost-import-and-asset-separation-spec.md)
+- **規格**: `ghost-import-and-asset-separation-spec` ([index.md](index.md))
 - **検索語**: extract_ghost_archive_from_reader
 - **対応状況**: ✅ 実装済
 
@@ -20,8 +20,8 @@
 > **対象バージョン**: Nanai Android Mascot v0.2.0+  
 > **関連仕様書**:
 >
-> - [standard-ghost-spec.md](standard-ghost-spec.md)
-> - [shiori-integration.md](../shiori-script/shiori-integration.md)
-> - [encoding-and-vfs-spec.md](../platform/encoding-and-vfs-spec.md)
+> - [standard-ghost-spec](../standard-ghost-spec/index.md)
+> - [shiori-integration](../../shiori-script/shiori-integration/index.md)
+> - [encoding-and-vfs-spec](../../platform/encoding-and-vfs-spec/index.md)
 
 ---

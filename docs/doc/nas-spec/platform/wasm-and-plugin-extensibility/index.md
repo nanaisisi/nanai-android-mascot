@@ -1,6 +1,6 @@
 # WASMおよびプラグイン拡張性仕様
 
-- **規格**: [wasm-and-plugin-extensibility.md](wasm-and-plugin-extensibility.md)
+- **規格**: `wasm-and-plugin-extensibility` ([index.md](index.md))
 - **検索語**: scan_plugins
 - **対応状況**: ✅ 実装済
 

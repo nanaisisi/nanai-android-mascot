@@ -83,6 +83,8 @@
 | [developer/index.md](../developer/index.md) | ディレクトリ目次 | `doc/developer/` 配下全ドキュメント目次 |
 | [design/index.md](../design/index.md) | ディレクトリ目次 | `doc/design/` 配下全ドキュメント目次 |
 | [nam-spec/index.md](../nam-spec/index.md) | ディレクトリ目次 | `doc/nam-spec/` 配下全ドキュメント目次 |
+| [nas-spec/index.md](../nas-spec/index.md) | ディレクトリ目次 | `doc/nas-spec/` 配下内部仕様目次 |
+| [ssp-spec/index.md](../ssp-spec/index.md) | ディレクトリ目次 | `doc/ssp-spec/` 配下 SSP 互換仕様目次 |
 | [architecture/INDEX.md](../architecture/INDEX.md) | ディレクトリ目次 | `doc/architecture/` 配下ドキュメント目次 |
 | [user/index.md](../user/index.md) | ディレクトリ目次 | `doc/user/` ユーザー向けドキュメント目次 |
 | [process/index.md](../process/index.md) | ディレクトリ目次 | `doc/process/` 開発プロセス・履歴目次 |

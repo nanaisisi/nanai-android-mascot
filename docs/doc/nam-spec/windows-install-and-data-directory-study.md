@@ -166,6 +166,22 @@ Windows 環境ではシステムドライブ（`C:`）の容量節約や SSD/HDD
      - パス解決に `/data/data/...` や `/sdcard/...` をハードコードせず、毎回 OS が返す `app_data_dir()`（`filesDir` 等）を参照して移動後のマウント先へ追従する。
      - Android 11 以降の Scoped Storage や OEM 制限により一部端末では SD カード移動が制限される場合があること、また外部メディア抜去時は動作停止する点に留意し、大容量ゴーストの退避・バックアップには引き続き SAF（Storage Access Framework）も併用する。
 
+### 4.8 PowerShell インストーラー（`install.ps1`）対応案
+
+GitHub Releases からの直接導入をコマンド 1 行で自動化できるよう、PowerShell インストールスクリプト（`install.ps1`）の提供を検討する（未実装）。
+
+1. **想定コマンド・パラメータ設計**
+   - 基本実行: `irm https://github.com/nanaisisi/nanai-android-mascot/releases/latest/download/install.ps1 | iex`（またはダウンロード後に `& .\install.ps1 -InstallDir D:\NAM -DataDir D:\NanaiData` のように引数指定）。
+   - 主なオプション案:
+     - `-InstallDir <Path>`: 展開・インストール先（別ドライブ指定に対応）。
+     - `-DataDir <Path>`: `UserDataRoot`（`data_root.txt`）の初期設定先。
+     - `-Portable`: ポータブル ZIP（`*-windows-x86_64-portable.zip`）を展開し、同階層に `.portable` / `userData\` を構成して配置。
+     - `-Version <Tag>`: 指定バージョンの導入（未指定時は最新リリース）。
+2. **セキュリティ・検証・更新保護**
+   - `release.yml` が生成する `SHA256SUMS.txt` を同時取得し、`Get-FileHash` で SHA256 ハッシュを照合してから展開・実行する。
+   - `-InstallDir` に既存環境がある場合は、ユーザーデータ（`ghost\`・`balloon\`・`userData\`・`config\`）を上書き・削除しないよう本体ファイルのみ差し替える。
+   - 実行ポリシー（ExecutionPolicy）に引っかからないよう、`RemoteSigned` 環境でも実行可能な配布導線（リリースページでのワンライナー案内とダウンロード実行の両記）を用意する。
+
 ---
 
 ## 5. 決定事項・今後の検討タスク
@@ -178,3 +194,4 @@ Windows 環境ではシステムドライブ（`C:`）の容量節約や SSD/HDD
 4. **アンインストーラ保護ルール**: ユーザーデータの保護仕様と、明示的な完全削除オプションの有無。
 5. **将来の MSIX 移行に向けたルート抽象化**: 本体（読み取り専用）と `UserDataRoot`（書き込み可能）の分離設計を `paths.rs` に先行反映するか。
 6. **マルチドライブ・ポータブル運用仕様**: `UserDataRoot` のカスタムパス指定 UI（設定→フォルダタブ）と、別ドライブ展開時の `rename` フォールバック・相対識別子保存の仕様確定。
+7. **PowerShell インストーラー提供仕様**: `install.ps1` のリリースアセット同梱（`release.yml`）、`SHA256SUMS.txt` 検証、および `-InstallDir` / `-DataDir` / `-Portable` オプションの仕様確定。

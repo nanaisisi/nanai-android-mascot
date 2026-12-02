@@ -73,10 +73,10 @@ $$\text{finalScale} = \text{userScale} \times \text{dpiScale}$$
 ## 3. 関連実装ファイルと連携フロー
 
 - **Rust バックエンド層**:
-  - [src-tauri/src/commands/shell.rs](../../../../src-tauri/src/commands/shell.rs) の `balloon_manifest` コマンドにて、`descript.txt` の全エントリ（`dpi` を含む）をパースし `BTreeMap<String, String>` としてフロントエンドへ返却。
+  - [src-tauri/src/commands/shell/balloon/manifest.rs](../../../../../src-tauri/src/commands/shell/balloon/manifest.rs) の `balloon_manifest` コマンドにて、`descript.txt` の全エントリ（`dpi` を含む）をパースし `BTreeMap<String, String>` としてフロントエンドへ返却。
 - **フロントエンド適用層**:
-  - [ui/js/core/app-actions.js](../../../../../doc/ui/js/core/app-actions.js) (`applyBalloonDescript`, `resetBalloonDescript`, `applyBalloonScaleAction`)
-  - [ui/js/ghost/balloon-window.js](../../../../../doc/ui/js/ghost/balloon-window.js) (`applyBalloonDescript`, `updateBalloonWindowScale`)
+  - [ui/ts/core/app-actions.ts](../../../../../ui/ts/core/app-actions.ts) (`applyBalloonDescript`, `resetBalloonDescript`, `applyBalloonScaleAction`)
+  - [ui/ts/ghost/balloon-window.ts](../../../../../ui/ts/ghost/balloon-window.ts) (`applyBalloonDescript`, `updateBalloonWindowScale`)
   - パースされた `props.dpi` から `--balloon-dpi` および `--balloon-dpi-scale` カスタムプロパティを生成し、`.balloon` 要素へ `scale(finalScale)` を適用。
 
 ## 実装箇所

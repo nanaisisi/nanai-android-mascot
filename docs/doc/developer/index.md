@@ -25,6 +25,7 @@
 | [packaging-and-release.md](./packaging-and-release.md) | 現行記録 / 仕様 | Windows / Android パッケージングおよび `release.yml` フロー |
 | [build-configuration.md](./build-configuration.md) | 現行記録 / 仕様 | Vite / Cargo Features / ビルド・検証コマンドリファレンス |
 | [toml-configuration.md](./toml-configuration.md) | 現行記録 / 仕様 | `config.initial.toml` / `config.local.toml` の構造と永続化棲み分け |
+| [code-continuity-and-upgrade-policy.md](./code-continuity-and-upgrade-policy.md) | 現行方針 / 運用 | コードの継続性とアップデート互換性方針（データ・IPC・署名鍵保護） |
 | [strict-code-verification-system.md](./strict-code-verification-system.md) | 現行記録 / 仕様 | リンター・検証ゲート運用仕様 |
 | [coverage-tarpaulin.md](./coverage-tarpaulin.md) | 開発手順 | Rust カバレッジ計測ガイド（Tarpaulin） |
 | [specs/dpi-patch-spec.md](./specs/dpi-patch-spec.md) | 既知パッチ記録 | `Cargo.toml` の `dpi` クレート改変仕様（`#251`） |

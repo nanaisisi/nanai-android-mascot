@@ -85,6 +85,7 @@
 | [architecture/INDEX.md](../architecture/INDEX.md) | ディレクトリ目次 | `doc/architecture/` 配下ドキュメント目次 |
 | [build-configuration.md](../developer/build-configuration.md) | 確定仕様 | Vite / Cargo Features / ビルド・検証コマンドリファレンス |
 | [strict-code-verification-system.md](../developer/strict-code-verification-system.md) | 確定仕様 | リンター・検証ゲート運用仕様 |
+| [code-continuity-and-upgrade-policy.md](../developer/code-continuity-and-upgrade-policy.md) | 現行方針 / 運用 | コードの継続性とアップデート互換性方針（データ・IPC・署名鍵保護） |
 | [dpi-patch-spec.md](../developer/specs/dpi-patch-spec.md) | 既知パッチ記録 | `Cargo.toml` の `dpi` パッチ仕様（`#251`） |
 | [asset-caching-strategy.md](../architecture/asset-caching-strategy.md) | 現行設計 | 三層アセットキャッシュ戦略 |
 | [wasm-module-architecture.md](../architecture/wasm-module-architecture.md) | 現行設計 | WASM モジュール構成 |

@@ -82,7 +82,11 @@
 | [architecture.md](../developer/architecture.md) | 現行記録 / 設計 | システム全体アーキテクチャ（Frontend / Tauri / Rust） |
 | [developer/index.md](../developer/index.md) | ディレクトリ目次 | `doc/developer/` 配下全ドキュメント目次 |
 | [design/index.md](../design/index.md) | ディレクトリ目次 | `doc/design/` 配下全ドキュメント目次 |
+| [nam-spec/index.md](../nam-spec/index.md) | ディレクトリ目次 | `doc/nam-spec/` 配下全ドキュメント目次 |
 | [architecture/INDEX.md](../architecture/INDEX.md) | ディレクトリ目次 | `doc/architecture/` 配下ドキュメント目次 |
+| [user/index.md](../user/index.md) | ディレクトリ目次 | `doc/user/` ユーザー向けドキュメント目次 |
+| [process/index.md](../process/index.md) | ディレクトリ目次 | `doc/process/` 開発プロセス・履歴目次 |
+| [research/index.md](../research/index.md) | ディレクトリ目次 | `doc/research/` 調査・研究メモ目次 |
 | [build-configuration.md](../developer/build-configuration.md) | 確定仕様 | Vite / Cargo Features / ビルド・検証コマンドリファレンス |
 | [strict-code-verification-system.md](../developer/strict-code-verification-system.md) | 確定仕様 | リンター・検証ゲート運用仕様 |
 | [code-continuity-and-upgrade-policy.md](../developer/code-continuity-and-upgrade-policy.md) | 現行方針 / 運用 | コードの継続性とアップデート互換性方針（データ・IPC・署名鍵保護） |

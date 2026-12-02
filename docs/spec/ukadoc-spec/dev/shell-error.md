@@ -1,6 +1,6 @@
 # dev/shell-error.md 規格対応文書
 
-- **参照規格**: [ukadoc-spec/dev/shell-error.md](../../../../ukadoc-spec/dev/shell-error.md) (シェルエラー解消)
+- **参照規格**: [ukadoc-spec/dev/shell-error.md](../../../ukadoc-spec/dev/shell-error.md) (シェルエラー解消)
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

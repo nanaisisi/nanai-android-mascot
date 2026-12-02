@@ -59,7 +59,7 @@
 - **[code-continuity-and-upgrade-policy.md](doc/developer/code-continuity-and-upgrade-policy.md)** - コードの継続性とアップデート互換性方針（データ・IPC・署名鍵保護）
 - **[dpi-patch-spec.md](doc/developer/specs/dpi-patch-spec.md)** - `dpi` クレート改変仕様・記録書（`patches/dpi` / `#251`）
 
-### 📐 設計・UI・調査 (`doc/design` — [全目次](doc/design/index.md), `doc/nam-spec` — [全目次](doc/nam-spec/index.md), `doc/architecture` — [全目次](doc/architecture/INDEX.md))
+### 📐 設計・UI・調査 (`doc/design` — [全目次](doc/design/index.md), `doc/nam-spec` — [全目次](doc/nam-spec/index.md), `doc/architecture` — [全目次](doc/architecture/index.md))
 
 - **[ghost-loading-and-animation-policy.md](doc/design/cache-and-async/ghost-loading-and-animation-policy.md)** - ゴースト読み込み・バナー・会話表示・サーフィス描画の負荷対策コンセプト
 - **[implementation-plan-and-spec.md](doc/design/planning/implementation-plan-and-spec.md)** - 統合技術仕様書 (Phase 2+)

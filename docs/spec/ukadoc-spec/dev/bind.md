@@ -1,6 +1,6 @@
 # dev/bind.md 規格対応文書
 
-- **参照規格**: [ukadoc-spec/dev/bind.md](../../../../ukadoc-spec/dev/bind.md) (着せ替え定義)
+- **参照規格**: [ukadoc-spec/dev/bind.md](../../../ukadoc-spec/dev/bind.md) (着せ替え定義)
 - **対応状況**: ✅ 実装済
 
 ## 突合結果

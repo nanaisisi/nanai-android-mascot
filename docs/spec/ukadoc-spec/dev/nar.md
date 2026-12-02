@@ -1,6 +1,6 @@
 # dev/nar.md 規格対応文書
 
-- **参照規格**: [ukadoc-spec/dev/nar.md](../../../../ukadoc-spec/dev/nar.md) (NARアーカイブ構造)
+- **参照規格**: [ukadoc-spec/dev/nar.md](../../../ukadoc-spec/dev/nar.md) (NARアーカイブ構造)
 - **対応状況**: ✅ 実装済
 
 ## 突合結果

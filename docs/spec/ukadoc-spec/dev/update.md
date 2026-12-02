@@ -1,6 +1,6 @@
 # dev/update.md 規格対応文書
 
-- **参照規格**: [ukadoc-spec/dev/update.md](../../../../ukadoc-spec/dev/update.md) (ネットワーク更新仕様)
+- **参照規格**: [ukadoc-spec/dev/update.md](../../../ukadoc-spec/dev/update.md) (ネットワーク更新仕様)
 - **対応状況**: ✅ 実装済
 
 ## 突合結果

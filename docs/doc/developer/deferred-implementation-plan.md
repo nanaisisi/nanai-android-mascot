@@ -1,10 +1,10 @@
 # 後回しの細かい実装段階（Deferred Implementation Plan）
 
-本文書では、[implementation-roadmap.md](./implementation-roadmap.md) における **Phase 2 以降（当面は後回しとし、Phase 1 完了後または必要になったタイミングで段階的に着手する作業）** を細分化して管理します。直近の作業は [near-term-implementation-plan.md](./near-term-implementation-plan.md) を参照してください。
+本文書では、[implementation-roadmap.md](./implementation-roadmap.md) における **Phase 3 以降（当面は後回しとし、Phase 2 完了後または必要になったタイミングで段階的に着手する作業）** を細分化して管理します。先行するドキュメント整理は [documentation-reclassification-plan.md](./documentation-reclassification-plan.md)、当面の実装作業は [near-term-implementation-plan.md](./near-term-implementation-plan.md) を参照してください。
 
 ---
 
-## Phase 2: リンター対応・構造整理
+## Phase 3: リンター対応・構造整理
 
 - **目的**: 静的解析・構造リンターで許容リスト（`.deslop-please.allow`）に逃がしている構造負債や未使用警告を解消し、保守性を高める。
 - **主な作業**:
@@ -17,28 +17,12 @@
 
 ---
 
-## Phase 3: 実機検証・品質保証 (QA)
+## Phase 4: 実機検証・品質保証 (QA)
 
 - **目的**: 単体テストや静的チェックでは確認できない OS 実環境・権限・パッケージング動作を検証する。
 - **主な作業**:
   - [ ] **Windows 実機検証**: NSIS インストーラー導入、署名付き `tauri-plugin-updater` の実更新・再起動、設定→フォルダタブでの別ドライブ移行（`EXDEV` 回避）、ポータブルモード（`.portable` / `userData/`）を検証する
   - [ ] **Android 実機／エミュレータ検証**: オーバーレイ権限（`SYSTEM_ALERT_WINDOW`）、`NanaiForegroundService`、Release APK の R8 難読化影響、`android:installLocation="auto"` での SD カード移動、SAF 経由の `.nar` 取り込みを検証する
-
----
-
-## Phase 4: ドキュメント整理・テーマ別トピックハブ構築
-
-- **詳細作業計画**: [documentation-reclassification-plan.md](./documentation-reclassification-plan.md)（2 段階再分類方式、5 区分タグ付け、センシティブ文書の分離ルール、テーマ別トピックハブ設計）
-- **目的**: 検討書・確定仕様・開発者ガイドが [docs/README.md](../../README.md) や各ディレクトリに散在して把握しづらい状態を解消し、テーマ別に目的の文書へすぐ辿り着ける導線を作る。
-- **主な作業**:
-  - [ ] [docs/README.md](../../README.md) のインデックスを最新化し、現行のロードマップ（`implementation-roadmap.md` / `near-term-implementation-plan.md` / `deferred-implementation-plan.md`）を最上位の入口として配置する
-  - [ ] 以下のテーマ別トピック（またはハブセクション／専用インデックスファイル）を作成し、関連ドキュメント・検討書・実装ファイルを束ねる
-    - **配布・更新・インストール**: `app-updater.md`, `distribution-strategy.md`, `packaging-and-release.md`, `windows-install-and-data-directory-study.md`
-    - **ウィンドウ・オーバーレイ・スナップ**: `window-design.md`, `window-snap.md`, `android-window-architecture.md`, `android-native-overlay-study.md`, `android-unified-overlay.md`, `android-overlay-return-to-app-study.md`
-    - **SHIORI・スクリプト・VFS**: `shiori-integration.md`, `shiori-support-design.md`, `sakura-script-and-balloon-spec.md`, `encoding-and-vfs-spec.md`, `plugin-and-shiori-fallback-spec.md`
-    - **UI・操作・メニュー・ライセンス**: `ui-and-menu-spec.md`, `ssp-menu-exact-spec.md`, `custom-operation-system-study.md`, `license-display-study.md`
-    - **検証・キャッシュ・アーキテクチャ**: `architecture.md`, `build-configuration.md`, `strict-code-verification-system.md`, `cache-system-reassessment.md`, `native-architecture-study.md`, `external-crate-sharing-study.md`
-  - [ ] 古い計画・履歴文書（`TODO.md`, `implementation_plan.artifact.md`, `pending-issues-and-roadmap.md` 等）に「アーカイブ／現行ロードマップへの誘導バナー」を付与して新旧を区別する
 
 ---
 

@@ -57,6 +57,9 @@ export const docTemplates = {
       <p>
         詳細はメニューの「📜 著作権・ライセンス表示」または <code>LICENSE-APACHE</code> / <code>LICENSE-MIT</code> をご覧ください。
       </p>
+      <p>
+        <button type="button" id="help-open-license-btn" class="help-action-btn">📜 著作権・ライセンス表示を開く</button>
+      </p>
     </div>
   `,
 

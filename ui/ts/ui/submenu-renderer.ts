@@ -270,7 +270,7 @@ export function renderSubmenuContent({
 			{ action: "archiveviewer", label: "アーカイブビューワ", shortcut: "" },
 			{ action: "backlog", label: "バックログ/発言履歴", shortcut: "Ctrl+B" },
 			{ action: "updatecheck", label: "本体更新をチェック (U)", shortcut: "" },
-						{ type: "separator" },
+			{ type: "separator" },
 			{ action: "speech-recognition", label: "音声認識", shortcut: "" },
 			{ action: "speech-synthesis", label: "音声合成 (V)", shortcut: "" },
 			{ type: "separator" },
@@ -306,7 +306,7 @@ export function renderSubmenuContent({
 			},
 			{ action: "update-fmo", label: "FMOの整理/更新 (E)", shortcut: "" },
 			{ action: "reload-info", label: "動作情報再読み込み (R)", shortcut: "" },
-						{ type: "separator" },
+			{ type: "separator" },
 			{ action: "reload-ghost", label: "ゴースト再読み込み (○)", shortcut: "" },
 			{
 				action: "keep-temporary-ghost",
@@ -461,6 +461,7 @@ export function renderSubmenuContent({
 		const settingsItems = [
 			{ action: "settings-main", label: "本体設定...(P)" },
 			{ action: "settings-ghost", label: "ゴーストごとの設定...(G)" },
+			{ action: "check-app-update", label: "NAM本体の更新確認..." },
 			{ type: "separator" },
 			{
 				action: "window-mode-all",

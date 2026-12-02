@@ -58,9 +58,11 @@ pub fn run() {
         .setup(|app| setup::setup_app(app));
 
     #[cfg(desktop)]
-    let builder = builder.on_menu_event(move |app_handle, event| {
-        events::handle_menu_event(app_handle, event);
-    });
+    let builder = builder
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .on_menu_event(move |app_handle, event| {
+            events::handle_menu_event(app_handle, event);
+        });
 
     builder
         .on_window_event(|window, event| {

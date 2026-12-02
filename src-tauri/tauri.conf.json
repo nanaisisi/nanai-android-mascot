@@ -34,6 +34,7 @@
 	"bundle": {
 		"active": true,
 		"targets": "all",
+		"createUpdaterArtifacts": true,
 		"resources": {
 			"../assets/ghost/mock_nanai": "ghost/mock_nanai",
 			"../assets/balloon/nam": "balloon/nam",
@@ -52,7 +53,13 @@
 	},
 	"plugins": {
 		"updater": {
-			"active": false
+			"pubkey": "",
+			"endpoints": [
+				"https://github.com/nanaisisi/nanai-android-mascot/releases/latest/download/latest.json"
+			],
+			"windows": {
+				"installMode": "passive"
+			}
 		}
 	}
 }

@@ -1,0 +1,67 @@
+# 当面の細かい実装段階（Near-Term Implementation Plan）
+
+本文書では、[implementation-roadmap.md](./implementation-roadmap.md) における **Phase 1（当面のもろもろの実装）** を、着手順に細かい作業ステップへ分解して管理します。
+
+---
+
+## Step 1: アプリ本体アップデーターと配布基盤の仕上げ（関連: `#283`）
+
+- **目的**: デスクトップ版 `tauri-plugin-updater` と GitHub Releases 連携を本番運用可能な状態にする。
+- **主な作業**:
+  - [x] `tauri-plugin-updater` 導入・Rust コマンド（`check_app_update` / `download_and_install_app_update` / `restart_app`）実装（[app_updater.rs](../../../src-tauri/src/commands/update/app_updater.rs)）
+  - [x] 起動時自動チェック・設定画面・サブメニュー・コマンドパレット・進捗ダイアログ実装（[updater.ts](../../../ui/ts/core/app/updater.ts)）
+  - [x] `release.yml` への `.sig` / `latest.json` 生成組み込み（[release.yml](../../../.github/workflows/release.yml)）
+  - [ ] ローカルで `cargo tauri signer generate` を実行し、公開鍵（`TAURI_UPDATER_PUBKEY`）と秘密鍵（`TAURI_SIGNING_PRIVATE_KEY`）を GitHub Secrets / Variables へ登録する
+  - [ ] テストタグ（Pre-release または検証タグ）で `release.yml` の `.sig` / `latest.json` 生成を確認する
+
+---
+
+## Step 2: マルチドライブ・データルート分離・Android 移動対応の仕上げ
+
+- **目的**: Windows の OS 操作／別ドライブ運用と Android の SD カード・外部ストレージ連携を安定させる。
+- **主な作業**:
+  - [x] `AndroidManifest.xml` への `android:installLocation="auto"` 設定（[AndroidManifest.xml](../../../src-tauri/gen/android/app/src/main/AndroidManifest.xml)）
+  - [x] `resolve_user_data_root` / `collect_user_data_roots` / `move_path_cross_drive` 実装（[paths.rs](../../../src-tauri/src/common/paths.rs)）
+  - [x] 設定画面「フォルダ」タブおよび `get_user_data_root` / `set_user_data_root` 実装（[config.rs](../../../src-tauri/src/commands/config.rs), [settings-templates.ts](../../../ui/ts/ui/templates/settings-templates.ts)）
+  - [ ] ゴースト／バルーンのインストール・更新・アンインストール経路で残存している直書きパスやクロスドライブ移動エッジケース（移動先既存時のマージ・ロールバック等）を点検する
+  - [ ] ポータブルモード（`.portable` / `userData/` 同階層配置）と通常版の切り替え動作を Windows 実機で確認する
+  - [ ] （検討事項確定後）[windows-install-and-data-directory-study.md](../nam-spec/windows-install-and-data-directory-study.md) の配置方針を確定し、必要なら NSIS の既定インストール先・保護ルールを `tauri.conf.json` へ反映する
+
+---
+
+## Step 3: ライセンス表示 UI・状態保存まわりの整備（関連: `#282`, `#270`）
+
+- **目的**: アプリ内の著作権・サードパーティライセンス表示を最新化し、タスクバー・アプリ状態保存の不具合を解消する。
+- **主な作業**:
+  - [ ] `#282` [license-display-study.md](../design/ui/license-display-study.md) の検討内容に沿い、ライセンス表示モーダルおよび同梱ファイル（`THIRD-PARTY-NOTICES.md` / `LICENSE-3RD-PARTY.html`）の内容を `npm run generate:licenses` で最新化する（新規追加した `tauri-plugin-updater` 等を含む）
+  - [ ] `#270` Save Taskbar App（タスクバー・ウィンドウ状態保存の不具合／改善）の修正と動作確認を行う
+
+---
+
+## Step 4: Scoop 独自バケット構築（早期対応予定）
+
+- **目的**: 外部審査なしで Windows ユーザー向けに CLI 導入・更新導線を提供する。
+- **主な作業**:
+  - [ ] `scoop-bucket` トピック付きの専用 GitHub リポジトリを作成する
+  - [ ] ポータブル ZIP（`*-windows-x86_64-portable.zip`）および `SHA256SUMS.txt` を参照するマニフェスト（`autoupdate`・`persist`・`"bin"` エイリアス定義）を配置する
+  - [ ] `scoop bucket add` / `scoop install` / `scoop update` の動作を確認する
+
+---
+
+## Step 5: CLI エイリアス・セルフアップデートコマンド（任意・拡張）
+
+- **目的**: ターミナルやスクリプトから更新確認・適用を行えるようにする。
+- **主な作業**:
+  - [ ] 起動引数（`--check-update` / `update` 等）のパースを追加し、通常版は `tauri-plugin-updater`、Scoop 配下では `scoop update` 案内または委譲を行う
+  - [ ] PowerShell インストーラー（`install.ps1`）の要否を判断し、提供する場合は `release.yml` へ組み込む
+
+---
+
+## Step 6: Phase 2（リンター対応）への引き継ぎ前チェック
+
+- **目的**: 当面の機能追加が一段落した時点でコード品質と検証状態を揃える。
+- **完了条件**:
+  - [ ] `cargo fmt --check` / `cargo check --tests` が警告・エラーなしで通過する
+  - [ ] `npm run typecheck` / `npx @biomejs/biome check` / `npm test` が通過する
+  - [ ] `npm run verify:spec` がリンク切れ・テーブル破損なしで通過する
+  - [ ] `npm run lint:rust`（`cargo-coupling` / `deslop-please`）の新規違反がないことを確認し、Phase 2（既存許容リストの削減）へ移行する

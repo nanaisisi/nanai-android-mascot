@@ -1,3 +1,5 @@
+> **[要慎重検討・センシティブ文書]** このドキュメントは Android OS 制約（BAL 等）に関わるアプリ復帰導線の検討案（未決定）です。実装着手前に事前の方針合意・実機検証が必要です（位置づけ: [deferred-implementation-plan.md](../developer/deferred-implementation-plan.md)）。
+
 # Android オーバーレイからアプリ画面へ戻る導線の検討書
 
 > **ステータス**: 検討案（現状のアプリ実装への変更なし）

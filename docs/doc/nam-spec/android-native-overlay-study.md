@@ -1,5 +1,7 @@
 > **AI 関与について**: このドキュメントは Antigravity の支援により作成されました。本ドキュメントは [android-window-architecture.md](./android-window-architecture.md) のうち **Android システムオーバーレイ面（案 3・案 3'・案 4）に焦点を当てた検討案（未決定）** であり、採用・実装を決定するものではありません。Windows / Android 横断・Explorer 等を含む全面的な破壊的変更の比較は [native-architecture-study.md](../architecture/native-architecture-study.md) を参照してください。
 
+> **[要慎重検討・センシティブ文書]** このドキュメントは Android オーバーレイのネイティブ化に関する検討案（未決定）です。実装着手前に事前の方針合意・PoC・実機検証が必要です（位置づけ: [deferred-implementation-plan.md](../developer/deferred-implementation-plan.md)）。
+
 # Android オーバーレイ ネイティブ化案 検討書
 
 > **ステータス**: 検討案（ドラフト・未決定）  

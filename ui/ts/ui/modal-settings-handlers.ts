@@ -1,3 +1,4 @@
+import { checkAppUpdate } from "../core/app/updater.js";
 import {
 	clearScriptLogs,
 	getScriptLogs,
@@ -261,6 +262,11 @@ export class ModalSettingsHandlers {
 			if (narCustomDirPath && s.narCustomDirPath)
 				narCustomDirPath.value = String(s.narCustomDirPath);
 		}
+
+		const checkUpdateBtn = document.getElementById("check-app-update-btn");
+		checkUpdateBtn?.addEventListener("click", () => {
+			void checkAppUpdate({ silent: false, modalManager: this.manager });
+		});
 
 		const overlayBtn = document.getElementById("open-overlay-settings-btn");
 		overlayBtn?.addEventListener("click", async () => {

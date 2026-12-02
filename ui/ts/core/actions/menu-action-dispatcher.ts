@@ -86,6 +86,7 @@ export interface MenuActionContext {
 	minimizeApp?: () => unknown;
 	callGhost?: (name: string) => unknown;
 	handleDressupToggle?: (payload: unknown) => unknown;
+	checkAppUpdate?: (silent?: boolean) => unknown;
 	modalManager?: {
 		show: (contentId: string) => unknown;
 		hide: () => unknown;
@@ -223,6 +224,10 @@ export function handleMenuActionImpl(
 	}
 	if (action === "settings-ghost") {
 		context.modalManager?.show?.("settings-modal-content");
+		return;
+	}
+	if (action === "check-app-update") {
+		context.checkAppUpdate?.(false);
 		return;
 	}
 	if (action === "window-mode-all" || action === "window-mode-per-ghost") {

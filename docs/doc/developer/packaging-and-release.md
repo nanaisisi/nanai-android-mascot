@@ -1,6 +1,6 @@
 # パッケージング・リリース方針 (Packaging & Release)
 
-本文書では、Nanai Android Mascot における Windows / Android 向けパッケージングの現行構成、CI/CD リリースフロー、および設計上の課題・改善方針を整理します。ビルド時定数や開発用コマンドの詳細は [build-configuration.md](./build-configuration.md) を参照してください。
+本文書では、Nanai Android Mascot における Windows / Android 向けパッケージングの現行構成、CI/CD リリースフロー、および設計上の課題・改善方針を整理します。ビルド時定数や開発用コマンドの詳細は [build-configuration.md](./build-configuration.md)、デスクトップ版アプリ本体の自動アップデーター仕様は [app-updater.md](./app-updater.md) を参照してください。
 
 ## 1. 関連ファイル一覧
 
@@ -57,6 +57,7 @@
 
 - `v*` タグの push をトリガーに、ビルド前に `tauri.conf.json` の `version` をタグ名（先頭 `v` 除去）へ自動同期します。これにより Windows バンドルおよび Android（`cargo tauri android build` が再生成する `tauri.properties` の `versionName` / `versionCode`）のバージョンがタグと一致します。
 - `build-windows` と `build-android` の成果物を集約し、`SHA256SUMS.txt` を生成して GitHub Release を作成します。
+- `TAURI_SIGNING_PRIVATE_KEY` が設定されている場合は Windows バンドルの `.sig` ファイルと `latest.json` も自動生成して添付します（詳細は [app-updater.md](./app-updater.md) を参照）。
 - 既定でドラフト公開（`draft: true`）となり、タグ名に `-` を含む場合（例: `v0.2.0-rc.1`）は自動で `prerelease: true` になります。
 
 ---

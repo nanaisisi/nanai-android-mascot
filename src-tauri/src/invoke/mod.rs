@@ -132,6 +132,9 @@ pub fn get_invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool {
         commands::shiori_events::send_on_translate,
         commands::shiori_events::execute_makoto_translate,
         commands::shiori_events::send_ghost_call_event,
-        commands::shell::ghost::get_makoto_translators
+        commands::shell::ghost::get_makoto_translators,
+        commands::update::app_updater::check_app_update,
+        commands::update::app_updater::download_and_install_app_update,
+        commands::update::app_updater::restart_app
     ]
 }

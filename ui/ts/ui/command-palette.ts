@@ -160,6 +160,13 @@ const STATIC_COMMANDS: readonly CommandPaletteItem[] = [
 		],
 	},
 	{
+		id: "cmd-check-app-update",
+		action: "check-app-update",
+		label: "NAM本体の更新確認",
+		category: "設定・ツール",
+		keywords: ["update", "updater", "version", "更新", "アップデート"],
+	},
+	{
 		id: "cmd-plugins",
 		action: "plugins",
 		label: "プラグイン管理",

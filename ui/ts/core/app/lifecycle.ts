@@ -16,6 +16,7 @@ import { invoke, isTauriAvailable, listen } from "../tauri-helper.js";
 import { wasmBridge } from "../wasm-bridge.js";
 import { initUIEnvironment, scanBalloons, scanPlugins } from "./environment.js";
 import type { AppSettings } from "./types.js";
+import { checkAppUpdate } from "./updater.js";
 
 export class NanaiAndroidMascotApp {
 	declare loadSettings: () => void;
@@ -281,6 +282,19 @@ export class NanaiAndroidMascotApp {
 			});
 		}
 
+		if (
+			isTauriAvailable() &&
+			(this.settings as Record<string, unknown> | undefined)
+				?.autoUpdateCheck !== false
+		) {
+			setTimeout(() => {
+				void checkAppUpdate({
+					silent: true,
+					modalManager: this.modalManager,
+				});
+			}, 3000);
+		}
+
 		console.log("✅ Nanai Android Mascot 初期化完了");
 	}
 
@@ -290,6 +304,13 @@ export class NanaiAndroidMascotApp {
 
 	async scanPlugins() {
 		return scanPlugins(this);
+	}
+
+	async checkAppUpdate(silent = false) {
+		return checkAppUpdate({
+			silent,
+			modalManager: this.modalManager,
+		});
 	}
 
 	initUIEnvironment() {

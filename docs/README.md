@@ -85,24 +85,24 @@
 - **[menu-bitmap](doc/ssp-spec/external-specs/menu-bitmap/index.md)** - オーナードローメニュー・背景画像仕様
 - **[window-snap](doc/ssp-spec/external-specs/window-snap/index.md)** - ウィンドウ・スナップ機能および位置リセット仕様
 
-### 内部仕様ディレクトリ (`doc/nas-spec/` — [全目次](doc/nas-spec/index.md), `doc/ssp-spec/` — [全目次](doc/ssp-spec/index.md))
+### 内部仕様ディレクトリ (`doc/nam-spec/` — [全目次](doc/nam-spec/index.md), `doc/ssp-spec/` — [全目次](doc/ssp-spec/index.md))
 
 各詳細仕様はサブディレクトリごとの `index.md` に分割されています。全一覧は **[テーマ別トピック目次](doc/topics/index.md)** を参照してください。
 
-- **[standard-ghost-spec](doc/nas-spec/ghost/standard-ghost-spec/index.md)** - 公式サンプルキャラクター仕様書（`mock_nanai`）
-- **[sakura-script-and-balloon-spec](doc/nas-spec/shiori-script/sakura-script-and-balloon-spec/index.md)** - さくらスクリプトパーサー & バルーン文字送り仕様書
-- **[surfaces-and-collision-spec](doc/nas-spec/ghost/surfaces-and-collision-spec/index.md)** - `surfaces.txt` アニメーション合成 & 当たり判定仕様書
-- **[encoding-and-vfs-spec](doc/nas-spec/platform/encoding-and-vfs-spec/index.md)** - 文字コード変換 (Shift_JIS ↔ UTF-8) & 仮想ファイルシステム (VFS) 仕様書
-- **[android-overlay-and-service-spec](doc/nas-spec/platform/android-overlay-and-service-spec/index.md)** - Android システムオーバーレイ & 常駐生存仕様書
+- **[standard-ghost-spec](doc/nam-spec/ghost/standard-ghost-spec/index.md)** - 公式サンプルキャラクター仕様書（`mock_nanai`）
+- **[sakura-script-and-balloon-spec](doc/nam-spec/shiori-script/sakura-script-and-balloon-spec/index.md)** - さくらスクリプトパーサー & バルーン文字送り仕様書
+- **[surfaces-and-collision-spec](doc/nam-spec/ghost/surfaces-and-collision-spec/index.md)** - `surfaces.txt` アニメーション合成 & 当たり判定仕様書
+- **[encoding-and-vfs-spec](doc/nam-spec/platform/encoding-and-vfs-spec/index.md)** - 文字コード変換 (Shift_JIS ↔ UTF-8) & 仮想ファイルシステム (VFS) 仕様書
+- **[android-overlay-and-service-spec](doc/nam-spec/platform/android-overlay-and-service-spec/index.md)** - Android システムオーバーレイ & 常駐生存仕様書
 - **[android-unified-overlay.md](doc/nam-spec/android-unified-overlay.md)** - Android 全キャラ単一ウインドウ統合表示（opt-in）
-- **[plugin-and-shiori-fallback-spec](doc/nas-spec/shiori-script/plugin-and-shiori-fallback-spec/index.md)** - プラグイン & SHIORI 読込み・代替読込み (Fallback) 仕様書
-- **[wasm-and-plugin-extensibility](doc/nas-spec/platform/wasm-and-plugin-extensibility/index.md)** - WASM化指針 & JavaScript拡張システム仕様書
+- **[plugin-and-shiori-fallback-spec](doc/nam-spec/shiori-script/plugin-and-shiori-fallback-spec/index.md)** - プラグイン & SHIORI 読込み・代替読込み (Fallback) 仕様書
+- **[wasm-and-plugin-extensibility](doc/nam-spec/platform/wasm-and-plugin-extensibility/index.md)** - WASM化指針 & JavaScript拡張システム仕様書
 - **[shiori-support-design.md](doc/architecture/shiori-support-design.md)** - SHIORI 対応検討・実行アーキテクチャ設計（単一ゴースト複数キャラクター前提）
-- **[shiori-integration](doc/nas-spec/shiori-script/shiori-integration/index.md)** - SHIORI 組み込み統合技術仕様
+- **[shiori-integration](doc/nam-spec/shiori-script/shiori-integration/index.md)** - SHIORI 組み込み統合技術仕様
 - **[ssp-compatibility-reference](doc/ssp-spec/implicit-specs/ssp-compatibility-reference/index.md)** - SSP 仕様ベース 統合互換リファレンスマニュアル
 - **[local-reference-and-test-spec](doc/ssp-spec/external-specs/local-reference-and-test-spec/index.md)** - ローカル外部仕様・試験環境（local/）連携仕様書
-- **[ghost-compatibility-gap-and-roadmap](doc/nas-spec/ghost/ghost-compatibility-gap-and-roadmap/index.md)** - 伺かゴースト互換性ギャップ分析と実装改善ロードマップ仕様書
-- **[compatibility-implementation-plan](doc/nas-spec/compatibility-implementation-plan/index.md)** - 互換実装計画仕様書
+- **[ghost-compatibility-gap-and-roadmap](doc/nam-spec/ghost/ghost-compatibility-gap-and-roadmap/index.md)** - 伺かゴースト互換性ギャップ分析と実装改善ロードマップ仕様書
+- **[compatibility-implementation-plan](doc/nam-spec/compatibility-implementation-plan/index.md)** - 互換実装計画仕様書
 
 ## ⚠️ 要慎重検討（一部に破壊的変更・互換判断の論調を含む検討案）
 
@@ -201,7 +201,7 @@
 - **初心者・ユーザー** → [ユーザー向けガイド](doc/user/user-guide.md) (`doc/user` ディレクトリ)
 - **開発者・コントリビューター** → [システムアーキテクチャ](doc/developer/architecture.md) (`doc/developer` ディレクトリ)
 - **設計・ロードマップ確認** → [全体ロードマップ](doc/developer/implementation-roadmap.md)、[テーマ別トピック目次](doc/topics/index.md)
-- **仕様策定・互換レイヤー実装** → [文字コード/VFS仕様](doc/nas-spec/platform/encoding-and-vfs-spec/index.md)、[SHIORIフォールバック仕様](doc/nas-spec/shiori-script/plugin-and-shiori-fallback-spec/index.md)、`spec/` ディレクトリ
+- **仕様策定・互換レイヤー実装** → [文字コード/VFS仕様](doc/nam-spec/platform/encoding-and-vfs-spec/index.md)、[SHIORIフォールバック仕様](doc/nam-spec/shiori-script/plugin-and-shiori-fallback-spec/index.md)、`spec/` ディレクトリ
 - **開発プロセス・背景設計** → [AI主導開発](doc/process/ai-driven.md)、[開発アプローチ](doc/process/development-approach.md) (`doc/process` ディレクトリ)
 
 ## 🤝 ドキュメントの改善

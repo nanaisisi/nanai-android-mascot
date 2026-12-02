@@ -36,7 +36,7 @@
 | [window-design.md](../design/ui/window-design.md) | 設計仕様 | Windows 検証・Android Single Container 設計 |
 | [window-snap/index.md](../ssp-spec/external-specs/window-snap/index.md) | 詳細仕様 | ウィンドウ・スナップ、ボーダーコリジョン、位置リセット仕様 |
 | [window-and-ghost-preloading-architecture.md](../developer/window-and-ghost-preloading-architecture.md) | 確定仕様 | ウィンドウ・ゴースト先行キャッシュ設計 |
-| [android-overlay-and-service-spec/index.md](../nas-spec/platform/android-overlay-and-service-spec/index.md) | 確定仕様 | Android システムオーバーレイおよび ForegroundService 常駐仕様 |
+| [android-overlay-and-service-spec/index.md](../nam-spec/platform/android-overlay-and-service-spec/index.md) | 確定仕様 | Android システムオーバーレイおよび ForegroundService 常駐仕様 |
 | [android-unified-overlay.md](../nam-spec/android-unified-overlay.md) | 機能仕様 | Android 全キャラ単一ウインドウ統合表示（opt-in） |
 | [ssp-windows-taskbar-jumplist-spec.md](../developer/ssp-windows-taskbar-jumplist-spec.md) | 確定仕様 | Windows タスクバー JumpList 仕様 |
 | [system-tray-troubleshooting-and-architecture.md](../developer/system-tray-troubleshooting-and-architecture.md) | 確定仕様 | システムトレイ構成・トラブルシューティング |
@@ -47,15 +47,15 @@
 
 | 文書 | 区分 | 概要 |
 | :--- | :--- | :--- |
-| [shiori-integration/index.md](../nas-spec/shiori-script/shiori-integration/index.md) | 確定仕様 | SHIORI 組み込み統合技術仕様 |
+| [shiori-integration/index.md](../nam-spec/shiori-script/shiori-integration/index.md) | 確定仕様 | SHIORI 組み込み統合技術仕様 |
 | [shiori-support-design.md](../architecture/shiori-support-design.md) | 設計仕様 | SHIORI 対応検討・実行アーキテクチャ設計 |
-| [plugin-and-shiori-fallback-spec/index.md](../nas-spec/shiori-script/plugin-and-shiori-fallback-spec/index.md) | 確定仕様 | プラグイン・SHIORI・SAORI フォールバック階層仕様 |
-| [sakura-script-and-balloon-spec/index.md](../nas-spec/shiori-script/sakura-script-and-balloon-spec/index.md) | 確定仕様 | さくらスクリプトパーサー・バルーン文字送り仕様 |
-| [surfaces-and-collision-spec/index.md](../nas-spec/ghost/surfaces-and-collision-spec/index.md) | 確定仕様 | `surfaces.txt` アニメーション合成・当たり判定仕様 |
-| [surface-and-subchar-spec/index.md](../nas-spec/ghost/surface-and-subchar-spec/index.md) | 確定仕様 | 表情差分・サブキャラクター（`\1`）対応仕様 |
-| [encoding-and-vfs-spec/index.md](../nas-spec/platform/encoding-and-vfs-spec/index.md) | 確定仕様 | Shift_JIS ↔ UTF-8 変換・仮想ファイルシステム (VFS) 仕様 |
-| [standard-ghost-spec/index.md](../nas-spec/ghost/standard-ghost-spec/index.md) | 確定仕様 | 公式サンプルゴースト（`mock_nanai`）仕様 |
-| [ghost-import-and-asset-separation-spec/index.md](../nas-spec/ghost/ghost-import-and-asset-separation-spec/index.md) | 確定仕様 | `.nar` 取り込み・アセット分離仕様 |
+| [plugin-and-shiori-fallback-spec/index.md](../nam-spec/shiori-script/plugin-and-shiori-fallback-spec/index.md) | 確定仕様 | プラグイン・SHIORI・SAORI フォールバック階層仕様 |
+| [sakura-script-and-balloon-spec/index.md](../nam-spec/shiori-script/sakura-script-and-balloon-spec/index.md) | 確定仕様 | さくらスクリプトパーサー・バルーン文字送り仕様 |
+| [surfaces-and-collision-spec/index.md](../nam-spec/ghost/surfaces-and-collision-spec/index.md) | 確定仕様 | `surfaces.txt` アニメーション合成・当たり判定仕様 |
+| [surface-and-subchar-spec/index.md](../nam-spec/ghost/surface-and-subchar-spec/index.md) | 確定仕様 | 表情差分・サブキャラクター（`\1`）対応仕様 |
+| [encoding-and-vfs-spec/index.md](../nam-spec/platform/encoding-and-vfs-spec/index.md) | 確定仕様 | Shift_JIS ↔ UTF-8 変換・仮想ファイルシステム (VFS) 仕様 |
+| [standard-ghost-spec/index.md](../nam-spec/ghost/standard-ghost-spec/index.md) | 確定仕様 | 公式サンプルゴースト（`mock_nanai`）仕様 |
+| [ghost-import-and-asset-separation-spec/index.md](../nam-spec/ghost/ghost-import-and-asset-separation-spec/index.md) | 確定仕様 | `.nar` 取り込み・アセット分離仕様 |
 | [ghost-boot-and-switch-unified-lifecycle-spec.md](../developer/ghost-boot-and-switch-unified-lifecycle-spec.md) | 確定仕様 | ゴースト起動・切り替え統合ライフサイクル仕様 |
 
 ---
@@ -66,8 +66,8 @@
 | :--- | :--- | :--- |
 | [ui-and-menu-spec.md](../design/ui/ui-and-menu-spec.md) | 設計仕様 | 標準 UI および拡張メニュー仕様 |
 | [ssp-menu-exact-spec.md](../developer/ssp-menu-exact-spec.md) | 確定仕様 | SSP 互換メニュー構造仕様 |
-| [context-menu-spec/index.md](../nas-spec/ui/context-menu-spec/index.md) | 確定仕様 | コンテキストメニュー・フライアウト展開仕様 |
-| [submenu-window-spec/index.md](../nas-spec/ui/submenu-window-spec/index.md) | 確定仕様 | サブメニューウィンドウ仕様 |
+| [context-menu-spec/index.md](../nam-spec/ui/context-menu-spec/index.md) | 確定仕様 | コンテキストメニュー・フライアウト展開仕様 |
+| [submenu-window-spec/index.md](../nam-spec/ui/submenu-window-spec/index.md) | 確定仕様 | サブメニューウィンドウ仕様 |
 | [menu-bitmap/index.md](../ssp-spec/external-specs/menu-bitmap/index.md) | 詳細仕様 | オーナードローメニュー・背景画像仕様 |
 | [explorer/index.md](../ssp-spec/external-specs/explorer/index.md) | 詳細仕様 | エクスプローラ機能仕様 |
 | [balloon-dpi-scaling-spec.md](../developer/balloon-dpi-scaling-spec.md) | 確定仕様 | バルーン DPI スケーリング仕様 |
@@ -82,8 +82,7 @@
 | [architecture.md](../developer/architecture.md) | 現行記録 / 設計 | システム全体アーキテクチャ（Frontend / Tauri / Rust） |
 | [developer/index.md](../developer/index.md) | ディレクトリ目次 | `doc/developer/` 配下全ドキュメント目次 |
 | [design/index.md](../design/index.md) | ディレクトリ目次 | `doc/design/` 配下全ドキュメント目次 |
-| [nam-spec/index.md](../nam-spec/index.md) | ディレクトリ目次 | `doc/nam-spec/` 配下全ドキュメント目次 |
-| [nas-spec/index.md](../nas-spec/index.md) | ディレクトリ目次 | `doc/nas-spec/` 配下内部仕様目次 |
+| [nam-spec/index.md](../nam-spec/index.md) | ディレクトリ目次 | `doc/nam-spec/` 配下全ドキュメント・内部仕様目次 |
 | [ssp-spec/index.md](../ssp-spec/index.md) | ディレクトリ目次 | `doc/ssp-spec/` 配下 SSP 互換仕様目次 |
 | [architecture/INDEX.md](../architecture/INDEX.md) | ディレクトリ目次 | `doc/architecture/` 配下ドキュメント目次 |
 | [user/index.md](../user/index.md) | ディレクトリ目次 | `doc/user/` ユーザー向けドキュメント目次 |

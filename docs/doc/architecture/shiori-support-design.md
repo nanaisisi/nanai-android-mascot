@@ -6,7 +6,7 @@ Nanai Android Mascot における SHIORI（および SAORI / MAKOTO）の実行�
 
 関連ドキュメント:
 - [shiori-runtime-and-dynamic-module-policy.md](shiori-runtime-and-dynamic-module-policy.md)
-- [ゴースト-shiori-の読込み・代替戦略.md](../nas-spec/shiori-script/plugin-and-shiori-fallback-spec/ゴースト-shiori-の読込み・代替戦略.md)
+- [ゴースト-shiori-の読込み・代替戦略.md](../nam-spec/shiori-script/plugin-and-shiori-fallback-spec/ゴースト-shiori-の読込み・代替戦略.md)
 - [baseware-comparison-plan.md](../research/baseware-comparison-plan.md)
 - [android-window-architecture.md](../nam-spec/android-window-architecture.md)
 - [android-unified-overlay.md](../nam-spec/android-unified-overlay.md)

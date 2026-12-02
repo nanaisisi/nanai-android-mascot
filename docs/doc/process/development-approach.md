@@ -156,7 +156,7 @@ Android 10+ (API 29+) の W^X ポリシー（書き込み可能領域からの�
 
 ## 5. ゴーストデータ管理とアセット構造
 
-公式サンプルキャラクター（`mock_nanai`）および外部ゴーストのアセットは、標準的な伺かディレクトリ構造を準拠して管理します（詳細は [standard-ghost-spec](../nas-spec/ghost/standard-ghost-spec/index.md) 参照）。
+公式サンプルキャラクター（`mock_nanai`）および外部ゴーストのアセットは、標準的な伺かディレクトリ構造を準拠して管理します（詳細は [standard-ghost-spec](../nam-spec/ghost/standard-ghost-spec/index.md) 参照）。
 
 ```text
 assets/ghost/

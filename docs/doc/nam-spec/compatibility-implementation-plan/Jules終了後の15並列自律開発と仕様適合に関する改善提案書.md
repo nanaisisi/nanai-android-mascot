@@ -90,7 +90,7 @@ Julesサービス終了後は、**Android Studio (Gemini 3.1 Pro Preview)**、**
 | 項目                   | 規約内容                                                                                                                              |
 | :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------ |
 | **起動プロンプト**     | `あなたはNです。15並列実装計画の。[M回目です。]` または `並列実装Nを実行`（N: 01〜15, M: サイクル数）                                 |
-| **専有境界**           | `docs/doc/nas-spec/compatibility-implementation-plan/並列実装計画-並列上限15長期拡張設計.md` の所有権マトリクスを厳守                 |
+| **専有境界**           | `docs/doc/nam-spec/compatibility-implementation-plan/並列実装計画-並列上限15長期拡張設計.md` の所有権マトリクスを厳守                 |
 | **ブランチ命名**       | `feat/slot-<01..15>-c<cycle>-<feature>`                                                                                               |
 | **ビルド・テスト環境** | Rust: `cargo +nightly test` (cranelift回避フラグ設定) / TS: `npm install` (npm ci禁止), `npx vitest run`, `npx @biomejs/biome check` |
 | **タスク引き継ぎ**     | `.jules/bolt.md`（または `.agents/handoff.md`）に学習知見と次回アクションを記録                                                       |
@@ -101,7 +101,7 @@ Julesサービス終了後は、**Android Studio (Gemini 3.1 Pro Preview)**、**
 
 ```markdown
 あなたは Slot-{N}（{スロット名称}）の担当エンジニアです。
-プロジェクト仕様書 `docs/doc/nas-spec/compatibility-implementation-plan/並列実装計画-並列上限15長期拡張設計.md` を確認してください。
+プロジェクト仕様書 `docs/doc/nam-spec/compatibility-implementation-plan/並列実装計画-並列上限15長期拡張設計.md` を確認してください。
 
 【厳守事項】
 1. 担当スロット専有領域外の共有コアファイル（`src-tauri/src/lib.rs` 等）をみだりに変更しないこと。

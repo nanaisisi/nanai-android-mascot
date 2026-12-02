@@ -8,7 +8,7 @@
 
 > [!NOTE]
 > **Android環境の既存の伺か互換ベースウェア**:  
-> Android デバイス上で既存の伺か互換ベースウェアをお探しの方は、**[pono-droid](https://github.com/ukagaka-irono/pono-droid)**, **[UKA-droid - 「伺か」互換マスコットアプリ](https://play.google.com/store/apps/details?id=com.hiro.ukadroid)** も合わせてご参照ください。
+> Android デバイス上で既存の伺か互換ベースウェアをお探しの方は、**[pono-droid](https://github.com/ukagaka-irono/pono-droid)**（推奨）をはじめ、**[UKA-droid - 「伺か」互換マスコットアプリ](https://play.google.com/store/apps/details?id=com.hiro.ukadroid)**、**[Nanidroid](https://play.google.com/store/apps/details?id=com.cattailsw.nanidroid)** も合わせてご参照ください。
 
 ---
 
@@ -123,7 +123,9 @@ cargo tauri android run
   - [SATORI Docs (GitHub: ukatech/satori-docs)](https://github.com/ukatech/satori-docs) - 里々（SATORI）公式マニュアル・仕様リポジトリ（里々開発チーム / ukatech）
   - [KAWARI (GitHub: ukatech/kawari)](https://github.com/ukatech/kawari) - 華和梨（KAWARI）公式エンジン・マニュアル・リポジトリ（華和梨開発チーム / ukatech）
 - **Android 既存互換ベースウェア**:
+  - [pono-droid](https://github.com/ukagaka-irono/pono-droid)（推奨） - GitHub にて公開されている Android 向け伺か互換ベースウェア
   - [Ukadroid（伺か for Android）](https://play.google.com/store/apps/details?id=com.hiro.ukadroid) - Google Play にて配信中の Android 向け互換ベースウェア
+  - [Nanidroid](https://play.google.com/store/apps/details?id=com.cattailsw.nanidroid) ([GitHub: xCatG/Nanidroid](https://github.com/xCatG/Nanidroid)) - CatTail Software 提供の Android 向け互換ベースウェア（2012/05/16 リリース）
 
 ---
 

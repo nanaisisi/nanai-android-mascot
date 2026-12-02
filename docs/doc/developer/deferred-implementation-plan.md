@@ -64,7 +64,7 @@
 | :--- | :--- | :--- |
 | キャッシュシステムの棚卸し・統合・廃止 | [cache-system-reassessment.md](../design/cache-and-async/cache-system-reassessment.md) | 描画・SHIORI 応答・メモリ使用量・競合状態に直結し、誤った統合や廃止でリグレッションを起こしやすい |
 | TS / WASM / Rust 境界の整理 | [native-architecture-study.md](../architecture/native-architecture-study.md), [ts-to-wasm-migration-plan.md](../architecture/ts-to-wasm-migration-plan.md) | 破壊的変更やデータ受け渡し契約の変更を伴うため、局所対応と全面刷新の線引きが必須 |
-| 他ベースウェアとの共通化・外部クレート化 | [external-crate-sharing-study.md](../architecture/external-crate-sharing-study.md) | `nanai-core` / `crates/ui` / `src-tauri` 間の重複統合・クレート分割・公開 ABI（C ABI / WASM 分離）を伴い、ワークスペース全体の依存関係に影響する |
-| SSP 独自拡張の仕分け実装 | [ssp-extension-triage.md](../nam-spec/ssp-extension-triage.md) | どこまで互換を追うか／切り捨てるかのプロダクト判断に直結し、一度実装すると保守負債が増える |
-| NAM 独自操作システム | [custom-operation-system-study.md](../nam-spec/custom-operation-system-study.md) | 既存メニュー・SSP 操作感・Desktop/Android 差分の全てに影響するため、選択式 UI の慎重な検証が必要 |
+| 他ベースウェアとの共通化・外部クレート化 | [external-crate-sharing-study.md](../architecture/external-crate-sharing-study.md) | **仕様・UI 変更はない（互換影響は軽微）** が、作業量が膨大かつコードの別リポジトリ化は同時開発・追従が扱いづらいため、当面はワークスペース内整理を優先 |
+| SSP 独自拡張の仕分け実装 | [ssp-extension-triage.md](../nam-spec/ssp-extension-triage.md) | **仕様・互換性への判断**（何を維持し何を切り捨てるか）に直結し、実装すると保守負債も増えるため慎重検討 |
+| NAM 独自操作システム | [custom-operation-system-study.md](../nam-spec/custom-operation-system-study.md) | **UI 仕様・SSP メニュー互換の独自改変**（すでに `LICENSE` 表示追加等でも影響が生じる領域）に関わるため慎重検討 |
 | Android オーバーレイのネイティブ化・アプリ復帰導線 | [android-window-architecture.md](../nam-spec/android-window-architecture.md), [android-native-overlay-study.md](../nam-spec/android-native-overlay-study.md), [android-overlay-return-to-app-study.md](../nam-spec/android-overlay-return-to-app-study.md) | Android OS 制約（BAL・`SYSTEM_ALERT_WINDOW`・JNI スレッド安全性）が絡み、端末依存の不具合リスクが高い |

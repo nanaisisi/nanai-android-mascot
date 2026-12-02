@@ -127,9 +127,9 @@ Cargo.toml (workspace)
 | 分類 / 目的                      | Rust 側ツール                                            | Web / npm / ドキュメント側ツール      | 役割・検査内容                                       |
 | :------------------------------- | :------------------------------------------------------- | :------------------------------------ | :--------------------------------------------------- |
 | **フォーマッタ（fmt）**          | `cargo fmt`                                              | `@biomejs/biome format`               | コードスタイルの統一・自動整形                       |
-| **リンター（linter）**           | `cargo check`                                            | `@biomejs/biome lint`<br>`markuplint` | 構文エラー・非推奨記法・HTML標準準拠チェック         |
+| **リンター（linter）**           | `cargo check`                                            | `@biomejs/biome lint` / `markuplint` | 構文エラー・非推奨記法・HTML標準準拠チェック         |
 | **静的解析・イディオム**         | `cargo clippy -- -D warnings`                            | Biome 推奨ルール群                    | パフォーマンス低下・潜在的バグ・Rustイディオムの遵守 |
-| **依存関係・結合度（coupling）** | `cargo modules structure`<br>`cargo-deny` / `cargo-tree` | `biome`（未利用インポート検知）       | ワークスペース境界・不要結合・循環参照の防止         |
+| **依存関係・結合度（coupling）** | `cargo modules structure` / `cargo-deny` / `cargo-tree` | `biome`（未利用インポート検知）       | ワークスペース境界・不要結合・循環参照の防止         |
 | **セキュリティ監査（audit）**    | `cargo audit`                                            | `npm audit`                           | 既知の脆弱性（CVE）検知と依存バージョン管理          |
 
 ### 6.2 各ツールの活用方針とコマンド

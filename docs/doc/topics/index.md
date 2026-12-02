@@ -21,6 +21,7 @@
 | :--- | :--- | :--- |
 | [installation.md](../user/installation.md) | ユーザー向け | Windows / Android のインストール手順・ソースビルド |
 | [app-updater.md](../developer/app-updater.md) | 確定仕様 | `tauri-plugin-updater` による本体自動アップデーター・署名・分類 |
+| [code-continuity-and-upgrade-policy.md](../developer/code-continuity-and-upgrade-policy.md) | 確定方針 | アップデート時の後方互換性・データ移行・コード継続性方針 |
 | [distribution-strategy.md](../developer/distribution-strategy.md) | 確定方針 | 配布形態（ストア vs 直接配布）、形式×経路、アセット保護方針 |
 | [packaging-and-release.md](../developer/packaging-and-release.md) | 確定仕様 | Windows / Android のパッケージングおよび `release.yml` 公開フロー |
 | [toml-configuration.md](../developer/toml-configuration.md) | 確定仕様 | `config.initial.toml` / `config.local.toml` の構造と永続化棲み分け |

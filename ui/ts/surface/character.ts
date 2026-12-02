@@ -1796,6 +1796,17 @@ function initCharacterWindow() {
 			if (isTauriAvailable()) {
 				void invoke("reset_balloon_positions").catch(() => {});
 			}
+		} else if (
+			(e?.ctrlKey || e?.metaKey) &&
+			e?.shiftKey &&
+			!e?.altKey &&
+			key === "p"
+		) {
+			e.preventDefault?.();
+			void emit("menu-action", {
+				action: "command-palette",
+				payload: { scope: scopeId },
+			});
 		} else if (e?.ctrlKey && e?.shiftKey && !e?.altKey && key === "d") {
 			e.preventDefault?.();
 			void emit("menu-action", {

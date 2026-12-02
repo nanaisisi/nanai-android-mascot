@@ -2,6 +2,7 @@ import {
 	type CollisionOverlayController,
 	renderAllCollisionOverlays,
 } from "../../surface/ghost-surface-dom.js";
+import { showCommandPalette } from "../../ui/command-palette.js";
 import { showDevPalette } from "../../ui/dev-palette.js";
 import { AppConfig } from "../config.js";
 import { invoke, isTauriAvailable } from "../tauri-helper.js";
@@ -258,6 +259,21 @@ export function handleMenuActionImpl(
 	}
 	if (action === "script-log" || action === "show-script-log") {
 		context.modalManager?.show?.("script-log-modal-content");
+		return;
+	}
+	if (action === "command-palette" || action === "show-command-palette") {
+		const targetApp = (context.app || context) as Record<string, unknown>;
+		showCommandPalette({
+			handleMenuAction: context.handleMenuAction,
+			ghostController: context.ghostController as
+				| {
+						currentGhost?: { name?: string } | null;
+						ghosts?: Array<{ name?: string }> | null;
+				  }
+				| undefined,
+			availableBalloons: context.availableBalloons,
+			settings: targetApp?.settings as Record<string, unknown> | undefined,
+		});
 		return;
 	}
 	if (

@@ -257,6 +257,11 @@ export function renderSubmenuContent({
 		currentSubmenuType === "tools"
 	) {
 		const utilityItems = [
+			{
+				action: "command-palette",
+				label: "コマンドパレット (P)",
+				shortcut: "Ctrl+Shift+P",
+			},
 			{ action: "calendar", label: "カレンダー (C)", shortcut: "Ctrl+D" },
 			{ action: "sspim", label: "SSPメッセンジャ (M)", shortcut: "Ctrl+M" },
 			{ action: "sntp", label: "時刻合わせ (N)", shortcut: "" },

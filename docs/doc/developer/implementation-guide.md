@@ -19,7 +19,7 @@
 
 ### 1.1 仕様参照の原則
 
-- **仕様準拠**: 新規機能追加や振る舞い修正時は、[UKADOC 規格群](../../docs/spec/ukadoc/SUMMARY.md) を一次情報として参照します。
+- **仕様準拠**: 新規機能追加や振る舞い修正時は、[UKADOC 規格群](../../spec/SUMMARY.md) を一次情報として参照します。
 - **レイヤー責務の分離**:
   - **Rust 層 (`../../../src-tauri`)**: VFS、文字コード（Shift_JIS / UTF-8）判別・変換、ファイル I/O、低レイヤー OS ウィンドウ透過・DPI 制御。
   - **JavaScript コア層 (`../../../ui/js`)**: さくらスクリプト解析・再生、サーフィス描画・アニメーション合成、SHIORI プロトコル制御、UI 状態管理。
@@ -143,7 +143,7 @@ cargo llvm-cov clean
 
 ## 5. バルーン仕様（descript.txt）拡張実装一覧
 
-UKADOC 仕様に準拠したバルーンプロパティについて、[balloon-descript.js](../../../ui/js/core/actions/balloon-descript.js) にて以下の詳細プロパティの動的反映を実装しています：
+UKADOC 仕様に準拠したバルーンプロパティについて、[balloon-descript.ts](../../../ui/ts/core/actions/balloon-descript.ts) にて以下の詳細プロパティの動的反映を実装しています：
 
 - **DPI 調整**: `dpi`（デフォルト 96 からの倍率計算・CSS `--balloon-dpi-scale` 適用）
 - **フォント設定**: `font.name`, `font.height`, `font.bold`, `font.italic`, `font.underline`, `font.strike`

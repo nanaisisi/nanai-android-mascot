@@ -1,6 +1,6 @@
 # テーマ別トピック目次 (Topics Index)
 
-本文書は、`docs/doc/` 配下に散在する仕様書・開発ガイド・検討書を **テーマ別および成熟度（確定仕様 / 通常検討書 / センシティブ検討書 / アーカイブ）** に整理した総合目次です。全体の入口は [docs/README.md](../../README.md) を参照してください。
+本文書は、`docs/doc/` 配下に散在する仕様書・開発ガイド・検討書を **テーマ別および位置づけ（現行実装の記録・暫定仕様 / 通常検討書 / 要慎重検討の論調を含む検討案 / アーカイブ）** に整理した総合目次です。全体の入口は [docs/README.md](../../README.md) を参照してください。
 
 ---
 
@@ -89,18 +89,18 @@
 
 ---
 
-## 7. 要慎重検討（センシティブ・未確定文書）
+## 7. 要慎重検討（一部に破壊的変更・互換判断の論調を含む検討案）
 
-以下の文書は **既存挙動・互換性・ネイティブ/UI 境界への影響が大きくセンシティブ** なため、確定仕様とは独立して管理しています。着手前に事前合意・PoC・段階導入の確認が必要です。
+以下の文書には **既存挙動・互換性・ネイティブ/UI 境界に大きく踏み込む選択肢や論調** が含まれています（未決定）。通常の段階的改善と切り分け、着手前に方針合意・検証を行う前提で参照してください。
 
 | 文書 | 区分 | センシティブな理由 |
 | :--- | :--- | :--- |
 | [cache-system-reassessment.md](../design/cache-and-async/cache-system-reassessment.md) | センシティブ検討 | 描画・SHIORI 応答・メモリ・競合状態へ広範囲に影響 |
 | [native-architecture-study.md](../architecture/native-architecture-study.md) | センシティブ検討 | 脱 Tauri / ネイティブ UI 再構築を含む破壊的変更オプション整理 |
 | [ts-to-wasm-migration-plan.md](../architecture/ts-to-wasm-migration-plan.md) | センシティブ検討 | TS / WASM / Rust 間のデータ契約・責務境界の大規模変更 |
-| [external-crate-sharing-study.md](../architecture/external-crate-sharing-study.md) | センシティブ検討 | ワークスペース全体のクレート分割・公開 ABI（C ABI / WASM 分離） |
-| [ssp-extension-triage.md](../nam-spec/ssp-extension-triage.md) | センシティブ検討 | SSP 独自拡張の実装・切り捨て判断と保守負債への影響 |
-| [custom-operation-system-study.md](../nam-spec/custom-operation-system-study.md) | センシティブ検討 | 既存メニュー・操作感・Desktop/Android 差分すべてに影響 |
+| [external-crate-sharing-study.md](../architecture/external-crate-sharing-study.md) | 大規模リファクタ検討 | 仕様変更なし（互換影響は軽微）だが作業量が膨大で、別リポジトリ化は開発運用負荷が高い |
+| [ssp-extension-triage.md](../nam-spec/ssp-extension-triage.md) | 仕様判断（センシティブ） | SSP 独自拡張の実装・切り捨て判断と保守負債への影響 |
+| [custom-operation-system-study.md](../nam-spec/custom-operation-system-study.md) | UI仕様改変（センシティブ） | UI 仕様・SSP メニュー互換の独自改変に関わるため慎重検討 |
 | [android-window-architecture.md](../nam-spec/android-window-architecture.md) | センシティブ検討 | Android ウィンドウ／オーバーレイ方式の根本選択 |
 | [android-native-overlay-study.md](../nam-spec/android-native-overlay-study.md) | センシティブ検討 | Android オーバーレイのネイティブ View 化・JNI スレッド安全性 |
 | [android-overlay-return-to-app-study.md](../nam-spec/android-overlay-return-to-app-study.md) | センシティブ検討 | Android OS 制約（BAL 等）に関わるアプリ復帰導線 |

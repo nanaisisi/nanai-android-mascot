@@ -1,4 +1,4 @@
-> **[要慎重検討・センシティブ文書]** このドキュメントは Android ウィンドウ／オーバーレイ境界に大きな影響を与える検討案（未決定）です。実装着手前に事前の方針合意・実機検証が必要です（位置づけ: [deferred-implementation-plan.md](../developer/deferred-implementation-plan.md)）。
+> **[要慎重検討・未決定の検討案]** 本ドキュメントには、一部に Android ウィンドウ／オーバーレイ方式の刷新に関わる論調が含まれます。通常の段階的改善と切り分け、実装着手前に方針合意や実機検証を行う前提で参照してください（位置づけ: [deferred-implementation-plan.md](../developer/deferred-implementation-plan.md)）。
 
 # Android ウインドウアーキテクチャおよびオーバーレイ提供方式の検討・計画
 
@@ -296,12 +296,14 @@ flowchart LR
 ## 6. 検証基準
 
 ### ホスト環境（Windows）
+
 - 仕様整合性: `npm run verify:spec`
 - Rust 検証: `cargo check --tests --manifest-path src-tauri/Cargo.toml`、`cargo fmt --check --manifest-path src-tauri/Cargo.toml`
 - Android クロス確認: `cargo check --target aarch64-linux-android --manifest-path src-tauri/Cargo.toml`（NDK 環境利用可能時）
 - TS / CSS / バインディング: `npx @biomejs/biome check` および `overlay.ts` / `unified-layout.ts` / `dock.ts` 単体テスト
 
 ### Android ビルド・実機検証（各案の PoC / 採用判断時に計測）
+
 - Gradle: `src-tauri/gen/android` で `./gradlew testDebugUnitTest assembleDebug`
 - 実機・エミュレータ比較計測項目:
   1. **背面透過 & Android 12+ 準拠**: 他アプリ操作時に矩形外タッチが阻害されないこと、クリックスルー時の不透明度上限と通知／タイルからの復帰。

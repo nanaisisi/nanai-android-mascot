@@ -25,9 +25,9 @@
 | 区分 | 対象となる文書 | 扱い・表示ルール |
 | :--- | :--- | :--- |
 | 1. ユーザー向けガイド | `doc/user/` 配下（`installation.md`, `user-guide.md`, `troubleshooting.md`） | エンドユーザー視点の現行手順のみを記載し、内部検討は混ぜない |
-| 2. 確定仕様・現行実装ガイド | 実装済みの仕様・設定・運用ガイド（`app-updater.md`, `distribution-strategy.md`, `packaging-and-release.md`, `toml-configuration.md`, `build-configuration.md` 等） | 現行コードと一致する正本として維持する |
-| 3. 通常検討書・ドラフト | 局所的・非破壊的な検討書（`windows-install-and-data-directory-study.md`, `license-display-study.md` 等） | 冒頭に「ステータス: 検討案（未決定）」を明記し、確定後に区分 2 へ昇格する |
-| 4. センシティブ検討書（独立管理） | 破壊的変更・互換性判断・OS/ネイティブ境界刷新を伴う検討書（後述 3 章） | 確定仕様と誤認されないよう独立ハブ・隔離バナーで厳格に分離する |
+| 2. 現行実装の記録 / 暫定仕様 | 現行の実装・設定・運用をまとめた文書（`app-updater.md`, `distribution-strategy.md`, `packaging-and-release.md`, `toml-configuration.md`, `build-configuration.md` 等） | 現行の記録（As-Is）や暫定方針として扱い、公式仕様や修正に合わせて随時更新する |
+| 3. 通常検討書・ドラフト | 局所的・非破壊的な検討書（`windows-install-and-data-directory-study.md`, `license-display-study.md` 等） | 冒頭に「ステータス: 検討案（未決定）」を明記し、合意・実装後に区分 2 へ整理する |
+| 4. 要慎重検討（一部に破壊的論調を含む検討案） | 破壊的変更・互換性判断・OS/ネイティブ境界刷新の論調を含む検討書（後述 3 章） | 通常の段階的改善と混同されないよう、別枠ハブ・注意バナーで切り分けて管理する |
 | 5. アーカイブ・旧計画 | `TODO.md`, `implementation_plan.artifact.md`, `pending-issues-and-roadmap.md` 等 | 冒頭に現行ロードマップ（[implementation-roadmap.md](./implementation-roadmap.md)）への誘導バナーを付与する |
 
 ### 2.2 テーマ別トピックハブ・目次 (`index.md`) 整備

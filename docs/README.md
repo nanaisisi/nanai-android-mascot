@@ -102,9 +102,9 @@
 - **[ghost-compatibility-gap-and-roadmap](doc/nas-spec/ghost/ghost-compatibility-gap-and-roadmap/index.md)** - 伺かゴースト互換性ギャップ分析と実装改善ロードマップ仕様書
 - **[compatibility-implementation-plan](doc/nas-spec/compatibility-implementation-plan/index.md)** - 互換実装計画仕様書
 
-## ⚠️ 要慎重検討（センシティブ・未確定文書）
+## ⚠️ 要慎重検討（一部に破壊的変更・互換判断の論調を含む検討案）
 
-以下の文書は **破壊的変更・互換性切り捨て・OS 制約** に直結する検討案（未決定）であり、確定仕様とは明確に分離しています。
+以下の文書には **破壊的変更オプション・互換性切り捨て判断・OS 制約** に踏み込む論調が含まれます（未決定）。通常の段階的改善と切り分けて参照してください。
 
 - **[cache-system-reassessment.md](doc/design/cache-and-async/cache-system-reassessment.md)** - 全キャッシュシステムの棚卸し・統合・廃止検討
 - **[native-architecture-study.md](doc/architecture/native-architecture-study.md)** - ネイティブ化アーキテクチャ検討案（Windows / Android 横断・破壊的変更オプション整理）

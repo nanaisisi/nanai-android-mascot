@@ -1,4 +1,4 @@
-> **[要慎重検討・センシティブ文書]** このドキュメントはワークスペース構成・公開 ABI・依存関係に大きな影響を与える検討案（未決定）です。実装着手前に事前の方針合意・段階導入方針の確認が必要です（位置づけ: [deferred-implementation-plan.md](../developer/deferred-implementation-plan.md)）。
+> **[要慎重検討・未決定の検討案]** 本ドキュメントには、一部にワークスペース分割や公開 ABI 変更に関わる論調が含まれます。通常の段階的改善と切り分け、実装着手前に方針合意や検証を行う前提で参照してください（位置づけ: [deferred-implementation-plan.md](../developer/deferred-implementation-plan.md)）。
 
 # 他ベースウェアとの共通化・外部クレート化検討
 

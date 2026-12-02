@@ -1,6 +1,6 @@
 # Composition/UI統合仕様
 
-- **規格**: [composition-plan-integration-spec.md](composition-plan-integration-spec.md)
+- **規格**: `composition-plan-integration-spec` ([index.md](index.md))
 - **検索語**: plan_composition
 - **対応状況**: ✅ 実装済
 

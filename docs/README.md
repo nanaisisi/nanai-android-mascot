@@ -85,7 +85,7 @@
 - **[menu-bitmap](doc/ssp-spec/external-specs/menu-bitmap/index.md)** - オーナードローメニュー・背景画像仕様
 - **[window-snap](doc/ssp-spec/external-specs/window-snap/index.md)** - ウィンドウ・スナップ機能および位置リセット仕様
 
-### 内部仕様ディレクトリ (`doc/nas-spec/`, `doc/ssp-spec/`)
+### 内部仕様ディレクトリ (`doc/nas-spec/` — [全目次](doc/nas-spec/index.md), `doc/ssp-spec/` — [全目次](doc/ssp-spec/index.md))
 
 各詳細仕様はサブディレクトリごとの `index.md` に分割されています。全一覧は **[テーマ別トピック目次](doc/topics/index.md)** を参照してください。
 

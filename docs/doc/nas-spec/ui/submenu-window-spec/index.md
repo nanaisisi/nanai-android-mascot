@@ -1,6 +1,6 @@
 # サブメニューウィンドウ仕様
 
-- **規格**: [submenu-window-spec.md](submenu-window-spec.md)
+- **規格**: `submenu-window-spec` ([index.md](index.md))
 - **検索語**: show_submenu_window
 - **対応状況**: ✅ 対応済
 

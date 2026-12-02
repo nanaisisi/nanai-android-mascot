@@ -7,7 +7,7 @@
 ## 規格上の根拠（ukadoc）
 
 - サーフィス画像: シェルの `surfaces.txt` / `\s[ID]` / `\i[ID]` は画像が揃って初めて表示できる。ロード待ちは規格上は暗黙で、描画前に読込み完了を保証するのが実装側の責務。
-- シェルサムネイル / メニュー画像: `shell/<shell>/thumbnail.png` や `menu/foreground.png`、`menu/background.png`（詳細は [shell-thumbnail-spec.md](../shell-thumbnail-spec.md) および [shell-menu-pictures-spec.md](../shell-menu-pictures-spec.md) 参照）。
+- シェルサムネイル / メニュー画像: `shell/<shell>/thumbnail.png` や `menu/foreground.png`、`menu/background.png`（詳細は [shell-thumbnail-spec.md](../../nas-spec/ui/shell-thumbnail-spec/index.md) および [shell-menu-pictures-spec.md](../../nas-spec/ui/shell-menu-pictures-spec/index.md) 参照）。
 - SSP システム処理中画像: `ssp/data/ssp-pictures/` 配下の `load.png` / `shiori.png` 等の処理中ビジュアル。
 - バルーン画像: `\_b[ファイルパス,x,y|inline,オプション]`（`balloon-text/_b-*.md`）。現状は未実装（❌ 検出なし）。実装時に同じ機構へ載せる。
 - メニュー画像: オーナードローメニュー定義（`manual/owner-draw-menu.md`）。現状は読込処理なし。
@@ -42,7 +42,7 @@
 
 - ゴースト/サーフィス（起動時・切替時）:
   - 起動時処理ウィンドウ（スプラッシュ/初期ロード画面）:
-    - SSP/MATERIA互換の「処理中ステータスバナー（上下約3:2分割構造）」を採用（詳細は [shell-menu-pictures-spec.md](../shell-menu-pictures-spec.md) 参照）。
+    - SSP/MATERIA互換の「処理中ステータスバナー（上下約3:2分割構造）」を採用（詳細は [shell-menu-pictures-spec.md](../../nas-spec/ui/shell-menu-pictures-spec/index.md) 参照）。
     - 上段（約3）: 左上にゴーストバージョン・情報、右上に大きく「**処理中**」を表示。
     - 下段（約2）: ゴースト名（例: 「エミリ」）を表示。
     - **表示位置（ウィンドウ配置）**: 所定モニター画面において、**メニュー表示位置の左右反対側の下側**に配置する（例: メニューが画面右下寄りなら画面左下に配置し、操作メニューやタスクトレイとの干渉を避けつつステータスを明示）。

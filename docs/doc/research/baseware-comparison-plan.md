@@ -1,10 +1,19 @@
-> **AI 関与について**: このドキュメントは Antigravity の支援により作成されました。調査対象・比較軸・構成方針はオーナーユーザーと AI の協議により決定されています。
+- **言及規格の元ドキュメント・権利者・ライセンス**:
+  - **SHIORI 仕様 / 各種サブシステム**:
+    - **SHIORI/3.0 規格**: [ukadoc-spec: shiori3](https://ukatech.shillest.net/ukadoc-spec/spec/shiori3/) - © UKADOC project (CC BY 4.0)
+    - **里々 (SATORI)**: [ukatech/satori-docs](https://ukatech.shillest.net/satori-docs/) - © Kusigahama Yagi / SEIBIHAN (BSD 2-Clause License)
+    - **YAYA**: [YAYA-shiori/yaya-docs](https://yaya-shiori.github.io/yaya-docs/) - (The Unlicense / Public Domain)
+    - **華和梨 (KAWARI)**: [ukatech/kawari-docs](https://ukatech.shillest.net/kawari-docs/) - © KAWARI Development Team (BSD 2-Clause License)
+  - **SSP 拡張仕様 / メニュー規格**: [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) / [SSP BUG-SLIK-PRACTICE](http://ssp.shillest.net/) - © UKADOC project (CC BY 4.0) / © PONapook 氏
+  - **さくらスクリプト (Sakura Script)**: [ukadoc-spec: さくらスクリプト](https://ukatech.shillest.net/ukadoc-spec/spec/sakura-script/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
+  - **伺か標準仕様 / ゴースト / シェル**: [ukatech/ukadoc-spec (UKADOC project)](https://ukatech.shillest.net/ukadoc-spec/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
+  - **surfaces.txt / アニメーション合成 / 当たり判定**: [ukadoc-spec: surfaces.txt](https://ukatech.shillest.net/ukadoc-spec/spec/surfaces/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
+
+> **AI 関与について**: このドキュメントは GitHub Copilot / Antigravity の支援により作成・更新されました。調査対象・比較軸・構成方針はオーナーユーザーと AI の協議により決定されています。
 
 # 既存ベースウェア比較検討 計画・目次
 
 既存の伺か（UKAGAKA）互換ベースウェアおよび関連プロジェクトを横断的に調査し、**Nanai Android Mascot** の設計判断（ウィンドウ方式・SHIORI 実行・描画・互換範囲・モバイル/Web 適応）に還元するための比較検討計画と目次構成を定義します。
-
-関連メモ: [compare_baseware.md](compare_baseware.md)
 
 ---
 
@@ -22,6 +31,10 @@
   - 各リポジトリのソースコード・公式 README・ドキュメント・実機挙動に基づく事実整理
   - 未確認・未検証の項目は推測で埋めず「未確認」と明記する
   - 各プロジェクトのライセンス・権利表記を明記する
+- **1.3 公式・準公式技術コミュニティ**
+  - 伺かのベースウェア周辺技術（SHIORI、各種仕様、ツール群）を保守している中核コミュニティとして **[Ukagaka Tech Team (ukatech)](https://ukatech.shillest.net/)** が存在する。
+  - **公式仕様・ドキュメントリポジトリ**: [ukatech/ukadoc-spec](https://github.com/ukatech/ukadoc-spec) / [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) / [UKADOC Project マニュアル](https://ssp.shillest.net/ukadoc/)
+  - **主な保守 SHIORI プロジェクト**: **YAYA** ([YAYA-shiori/yaya-shiori](https://github.com/YAYA-shiori/yaya-shiori)) / **里々 (SATORI)** ([ukatech/satoriya-shiori](https://github.com/ukatech/satoriya-shiori)) / **華和梨 (KAWARI)** ([ukatech/kawari](https://github.com/ukatech/kawari))
 
 ### 2. 比較対象ベースウェア一覧（基本プロファイル）
 
@@ -35,12 +48,14 @@
 | **Utatane** | [opera7133/Utatane](https://github.com/opera7133/Utatane) | macOS | macOS ネイティブ統合・SHIORI 連携方式の参照 |
 | **Ourin** | [eightman999/Ourin](https://github.com/eightman999/Ourin) | macOS | モダン macOS (Swift) 実装・UI/ウィンドウ設計の参照 |
 | **areka** | [ekicyou/areka](https://github.com/ekicyou/areka) | 独自基盤 | GUI フレームワーク段階からの新設計アプローチの参照 |
-| **pono-droid** | [ukagaka-irono/pono-droid](https://github.com/ukagaka-irono/pono-droid) | Android | Android オーバーレイ・NAR 運用・モバイル UI の参照 |
+| **pono-droid** | [ukagaka-irono/pono-droid](https://github.com/ukagaka-irono/pono-droid) | Android | Android オーバーレイ・NAR 運用・モバイル UI の参照（現行推奨） |
+| **Ukadroid** | [Google Play](https://play.google.com/store/apps/details?id=com.hiro.ukadroid) | Android | Google Play 配信中の既存 Android 先行実装・互換比較対象 |
+| **Nanidroid** | [Google Play](https://play.google.com/store/apps/details?id=com.cattailsw.nanidroid) / [xCatG/Nanidroid](https://github.com/xCatG/Nanidroid) | Android | 初期の Android 互換実装（CatTail Software、2012/05/16 リリース）の参照 |
+| **Androidの伺か** | （公開終了） | Android | かつて提供されていた Android 先行実装・歴史的経緯の参考 |
+| **まめフラスコ** | App Store | iOS | スマホ（iOS）向けマスコットビューワー・里々中心のモバイル表現の参考 |
 | **Engawa** | [ukagaka-irono/Engawa](https://github.com/ukagaka-irono/Engawa) | Web | Web/JS ベースでの描画・バルーン・配布体験の参照 |
 | **Ikagaka** | [Ikagaka](https://github.com/Ikagaka) | Web / ブラウザ（Electron 含む） | JS/TS ベースの伺か互換ライブラリ群・Web 描画/SHIORI 実行アーキテクチャの参照 |
 | **Nanai Android Mascot** | 本リポジトリ | Windows / Android / Web | Tauri v2 + Rust + WebView + WASM による比較軸の主体 |
-
-_(※既存の [compare_baseware.md](compare_baseware.md) に記載している **Ukadroid** も Android 先行実装の参考列として適宜併記する)_
 
 ### 3. アーキテクチャ軸での横断比較
 

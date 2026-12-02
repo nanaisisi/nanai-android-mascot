@@ -1,3 +1,5 @@
+> **[アーカイブ / 個別計画記録]** 本ドキュメントはバルーン descript-txt 適合の個別計画記録です。現在の全体ロードマップは [implementation-roadmap.md](./implementation-roadmap.md)、長期の規格対応トラックは [deferred-implementation-plan.md](./deferred-implementation-plan.md) を参照してください。
+
 # バルーン descript-txt 詳細プロパティ完全適合計画
 
 本計画は、`docs/spec/ukadoc/descript/balloon/descript-txt/` 配下で定義されるすべてのバルーン descript プロパティ群（アンカー詳細、コミュニケートボックス詳細、カーソル、フォント詳細スタイル等）を、フロントエンドの CSS 変数および DOM レンダリングシステムに完全に統合・適合させるためのものである。

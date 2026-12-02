@@ -9,7 +9,7 @@
 
 - [installation.md](../user/installation.md) - インストールガイド
 - [encoding-and-vfs-spec.md](../nas-spec/platform/encoding-and-vfs-spec/index.md) - 文字コード変換 & 仮想ファイルシステム（VFS）仕様
-- [shiori-integration.md](./shiori-integration.md) - SHIORI 組み込み統合技術仕様
+- [shiori-integration](../nas-spec/shiori-script/shiori-integration/index.md) - SHIORI 組み込み統合技術仕様
 
 ---
 

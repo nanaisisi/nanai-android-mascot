@@ -87,6 +87,29 @@ export const settingsTemplates = {
         </fieldset>
       </div>
 
+      <!-- フォルダタブコンテンツ -->
+      <div class="ssp-tab-content" id="ssp-tab-folder" style="display: none; padding: 12px; font-size: 11px; background: #fff;">
+        <fieldset style="border: 1px solid #ccc; padding: 8px; margin-bottom: 8px;">
+          <legend style="font-weight: bold; color: #333;">データフォルダ (UserDataRoot) 設定</legend>
+          <div style="margin-bottom: 6px; line-height: 1.5;">
+            <div>現在のデータフォルダ (<span id="data-root-mode">取得中...</span>):</div>
+            <div id="data-root-current" style="padding: 4px 6px; background: #f5f5f5; border: 1px solid #ddd; word-break: break-all; margin-top: 2px;">取得中...</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+            <input type="text" id="data-root-custom-input" placeholder="別ドライブ等の保存先フォルダ (例: D:NanaiData)" style="flex: 1; padding: 3px 6px;" />
+            <button type="button" id="browse-data-root-btn" style="padding: 3px 10px; cursor: pointer;">参照...</button>
+          </div>
+          <label style="display: block; margin-bottom: 8px;">
+            <input type="checkbox" id="migrate-data-root-check" checked /> 切り替え時に既存のゴースト・バルーン・設定を新しいフォルダへ移動する
+          </label>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" id="apply-data-root-btn" class="primary" style="padding: 3px 12px; cursor: pointer;">データフォルダを変更</button>
+            <button type="button" id="reset-data-root-btn" style="padding: 3px 10px; cursor: pointer;">標準に戻す</button>
+          </div>
+          <div id="data-root-status" style="margin-top: 6px; min-height: 16px; color: #555;"></div>
+        </fieldset>
+      </div>
+
       <!-- 開発/その他タブコンテンツ (SSP本物互換) -->
       <div class="ssp-tab-content" id="ssp-tab-dev" style="display: none; padding: 12px; font-size: 11px; background: #fff; max-height: 420px; overflow-y: auto;">
         <div style="font-weight: bold; margin-bottom: 6px; color: #333;">開発/その他: 開発用やその他細かい設定</div>

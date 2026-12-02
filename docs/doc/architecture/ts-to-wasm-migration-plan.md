@@ -1,3 +1,5 @@
+> **[要慎重検討・センシティブ文書]** このドキュメントは既存挙動・互換性・アーキテクチャ境界に大きな影響を与える検討案（未決定）です。実装着手前に事前の方針合意・PoC・段階導入方針の確認が必要です（位置づけ: [deferred-implementation-plan.md](../developer/deferred-implementation-plan.md)）。
+
 # TypeScript から WASM (Rust) への網羅的移行計画
 
 本ドキュメントは、Nanai Android Mascot において、現在 TypeScript で実装されているコアロジック（パーサー、再生エンジン、合成エンジン等）を Rust (WASM) に移行し、TypeScript の責務を「UI・DOMの描画とブラウザAPIのブリッジ」に純化するための網羅的なロードマップです。

@@ -1,3 +1,5 @@
+> **[要慎重検討・センシティブ文書]** このドキュメントは既存挙動・メモリ・描画境界に大きな影響を与える検討案（未決定）です。実装着手前に事前の方針合意・PoC・段階導入方針の確認が必要です（位置づけ: [deferred-implementation-plan.md](../../developer/deferred-implementation-plan.md)）。
+
 # 全キャッシュシステムの再検討 (Cache System Reassessment)
 
 本文書では、Nanai Android Mascot のフロントエンド（TypeScript / DOM / Canvas）およびバックエンド（Rust / Tauri / Workspace Crates）に存在するすべてのキャッシュ機構を棚卸しし、それぞれの必要性・課題・今後の整理方針（維持 / 統合 / 廃止候補）を再検討します。

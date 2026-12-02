@@ -1,3 +1,5 @@
+> **[要慎重検討・センシティブ文書]** このドキュメントは SSP 互換仕様の取捨選択に関する検討案（未決定）です。実装着手前に事前の方針合意・保守負債の精査が必要です（位置づけ: [deferred-implementation-plan.md](../developer/deferred-implementation-plan.md)）。
+
 # Phase E: SSP 拡張機能（`ukadoc-ssp/functions`）仕分け・実装方針
 
 本ドキュメントは、[spec-implementation-and-assurance-plan.md](../design/planning/spec-implementation-and-assurance-plan.md) の Phase E に基づき、[ukadoc-ssp/functions](../../spec/ukadoc-ssp/functions/README.md) 配下の拡張機能群について「実装対象」「代替仕様」「非対象（対象外）」の境界を確定する。

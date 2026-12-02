@@ -8,8 +8,8 @@
 関連ドキュメント:
 
 - [installation.md](../user/installation.md) - インストールガイド
-- [encoding-and-vfs-spec.md](../nas-spec/platform/encoding-and-vfs-spec/index.md) - 文字コード変換 & 仮想ファイルシステム（VFS）仕様
-- [shiori-integration](../nas-spec/shiori-script/shiori-integration/index.md) - SHIORI 組み込み統合技術仕様
+- [encoding-and-vfs-spec.md](../nam-spec/platform/encoding-and-vfs-spec/index.md) - 文字コード変換 & 仮想ファイルシステム（VFS）仕様
+- [shiori-integration](../nam-spec/shiori-script/shiori-integration/index.md) - SHIORI 組み込み統合技術仕様
 
 ---
 
@@ -120,7 +120,7 @@ SSP に倣い、Windows 版の標準配置先を **`%LOCALAPPDATA%\Programs\NAM`
 
 - **開発時（`cargo tauri dev`）**: ワークスペースルート（`assets/` または開発用データディレクトリ）
 - **Windows 本番時**: 実行ファイル基準の `%LOCALAPPDATA%\Programs\NAM`（環境変数または設定によるポータブル／カスタムルート上書きも許容）
-- **Android 本番時**: OS 制約によりアプリ固有ストレージ（`app_data_dir()`）＋ SAF 連携（[encoding-and-vfs-spec.md](../nas-spec/platform/encoding-and-vfs-spec/index.md) 準拠）
+- **Android 本番時**: OS 制約によりアプリ固有ストレージ（`app_data_dir()`）＋ SAF 連携（[encoding-and-vfs-spec.md](../nam-spec/platform/encoding-and-vfs-spec/index.md) 準拠）
 
 ### 4.4 ログ・診断出力の統合
 

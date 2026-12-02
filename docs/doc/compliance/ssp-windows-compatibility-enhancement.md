@@ -6,9 +6,9 @@
 > **関連仕様**:
 > - [SSP統合互換リファレンス](../ssp-spec/implicit-specs/ssp-compatibility-reference/index.md)
 > - [SSPヘルプページ突合表](ssp-help-page-compliance.md)
-> - [互換実装計画](../nas-spec/compatibility-implementation-plan/index.md)
+> - [互換実装計画](../nam-spec/compatibility-implementation-plan/index.md)
 > - [規格対応度マトリクス](../../spec/ukadoc-and-ssp-master-comparison.md)
-> - [ゴースト互換性ギャップ分析](../nas-spec/ghost/ghost-compatibility-gap-and-roadmap/index.md)
+> - [ゴースト互換性ギャップ分析](../nam-spec/ghost/ghost-compatibility-gap-and-roadmap/index.md)
 
 ---
 

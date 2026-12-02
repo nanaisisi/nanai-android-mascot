@@ -13,6 +13,8 @@ pub fn get_invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool {
         commands::file::open_file,
         commands::config::get_app_config,
         commands::config::record_ghost_loaded,
+        commands::config::get_user_data_root,
+        commands::config::set_user_data_root,
         commands::file::add_to_recent_files,
         commands::file::get_recent_files,
         commands::file::open_ghost_directory,

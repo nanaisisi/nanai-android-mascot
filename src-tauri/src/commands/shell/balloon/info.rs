@@ -75,11 +75,9 @@ pub fn scan_balloons(app_handle: tauri::AppHandle) -> Result<Vec<BalloonInfo>, S
     let mut balloons = Vec::new();
     let mut search_paths = vec!["assets/balloon".to_string(), "balloon".to_string()];
 
-    if let Ok(app_dir) = app_handle.path().app_data_dir() {
-        for base in [app_dir.clone(), app_dir.join("files")] {
-            search_paths.push(base.join("assets/balloon").to_string_lossy().into_owned());
-            search_paths.push(base.join("balloon").to_string_lossy().into_owned());
-        }
+    for base in crate::common::paths::collect_user_data_roots(&app_handle) {
+        search_paths.push(base.join("assets/balloon").to_string_lossy().into_owned());
+        search_paths.push(base.join("balloon").to_string_lossy().into_owned());
     }
 
     if let Ok(res_dir) = app_handle.path().resource_dir() {

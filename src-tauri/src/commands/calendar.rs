@@ -9,7 +9,7 @@
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
-use tauri::{Emitter, Manager};
+use tauri::Emitter;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ScheduleItem {
@@ -62,12 +62,9 @@ impl ScheduleItem {
 }
 
 fn get_schedules_file_path(app_handle: &tauri::AppHandle) -> Result<PathBuf, String> {
-    let app_data_dir = app_handle
-        .path()
-        .app_data_dir()
-        .map_err(|e| e.to_string())?;
-    fs::create_dir_all(&app_data_dir).map_err(|e| e.to_string())?;
-    Ok(app_data_dir.join("schedules.json"))
+    let data_root = crate::common::paths::resolve_user_data_root(app_handle)?;
+    fs::create_dir_all(&data_root).map_err(|e| e.to_string())?;
+    Ok(data_root.join("schedules.json"))
 }
 
 #[tauri::command]

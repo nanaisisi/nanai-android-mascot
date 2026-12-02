@@ -2,18 +2,15 @@
 
 use crate::common::models::{HeadlineInfo, PluginInfo};
 use crate::ghost::scan::read_descript_file;
-use tauri::Manager;
 
 #[tauri::command]
 pub async fn scan_plugins(app_handle: tauri::AppHandle) -> Result<Vec<PluginInfo>, String> {
     let mut plugins = Vec::new();
     let mut search_dirs = Vec::new();
 
-    if let Ok(app_data_dir) = app_handle.path().app_data_dir() {
-        for base in [app_data_dir.clone(), app_data_dir.join("files")] {
-            search_dirs.push(base.join("userData").join("plugin"));
-            search_dirs.push(base.join("plugin"));
-        }
+    for base in crate::common::paths::collect_user_data_roots(&app_handle) {
+        search_dirs.push(base.join("userData").join("plugin"));
+        search_dirs.push(base.join("plugin"));
     }
     if let Ok(current_dir) = std::env::current_dir() {
         search_dirs.push(current_dir.join("assets").join("plugin"));
@@ -76,11 +73,9 @@ pub async fn scan_headlines(app_handle: tauri::AppHandle) -> Result<Vec<Headline
     let mut headlines = Vec::new();
     let mut search_dirs = Vec::new();
 
-    if let Ok(app_data_dir) = app_handle.path().app_data_dir() {
-        for base in [app_data_dir.clone(), app_data_dir.join("files")] {
-            search_dirs.push(base.join("userData").join("headline"));
-            search_dirs.push(base.join("headline"));
-        }
+    for base in crate::common::paths::collect_user_data_roots(&app_handle) {
+        search_dirs.push(base.join("userData").join("headline"));
+        search_dirs.push(base.join("headline"));
     }
     if let Ok(current_dir) = std::env::current_dir() {
         search_dirs.push(current_dir.join("assets").join("headline"));

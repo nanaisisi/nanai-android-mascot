@@ -103,13 +103,13 @@
     
         <h2>ライセンス一覧 (Overview):</h2>
         <ul class="licenses-overview">
-            <li><a href="#MIT">MIT License</a> (581)</li>
+            <li><a href="#MIT">MIT License</a> (555)</li>
             <li><a href="#Unicode-3.0">Unicode License v3</a> (19)</li>
             <li><a href="#Apache-2.0">Apache License 2.0</a> (11)</li>
             <li><a href="#BSD-3-Clause">BSD 3-Clause &quot;New&quot; or &quot;Revised&quot; License</a> (11)</li>
-            <li><a href="#MPL-2.0">Mozilla Public License 2.0</a> (7)</li>
-            <li><a href="#ISC">ISC License</a> (6)</li>
             <li><a href="#BSD-2-Clause">BSD 2-Clause &quot;Simplified&quot; License</a> (5)</li>
+            <li><a href="#ISC">ISC License</a> (5)</li>
+            <li><a href="#MPL-2.0">Mozilla Public License 2.0</a> (5)</li>
             <li><a href="#Zlib">zlib License</a> (2)</li>
             <li><a href="#CDLA-Permissive-2.0">Community Data License Agreement Permissive 2.0</a> (1)</li>
             <li><a href="#NCSA">University of Illinois/NCSA Open Source License</a> (1)</li>
@@ -121,7 +121,7 @@
                 <h3 id="Apache-2.0">Apache License 2.0</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/bytecodealliance/target-lexicon" target="_blank" rel="noopener">target-lexicon v0.12.16</a></li>
+                    <li><a href="https://github.com/bytecodealliance/target-lexicon" target="_blank" rel="noopener">target-lexicon v0.13.5</a></li>
                 </ul>
                 <pre class="license-text">
                                  Apache License
@@ -977,7 +977,7 @@ Software.
                 <h3 id="Apache-2.0">Apache License 2.0</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/tauri-apps/tao" target="_blank" rel="noopener">tao v0.37.3</a></li>
+                    <li><a href="https://github.com/tauri-apps/tao" target="_blank" rel="noopener">tao v0.38.0</a></li>
                 </ul>
                 <pre class="license-text">Apache License
                            Version 2.0, January 2004
@@ -1186,7 +1186,7 @@ Software.
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
                     <li><a href="https://github.com/aws/aws-lc-rs" target="_blank" rel="noopener">aws-lc-sys v0.47.0</a></li>
-                    <li><a href="https://codeberg.org/cesarb/constant_time_eq" target="_blank" rel="noopener">constant_time_eq v0.6.1</a></li>
+                    <li><a href="https://codeberg.org/cesarb/constant_time_eq" target="_blank" rel="noopener">constant_time_eq v0.6.2</a></li>
                     <li><a href="https://gitlab.com/kornelski/dunce" target="_blank" rel="noopener">dunce v1.0.5</a></li>
                     <li><a href="https://github.com/Actyx/sync_wrapper" target="_blank" rel="noopener">sync_wrapper v1.0.2</a></li>
                 </ul>
@@ -2020,7 +2020,6 @@ insights.
                 <h3 id="ISC">ISC License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/nagisa/rust_libloading/" target="_blank" rel="noopener">libloading v0.7.4</a></li>
                     <li><a href="https://github.com/nagisa/rust_libloading/" target="_blank" rel="noopener">libloading v0.9.1</a></li>
                 </ul>
                 <pre class="license-text">Copyright © 2015, Simonas Kazlauskas
@@ -2408,41 +2407,6 @@ DEALINGS IN THE SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/RustCrypto/hashes" target="_blank" rel="noopener">sha2 v0.10.9</a></li>
-                </ul>
-                <pre class="license-text">Copyright (c) 2006-2009 Graydon Hoare
-Copyright (c) 2009-2013 Mozilla Foundation
-Copyright (c) 2016 Artyom Pavlov
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the &quot;Software&quot;), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-</pre>
-            </li>
-            <li class="license">
-                <h3 id="MIT">MIT License</h3>
-                <p><strong>利用しているパッケージ (Used by):</strong></p>
-                <ul class="license-used-by">
                     <li><a href="https://github.com/dropbox/rust-brotli" target="_blank" rel="noopener">brotli v9.1.3</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.
@@ -2511,9 +2475,7 @@ DEALINGS IN THE SOFTWARE.
                     <li><a href="https://github.com/servo/core-foundation-rs" target="_blank" rel="noopener">core-graphics-types v0.2.0</a></li>
                     <li><a href="https://github.com/servo/core-foundation-rs" target="_blank" rel="noopener">core-graphics v0.25.0</a></li>
                     <li><a href="https://github.com/servo/string-cache" target="_blank" rel="noopener">string_cache v0.11.0</a></li>
-                    <li><a href="https://github.com/servo/string-cache" target="_blank" rel="noopener">string_cache v0.9.0</a></li>
                     <li><a href="https://github.com/servo/string-cache" target="_blank" rel="noopener">string_cache_codegen v0.11.2</a></li>
-                    <li><a href="https://github.com/servo/string-cache" target="_blank" rel="noopener">string_cache_codegen v0.6.1</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) 2012-2013 Mozilla Foundation
 
@@ -2574,7 +2536,7 @@ SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/servo/rust-url" target="_blank" rel="noopener">form_urlencoded v1.2.2</a></li>
+                    <li><a href="https://github.com/servo/rust-url" target="_blank" rel="noopener">form_urlencoded v1.2.3</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) 2013-2016 The rust-url developers
 
@@ -2609,7 +2571,7 @@ DEALINGS IN THE SOFTWARE.
                 <ul class="license-used-by">
                     <li><a href="https://github.com/servo/rust-url/" target="_blank" rel="noopener">idna v1.1.0</a></li>
                     <li><a href="https://github.com/servo/rust-url/" target="_blank" rel="noopener">percent-encoding v2.3.2</a></li>
-                    <li><a href="https://github.com/servo/rust-url" target="_blank" rel="noopener">url v2.5.8</a></li>
+                    <li><a href="https://github.com/servo/rust-url" target="_blank" rel="noopener">url v2.5.9</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) 2013-2025 The rust-url developers
 
@@ -2642,10 +2604,10 @@ DEALINGS IN THE SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/rust-lang/cc-rs" target="_blank" rel="noopener">cc v1.11.3</a></li>
+                    <li><a href="https://github.com/rust-lang/cc-rs" target="_blank" rel="noopener">cc v1.12.0</a></li>
                     <li><a href="https://github.com/rust-lang/cfg-if" target="_blank" rel="noopener">cfg-if v1.0.5</a></li>
                     <li><a href="https://github.com/rust-lang/cmake-rs" target="_blank" rel="noopener">cmake v0.1.58</a></li>
-                    <li><a href="https://github.com/rust-lang/cc-rs" target="_blank" rel="noopener">find-msvc-tools v0.1.15</a></li>
+                    <li><a href="https://github.com/rust-lang/cc-rs" target="_blank" rel="noopener">find-msvc-tools v0.1.16</a></li>
                     <li><a href="https://github.com/rust-lang/jobserver-rs" target="_blank" rel="noopener">jobserver v0.1.35</a></li>
                     <li><a href="https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys" target="_blank" rel="noopener">js-sys v0.3.107</a></li>
                     <li><a href="https://github.com/rustls/openssl-probe" target="_blank" rel="noopener">openssl-probe v0.2.2</a></li>
@@ -2777,7 +2739,6 @@ THE SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/hsivonen/any_all_workaround" target="_blank" rel="noopener">any_all_workaround v0.1.0</a></li>
                     <li><a href="https://github.com/bitflags/bitflags" target="_blank" rel="noopener">bitflags v1.3.2</a></li>
                     <li><a href="https://github.com/bitflags/bitflags" target="_blank" rel="noopener">bitflags v2.13.2</a></li>
                     <li><a href="https://github.com/rust-lang/glob" target="_blank" rel="noopener">glob v0.3.4</a></li>
@@ -2856,11 +2817,8 @@ DEALINGS IN THE SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/servo/html5ever" target="_blank" rel="noopener">html5ever v0.39.0</a></li>
                     <li><a href="https://github.com/servo/html5ever" target="_blank" rel="noopener">html5ever v0.40.1</a></li>
-                    <li><a href="https://github.com/servo/html5ever" target="_blank" rel="noopener">markup5ever v0.39.0</a></li>
                     <li><a href="https://github.com/servo/html5ever" target="_blank" rel="noopener">markup5ever v0.40.0</a></li>
-                    <li><a href="https://github.com/servo/html5ever" target="_blank" rel="noopener">web_atoms v0.2.6</a></li>
                     <li><a href="https://github.com/servo/html5ever" target="_blank" rel="noopener">web_atoms v0.3.0</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) 2014 The html5ever Project Developers
@@ -2982,7 +2940,7 @@ DEALINGS IN THE SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/hyperium/hyper" target="_blank" rel="noopener">hyper v1.12.0</a></li>
+                    <li><a href="https://github.com/hyperium/hyper" target="_blank" rel="noopener">hyper v1.13.0</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) 2014-2026 Sean McArthur
 
@@ -3046,7 +3004,7 @@ DEALINGS IN THE SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/ebarnard/rust-plist/" target="_blank" rel="noopener">plist v1.10.4</a></li>
+                    <li><a href="https://github.com/ebarnard/rust-plist/" target="_blank" rel="noopener">plist v1.10.5</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) 2015 Edward Barnard
 
@@ -3225,7 +3183,6 @@ DEALINGS IN THE SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/withoutboats/heck" target="_blank" rel="noopener">heck v0.4.1</a></li>
                     <li><a href="https://github.com/withoutboats/heck" target="_blank" rel="noopener">heck v0.5.0</a></li>
                     <li><a href="https://github.com/unicode-rs/unicode-segmentation" target="_blank" rel="noopener">unicode-segmentation v1.13.3</a></li>
                     <li><a href="https://github.com/unicode-rs/unicode-width" target="_blank" rel="noopener">unicode-width v0.2.3</a></li>
@@ -3461,7 +3418,7 @@ DEALINGS IN THE SOFTWARE.
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
                     <li><a href="https://github.com/rust-lang/hashbrown" target="_blank" rel="noopener">hashbrown v0.12.3</a></li>
-                    <li><a href="https://github.com/rust-lang/hashbrown" target="_blank" rel="noopener">hashbrown v0.17.1</a></li>
+                    <li><a href="https://github.com/rust-lang/hashbrown" target="_blank" rel="noopener">hashbrown v0.17.2</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) 2016 Amanieu d&#x27;Antras
 
@@ -3494,7 +3451,7 @@ DEALINGS IN THE SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/tauri-apps/webkit2gtk-rs" target="_blank" rel="noopener">webkit2gtk-sys v2.0.2</a></li>
+                    <li><a href="https://github.com/tauri-apps/webkit2gtk-rs" target="_blank" rel="noopener">webkit2gtk-sys v3.0.0</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) 2016 Boucher, Antoni &lt;bouanto@zoho.com&gt;
 
@@ -3520,7 +3477,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/tauri-apps/webkit2gtk-rs" target="_blank" rel="noopener">webkit2gtk v2.0.2</a></li>
+                    <li><a href="https://github.com/tauri-apps/webkit2gtk-rs" target="_blank" rel="noopener">webkit2gtk v3.0.0</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) 2016 Boucher, Antoni &lt;bouanto@zoho.com&gt;
 Copyright (c) 2017-2021, The Gtk-rs Project Developers.
@@ -3751,45 +3708,12 @@ THE SOFTWARE.
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
                     <li><a href="https://github.com/RustCrypto/hashes" target="_blank" rel="noopener">md-5 v0.11.0</a></li>
-                    <li><a href="https://github.com/RustCrypto/hashes" target="_blank" rel="noopener">sha2 v0.11.1</a></li>
+                    <li><a href="https://github.com/RustCrypto/hashes" target="_blank" rel="noopener">sha2 v0.11.3</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) 2016-2026 The RustCrypto Project Developers
 Copyright (c) 2016 Artyom Pavlov
 Copyright (c) 2009-2013 Mozilla Foundation
 Copyright (c) 2006-2009 Graydon Hoare
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the &quot;Software&quot;), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-</pre>
-            </li>
-            <li class="license">
-                <h3 id="MIT">MIT License</h3>
-                <p><strong>利用しているパッケージ (Used by):</strong></p>
-                <ul class="license-used-by">
-                    <li><a href="https://github.com/RustCrypto/traits" target="_blank" rel="noopener">digest v0.10.7</a></li>
-                </ul>
-                <pre class="license-text">Copyright (c) 2017 Artyom Pavlov
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -4068,7 +3992,7 @@ DEALINGS IN THE SOFTWARE.</pre>
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/SergioBenitez/cookie-rs" target="_blank" rel="noopener">cookie v0.18.2</a></li>
+                    <li><a href="https://github.com/SergioBenitez/cookie-rs" target="_blank" rel="noopener">cookie v0.18.3</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) 2017 Sergio Benitez
 Copyright (c) 2014 Alex Crichton
@@ -4192,7 +4116,7 @@ DEALINGS IN THE SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/hyperium/h2" target="_blank" rel="noopener">h2 v0.4.20</a></li>
+                    <li><a href="https://github.com/hyperium/h2" target="_blank" rel="noopener">h2 v0.4.21</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) 2017 h2 authors
 
@@ -4584,39 +4508,6 @@ THE SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/RustCrypto/utils" target="_blank" rel="noopener">block-buffer v0.10.4</a></li>
-                </ul>
-                <pre class="license-text">Copyright (c) 2018-2019 The RustCrypto Project Developers
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the &quot;Software&quot;), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-</pre>
-            </li>
-            <li class="license">
-                <h3 id="MIT">MIT License</h3>
-                <p><strong>利用しているパッケージ (Used by):</strong></p>
-                <ul class="license-used-by">
                     <li><a href="https://github.com/dirs-dev/dirs-sys-rs" target="_blank" rel="noopener">dirs-sys v0.5.0</a></li>
                     <li><a href="https://codeberg.org/dirs/dirs-rs" target="_blank" rel="noopener">dirs v7.0.0</a></li>
                 </ul>
@@ -4841,7 +4732,7 @@ DEALINGS IN THE SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/EmbarkStudios/cfg-expr" target="_blank" rel="noopener">cfg-expr v0.15.8</a></li>
+                    <li><a href="https://github.com/EmbarkStudios/cfg-expr" target="_blank" rel="noopener">cfg-expr v0.20.11</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) 2019 Embark Studios
 
@@ -5137,76 +5028,10 @@ SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/RustCrypto/utils" target="_blank" rel="noopener">cpufeatures v0.2.17</a></li>
-                </ul>
-                <pre class="license-text">Copyright (c) 2020-2025 The RustCrypto Project Developers
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the &quot;Software&quot;), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-</pre>
-            </li>
-            <li class="license">
-                <h3 id="MIT">MIT License</h3>
-                <p><strong>利用しているパッケージ (Used by):</strong></p>
-                <ul class="license-used-by">
                     <li><a href="https://github.com/RustCrypto/formats" target="_blank" rel="noopener">const-oid v0.10.3</a></li>
                     <li><a href="https://github.com/RustCrypto/utils" target="_blank" rel="noopener">cpufeatures v0.3.1</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) 2020-2026 The RustCrypto Project Developers
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the &quot;Software&quot;), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-</pre>
-            </li>
-            <li class="license">
-                <h3 id="MIT">MIT License</h3>
-                <p><strong>利用しているパッケージ (Used by):</strong></p>
-                <ul class="license-used-by">
-                    <li><a href="https://github.com/RustCrypto/traits" target="_blank" rel="noopener">crypto-common v0.1.7</a></li>
-                </ul>
-                <pre class="license-text">Copyright (c) 2021 RustCrypto Developers
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -5397,9 +5222,7 @@ SOFTWARE.
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
                     <li><a href="https://github.com/contain-rs/bit-vec" target="_blank" rel="noopener">bit-set v0.11.1</a></li>
-                    <li><a href="https://github.com/contain-rs/bit-set" target="_blank" rel="noopener">bit-set v0.8.0</a></li>
                     <li><a href="https://github.com/contain-rs/bit-vec" target="_blank" rel="noopener">bit-vec v0.10.2</a></li>
-                    <li><a href="https://github.com/contain-rs/bit-vec" target="_blank" rel="noopener">bit-vec v0.8.0</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) 2023 The Rust Project Developers
 
@@ -5584,7 +5407,7 @@ DEALINGS IN THE SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/z-galaxy/zcheapstr/" target="_blank" rel="noopener">zcheapstr v1.3.0</a></li>
+                    <li><a href="https://github.com/z-galaxy/zcheapstr/" target="_blank" rel="noopener">zcheapstr v1.4.0</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) 2026 Zeeshan Ali Khan &amp; zcheapstr contributors
 
@@ -5622,14 +5445,12 @@ DEALINGS IN THE SOFTWARE.
                     <li><a href="https://github.com/toml-rs/toml" target="_blank" rel="noopener">serde_spanned v0.6.9</a></li>
                     <li><a href="https://github.com/toml-rs/toml" target="_blank" rel="noopener">serde_spanned v1.1.3</a></li>
                     <li><a href="https://github.com/toml-rs/toml" target="_blank" rel="noopener">toml v0.8.23</a></li>
-                    <li><a href="https://github.com/toml-rs/toml" target="_blank" rel="noopener">toml v1.2.2+spec-1.1.0</a></li>
+                    <li><a href="https://github.com/toml-rs/toml" target="_blank" rel="noopener">toml v1.2.3+spec-1.1.0</a></li>
                     <li><a href="https://github.com/toml-rs/toml" target="_blank" rel="noopener">toml_datetime v0.6.11</a></li>
                     <li><a href="https://github.com/toml-rs/toml" target="_blank" rel="noopener">toml_datetime v1.1.3+spec-1.1.0</a></li>
-                    <li><a href="https://github.com/toml-rs/toml" target="_blank" rel="noopener">toml_edit v0.19.15</a></li>
-                    <li><a href="https://github.com/toml-rs/toml" target="_blank" rel="noopener">toml_edit v0.20.7</a></li>
                     <li><a href="https://github.com/toml-rs/toml" target="_blank" rel="noopener">toml_edit v0.22.27</a></li>
-                    <li><a href="https://github.com/toml-rs/toml" target="_blank" rel="noopener">toml_edit v0.25.19+spec-1.1.0</a></li>
-                    <li><a href="https://github.com/toml-rs/toml" target="_blank" rel="noopener">toml_parser v1.1.6+spec-1.1.0</a></li>
+                    <li><a href="https://github.com/toml-rs/toml" target="_blank" rel="noopener">toml_edit v0.25.21+spec-1.1.0</a></li>
+                    <li><a href="https://github.com/toml-rs/toml" target="_blank" rel="noopener">toml_parser v1.1.7+spec-1.1.0</a></li>
                     <li><a href="https://github.com/toml-rs/toml" target="_blank" rel="noopener">toml_write v0.1.2</a></li>
                     <li><a href="https://github.com/toml-rs/toml" target="_blank" rel="noopener">toml_writer v1.2.0+spec-1.1.0</a></li>
                 </ul>
@@ -5780,7 +5601,7 @@ DEALINGS IN THE SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/bluss/arrayvec" target="_blank" rel="noopener">arrayvec v0.7.8</a></li>
+                    <li><a href="https://github.com/bluss/arrayvec" target="_blank" rel="noopener">arrayvec v0.7.9</a></li>
                 </ul>
                 <pre class="license-text">Copyright (c) Ulrik Sverdrup &quot;bluss&quot; 2015-2023
 
@@ -5828,7 +5649,7 @@ THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRES
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/krisprice/ipnet" target="_blank" rel="noopener">ipnet v2.12.2</a></li>
+                    <li><a href="https://github.com/krisprice/ipnet" target="_blank" rel="noopener">ipnet v2.12.3</a></li>
                 </ul>
                 <pre class="license-text">Copyright 2017 Juniper Networks, Inc.
 
@@ -5966,8 +5787,8 @@ SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/google/zerocopy" target="_blank" rel="noopener">zerocopy-derive v0.8.63</a></li>
-                    <li><a href="https://github.com/google/zerocopy" target="_blank" rel="noopener">zerocopy v0.8.63</a></li>
+                    <li><a href="https://github.com/google/zerocopy" target="_blank" rel="noopener">zerocopy-derive v0.8.66</a></li>
+                    <li><a href="https://github.com/google/zerocopy" target="_blank" rel="noopener">zerocopy v0.8.66</a></li>
                 </ul>
                 <pre class="license-text">Copyright 2023 The Fuchsia Authors
 
@@ -6081,13 +5902,13 @@ SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/tauri-apps/tauri" target="_blank" rel="noopener">tauri-build v2.7.6</a></li>
-                    <li><a href="https://github.com/tauri-apps/tauri" target="_blank" rel="noopener">tauri-codegen v2.7.6</a></li>
-                    <li><a href="https://github.com/tauri-apps/tauri" target="_blank" rel="noopener">tauri-macros v2.7.6</a></li>
-                    <li><a href="https://github.com/tauri-apps/tauri" target="_blank" rel="noopener">tauri-runtime-wry v2.12.5</a></li>
-                    <li><a href="https://github.com/tauri-apps/tauri" target="_blank" rel="noopener">tauri-runtime v2.12.4</a></li>
-                    <li><a href="https://github.com/tauri-apps/tauri" target="_blank" rel="noopener">tauri-utils v2.10.4</a></li>
-                    <li><a href="https://github.com/tauri-apps/tauri" target="_blank" rel="noopener">tauri v2.12.7</a></li>
+                    <li><a href="https://github.com/tauri-apps/tauri" target="_blank" rel="noopener">tauri-build v2.8.0</a></li>
+                    <li><a href="https://github.com/tauri-apps/tauri" target="_blank" rel="noopener">tauri-codegen v2.8.0</a></li>
+                    <li><a href="https://github.com/tauri-apps/tauri" target="_blank" rel="noopener">tauri-macros v2.8.0</a></li>
+                    <li><a href="https://github.com/tauri-apps/tauri" target="_blank" rel="noopener">tauri-runtime-wry v2.13.0</a></li>
+                    <li><a href="https://github.com/tauri-apps/tauri" target="_blank" rel="noopener">tauri-runtime v2.13.0</a></li>
+                    <li><a href="https://github.com/tauri-apps/tauri" target="_blank" rel="noopener">tauri-utils v2.11.0</a></li>
+                    <li><a href="https://github.com/tauri-apps/tauri" target="_blank" rel="noopener">tauri v2.13.0</a></li>
                 </ul>
                 <pre class="license-text">MIT License
 
@@ -6174,7 +5995,7 @@ SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/idubrov/json-patch" target="_blank" rel="noopener">json-patch v4.2.0</a></li>
+                    <li><a href="https://github.com/idubrov/json-patch" target="_blank" rel="noopener">json-patch v5.0.0</a></li>
                 </ul>
                 <pre class="license-text">MIT License
 
@@ -6263,7 +6084,7 @@ SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://crates.io/crates/libappindicator" target="_blank" rel="noopener">libappindicator v0.9.0</a></li>
+                    <li><a href="https://crates.io/crates/libappindicator" target="_blank" rel="noopener">libappindicator v0.10.0</a></li>
                 </ul>
                 <pre class="license-text">MIT License
 
@@ -6410,7 +6231,7 @@ SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/srijs/rust-crc32fast" target="_blank" rel="noopener">crc32fast v1.5.5</a></li>
+                    <li><a href="https://github.com/srijs/rust-crc32fast" target="_blank" rel="noopener">crc32fast v1.5.6</a></li>
                 </ul>
                 <pre class="license-text">MIT License
 
@@ -6697,37 +6518,7 @@ SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://gitlab.com/CreepySkeleton/proc-macro-error" target="_blank" rel="noopener">proc-macro-error-attr v1.0.4</a></li>
-                    <li><a href="https://gitlab.com/CreepySkeleton/proc-macro-error" target="_blank" rel="noopener">proc-macro-error v1.0.4</a></li>
-                </ul>
-                <pre class="license-text">MIT License
-
-Copyright (c) 2019-2020 CreepySkeleton
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the &quot;Software&quot;), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-</pre>
-            </li>
-            <li class="license">
-                <h3 id="MIT">MIT License</h3>
-                <p><strong>利用しているパッケージ (Used by):</strong></p>
-                <ul class="license-used-by">
-                    <li><a href="https://github.com/PolyMeilex/rfd" target="_blank" rel="noopener">rfd v0.17.2</a></li>
+                    <li><a href="https://github.com/PolyMeilex/rfd" target="_blank" rel="noopener">rfd v0.18.0</a></li>
                 </ul>
                 <pre class="license-text">MIT License
 
@@ -6860,7 +6651,7 @@ SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/tauri-apps/wry" target="_blank" rel="noopener">wry v0.57.3</a></li>
+                    <li><a href="https://github.com/tauri-apps/wry" target="_blank" rel="noopener">wry v0.58.2</a></li>
                 </ul>
                 <pre class="license-text">MIT License
 
@@ -7110,7 +6901,7 @@ SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/PolyMeilex/rfd" target="_blank" rel="noopener">rfd v0.17.2</a></li>
+                    <li><a href="https://github.com/PolyMeilex/rfd" target="_blank" rel="noopener">rfd v0.18.0</a></li>
                 </ul>
                 <pre class="license-text">MIT License
 
@@ -7139,7 +6930,7 @@ SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/chanced/jsonptr" target="_blank" rel="noopener">jsonptr v0.7.1</a></li>
+                    <li><a href="https://github.com/chanced/jsonptr" target="_blank" rel="noopener">jsonptr v0.8.2</a></li>
                 </ul>
                 <pre class="license-text">MIT License
 
@@ -7226,8 +7017,8 @@ SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/tauri-apps/muda" target="_blank" rel="noopener">muda v0.20.0</a></li>
-                    <li><a href="https://github.com/tauri-apps/tray-icon" target="_blank" rel="noopener">tray-icon v0.25.1</a></li>
+                    <li><a href="https://github.com/tauri-apps/muda" target="_blank" rel="noopener">muda v0.22.0</a></li>
+                    <li><a href="https://github.com/tauri-apps/tray-icon" target="_blank" rel="noopener">tray-icon v0.27.0</a></li>
                 </ul>
                 <pre class="license-text">MIT License
 
@@ -7285,8 +7076,7 @@ SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/niklak/dom_query" target="_blank" rel="noopener">dom_query v0.28.0</a></li>
-                    <li><a href="https://github.com/niklak/dom_query" target="_blank" rel="noopener">dom_query v0.29.0</a></li>
+                    <li><a href="https://github.com/niklak/dom_query" target="_blank" rel="noopener">dom_query v0.30.0</a></li>
                 </ul>
                 <pre class="license-text">MIT License
 
@@ -7416,7 +7206,7 @@ SOFTWARE.
                     <li><a href="https://crates.io/crates/nanai-android-mascot-ui" target="_blank" rel="noopener">nanai-android-mascot-ui v0.1.0</a></li>
                     <li><a href="https://crates.io/crates/nanai-android-mascot" target="_blank" rel="noopener">nanai-android-mascot v0.1.0</a></li>
                     <li><a href="https://github.com/madsmtm/objc2" target="_blank" rel="noopener">block2 v0.6.2</a></li>
-                    <li><a href="https://github.com/dropbox/rust-brotli-decompressor" target="_blank" rel="noopener">brotli-decompressor v6.3.2</a></li>
+                    <li><a href="https://github.com/dropbox/rust-brotli-decompressor" target="_blank" rel="noopener">brotli-decompressor v6.4.1</a></li>
                     <li><a href="https://gitlab.com/lib.rs/cargo_toml" target="_blank" rel="noopener">cargo_toml v1.0.1</a></li>
                     <li><a href="https://github.com/emk/cesu8-rs" target="_blank" rel="noopener">cesu8 v1.1.0</a></li>
                     <li><a href="https://github.com/madsmtm/objc2" target="_blank" rel="noopener">dispatch2 v0.3.1</a></li>
@@ -7427,7 +7217,7 @@ SOFTWARE.
                     <li><a href="https://github.com/jni-rs/jni-rs" target="_blank" rel="noopener">jni-macros v0.22.4</a></li>
                     <li><a href="https://github.com/jni-rs/jni-sys" target="_blank" rel="noopener">jni-sys-macros v0.4.1</a></li>
                     <li><a href="https://github.com/jni-rs/jni-rs" target="_blank" rel="noopener">jni v0.22.4</a></li>
-                    <li><a href="https://crates.io/crates/libappindicator-sys" target="_blank" rel="noopener">libappindicator-sys v0.9.0</a></li>
+                    <li><a href="https://crates.io/crates/libappindicator-sys" target="_blank" rel="noopener">libappindicator-sys v0.10.0</a></li>
                     <li><a href="https://github.com/rust-windowing/android-ndk-rs" target="_blank" rel="noopener">ndk-context v0.1.1</a></li>
                     <li><a href="https://github.com/rust-mobile/ndk" target="_blank" rel="noopener">ndk-sys v0.6.0+11769913</a></li>
                     <li><a href="https://github.com/rust-mobile/ndk" target="_blank" rel="noopener">ndk v0.9.0</a></li>
@@ -7444,6 +7234,7 @@ SOFTWARE.
                     <li><a href="https://github.com/madsmtm/objc2" target="_blank" rel="noopener">objc2-foundation v0.3.2</a></li>
                     <li><a href="https://github.com/madsmtm/objc2" target="_blank" rel="noopener">objc2-quartz-core v0.3.2</a></li>
                     <li><a href="https://github.com/madsmtm/objc2" target="_blank" rel="noopener">objc2-ui-kit v0.3.2</a></li>
+                    <li><a href="https://github.com/madsmtm/objc2" target="_blank" rel="noopener">objc2-uniform-type-identifiers v0.3.2</a></li>
                     <li><a href="https://github.com/madsmtm/objc2" target="_blank" rel="noopener">objc2-user-notifications v0.3.2</a></li>
                     <li><a href="https://github.com/madsmtm/objc2" target="_blank" rel="noopener">objc2-web-kit v0.3.2</a></li>
                     <li><a href="https://github.com/madsmtm/objc2" target="_blank" rel="noopener">objc2 v0.6.5</a></li>
@@ -7454,16 +7245,16 @@ SOFTWARE.
                     <li><a href="https://github.com/longbridge/rust-i18n" target="_blank" rel="noopener">rust-i18n-macro v4.2.4</a></li>
                     <li><a href="https://github.com/longbridge/rust-i18n" target="_blank" rel="noopener">rust-i18n-support v4.2.4</a></li>
                     <li><a href="https://github.com/rustls/rustls-platform-verifier" target="_blank" rel="noopener">rustls-platform-verifier-android v0.2.0</a></li>
-                    <li><a href="https://github.com/lu-zero/simd_helpers" target="_blank" rel="noopener">simd_helpers v0.1.0</a></li>
+                    <li><a href="https://github.com/lu-zero/simd_helpers" target="_blank" rel="noopener">simd_helpers v0.1.1</a></li>
                     <li><a href="https://github.com/specta-rs/specta" target="_blank" rel="noopener">specta-macros v2.0.0-rc.28</a></li>
                     <li><a href="https://github.com/specta-rs/specta" target="_blank" rel="noopener">specta-serde v0.0.15</a></li>
                     <li><a href="https://github.com/specta-rs/specta" target="_blank" rel="noopener">specta-typescript v0.0.15</a></li>
                     <li><a href="https://github.com/specta-rs/specta" target="_blank" rel="noopener">specta-util v0.0.15</a></li>
                     <li><a href="https://github.com/specta-rs/specta" target="_blank" rel="noopener">specta v2.0.0-rc.28</a></li>
-                    <li><a href="https://github.com/tauri-apps/plugins-workspace" target="_blank" rel="noopener">tauri-plugin-dialog v2.8.4</a></li>
-                    <li><a href="https://github.com/tauri-apps/plugins-workspace" target="_blank" rel="noopener">tauri-plugin-fs v2.7.1</a></li>
+                    <li><a href="https://github.com/tauri-apps/plugins-workspace" target="_blank" rel="noopener">tauri-plugin-dialog v2.9.0</a></li>
+                    <li><a href="https://github.com/tauri-apps/plugins-workspace" target="_blank" rel="noopener">tauri-plugin-fs v2.8.0</a></li>
                     <li><a href="https://github.com/tauri-apps/plugins-workspace" target="_blank" rel="noopener">tauri-plugin-opener v2.7.3</a></li>
-                    <li><a href="https://github.com/tauri-apps/tauri" target="_blank" rel="noopener">tauri-plugin v2.7.4</a></li>
+                    <li><a href="https://github.com/tauri-apps/tauri" target="_blank" rel="noopener">tauri-plugin v2.8.0</a></li>
                     <li><a href="https://github.com/specta-rs/tauri-specta" target="_blank" rel="noopener">tauri-specta-macros v2.0.0-rc.29</a></li>
                     <li><a href="https://github.com/madonoharu/tsify" target="_blank" rel="noopener">tsify-macros v0.5.8</a></li>
                     <li><a href="https://github.com/madonoharu/tsify" target="_blank" rel="noopener">tsify v0.5.8</a></li>
@@ -7477,11 +7268,13 @@ SOFTWARE.
                     <li><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noopener">windows-future v0.3.2</a></li>
                     <li><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noopener">windows-implement v0.60.2</a></li>
                     <li><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noopener">windows-interface v0.59.3</a></li>
+                    <li><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noopener">windows-link v0.101.0</a></li>
                     <li><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noopener">windows-link v0.2.1</a></li>
                     <li><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noopener">windows-numerics v0.3.1</a></li>
                     <li><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noopener">windows-registry v0.6.1</a></li>
                     <li><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noopener">windows-result v0.4.1</a></li>
                     <li><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noopener">windows-strings v0.5.1</a></li>
+                    <li><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noopener">windows-sys v0.101.0</a></li>
                     <li><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noopener">windows-sys v0.45.0</a></li>
                     <li><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noopener">windows-sys v0.61.2</a></li>
                     <li><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noopener">windows-targets v0.42.2</a></li>
@@ -7580,7 +7373,7 @@ SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/etemesi254/zune-image" target="_blank" rel="noopener">zune-core v0.5.3</a></li>
+                    <li><a href="https://github.com/etemesi254/zune-image" target="_blank" rel="noopener">zune-core v0.5.4</a></li>
                     <li><a href="https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg" target="_blank" rel="noopener">zune-jpeg v0.5.15</a></li>
                 </ul>
                 <pre class="license-text">MIT License
@@ -7855,7 +7648,7 @@ DEALINGS IN THE SOFTWARE.</pre>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
                     <li><a href="https://github.com/oyvindln/adler2" target="_blank" rel="noopener">adler2 v2.0.1</a></li>
-                    <li><a href="https://github.com/dtolnay/anyhow" target="_blank" rel="noopener">anyhow v1.0.104</a></li>
+                    <li><a href="https://github.com/dtolnay/anyhow" target="_blank" rel="noopener">anyhow v1.0.105</a></li>
                     <li><a href="https://github.com/smol-rs/async-channel" target="_blank" rel="noopener">async-channel v2.5.0</a></li>
                     <li><a href="https://github.com/smol-rs/async-executor" target="_blank" rel="noopener">async-executor v1.14.1</a></li>
                     <li><a href="https://github.com/smol-rs/async-io" target="_blank" rel="noopener">async-io v2.6.0</a></li>
@@ -7867,8 +7660,8 @@ DEALINGS IN THE SOFTWARE.</pre>
                     <li><a href="https://github.com/smol-rs/atomic-waker" target="_blank" rel="noopener">atomic-waker v1.1.2</a></li>
                     <li><a href="https://github.com/smol-rs/blocking" target="_blank" rel="noopener">blocking v1.7.0</a></li>
                     <li><a href="https://github.com/camino-rs/camino" target="_blank" rel="noopener">camino v1.2.6</a></li>
-                    <li><a href="https://github.com/rust-lang/cargo" target="_blank" rel="noopener">cargo-platform v0.1.9</a></li>
-                    <li><a href="https://github.com/oli-obk/cargo_metadata" target="_blank" rel="noopener">cargo_metadata v0.19.2</a></li>
+                    <li><a href="https://github.com/rust-lang/cargo" target="_blank" rel="noopener">cargo-platform v0.3.3</a></li>
+                    <li><a href="https://github.com/oli-obk/cargo_metadata" target="_blank" rel="noopener">cargo_metadata v0.23.1</a></li>
                     <li><a href="https://github.com/smol-rs/concurrent-queue" target="_blank" rel="noopener">concurrent-queue v2.5.0</a></li>
                     <li><a href="https://github.com/yaahc/displaydoc" target="_blank" rel="noopener">displaydoc v0.2.7</a></li>
                     <li><a href="https://github.com/dtolnay/dtoa" target="_blank" rel="noopener">dtoa v1.0.11</a></li>
@@ -7894,8 +7687,6 @@ DEALINGS IN THE SOFTWARE.</pre>
                     <li><a href="https://github.com/smol-rs/polling" target="_blank" rel="noopener">polling v3.11.0</a></li>
                     <li><a href="https://github.com/taiki-e/portable-atomic-util" target="_blank" rel="noopener">portable-atomic-util v0.2.8</a></li>
                     <li><a href="https://github.com/taiki-e/portable-atomic" target="_blank" rel="noopener">portable-atomic v1.15.0</a></li>
-                    <li><a href="https://github.com/bkchr/proc-macro-crate" target="_blank" rel="noopener">proc-macro-crate v1.3.1</a></li>
-                    <li><a href="https://github.com/bkchr/proc-macro-crate" target="_blank" rel="noopener">proc-macro-crate v2.0.0</a></li>
                     <li><a href="https://github.com/bkchr/proc-macro-crate" target="_blank" rel="noopener">proc-macro-crate v3.5.0</a></li>
                     <li><a href="https://github.com/dtolnay/proc-macro2" target="_blank" rel="noopener">proc-macro2 v1.0.107</a></li>
                     <li><a href="https://github.com/dtolnay/quote" target="_blank" rel="noopener">quote v1.0.47</a></li>
@@ -7910,13 +7701,12 @@ DEALINGS IN THE SOFTWARE.</pre>
                     <li><a href="https://github.com/serde-rs/serde" target="_blank" rel="noopener">serde_derive_internals v0.29.1</a></li>
                     <li><a href="https://github.com/serde-rs/json" target="_blank" rel="noopener">serde_json v1.0.154</a></li>
                     <li><a href="https://github.com/dtolnay/serde-repr" target="_blank" rel="noopener">serde_repr v0.1.21</a></li>
-                    <li><a href="https://github.com/servo/stylo" target="_blank" rel="noopener">servo_arc v0.4.3</a></li>
                     <li><a href="https://github.com/servo/stylo" target="_blank" rel="noopener">servo_arc v0.5.0</a></li>
                     <li><a href="https://github.com/seancroach/simd_cesu8" target="_blank" rel="noopener">simd_cesu8 v1.2.0</a></li>
-                    <li><a href="https://github.com/dtolnay/syn" target="_blank" rel="noopener">syn v1.0.109</a></li>
                     <li><a href="https://github.com/dtolnay/syn" target="_blank" rel="noopener">syn v2.0.119</a></li>
                     <li><a href="https://github.com/dtolnay/syn" target="_blank" rel="noopener">syn v3.0.10</a></li>
-                    <li><a href="https://github.com/gdesmott/system-deps" target="_blank" rel="noopener">system-deps v6.2.2</a></li>
+                    <li><a href="https://github.com/gdesmott/system-deps" target="_blank" rel="noopener">system-deps v7.0.8</a></li>
+                    <li><a href="https://github.com/gdesmott/system-deps" target="_blank" rel="noopener">system-deps v9.0.1</a></li>
                     <li><a href="https://github.com/dtolnay/thiserror" target="_blank" rel="noopener">thiserror-impl v1.0.69</a></li>
                     <li><a href="https://github.com/dtolnay/thiserror" target="_blank" rel="noopener">thiserror-impl v2.0.21</a></li>
                     <li><a href="https://github.com/dtolnay/thiserror" target="_blank" rel="noopener">thiserror v1.0.69</a></li>
@@ -7992,7 +7782,6 @@ DEALINGS IN THE SOFTWARE.</pre>
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/winnow-rs/winnow" target="_blank" rel="noopener">winnow v0.5.40</a></li>
                     <li><a href="https://github.com/winnow-rs/winnow" target="_blank" rel="noopener">winnow v0.7.15</a></li>
                     <li><a href="https://github.com/winnow-rs/winnow" target="_blank" rel="noopener">winnow v1.0.5</a></li>
                 </ul>
@@ -8045,28 +7834,28 @@ SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">atk-sys v0.18.2</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">atk v0.18.2</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">cairo-rs v0.18.5</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">cairo-sys-rs v0.18.2</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">gdk-pixbuf-sys v0.18.0</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">gdk-pixbuf v0.18.5</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">gdk-sys v0.18.2</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">gdk v0.18.2</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">gdkwayland-sys v0.18.2</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">gdkx11-sys v0.18.2</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">gdkx11 v0.18.2</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">gio-sys v0.18.1</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">gio v0.18.4</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">glib-macros v0.18.5</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">glib-sys v0.18.1</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">glib v0.18.5</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">gobject-sys v0.18.0</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">gtk-sys v0.18.2</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">gtk3-macros v0.18.2</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">gtk v0.18.2</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">pango-sys v0.18.0</a></li>
-                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">pango v0.18.3</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">atk-sys v0.19.0</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">atk v0.19.0</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">cairo-rs v0.22.11</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">cairo-sys-rs v0.22.9</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">gdk-pixbuf-sys v0.22.9</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">gdk-pixbuf v0.22.11</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">gdk-sys v0.19.0</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">gdk v0.19.0</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">gdkwayland-sys v0.19.0</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">gdkx11-sys v0.19.0</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">gdkx11 v0.19.0</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">gio-sys v0.22.11</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">gio v0.22.11</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">glib-macros v0.22.11</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">glib-sys v0.22.11</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">glib v0.22.11</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">gobject-sys v0.22.9</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">gtk-sys v0.19.0</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">gtk3-macros v0.19.0</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk3-rs" target="_blank" rel="noopener">gtk v0.19.0</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">pango-sys v0.22.11</a></li>
+                    <li><a href="https://github.com/gtk-rs/gtk-rs-core" target="_blank" rel="noopener">pango v0.22.9</a></li>
                 </ul>
                 <pre class="license-text">Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the &quot;Software&quot;), to deal
@@ -8105,9 +7894,9 @@ THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRES
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/tauri-apps/javascriptcore-rs" target="_blank" rel="noopener">javascriptcore-rs-sys v1.1.1</a></li>
-                    <li><a href="https://gitlab.gnome.org/World/Rust/soup3-rs" target="_blank" rel="noopener">soup3-sys v0.5.0</a></li>
-                    <li><a href="https://gitlab.gnome.org/World/Rust/soup3-rs" target="_blank" rel="noopener">soup3 v0.5.0</a></li>
+                    <li><a href="https://github.com/tauri-apps/javascriptcore-rs" target="_blank" rel="noopener">javascriptcore-rs-sys v2.0.0</a></li>
+                    <li><a href="https://gitlab.gnome.org/World/Rust/soup3-rs" target="_blank" rel="noopener">soup3-sys v0.9.0</a></li>
+                    <li><a href="https://gitlab.gnome.org/World/Rust/soup3-rs" target="_blank" rel="noopener">soup3 v0.9.0</a></li>
                 </ul>
                 <pre class="license-text">The MIT License (MIT)
 
@@ -8137,7 +7926,7 @@ SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/tauri-apps/javascriptcore-rs" target="_blank" rel="noopener">javascriptcore-rs v1.1.2</a></li>
+                    <li><a href="https://github.com/tauri-apps/javascriptcore-rs" target="_blank" rel="noopener">javascriptcore-rs v2.0.0</a></li>
                 </ul>
                 <pre class="license-text">The MIT License (MIT)
 
@@ -8169,7 +7958,7 @@ SOFTWARE.
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
                     <li><a href="https://github.com/tokio-rs/tracing" target="_blank" rel="noopener">tracing-core v0.1.36</a></li>
-                    <li><a href="https://github.com/zip-rs/zip2" target="_blank" rel="noopener">zip v9.8.1</a></li>
+                    <li><a href="https://github.com/zip-rs/zip2" target="_blank" rel="noopener">zip v9.9.0</a></li>
                 </ul>
                 <pre class="license-text">The MIT License (MIT)
 
@@ -8227,15 +8016,10 @@ SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/rust-phf/rust-phf" target="_blank" rel="noopener">phf v0.13.1</a></li>
                     <li><a href="https://github.com/rust-phf/rust-phf" target="_blank" rel="noopener">phf v0.14.0</a></li>
-                    <li><a href="https://github.com/rust-phf/rust-phf" target="_blank" rel="noopener">phf_codegen v0.13.1</a></li>
                     <li><a href="https://github.com/rust-phf/rust-phf" target="_blank" rel="noopener">phf_codegen v0.14.0</a></li>
-                    <li><a href="https://github.com/rust-phf/rust-phf" target="_blank" rel="noopener">phf_generator v0.13.1</a></li>
                     <li><a href="https://github.com/rust-phf/rust-phf" target="_blank" rel="noopener">phf_generator v0.14.0</a></li>
-                    <li><a href="https://github.com/rust-phf/rust-phf" target="_blank" rel="noopener">phf_macros v0.13.1</a></li>
                     <li><a href="https://github.com/rust-phf/rust-phf" target="_blank" rel="noopener">phf_macros v0.14.0</a></li>
-                    <li><a href="https://github.com/rust-phf/rust-phf" target="_blank" rel="noopener">phf_shared v0.13.1</a></li>
                     <li><a href="https://github.com/rust-phf/rust-phf" target="_blank" rel="noopener">phf_shared v0.14.0</a></li>
                 </ul>
                 <pre class="license-text">The MIT License (MIT)
@@ -8295,14 +8079,14 @@ THE SOFTWARE.
                 <ul class="license-used-by">
                     <li><a href="https://github.com/BurntSushi/aho-corasick" target="_blank" rel="noopener">aho-corasick v1.1.5</a></li>
                     <li><a href="https://github.com/image-rs/byteorder-lite" target="_blank" rel="noopener">byteorder-lite v0.1.0</a></li>
-                    <li><a href="https://github.com/BurntSushi/byteorder" target="_blank" rel="noopener">byteorder v1.5.0</a></li>
+                    <li><a href="https://github.com/BurntSushi/byteorder" target="_blank" rel="noopener">byteorder v1.5.1</a></li>
                     <li><a href="https://github.com/BurntSushi/encoding_rs_io" target="_blank" rel="noopener">encoding_rs_io v0.1.8</a></li>
-                    <li><a href="https://github.com/BurntSushi/ripgrep/tree/master/crates/globset" target="_blank" rel="noopener">globset v0.4.21</a></li>
-                    <li><a href="https://github.com/BurntSushi/ripgrep/tree/master/crates/ignore" target="_blank" rel="noopener">ignore v0.4.34</a></li>
-                    <li><a href="https://github.com/BurntSushi/jiff" target="_blank" rel="noopener">jiff-core v1.0.1</a></li>
+                    <li><a href="https://github.com/BurntSushi/ripgrep/tree/master/crates/globset" target="_blank" rel="noopener">globset v0.4.22</a></li>
+                    <li><a href="https://github.com/BurntSushi/ripgrep/tree/master/crates/ignore" target="_blank" rel="noopener">ignore v0.4.35</a></li>
+                    <li><a href="https://github.com/BurntSushi/jiff" target="_blank" rel="noopener">jiff-core v1.1.0</a></li>
                     <li><a href="https://github.com/BurntSushi/jiff" target="_blank" rel="noopener">jiff-tzdb-platform v1.0.0</a></li>
                     <li><a href="https://github.com/BurntSushi/jiff" target="_blank" rel="noopener">jiff-tzdb v1.0.0</a></li>
-                    <li><a href="https://github.com/BurntSushi/jiff" target="_blank" rel="noopener">jiff v1.0.2</a></li>
+                    <li><a href="https://github.com/BurntSushi/jiff" target="_blank" rel="noopener">jiff v1.1.0</a></li>
                     <li><a href="https://github.com/BurntSushi/memchr" target="_blank" rel="noopener">memchr v2.8.3</a></li>
                     <li><a href="https://github.com/BurntSushi/walkdir" target="_blank" rel="noopener">walkdir v2.5.1</a></li>
                 </ul>
@@ -9147,34 +8931,6 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                 <h3 id="MIT">MIT License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/fizyk20/generic-array.git" target="_blank" rel="noopener">generic-array v0.14.7</a></li>
-                </ul>
-                <pre class="license-text">The MIT License (MIT)
-
-Copyright (c) 2015 Bartłomiej Kamiński
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the &quot;Software&quot;), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre>
-            </li>
-            <li class="license">
-                <h3 id="MIT">MIT License</h3>
-                <p><strong>利用しているパッケージ (Used by):</strong></p>
-                <ul class="license-used-by">
                     <li><a href="https://github.com/kornelski/rust_urlencoding" target="_blank" rel="noopener">urlencoding v2.1.3</a></li>
                 </ul>
                 <pre class="license-text">© 2016 Bertram Truong
@@ -9600,7 +9356,6 @@ Exhibit B - &quot;Incompatible With Secondary Licenses&quot; Notice
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
                     <li><a href="https://github.com/servo/rust-cssparser" target="_blank" rel="noopener">cssparser-macros v0.7.1</a></li>
-                    <li><a href="https://github.com/servo/rust-cssparser" target="_blank" rel="noopener">cssparser v0.37.0</a></li>
                     <li><a href="https://github.com/servo/rust-cssparser" target="_blank" rel="noopener">cssparser v0.38.0</a></li>
                 </ul>
                 <pre class="license-text">Mozilla Public License Version 2.0
@@ -9983,7 +9738,6 @@ Exhibit B - &quot;Incompatible With Secondary Licenses&quot; Notice
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
                     <li><a href="https://github.com/soc/option-ext.git" target="_blank" rel="noopener">option-ext v0.2.0</a></li>
-                    <li><a href="https://github.com/servo/stylo" target="_blank" rel="noopener">selectors v0.38.0</a></li>
                     <li><a href="https://github.com/servo/stylo" target="_blank" rel="noopener">selectors v0.41.0</a></li>
                 </ul>
                 <pre class="license-text">Mozilla Public License Version 2.0
@@ -10506,7 +10260,7 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
                 <h3 id="Zlib">zlib License</h3>
                 <p><strong>利用しているパッケージ (Used by):</strong></p>
                 <ul class="license-used-by">
-                    <li><a href="https://github.com/trifectatechfoundation/zlib-rs" target="_blank" rel="noopener">zlib-rs v0.6.8</a></li>
+                    <li><a href="https://github.com/trifectatechfoundation/zlib-rs" target="_blank" rel="noopener">zlib-rs v0.6.9</a></li>
                 </ul>
                 <pre class="license-text">(C) 2024 Trifecta Tech Foundation 
 

@@ -54,6 +54,7 @@ image = { workspace = true }
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
 tauri = { workspace = true, features = ["specta"] }
+tauri-plugin-updater = { workspace = true }
 libloading = { workspace = true }
 tauri-specta = { workspace = true, features = ["derive", "typescript"] }
 specta-typescript = { workspace = true }

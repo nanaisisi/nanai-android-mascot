@@ -23,11 +23,10 @@
 
 ### 機能更新
 
-- **サーフィス多重画像合成 (lement0〜lementN)**:
-  - surfaces.txt 内の element 重ね合わせ指定（overlay,
-    eplace 等）を Canvas レイヤーで事前自動合成する composeSurfaceElements を実装。
+- **サーフィス多重画像合成 (`element0`〜`elementN`)**:
+  - `surfaces.txt` 内の `element` 重ね合わせ指定（`overlay`, `replace` 等）を Canvas レイヤーで事前自動合成する `composeSurfaceElements` を実装。
 - **バルーンスキン仕様拡張**:
-  - descript.rs にバルーン定義用アクセサ（origin.x, origin.y, alidrect, ont.color）を追加。
+  - `descript.rs` にバルーン定義用アクセサ（`origin.x`, `origin.y`, `validrect`, `font.color`）を追加。
 
 ## 2025 年 6 月 30 日 - 開発方針の大幅変更
 

@@ -110,9 +110,9 @@ TypeScriptからWASM (Rust) への移行に伴う、すべてのTypeScriptファ
 
 | テストファイル・カテゴリ                                                                                                                                           | 方針              | 移行手順・理由                                                                                      |
 | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------- | :-------------------------------------------------------------------------------------------------- |
-| **ロジック系TSテスト**<br>(`sakura-*.test.ts`, `surface-*.test.ts`, `parser-fuzzing/*.test.ts`, `canvas-pixel-snapshot/*.test.ts`, `command-handler-*.test.ts` 等) | **【順次削除】**  | TSロジックの削除に伴い、同等のテストは Rust (`cargo test`) 側に実装。TS側のテストコードは削除対象。 |
-| **DOM / UI / Androidブリッジ系テスト**<br>(`android-bridge/*.test.ts`, `modal-dialog/*.test.ts`, `context-menu.test.ts`, `touch/*.test.ts`)                        | **【一部残す】**  | DOMの挙動やAndroid Bridgeのやり取りをテストするTSテストは継続して利用。                             |
-| **WASM統合テスト**<br>(`wasm-bridge.test.ts`, `nanai-core-wasm.test.ts` 等)                                                                                        | **【残す/拡充】** | WASMとTSの境界動作を検証するテストとして維持・拡張。                                                |
+| **ロジック系TSテスト** (`sakura-*.test.ts`, `surface-*.test.ts`, `parser-fuzzing/*.test.ts`, `canvas-pixel-snapshot/*.test.ts`, `command-handler-*.test.ts` 等) | **【順次削除】**  | TSロジックの削除に伴い、同等のテストは Rust (`cargo test`) 側に実装。TS側のテストコードは削除対象。 |
+| **DOM / UI / Androidブリッジ系テスト** (`android-bridge/*.test.ts`, `modal-dialog/*.test.ts`, `context-menu.test.ts`, `touch/*.test.ts`)                        | **【一部残す】**  | DOMの挙動やAndroid Bridgeのやり取りをテストするTSテストは継続して利用。                             |
+| **WASM統合テスト** (`wasm-bridge.test.ts`, `nanai-core-wasm.test.ts` 等)                                                                                        | **【残す/拡充】** | WASMとTSの境界動作を検証するテストとして維持・拡張。                                                |
 
 ---
 

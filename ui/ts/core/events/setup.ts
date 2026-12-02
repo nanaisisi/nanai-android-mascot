@@ -518,6 +518,7 @@ export const setupMethods = {
 				case "balloon-manager":
 					app.modalManager?.show("balloon-modal-content");
 					break;
+				case "command-palette":
 				case "shell-scale-other":
 				case "balloon-scale-other":
 				case "reset-shell-position":
@@ -670,6 +671,11 @@ export const setupMethods = {
 				(
 					this as unknown as import("../../../main.js").NanaiAndroidMascotApp
 				).hideMenu();
+			} else if ((e.ctrlKey || e.metaKey) && e.shiftKey && key === "p") {
+				e.preventDefault();
+				(
+					this as unknown as import("../../../main.js").NanaiAndroidMascotApp
+				).handleMenuAction?.("command-palette");
 			} else if ((e.ctrlKey || e.metaKey) && (key === "w" || key === "q")) {
 				e.preventDefault();
 				(

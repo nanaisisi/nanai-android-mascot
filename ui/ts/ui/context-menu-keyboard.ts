@@ -43,6 +43,9 @@ export function handleMenuKeydown(
 		} else if (e.key.toLowerCase() === "k") {
 			e.preventDefault();
 			dispatcher.dispatchAction("keep-temporary-ghost");
+		} else if (e.shiftKey && e.key.toLowerCase() === "p") {
+			e.preventDefault();
+			dispatcher.dispatchAction("command-palette");
 		} else if (e.shiftKey && e.key.toLowerCase() === "d") {
 			e.preventDefault();
 			dispatcher.dispatchAction("dev-palette");

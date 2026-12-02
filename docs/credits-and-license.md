@@ -8,11 +8,21 @@
 
 - **Nanai Android Mascot**
   - ソースコードおよびドキュメント: デュアルライセンス（[MIT License](../LICENSE-MIT) / [Apache License 2.0](../LICENSE-APACHE)）
-  - © Nanai Android Mascot Project Contributors
+  - © 2025-2026 nanaisisi / Nanai Android Mascot Project Contributors
 
 ---
 
-## 2. 「伺か」関連規格・ベースウェア・技術用語
+## 2. 組み込み SHIORI エンジン（C++ 実装）
+
+| エンジン | 権利者 / 開発元 | ライセンス | ライセンス原文 |
+| --- | --- | --- | --- |
+| **YAYA (`yaya-shiori`)** | 整備班 (SEIBIHAN) | BSD 3-Clause License | [cpp/yaya-shiori/LICENSE](../cpp/yaya-shiori/LICENSE) |
+| **里々 (`satoriya-shiori`)** | Kusigahama Yagi / SEIBIHAN | BSD 2-Clause License | [cpp/satoriya-shiori/LICENSE](../cpp/satoriya-shiori/LICENSE) |
+| **華和梨 (`kawari`)** | KAWARI Development Team | BSD 2-Clause License | [cpp/kawari/LICENSE](../cpp/kawari/LICENSE) |
+
+---
+
+## 3. 「伺か」関連規格・ベースウェア・技術用語
 
 本プロジェクトのドキュメントおよび仕様書で言及・準拠している用語・規格の権利者および参照情報です。
 
@@ -31,7 +41,7 @@
 
 ---
 
-## 3. オープンソース技術・フレームワーク・プラットフォーム
+## 4. オープンソース技術・フレームワーク・プラットフォーム
 
 ドキュメント内で言及しているフレームワーク、ライブラリ、プラットフォームの商標および著作権情報です。
 
@@ -51,7 +61,7 @@
 
 ---
 
-## 4. 商標・権利に関する免責事項
+## 5. 商標・権利に関する免責事項
 
 - 本ドキュメントに記載されている会社名、製品名、規格名、ロゴ等は、それぞれ各社または権利者の商標または登録商標です。
 - 本文中では、便宜上 `™`、`®`、`©` などの記号を省略して表記している場合があります。

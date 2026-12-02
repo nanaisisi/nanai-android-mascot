@@ -29,7 +29,7 @@
 
 ---
 
-## 📖 ユーザー向けドキュメント (`doc/user`)
+## 📖 ユーザー向けドキュメント (`doc/user` — [全目次](doc/user/index.md))
 
 - **[installation.md](doc/user/installation.md)** - インストール手順・ビルドガイド（Windows / Android）
 - **[user-guide.md](doc/user/user-guide.md)** - 基本的な使用方法・操作ガイド
@@ -59,7 +59,7 @@
 - **[code-continuity-and-upgrade-policy.md](doc/developer/code-continuity-and-upgrade-policy.md)** - コードの継続性とアップデート互換性方針（データ・IPC・署名鍵保護）
 - **[dpi-patch-spec.md](doc/developer/specs/dpi-patch-spec.md)** - `dpi` クレート改変仕様・記録書（`patches/dpi` / `#251`）
 
-### 📐 設計・UI・調査 (`doc/design` — [全目次](doc/design/index.md), `doc/nam-spec`, `doc/architecture` — [全目次](doc/architecture/INDEX.md))
+### 📐 設計・UI・調査 (`doc/design` — [全目次](doc/design/index.md), `doc/nam-spec` — [全目次](doc/nam-spec/index.md), `doc/architecture` — [全目次](doc/architecture/INDEX.md))
 
 - **[ghost-loading-and-animation-policy.md](doc/design/cache-and-async/ghost-loading-and-animation-policy.md)** - ゴースト読み込み・バナー・会話表示・サーフィス描画の負荷対策コンセプト
 - **[implementation-plan-and-spec.md](doc/design/planning/implementation-plan-and-spec.md)** - 統合技術仕様書 (Phase 2+)
@@ -119,14 +119,14 @@
 
 ## 📋 プロセス・調査研究
 
-### 開発プロセス & 履歴 (`doc/process`)
+### 開発プロセス & 履歴 (`doc/process` — [全目次](doc/process/index.md))
 
 - **[ai-driven.md](doc/process/ai-driven.md)** - AI 駆動開発の手法と実践記録
 - **[development-approach.md](doc/process/development-approach.md)** - 開発アプローチ・技術選定
 - **[doc-history.md](doc/process/doc-history.md)** - ドキュメント変更履歴
 - **[documentation-proposal.md](doc/process/documentation-proposal.md)** - ドキュメント戦略・提案
 
-### 🔬 調査・研究メモ (`doc/research`)
+### 🔬 調査・研究メモ (`doc/research` — [全目次](doc/research/index.md))
 
 - **[all_desktopmascot.md](doc/research/all_desktopmascot.md)** - デスクトップマスコットの立ち位置・原理検討メモ
 - **[baseware-comparison-plan.md](doc/research/baseware-comparison-plan.md)** - 既存ベースウェア比較検討（計画・比較一覧・技術コミュニティ）

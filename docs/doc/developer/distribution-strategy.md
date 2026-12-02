@@ -20,7 +20,40 @@
 
 ---
 
-## 2. 配布チャネル別の全体比較
+## 2. インストール形式（種別）と配布経路（チャネル）の対応
+
+パッケージ自体の形式（種別）と、それをユーザーへ届ける配布経路（チャネル）を分けて整理します（現行生成物＋今後の追加予定を含む）。
+
+### 2.1 大まかな分類（経路 × 種別）
+
+- **大まかな経路（4分類）**:
+  1. **直接配布経路**: GitHub Releases 等からユーザーや内蔵アップデーターが直接取得する。
+  2. **パッケージマネージャー / CLI 経路**: Scoop / `winget` / `install.ps1` 等でコマンドラインから導入・更新する。
+  3. **アプリストア経路**: Microsoft Store / Google Play / F-Droid 等、ストア審査・配信網を経由する。
+  4. **ソースビルド経路**: `git clone` と `cargo tauri build` により手元環境で直接ビルドする。
+- **大まかな種別（4分類）**:
+  1. **OS 統合インストーラー型**（NSIS `.exe` / WiX `.msi` / 将来 `.deb` 等）: OS のスタートメニュー・アンインストーラー等に統合する形態。直接配布・`winget`・Microsoft Store (Win32) で共用可能。
+  2. **ポータブル / 自己完結型**（ポータブル `.zip` / 将来 `.AppImage` 等）: システム領域を汚さずフォルダ単体で完結・持ち運びできる形態。直接配布・Scoop・`install.ps1` で共用可能。
+  3. **ストア最適化 / コンテナ型**（`.aab` / 将来 `.msix`）: ストア側の配信最適化やサンドボックス・再署名モデルを前提とした形態。
+  4. **単体導入 / ブートストラッパ型**（`.apk` / `install.ps1` 等）: 端末へ直接導入する単体パッケージや、実体を取得・配置する軽量スクリプト形態。
+
+### 2.2 具体的な形式・経路対応表
+
+| OS | インストール形式（種別） | 現行ステータス | 主な配布経路（チャネル） |
+| :--- | :--- | :--- | :--- |
+| Windows | NSIS インストーラー (`*-setup.exe`) | 生成中 (`bundle.targets: "all"`) | GitHub Releases 直接配布 / `tauri-plugin-updater` 自動更新 /（将来: `winget`, Microsoft Store Win32） |
+| Windows | WiX MSI インストーラー (`*.msi`) | 生成中 (`bundle.targets: "all"`) | GitHub Releases 直接配布 / 企業・一括展開 /（将来: `winget`, Microsoft Store Win32） |
+| Windows | ポータブル ZIP (`*-windows-x86_64-portable.zip`) | 生成中 (`release.yml`) | GitHub Releases 直接配布 /（早期予定: Scoop 独自バケット）/（検討: `install.ps1`） |
+| Windows | Scoop マニフェスト (`*.json`) | 未導入（早期対応予定） | Scoop 独自バケット (`scoop-bucket`) 経由でポータブル ZIP 展開・`bin` エイリアス・`persist` 構成 |
+| Windows | PowerShell スクリプト (`install.ps1`) | 未導入（検討中） | GitHub Releases 上からポータブル ZIP 取得・ハッシュ検証・`-InstallDir` 指定展開 |
+| Windows | MSIX パッケージ (`.msix`) | 未導入（将来検討） |（将来: Microsoft Store 提出用、`windows.fullTrustProcess` 宣言構成） |
+| Android | APK (`*.apk`) | 生成中 (`release.yml`) | GitHub Releases 直接配布 /（将来: IzzyOnDroid, 自前 F-Droid リポジトリ） |
+| Android | AAB (`*.aab`) | 生成中 (`release.yml`) |（将来: Google Play 提出用） |
+| macOS / Linux | `.dmg` / `.app` / `.AppImage` / `.deb` | 対象外（将来余地） | 現行 `release.yml` は未ビルド。将来対応時は GitHub Releases / Homebrew / 各ディストリ配布 |
+
+---
+
+## 3. 配布チャネル別の全体比較
 
 | 観点 | アプリストア系 (Google Play / Microsoft Store 等) | 実行ファイル直接配布系 (GitHub Releases 等) |
 | :--- | :--- | :--- |
@@ -31,9 +64,9 @@
 
 ---
 
-## 3. プラットフォーム別の採用方針と理由
+## 4. プラットフォーム別の採用方針と理由
 
-### 3.1 Windows（GitHub Releases 直接配布と Microsoft Store 提出の選択肢）
+### 4.1 Windows（GitHub Releases 直接配布と Microsoft Store 提出の選択肢）
 
 - **現行方針**: GitHub Releases 等での直接配布（NSIS / MSI インストーラーおよびポータブル ZIP）＋ `tauri-plugin-updater` による自動更新。
 - **採用理由**:
@@ -45,7 +78,7 @@
 - **課題と現実解**:
   - 直接配布において OS のコード署名証明書（Authenticode）が未導入の間は Windows SmartScreen の警告が表示されるため、リリースノートで回避手順を案内する。
 
-### 3.2 Android（APK 直接配布と AAB ストア提出の両立）
+### 4.2 Android（APK 直接配布と AAB ストア提出の両立）
 
 - **採用方針**: [release.yml](../../../.github/workflows/release.yml) で `ANDROID_KEYSTORE_*` による署名付き **APK** と **AAB** の両方を生成し、開発・検証フェーズは GitHub Releases での APK 直接配布、将来的な一般公開時は Google Play（AAB）を想定する。
 - **理由**:
@@ -58,7 +91,7 @@
   - **公式 F-Droid リポジトリ**: 完全 FOSS 要件（プロプライエタリ SDK 非依存・ライセンス適合）を満たした上で、F-Droid 側のビルドサーバー上でタグからソースビルド（Rust + Android NDK + Node/Vite + `wasm-pack` + `cargo-tauri`）を再現し、F-Droid 側の鍵で署名する方式。再現ビルド環境の構築コストが高い点に留意が必要。
   - **IzzyOnDroid / 自前 F-Droid リポジトリ**: GitHub Releases 上の署名済み APK（`ANDROID_KEYSTORE_*`）をそのまま配信・更新できるため、CI（[release.yml](../../../.github/workflows/release.yml)）の成果物を活かして F-Droid クライアント経由の自動更新を提供したい場合に現実的な選択肢となる。
 
-### 3.3 パッケージマネージャー系（winget / Scoop / Cargo）
+### 4.3 パッケージマネージャー系（winget / Scoop / Cargo）
 
 - **winget (Windows Package Manager)**:
   - **配布方法**: GitHub Releases 上の NSIS（`*-setup.exe`）または MSI（`*.msi`）の URL と SHA256 ハッシュを `winget-pkgs` マニフェストに登録して配信する。
@@ -73,7 +106,7 @@
 
 ---
 
-## 4. プラットフォーム別の署名整理
+## 5. プラットフォーム別の署名整理
 
 | 配布形態 | 対象 | 必須の署名 | 任意の署名・補足 |
 | :--- | :--- | :--- | :--- |
@@ -87,9 +120,9 @@
 
 ---
 
-## 5. アップデート・配布におけるアセットとユーザーデータの扱い
+## 6. アップデート・配布におけるアセットとユーザーデータの扱い
 
-### 5.1 本体同梱アセットとユーザーデータの境界
+### 6.1 本体同梱アセットとユーザーデータの境界
 
 | 種別 | 対象例 | 配置先（現行） | 本体アップデート時の挙動 |
 | :--- | :--- | :--- | :--- |
@@ -97,7 +130,7 @@
 | ユーザー導入データ | `.nar` 導入ゴースト・バルーン・プラグイン・`schedules.json` | `app_data_dir()`（Windows では `%APPDATA%\com.nanai-android-mascot.app` 系） | 保持され、上書き・消失しない |
 | UI 設定 | 画面・挙動設定（`nanai-android-mascot-settings`） | WebView の `localStorage` | 通常のインプレース更新では引き継がれる |
 
-### 5.2 設計上の留意点（保護・権利・サイズ）
+### 6.2 設計上の留意点（保護・権利・サイズ）
 
 - **同梱ゴーストへの書き込み分離**: `resource_dir` 側の初期アセットへ直接 SHIORI セーブデータ（`yaya_variable.cfg` 等）を書き込む構成は、本体アップデート時の差し替えや権限制約と競合するリスクがあるため、初期リソース（読み取り専用）と書き込み先（`app_data_dir` 等）を分離する前提とする。
 - **単一フォルダ構成への移行時**: 将来的に [windows-install-and-data-directory-study.md](../nam-spec/windows-install-and-data-directory-study.md) で検討している `%LOCALAPPDATA%\Programs\NAM` 等の SSP 型単一フォルダ構成へ移行する場合は、インストーラー／アップデーター側で `ghost/`・`balloon/`・`plugin/`・`config/` を削除・上書きしない保護境界を明示する必要がある。
@@ -105,7 +138,7 @@
 
 ---
 
-## 6. 今後の拡張余地
+## 7. 今後の拡張余地
 
 - **Windows SmartScreen 対策**: 利用規模が拡大した段階で、OSS 向け無料コード署名プログラム（SignPath.io 等）や商用コード署名（Trusted Signing 等）の導入を検討する。
 - **Android 直接配布時の更新通知**: Google Play を経由しない APK 配布を継続する場合、起動時に GitHub Releases の最新タグを確認し、更新があればダウンロードページをブラウザで開く軽量な通知機能の追加を検討する（アプリ内からの自己書き換えは行わない）。

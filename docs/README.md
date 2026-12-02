@@ -48,7 +48,7 @@
 
 ## 🛠️ 第1層: 内部設計・開発者向け文書 (`doc/`)
 
-### 開発者向け (`doc/developer`)
+### 開発者向け (`doc/developer` — [全目次](doc/developer/index.md))
 
 - **[architecture.md](doc/developer/architecture.md)** - システムアーキテクチャ（Frontend / Tauri Bridge / Rust Backend）
 - **[build-configuration.md](doc/developer/build-configuration.md)** - ビルド設定リファレンス（Vite / Cargo Features / キャッシュレスビルド / 検証コマンド）
@@ -58,7 +58,7 @@
 - **[toml-configuration.md](doc/developer/toml-configuration.md)** - TOML 設定ファイル仕様（`config.initial.toml` / `config.local.toml`）
 - **[dpi-patch-spec.md](doc/developer/specs/dpi-patch-spec.md)** - `dpi` クレート改変仕様・記録書（`patches/dpi` / `#251`）
 
-### 📐 設計・UI・調査 (`doc/design`, `doc/nam-spec`)
+### 📐 設計・UI・調査 (`doc/design` — [全目次](doc/design/index.md), `doc/nam-spec`, `doc/architecture` — [全目次](doc/architecture/INDEX.md))
 
 - **[ghost-loading-and-animation-policy.md](doc/design/cache-and-async/ghost-loading-and-animation-policy.md)** - ゴースト読み込み・バナー・会話表示・サーフィス描画の負荷対策コンセプト
 - **[implementation-plan-and-spec.md](doc/design/planning/implementation-plan-and-spec.md)** - 統合技術仕様書 (Phase 2+)

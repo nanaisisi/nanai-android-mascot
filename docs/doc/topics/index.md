@@ -78,7 +78,9 @@
 
 | 文書 | 区分 | 概要 |
 | :--- | :--- | :--- |
-| [architecture.md](../developer/architecture.md) | 確定仕様 | システム全体アーキテクチャ（Frontend / Tauri / Rust） |
+| [architecture.md](../developer/architecture.md) | 現行記録 / 設計 | システム全体アーキテクチャ（Frontend / Tauri / Rust） |
+| [developer/index.md](../developer/index.md) | ディレクトリ目次 | `doc/developer/` 配下全ドキュメント目次 |
+| [design/index.md](../design/index.md) | ディレクトリ目次 | `doc/design/` 配下全ドキュメント目次 |
 | [architecture/INDEX.md](../architecture/INDEX.md) | ディレクトリ目次 | `doc/architecture/` 配下ドキュメント目次 |
 | [build-configuration.md](../developer/build-configuration.md) | 確定仕様 | Vite / Cargo Features / ビルド・検証コマンドリファレンス |
 | [strict-code-verification-system.md](../developer/strict-code-verification-system.md) | 確定仕様 | リンター・検証ゲート運用仕様 |

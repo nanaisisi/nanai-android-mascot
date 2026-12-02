@@ -1,6 +1,6 @@
 # パッケージング・リリース方針 (Packaging & Release)
 
-本文書では、Nanai Android Mascot における Windows / Android 向けパッケージングの現行構成、CI/CD リリースフロー、および設計上の課題・改善方針を整理します。ビルド時定数や開発用コマンドの詳細は [build-configuration.md](./build-configuration.md)、デスクトップ版アプリ本体の自動アップデーター仕様は [app-updater.md](./app-updater.md) を参照してください。
+本文書では、Nanai Android Mascot における Windows / Android 向けパッケージングの現行構成、CI/CD リリースフロー、および設計上の課題・改善方針を整理します。ビルド時定数や開発用コマンドの詳細は [build-configuration.md](./build-configuration.md)、デスクトップ版アプリ本体の自動アップデーター仕様は [app-updater.md](./app-updater.md)、ストア配布と直接配布のチャネル方針は [distribution-strategy.md](./distribution-strategy.md) を参照してください。
 
 ## 1. 関連ファイル一覧
 

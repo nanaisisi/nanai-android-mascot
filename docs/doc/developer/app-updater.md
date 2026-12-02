@@ -53,11 +53,13 @@ Tauri v2 のアップデーターは、更新ファイルの改ざんやなり�
 
 ### 3.1 鍵ペアの生成
 
-ローカル環境で以下を実行し、秘密鍵と公開鍵を生成します。
+- ローカル環境で以下を実行し、秘密鍵と公開鍵を生成します。
 
 ```powershell
-npx tauri signer generate -w "$env:USERPROFILE\.tauri\nanai.key"
+cargo tauri signer generate -w "$env:USERPROFILE\.tauri\nanai.key"
 ```
+
+（`npm` 版の `@tauri-apps/cli` ではなく `cargo-tauri` を使用しているため、`npx tauri` ではなく `cargo tauri` を実行してください）
 
 ### 3.2 GitHub Secrets / Variables の設定
 
@@ -80,3 +82,12 @@ npx tauri signer generate -w "$env:USERPROFILE\.tauri\nanai.key"
 - **リポジトリの公開範囲**: アプリは認証なしで `https://github.com/nanaisisi/nanai-android-mascot/releases/latest/download/latest.json` へアクセスします。Private リポジトリでは 404 となるため、自動アップデート配信を行う場合はリポジトリを Public にする必要があります。
 - **Draft の解除**: タグ push 直後のリリースは既定で Draft（下書き）として作成されます。GitHub の Releases 画面で **Publish release** を実行するまでは `/releases/latest/` から参照されません。
 - **Pre-release タグの扱い**: タグ名に `-` を含む場合（例: `v0.2.0-rc.1`）は自動で Pre-release となり、GitHub の `/releases/latest/` の対象外となります。
+
+---
+
+## 5. 配布形態別の更新・署名方針
+
+アプリストア系と実行ファイル直接配布系の比較、プラットフォーム別の採用方針、および Android 直接配布時の将来方針については [distribution-strategy.md](./distribution-strategy.md) を参照してください。
+
+- 本リポジトリでは `tauri-plugin-updater` を `#[cfg(desktop)]` 限定としているため、Android 版（Google Play 向け AAB および直接配布向け APK）には自己更新機能が組み込まれず、ストア規約との競合は発生しません。
+

@@ -78,6 +78,7 @@
 ## 🔧 第3層: 突合文書 (実装適合マスタ: `spec/`)
 
 - **[SUMMARY.md](spec/SUMMARY.md)** - **規格別実装適合度自動集計マスタサマリ**
+- **[compliance/index.md](doc/compliance/index.md)** - **仕様準拠・監査記録目次 (`doc/compliance/`)**
 - **[ssp-master-compatibility-spec](doc/ssp-spec/implicit-specs/ssp-master-compatibility-spec/index.md)** - SSP 互換・暗黙規格統括マスター仕様書 (96 DPI換算, Mutex, DLL, `seriko.use_self_alpha`等)
 - **[ssp-font-and-ui-spec](doc/ssp-spec/implicit-specs/ssp-font-and-ui-spec/index.md)** - SSP 暗黙仕様: フォントサイズ・インライン要素サイズフィット規格
 - **[explorer](doc/ssp-spec/external-specs/explorer/index.md)** - エクスプローラ機能仕様

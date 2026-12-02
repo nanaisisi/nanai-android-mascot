@@ -4,7 +4,23 @@
 
 ---
 
-## 1. 配布チャネル別の全体比較
+## 1. 現行の対応ステータス（スコープ）
+
+現時点の配布・署名・更新に関する公式サポート範囲は以下の通りです。
+
+| 項目 | 現行ステータス | 備考 |
+| :--- | :--- | :--- |
+| GitHub Releases 直接配布 (Windows / Android) | 対応（主軸） | インストーラー・ポータブル ZIP・APK/AAB のビルド基盤あり |
+| アプリ本体自動アップデーター (`tauri-plugin-updater`) | 実装済み（鍵設定で有効化） | デスクトップ直接配布向け。Minisign 公開鍵・秘密鍵の登録で稼働 |
+| アプリストア系 (Microsoft Store / Google Play / F-Droid) | 非対応（将来検討） | 審査・規約・再現ビルド要件のため現時点では対象外 |
+| 商用コード署名・Android 配布署名運用 (Authenticode 等) | 非対応（未署名 / 任意設定） | Windows は SmartScreen 回避手順を案内。Android は Secrets 設定時のみ署名 |
+| Scoop (独自バケット `scoop-bucket`) | 未構築（早期対応予定） | 外部審査不要のため専用バケットリポジトリを作成し、ポータブル ZIP で早期提供予定 |
+| その他パッケージ管理・CLI 配布 (`winget` / `install.ps1`) | 非対応（努力目標・検討枠） | 登録やスクリプト提供は余力に応じたベストエフォート対象 |
+| Cargo 配布 (`cargo install`) | 対象外 | フロントエンド・アセット統合ビルドが必要なため非対応 |
+
+---
+
+## 2. 配布チャネル別の全体比較
 
 | 観点 | アプリストア系 (Google Play / Microsoft Store 等) | 実行ファイル直接配布系 (GitHub Releases 等) |
 | :--- | :--- | :--- |
@@ -15,9 +31,9 @@
 
 ---
 
-## 2. プラットフォーム別の採用方針と理由
+## 3. プラットフォーム別の採用方針と理由
 
-### 2.1 Windows（GitHub Releases 直接配布と Microsoft Store 提出の選択肢）
+### 3.1 Windows（GitHub Releases 直接配布と Microsoft Store 提出の選択肢）
 
 - **現行方針**: GitHub Releases 等での直接配布（NSIS / MSI インストーラーおよびポータブル ZIP）＋ `tauri-plugin-updater` による自動更新。
 - **採用理由**:
@@ -29,7 +45,7 @@
 - **課題と現実解**:
   - 直接配布において OS のコード署名証明書（Authenticode）が未導入の間は Windows SmartScreen の警告が表示されるため、リリースノートで回避手順を案内する。
 
-### 2.2 Android（APK 直接配布と AAB ストア提出の両立）
+### 3.2 Android（APK 直接配布と AAB ストア提出の両立）
 
 - **採用方針**: [release.yml](../../../.github/workflows/release.yml) で `ANDROID_KEYSTORE_*` による署名付き **APK** と **AAB** の両方を生成し、開発・検証フェーズは GitHub Releases での APK 直接配布、将来的な一般公開時は Google Play（AAB）を想定する。
 - **理由**:
@@ -42,20 +58,22 @@
   - **公式 F-Droid リポジトリ**: 完全 FOSS 要件（プロプライエタリ SDK 非依存・ライセンス適合）を満たした上で、F-Droid 側のビルドサーバー上でタグからソースビルド（Rust + Android NDK + Node/Vite + `wasm-pack` + `cargo-tauri`）を再現し、F-Droid 側の鍵で署名する方式。再現ビルド環境の構築コストが高い点に留意が必要。
   - **IzzyOnDroid / 自前 F-Droid リポジトリ**: GitHub Releases 上の署名済み APK（`ANDROID_KEYSTORE_*`）をそのまま配信・更新できるため、CI（[release.yml](../../../.github/workflows/release.yml)）の成果物を活かして F-Droid クライアント経由の自動更新を提供したい場合に現実的な選択肢となる。
 
-### 2.3 パッケージマネージャー系（winget / Scoop / Cargo）
+### 3.3 パッケージマネージャー系（winget / Scoop / Cargo）
 
 - **winget (Windows Package Manager)**:
   - **配布方法**: GitHub Releases 上の NSIS（`*-setup.exe`）または MSI（`*.msi`）の URL と SHA256 ハッシュを `winget-pkgs` マニフェストに登録して配信する。
   - **更新・注意点**: ストアと異なり自己更新は禁止されていないが、`tauri-plugin-updater` 側で自動更新すると `winget list` 上のバージョン認識と一時的にずれる場合がある（多くの OSS アプリでは並存運用）。
-- **Scoop**:
-  - **配布方法**: [release.yml](../../../.github/workflows/release.yml) で生成しているポータブル ZIP（`*-windows-x86_64-portable.zip`）と `SHA256SUMS.txt` を参照するマニフェスト（`autoupdate` 対応）を Scoop バケットに登録する。
-  - **特徴**: SmartScreen 警告を回避しつつ `scoop update` で更新管理でき、ポータブル版は Tauri Updater の上書き対象外のため `scoop update` と競合しない。
+- **Scoop（独自バケット・早期対応予定）**:
+  - **配布方法**: 外部 PR 審査が不要なため、専用の GitHub リポジトリ（`scoop-bucket` トピック付き独自バケット）を作成し、[release.yml](../../../.github/workflows/release.yml) で生成しているポータブル ZIP（`*-windows-x86_64-portable.zip`）と `SHA256SUMS.txt` を参照するマニフェスト（`autoupdate` 対応）を配置する。
+  - **特徴**: ユーザーは `scoop bucket add` だけで導入でき、SmartScreen 警告を回避しつつ `scoop update` で更新管理できる（ポータブル版は Tauri Updater の上書き対象外のため `scoop update` と競合しない）。また、`persist` 対象やポータブル `.portable` 運用と組み合わせることで更新時のデータ保持も両立しやすく、マニフェストの `"bin"` エイリアス（例: `nanai`）による CLI 起動・セルフアップデートコマンド連携（[app-updater.md](./app-updater.md) 参照）にも対応できる。
 - **Cargo (`cargo install` / crates.io)**:
   - **位置づけ**: 本アプリは `npm run build`（`wasm-pack` + Vite による `dist/` 生成）、`assets/` 同梱リソース、および `shiori-host32.exe` を `cargo tauri build` で統合する構成のため、単体の `cargo install` による配布には適さない。開発・コントリビュート用途はリポジトリをクローンしてビルドする前提とする。
+- **PowerShell インストーラー（`install.ps1`・検討案）**:
+  - **位置づけ**: `winget` / `Scoop` 未導入環境でも CLI から別ドライブ展開（`-InstallDir` / `-DataDir` / `-Portable`）や `SHA256SUMS.txt` 検証付き導入を行える補助手段として検討対象とする（詳細は [windows-install-and-data-directory-study.md](../nam-spec/windows-install-and-data-directory-study.md) を参照）。
 
 ---
 
-## 3. プラットフォーム別の署名整理
+## 4. プラットフォーム別の署名整理
 
 | 配布形態 | 対象 | 必須の署名 | 任意の署名・補足 |
 | :--- | :--- | :--- | :--- |
@@ -69,9 +87,9 @@
 
 ---
 
-## 4. アップデート・配布におけるアセットとユーザーデータの扱い
+## 5. アップデート・配布におけるアセットとユーザーデータの扱い
 
-### 4.1 本体同梱アセットとユーザーデータの境界
+### 5.1 本体同梱アセットとユーザーデータの境界
 
 | 種別 | 対象例 | 配置先（現行） | 本体アップデート時の挙動 |
 | :--- | :--- | :--- | :--- |
@@ -79,7 +97,7 @@
 | ユーザー導入データ | `.nar` 導入ゴースト・バルーン・プラグイン・`schedules.json` | `app_data_dir()`（Windows では `%APPDATA%\com.nanai-android-mascot.app` 系） | 保持され、上書き・消失しない |
 | UI 設定 | 画面・挙動設定（`nanai-android-mascot-settings`） | WebView の `localStorage` | 通常のインプレース更新では引き継がれる |
 
-### 4.2 設計上の留意点（保護・権利・サイズ）
+### 5.2 設計上の留意点（保護・権利・サイズ）
 
 - **同梱ゴーストへの書き込み分離**: `resource_dir` 側の初期アセットへ直接 SHIORI セーブデータ（`yaya_variable.cfg` 等）を書き込む構成は、本体アップデート時の差し替えや権限制約と競合するリスクがあるため、初期リソース（読み取り専用）と書き込み先（`app_data_dir` 等）を分離する前提とする。
 - **単一フォルダ構成への移行時**: 将来的に [windows-install-and-data-directory-study.md](../nam-spec/windows-install-and-data-directory-study.md) で検討している `%LOCALAPPDATA%\Programs\NAM` 等の SSP 型単一フォルダ構成へ移行する場合は、インストーラー／アップデーター側で `ghost/`・`balloon/`・`plugin/`・`config/` を削除・上書きしない保護境界を明示する必要がある。
@@ -87,7 +105,7 @@
 
 ---
 
-## 5. 今後の拡張余地
+## 6. 今後の拡張余地
 
 - **Windows SmartScreen 対策**: 利用規模が拡大した段階で、OSS 向け無料コード署名プログラム（SignPath.io 等）や商用コード署名（Trusted Signing 等）の導入を検討する。
 - **Android 直接配布時の更新通知**: Google Play を経由しない APK 配布を継続する場合、起動時に GitHub Releases の最新タグを確認し、更新があればダウンロードページをブラウザで開く軽量な通知機能の追加を検討する（アプリ内からの自己書き換えは行わない）。

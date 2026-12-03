@@ -85,6 +85,17 @@ pub fn get_recent_files(app_handle: tauri::AppHandle<tauri::Wry>) -> Result<Vec<
 }
 
 #[tauri::command]
+pub fn open_path(path: String, app_handle: tauri::AppHandle<tauri::Wry>) -> Result<(), String> {
+    let clean_path = clean_verbatim_path(&path);
+    let resolved_path =
+        resolve_asset_path(&clean_path, &app_handle).unwrap_or_else(|_| PathBuf::from(&clean_path));
+    let final_path = find_file_case_insensitive(&resolved_path).unwrap_or(resolved_path);
+
+    tauri_plugin_opener::open_path(final_path, None::<&str>)
+        .map_err(|e| format!("Failed to open path: {}", e))
+}
+
+#[tauri::command]
 pub fn open_ghost_directory(app_handle: tauri::AppHandle<tauri::Wry>) -> Result<(), String> {
     let base = resolve_asset_path("assets/ghost", &app_handle)
         .unwrap_or_else(|_| PathBuf::from("assets/ghost"));

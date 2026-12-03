@@ -1,7 +1,7 @@
 import {
-	invoke,
 	isTauriAvailable,
 	openExternalUrl,
+	openLocalPath,
 } from "../../core/tauri-helper.js";
 
 export async function handleJumpCommand(
@@ -19,7 +19,7 @@ export async function handleJumpCommand(
 		try {
 			if (destination.startsWith("file://") && isTauriAvailable()) {
 				const filePath = destination.replace(/^file:\/\/\/?/i, "");
-				await invoke("open_path", { path: filePath });
+				await openLocalPath(filePath);
 			} else {
 				await openExternalUrl(destination);
 			}

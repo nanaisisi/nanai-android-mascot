@@ -7,6 +7,7 @@ import {
 	invoke,
 	isTauriAvailable,
 	openExternalUrl,
+	openLocalPath,
 } from "../../../core/tauri-helper.js";
 
 export async function handleBiffCommand(
@@ -85,11 +86,7 @@ export async function handleOpenSystemTarget(
 		case "file": {
 			console.log(`📄 Open file requested: path=${pathOrParam}`);
 			if (isTauriAvailable() && pathOrParam) {
-				try {
-					await invoke("open_path", { path: pathOrParam });
-				} catch (err) {
-					console.warn("Failed to open file path:", err);
-				}
+				await openLocalPath(pathOrParam);
 			}
 			break;
 		}
@@ -170,11 +167,7 @@ export async function handleOpenSystemTarget(
 					? `${currentGhost.path}/${target}.txt`
 					: `${target}.txt`;
 				if (isTauriAvailable()) {
-					try {
-						await invoke("open_path", { path: docPath });
-					} catch (err) {
-						console.warn(`Failed to open ${target}:`, err);
-					}
+					await openLocalPath(docPath);
 				}
 			}
 			break;

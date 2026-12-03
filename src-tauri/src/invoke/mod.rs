@@ -11,6 +11,7 @@ use crate::sstp;
 pub fn get_invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool {
     tauri::generate_handler![
         commands::file::open_file,
+        commands::file::open_path,
         commands::config::get_app_config,
         commands::config::record_ghost_loaded,
         commands::config::get_user_data_root,

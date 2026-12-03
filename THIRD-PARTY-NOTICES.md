@@ -24,6 +24,7 @@ The following notices and license texts are provided for the included dependenci
 | @tauri-apps/plugin-notification | 2.8.1 | frontend | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace |
 | @tauri-apps/plugin-opener | 2.7.3 | frontend | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace |
 | @tauri-apps/plugin-os | 2.4.0 | frontend | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace |
+| @tauri-apps/plugin-store | 2.5.1 | frontend | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace |
 | @tauri-apps/plugin-updater | 2.14.1 | frontend | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace |
 | adler2 | 2.0.1 | rust | MIT License | https://github.com/oyvindln/adler2 |
 | aho-corasick | 1.1.5 | rust | MIT License | https://github.com/BurntSushi/aho-corasick |
@@ -11575,7 +11576,13 @@ the following restrictions:
 @tauri-apps/plugin-os (2.4.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [311] @tauri-apps/plugin-updater 2.14.1
+### [311] @tauri-apps/plugin-store 2.5.1
+
+```text
+@tauri-apps/plugin-store (2.5.1) is licensed under MIT OR Apache-2.0.
+```
+
+### [312] @tauri-apps/plugin-updater 2.14.1
 
 ```text
 @tauri-apps/plugin-updater (2.14.1) is licensed under MIT OR Apache-2.0.

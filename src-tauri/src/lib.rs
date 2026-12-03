@@ -71,13 +71,21 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_haptics::init())
         .plugin(tauri_plugin_android_overlay::init())
         .manage(app_state)
         .setup(|app| setup::setup_app(app));
 
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     {
-        builder = builder.plugin(tauri_plugin_cli::init());
+        builder = builder
+            .plugin(tauri_plugin_cli::init())
+            .plugin(tauri_plugin_autostart::init(
+                tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+                None,
+            ));
         if !boot_unlock {
             builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
                 for arg in args.iter().skip(1) {

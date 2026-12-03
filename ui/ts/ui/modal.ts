@@ -3,34 +3,17 @@ import { ModalGhostHandlers } from "./modal-ghost-handlers.js";
 import { setupLicenseModalListeners } from "./modal-license.js";
 import { ModalSettingsHandlers } from "./modal-settings-handlers.js";
 import { modalTemplates } from "./modal-templates.js";
+import type {
+	AppModalTarget,
+	ModalManagerHost,
+} from "./templates/modal-types.js";
 
-export interface AppModalTarget {
-	ghostController?: {
-		currentGhost?: { name?: string } | null;
-		ghosts?: Array<{ name?: string; craftman?: string }> | null;
-		scanGhosts?: () => Promise<unknown>;
-		selectGhost?: (name: string) => Promise<unknown>;
-		sendShioriEvent?: (event: string, args?: unknown[]) => Promise<unknown>;
-	} | null;
-	currentBalloonTheme?: string | null;
-	availableBalloons?: Array<{ name?: string; dir_name?: string }> | null;
-	settings?: {
-		autoLoadGhost?: boolean;
-		darkMode?: boolean;
-		shellScale?: string;
-		balloonScale?: string;
-		[key: string]: unknown;
-	} | null;
-	setBalloonTheme?: (theme: string) => void;
-	applySettings?: () => void;
-	showBalloon?: (text: string) => void;
-	hideBalloon?: () => void;
-}
+export type { AppModalTarget, ModalManagerHost };
 
 /**
  * Nanai Android Mascot - モーダル & UIダイアログ管理
  */
-export class ModalManager {
+export class ModalManager implements ModalManagerHost {
 	app: AppModalTarget | null;
 	overlay: HTMLElement | null;
 	content: HTMLElement | null;

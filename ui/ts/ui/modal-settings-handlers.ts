@@ -21,22 +21,25 @@ import {
 	isSurfaceAllowedByTable,
 	type RawShellManifest,
 } from "../surface/shell-manifest.js";
-import type { AppModalTarget, ModalManager } from "./modal.js";
 import {
 	escapeHtml,
 	renderComplianceReportHtml,
 	runAllUiComplianceProbes,
 	wireManualCheckProgress,
 } from "./spec-compliance-runner.js";
+import type {
+	AppModalTarget,
+	ModalManagerHost,
+} from "./templates/modal-types.js";
 
 /**
  * 設定・プラグイン・デバッグ用のモーダルハンドラ
  */
 export class ModalSettingsHandlers {
-	manager: ModalManager;
+	manager: ModalManagerHost;
 	app: AppModalTarget | null;
 
-	constructor(manager: ModalManager) {
+	constructor(manager: ModalManagerHost) {
 		this.manager = manager;
 		this.app = manager.app;
 	}

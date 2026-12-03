@@ -1,0 +1,35 @@
+/**
+ * @file modal-types.ts
+ * @brief Shared modal manager interfaces to avoid circular dependencies
+ */
+
+export interface AppModalTarget {
+	ghostController?: {
+		currentGhost?: { name?: string } | null;
+		ghosts?: Array<{ name?: string; craftman?: string }> | null;
+		scanGhosts?: () => Promise<unknown>;
+		selectGhost?: (name: string) => Promise<unknown>;
+		sendShioriEvent?: (event: string, args?: unknown[]) => Promise<unknown>;
+	} | null;
+	currentBalloonTheme?: string | null;
+	availableBalloons?: Array<{ name?: string; dir_name?: string }> | null;
+	settings?: {
+		autoLoadGhost?: boolean;
+		darkMode?: boolean;
+		shellScale?: string;
+		balloonScale?: string;
+		[key: string]: unknown;
+	} | null;
+	setBalloonTheme?: (theme: string) => void;
+	applySettings?: () => void;
+	showBalloon?: (text: string) => void;
+	hideBalloon?: () => void;
+}
+
+export interface ModalManagerHost {
+	app: AppModalTarget | null;
+	overlay: HTMLElement | null;
+	content: HTMLElement | null;
+	hide(): void;
+	showNotification(title: string, message: string, isError?: boolean): void;
+}

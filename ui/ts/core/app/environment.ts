@@ -34,7 +34,7 @@ export async function scanPlugins(appContext: {
 const BG_STORAGE_KEY = "nanai_android_bg_image";
 
 export function applyAndroidBackgroundImage(dataUrl?: string | null): void {
-	if (typeof document === "undefined" || !document.body) return;
+	if (typeof document === "undefined" || !document.body?.style) return;
 	const url =
 		dataUrl !== undefined ? dataUrl : localStorage.getItem(BG_STORAGE_KEY);
 	if (url) {

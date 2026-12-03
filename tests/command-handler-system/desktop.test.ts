@@ -86,8 +86,19 @@ describe("system/desktop.js", () => {
 	});
 
 	it("handleSetTaskTrayIcon & handleSetTrayBalloon invoke Tauri when available", async () => {
+		const origNotification = globalThis.Notification;
+		let notifiedPayload: { title: string; body: string } | null = null;
+		globalThis.Notification = class MockNotification {
+			static permission = "granted";
+			constructor(title: string, options?: { body?: string }) {
+				notifiedPayload = { title, body: options?.body ?? "" };
+			}
+		} as unknown as typeof Notification;
 		const tauriInternals = {
-			invoke: vi.fn().mockResolvedValue(undefined),
+			invoke: vi.fn(async (cmd: string) => {
+				if (cmd === "plugin:notification|is_permission_granted") return true;
+				return undefined;
+			}),
 		};
 		const globalWithInternals = globalThis as unknown as {
 			__TAURI_INTERNALS__?: typeof tauriInternals;
@@ -111,12 +122,12 @@ describe("system/desktop.js", () => {
 			"Sample Title",
 			"Sample Msg",
 		]);
-		expect(tauriInternals.invoke).toHaveBeenCalledWith(
-			"show_tray_notification",
-			{ title: "Sample Title", text: "Sample Msg" },
-			undefined,
-		);
+		expect(notifiedPayload).toEqual({
+			title: "Sample Title",
+			body: "Sample Msg",
+		});
 
+		globalThis.Notification = origNotification;
 		delete globalWithInternals.__TAURI_INTERNALS__;
 	});
 

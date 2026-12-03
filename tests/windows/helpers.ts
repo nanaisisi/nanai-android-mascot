@@ -102,6 +102,12 @@ export function createWindowsMockEnvironment(): WindowsMockEnvironment {
 						if (env.shioriShouldFail) throw new Error("SHIORI fail");
 						return env.shioriStatusReturn;
 					}
+					if (cmd === "plugin:dialog|message") {
+						env.lastAlertMessage = String(
+							(args as { message?: string })?.message ?? "",
+						);
+						return null;
+					}
 					return null;
 				},
 				transformCallback: (cb: unknown) => cb,

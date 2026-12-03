@@ -294,7 +294,7 @@ export const ghostSurfaceMethods = {
 					);
 					if (fallbackSurface < 0) {
 						if (img) img.style.display = "none";
-						if (!isMain && slot) slot.style.display = "none";
+						if (!isMain && container) container.style.visibility = "hidden";
 						return null;
 					}
 					const hasFallbackElements = Boolean(

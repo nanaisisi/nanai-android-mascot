@@ -865,6 +865,16 @@ export class SurfaceManager {
 					}
 				}
 			}
+			const definedSurfaces = this.shellManifest?.surfaces as
+				| Record<string, unknown>
+				| undefined;
+			if (definedSurfaces) {
+				for (const cand of [scopeId * 10, scopeId * 100]) {
+					if (definedSurfaces[String(cand)] !== undefined) {
+						return cand;
+					}
+				}
+			}
 		}
 
 		return defaultSurfaceIdFallback(scopeId);

@@ -1,3 +1,4 @@
+use crate::cli::StartupOptions;
 use crate::ui_adapter::shiori::ShioriEngine;
 use parking_lot::Mutex;
 
@@ -15,6 +16,9 @@ pub struct AppState {
     #[cfg(desktop)]
     pub(crate) tray_icon: Mutex<Option<tauri::tray::TrayIcon<tauri::Wry>>>,
     pub(crate) is_minimized: Mutex<bool>,
+    pub(crate) startup_options: Mutex<StartupOptions>,
+    pub(crate) temporary_ghost_roots: Mutex<Vec<String>>,
+    pub(crate) time_shift_seconds: Mutex<i64>,
 }
 
 #[allow(dead_code)]
@@ -34,6 +38,9 @@ impl AppState {
             #[cfg(desktop)]
             tray_icon: Mutex::new(None),
             is_minimized: Mutex::new(false),
+            startup_options: Mutex::new(StartupOptions::default()),
+            temporary_ghost_roots: Mutex::new(Vec::new()),
+            time_shift_seconds: Mutex::new(0),
         }
     }
 

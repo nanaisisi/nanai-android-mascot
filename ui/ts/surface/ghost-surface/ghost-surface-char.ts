@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { invoke, isTauriAvailable } from "../core/tauri-helper.js";
+import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
 
 const byId = (id) => document.getElementById(id);
 

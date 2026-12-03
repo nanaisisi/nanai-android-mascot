@@ -28,4 +28,3 @@ wide-directory ui/ts/ghost/
 wide-directory ui/ts/ghost/command-handler/
 wide-directory ui/ts/surface/
 wide-directory ui/ts/ui/
-wide-directory ui/ts/ui/renderers/

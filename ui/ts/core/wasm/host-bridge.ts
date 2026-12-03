@@ -7,7 +7,7 @@ import {
 	isAndroidMobile,
 	isTauriAvailable,
 	isWindowsDesktop,
-} from "./tauri-helper.js";
+} from "../tauri-helper.js";
 
 export interface HostBridge {
 	/**

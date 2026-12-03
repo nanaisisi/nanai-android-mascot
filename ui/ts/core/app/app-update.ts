@@ -2,8 +2,8 @@ import {
 	buildUpdateArgs,
 	createUpdateProgressHandler,
 	parseErrorReason,
-} from "./actions/update-protocol.js";
-import { invoke, isTauriAvailable, listen } from "./tauri-helper.js";
+} from "../actions/update-protocol.js";
+import { invoke, isTauriAvailable, listen } from "../tauri-helper.js";
 
 function extractUpdateScript(res: unknown): string {
 	if (!res || typeof res !== "object") return "";
@@ -64,7 +64,7 @@ export const updateMethods = {
 		options: { checkOnly?: boolean } = {},
 	) {
 		const app =
-			this as unknown as import("../../main.js").NanaiAndroidMascotApp & {
+			this as unknown as import("../../../main.js").NanaiAndroidMascotApp & {
 				playSakuraScript?: (script: string) => unknown;
 			};
 		const gc = app.ghostController;
@@ -291,7 +291,7 @@ export const updateMethods = {
 		checkOnly: boolean = false,
 	) {
 		const app =
-			this as unknown as import("../../main.js").NanaiAndroidMascotApp & {
+			this as unknown as import("../../../main.js").NanaiAndroidMascotApp & {
 				playSakuraScript?: (script: string) => unknown;
 			};
 		const gc = app.ghostController;

@@ -7,7 +7,7 @@
 ### 1. CSSのボーダー定義の適正化 ([balloon-window.css](ui/css/balloon-window.css))
 
 - `.balloon` のベーススタイルからハードコードされたソリッドボーダー（`border: ...`）の規定を完全に削除。
-- 画像ベースのスキンが純粋に `border-image` と `descript.txt` アセットのみで描画されるように整理。
+- 画像ベースのスキンが `background-image` と `descript.txt` アセットのみで描画されるように整理。
 
 ### 2. 動的マルチキャラクター・スコープ管理の非ハードコード化 ([preload.rs](src-tauri/src/commands/window/balloon_window/preload.rs), [position.rs](src-tauri/src/commands/window/balloon_window/position.rs))
 

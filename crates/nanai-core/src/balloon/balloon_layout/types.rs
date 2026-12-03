@@ -53,11 +53,6 @@ impl BalloonLayoutResult {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
 pub struct ValidRectLayoutResult {
     pub(crate) source: String,
-    pub(crate) slice: String,
-    pub(crate) width: String,
-    pub(crate) repeat: String,
-    #[serde(rename = "cssBorderImage")]
-    pub(crate) css_border_image: String,
     #[serde(rename = "scopeId")]
     pub(crate) scope_id: u32,
     #[serde(rename = "cacheKey")]
@@ -67,22 +62,6 @@ pub struct ValidRectLayoutResult {
 impl ValidRectLayoutResult {
     pub fn source(&self) -> &str {
         &self.source
-    }
-
-    pub fn slice(&self) -> &str {
-        &self.slice
-    }
-
-    pub fn width(&self) -> &str {
-        &self.width
-    }
-
-    pub fn repeat(&self) -> &str {
-        &self.repeat
-    }
-
-    pub fn css_border_image(&self) -> &str {
-        &self.css_border_image
     }
 
     pub fn scope_id(&self) -> u32 {

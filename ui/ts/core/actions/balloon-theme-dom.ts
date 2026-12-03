@@ -9,10 +9,6 @@ export interface ValidRectLayoutResult {
 	left: number;
 	scopeId: number;
 	cacheKey: string;
-	slice?: string;
-	width?: string;
-	repeat?: string;
-	cssBorderImage?: string;
 }
 
 export interface ValidRectInsets {
@@ -110,39 +106,7 @@ export function parseValidRect(
 	imageWidth?: number,
 	imageHeight?: number,
 ): ValidRectInsets {
-	const fallback = parseValidRectFallback(props, imageWidth, imageHeight);
-	if (wasmBridge.isReady()) {
-		try {
-			const wasmLayout = wasmBridge.computeValidRectLayout(
-				fallback.left,
-				fallback.top,
-				fallback.right,
-				fallback.bottom,
-				props["border.repeat"],
-				props["balloon.image"],
-				undefined,
-				0,
-			);
-			if (wasmLayout?.slice) {
-				const parts = wasmLayout.slice
-					.split(" ")
-					.slice(0, 4)
-					.map((n) => Number.parseInt(n, 10));
-				if (parts.length === 4 && parts.every((n) => !Number.isNaN(n))) {
-					const [wt, wr, wb, wl] = parts;
-					return {
-						top: fallback.top < 8 ? fallback.top : wt,
-						right: fallback.right < 8 ? fallback.right : wr,
-						bottom: fallback.bottom < 8 ? fallback.bottom : wb,
-						left: fallback.left < 8 ? fallback.left : wl,
-					};
-				}
-			}
-		} catch {
-			// Fallback on WASM error
-		}
-	}
-	return fallback;
+	return parseValidRectFallback(props, imageWidth, imageHeight);
 }
 
 /**
@@ -192,14 +156,6 @@ export function computeValidRectLayout(
 		left: l,
 		scopeId: wasmLayout?.scopeId ?? scopeId,
 		cacheKey,
-		...(wasmLayout
-			? {
-					slice: wasmLayout.slice,
-					width: wasmLayout.width,
-					repeat: wasmLayout.repeat,
-					cssBorderImage: wasmLayout.cssBorderImage,
-				}
-			: {}),
 	};
 	cache.set(cacheKey, result);
 	return result;

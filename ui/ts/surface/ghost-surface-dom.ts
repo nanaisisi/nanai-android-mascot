@@ -247,7 +247,10 @@ function resolveSurfaceIdForScope(
 	if (scopeId === 1) {
 		return (sm?.keroSurfaceId as number | string | undefined) ?? 10;
 	}
-	return scopeId * 10;
+	if (typeof sm?.resolveDefaultSurfaceId === "function") {
+		return (sm.resolveDefaultSurfaceId as (s: number) => number)(scopeId);
+	}
+	return scopeId === 0 ? 0 : 10;
 }
 
 export function renderCollisionOverlayForScope(

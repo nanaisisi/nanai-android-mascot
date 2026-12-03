@@ -49,6 +49,7 @@ pub async fn get_ghost_info(
         sakura_balloon_defaultsurface: manifest.sakura_balloon_defaultsurface(),
         kero_balloon_defaultsurface: manifest.kero_balloon_defaultsurface(),
         char_balloon_defaultsurfaces: manifest.char_balloon_defaultsurfaces().clone(),
+        char_seriko_defaultsurfaces: manifest.char_seriko_defaultsurfaces().clone(),
         shiori_version: manifest.shiori_version().map(ToString::to_string),
         shiori_cache: manifest.shiori_cache().map(ToString::to_string),
         shiori_encoding: manifest.shiori_encoding().map(ToString::to_string),

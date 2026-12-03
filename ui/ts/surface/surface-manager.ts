@@ -20,10 +20,13 @@ import {
 	getSerikoStickyWindows,
 	getSerikoZOrder,
 	getShellManifest,
+	getVisibleSurfaceTableGroups,
+	isPartsSurfaceName,
 	isSerikoCrossfadeDisabled,
 	manifestToSurfaceData,
 	parseSurfacesTextWithRust,
 	type RawShellManifest,
+	type RawSurfaceTable,
 } from "./shell-manifest.js";
 import {
 	type CollisionAreaRecord,
@@ -812,9 +815,64 @@ export class SurfaceManager {
 		return this.currentSurfaceIds.get(0) ?? 0;
 	}
 
+	resolveDefaultSurfaceId(
+		scopeId = 0,
+		currentGhost?: Record<string, unknown> | null,
+	): number {
+		const shellSeriko = this.shellManifest?.seriko as
+			| { default_surfaces?: Record<string, number> }
+			| undefined;
+		const shellDefault =
+			shellSeriko?.default_surfaces?.[scopeId] ??
+			shellSeriko?.default_surfaces?.[String(scopeId)];
+		if (typeof shellDefault === "number") {
+			return shellDefault;
+		}
+
+		const ghostDefaults = (currentGhost?.char_seriko_defaultsurfaces ??
+			(
+				globalThis as unknown as {
+					app?: {
+						ghost?: {
+							currentGhost?: {
+								char_seriko_defaultsurfaces?: Record<string, number>;
+							};
+						};
+					};
+				}
+			).app?.ghost?.currentGhost?.char_seriko_defaultsurfaces) as
+			| Record<string, number>
+			| undefined;
+		const ghostDefault =
+			ghostDefaults?.[scopeId] ?? ghostDefaults?.[String(scopeId)];
+		if (typeof ghostDefault === "number") {
+			return ghostDefault;
+		}
+
+		if (scopeId >= 2) {
+			const groups = getVisibleSurfaceTableGroups(
+				this.shellManifest?.surface_table as RawSurfaceTable | null | undefined,
+			);
+			for (const group of groups) {
+				if (group.scope === scopeId) {
+					const first = (group.entries ?? []).find(
+						(entry) =>
+							entry.surface_id !== undefined && !isPartsSurfaceName(entry.name),
+					);
+					if (first?.surface_id !== undefined) {
+						return first.surface_id;
+					}
+				}
+			}
+		}
+
+		return scopeId === 0 ? 0 : 10;
+	}
+
 	currentSurfaceIdFor(scopeId = 0): number | string {
 		return (
-			this.currentSurfaceIds.get(scopeId) ?? (scopeId === 0 ? 0 : scopeId * 10)
+			this.currentSurfaceIds.get(scopeId) ??
+			this.resolveDefaultSurfaceId(scopeId)
 		);
 	}
 

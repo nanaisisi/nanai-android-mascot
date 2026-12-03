@@ -152,6 +152,10 @@ class NanaiForegroundService : Service() {
             slot.wasVisibleBeforeHide = false
             slot.webView?.visibility = View.VISIBLE
           }
+          slot.webView?.let { evalOverlayEvent(it, "overlay-sync-scale", "{}") }
+        }
+        balloonSlots.values.forEach { slot ->
+          slot.webView?.let { evalOverlayEvent(it, "overlay-sync-scale", "{}") }
         }
       } else {
         overlayWebView?.visibility = View.GONE
@@ -191,6 +195,10 @@ class NanaiForegroundService : Service() {
       settings.javaScriptEnabled = true
       settings.domStorageEnabled = true
       settings.allowFileAccess = false
+      settings.textZoom = 100
+      settings.setSupportZoom(false)
+      settings.builtInZoomControls = false
+      settings.displayZoomControls = false
       webChromeClient = object : WebChromeClient() {
         override fun onConsoleMessage(consoleMessage: ConsoleMessage): Boolean {
           Log.i(
@@ -435,10 +443,19 @@ class NanaiForegroundService : Service() {
     widthDp: Double,
     heightDp: Double,
     flipUpOnBottomOverflow: Boolean,
+    isCharacterSlot: Boolean = false,
   ): IntArray {
     val density = resources.displayMetrics.density
     val screenW = resources.displayMetrics.widthPixels
     val screenH = resources.displayMetrics.heightPixels
+    if (isCharacterSlot) {
+      val minPx = (32 * density).toInt()
+      val wPx = kotlin.math.ceil(widthDp * density).toInt().coerceIn(minPx, screenW.coerceAtLeast(minPx))
+      val hPx = kotlin.math.ceil(heightDp * density).toInt().coerceIn(minPx, screenH.coerceAtLeast(minPx))
+      val xPx = (xDp * density).toInt().coerceIn(0, (screenW - wPx).coerceAtLeast(0))
+      val yPx = (yDp * density).toInt().coerceIn(0, (screenH - hPx).coerceAtLeast(0))
+      return intArrayOf(xPx, yPx, wPx, hPx)
+    }
     val marginPx = (8 * density).toInt()
     val minWPx = (120 * density).toInt()
     val minHPx = (48 * density).toInt()
@@ -474,11 +491,12 @@ class NanaiForegroundService : Service() {
     pendingPayloadJson: String,
     watchOutsideTouch: Boolean = false,
     onOutsideTouch: (() -> Unit)? = null,
+    isCharacterSlot: Boolean = false,
   ) {
     mainHandler.post {
       val wm = windowManager ?: return@post
       val loader = assetLoader ?: return@post
-      val rect = clampPopupRect(xDp, yDp, widthDp, heightDp, flipUpOnBottomOverflow)
+      val rect = clampPopupRect(xDp, yDp, widthDp, heightDp, flipUpOnBottomOverflow, isCharacterSlot)
       slot.pendingInitEvent = pendingEventName to pendingPayloadJson
 
       val existingView = slot.webView
@@ -719,6 +737,7 @@ class NanaiForegroundService : Service() {
         flipUpOnBottomOverflow = false,
         pendingEventName = "subchar-init",
         pendingPayloadJson = syncPayload,
+        isCharacterSlot = true,
       )
     }
   }
@@ -901,66 +920,6 @@ class NanaiForegroundService : Service() {
     @JvmStatic
     fun resolveOverlayIpc(reqId: String, ok: Boolean, payloadJson: String) {
       instance?.dispatchOverlayIpcResult(reqId, ok, payloadJson)
-    }
-
-    @JvmStatic
-    fun showMenuFromNative(x: Double, y: Double, scope: Int) {
-      instance?.showMenuOverlay(x, y, scope)
-    }
-
-    @JvmStatic
-    fun hideMenuFromNative() {
-      instance?.hideMenuOverlay()
-    }
-
-    @JvmStatic
-    fun resizeMenuFromNative(width: Double, height: Double) {
-      instance?.resizeMenuOverlay(width, height)
-    }
-
-    @JvmStatic
-    fun showSubmenuFromNative(menuType: String, x: Double, y: Double, width: Double, height: Double) {
-      instance?.showSubmenuOverlay(menuType, x, y, width, height)
-    }
-
-    @JvmStatic
-    fun hideSubmenuFromNative() {
-      instance?.hideSubmenuOverlay()
-    }
-
-    @JvmStatic
-    fun resizeSubmenuFromNative(width: Double, height: Double) {
-      instance?.resizeSubmenuOverlay(width, height)
-    }
-
-    @JvmStatic
-    fun showBalloonFromNative(scopeId: Int, payloadJson: String, width: Double, height: Double) {
-      instance?.showBalloonOverlay(scopeId, payloadJson, width, height)
-    }
-
-    @JvmStatic
-    fun hideBalloonFromNative(scopeId: Int) {
-      instance?.hideBalloonOverlay(scopeId)
-    }
-
-    @JvmStatic
-    fun resizeBalloonFromNative(scopeId: Int, width: Double, height: Double) {
-      instance?.resizeBalloonOverlay(scopeId, width, height)
-    }
-
-    @JvmStatic
-    fun showSubcharFromNative(scopeId: Int, width: Double, height: Double) {
-      instance?.showSubcharOverlay(scopeId, width, height)
-    }
-
-    @JvmStatic
-    fun hideSubcharFromNative(scopeId: Int) {
-      instance?.hideSubcharOverlay(scopeId)
-    }
-
-    @JvmStatic
-    fun hideOverlayFromNative() {
-      instance?.setOverlayVisible(false)
     }
 
     @JvmStatic

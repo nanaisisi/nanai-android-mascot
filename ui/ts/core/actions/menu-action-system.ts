@@ -34,6 +34,10 @@ export function handleSystemMenuAction(
 		context.modalManager?.show?.("help-modal-content");
 		return true;
 	}
+	if (action === "license") {
+		context.modalManager?.show?.("license-modal-content");
+		return true;
+	}
 	if (action === "calendar" || action === "schedule") {
 		context.modalManager?.show?.("calendar-modal-content");
 		return true;

@@ -1,4 +1,4 @@
-NAMデフォルト+(頭上) (nsm_vertical)
+NAMデフォルト+(頭上) (nam_vertical)
 配布者:nanaisisi
 
 参考元オリジナル作成者 / 配布者: 菜方柾津

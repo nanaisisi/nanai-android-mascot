@@ -15,4 +15,6 @@ accepted = [
     "MIT-0",
     "NCSA",
     "CDLA-Permissive-2.0",
+    "BSL-1.0",
+    "CC0-1.0",
 ]

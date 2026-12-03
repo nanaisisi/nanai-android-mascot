@@ -131,7 +131,7 @@ pub fn flatten_balloon_directory(target_dir: &Path) -> Result<(), String> {
                     .map_err(|e| format!("Failed to replace balloon entry: {e}"))?;
             }
         }
-        std::fs::rename(&child, &destination)
+        crate::common::paths::move_path_cross_drive(&child, &destination)
             .map_err(|e| format!("Failed to normalize balloon entry: {e}"))?;
     }
     std::fs::remove_dir(&wrapper).map_err(|e| format!("Failed to remove balloon wrapper: {e}"))?;

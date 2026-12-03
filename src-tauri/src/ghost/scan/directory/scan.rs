@@ -22,16 +22,14 @@ pub async fn scan_ghost_directory(
     println!("🔍 Resolved absolute path: {:?}", ghost_path);
 
     let mut paths_to_scan = Vec::new();
-    if let Ok(app_data_dir) = app_handle.path().app_data_dir() {
-        for base in [app_data_dir.clone(), app_data_dir.join("files")] {
-            let user_ghost_dir = base.join("userData").join("ghost");
-            if user_ghost_dir.exists() && !paths_to_scan.contains(&user_ghost_dir) {
-                paths_to_scan.push(user_ghost_dir);
-            }
-            let alt_user_ghost_dir = base.join("ghost");
-            if alt_user_ghost_dir.exists() && !paths_to_scan.contains(&alt_user_ghost_dir) {
-                paths_to_scan.push(alt_user_ghost_dir);
-            }
+    for base in crate::common::paths::collect_user_data_roots(&app_handle) {
+        let user_ghost_dir = base.join("userData").join("ghost");
+        if user_ghost_dir.exists() && !paths_to_scan.contains(&user_ghost_dir) {
+            paths_to_scan.push(user_ghost_dir);
+        }
+        let alt_user_ghost_dir = base.join("ghost");
+        if alt_user_ghost_dir.exists() && !paths_to_scan.contains(&alt_user_ghost_dir) {
+            paths_to_scan.push(alt_user_ghost_dir);
         }
     }
     if !paths_to_scan.contains(&ghost_path) {
@@ -103,6 +101,7 @@ pub async fn scan_ghost_directory(
                 sakura_balloon_defaultsurface: manifest.sakura_balloon_defaultsurface(),
                 kero_balloon_defaultsurface: manifest.kero_balloon_defaultsurface(),
                 char_balloon_defaultsurfaces: manifest.char_balloon_defaultsurfaces().clone(),
+                char_seriko_defaultsurfaces: manifest.char_seriko_defaultsurfaces().clone(),
                 shiori_version: manifest.shiori_version().map(ToString::to_string),
                 shiori_cache: manifest.shiori_cache().map(ToString::to_string),
                 shiori_encoding: manifest.shiori_encoding().map(ToString::to_string),
@@ -171,6 +170,7 @@ pub async fn scan_ghost_directory(
                 sakura_balloon_defaultsurface: None,
                 kero_balloon_defaultsurface: None,
                 char_balloon_defaultsurfaces: std::collections::BTreeMap::new(),
+                char_seriko_defaultsurfaces: std::collections::BTreeMap::new(),
                 shiori_version: None,
                 shiori_cache: None,
                 shiori_encoding: None,

@@ -13,6 +13,8 @@ pub fn get_invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool {
         commands::file::open_file,
         commands::config::get_app_config,
         commands::config::record_ghost_loaded,
+        commands::config::get_user_data_root,
+        commands::config::set_user_data_root,
         commands::file::add_to_recent_files,
         commands::file::get_recent_files,
         commands::file::open_ghost_directory,
@@ -80,6 +82,7 @@ pub fn get_invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool {
         commands::window::character_window::visibility::show_subchar_window,
         commands::window::character_window::visibility::hide_subchar_window,
         commands::window::character_scale::set_character_scale,
+        commands::window::character_scale::set_balloon_scale,
         commands::window::character_window::visibility::reset_character_positions,
         commands::window::character_surface::set_surface_image,
         commands::window::character_surface::get_surface_image,
@@ -101,6 +104,7 @@ pub fn get_invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool {
         commands::install::create_nar_archive,
         commands::file::load_surface_image,
         commands::file::load_surface_pna,
+        commands::file::load_ghost_image,
         commands::file::load_cursor_asset,
         commands::update::network::commands::check_ghost_update,
         commands::update::network::commands::execute_ghost_update,
@@ -132,6 +136,9 @@ pub fn get_invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool {
         commands::shiori_events::send_on_translate,
         commands::shiori_events::execute_makoto_translate,
         commands::shiori_events::send_ghost_call_event,
-        commands::shell::ghost::get_makoto_translators
+        commands::shell::ghost::get_makoto_translators,
+        commands::update::app_updater::check_app_update,
+        commands::update::app_updater::download_and_install_app_update,
+        commands::update::app_updater::restart_app
     ]
 }

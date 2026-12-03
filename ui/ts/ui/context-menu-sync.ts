@@ -24,6 +24,8 @@ export interface SubmenuSyncStatePatch {
 	currentBalloonTheme?: string | null;
 	recentGhosts?: RecentGhostInput[];
 	plugins?: PluginMenuItem[];
+	shellScale?: number;
+	balloonScale?: number;
 }
 
 interface TauriSyncEvent<T> {
@@ -41,6 +43,8 @@ interface SyncGhostsPayload {
 	recentGhosts?: RecentGhostInput[];
 	plugins?: PluginMenuItem[];
 	captions?: Record<string, string>;
+	shellScale?: number;
+	balloonScale?: number;
 }
 
 const syncGlobal = globalThis as typeof globalThis & {
@@ -114,6 +118,8 @@ export function setupContextMenuSync(
 					dressupScope: dispatcher.currentScope,
 					recentGhosts: data.recentGhosts || [],
 					plugins: data.plugins,
+					shellScale: data.shellScale,
+					balloonScale: data.balloonScale,
 				});
 				onContentUpdate?.();
 			}
@@ -224,6 +230,8 @@ export function setupContextMenuSync(
 				dressupScope: event.data.scope ?? dispatcher.currentScope,
 				recentGhosts: event.data.recentGhosts || [],
 				plugins: event.data.plugins,
+				shellScale: event.data.shellScale,
+				balloonScale: event.data.balloonScale,
 			});
 		} else if (event.data?.type === "sync-shells") {
 			const ghostName =

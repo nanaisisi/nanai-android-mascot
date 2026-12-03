@@ -6,6 +6,7 @@ import { applyAssetProperties } from "../../core/actions/balloon-descript/assets
 import { applyFontProperties } from "../../core/actions/balloon-descript/font.js";
 import { applyLayoutProperties } from "../../core/actions/balloon-descript/layout.js";
 import { parseValidRect } from "../../core/actions/balloon-theme/balloon-theme-dom.js";
+import { registerBalloonThemeHandlers } from "../../core/events/ghost-bridge.js";
 import {
 	invoke,
 	isOverlayWindow,
@@ -736,3 +737,8 @@ export async function applyBalloonDescript({
 		return null;
 	}
 }
+
+registerBalloonThemeHandlers({
+	loadSkinImages: loadBalloonSkinImages,
+	applyDescript: applyBalloonDescript,
+});

@@ -307,12 +307,41 @@ export async function setBalloonThemeImpl(
 						const root = document.documentElement;
 						root?.style?.setProperty?.("--balloon-bg-image", cssUrl);
 					}
+					const applyToElement = (
+						el: HTMLElement | null | undefined,
+						isRootScope: boolean,
+					) => {
+						if (!el) return;
+						el.style?.setProperty?.("--balloon-bg-image", cssUrl);
+						const inner =
+							typeof el.querySelector === "function"
+								? (el.querySelector(".balloon") as HTMLElement | null)
+								: null;
+						inner?.style?.setProperty?.("--balloon-bg-image", cssUrl);
+						applyBalloonImageDimensions(dataUrl, el, isRootScope);
+					};
 					const balloonDisplay = manager.app?.elements?.balloonDisplay as
 						| HTMLElement
 						| null
 						| undefined;
-					balloonDisplay?.style?.setProperty?.("--balloon-bg-image", cssUrl);
-					applyBalloonImageDimensions(dataUrl, balloonDisplay, true);
+					applyToElement(balloonDisplay, true);
+					if (typeof document !== "undefined") {
+						const keroDisplay =
+							(manager.app?.elements?.keroBalloonDisplay as
+								| HTMLElement
+								| null
+								| undefined) ||
+							document.getElementById?.("kero-balloon-display");
+						if (keroDisplay && keroDisplay !== balloonDisplay) {
+							applyToElement(keroDisplay, false);
+						}
+						document.querySelectorAll?.(".balloon-display")?.forEach?.((el) => {
+							const htmlEl = el as HTMLElement;
+							if (htmlEl !== balloonDisplay && htmlEl !== keroDisplay) {
+								applyToElement(htmlEl, false);
+							}
+						});
+					}
 				};
 
 				const bgImage = props["balloon.image"] || props.balloon_image;
@@ -337,38 +366,81 @@ export async function setBalloonThemeImpl(
 						}
 					).loadSkinImages;
 					if (typeof loadSkin === "function") {
-						void Promise.resolve(loadSkin.call(manager, themeName, 0))
-							.then((dataUrl) => {
-								if (dataUrl) {
-									applyBgCss(dataUrl);
-								}
-							})
-							.catch(() => {});
-						void Promise.resolve(loadSkin.call(manager, themeName, 1))
-							.then((keroDataUrl) => {
-								if (!keroDataUrl) return;
-								const keroBalloonDisplay =
-									(manager.app?.elements?.keroBalloonDisplay as
-										| HTMLElement
-										| null
-										| undefined) ||
-									(typeof document !== "undefined" &&
-									typeof document.getElementById === "function"
-										? document.getElementById("kero-balloon-display")
-										: null);
-								if (keroBalloonDisplay) {
-									keroBalloonDisplay.style?.setProperty?.(
+						const applyScopeSkin = (
+							targetEl: HTMLElement | null | undefined,
+							targetScope: number,
+							isRootScope: boolean,
+						) => {
+							if (!targetEl) return;
+							void Promise.resolve(
+								loadSkin.call(manager, themeName, targetScope),
+							)
+								.then((scopeDataUrl) => {
+									if (!scopeDataUrl) return;
+									if (isRootScope && typeof document !== "undefined") {
+										document.documentElement?.style?.setProperty?.(
+											"--balloon-bg-image",
+											`url("${scopeDataUrl}")`,
+										);
+									}
+									targetEl.style?.setProperty?.(
 										"--balloon-bg-image",
-										`url("${keroDataUrl}")`,
+										`url("${scopeDataUrl}")`,
+									);
+									const inner =
+										typeof targetEl.querySelector === "function"
+											? (targetEl.querySelector(
+													".balloon",
+												) as HTMLElement | null)
+											: null;
+									inner?.style?.setProperty?.(
+										"--balloon-bg-image",
+										`url("${scopeDataUrl}")`,
 									);
 									applyBalloonImageDimensions(
-										keroDataUrl,
-										keroBalloonDisplay,
-										false,
+										scopeDataUrl,
+										targetEl,
+										isRootScope,
 									);
-								}
-							})
-							.catch(() => {});
+								})
+								.catch(() => {});
+						};
+
+						const mainDisplay =
+							(manager.app?.elements?.balloonDisplay as
+								| HTMLElement
+								| null
+								| undefined) ||
+							(typeof document !== "undefined"
+								? document.getElementById?.("balloon-display")
+								: null);
+						const keroDisplay =
+							(manager.app?.elements?.keroBalloonDisplay as
+								| HTMLElement
+								| null
+								| undefined) ||
+							(typeof document !== "undefined"
+								? document.getElementById?.("kero-balloon-display")
+								: null);
+						applyScopeSkin(mainDisplay, 0, true);
+						applyScopeSkin(keroDisplay, 1, false);
+						if (typeof document !== "undefined") {
+							document
+								.querySelectorAll?.(".balloon-display")
+								?.forEach?.((el) => {
+									const htmlEl = el as HTMLElement;
+									const match = /^char-balloon-display-(\d+)$/.exec(
+										htmlEl.id || "",
+									);
+									if (match) {
+										applyScopeSkin(
+											htmlEl,
+											Number.parseInt(match[1], 10),
+											false,
+										);
+									}
+								});
+						}
 					}
 				}
 			}

@@ -47,6 +47,7 @@
 - **目的**: 課題がなくなるまで時間をかけて継続的に取り組む長期トラックとして、UKADOC / SSP 互換仕様の未実装・部分実装・互換不具合を段階的に解消するとともに、アプリ全体の多言語対応（i18n）を進める。
 - **主な作業（代表的な関連 Issue）**:
   - [ ] **【優先実装】Add input boxes**: 各種インプットボックス（`inputbox` / `passwordinput` / `textareabox` / `sliderinput` / `dateinput` / `timeinput` / `ipinput` / `teachbox` / `communicatebox` 等）の未対応仕様・オプション・ウィンドウ／Android 経路・イベント通知の仕上げと互換性検証を、後回し（Phase 6）内の最優先項目として先行実装する
+  - [ ] **【強化方針】カレンダー（シェル・バルーン・メニュー系に次ぐ常駐デスクトップ表現）**: 現行の `main` 共用モーダルから専用ウィンドウ（`skip_taskbar: true`）へ分離し、カレンダースキン・プラグイン・スケジュール連携・常駐配置を含む主要機能として段階的に強化する（[calendar-enhancement-study.md](../../proposals/studies/calendar-enhancement-study.md), [windows-taskbar-and-preview-spec.md](../window-and-shell/windows-taskbar-and-preview-spec.md)）
   - [ ] `#284` Improve any ghost and shiori（多様なゴースト・SHIORI の動作安定化と互換性向上）
   - [ ] `#250` Broken spec support（規格サポートの破損箇所・未対応仕様の継続的な修正）
   - [ ] `#248` Add collision detection event（当たり判定イベントの網羅・整合性向上）

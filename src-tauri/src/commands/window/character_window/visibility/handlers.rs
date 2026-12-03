@@ -76,6 +76,9 @@ pub(crate) async fn show_character_window(
         let _ = sub_win.set_decorations(false);
         let _ = sub_win.set_shadow(false);
         let _ = sub_win.set_skip_taskbar(scope_id != 0);
+        if scope_id == 0 {
+            crate::commands::window::taskbar_preview::register_taskbar_preview(&sub_win);
+        }
 
         let should_resize = width.is_some() || height.is_some() || is_new;
         let mut moved_or_resized = should_resize;
@@ -143,6 +146,9 @@ pub(crate) async fn show_character_window(
 
         if is_new || !is_visible {
             let _ = sub_win.show();
+        }
+        if is_new || !is_visible || moved_or_resized {
+            crate::commands::window::taskbar_preview::invalidate_taskbar_preview(&app_handle);
         }
         let menu_is_visible = app_handle
             .get_webview_window("menu_window")

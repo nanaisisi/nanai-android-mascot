@@ -784,7 +784,7 @@ export function showCommandPalette(context?: CommandPaletteContext): void {
 	}
 
 	if (isTauriAvailable()) {
-		void invoke("show_modal_window").catch(() => {});
+		void invoke("show_modal_window", { skipTaskbar: true }).catch(() => {});
 	}
 
 	requestAnimationFrame(() => {

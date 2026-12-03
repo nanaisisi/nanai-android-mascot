@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 
-import { handleOpenDialogCommand } from "../../ui/ts/ghost/command-handler/dialog.js";
+import { handleOpenDialogCommand } from "../../ui/ts/ghost/command-handler/dialogs/dialog.js";
 import {
 	handleAnimCommand,
 	handleBindCommand,

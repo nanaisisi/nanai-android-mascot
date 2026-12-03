@@ -4,7 +4,7 @@
  */
 
 export function openTeachBox(
-	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	params: string[] = [],
 	options: { notifyStart?: boolean } = {},
 ) {
@@ -110,7 +110,7 @@ export function openTeachBox(
 }
 
 export function closeTeachBox(
-	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 ) {
 	if (handler.teachForm) {
 		handler.teachForm.remove();

@@ -48,7 +48,7 @@ globalThis.WebAssembly = {
 } as unknown as typeof WebAssembly;
 
 // Import shiori-worker to register listener
-await import("../ui/ts/ghost/shiori-worker.js");
+await import("../ui/ts/ghost/shiori/shiori-worker.js");
 
 test("shiori-worker message handler covers LOAD, REQUEST, UNLOAD, and default actions", async () => {
 	const listener = mockSelf._listener;

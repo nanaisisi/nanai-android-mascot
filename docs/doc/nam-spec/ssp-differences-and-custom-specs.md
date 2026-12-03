@@ -16,7 +16,7 @@
 
 ## 2. サードパーティ LICENSE 表示機能
 
-- **SSP の仕様**: SSP 本体のメニューには、アプリ自身の依存 OSS ライブラリ一覧を検索・閲覧する専用モーダル機能はない。
+- **SSP の仕様**: SSP 本体の右クリックメニューには、アプリ自身の依存 OSS ライブラリ一覧を検索・閲覧する専用モーダル機能はない。
 - **`nam` の仕様**: `nam` は右クリックメニューの `license` アクションからアプリ内モーダル（`license-modal-content`）を開き、`third-party-licenses.json` をもとに依存パッケージのライセンス本文をカテゴリ絞り込み・検索付きで表示する独自機能を持つ。
-- **現状の課題**: `nam` 内では `third-party-licenses.json` を使うモーダル表示のほかに、静的 HTML（`ui/assets/LICENSE-3RD-PARTY.html`）や同梱ファイル（`THIRD-PARTY-NOTICES.md`）も併存しており、実装状態が整理されていない。
+- **現状の課題**: `nam` では LICENSE 表示の配置仕様が曖昧なまま独立したメニュー項目（`license`）として扱われており、SSP 互換メニュー構成との整合性を崩している（情報タブ等へ収めるほうが穏当であり、配置方針と表示経路の整理が未確定）。
 - **関連箇所**: `ui/ts/core/actions/menu-action-system.ts`, `ui/ts/ui/modal-license.ts`, `ui/ts/templates/license-template.ts`, `scripts/generate-licenses.mjs`, `src-tauri/tauri.conf.json`

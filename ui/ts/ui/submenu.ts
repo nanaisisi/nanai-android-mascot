@@ -42,6 +42,8 @@ interface SubmenuSyncGhostsPayload {
 	plugins?: PluginMenuItem[];
 	dressup?: DressupMenuPayload | null;
 	scope?: number;
+	shellScale?: number;
+	balloonScale?: number;
 }
 
 interface SubmenuSyncShellsPayload {
@@ -65,6 +67,23 @@ let currentSubmenuType = "ghost";
  * @param {unknown} [payload]
  */
 async function dispatchSubmenuAction(action: string, payload: unknown = null) {
+	if (action.startsWith("scale-")) {
+		const pct = Number.parseInt(action.replace("scale-", ""), 10);
+		if (Number.isFinite(pct) && pct > 0) {
+			submenuStore.update({ shellScale: pct });
+			try {
+				localStorage.setItem("nanai_shell_scale", String(pct));
+			} catch (_e) {}
+		}
+	} else if (action.startsWith("balloon-scale-")) {
+		const pct = Number.parseInt(action.replace("balloon-scale-", ""), 10);
+		if (Number.isFinite(pct) && pct > 0) {
+			submenuStore.update({ balloonScale: pct });
+			try {
+				localStorage.setItem("nanai_balloon_scale", String(pct));
+			} catch (_e) {}
+		}
+	}
 	if (globalThis.parent && (globalThis.parent as unknown) !== globalThis) {
 		globalThis.parent.postMessage(
 			{
@@ -246,6 +265,12 @@ if (isTauriAvailable()) {
 			}
 			if (data.dressup) {
 				patch.dressup = data.dressup;
+			}
+			if (typeof data.shellScale === "number" && data.shellScale > 0) {
+				patch.shellScale = data.shellScale;
+			}
+			if (typeof data.balloonScale === "number" && data.balloonScale > 0) {
+				patch.balloonScale = data.balloonScale;
 			}
 			submenuStore.update(patch);
 			const activeShell =

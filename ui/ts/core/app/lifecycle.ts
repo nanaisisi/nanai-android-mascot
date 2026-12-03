@@ -7,9 +7,7 @@ import { ModalManager } from "../../ui/modal.js";
 import { BalloonThemeManager } from "../actions/balloon-theme.js";
 import { DictationManager } from "../actions/dictation.js";
 import { actionMethods } from "../app-actions.js";
-import { eventMethods } from "../app-events.js";
 import { settingsMethods } from "../app-settings.js";
-import { updateMethods } from "../app-update.js";
 import { AppConfig, loadAppConfig } from "../config.js";
 import { InternalWindowManager } from "../internal-window-manager.js";
 import {
@@ -19,6 +17,8 @@ import {
 	listen,
 } from "../tauri-helper.js";
 import { wasmBridge } from "../wasm-bridge.js";
+import { eventMethods } from "./app-events.js";
+import { updateMethods } from "./app-update.js";
 import { initUIEnvironment, scanBalloons, scanPlugins } from "./environment.js";
 import type { AppSettings } from "./types.js";
 import { checkAppUpdate } from "./updater.js";

@@ -1,6 +1,7 @@
 # Existing architectural debt suppressed by `deslop-please --allow`.
 # Fixing an entry here never fails CI; new issues not listed here fail.
 module-cycle nanai-android-mascot/ui/ts/core,nanai-android-mascot/ui/ts/ghost,nanai-android-mascot/ui/ts/surface,nanai-android-mascot/ui/ts/ui
+module-cycle nanai-android-mascot/ui/ts/core/actions,nanai-android-mascot/ui/ts/core/app,nanai-android-mascot/ui/ts/core/app-actions
 field-leak nanai-android-mascot/ui/ts/ghost/ghost/GhostController::currentGhost
 field-leak nanai-android-mascot/ui/ts/ghost/ghost/GhostController::sendShioriEvent
 field-leak nanai-android-mascot/ui/ts/ghost/ghost/GhostController::stopSecondChangeTimer
@@ -23,5 +24,4 @@ shallow-module nanai_android_mascot_lib::commands::file
 shallow-module nanai_android_mascot_lib::commands::shell
 wide-directory cpp/yaya-shiori/tinyxml2/docs/search/
 wide-directory tests/
-wide-directory ui/ts/core/
 wide-directory ui/ts/ui/

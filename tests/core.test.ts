@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-
+import { eventMethods } from "../ui/ts/core/app/app-events.js";
+import { updateMethods } from "../ui/ts/core/app/app-update.js";
 import { actionMethods } from "../ui/ts/core/app-actions.js";
-import { eventMethods } from "../ui/ts/core/app-events.js";
 import { settingsMethods } from "../ui/ts/core/app-settings.js";
-import { updateMethods } from "../ui/ts/core/app-update.js";
 import { AppConfig, loadAppConfig } from "../ui/ts/core/config.js";
 import {
 	emit,

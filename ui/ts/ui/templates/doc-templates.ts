@@ -55,7 +55,7 @@ export const docTemplates = {
         のデュアルライセンスの下で提供されています。
       </p>
       <p>
-        詳細はメニューの「📜 著作権・ライセンス表示」または <code>LICENSE-APACHE</code> / <code>LICENSE-MIT</code> をご覧ください。
+        詳細は下の「📜 著作権・ライセンス表示を開く」ボタン、コマンドパレット、または <code>LICENSE-APACHE</code> / <code>LICENSE-MIT</code> をご覧ください。
       </p>
       <p>
         <button type="button" id="help-open-license-btn" class="help-action-btn">📜 著作権・ライセンス表示を開く</button>

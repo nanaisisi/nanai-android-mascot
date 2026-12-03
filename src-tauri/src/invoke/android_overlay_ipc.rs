@@ -357,27 +357,29 @@ pub(crate) async fn dispatch_overlay_command(
             )
         }
         "request_overlay_permission" => {
-            to_json(commands::android::request_overlay_permission().await)
+            to_json(commands::android::request_overlay_permission(app_handle.clone()).await)
         }
         "get_overlay_permission_state" => {
-            to_json(commands::android::get_overlay_permission_state().await)
+            to_json(commands::android::get_overlay_permission_state(app_handle.clone()).await)
         }
         "setup_foreground_service" => {
             let enabled: bool = parse_arg(&args, "enabled")?;
-            to_json(commands::android::setup_foreground_service(enabled).await)
+            to_json(commands::android::setup_foreground_service(app_handle.clone(), enabled).await)
         }
         "set_overlay_transparency" => {
             let alpha: f64 = parse_arg(&args, "alpha")?;
-            to_json(commands::android::set_overlay_transparency(alpha).await)
+            to_json(commands::android::set_overlay_transparency(app_handle.clone(), alpha).await)
         }
         "set_click_through" => {
             let enabled: bool = parse_arg(&args, "enabled")?;
-            to_json(commands::android::set_click_through(enabled).await)
+            to_json(commands::android::set_click_through(app_handle.clone(), enabled).await)
         }
         "resize_overlay_window" => {
             let width: u32 = parse_arg(&args, "width")?;
             let height: u32 = parse_arg(&args, "height")?;
-            to_json(commands::android::resize_overlay_window(width, height).await)
+            to_json(
+                commands::android::resize_overlay_window(app_handle.clone(), width, height).await,
+            )
         }
         "log_from_frontend" => {
             let message: String = parse_arg(&args, "message")?;

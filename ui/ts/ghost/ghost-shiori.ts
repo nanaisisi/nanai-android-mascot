@@ -4,8 +4,8 @@
  */
 
 import { recordScriptLog } from "../core/diagnostics/script-log.js";
+import { requestHideLoadingBanner } from "../core/events/ui-bridge.js";
 import { frontendLog, invoke, isTauriAvailable } from "../core/tauri-helper.js";
-import { hideLoadingBanner } from "../ui/loading-banner-inline.js";
 import { fromRustResponse } from "./shiori-protocol.js";
 
 export interface GhostShioriContext {
@@ -46,7 +46,7 @@ export const ghostShioriMethods = {
 			);
 
 			try {
-				await hideLoadingBanner();
+				await requestHideLoadingBanner();
 			} catch (e) {
 				frontendLog(`⚠️ hide_loading_banner_window error: ${e}`, "warn");
 			}
@@ -179,7 +179,7 @@ export const ghostShioriMethods = {
 				"error",
 			);
 			if (isCurrentLoad()) {
-				hideLoadingBanner().catch(() => {});
+				requestHideLoadingBanner().catch(() => {});
 			}
 		}
 	},

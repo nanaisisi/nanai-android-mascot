@@ -191,6 +191,7 @@ class NanaiForegroundService : Service() {
       settings.javaScriptEnabled = true
       settings.domStorageEnabled = true
       settings.allowFileAccess = false
+      settings.textZoom = 100
       webChromeClient = object : WebChromeClient() {
         override fun onConsoleMessage(consoleMessage: ConsoleMessage): Boolean {
           Log.i(
@@ -956,6 +957,11 @@ class NanaiForegroundService : Service() {
     @JvmStatic
     fun hideSubcharFromNative(scopeId: Int) {
       instance?.hideSubcharOverlay(scopeId)
+    }
+
+    @JvmStatic
+    fun dispatchOverlayEventFromNative(eventName: String, payloadJson: String) {
+      instance?.dispatchOverlayEvent(eventName, payloadJson)
     }
 
     @JvmStatic

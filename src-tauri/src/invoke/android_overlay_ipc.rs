@@ -795,6 +795,34 @@ fn call_service_hide_subchar(scope_id: i32) -> Result<(), String> {
     }
 }
 
+pub(crate) fn emit_overlay_event(event_name: &str, payload: &serde_json::Value) {
+    #[cfg(target_os = "android")]
+    {
+        let payload_json = payload.to_string();
+        let ctx = ndk_context::android_context();
+        let vm = unsafe { jni::JavaVM::from_raw(ctx.vm().cast()) };
+        let _ = vm.attach_current_thread(|env| -> jni::errors::Result<()> {
+            let class = find_foreground_service_class(env)?;
+            let j_event = env.new_string(event_name)?;
+            let j_payload = env.new_string(&payload_json)?;
+            env.call_static_method(
+                class,
+                jni::strings::JNIString::from("dispatchOverlayEventFromNative"),
+                jni::jni_sig!((event_name: java.lang.String, payload: java.lang.String) -> void),
+                &[
+                    jni::objects::JValue::Object(&j_event),
+                    jni::objects::JValue::Object(&j_payload),
+                ],
+            )?;
+            Ok(())
+        });
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = (event_name, payload);
+    }
+}
+
 #[cfg(target_os = "android")]
 fn notify_overlay_ipc_result(req_id: &str, ok: bool, payload_json: &str) {
     let ctx = ndk_context::android_context();

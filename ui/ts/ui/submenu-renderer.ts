@@ -458,7 +458,10 @@ export function renderSubmenuContent({
 		separator.className = "menu-separator";
 		container.appendChild(separator);
 
-		const balloonScales = [200, 150, 125, 100, 75, 50];
+		const balloonScales = [
+			300, 275, 250, 225, 200, 175, 166, 150, 133, 125, 100, 80, 75, 66, 50, 33,
+			25, 20,
+		];
 		balloonScales.forEach((pct) => {
 			const isCurrent = pct === resolvedBalloonScale;
 			const btn = document.createElement("button");

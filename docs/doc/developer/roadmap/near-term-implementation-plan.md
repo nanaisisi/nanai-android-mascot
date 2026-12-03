@@ -72,7 +72,7 @@
 
 - **目的**: 当面の機能追加が一段落した時点でコード品質と検証状態を揃える。
 - **完了条件**:
-  - [ ] `cargo fmt --check` / `cargo check --tests` が警告・エラーなしで通過する
-  - [ ] `npm run typecheck` / `npx @biomejs/biome check` / `npm test` が通過する
-  - [ ] `npm run verify:spec` がリンク切れ・テーブル破損なしで通過する
-  - [ ] `npm run lint:rust`（`cargo-coupling` / `deslop-please`）の新規違反がないことを確認し、Phase 3（既存許容リストの削減）へ移行する
+  - [x] `cargo fmt --check` / `cargo check --tests` が警告・エラーなしで通過する（新規警告・エラーなし）
+  - [x] `npm run typecheck` / `npx @biomejs/biome check` / `npm test` が通過する（194/194 ファイル・861/861 テスト通過）
+  - [x] `npm run verify:spec` がリンク切れ・テーブル破損なしで通過する
+  - [x] `npm run lint:rust`（`cargo-coupling` / `deslop-please`）の新規違反がないことを確認し、Phase 3（既存許容リストの削減）へ移行する

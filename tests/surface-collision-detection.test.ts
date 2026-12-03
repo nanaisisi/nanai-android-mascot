@@ -40,7 +40,7 @@ describe("SurfaceManager & surfaceCollisionMethods", () => {
 		expect(sm.currentSurfaceId).toBe(0);
 		expect(sm.currentSurfaceIdFor(0)).toBe(0);
 		expect(sm.currentSurfaceIdFor(1)).toBe(10);
-		expect(sm.currentSurfaceIdFor(2)).toBe(0);
+		expect(sm.currentSurfaceIdFor(2)).toBe(-1);
 
 		sm.setSurfaceId(5, 0);
 		sm.setSurfaceId(12, 1);

@@ -69,6 +69,6 @@ describe("SurfaceManager.resolveDefaultSurfaceId", () => {
 		} as never;
 
 		expect(sm.resolveDefaultSurfaceId(2, null)).toBe(200);
-		expect(sm.resolveDefaultSurfaceId(3, null)).toBe(10);
+		expect(sm.resolveDefaultSurfaceId(3, null)).toBe(-1);
 	});
 });

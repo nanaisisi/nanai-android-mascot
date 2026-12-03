@@ -59,6 +59,11 @@ describe("system/target.js", () => {
 		let openedUrl: string | URL | undefined = "";
 
 		const originalOpen = globalThis.open;
+		const globalWithInternals = globalThis as unknown as {
+			__TAURI_INTERNALS__?: unknown;
+		};
+		const originalInternals = globalWithInternals.__TAURI_INTERNALS__;
+		delete globalWithInternals.__TAURI_INTERNALS__;
 		globalThis.open = (url?: string | URL) => {
 			openedUrl = url;
 			return null;
@@ -92,6 +97,7 @@ describe("system/target.js", () => {
 			expect(modalShown).toBe("settings-modal-content");
 		} finally {
 			globalThis.open = originalOpen;
+			globalWithInternals.__TAURI_INTERNALS__ = originalInternals;
 		}
 	});
 });

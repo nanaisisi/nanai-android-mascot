@@ -257,10 +257,10 @@ export async function setBalloonThemeImpl(
 			root.setAttribute("data-balloon-theme", themeName);
 		}
 		if (document.body) {
-			if (document.body.classList) {
+			if (typeof document.body.classList?.add === "function") {
 				for (const cls of Array.from(document.body.classList)) {
 					if (cls.startsWith("balloon-theme-")) {
-						document.body.classList.remove(cls);
+						document.body.classList?.remove?.(cls);
 					}
 				}
 				document.body.classList.add(`balloon-theme-${themeName}`);

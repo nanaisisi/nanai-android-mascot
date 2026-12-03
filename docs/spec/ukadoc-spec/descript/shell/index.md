@@ -4,7 +4,7 @@
   - **ukadoc-spec/descript/shell**: [ukatech/ukadoc-spec](https://ukatech.shillest.net/ukadoc-spec/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
 - **管理・検証規定**: [厳密コード検証システム規定 (Strict Code Verification Protocol)](../../../../doc/developer/strict-code-verification-system.md)
 
-本ドキュメントは、シェル設定（`descript.txt` / オーナードローメニュー・着せ替え等）に関するすべての規格仕様項目と、Nanai Android Mascot のソースコード実装（Rust バックエンド `src-tauri/src/ghost/scan/shell/mod.rs` / TS フロントエンド `ui/ts/ui/submenu.ts`）を 1 対 1 で整合・管理するためのマスタインデックスである。
+本ドキュメントは、シェル設定（`descript.txt` / オーナードローメニュー・着せ替え等）に関するすべての規格仕様項目と、Nanai Android Mascot のソースコード実装（Rust バックエンド `src-tauri/src/ghost/scan/shell/mod.rs` / TS フロントエンド `ui/ts/ui/menu/submenu.ts`）を 1 対 1 で整合・管理するためのマスタインデックスである。
 
 ---
 
@@ -12,7 +12,7 @@
 
 | カテゴリ / 規格ファイル                                | 概要・対象領域                                                                   |     対応状況     | 関連実装コード                                                 |
 | :----------------------------------------------------- | :------------------------------------------------------------------------------- | :--------------: | :------------------------------------------------------------- |
-| **[descript.txt 仕様項目一覧](descript-txt/index.md)** | シェル名、オーナードローメニュー背景・フォント、バインド着せ替え等 (全 104 項目) | ✅ 対応済 (100%) | `src-tauri/src/ghost/scan/shell/mod.rs`, `ui/ts/ui/submenu.ts` |
+| **[descript.txt 仕様項目一覧](descript-txt/index.md)** | シェル名、オーナードローメニュー背景・フォント、バインド着せ替え等 (全 104 項目) | ✅ 対応済 (100%) | `src-tauri/src/ghost/scan/shell/mod.rs`, `ui/ts/ui/menu/submenu.ts` |
 
 ---
 

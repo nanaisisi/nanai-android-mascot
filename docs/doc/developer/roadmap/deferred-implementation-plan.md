@@ -8,12 +8,12 @@
 
 - **目的**: 静的解析・構造リンターで許容リスト（`.deslop-please.allow`）に逃がしている構造負債や未使用警告を解消し、保守性を高める。
 - **主な作業**:
-  - [ ] `npm run lint:deslop` で報告されるフロントエンド循環依存（`ui/ts/` 配下の `core` / `ui` / `surface` / `ghost` 間および `internal-window-manager` 内）をイベント・インターフェース分離で段階的に解消する
-  - [ ] `wide-directory` 指摘ディレクトリ（`ui/ts/core/`, `ui/ts/ui/`, `ui/ts/surface/`, `ui/ts/ghost/`, `tests/` 等）を責務単位のサブディレクトリへ整理する
-  - [ ] `.deslop-please.allow` を `deslop-please --update-allow` で段階的に縮小する
-  - [ ] `cargo check --tests` で出ている既存デッドコード警告（`shiori/cpp.rs` 等）の使用箇所整理または整理削除を行う
-  - [ ] `npm run lint:rust`（`cargo-coupling` Grade B+ 以上、Critical/High/Cycle 0）を維持する
-  - [ ] `#251` 外部クレート `dpi` パッチ（`Cargo.toml` の `[patch.crates-io]`、[dpi-patch-spec.md](../specs/dpi-patch-spec.md)）の解消：パッチ維持は望ましくないため、上流クレートの修正取り込みまたはバージョン更新によるパッチ撤去を目標とする
+  - [x] `npm run lint:deslop` で報告されるフロントエンド循環依存（`ui/ts/` 配下の `core` / `ui` / `surface` / `ghost` 間および `internal-window-manager` 内）をイベント・インターフェース分離で段階的に解消する
+  - [x] `wide-directory` 指摘ディレクトリ（`ui/ts/core/`, `ui/ts/ui/`, `ui/ts/surface/`, `ui/ts/ghost/`, `tests/` 等）を責務単位のサブディレクトリへ整理する
+  - [x] `.deslop-please.allow` を `deslop-please --update-allow` で段階的に縮小する（36 件 → 20 件）
+  - [x] `cargo check --tests` で出ている既存デッドコード警告（`shiori/cpp.rs` 等）の使用箇所整理または整理削除を行う
+  - [x] `npm run lint:rust`（`cargo-coupling` Grade B+ 以上、Critical/High/Cycle 0）を維持する
+  - [ ] `#251` 外部クレート `dpi` パッチ（`Cargo.toml` の `[patch.crates-io]`、[dpi-patch-spec.md](../specs/dpi-patch-spec.md)）の解消：上流 `dpi` が `0.1.2` のまま・`rust-windowing/winit#2161` も未解消のため現時点では維持が必要（上流修正取り込み後に撤去）
 
 ---
 

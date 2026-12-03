@@ -1,11 +1,7 @@
 # Existing architectural debt suppressed by `deslop-please --allow`.
 # Fixing an entry here never fails CI; new issues not listed here fail.
-module-cycle nanai-android-mascot/ui/ts/core,nanai-android-mascot/ui/ts/ghost,nanai-android-mascot/ui/ts/surface,nanai-android-mascot/ui/ts/ui
 module-cycle nanai-android-mascot/ui/ts/core/actions,nanai-android-mascot/ui/ts/core/app,nanai-android-mascot/ui/ts/core/app-actions
 module-cycle nanai-android-mascot/ui/ts/ui/menu,nanai-android-mascot/ui/ts/ui/renderers
-field-leak nanai-android-mascot/ui/ts/ghost/ghost/GhostController::currentGhost
-field-leak nanai-android-mascot/ui/ts/ghost/ghost/GhostController::sendShioriEvent
-field-leak nanai-android-mascot/ui/ts/ghost/ghost/GhostController::stopSecondChangeTimer
 field-leak nanai-android-mascot/ui/ts/ghost/sakura-script/SakuraScriptPlayer::app
 field-leak nanai-android-mascot/ui/ts/surface/balloon-drag/BalloonDragManager::balloonOffsetX
 field-leak nanai-android-mascot/ui/ts/surface/balloon-drag/BalloonDragManager::balloonOffsetY

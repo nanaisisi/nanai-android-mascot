@@ -53,7 +53,7 @@
 | `fs` | Desktop / Mobile | **配線済み** | `host-bridge.ts` からの利用経路を補完。 | 外部任意パスを読む場合は `fs:scope-*` または `persisted-scope` の設計が必要。 |
 | `cli` | Desktop | **配線整理済み** | `clap` との二重管理を将来的に統一するか判断。 | `--offline-dump` 等のプリ GUI 終了処理には `clap` 維持が必須。 |
 | `opener` | Desktop / Mobile | **導入済み** | GUI 起動後の URL / フォルダオープンで利用中。 | プリ GUI の `--help-url` は `std::process::Command` 維持。 |
-| `dialog` | Desktop / Mobile | **導入済み** | ファイル選択・メッセージダイアログで利用中。 | Android でのパス URI 解決は引き続き検証が必要。 |
+| `dialog` | Desktop / Mobile | **導入・共通化済み** | ファイル選択に加え、`confirmAppDialog` / `showAppMessageDialog` を経由してバルーン切替・設定初期化等の確認ダイアログへ利用中。 | Android でのパス URI 解決は引き続き検証が必要。 |
 | `updater` | Desktop | **導入済み** | GitHub Releases 連携のアプリ自己更新で利用中。 | Microsoft Store 版や Scoop 版の無効化フラグ対応は別途検討。 |
 | `os` | Desktop / Mobile | **削除済み** | Rust `std::env::consts` と `tauri-helper.ts` で十分のため削除。 | 将来 JS 側で詳細な OS バージョン判定が必要になった場合のみ再導入。 |
 
@@ -87,7 +87,7 @@
 
 | プラグイン | 機能概要 | 現状の評価 |
 | :--- | :--- | :--- |
-| `haptics` | バイブレーション・触覚フィードバック（Android/iOS） | Android でキャラクターをつついた際・ロングタップメニュー表示時の触覚フィードバックとして第 2 陣以降で導入余地あり。 |
+| `haptics` | バイブレーション・触覚フィードバック（Android/iOS） | **導入済み**: キャラ/バルーンのコンテキストメニュー表示時（`triggerHapticFeedback`）およびコピー成功時（`triggerNotificationHaptic`）等に接続済み。 |
 | `biometric` | 生体認証（FaceID / 指紋） | 本アプリの用途に不要。 |
 | `barcode-scanner` | カメラによる QR / バーコード読み取り | 本アプリの用途に不要。 |
 | `geolocation` | 位置情報取得 | 本アプリの用途に不要（将来的な天気・地域トーク拡張時のみ検討）。 |

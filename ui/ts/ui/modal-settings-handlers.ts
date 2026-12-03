@@ -6,6 +6,7 @@ import {
 	subscribeScriptLogs,
 } from "../core/diagnostics/script-log.js";
 import {
+	confirmAppDialog,
 	copyTextToClipboard,
 	invoke,
 	isAndroidMobile,
@@ -437,7 +438,7 @@ export class ModalSettingsHandlers {
 
 		const resetBtn = document.getElementById("reset-settings-btn");
 		resetBtn?.addEventListener("click", () => {
-			if (confirm("設定を初期値に戻しますか？")) {
+			const applyReset = () => {
 				localStorage.removeItem("nanai-android-mascot-settings");
 				if (this.app) {
 					this.app.settings = {
@@ -451,8 +452,22 @@ export class ModalSettingsHandlers {
 					};
 					this.app.applySettings?.();
 				}
-				this.app?.showBalloon?.("設定を初期化しました。");
-				setTimeout(() => this.app?.hideBalloon?.(), 2000);
+				this.manager.showNotification(
+					"設定の初期化",
+					"設定を初期値に戻しました。",
+				);
+			};
+			if (isTauriAvailable()) {
+				void confirmAppDialog(
+					"設定を初期値に戻しますか？",
+					"設定の初期化",
+				).then((ok) => {
+					if (ok) applyReset();
+				});
+				return;
+			}
+			if (confirm("設定を初期値に戻しますか？")) {
+				applyReset();
 			}
 		});
 

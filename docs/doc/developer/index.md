@@ -56,4 +56,17 @@
 
 ---
 
-> 過去の移行レビュー・`TODO.md`・`implementation_plan.artifact.md` 等のアーカイブは [archive/index.md](../archive/index.md) へ退避しました。
+## 4. サブディレクトリ目次
+
+| ディレクトリ | 内容 |
+| :--- | :--- |
+| [architecture/index.md](./architecture/index.md) | SHIORI 等アーキテクチャ設計 |
+| [design-ui/index.md](./design-ui/index.md) | UI・ウィンドウ・CSS サイジング設計 |
+| [design-cache-and-async/index.md](./design-cache-and-async/index.md) | キャッシュ・非同期・WASM 統合設計 |
+| [planning/index.md](./planning/index.md) | 仕様保証計画・ローディング状態計画 |
+| [process/index.md](./process/index.md) | AI 駆動開発・開発アプローチ |
+| [specs/index.md](./specs/index.md) | 既知パッチ記録（`dpi` クレート等） |
+
+---
+
+> 未決定の検討案は [proposals/index.md](../proposals/index.md)、過去の移行レビュー・`TODO.md`・`implementation_plan.artifact.md` 等のアーカイブは [archive/index.md](../archive/index.md) へ退避しました。

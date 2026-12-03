@@ -25,7 +25,7 @@
 | [distribution-strategy.md](../developer/distribution-strategy.md) | 確定方針 | 配布形態（ストア vs 直接配布）、形式×経路、アセット保護方針 |
 | [packaging-and-release.md](../developer/packaging-and-release.md) | 確定仕様 | Windows / Android のパッケージングおよび `release.yml` 公開フロー |
 | [toml-configuration.md](../developer/toml-configuration.md) | 確定仕様 | `config.initial.toml` / `config.local.toml` の構造と永続化棲み分け |
-| [windows-install-and-data-directory-study.md](../nam-spec/windows-install-and-data-directory-study.md) | 検討案（未決定） | Windows 配置先・`UserDataRoot` 分離・マルチドライブ・`install.ps1` 検討 |
+| [windows-install-and-data-directory-study.md](../proposals/studies/windows-install-and-data-directory-study.md) | 検討案（未決定） | Windows 配置先・`UserDataRoot` 分離・マルチドライブ・`install.ps1` 検討 |
 
 ---
 
@@ -33,7 +33,7 @@
 
 | 文書 | 区分 | 概要 |
 | :--- | :--- | :--- |
-| [window-design.md](../design/ui/window-design.md) | 設計仕様 | Windows 検証・Android Single Container 設計 |
+| [window-design.md](../developer/design-ui/window-design.md) | 設計仕様 | Windows 検証・Android Single Container 設計 |
 | [window-snap/index.md](../ssp-spec/external-specs/window-snap/index.md) | 詳細仕様 | ウィンドウ・スナップ、ボーダーコリジョン、位置リセット仕様 |
 | [window-and-ghost-preloading-architecture.md](../developer/window-and-ghost-preloading-architecture.md) | 確定仕様 | ウィンドウ・ゴースト先行キャッシュ設計 |
 | [android-overlay-and-service-spec/index.md](../nam-spec/platform/android-overlay-and-service-spec/index.md) | 確定仕様 | Android システムオーバーレイおよび ForegroundService 常駐仕様 |
@@ -48,7 +48,7 @@
 | 文書 | 区分 | 概要 |
 | :--- | :--- | :--- |
 | [shiori-integration/index.md](../nam-spec/shiori-script/shiori-integration/index.md) | 確定仕様 | SHIORI 組み込み統合技術仕様 |
-| [shiori-support-design.md](../architecture/shiori-support-design.md) | 設計仕様 | SHIORI 対応検討・実行アーキテクチャ設計 |
+| [shiori-support-design.md](../developer/architecture/shiori-support-design.md) | 設計仕様 | SHIORI 対応検討・実行アーキテクチャ設計 |
 | [plugin-and-shiori-fallback-spec/index.md](../nam-spec/shiori-script/plugin-and-shiori-fallback-spec/index.md) | 確定仕様 | プラグイン・SHIORI・SAORI フォールバック階層仕様 |
 | [sakura-script-and-balloon-spec/index.md](../nam-spec/shiori-script/sakura-script-and-balloon-spec/index.md) | 確定仕様 | さくらスクリプトパーサー・バルーン文字送り仕様 |
 | [surfaces-and-collision-spec/index.md](../nam-spec/ghost/surfaces-and-collision-spec/index.md) | 確定仕様 | `surfaces.txt` アニメーション合成・当たり判定仕様 |
@@ -64,14 +64,14 @@
 
 | 文書 | 区分 | 概要 |
 | :--- | :--- | :--- |
-| [ui-and-menu-spec.md](../design/ui/ui-and-menu-spec.md) | 設計仕様 | 標準 UI および拡張メニュー仕様 |
+| [ui-and-menu-spec.md](../developer/design-ui/ui-and-menu-spec.md) | 設計仕様 | 標準 UI および拡張メニュー仕様 |
 | [ssp-menu-exact-spec.md](../developer/ssp-menu-exact-spec.md) | 確定仕様 | SSP 互換メニュー構造仕様 |
 | [context-menu-spec/index.md](../nam-spec/ui/context-menu-spec/index.md) | 確定仕様 | コンテキストメニュー・フライアウト展開仕様 |
 | [submenu-window-spec/index.md](../nam-spec/ui/submenu-window-spec/index.md) | 確定仕様 | サブメニューウィンドウ仕様 |
 | [menu-bitmap/index.md](../ssp-spec/external-specs/menu-bitmap/index.md) | 詳細仕様 | オーナードローメニュー・背景画像仕様 |
 | [explorer/index.md](../ssp-spec/external-specs/explorer/index.md) | 詳細仕様 | エクスプローラ機能仕様 |
 | [balloon-dpi-scaling-spec.md](../developer/balloon-dpi-scaling-spec.md) | 確定仕様 | バルーン DPI スケーリング仕様 |
-| [license-display-study.md](../design/ui/license-display-study.md) | 検討案（未決定） | ライセンス表示モーダル・配布統合方針の検討 |
+| [license-display-study.md](../proposals/studies/license-display-study.md) | 検討案（未決定） | ライセンス表示モーダル・配布統合方針の検討 |
 
 ---
 
@@ -80,24 +80,24 @@
 | 文書 | 区分 | 概要 |
 | :--- | :--- | :--- |
 | [architecture.md](../developer/architecture.md) | 現行記録 / 設計 | システム全体アーキテクチャ（Frontend / Tauri / Rust） |
-| [developer/index.md](../developer/index.md) | ディレクトリ目次 | `doc/developer/` 配下全ドキュメント目次 |
-| [design/index.md](../design/index.md) | ディレクトリ目次 | `doc/design/` 配下全ドキュメント目次 |
-| [nam-spec/index.md](../nam-spec/index.md) | ディレクトリ目次 | `doc/nam-spec/` 配下全ドキュメント・内部仕様目次 |
-| [ssp-spec/index.md](../ssp-spec/index.md) | ディレクトリ目次 | `doc/ssp-spec/` 配下 SSP 互換仕様目次 |
-| [architecture/index.md](../architecture/index.md) | ディレクトリ目次 | `doc/architecture/` 配下ドキュメント目次 |
+| [doc/index.md](../index.md) | 全体目次 | `docs/doc/` 全体の領域別ルート目次 |
+| [developer/index.md](../developer/index.md) | ディレクトリ目次 | `doc/developer/` 開発ガイド・設計・計画・プロセス目次 |
+| [developer/design-ui/index.md](../developer/design-ui/index.md) | サブ目次 | UI・ウィンドウ設計 (`design-ui/`) |
+| [developer/design-cache-and-async/index.md](../developer/design-cache-and-async/index.md) | サブ目次 | キャッシュ・非同期・IPC 設計 (`design-cache-and-async/`) |
+| [developer/architecture/index.md](../developer/architecture/index.md) | サブ目次 | SHIORI 等アーキテクチャ設計 (`architecture/`) |
+| [nam-spec/index.md](../nam-spec/index.md) | ディレクトリ目次 | `doc/nam-spec/` NAM 内部仕様目次 |
+| [ssp-spec/index.md](../ssp-spec/index.md) | ディレクトリ目次 | `doc/ssp-spec/` SSP 互換仕様目次 |
 | [user/index.md](../user/index.md) | ディレクトリ目次 | `doc/user/` ユーザー向けドキュメント目次 |
-| [process/index.md](../process/index.md) | ディレクトリ目次 | `doc/process/` 開発プロセス・履歴目次 |
-| [research/index.md](../research/index.md) | ディレクトリ目次 | `doc/research/` 調査・研究メモ目次 |
-| [compliance/index.md](../compliance/index.md) | ディレクトリ目次 | `doc/compliance/` 仕様準拠・監査記録目次 |
-| [sensitive/index.md](../sensitive/index.md) | ディレクトリ目次 | `doc/sensitive/` 要慎重検討（未決定）文書目次 |
+| [proposals/index.md](../proposals/index.md) | ディレクトリ目次 | `doc/proposals/` 検討中・未決定（通常検討 / 調査 / 要慎重検討）目次 |
 | [archive/index.md](../archive/index.md) | ディレクトリ目次 | `doc/archive/` 旧計画・履歴・旧移行記録目次 |
+| [compliance/index.md](../compliance/index.md) | ツール用データ | `doc/compliance/` スクリプト参照用・仕様準拠監査データ |
 | [build-configuration.md](../developer/build-configuration.md) | 確定仕様 | Vite / Cargo Features / ビルド・検証コマンドリファレンス |
 | [strict-code-verification-system.md](../developer/strict-code-verification-system.md) | 確定仕様 | リンター・検証ゲート運用仕様 |
 | [code-continuity-and-upgrade-policy.md](../developer/code-continuity-and-upgrade-policy.md) | 現行方針 / 運用 | コードの継続性とアップデート互換性方針（データ・IPC・署名鍵保護） |
 | [dpi-patch-spec.md](../developer/specs/dpi-patch-spec.md) | 既知パッチ記録 | `Cargo.toml` の `dpi` パッチ仕様（`#251`） |
 | [asset-caching-strategy.md](../archive/rust-migration/asset-caching-strategy.md) | 現行設計 | 三層アセットキャッシュ戦略 |
 | [wasm-module-architecture.md](../archive/rust-migration/wasm-module-architecture.md) | 現行設計 | WASM モジュール構成 |
-| [spec-implementation-and-assurance-plan.md](../design/planning/spec-implementation-and-assurance-plan.md) | 計画仕様 | 仕様実装・動作保証通貫計画（保証レベル L0〜L4） |
+| [spec-implementation-and-assurance-plan.md](../developer/planning/spec-implementation-and-assurance-plan.md) | 計画仕様 | 仕様実装・動作保証通貫計画（保証レベル L0〜L4） |
 
 ---
 
@@ -107,15 +107,15 @@
 
 | 文書 | 区分 | センシティブな理由 |
 | :--- | :--- | :--- |
-| [cache-system-reassessment.md](../sensitive/cache-system-reassessment.md) | センシティブ検討 | 描画・SHIORI 応答・メモリ・競合状態へ広範囲に影響 |
-| [native-architecture-study.md](../sensitive/native-architecture-study.md) | センシティブ検討 | 脱 Tauri / ネイティブ UI 再構築を含む破壊的変更オプション整理 |
-| [ts-to-wasm-migration-plan.md](../sensitive/ts-to-wasm-migration-plan.md) | センシティブ検討 | TS / WASM / Rust 間のデータ契約・責務境界の大規模変更 |
-| [external-crate-sharing-study.md](../sensitive/external-crate-sharing-study.md) | 大規模リファクタ検討 | 仕様変更なし（互換影響は軽微）だが作業量が膨大で、別リポジトリ化は開発運用負荷が高い |
-| [ssp-extension-triage.md](../sensitive/ssp-extension-triage.md) | 仕様判断（センシティブ） | SSP 独自拡張の実装・切り捨て判断と保守負債への影響 |
-| [custom-operation-system-study.md](../sensitive/custom-operation-system-study.md) | UI仕様改変（センシティブ） | UI 仕様・SSP メニュー互換の独自改変に関わるため慎重検討 |
-| [android-window-architecture.md](../sensitive/android-window-architecture.md) | センシティブ検討 | Android ウィンドウ／オーバーレイ方式の根本選択 |
-| [android-native-overlay-study.md](../sensitive/android-native-overlay-study.md) | センシティブ検討 | Android オーバーレイのネイティブ View 化・JNI スレッド安全性 |
-| [android-overlay-return-to-app-study.md](../sensitive/android-overlay-return-to-app-study.md) | センシティブ検討 | Android OS 制約（BAL 等）に関わるアプリ復帰導線 |
+| [cache-system-reassessment.md](../proposals/sensitive/cache-system-reassessment.md) | センシティブ検討 | 描画・SHIORI 応答・メモリ・競合状態へ広範囲に影響 |
+| [native-architecture-study.md](../proposals/sensitive/native-architecture-study.md) | センシティブ検討 | 脱 Tauri / ネイティブ UI 再構築を含む破壊的変更オプション整理 |
+| [ts-to-wasm-migration-plan.md](../proposals/sensitive/ts-to-wasm-migration-plan.md) | センシティブ検討 | TS / WASM / Rust 間のデータ契約・責務境界の大規模変更 |
+| [external-crate-sharing-study.md](../proposals/sensitive/external-crate-sharing-study.md) | 大規模リファクタ検討 | 仕様変更なし（互換影響は軽微）だが作業量が膨大で、別リポジトリ化は開発運用負荷が高い |
+| [ssp-extension-triage.md](../proposals/sensitive/ssp-extension-triage.md) | 仕様判断（センシティブ） | SSP 独自拡張の実装・切り捨て判断と保守負債への影響 |
+| [custom-operation-system-study.md](../proposals/sensitive/custom-operation-system-study.md) | UI仕様改変（センシティブ） | UI 仕様・SSP メニュー互換の独自改変に関わるため慎重検討 |
+| [android-window-architecture.md](../proposals/sensitive/android-window-architecture.md) | センシティブ検討 | Android ウィンドウ／オーバーレイ方式の根本選択 |
+| [android-native-overlay-study.md](../proposals/sensitive/android-native-overlay-study.md) | センシティブ検討 | Android オーバーレイのネイティブ View 化・JNI スレッド安全性 |
+| [android-overlay-return-to-app-study.md](../proposals/sensitive/android-overlay-return-to-app-study.md) | センシティブ検討 | Android OS 制約（BAL 等）に関わるアプリ復帰導線 |
 
 ---
 

@@ -102,7 +102,7 @@
 - **Cargo (`cargo install` / crates.io)**:
   - **位置づけ**: 本アプリは `npm run build`（`wasm-pack` + Vite による `dist/` 生成）、`assets/` 同梱リソース、および `shiori-host32.exe` を `cargo tauri build` で統合する構成のため、単体の `cargo install` による配布には適さない。開発・コントリビュート用途はリポジトリをクローンしてビルドする前提とする。
 - **PowerShell インストーラー（`install.ps1`・検討案）**:
-  - **位置づけ**: `winget` / `Scoop` 未導入環境でも CLI から別ドライブ展開（`-InstallDir` / `-DataDir` / `-Portable`）や `SHA256SUMS.txt` 検証付き導入を行える補助手段として検討対象とする（詳細は [windows-install-and-data-directory-study.md](../nam-spec/windows-install-and-data-directory-study.md) を参照）。
+  - **位置づけ**: `winget` / `Scoop` 未導入環境でも CLI から別ドライブ展開（`-InstallDir` / `-DataDir` / `-Portable`）や `SHA256SUMS.txt` 検証付き導入を行える補助手段として検討対象とする（詳細は [windows-install-and-data-directory-study.md](../proposals/studies/windows-install-and-data-directory-study.md) を参照）。
 
 ---
 
@@ -133,7 +133,7 @@
 ### 6.2 設計上の留意点（保護・権利・サイズ）
 
 - **同梱ゴーストへの書き込み分離**: `resource_dir` 側の初期アセットへ直接 SHIORI セーブデータ（`yaya_variable.cfg` 等）を書き込む構成は、本体アップデート時の差し替えや権限制約と競合するリスクがあるため、初期リソース（読み取り専用）と書き込み先（`app_data_dir` 等）を分離する前提とする。
-- **単一フォルダ構成への移行時**: 将来的に [windows-install-and-data-directory-study.md](../nam-spec/windows-install-and-data-directory-study.md) で検討している `%LOCALAPPDATA%\Programs\NAM` 等の SSP 型単一フォルダ構成へ移行する場合は、インストーラー／アップデーター側で `ghost/`・`balloon/`・`plugin/`・`config/` を削除・上書きしない保護境界を明示する必要がある。
+- **単一フォルダ構成への移行時**: 将来的に [windows-install-and-data-directory-study.md](../proposals/studies/windows-install-and-data-directory-study.md) で検討している `%LOCALAPPDATA%\Programs\NAM` 等の SSP 型単一フォルダ構成へ移行する場合は、インストーラー／アップデーター側で `ghost/`・`balloon/`・`plugin/`・`config/` を削除・上書きしない保護境界を明示する必要がある。
 - **ストア審査・ライセンス・サイズ管理**: 本体には最小限の自作既定アセットとライセンス文書のみを同梱し、追加ゴースト・バルーンは `.nar` やネットワーク更新でユーザー側が導入する方針を維持する（各ストアの権利・サイズ審査との衝突を防ぐため）。
 
 ---

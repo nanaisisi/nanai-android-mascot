@@ -13,7 +13,7 @@
 | Phase 3 | リンター対応・構造整理 | `deslop-please` 許容リスト削減、`cargo-coupling` 品質維持、循環依存解消、未使用コード整理、`#251` パッチ解消目標 | [deferred-implementation-plan.md](./deferred-implementation-plan.md), [strict-code-verification-system.md](./strict-code-verification-system.md) |
 | Phase 4 | 実機検証・品質保証 (QA) | Windows 実動作、Android 実機／エミュレータ（オーバーレイ・ForegroundService・R8 難読化・SD カード移動・SAF）の検証 | [deferred-implementation-plan.md](./deferred-implementation-plan.md), [packaging-and-release.md](./packaging-and-release.md) |
 | Phase 5 | 配布・公開・将来的なストア対応 | GitHub Secrets 運用、ユーザー向けガイド更新、将来的な商用署名・ストア対応 | [deferred-implementation-plan.md](./deferred-implementation-plan.md), [distribution-strategy.md](./distribution-strategy.md), [app-updater.md](./app-updater.md) |
-| Phase 6 | 規格対応の推進（長期・数か月単位） | UKADOC / SSP 互換仕様の未実装・不具合解消（`#284`, `#250`, `#248`, `#244`）を継続的に消化 | [deferred-implementation-plan.md](./deferred-implementation-plan.md), [spec-implementation-and-assurance-plan.md](../design/planning/spec-implementation-and-assurance-plan.md) |
+| Phase 6 | 規格対応の推進（長期・数か月単位） | UKADOC / SSP 互換仕様の未実装・不具合解消（`#284`, `#250`, `#248`, `#244`）を継続的に消化 | [deferred-implementation-plan.md](./deferred-implementation-plan.md), [spec-implementation-and-assurance-plan.md](./planning/spec-implementation-and-assurance-plan.md) |
 
 ---
 

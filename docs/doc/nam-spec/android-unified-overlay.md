@@ -17,7 +17,7 @@ Android オーバーレイで、メイン (scope 0) とサブキャラを 1 つ�
 
 ## 関連仕様
 
-- [android-window-architecture.md](../sensitive/android-window-architecture.md) - Android ウインドウアーキテクチャおよびオーバーレイ提供計画（個別／統合モードの位置づけ、ネイティブオーバーレイ構成、ワークエリア基準、メニュー維持方針）
+- [android-window-architecture.md](../proposals/sensitive/android-window-architecture.md) - Android ウインドウアーキテクチャおよびオーバーレイ提供計画（個別／統合モードの位置づけ、ネイティブオーバーレイ構成、ワークエリア基準、メニュー維持方針）
 
 ## 未実装・注意
 

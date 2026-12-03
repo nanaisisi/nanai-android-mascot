@@ -1,10 +1,23 @@
-# NAM 内部設計仕様・検討書目次 (`doc/nam-spec/`)
+# NAM 内部設計仕様目次 (`doc/nam-spec/`)
 
-`docs/doc/nam-spec/` 配下の Nanai Android Mascot 内部仕様・独自仕様・プラットフォーム検討書のディレクトリ目次です。各サブ仕様はディレクトリ単位の `index.md` に分割されています。テーマ別の横断目次は [topics/index.md](../topics/index.md) を参照してください。
+`docs/doc/nam-spec/` 配下の Nanai Android Mascot 内部仕様・独自仕様の目次です。全体目次は [docs/doc/index.md](../index.md) を参照してください。
 
 ---
 
-## 1. ゴースト・サーフェス (`ghost/`)
+## サブディレクトリ一覧
+
+| ディレクトリ | 役割・対象範囲 | 目次 |
+| :--- | :--- | :--- |
+| `ghost/` | ゴースト本体データ構造、`mock_nanai` 標準ゴースト、`.nar` 取り込み・アセット分離、`surfaces.txt` 描画・当たり判定、互換性ギャップ | [ghost/index.md](./ghost/index.md) |
+| `shiori-script/` | SHIORI DLL/WASM 組み込み統合、読み込みフォールバック階層、さくらスクリプト構文解析・バルーン文字送り再生 | [shiori-script/index.md](./shiori-script/index.md) |
+| `ui/` | コンテキストメニュー、サブメニューウィンドウ、シェルメニュー画像、サムネイル、サーフェス合成計画 (`CompositionPlan`) 連携 | [ui/index.md](./ui/index.md) |
+| `platform/` | 文字コード変換 (`Shift_JIS` ↔ `UTF-8`)、仮想ファイルシステム (VFS)、Android オーバーレイ・常駐サービス、WASM / JS 拡張基盤 | [platform/index.md](./platform/index.md) |
+
+---
+
+## 1. ゴースト・サーフェス ([`ghost/`](./ghost/index.md))
+
+ゴースト本体のデータ構造、`mock_nanai` 標準ゴースト、`.nar` 取り込み・アセット分離、`surfaces.txt` 描画・当たり判定、互換性ギャップなど **キャラクター定義と表示仕様** を扱うディレクトリです。
 
 | 仕様 | 概要 |
 | :--- | :--- |
@@ -16,7 +29,9 @@
 
 ---
 
-## 2. SHIORI・さくらスクリプト (`shiori-script/`)
+## 2. SHIORI・さくらスクリプト ([`shiori-script/`](./shiori-script/index.md))
+
+SHIORI DLL/WASM の組み込み統合、読み込みフォールバック階層、さくらスクリプトの構文解析・バルーン文字送り再生など **対話エンジンとスクリプト制御仕様** を扱うディレクトリです。
 
 | 仕様 | 概要 |
 | :--- | :--- |
@@ -26,7 +41,9 @@
 
 ---
 
-## 3. UI・メニュー・描画合成 (`ui/`)
+## 3. UI・メニュー・描画合成 ([`ui/`](./ui/index.md))
+
+コンテキストメニュー・サブメニューウィンドウ・シェルメニュー画像・サムネイル・サーフェス合成計画 (`CompositionPlan`) 連携など **アプリ UI と描画合成インターフェース仕様** を扱うディレクトリです。
 
 | 仕様 | 概要 |
 | :--- | :--- |
@@ -38,7 +55,9 @@
 
 ---
 
-## 4. プラットフォーム・VFS・WASM (`platform/`)
+## 4. プラットフォーム・VFS・WASM ([`platform/`](./platform/index.md))
+
+文字コード変換 (`Shift_JIS` ↔ `UTF-8`)・仮想ファイルシステム (VFS)、Android システムオーバーレイ・`ForegroundService` 常駐、WASM 化・JS 拡張基盤など **OS 依存層・I/O・実行基盤仕様** を扱うディレクトリです。
 
 | 仕様 | 概要 |
 | :--- | :--- |
@@ -48,19 +67,15 @@
 
 ---
 
-## 5. 互換実装計画 (`compatibility-implementation-plan/`)
+## 5. NAM 独自仕様（ルート直下）
 
-| 仕様 | 概要 |
-| :--- | :--- |
-| [compatibility-implementation-plan](./compatibility-implementation-plan/index.md) | 互換実装計画仕様 |
+特定の 1 サブシステムに収まらないアプリ横断の NAM 独自仕様を配置します。
+
+| ファイル | 区分 | 概要 |
+| :--- | :--- | :--- |
+| [android-unified-overlay.md](./android-unified-overlay.md) | 機能仕様 | Android 全キャラ単一ウインドウ統合表示（opt-in） |
 
 ---
 
-## 6. NAM 独自仕様・検討書（ルート直下）
-
-| 文書 | 区分 | 概要 |
-| :--- | :--- | :--- |
-| [android-unified-overlay.md](./android-unified-overlay.md) | 機能仕様 | Android 全キャラ単一ウインドウ統合表示（opt-in） |
-| [windows-install-and-data-directory-study.md](./windows-install-and-data-directory-study.md) | 検討案（未決定） | Windows 配置先・`UserDataRoot` 分離・マルチドライブ・`install.ps1` 検討 |
-
-> 破壊的変更・OS 制約・操作体系刷新を伴う要慎重検討文書は [sensitive/index.md](../sensitive/index.md) へ分離しました。
+> - 未決定の検討書（`windows-install-and-data-directory-study.md` 等）および要慎重検討文書は [proposals/index.md](../proposals/index.md) へ分離しました。
+> - 過去の 15 並列互換実装計画シリーズ（`compatibility-implementation-plan/`）は [archive/index.md](../archive/index.md) へ退避しました。

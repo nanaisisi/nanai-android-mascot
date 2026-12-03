@@ -25,7 +25,7 @@
   - [x] 設定画面「フォルダ」タブおよび `get_user_data_root` / `set_user_data_root` 実装（[config.rs](../../../src-tauri/src/commands/config.rs), [settings-templates.ts](../../../ui/ts/ui/templates/settings-templates.ts)）
   - [ ] ゴースト／バルーンのインストール・更新・アンインストール経路で残存している直書きパスやクロスドライブ移動エッジケース（移動先既存時のマージ・ロールバック等）を点検する
   - [ ] ポータブルモード（`.portable` / `userData/` 同階層配置）と通常版の切り替え動作を Windows 実機で確認する
-  - [ ] （検討事項確定後）[windows-install-and-data-directory-study.md](../nam-spec/windows-install-and-data-directory-study.md) の配置方針を確定し、必要なら NSIS の既定インストール先・保護ルールを `tauri.conf.json` へ反映する
+  - [ ] （検討事項確定後）[windows-install-and-data-directory-study.md](../proposals/studies/windows-install-and-data-directory-study.md) の配置方針を確定し、必要なら NSIS の既定インストール先・保護ルールを `tauri.conf.json` へ反映する
 
 ---
 
@@ -33,7 +33,7 @@
 
 - **目的**: アプリ内の著作権・サードパーティライセンス表示を最新化し、タスクバー・アプリ状態保存の不具合を解消する。
 - **主な作業**:
-  - [ ] `#282` [license-display-study.md](../design/ui/license-display-study.md) の検討内容に沿い、ライセンス表示モーダルおよび同梱ファイル（`THIRD-PARTY-NOTICES.md` / `LICENSE-3RD-PARTY.html`）の内容を `npm run generate:licenses` で最新化する（新規追加した `tauri-plugin-updater` 等を含む）
+  - [ ] `#282` [license-display-study.md](../proposals/studies/license-display-study.md) の検討内容に沿い、ライセンス表示モーダルおよび同梱ファイル（`THIRD-PARTY-NOTICES.md` / `LICENSE-3RD-PARTY.html`）の内容を `npm run generate:licenses` で最新化する（新規追加した `tauri-plugin-updater` 等を含む）
   - [ ] `#270` Save Taskbar App（タスクバー・ウィンドウ状態保存の不具合／改善）の修正と動作確認を行う
 
 ---

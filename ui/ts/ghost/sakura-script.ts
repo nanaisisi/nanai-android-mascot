@@ -347,32 +347,121 @@ export class SakuraScriptPlayer {
 		return null;
 	}
 
-	private getBalloonElements(app: CommandHandlerApp | null, scope: number) {
-		const textEl =
-			scope === 0
-				? app?.elements?.balloonText || this.getDocElement("balloon-text")
-				: scope === 1
-					? app?.elements?.keroBalloonText ||
-						this.getDocElement("kero-balloon-text")
-					: this.getDocElement(`char-balloon-text-${scope}`) ||
-						app?.elements?.balloonText ||
-						this.getDocElement("balloon-text");
-		const dispEl =
-			scope === 0
-				? app?.elements?.balloonDisplay || this.getDocElement("balloon-display")
-				: scope === 1
-					? app?.elements?.keroBalloonDisplay ||
-						this.getDocElement("kero-balloon-display")
-					: this.getDocElement(`char-balloon-display-${scope}`) ||
-						app?.elements?.balloonDisplay ||
-						this.getDocElement("balloon-display");
-		const slotEl =
-			scope === 0
-				? app?.elements?.sakuraSlot || this.getDocElement("sakura-slot")
-				: scope === 1
-					? app?.elements?.keroSlot || this.getDocElement("kero-slot")
-					: this.getDocElement(`char-slot-${scope}`);
+	private ensureDynamicScopeBalloonElements(
+		app: CommandHandlerApp | null,
+		scope: number,
+	) {
+		if (typeof document === "undefined") {
+			return { textEl: null, dispEl: null, slotEl: null };
+		}
+		let slotEl = this.getDocElement(`char-slot-${scope}`);
+		let dispEl = this.getDocElement(`char-balloon-display-${scope}`);
+		let textEl = this.getDocElement(`char-balloon-text-${scope}`);
+		if (!slotEl && typeof document.createElement === "function") {
+			const mainDisplay =
+				document.querySelector(".main-display") ||
+				document.querySelector(".container");
+			if (mainDisplay) {
+				slotEl = document.createElement("div");
+				slotEl.id = `char-slot-${scope}`;
+				slotEl.className = `character-slot char-slot-${scope}`;
+				slotEl.style.display = isOverlayWindow() ? "none" : "flex";
+
+				dispEl = document.createElement("div");
+				dispEl.id = `char-balloon-display-${scope}`;
+				dispEl.className = `balloon-display char-balloon-${scope}`;
+				dispEl.style.display = "none";
+				dispEl.innerHTML = `<div class="balloon"><div class="balloon-text" id="char-balloon-text-${scope}"></div></div>`;
+				slotEl.appendChild(dispEl);
+
+				const containerEl = document.createElement("div");
+				containerEl.id = `char-display-${scope}`;
+				containerEl.className = `ghost-display char-display-${scope}`;
+				const charDiv = document.createElement("div");
+				charDiv.className = "ghost-character";
+				charDiv.id = `char-character-${scope}`;
+				const placeholderEl = document.createElement("span");
+				placeholderEl.id = `char-placeholder-${scope}`;
+				placeholderEl.className = "character-placeholder";
+				charDiv.appendChild(placeholderEl);
+				containerEl.appendChild(charDiv);
+				slotEl.appendChild(containerEl);
+				mainDisplay.appendChild(slotEl);
+
+				textEl = this.getDocElement(`char-balloon-text-${scope}`);
+				try {
+					(
+						app as unknown as {
+							setupGhostInteractions?: (el: HTMLElement, s: number) => void;
+						}
+					)?.setupGhostInteractions?.(containerEl, scope);
+				} catch (_e) {}
+			}
+		}
 		return { textEl, dispEl, slotEl };
+	}
+
+	private getBalloonElements(app: CommandHandlerApp | null, scope: number) {
+		if (scope === 0) {
+			return {
+				textEl:
+					app?.elements?.balloonText || this.getDocElement("balloon-text"),
+				dispEl:
+					app?.elements?.balloonDisplay ||
+					this.getDocElement("balloon-display"),
+				slotEl: app?.elements?.sakuraSlot || this.getDocElement("sakura-slot"),
+			};
+		}
+		if (scope === 1) {
+			return {
+				textEl:
+					app?.elements?.keroBalloonText ||
+					this.getDocElement("kero-balloon-text"),
+				dispEl:
+					app?.elements?.keroBalloonDisplay ||
+					this.getDocElement("kero-balloon-display"),
+				slotEl: app?.elements?.keroSlot || this.getDocElement("kero-slot"),
+			};
+		}
+		const textEl = this.getDocElement(`char-balloon-text-${scope}`);
+		const dispEl = this.getDocElement(`char-balloon-display-${scope}`);
+		const slotEl = this.getDocElement(`char-slot-${scope}`);
+		if (textEl && dispEl && slotEl) {
+			return { textEl, dispEl, slotEl };
+		}
+		return this.ensureDynamicScopeBalloonElements(app, scope);
+	}
+
+	private getBalloonElements(app: CommandHandlerApp | null, scope: number) {
+		if (scope === 0) {
+			return {
+				textEl:
+					app?.elements?.balloonText || this.getDocElement("balloon-text"),
+				dispEl:
+					app?.elements?.balloonDisplay ||
+					this.getDocElement("balloon-display"),
+				slotEl:
+					app?.elements?.sakuraSlot || this.getDocElement("sakura-slot"),
+			};
+		}
+		if (scope === 1) {
+			return {
+				textEl:
+					app?.elements?.keroBalloonText ||
+					this.getDocElement("kero-balloon-text"),
+				dispEl:
+					app?.elements?.keroBalloonDisplay ||
+					this.getDocElement("kero-balloon-display"),
+				slotEl: app?.elements?.keroSlot || this.getDocElement("kero-slot"),
+			};
+		}
+		const textEl = this.getDocElement(`char-balloon-text-${scope}`);
+		const dispEl = this.getDocElement(`char-balloon-display-${scope}`);
+		const slotEl = this.getDocElement(`char-slot-${scope}`);
+		if (textEl && dispEl && slotEl) {
+			return { textEl, dispEl, slotEl };
+		}
+		return this.ensureDynamicScopeBalloonElements(app, scope);
 	}
 
 	private appendTextToBalloon(

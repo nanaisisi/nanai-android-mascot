@@ -714,5 +714,30 @@ export async function setAppCacheValue(
 	} catch (_err) {}
 }
 
+/**
+ * アプリを再起動する（tauri-plugin-process の relaunch を優先し、restart_app コマンドへフォールバック）
+ */
+export async function restartApplication(): Promise<void> {
+	if (!isTauriAvailable()) return;
+	try {
+		const { relaunch } = await import("@tauri-apps/plugin-process");
+		await relaunch();
+		return;
+	} catch (_err) {}
+	await invoke("restart_app").catch((err) => {
+		console.warn("restartApplication failed:", err);
+	});
+}
+
+if (
+	isTauriAvailable() &&
+	!isOverlayIpcAvailable() &&
+	Boolean((globalThis as { __TAURI__?: unknown }).__TAURI__)
+) {
+	void import("@tauri-apps/plugin-log")
+		.then(({ attachConsole }) => attachConsole())
+		.catch(() => {});
+}
+
 (globalThis as unknown as Record<string, unknown>).__NANAI_IPC_QUEUE_STATS__ =
 	ipcQueueStats;

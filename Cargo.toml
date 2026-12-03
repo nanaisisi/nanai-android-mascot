@@ -6,6 +6,7 @@ members = [
     "crates/nanai-surface",
     "crates/nanai-shiori-vm",
     "crates/nanai-vfs",
+    "crates/tauri-plugin-android-overlay",
 ]
 resolver = "2"
 
@@ -16,6 +17,7 @@ tauri-build = "2.8.0"
 tauri-plugin-opener = "2.7.3"
 tauri-plugin-dialog = "2.9.0"
 tauri-plugin-updater = "2.14.1"
+tauri-plugin-android-overlay = { path = "crates/tauri-plugin-android-overlay" }
 tauri-specta = "=2.0.0-rc.29"
 specta-typescript = "=0.0.15"
 specta = "=2.0.0-rc.28"

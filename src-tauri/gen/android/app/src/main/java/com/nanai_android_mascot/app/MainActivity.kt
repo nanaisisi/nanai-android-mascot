@@ -16,6 +16,7 @@ import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.nanai_android_mascot.plugin.overlay.AndroidOverlayPlugin
 import java.io.File
 import java.lang.ref.WeakReference
 
@@ -32,6 +33,7 @@ class MainActivity : TauriActivity() {
     super.onCreate(savedInstanceState)
     applyOsWallpaperBackground()
     currentActivity = WeakReference(this)
+    AndroidOverlayPlugin.hostBridge = overlayHostBridge
     requestNotificationPermission()
     requestOverlayPermission()
   }
@@ -99,7 +101,28 @@ class MainActivity : TauriActivity() {
     window.decorView.setBackgroundColor(Color.TRANSPARENT)
   }
 
+  private val overlayHostBridge = object : AndroidOverlayPlugin.OverlayHostBridge {
+    override fun setupForegroundService(enabled: Boolean) {
+      this@MainActivity.setupForegroundService(enabled)
+    }
+
+    override fun updateOverlayTransparency(alpha: Float) {
+      NanaiForegroundService.getInstance()?.updateOverlayTransparency(alpha)
+    }
+
+    override fun updateClickThrough(enabled: Boolean) {
+      NanaiForegroundService.getInstance()?.updateClickThrough(enabled)
+    }
+
+    override fun updateOverlaySize(width: Int, height: Int) {
+      NanaiForegroundService.getInstance()?.updateOverlaySize(width, height)
+    }
+  }
+
   override fun onDestroy() {
+    if (AndroidOverlayPlugin.hostBridge === overlayHostBridge) {
+      AndroidOverlayPlugin.hostBridge = null
+    }
     if (currentActivity?.get() === this) {
       currentActivity = null
     }

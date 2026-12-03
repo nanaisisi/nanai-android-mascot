@@ -50,7 +50,7 @@
 | `log` | Desktop / Mobile | **移行済み** | `common/logging.rs` と `frontend_log.rs` を統一。 | CLI の `--quiet` / `--log-level=` を `current_log_level_filter()` で反映。 |
 | `deep-link` | Desktop / Mobile | **移行済み** | `setup/mod.rs` の `get_current()` / `on_open_url()` で受信。 | OS 側のスキーム登録失敗時も起動継続するよう `let _ = register_all()` としている。 |
 | `single-instance` | Desktop | **移行済み** | `--bootunlock` 無効時のみ有効化し、起動引数 URI を転送。 | SSP 互換 Mutex（`fmo.rs`）は他ベースウェアとの相互検出用に維持。 |
-| `fs` | Desktop / Mobile | **配線済み** | `host-bridge.ts` からの利用経路を補完。 | 外部任意パスを読む場合は `fs:scope-*` または `persisted-scope` の設計が必要。 |
+| `fs` | Desktop / Mobile | **導入・活用済み** | `host-bridge.ts` の `readFile` および `saveTextFileWithDialog`（ログエクスポートの `writeTextFile`）で利用。 | 外部任意パスを読む場合は `persisted-scope` と併用。 |
 | `cli` | Desktop | **配線整理済み** | `clap` との二重管理を将来的に統一するか判断。 | `--offline-dump` 等のプリ GUI 終了処理には `clap` 維持が必須。 |
 | `opener` | Desktop / Mobile | **導入・共通化済み** | GUI 起動後の URL（`openExternalUrl` 経由で `\![open,browser]` / `help` / `\q` ジャンプ対応）・フォルダオープンで利用中。 | プリ GUI の `--help-url` は `std::process::Command` 維持。 |
 | `dialog` | Desktop / Mobile | **導入・共通化済み** | ファイル選択に加え、`confirmAppDialog` / `showAppMessageDialog` を経由してバルーン切替・設定初期化等の確認ダイアログへ利用中。 | Android でのパス URI 解決は引き続き検証が必要。 |

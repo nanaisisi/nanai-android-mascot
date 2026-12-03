@@ -21,6 +21,7 @@ import {
 	openExternalUrl,
 	openLocalPath,
 	restartApplication,
+	saveTextFileWithDialog,
 	sendAppNotification,
 	setAppCacheValue,
 	showAppMessageDialog,
@@ -275,6 +276,7 @@ test("plugin wrapper helpers fallback safely in non-Tauri environments", async (
 		await setAppCacheValue("test_cache_key", { ok: true });
 		assert.equal(await getAppCacheValue(""), null);
 		await restartApplication();
+		assert.equal(await saveTextFileWithDialog("debug.txt", "log"), false);
 	} finally {
 		globalThis.confirm = origConfirm;
 		globalThis.alert = origAlert;

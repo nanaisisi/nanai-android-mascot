@@ -145,6 +145,7 @@ jobs:
           cp -r assets/balloon/nam_vertical "$PORTABLE_DIR/balloon/"
           7z a -tzip "stage_release/nanai-android-mascot-${VERSION}-windows-x86_64-portable.zip" "$PORTABLE_DIR"
           rm -rf "$RUNNER_TEMP/portable"
+          cp install.ps1 stage_release/install.ps1
 
           ls -la stage_release/
 

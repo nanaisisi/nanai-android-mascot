@@ -61,6 +61,14 @@ pub struct CliArgs {
     #[arg(long = "version", short = 'V')]
     pub version: bool,
 
+    /// Check for application updates and exit
+    #[arg(long = "check-update")]
+    pub check_update: bool,
+
+    /// Check and install application updates and exit
+    #[arg(long = "update")]
+    pub update: bool,
+
     /// Execute x-ukagaka-link: URL
     #[arg(long = "ukagaka-link", short = 'm', value_name = "URL")]
     pub ukagaka_link: Vec<String>,
@@ -247,8 +255,11 @@ fn convert_cli_args(cli: CliArgs) -> StartupOptions {
     });
 
     let mut install_nars = cli.install;
+    let mut update = cli.update;
     for raw in cli.positional_files {
-        if let Some(nar_path) = crate::commands::web::extract_local_nar_path(&raw) {
+        if raw.eq_ignore_ascii_case("update") {
+            update = true;
+        } else if let Some(nar_path) = crate::commands::web::extract_local_nar_path(&raw) {
             install_nars.push(nar_path);
         }
     }
@@ -261,6 +272,8 @@ fn convert_cli_args(cli: CliArgs) -> StartupOptions {
         ghosts: cli.ghost,
         help,
         version: cli.version,
+        check_update: cli.check_update,
+        update,
         ukagaka_links: cli.ukagaka_link,
         install_nars,
         ssf_files: cli.ssf,
@@ -539,5 +552,19 @@ mod tests {
     fn test_parse_positional_nar_args() {
         let opts = parse_args([r"C:\downloads\sample.nar", r"C:\downloads\ignore.txt"]);
         assert_eq!(opts.install_nars, vec![r"C:\downloads\sample.nar"]);
+    }
+
+    #[test]
+    fn test_parse_update_cli_flags() {
+        let check = parse_args(["--check-update"]);
+        assert!(check.check_update);
+        assert!(!check.update);
+
+        let flag_update = parse_args(["--update"]);
+        assert!(flag_update.update);
+        assert!(!flag_update.check_update);
+
+        let subcmd_update = parse_args(["update"]);
+        assert!(subcmd_update.update);
     }
 }

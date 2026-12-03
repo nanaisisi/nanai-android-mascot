@@ -1,7 +1,7 @@
 # SSP ウィンドウ・スナップ機能および位置リセット仕様 (Window Snap & Position Reset Specification)
 
 - **規格**: [ukadoc-ssp/functions/window](https://ukatech.shillest.net/ukadoc-ssp/) / [SSP ショートカット一覧 (`functions/shortcut.md`)](../../../../ukadoc-ssp/functions/shortcut.md) / SSP デスクトップスナップ・ウインドウ配置規約
-- **関連ドキュメント**: [`docs/spec/ukadoc-ssp/functions/shortcut.md`](../../../../spec/ukadoc-ssp/functions/shortcut.md) / [`platform-compliance.md`](../../../compliance/platform-compliance.md)
+- **関連ドキュメント**: [`docs/spec/ukadoc-ssp/functions/shortcut.md`](../../../../spec/ukadoc-ssp/functions/shortcut.md) / [`platform-compliance.md`](../../../compliance/ssp-platform/platform-compliance.md)
 - **検索語**: `resetPosition` / `reset_character_positions` / `reset_balloon_positions` / `calculateWindowSnap` / `#coord-popup`
 - **対応状況**: ✅ 対応済
 

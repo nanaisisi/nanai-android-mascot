@@ -248,6 +248,27 @@ export const menuMethods = {
 		const syncSeq = (app._menuSyncSeq ?? 0) + 1;
 		app._menuSyncSeq = syncSeq;
 
+		const shellScale =
+			Number.parseInt(
+				String(
+					(app as unknown as { settings?: Record<string, unknown> }).settings
+						?.shellScale ??
+						localStorage.getItem("nanai_shell_scale") ??
+						"100",
+				),
+				10,
+			) || 100;
+		const balloonScale =
+			Number.parseInt(
+				String(
+					(app as unknown as { settings?: Record<string, unknown> }).settings
+						?.balloonScale ??
+						localStorage.getItem("nanai_balloon_scale") ??
+						"100",
+				),
+				10,
+			) || 100;
+
 		const dispatchSyncPayload = (
 			shioriMenuTheme?: Record<string, string>,
 			isFollowUp = false,
@@ -264,6 +285,8 @@ export const menuMethods = {
 					recentGhosts,
 					plugins: app.availablePlugins || [],
 					captions: app.cachedMenuCaptions || {},
+					shellScale,
+					balloonScale,
 				});
 				if (!isFollowUp) {
 					emit("sync-theme", app.currentBalloonTheme);
@@ -299,6 +322,8 @@ export const menuMethods = {
 						recentGhosts,
 						plugins: app.availablePlugins || [],
 						captions: app.cachedMenuCaptions || {},
+						shellScale,
+						balloonScale,
 					},
 					"*",
 				);

@@ -1,0 +1,15 @@
+[package]
+name = "tauri-plugin-android-overlay"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+links = "tauri-plugin-android-overlay"
+
+[dependencies]
+tauri = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

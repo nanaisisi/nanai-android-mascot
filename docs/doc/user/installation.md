@@ -107,7 +107,7 @@
 > **コミュニティ・既存互換ベースウェア**:  
 >
 > - 伺かの主要 SHIORI や技術仕様については、公式的な開発コミュニティ **[Ukagaka Tech Team (ukatech)](https://ukatech.shillest.net/)** を参照してください。
-> - Android 環境ですでに広く利用されている既存互換アプリとしては **[Ukadroid（伺か for Android）](https://play.google.com/store/apps/details?id=com.hiro.ukadroid)** が Google Play にて提供されています。
+> - Android 環境で既存の互換ベースウェアを利用する場合は **[pono-droid](https://github.com/ukagaka-irono/pono-droid)** が推奨されるほか、Google Play にて提供されている **[Ukadroid（伺か for Android）](https://play.google.com/store/apps/details?id=com.hiro.ukadroid)** や、先行する Android 向け互換アプリとして **[Nanidroid](https://play.google.com/store/apps/details?id=com.cattailsw.nanidroid)**（[GitHub](https://github.com/xCatG/Nanidroid) / CatTail Software、2012/05/16 リリース）もあります。
 
 #### 方法2: ソースからビルド（Android）
 

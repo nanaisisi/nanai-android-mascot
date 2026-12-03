@@ -61,6 +61,18 @@ body.is-android-overlay .character-slot.kero-slot {
 	display: none;
 }
 
+body.is-android-overlay .ghost-display {
+	max-width: 100vw;
+	max-height: 100vh;
+}
+
+body.is-android-overlay .ghost-character img,
+body.is-android-overlay .character-placeholder img {
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+}
+
 .character-slot.is-dragging {
 	transition: none;
 	opacity: 1;
@@ -744,4 +756,20 @@ body.is-android-overlay .balloon {
 	background-size: contain;
 	vertical-align: middle;
 	margin: 0 2px;
+}
+
+.balloon-inline-image {
+	display: inline-block;
+	vertical-align: middle;
+	max-width: 100%;
+	height: auto;
+	pointer-events: none;
+}
+
+.balloon-pos-image {
+	position: absolute;
+	max-width: 100%;
+	height: auto;
+	pointer-events: none;
+	z-index: 1;
 }

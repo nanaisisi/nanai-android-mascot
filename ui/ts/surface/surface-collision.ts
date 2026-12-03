@@ -15,6 +15,7 @@ import {
 import {
 	collisionContains,
 	collisionRecord,
+	defaultSurfaceIdFallback,
 	type RawCollisionArea,
 } from "./shell-manifest.js";
 
@@ -296,7 +297,7 @@ export const surfaceCollisionMethods = {
 				? String(surfaceId)
 				: String(
 						this.currentSurfaceIdFor?.(scopeId) ??
-							(scopeId === 0 ? 0 : scopeId * 10),
+							defaultSurfaceIdFallback(scopeId),
 					);
 		const colList = collectSurfaceCollisions(this, sid);
 		const iconRect = Array.isArray(this.iconRects?.[sid])
@@ -415,7 +416,7 @@ export const surfaceCollisionMethods = {
 				? String(surfaceId)
 				: String(
 						this.currentSurfaceIdFor?.(scopeId) ??
-							(scopeId === 0 ? 0 : scopeId * 10),
+							defaultSurfaceIdFallback(scopeId),
 					);
 
 		const colList = this.collisions?.[sid] || this.collisions?.default || [];

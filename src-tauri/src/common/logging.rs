@@ -37,10 +37,34 @@ fn parse_log_level(value: &str) -> Option<LogLevel> {
     }
 }
 
+pub fn current_log_level_filter() -> log::LevelFilter {
+    match LOG_LEVEL.get().copied().unwrap_or(LogLevel::Info) {
+        LogLevel::Off => log::LevelFilter::Off,
+        LogLevel::Error => log::LevelFilter::Error,
+        LogLevel::Warn => log::LevelFilter::Warn,
+        LogLevel::Info => log::LevelFilter::Info,
+        LogLevel::Debug => log::LevelFilter::Debug,
+        LogLevel::Trace => log::LevelFilter::Trace,
+    }
+}
+
+pub fn build_tauri_log_plugin<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    tauri_plugin_log::Builder::new()
+        .level(current_log_level_filter())
+        .build()
+}
+
 pub fn log_print(level: LogLevel, message: fmt::Arguments<'_>) {
     let configured = LOG_LEVEL.get().copied().unwrap_or(LogLevel::Info);
     if level <= configured && level != LogLevel::Off {
-        std::eprintln!("{message}");
+        match level {
+            LogLevel::Error => log::error!("{message}"),
+            LogLevel::Warn => log::warn!("{message}"),
+            LogLevel::Info => log::info!("{message}"),
+            LogLevel::Debug => log::debug!("{message}"),
+            LogLevel::Trace => log::trace!("{message}"),
+            LogLevel::Off => {}
+        }
     }
 }
 

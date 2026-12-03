@@ -1,6 +1,6 @@
 # dev/ownerdraw.md 規格対応文書
 
-- **参照規格**: [ukadoc-spec/dev/ownerdraw.md](../../../../ukadoc-spec/dev/ownerdraw.md) (オーナードローメニュー)
+- **参照規格**: [ukadoc-spec/dev/ownerdraw.md](../../../ukadoc-spec/dev/ownerdraw.md) (オーナードローメニュー)
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

@@ -16,6 +16,7 @@ import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.nanai_android_mascot.plugin.overlay.AndroidOverlayPlugin
 import java.io.File
 import java.lang.ref.WeakReference
 
@@ -32,6 +33,7 @@ class MainActivity : TauriActivity() {
     super.onCreate(savedInstanceState)
     applyOsWallpaperBackground()
     currentActivity = WeakReference(this)
+    AndroidOverlayPlugin.hostBridge = overlayHostBridge
     requestNotificationPermission()
     requestOverlayPermission()
   }
@@ -99,7 +101,84 @@ class MainActivity : TauriActivity() {
     window.decorView.setBackgroundColor(Color.TRANSPARENT)
   }
 
+  private val overlayHostBridge = object : AndroidOverlayPlugin.OverlayHostBridge {
+    override fun setupForegroundService(enabled: Boolean) {
+      this@MainActivity.setupForegroundService(enabled)
+    }
+
+    override fun updateOverlayTransparency(alpha: Float) {
+      NanaiForegroundService.getInstance()?.updateOverlayTransparency(alpha)
+    }
+
+    override fun updateClickThrough(enabled: Boolean) {
+      NanaiForegroundService.getInstance()?.updateClickThrough(enabled)
+    }
+
+    override fun updateOverlaySize(width: Int, height: Int) {
+      NanaiForegroundService.getInstance()?.updateOverlaySize(width, height)
+    }
+
+    override fun showMenu(x: Double, y: Double, scope: Int) {
+      NanaiForegroundService.getInstance()?.showMenuOverlay(x, y, scope)
+    }
+
+    override fun hideMenu() {
+      NanaiForegroundService.getInstance()?.hideMenuOverlay()
+    }
+
+    override fun resizeMenu(width: Double, height: Double) {
+      NanaiForegroundService.getInstance()?.resizeMenuOverlay(width, height)
+    }
+
+    override fun showSubmenu(menuType: String, x: Double, y: Double, width: Double, height: Double) {
+      NanaiForegroundService.getInstance()?.showSubmenuOverlay(menuType, x, y, width, height)
+    }
+
+    override fun hideSubmenu() {
+      NanaiForegroundService.getInstance()?.hideSubmenuOverlay()
+    }
+
+    override fun resizeSubmenu(width: Double, height: Double) {
+      NanaiForegroundService.getInstance()?.resizeSubmenuOverlay(width, height)
+    }
+
+    override fun hideOverlay() {
+      NanaiForegroundService.getInstance()?.setOverlayVisible(false)
+    }
+
+    override fun stopAndExit() {
+      NanaiForegroundService.stopAndExitFromNative()
+    }
+
+    override fun showBalloon(scopeId: Int, payloadJson: String, width: Double, height: Double) {
+      NanaiForegroundService.getInstance()?.showBalloonOverlay(scopeId, payloadJson, width, height)
+    }
+
+    override fun hideBalloon(scopeId: Int) {
+      NanaiForegroundService.getInstance()?.hideBalloonOverlay(scopeId)
+    }
+
+    override fun resizeBalloon(scopeId: Int, width: Double, height: Double) {
+      NanaiForegroundService.getInstance()?.resizeBalloonOverlay(scopeId, width, height)
+    }
+
+    override fun showSubchar(scopeId: Int, width: Double, height: Double) {
+      NanaiForegroundService.getInstance()?.showSubcharOverlay(scopeId, width, height)
+    }
+
+    override fun hideSubchar(scopeId: Int) {
+      NanaiForegroundService.getInstance()?.hideSubcharOverlay(scopeId)
+    }
+
+    override fun dispatchOverlayEvent(eventName: String, payloadJson: String) {
+      NanaiForegroundService.getInstance()?.dispatchOverlayEvent(eventName, payloadJson)
+    }
+  }
+
   override fun onDestroy() {
+    if (AndroidOverlayPlugin.hostBridge === overlayHostBridge) {
+      AndroidOverlayPlugin.hostBridge = null
+    }
     if (currentActivity?.get() === this) {
       currentActivity = null
     }

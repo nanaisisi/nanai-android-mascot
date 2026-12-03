@@ -4,6 +4,7 @@ import {
 	emit,
 	isTauriAvailable,
 } from "../core/tauri-helper.js";
+import { defaultSurfaceIdFallback } from "./shell-manifest.js";
 
 export interface SurfaceManagerInterface {
 	processChromaKey?: (src: string, pnaSrc: string | null) => Promise<string>;
@@ -219,7 +220,7 @@ export async function applySurfaceImageToDom(
 	return transparentSrc;
 }
 
-function resolveSurfaceIdForScope(
+export function resolveSurfaceIdForScope(
 	sm: Record<string, unknown> | undefined,
 	scopeId: number,
 	surfaceId?: number | string | null,
@@ -247,7 +248,10 @@ function resolveSurfaceIdForScope(
 	if (scopeId === 1) {
 		return (sm?.keroSurfaceId as number | string | undefined) ?? 10;
 	}
-	return scopeId * 10;
+	if (typeof sm?.resolveDefaultSurfaceId === "function") {
+		return (sm.resolveDefaultSurfaceId as (s: number) => number)(scopeId);
+	}
+	return defaultSurfaceIdFallback(scopeId);
 }
 
 export function renderCollisionOverlayForScope(

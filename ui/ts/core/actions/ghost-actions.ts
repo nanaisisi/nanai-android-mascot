@@ -4,7 +4,12 @@
  */
 import { applyCharacterScaleToDom } from "../app-settings.js";
 import { AppConfig } from "../config.js";
-import { invoke, isOverlayWindow, isTauriAvailable } from "../tauri-helper.js";
+import {
+	frontendLog,
+	invoke,
+	isOverlayWindow,
+	isTauriAvailable,
+} from "../tauri-helper.js";
 
 export { installGhostFromMenuImpl } from "./ghost-install-action.js";
 
@@ -70,17 +75,7 @@ export const ghostActions = {
 		try {
 			const removed = await invoke("uninstall_ghost", { ghostName: name });
 			if (!removed) return;
-			console.log(`🗑️ ゴーストアンインストール: ${name} (removed=${removed})`);
-			(
-				this as unknown as import("../../../main.js").NanaiAndroidMascotApp
-			).showBalloon(`ゴースト「${name}」を削除しました`);
-			setTimeout(
-				() =>
-					(
-						this as unknown as import("../../../main.js").NanaiAndroidMascotApp
-					).hideBalloon(),
-				2500,
-			);
+			frontendLog(`🗑️ ゴーストアンインストール: ${name} (removed=${removed})`);
 			await gc.scanGhosts?.();
 			const next = (gc.ghosts || []).find(
 				(g: { name?: string }) => g.name !== name,
@@ -91,17 +86,7 @@ export const ghostActions = {
 				await gc.selectGhost?.(AppConfig.paths.fallbackGhostName);
 			}
 		} catch (err) {
-			console.error("🗑️ アンインストール失敗:", err);
-			(
-				this as unknown as import("../../../main.js").NanaiAndroidMascotApp
-			).showBalloon(`アンインストールに失敗しました: ${err}`);
-			setTimeout(
-				() =>
-					(
-						this as unknown as import("../../../main.js").NanaiAndroidMascotApp
-					).hideBalloon(),
-				3000,
-			);
+			frontendLog(`🗑️ アンインストール失敗: ${err}`, "error");
 		}
 	},
 
@@ -201,6 +186,9 @@ export const ghostActions = {
 				String(scalePercent);
 			(app as { saveSettings?: () => void }).saveSettings?.();
 		}
+		try {
+			localStorage.setItem("nanai_shell_scale", String(scalePercent));
+		} catch (_e) {}
 		applyCharacterScaleToDom(app, scalePercent);
 		if (isOverlayWindow() && app.elements?.ghostDisplay) {
 			const fitW = Math.round(
@@ -217,10 +205,14 @@ export const ghostActions = {
 			}
 		}
 		if (isTauriAvailable()) {
-			invoke("set_character_scale", { scalePercent }).catch(() => {});
+			invoke("set_character_scale", {
+				scale_percent: scalePercent,
+				scalePercent,
+				scale: scalePercent / 100,
+			}).catch(() => {});
 		}
-		app.showBalloon(`シェル倍率を ${scalePercent}% に変更しました`);
-		setTimeout(() => app.hideBalloon(), 1500);
+		(app as { syncMenuGhosts?: () => void }).syncMenuGhosts?.();
+		frontendLog(`🔍 シェル倍率を変更: ${scalePercent}%`);
 	},
 
 	minimizeApp() {

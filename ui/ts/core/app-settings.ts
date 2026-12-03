@@ -7,6 +7,39 @@ import {
 	isTauriAvailable,
 } from "./tauri-helper.js";
 
+export function computeCharacterBaseFitScale(
+	sakuraNaturalHeight: number,
+): number {
+	return sakuraNaturalHeight > 0
+		? Math.min(1.5, 360 / sakuraNaturalHeight)
+		: 1.0;
+}
+
+export function computeScaledCharacterSize(
+	naturalWidth: number,
+	naturalHeight: number,
+	scaleFactorOrPercent: number,
+	sakuraNaturalHeight = 0,
+	minSize = 48,
+): { width: number; height: number } {
+	const factor =
+		scaleFactorOrPercent > 10
+			? scaleFactorOrPercent / 100
+			: scaleFactorOrPercent;
+	const safeFactor = Number.isFinite(factor) && factor > 0 ? factor : 1.0;
+	const baseFitScale = computeCharacterBaseFitScale(sakuraNaturalHeight);
+	return {
+		width: Math.max(
+			minSize,
+			Math.round(naturalWidth * baseFitScale * safeFactor),
+		),
+		height: Math.max(
+			minSize,
+			Math.round(naturalHeight * baseFitScale * safeFactor),
+		),
+	};
+}
+
 /**
  * シングルページ/オーバーレイ上で全キャラクター表示枠を実寸比率＋シェル倍率で統一サイズ調整する
  */
@@ -15,10 +48,22 @@ export function applyCharacterScaleToDom(
 	explicitScalePercent?: number,
 ): void {
 	if (typeof document === "undefined") return;
+	const readFallbackScale = (key: string): string | null => {
+		try {
+			const val = localStorage.getItem(key);
+			return val && val.trim().length > 0 ? val.trim() : null;
+		} catch (_e) {
+			return null;
+		}
+	};
 	const scalePercent =
 		explicitScalePercent ??
 		(parseInt(
-			String((app.settings?.shellScale as string | number) ?? "100"),
+			String(
+				(app.settings?.shellScale as string | number | undefined) ??
+					readFallbackScale("nanai_shell_scale") ??
+					"100",
+			),
 			10,
 		) ||
 			100);
@@ -33,8 +78,14 @@ export function applyCharacterScaleToDom(
 			? document.querySelector<HTMLImageElement>("#sakura-placeholder img")
 			: null;
 	const sakuraNaturalH = sakuraImg?.naturalHeight ?? 0;
-	const baseFitScale =
-		sakuraNaturalH > 0 ? Math.min(1.5, 360 / sakuraNaturalH) : 1.0;
+	if (sakuraNaturalH > 0) {
+		try {
+			localStorage.setItem(
+				"nanai_sakura_natural_height",
+				String(sakuraNaturalH),
+			);
+		} catch (_e) {}
+	}
 
 	const containers: HTMLElement[] = [];
 	const mainDisplay = app.elements?.ghostDisplay || getEl("ghost-display");
@@ -57,8 +108,13 @@ export function applyCharacterScaleToDom(
 		const natW = img?.naturalWidth ?? 0;
 		const natH = img?.naturalHeight ?? 0;
 		if (natW > 0 && natH > 0) {
-			const w = Math.max(48, Math.round(natW * baseFitScale * factor));
-			const h = Math.max(48, Math.round(natH * baseFitScale * factor));
+			const { width: w, height: h } = computeScaledCharacterSize(
+				natW,
+				natH,
+				factor,
+				sakuraNaturalH,
+				48,
+			);
 			container.style.aspectRatio = "auto";
 			container.style.width = `${w}px`;
 			container.style.height = `${h}px`;
@@ -78,12 +134,33 @@ export const settingsMethods = {
 			this as unknown as import("../../main.js").NanaiAndroidMascotApp;
 		try {
 			const saved = localStorage.getItem("nanai-android-mascot-settings");
+			let parsed: Record<string, unknown> | null = null;
 			if (saved) {
-				const parsed = JSON.parse(saved) as Record<string, unknown>;
+				parsed = JSON.parse(saved) as Record<string, unknown>;
 				app.settings = {
 					...app.settings,
 					...parsed,
 				};
+			}
+			if (parsed?.shellScale === undefined) {
+				const fallbackShellScale = localStorage.getItem("nanai_shell_scale");
+				if (fallbackShellScale) {
+					app.settings = {
+						...app.settings,
+						shellScale: fallbackShellScale,
+					};
+				}
+			}
+			if (parsed?.balloonScale === undefined) {
+				const fallbackBalloonScale = localStorage.getItem(
+					"nanai_balloon_scale",
+				);
+				if (fallbackBalloonScale) {
+					app.settings = {
+						...app.settings,
+						balloonScale: fallbackBalloonScale,
+					};
+				}
 			}
 		} catch (_error) {
 			// 設定未保存またはパース失敗時はデフォルト維持
@@ -107,6 +184,21 @@ export const settingsMethods = {
 				devModeEnabled: true,
 				showCollisionArea: false,
 			};
+		}
+	},
+
+	saveSettings() {
+		const app =
+			this as unknown as import("../../main.js").NanaiAndroidMascotApp;
+		try {
+			if (typeof localStorage !== "undefined" && app.settings) {
+				localStorage.setItem(
+					"nanai-android-mascot-settings",
+					JSON.stringify(app.settings),
+				);
+			}
+		} catch (_error) {
+			// ストレージ保存失敗時は無視
 		}
 	},
 
@@ -143,23 +235,65 @@ export const settingsMethods = {
 		const scalePercent = parseInt(String(shellScaleVal), 10) || 100;
 		applyCharacterScaleToDom(app, scalePercent);
 		if (isTauriAvailable()) {
-			invoke("set_character_scale", { scalePercent }).catch(() => {});
+			invoke("set_character_scale", {
+				scale_percent: scalePercent,
+				scalePercent,
+				scale: scalePercent / 100,
+			}).catch(() => {});
 		}
 
 		// バルーン倍率
 		const balloonScaleVal =
 			(app.settings?.balloonScale as string | number) ?? "100";
 		const balloonPercent = parseInt(String(balloonScaleVal), 10) || 100;
-		const balloonDisplay = app.elements?.balloonDisplay;
-		if (balloonDisplay) {
-			const hasCenterTranslate = balloonDisplay.style.transform?.includes(
-				"translate(-50%, -50%)",
+		const balloonUserScale = Math.max(0.1, Math.min(5.0, balloonPercent / 100));
+		const btm = (
+			app as unknown as {
+				balloonThemeManager?: { userScale?: number; dpiScale?: number };
+			}
+		).balloonThemeManager;
+		if (btm) {
+			btm.userScale = balloonUserScale;
+		}
+		app.balloonUserScale = balloonUserScale;
+		const balloonDpiScale = btm?.dpiScale || app.balloonDpiScale || 1;
+		const finalBalloonScale = +(balloonUserScale * balloonDpiScale).toFixed(4);
+		if (typeof document !== "undefined") {
+			document.documentElement?.style?.setProperty?.(
+				"--balloon-user-scale",
+				String(balloonUserScale),
 			);
-			const parts: string[] = [];
-			if (hasCenterTranslate) parts.push("translate(-50%, -50%)");
-			if (balloonPercent !== 100) parts.push(`scale(${balloonPercent / 100})`);
-			balloonDisplay.style.transform = parts.join(" ");
-			balloonDisplay.style.transformOrigin = "center center";
+			const clearOuterScale = (el: HTMLElement | null | undefined) => {
+				if (!el?.style?.transform) return;
+				if (el.style.transform.includes("scale(")) {
+					el.style.transform = el.style.transform.includes(
+						"translate(-50%, -50%)",
+					)
+						? "translate(-50%, -50%)"
+						: "";
+				}
+			};
+			clearOuterScale(app.elements?.balloonDisplay);
+			clearOuterScale(app.elements?.keroBalloonDisplay);
+			document.querySelectorAll?.(".balloon-display")?.forEach?.((el) => {
+				clearOuterScale(el as HTMLElement);
+			});
+			document.querySelectorAll?.(".balloon")?.forEach?.((el) => {
+				const bEl = el as HTMLElement;
+				bEl.style.transform =
+					finalBalloonScale !== 1 ? `scale(${finalBalloonScale})` : "";
+				bEl.style.transformOrigin = "top left";
+			});
+			const shellValEl = document.getElementById?.("android-shell-scale-value");
+			if (shellValEl) {
+				shellValEl.textContent = `${scalePercent}%`;
+			}
+			const balloonValEl = document.getElementById?.(
+				"android-balloon-scale-value",
+			);
+			if (balloonValEl) {
+				balloonValEl.textContent = `${balloonPercent}%`;
+			}
 		}
 
 		app.applyBalloonTheme?.();
@@ -398,6 +532,22 @@ export const settingsMethods = {
 			if (document.visibilityState === "visible") {
 				const app =
 					this as unknown as import("../../main.js").NanaiAndroidMascotApp;
+				app.loadSettings?.();
+				app.applySettings?.();
+				if (isOverlayWindow() && app.elements?.ghostDisplay) {
+					const fitW = Math.round(
+						Number.parseFloat(app.elements.ghostDisplay.style.width) || 180,
+					);
+					const fitH = Math.round(
+						Number.parseFloat(app.elements.ghostDisplay.style.height) || 320,
+					);
+					if (fitW > 0 && fitH > 0) {
+						void invoke("resize_overlay_window", {
+							width: fitW,
+							height: fitH,
+						}).catch(() => {});
+					}
+				}
 				void app.ghostController?.sendShioriEvent?.("OnWindowStateRestore");
 			}
 		});

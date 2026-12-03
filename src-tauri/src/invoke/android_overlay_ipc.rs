@@ -8,6 +8,7 @@ use serde::Deserialize;
 use serde_json::Value;
 use std::sync::OnceLock;
 use tauri::Manager;
+use tauri_plugin_android_overlay::AndroidOverlayExt;
 
 static OVERLAY_APP_HANDLE: OnceLock<tauri::AppHandle> = OnceLock::new();
 
@@ -162,6 +163,25 @@ pub(crate) async fn dispatch_overlay_command(
                 shell_name,
                 surface_id.clone(),
                 surface_id,
+                app_handle.clone(),
+            ))
+        }
+        "load_ghost_image" => {
+            let ghost_path: Option<String> =
+                parse_opt_arg(&args, "ghostPath").or_else(|| parse_opt_arg(&args, "ghost_path"));
+            let shell_name: Option<String> =
+                parse_opt_arg(&args, "shellName").or_else(|| parse_opt_arg(&args, "shell_name"));
+            let balloon_name: Option<String> = parse_opt_arg(&args, "balloonName")
+                .or_else(|| parse_opt_arg(&args, "balloon_name"));
+            let file: String = parse_arg(&args, "file")?;
+            to_json(commands::file::load_ghost_image(
+                ghost_path.clone(),
+                ghost_path,
+                shell_name.clone(),
+                shell_name,
+                balloon_name.clone(),
+                balloon_name,
+                file,
                 app_handle.clone(),
             ))
         }
@@ -357,27 +377,29 @@ pub(crate) async fn dispatch_overlay_command(
             )
         }
         "request_overlay_permission" => {
-            to_json(commands::android::request_overlay_permission().await)
+            to_json(commands::android::request_overlay_permission(app_handle.clone()).await)
         }
         "get_overlay_permission_state" => {
-            to_json(commands::android::get_overlay_permission_state().await)
+            to_json(commands::android::get_overlay_permission_state(app_handle.clone()).await)
         }
         "setup_foreground_service" => {
             let enabled: bool = parse_arg(&args, "enabled")?;
-            to_json(commands::android::setup_foreground_service(enabled).await)
+            to_json(commands::android::setup_foreground_service(app_handle.clone(), enabled).await)
         }
         "set_overlay_transparency" => {
             let alpha: f64 = parse_arg(&args, "alpha")?;
-            to_json(commands::android::set_overlay_transparency(alpha).await)
+            to_json(commands::android::set_overlay_transparency(app_handle.clone(), alpha).await)
         }
         "set_click_through" => {
             let enabled: bool = parse_arg(&args, "enabled")?;
-            to_json(commands::android::set_click_through(enabled).await)
+            to_json(commands::android::set_click_through(app_handle.clone(), enabled).await)
         }
         "resize_overlay_window" => {
             let width: u32 = parse_arg(&args, "width")?;
             let height: u32 = parse_arg(&args, "height")?;
-            to_json(commands::android::resize_overlay_window(width, height).await)
+            to_json(
+                commands::android::resize_overlay_window(app_handle.clone(), width, height).await,
+            )
         }
         "log_from_frontend" => {
             let message: String = parse_arg(&args, "message")?;
@@ -389,17 +411,26 @@ pub(crate) async fn dispatch_overlay_command(
             let x: f64 = parse_arg(params, "x")?;
             let y: f64 = parse_arg(params, "y")?;
             let scope: i32 = parse_opt_arg(params, "scope").unwrap_or(0);
-            call_service_show_menu(x, y, scope)?;
+            app_handle
+                .android_overlay()
+                .show_menu(x, y, scope)
+                .map_err(|e| e.to_string())?;
             Ok(Value::Null)
         }
         "hide_menu_window" => {
-            call_service_hide_menu()?;
+            app_handle
+                .android_overlay()
+                .hide_menu()
+                .map_err(|e| e.to_string())?;
             Ok(Value::Null)
         }
         "resize_menu_window" => {
             let width: f64 = parse_arg(&args, "width")?;
             let height: f64 = parse_arg(&args, "height")?;
-            call_service_resize_menu(width, height)?;
+            app_handle
+                .android_overlay()
+                .resize_menu(width, height)
+                .map_err(|e| e.to_string())?;
             Ok(Value::Null)
         }
         "show_submenu_window" => {
@@ -410,17 +441,26 @@ pub(crate) async fn dispatch_overlay_command(
             let y: f64 = parse_arg(params, "y")?;
             let width: f64 = parse_opt_arg(params, "width").unwrap_or(240.0);
             let height: f64 = parse_opt_arg(params, "height").unwrap_or(320.0);
-            call_service_show_submenu(&menu_type, x, y, width, height)?;
+            app_handle
+                .android_overlay()
+                .show_submenu(&menu_type, x, y, width, height)
+                .map_err(|e| e.to_string())?;
             Ok(Value::Null)
         }
         "hide_submenu_window" => {
-            call_service_hide_submenu()?;
+            app_handle
+                .android_overlay()
+                .hide_submenu()
+                .map_err(|e| e.to_string())?;
             Ok(Value::Null)
         }
         "resize_submenu_window" => {
             let width: f64 = parse_arg(&args, "width")?;
             let height: f64 = parse_arg(&args, "height")?;
-            call_service_resize_submenu(width, height)?;
+            app_handle
+                .android_overlay()
+                .resize_submenu(width, height)
+                .map_err(|e| e.to_string())?;
             Ok(Value::Null)
         }
         "show_balloon_window" => {
@@ -431,7 +471,10 @@ pub(crate) async fn dispatch_overlay_command(
             let width: f64 = parse_opt_arg(params, "width").unwrap_or(0.0);
             let height: f64 = parse_opt_arg(params, "height").unwrap_or(0.0);
             let payload_json = serde_json::to_string(params).unwrap_or_else(|_| "{}".to_string());
-            call_service_show_balloon(scope_id, &payload_json, width, height)?;
+            app_handle
+                .android_overlay()
+                .show_balloon(scope_id, &payload_json, width, height)
+                .map_err(|e| e.to_string())?;
             Ok(Value::Null)
         }
         "hide_balloon_window" => {
@@ -439,7 +482,10 @@ pub(crate) async fn dispatch_overlay_command(
             let scope_id: i32 = parse_opt_arg(params, "scopeId")
                 .or_else(|| parse_opt_arg(params, "scope_id"))
                 .unwrap_or(0);
-            call_service_hide_balloon(scope_id)?;
+            app_handle
+                .android_overlay()
+                .hide_balloon(scope_id)
+                .map_err(|e| e.to_string())?;
             Ok(Value::Null)
         }
         "resize_balloon_window" => {
@@ -449,7 +495,10 @@ pub(crate) async fn dispatch_overlay_command(
                 .unwrap_or(0);
             let width: f64 = parse_arg(params, "width")?;
             let height: f64 = parse_arg(params, "height")?;
-            call_service_resize_balloon(scope_id, width, height)?;
+            app_handle
+                .android_overlay()
+                .resize_balloon(scope_id, width, height)
+                .map_err(|e| e.to_string())?;
             Ok(Value::Null)
         }
         "show_subchar_window" => {
@@ -459,7 +508,10 @@ pub(crate) async fn dispatch_overlay_command(
                 .unwrap_or(1);
             let width: f64 = parse_opt_arg(params, "width").unwrap_or(0.0);
             let height: f64 = parse_opt_arg(params, "height").unwrap_or(0.0);
-            call_service_show_subchar(scope_id, width, height)?;
+            app_handle
+                .android_overlay()
+                .show_subchar(scope_id, width, height)
+                .map_err(|e| e.to_string())?;
             Ok(Value::Null)
         }
         "hide_subchar_window" => {
@@ -467,21 +519,57 @@ pub(crate) async fn dispatch_overlay_command(
             let scope_id: i32 = parse_opt_arg(params, "scopeId")
                 .or_else(|| parse_opt_arg(params, "scope_id"))
                 .unwrap_or(1);
-            call_service_hide_subchar(scope_id)?;
+            app_handle
+                .android_overlay()
+                .hide_subchar(scope_id)
+                .map_err(|e| e.to_string())?;
             Ok(Value::Null)
         }
-        "show_loading_banner_window"
-        | "hide_loading_banner_window"
-        | "set_character_scale"
-        | "reset_character_positions"
-        | "reset_balloon_positions"
-        | "set_balloon_offset" => Ok(Value::Null),
+        "show_loading_banner_window" | "hide_loading_banner_window" => Ok(Value::Null),
+        "set_character_scale" => {
+            let scale_percent: Option<u32> = parse_opt_arg(&args, "scale_percent")
+                .or_else(|| parse_opt_arg(&args, "scalePercent"));
+            let scale: Option<f64> = parse_opt_arg(&args, "scale");
+            to_json(
+                commands::window::character_scale::set_character_scale(
+                    app_handle.clone(),
+                    scale_percent,
+                    scale_percent,
+                    scale_percent,
+                    scale,
+                )
+                .await,
+            )
+        }
+        "set_balloon_scale" => {
+            let user_scale: Option<f64> =
+                parse_opt_arg(&args, "userScale").or_else(|| parse_opt_arg(&args, "user_scale"));
+            let dpi_scale: Option<f64> =
+                parse_opt_arg(&args, "dpiScale").or_else(|| parse_opt_arg(&args, "dpi_scale"));
+            let final_scale: Option<f64> =
+                parse_opt_arg(&args, "finalScale").or_else(|| parse_opt_arg(&args, "final_scale"));
+            to_json(
+                commands::window::character_scale::set_balloon_scale(
+                    app_handle.clone(),
+                    user_scale,
+                    user_scale,
+                    dpi_scale,
+                    dpi_scale,
+                    final_scale,
+                    final_scale,
+                )
+                .await,
+            )
+        }
+        "reset_character_positions" | "reset_balloon_positions" | "set_balloon_offset" => {
+            Ok(Value::Null)
+        }
         "minimize_app" => {
-            call_service_hide_overlay()?;
+            let _ = app_handle.android_overlay().hide_overlay();
             to_json(commands::window::lifecycle::minimize_app(app_handle.clone()).await)
         }
         "exit_app" => {
-            stop_overlay_service_for_exit();
+            let _ = app_handle.android_overlay().stop_and_exit();
             to_json(commands::window::lifecycle::exit_app(app_handle.clone()).await)
         }
         _ => Err(format!("Unsupported overlay command: {cmd}")),
@@ -522,262 +610,21 @@ fn find_foreground_service_class<'local>(
     env.cast_local::<jni::objects::JClass>(cls_obj)
 }
 
-#[cfg(target_os = "android")]
-fn call_service_static(
-    method: &str,
-    sig: jni::signature::MethodSignature<'_, '_>,
-    args: &[jni::objects::JValue],
-) -> Result<(), String> {
-    let ctx = ndk_context::android_context();
-    let vm = unsafe { jni::JavaVM::from_raw(ctx.vm().cast()) };
-    vm.attach_current_thread(|env| -> jni::errors::Result<()> {
-        let class = find_foreground_service_class(env)?;
-        env.call_static_method(class, jni::strings::JNIString::from(method), sig, args)?;
-        Ok(())
-    })
-    .map_err(|e| format!("Android service JNI error ({method}): {e:?}"))
-}
-
-fn call_service_show_menu(x: f64, y: f64, scope: i32) -> Result<(), String> {
-    #[cfg(target_os = "android")]
-    {
-        return call_service_static(
-            "showMenuFromNative",
-            jni::jni_sig!((x: jdouble, y: jdouble, scope: jint) -> void),
-            &[
-                jni::objects::JValue::Double(x),
-                jni::objects::JValue::Double(y),
-                jni::objects::JValue::Int(scope),
-            ],
-        );
-    }
-    #[cfg(not(target_os = "android"))]
-    {
-        let _ = (x, y, scope);
-        Ok(())
-    }
-}
-
-fn call_service_hide_menu() -> Result<(), String> {
-    #[cfg(target_os = "android")]
-    {
-        return call_service_static("hideMenuFromNative", jni::jni_sig!(() -> void), &[]);
-    }
-    #[cfg(not(target_os = "android"))]
-    Ok(())
-}
-
-fn call_service_resize_menu(width: f64, height: f64) -> Result<(), String> {
-    #[cfg(target_os = "android")]
-    {
-        return call_service_static(
-            "resizeMenuFromNative",
-            jni::jni_sig!((width: jdouble, height: jdouble) -> void),
-            &[
-                jni::objects::JValue::Double(width),
-                jni::objects::JValue::Double(height),
-            ],
-        );
-    }
-    #[cfg(not(target_os = "android"))]
-    {
-        let _ = (width, height);
-        Ok(())
-    }
-}
-
-fn call_service_show_submenu(
-    menu_type: &str,
-    x: f64,
-    y: f64,
-    width: f64,
-    height: f64,
-) -> Result<(), String> {
-    #[cfg(target_os = "android")]
-    {
-        let ctx = ndk_context::android_context();
-        let vm = unsafe { jni::JavaVM::from_raw(ctx.vm().cast()) };
-        return vm
-            .attach_current_thread(|env| -> jni::errors::Result<()> {
-                let class = find_foreground_service_class(env)?;
-                let j_type = env.new_string(menu_type)?;
-                env.call_static_method(
-                    class,
-                    jni::strings::JNIString::from("showSubmenuFromNative"),
-                    jni::jni_sig!(
-                        (menu_type: java.lang.String, x: jdouble, y: jdouble, width: jdouble, height: jdouble) -> void
-                    ),
-                    &[
-                        jni::objects::JValue::Object(&j_type),
-                        jni::objects::JValue::Double(x),
-                        jni::objects::JValue::Double(y),
-                        jni::objects::JValue::Double(width),
-                        jni::objects::JValue::Double(height),
-                    ],
-                )?;
-                Ok(())
-            })
-            .map_err(|e| format!("Android service JNI error (showSubmenuFromNative): {e:?}"));
-    }
-    #[cfg(not(target_os = "android"))]
-    {
-        let _ = (menu_type, x, y, width, height);
-        Ok(())
-    }
-}
-
-fn call_service_hide_submenu() -> Result<(), String> {
-    #[cfg(target_os = "android")]
-    {
-        return call_service_static("hideSubmenuFromNative", jni::jni_sig!(() -> void), &[]);
-    }
-    #[cfg(not(target_os = "android"))]
-    Ok(())
-}
-
-fn call_service_resize_submenu(width: f64, height: f64) -> Result<(), String> {
-    #[cfg(target_os = "android")]
-    {
-        return call_service_static(
-            "resizeSubmenuFromNative",
-            jni::jni_sig!((width: jdouble, height: jdouble) -> void),
-            &[
-                jni::objects::JValue::Double(width),
-                jni::objects::JValue::Double(height),
-            ],
-        );
-    }
-    #[cfg(not(target_os = "android"))]
-    {
-        let _ = (width, height);
-        Ok(())
-    }
-}
-
-fn call_service_hide_overlay() -> Result<(), String> {
-    #[cfg(target_os = "android")]
-    {
-        return call_service_static("hideOverlayFromNative", jni::jni_sig!(() -> void), &[]);
-    }
-    #[cfg(not(target_os = "android"))]
-    Ok(())
-}
-
 fn stop_overlay_service_for_exit() {
-    #[cfg(target_os = "android")]
-    {
-        let _ = call_service_static("stopAndExitFromNative", jni::jni_sig!(() -> void), &[]);
+    if let Some(app_handle) = get_overlay_app_handle() {
+        let _ = app_handle.android_overlay().stop_and_exit();
     }
 }
 
-fn call_service_show_balloon(
-    scope_id: i32,
-    payload_json: &str,
-    width: f64,
-    height: f64,
-) -> Result<(), String> {
-    #[cfg(target_os = "android")]
-    {
-        let ctx = ndk_context::android_context();
-        let vm = unsafe { jni::JavaVM::from_raw(ctx.vm().cast()) };
-        return vm
-            .attach_current_thread(|env| -> jni::errors::Result<()> {
-                let class = find_foreground_service_class(env)?;
-                let j_payload = env.new_string(payload_json)?;
-                env.call_static_method(
-                    class,
-                    jni::strings::JNIString::from("showBalloonFromNative"),
-                    jni::jni_sig!(
-                        (scope_id: jint, payload_json: java.lang.String, width: jdouble, height: jdouble) -> void
-                    ),
-                    &[
-                        jni::objects::JValue::Int(scope_id),
-                        jni::objects::JValue::Object(&j_payload),
-                        jni::objects::JValue::Double(width),
-                        jni::objects::JValue::Double(height),
-                    ],
-                )?;
-                Ok(())
-            })
-            .map_err(|e| format!("Android service JNI error (showBalloonFromNative): {e:?}"));
-    }
-    #[cfg(not(target_os = "android"))]
-    {
-        let _ = (scope_id, payload_json, width, height);
-        Ok(())
-    }
-}
-
-fn call_service_hide_balloon(scope_id: i32) -> Result<(), String> {
-    #[cfg(target_os = "android")]
-    {
-        return call_service_static(
-            "hideBalloonFromNative",
-            jni::jni_sig!((scope_id: jint) -> void),
-            &[jni::objects::JValue::Int(scope_id)],
-        );
-    }
-    #[cfg(not(target_os = "android"))]
-    {
-        let _ = scope_id;
-        Ok(())
-    }
-}
-
-fn call_service_resize_balloon(scope_id: i32, width: f64, height: f64) -> Result<(), String> {
-    #[cfg(target_os = "android")]
-    {
-        return call_service_static(
-            "resizeBalloonFromNative",
-            jni::jni_sig!((scope_id: jint, width: jdouble, height: jdouble) -> void),
-            &[
-                jni::objects::JValue::Int(scope_id),
-                jni::objects::JValue::Double(width),
-                jni::objects::JValue::Double(height),
-            ],
-        );
-    }
-    #[cfg(not(target_os = "android"))]
-    {
-        let _ = (scope_id, width, height);
-        Ok(())
-    }
-}
-
-fn call_service_show_subchar(scope_id: i32, width: f64, height: f64) -> Result<(), String> {
-    #[cfg(target_os = "android")]
-    {
-        return call_service_static(
-            "showSubcharFromNative",
-            jni::jni_sig!((scope_id: jint, width: jdouble, height: jdouble) -> void),
-            &[
-                jni::objects::JValue::Int(scope_id),
-                jni::objects::JValue::Double(width),
-                jni::objects::JValue::Double(height),
-            ],
-        );
-    }
-    #[cfg(not(target_os = "android"))]
-    {
-        let _ = (scope_id, width, height);
-        Ok(())
-    }
-}
-
-fn call_service_hide_subchar(scope_id: i32) -> Result<(), String> {
-    #[cfg(target_os = "android")]
-    {
-        return call_service_static(
-            "hideSubcharFromNative",
-            jni::jni_sig!((scope_id: jint) -> void),
-            &[jni::objects::JValue::Int(scope_id)],
-        );
-    }
-    #[cfg(not(target_os = "android"))]
-    {
-        let _ = scope_id;
-        Ok(())
-    }
+pub(crate) fn emit_overlay_event(
+    app_handle: &tauri::AppHandle,
+    event_name: &str,
+    payload: &serde_json::Value,
+) {
+    let payload_json = payload.to_string();
+    let _ = app_handle
+        .android_overlay()
+        .dispatch_overlay_event(event_name, &payload_json);
 }
 
 #[cfg(target_os = "android")]

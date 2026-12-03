@@ -15,6 +15,8 @@ import { setupInteractiveElements } from "./balloon-window/interactive.js";
 import { updateBalloonWindowScale } from "./balloon-window/scale.js";
 import {
 	applyBalloonDescript as applyThemeDescript,
+	BALLOON_WINDOW_PADDING,
+	getBalloonBaseDimensions,
 	resizeBalloonWindowForScale,
 } from "./balloon-window/theme.js";
 
@@ -29,7 +31,29 @@ let appliedSide: BalloonSide = "auto";
 let currentSide: BalloonSide = "auto";
 let applyingKey: string | null = null;
 let currentDpiScale = 1;
-let currentUserScale = 1;
+function readSavedBalloonScale(): number {
+	try {
+		const rawScale = localStorage.getItem("nanai_balloon_scale");
+		if (rawScale) {
+			const pct = Number.parseFloat(rawScale);
+			if (Number.isFinite(pct) && pct > 0) {
+				return pct > 10 ? pct / 100 : pct;
+			}
+		}
+		const rawSettings = localStorage.getItem("nanai-android-mascot-settings");
+		if (rawSettings) {
+			const parsed = JSON.parse(rawSettings) as {
+				balloonScale?: string | number;
+			};
+			const pct = Number.parseFloat(String(parsed?.balloonScale ?? ""));
+			if (Number.isFinite(pct) && pct > 0) {
+				return pct > 10 ? pct / 100 : pct;
+			}
+		}
+	} catch (_e) {}
+	return 1;
+}
+let currentUserScale = readSavedBalloonScale();
 let _isBalloonDontMove = false;
 
 function isValidBalloonSide(side: unknown): side is BalloonSide {
@@ -336,6 +360,16 @@ export async function applyBalloonDescript(
 		appliedBalloonId === balloonId &&
 		appliedSide === side
 	) {
+		if (typeof document !== "undefined") {
+			const boxEl = document.getElementById("balloon-box");
+			applyFittedOverlayBalloonScale(boxEl);
+			resizeBalloonWindowForScale(
+				boxEl,
+				scopeId,
+				currentUserScale,
+				currentDpiScale,
+			);
+		}
 		return;
 	}
 	if (applyingKey === stateKey) return;
@@ -361,8 +395,10 @@ export async function applyBalloonDescript(
 			appliedBalloonId = balloonId;
 			appliedSide = side;
 			if (typeof document !== "undefined") {
+				const boxEl = document.getElementById("balloon-box");
+				applyFittedOverlayBalloonScale(boxEl);
 				updateBalloonScrollArrows(
-					document.getElementById("balloon-box"),
+					boxEl,
 					document.getElementById("balloon-text"),
 				);
 			}
@@ -371,6 +407,39 @@ export async function applyBalloonDescript(
 	} finally {
 		if (applyingKey === stateKey) applyingKey = null;
 	}
+}
+
+function applyFittedOverlayBalloonScale(balloonBox: HTMLElement | null) {
+	if (!balloonBox) return;
+	const baseScale = +(currentUserScale * currentDpiScale).toFixed(4);
+	if (!isOverlayWindow()) {
+		updateBalloonWindowScale(balloonBox, currentUserScale, currentDpiScale);
+		return;
+	}
+	const viewportW = globalThis.innerWidth || 0;
+	const viewportH = globalThis.innerHeight || 0;
+	if (viewportW <= 0 || viewportH <= 0) {
+		updateBalloonWindowScale(balloonBox, currentUserScale, currentDpiScale);
+		return;
+	}
+	const { width: baseW, height: baseH } = getBalloonBaseDimensions(
+		balloonBox,
+		scopeId,
+	);
+	const expectedW = baseW * baseScale;
+	const expectedH = baseH * baseScale;
+	const pad = Math.min(BALLOON_WINDOW_PADDING, 8);
+	const availW = Math.max(80, viewportW - pad);
+	const availH = Math.max(48, viewportH - pad);
+	const fitRatio =
+		expectedW > 0 && expectedH > 0
+			? Math.min(1, availW / expectedW, availH / expectedH)
+			: 1;
+	updateBalloonWindowScale(
+		balloonBox,
+		currentUserScale * fitRatio,
+		currentDpiScale,
+	);
 }
 
 export function initBalloonWindow() {
@@ -396,6 +465,11 @@ export function initBalloonWindow() {
 	void applyBalloonDescript(savedTheme, currentBalloonId, currentSide);
 
 	setupBalloonScroll(balloonBox, balloonText);
+	if (isOverlayWindow() && typeof globalThis.addEventListener === "function") {
+		globalThis.addEventListener("resize", () => {
+			applyFittedOverlayBalloonScale(document.getElementById("balloon-box"));
+		});
+	}
 	setupWindowGestures(balloonBox, {
 		scopeId,
 		getIsBalloonDontMove: () => _isBalloonDontMove,
@@ -456,6 +530,8 @@ export function initBalloonWindow() {
 		const targetText = document.getElementById("balloon-text");
 		if (targetText && html !== undefined) {
 			if (isBalloonHtmlBlank(html)) {
+				currentBalloonId = null;
+				appliedBalloonId = null;
 				setBalloonMarkerVisible(balloonBox, "sstp-marker", false);
 				targetText.innerHTML = "";
 				targetText.scrollTop = 0;
@@ -627,7 +703,7 @@ export function initBalloonWindow() {
 		if (typeof scale === "number" && !Number.isNaN(scale)) {
 			currentUserScale = scale;
 			if (balloonBox) {
-				updateBalloonWindowScale(balloonBox, currentUserScale, currentDpiScale);
+				applyFittedOverlayBalloonScale(balloonBox);
 				resizeBalloonWindowForScale(
 					balloonBox,
 					scopeId,
@@ -635,6 +711,19 @@ export function initBalloonWindow() {
 					currentDpiScale,
 				);
 			}
+		}
+	});
+
+	void listen("overlay-sync-scale", () => {
+		currentUserScale = readSavedBalloonScale();
+		if (balloonBox) {
+			applyFittedOverlayBalloonScale(balloonBox);
+			resizeBalloonWindowForScale(
+				balloonBox,
+				scopeId,
+				currentUserScale,
+				currentDpiScale,
+			);
 		}
 	});
 

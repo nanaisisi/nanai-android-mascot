@@ -150,6 +150,50 @@ fn test_parse_sakura_script_marker() {
 }
 
 #[test]
+fn test_parse_sakura_script_unknown_and_inline_image_tags_do_not_leak() {
+    let script = "\\_b[images\\long.png,inline,--option=opaque]テスト\\_x[arg]終了";
+    let tokens = parse_sakura_script(script);
+    assert_eq!(
+        tokens,
+        vec![
+            SakuraToken::BalloonImage {
+                path: "images\\long.png".to_string(),
+                x: 0,
+                y: 0,
+                inline: true,
+                options: vec!["--option=opaque".to_string()],
+            },
+            SakuraToken::Text("テスト".to_string()),
+            SakuraToken::Text("終了".to_string()),
+        ]
+    );
+
+    let positioned = parse_sakura_script("\\_b[banner.png,12,24,fixed]");
+    assert_eq!(
+        positioned,
+        vec![SakuraToken::BalloonImage {
+            path: "banner.png".to_string(),
+            x: 12,
+            y: 24,
+            inline: false,
+            options: vec!["fixed".to_string()],
+        }]
+    );
+
+    let bracket_tags = parse_sakura_script("\\n[150]\\n[half]\\w[150]\\x[noclear]完了");
+    assert_eq!(
+        bracket_tags,
+        vec![
+            SakuraToken::Newline,
+            SakuraToken::Newline,
+            SakuraToken::Wait(150),
+            SakuraToken::ClickWait,
+            SakuraToken::Text("完了".to_string()),
+        ]
+    );
+}
+
+#[test]
 fn test_parse_sakura_script_clear_arg() {
     let script = "\\c[line,1]\\c[char,5]\\C[line,2]";
     let tokens = parse_sakura_script(script);

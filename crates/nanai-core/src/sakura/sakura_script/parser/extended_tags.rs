@@ -1,6 +1,6 @@
 //! 拡張さくらスクリプトタグ (\_w, \__q, \_u, \_m, \_s, \_q, \_n, \_?, \_!, \_a) パース処理
 
-use super::helpers::parse_bracket_arg;
+use super::helpers::{parse_bracket_arg, split_bracket_args};
 use crate::sakura_script::types::SakuraToken;
 use std::iter::Peekable;
 
@@ -156,8 +156,47 @@ pub fn parse_extended_tag<I: Iterator<Item = char>>(params: Parse_extended_tagPa
                     });
                 }
             }
+            'b' | 'B' => {
+                chars.next();
+                if let Some(arg) = parse_bracket_arg(chars) {
+                    if !text_buf.is_empty() {
+                        tokens.push(SakuraToken::Text(std::mem::take(text_buf)));
+                    }
+                    let parts = split_bracket_args(&arg);
+                    let path = parts.first().cloned().unwrap_or_default();
+                    if !path.is_empty() {
+                        let second = parts.get(1).map(|s| s.trim()).unwrap_or("");
+                        let is_inline = second.eq_ignore_ascii_case("inline");
+                        let (x, y, opt_start) = if is_inline {
+                            (0, 0, 2)
+                        } else if let Ok(px) = second.parse::<i32>() {
+                            if let Some(Ok(py)) = parts.get(2).map(|s| s.trim().parse::<i32>()) {
+                                (px, py, 3)
+                            } else {
+                                (px, 0, 2)
+                            }
+                        } else {
+                            (0, 0, 1)
+                        };
+                        let options = parts
+                            .into_iter()
+                            .skip(opt_start)
+                            .filter(|s| !s.is_empty())
+                            .collect();
+                        tokens.push(SakuraToken::BalloonImage {
+                            path,
+                            x,
+                            y,
+                            inline: is_inline,
+                            options,
+                        });
+                    }
+                }
+            }
             _ => {
-                // 未知の拡張タグはテキストとして露出させない（スキップ）
+                // 未知の拡張タグはタグ文字と後続 [...] 引数を消費し、テキストとして露出させない
+                chars.next();
+                let _ = parse_bracket_arg(chars);
             }
         }
     }

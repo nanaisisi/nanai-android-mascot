@@ -12,10 +12,16 @@ import { settingsMethods } from "../app-settings.js";
 import { updateMethods } from "../app-update.js";
 import { AppConfig, loadAppConfig } from "../config.js";
 import { InternalWindowManager } from "../internal-window-manager.js";
-import { invoke, isTauriAvailable, listen } from "../tauri-helper.js";
+import {
+	invoke,
+	isOverlayWindow,
+	isTauriAvailable,
+	listen,
+} from "../tauri-helper.js";
 import { wasmBridge } from "../wasm-bridge.js";
 import { initUIEnvironment, scanBalloons, scanPlugins } from "./environment.js";
 import type { AppSettings } from "./types.js";
+import { checkAppUpdate } from "./updater.js";
 
 export class NanaiAndroidMascotApp {
 	declare loadSettings: () => void;
@@ -267,6 +273,22 @@ export class NanaiAndroidMascotApp {
 		if (isTauriAvailable()) {
 			void listen("overlay-sync-ghost", async () => {
 				try {
+					this.loadSettings?.();
+					this.applySettings?.();
+					if (isOverlayWindow() && this.elements?.ghostDisplay) {
+						const fitW = Math.round(
+							Number.parseFloat(this.elements.ghostDisplay.style.width) || 180,
+						);
+						const fitH = Math.round(
+							Number.parseFloat(this.elements.ghostDisplay.style.height) || 320,
+						);
+						if (fitW > 0 && fitH > 0) {
+							void invoke("resize_overlay_window", {
+								width: fitW,
+								height: fitH,
+							}).catch(() => {});
+						}
+					}
 					const active = await invoke<{ name?: string } | null>(
 						"get_current_ghost",
 					).catch(() => null);
@@ -281,6 +303,19 @@ export class NanaiAndroidMascotApp {
 			});
 		}
 
+		if (
+			isTauriAvailable() &&
+			(this.settings as Record<string, unknown> | undefined)
+				?.autoUpdateCheck !== false
+		) {
+			setTimeout(() => {
+				void checkAppUpdate({
+					silent: true,
+					modalManager: this.modalManager,
+				});
+			}, 3000);
+		}
+
 		console.log("✅ Nanai Android Mascot 初期化完了");
 	}
 
@@ -290,6 +325,13 @@ export class NanaiAndroidMascotApp {
 
 	async scanPlugins() {
 		return scanPlugins(this);
+	}
+
+	async checkAppUpdate(silent = false) {
+		return checkAppUpdate({
+			silent,
+			modalManager: this.modalManager,
+		});
 	}
 
 	initUIEnvironment() {

@@ -3,6 +3,7 @@
  * @file ghost-surface.js
  * @brief サーフィスおよびキャラクター表示メソッド (GhostController mixin)
  */
+import { applyBalloonImageDimensions } from "../core/actions/balloon-theme-apply.js";
 import { applyCharacterScaleToDom } from "../core/app-settings.js";
 import { AppConfig } from "../core/config.js";
 import {
@@ -25,6 +26,7 @@ import {
 import { applySurfaceImageToDom } from "./ghost-surface-dom.js";
 import { ghostSurfaceLoaderMethods } from "./ghost-surface-loader.js";
 import { notifySurfaceChangeEvents } from "./ghost-surface-notify.js";
+import { defaultSurfaceIdFallback } from "./shell-manifest.js";
 
 export {
 	updateCurrentGhostDisplay,
@@ -65,7 +67,7 @@ export const ghostSurfaceMethods = {
 					placeholder: byId("sakura-placeholder"),
 					container: byId("ghost-display"),
 					slot: byId("ghost-container") || byId("sakura-slot"),
-					fallbackSurface: 0,
+					fallbackSurface: defaultSurfaceIdFallback(0),
 					isMain: true,
 				};
 			}
@@ -75,7 +77,7 @@ export const ghostSurfaceMethods = {
 					placeholder: byId("kero-placeholder"),
 					container: byId("kero-display"),
 					slot: byId("kero-slot"),
-					fallbackSurface: 10,
+					fallbackSurface: defaultSurfaceIdFallback(1),
 					isMain: false,
 				};
 			}
@@ -122,6 +124,37 @@ export const ghostSurfaceMethods = {
 					);
 					slotEl.appendChild(balloonDisp);
 
+					if (isSinglePageUi() && !isOverlayWindow()) {
+						const btm = this.app?.balloonThemeManager as
+							| {
+									loadSkinImages?: (
+										theme: string,
+										scopeId: number,
+									) => Promise<string | null>;
+							  }
+							| undefined;
+						const activeTheme = this.app?.currentBalloonTheme || "default";
+						if (typeof btm?.loadSkinImages === "function") {
+							void Promise.resolve(btm.loadSkinImages(activeTheme, sId))
+								.then((scopeDataUrl) => {
+									if (!scopeDataUrl) return;
+									balloonDisp.style.setProperty(
+										"--balloon-bg-image",
+										`url("${scopeDataUrl}")`,
+									);
+									const inner = balloonDisp.querySelector(
+										".balloon",
+									) as HTMLElement | null;
+									inner?.style?.setProperty?.(
+										"--balloon-bg-image",
+										`url("${scopeDataUrl}")`,
+									);
+									applyBalloonImageDimensions(scopeDataUrl, balloonDisp, false);
+								})
+								.catch(() => {});
+						}
+					}
+
 					containerEl = document.createElement("div");
 					containerEl.id = `char-display-${sId}`;
 					containerEl.className = `ghost-display char-display-${sId}`;
@@ -151,7 +184,11 @@ export const ghostSurfaceMethods = {
 				placeholder: placeholderEl || byId(`char-placeholder-${sId}`),
 				container: containerEl || byId(`char-display-${sId}`),
 				slot: slotEl || byId(`char-slot-${sId}`),
-				fallbackSurface: sId * 10,
+				fallbackSurface:
+					this.app?.surfaceManager?.resolveDefaultSurfaceId?.(
+						sId,
+						this.currentGhost,
+					) ?? defaultSurfaceIdFallback(sId),
 				isMain: false,
 			};
 		};
@@ -255,22 +292,56 @@ export const ghostSurfaceMethods = {
 						`⚠️ [Surface] load_surface_image 失敗 (scope=${scopeId}, surface=${surfaceId})、フォールバック(${fallbackSurface})へ移行:`,
 						err,
 					);
-					try {
-						const fallbackUrl = await load(fallbackSurface);
-						tauriResult = await applyImageSrc(fallbackUrl);
-					} catch (_err) {
-						console.error(
-							`❌ [Surface] サーフィスフォールバックも失敗 (scope=${scopeId}, fallback=${fallbackSurface}):`,
-							_err,
-						);
+					if (fallbackSurface < 0) {
 						if (img) img.style.display = "none";
-						if (!isMain && slot) slot.style.display = "none";
+						if (!isMain && container) container.style.visibility = "hidden";
 						return null;
+					}
+					const hasFallbackElements = Boolean(
+						sm?.elements?.[String(fallbackSurface)]?.length ||
+							sm?.shellManifest?.surfaces?.[String(fallbackSurface)]?.elements
+								?.length,
+					);
+					if (hasFallbackElements) {
+						tauriResult = await applySurfaceImageToDom(this, "", null, null, {
+							...domContext,
+							surfaceId: fallbackSurface,
+						});
+					} else {
+						try {
+							const [fallbackUrl, fallbackPnaUrl] = await Promise.all([
+								load(fallbackSurface),
+								loadPna(fallbackSurface),
+							]);
+							tauriResult = await applySurfaceImageToDom(
+								this,
+								fallbackUrl,
+								null,
+								fallbackPnaUrl,
+								{ ...domContext, surfaceId: fallbackSurface },
+							);
+						} catch (_err) {
+							console.error(
+								`❌ [Surface] サーフィスフォールバックも失敗 (scope=${scopeId}, fallback=${fallbackSurface}):`,
+								_err,
+							);
+							if (img) img.style.display = "none";
+							if (!isMain && slot) slot.style.display = "none";
+							return null;
+						}
 					}
 				}
 			}
 
 			if (!isAnimationFrame && this.app) {
+				if (scopeId === 0 && img && img.naturalHeight > 0) {
+					try {
+						localStorage.setItem(
+							"nanai_sakura_natural_height",
+							String(img.naturalHeight),
+						);
+					} catch (_e) {}
+				}
 				applyCharacterScaleToDom(this.app);
 				if (isOverlayWindow() && scopeId === 0 && container) {
 					const fitW = Math.round(

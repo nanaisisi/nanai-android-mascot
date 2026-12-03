@@ -1,0 +1,13 @@
+# 目次 (docs/doc/proposals/research/)
+
+## ドキュメント一覧
+
+| 文書 | タイトル / 概要 |
+| :--- | :--- |
+| [all_desktopmascot.md](./all_desktopmascot.md) | デスクトップマスコット |
+| [baseware-comparison-plan.md](./baseware-comparison-plan.md) | 既存ベースウェア比較検討 計画・目次 |
+| [compare_chara_solution.md](./compare_chara_solution.md) | compare_chara_solution.md |
+| [compare_device_solution.md](./compare_device_solution.md) | compare_device_solution.md |
+| [dependency-licenses.md](./dependency-licenses.md) | 依存ライセンス調査報告書 (Dependency License Audit) |
+| [dll-to-wasm-packaging-research.md](./dll-to-wasm-packaging-research.md) | DLLのWASMパッケージングおよびAndroid動的ロード検討書 (DLL to WASM Packaging Research) |
+| [open-issues.md](./open-issues.md) | Nanai Android Mascot - 課題・残タスク一覧 (Open Issues) |

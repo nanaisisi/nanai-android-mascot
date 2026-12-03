@@ -221,6 +221,20 @@ const STATIC_COMMANDS: readonly CommandPaletteItem[] = [
 		shortcut: "A",
 		keywords: ["help", "about", "info", "version", "情報", "ヘルプ"],
 	},
+	{
+		id: "cmd-license",
+		action: "license",
+		label: "著作権・ライセンス表示",
+		category: "設定・ツール",
+		keywords: [
+			"license",
+			"copyright",
+			"oss",
+			"third-party",
+			"ライセンス",
+			"著作権",
+		],
+	},
 	// 開発者ツール
 	{
 		id: "cmd-dev-palette",

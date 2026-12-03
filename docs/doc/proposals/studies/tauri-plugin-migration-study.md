@@ -42,6 +42,7 @@
 | `tauri-plugin-autostart` | Desktop | Desktop | `lib.rs` (`not(mobile)`) / `autostart:default` (`desktop.json`) | 設定モーダルおよび `desktop-features.html` の自動起動トグルと同期済み。 |
 | `tauri-plugin-store` | 公式 | Desktop / Mobile | `lib.rs` / `store:default` | `recent_files`（`recent-files.json`）および `shellBalloonHistory`（`ui-cache.json`）の永続化に部分利用中。 |
 | `tauri-plugin-process` | 公式 | Desktop / Mobile | `lib.rs` / `process:default` | `restartApplication()`（`relaunch()` 優先、`restart_app` フォールバック）を更新・データフォルダ変更時の再起動に利用中。 |
+| `tauri-plugin-websocket` | 公式 | Desktop / Mobile | `lib.rs` / `websocket:default` | `\![execute,websocket,URL,...]` コマンドと `OnExecuteWebSocket*` SHIORI イベント通知に利用中。 |
 | `tauri-plugin-android-overlay` | 自作 | Mobile / Desktop (Stub) | `lib.rs` / `crates/tauri-plugin-android-overlay` | `commands/android.rs` と `android_overlay_ipc.rs` の生 JNI 呼び出しを `AndroidOverlayPlugin` + `OverlayHostBridge` へ集約。Android 実機動作検証は次段階。 |
 
 ※ `tauri-plugin-haptics` はマスコット操作での振動が不要と判断したため依存・実装から撤去済み。
@@ -85,7 +86,7 @@
 | `store` | **部分導入済み**: `recent_files`（`recent-files.json`）および `shellBalloonHistory`（`ui-cache.json`）を `tauri-plugin-store` へ永続化済み。 | メイン設定は人間が編集可能な TOML（`config.initial.toml` / `config.local.toml`）であり、`set_user_data_root` によるファイル単位移行の対象でもある。設定本体を `store` へ移すと互換性・可搬性を損なう。 |
 | `http` | フロントエンド（TS）から直接外部 URL を取得したい場合に CORS 回避クライアントとして使える。 | ネットワーク更新（`updates2.dau` の Shift_JIS パースや `.nar` 展開）は Rust 側 `reqwest` で完結しており、JS 側へ HTTP 権限を開くメリットが薄い。 |
 | `upload` | フロントエンドからマルチパートアップロードを行いたい場合に利用可能。 | 現状アップロード要件がなく、必要時も Rust 側 `reqwest` で対応可能。 |
-| `websocket` | フロントエンドから Rust 経由の WebSocket クライアントを使いたい場合に利用可能。 | SSTP 連携等はローカル TCP/HTTP や Rust 側で処理する構造であり、現行不要。 |
+| `websocket` | **導入済み**: `\![execute,websocket,URL,...]`（`--header` / `--m_websocketProtocol` / `--async=ID`）から `OnExecuteWebSocket*` イベントを配信。 | SSTP 連携等はローカル TCP/HTTP や Rust 側で処理する構造だが、ゴースト向けの `\![execute,websocket]` 仕様要件にはプラグインが適合。 |
 | `sql` | 将来的に大量のゴースト履歴・検索インデックス・スケジュールを RDB 管理したい場合に利用できる。 | 現状はファイル・TOML・JSON ベースで十分軽量に動作しており、SQLite 導入は過剰。 |
 | `stronghold` | API キーや秘匿トークンを暗号化保存したい場合に利用できる。 | 現状シークレット管理要件がない。将来 AI/LLM API キーを扱うフェーズで再検討余地あり。 |
 | `localhost` | 本番ビルドでもローカル HTTP サーバー経由でアセットを配信したい場合に使える。 | Tauri 標準のカスタムプロトコルや Rust コマンドで完結しており、ローカルポート開放リスクを負う必要がない。 |

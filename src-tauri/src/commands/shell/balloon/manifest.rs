@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub fn balloon_manifest(
     name: String,
     scope_id: Option<i32>,

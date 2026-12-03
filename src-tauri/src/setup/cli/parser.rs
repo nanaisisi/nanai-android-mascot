@@ -411,14 +411,13 @@ fn parse_dump_bind(raw: &str) -> Vec<DumpBindEntry> {
             let mut parts = entry.splitn(3, ',');
             let category = parts.next()?.to_string();
             let part = parts.next().unwrap_or("").to_string();
-            let enabled = match parts
-                .next()
-                .map(|v| v.trim().to_ascii_lowercase())
-                .as_deref()
-            {
-                Some("0") | Some("false") => false,
-                _ => true,
-            };
+            let enabled = !matches!(
+                parts
+                    .next()
+                    .map(|v| v.trim().to_ascii_lowercase())
+                    .as_deref(),
+                Some("0" | "false")
+            );
             Some(DumpBindEntry {
                 category,
                 part,

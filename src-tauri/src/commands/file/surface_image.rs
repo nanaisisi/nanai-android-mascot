@@ -158,6 +158,7 @@ pub fn load_surface_pna(
 
 /// ゴースト/シェル/バルーン基準の相対画像ファイルを読み込み、Data URL として返す (\_b[path,...] 用)
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub fn load_ghost_image(
     ghost_path: Option<String>,
     #[allow(non_snake_case)] ghostPath: Option<String>,

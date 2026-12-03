@@ -140,7 +140,7 @@ mod win32 {
     use std::sync::OnceLock;
     use tauri::Manager;
     use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
-    type BOOL = i32;
+    type WinBool = i32;
     use windows_sys::Win32::Graphics::Gdi::{
         BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CreateCompatibleDC, CreateDIBSection, DIB_RGB_COLORS,
         DeleteDC, DeleteObject, GetDC, HBITMAP, HDC, ReleaseDC, SelectObject,
@@ -168,7 +168,7 @@ mod win32 {
 
     #[link(name = "user32")]
     unsafe extern "system" {
-        fn PrintWindow(hwnd: HWND, hdc_blt: HDC, n_flags: u32) -> BOOL;
+        fn PrintWindow(hwnd: HWND, hdc_blt: HDC, n_flags: u32) -> WinBool;
     }
 
     /// Windows タスクバーのテーマ（ライト / ダーク）を判定し、背景と反対になる区切り線色 (Premultiplied ARGB) を返す。
@@ -311,11 +311,22 @@ mod win32 {
                 let p_live =
                     GetProcAddress(module, c"DwmSetIconicLivePreviewBitmap".as_ptr().cast())?;
                 let p_inv = GetProcAddress(module, c"DwmInvalidateIconicBitmaps".as_ptr().cast())?;
+                type FarProc = unsafe extern "system" fn() -> isize;
                 Some(DwmApi {
-                    set_window_attribute: std::mem::transmute(p_attr),
-                    set_iconic_thumbnail: std::mem::transmute(p_thumb),
-                    set_iconic_live_preview_bitmap: std::mem::transmute(p_live),
-                    invalidate_iconic_bitmaps: std::mem::transmute(p_inv),
+                    set_window_attribute: std::mem::transmute::<FarProc, FnDwmSetWindowAttribute>(
+                        p_attr,
+                    ),
+                    set_iconic_thumbnail: std::mem::transmute::<FarProc, FnDwmSetIconicThumbnail>(
+                        p_thumb,
+                    ),
+                    set_iconic_live_preview_bitmap: std::mem::transmute::<
+                        FarProc,
+                        FnDwmSetIconicLivePreviewBitmap,
+                    >(p_live),
+                    invalidate_iconic_bitmaps: std::mem::transmute::<
+                        FarProc,
+                        FnDwmInvalidateIconicBitmaps,
+                    >(p_inv),
                 })
             })
             .as_ref()
@@ -776,19 +787,19 @@ mod win32 {
             return;
         };
 
-        let enable: BOOL = 1;
+        let enable: WinBool = 1;
         unsafe {
             (api.set_window_attribute)(
                 hwnd,
                 DWMWA_FORCE_ICONIC_REPRESENTATION,
                 (&raw const enable).cast(),
-                std::mem::size_of::<BOOL>() as u32,
+                std::mem::size_of::<WinBool>() as u32,
             );
             (api.set_window_attribute)(
                 hwnd,
                 DWMWA_HAS_ICONIC_BITMAP,
                 (&raw const enable).cast(),
-                std::mem::size_of::<BOOL>() as u32,
+                std::mem::size_of::<WinBool>() as u32,
             );
         }
 

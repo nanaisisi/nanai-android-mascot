@@ -198,7 +198,7 @@ async fn hide_character_window(
 
 /// 互換用: サブキャラクターウィンドウ表示コマンド
 #[tauri::command(rename_all = "snake_case")]
-#[allow(non_snake_case)]
+#[allow(non_snake_case, clippy::too_many_arguments)]
 pub(crate) async fn show_subchar_window(
     _app_handle: tauri::AppHandle,
     params: Option<ShowSubcharWindowParams>,
@@ -232,7 +232,7 @@ pub(crate) async fn show_subchar_window(
 
 /// 互換用: サブキャラクターウィンドウ非表示コマンド
 #[tauri::command(rename_all = "snake_case")]
-#[allow(non_snake_case)]
+#[allow(non_snake_case, clippy::duplicate_underscore_argument)]
 pub(crate) async fn hide_subchar_window(
     _app_handle: tauri::AppHandle,
     scope_id: Option<i32>,

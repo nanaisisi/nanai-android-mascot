@@ -34,7 +34,7 @@ fn resolve_character_scale_factor(
 
 /// キャラクター（スコープ N）ウィンドウのサイズ変更コマンド（シェル倍率変更用）
 #[tauri::command(rename_all = "snake_case")]
-#[allow(non_snake_case)]
+#[allow(non_snake_case, clippy::duplicate_underscore_argument)]
 pub(crate) async fn set_character_scale(
     _app_handle: tauri::AppHandle,
     scale_percent: Option<u32>,

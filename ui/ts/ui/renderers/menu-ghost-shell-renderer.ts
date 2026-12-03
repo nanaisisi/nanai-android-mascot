@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { assetCache, LruMap } from "../../core/asset-cache.js";
 import { isTauriAvailable } from "../../core/tauri-helper.js";
-import type { MenuDispatcher } from "../menu-dispatcher.js";
+import type { MenuDispatcher } from "../menu/menu-dispatcher.js";
 import type { MenuShellItem } from "./menu-theme-renderer.js";
 
 export const SHELL_THUMBNAIL_CACHE_LIMIT = 64;

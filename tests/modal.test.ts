@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import type { AppModalTarget } from "../ui/ts/ui/modal.js";
+import type { AppModalTarget } from "../ui/ts/ui/modal/modal.js";
 
 interface MockModalElement {
 	style: Record<string, string>;
@@ -56,7 +56,7 @@ globalThis.document = {
 		}) as unknown as HTMLElement,
 } as unknown as Document;
 
-const { ModalManager } = await import("../ui/ts/ui/modal.js");
+const { ModalManager } = await import("../ui/ts/ui/modal/modal.js");
 
 test("ModalManager covers 100% of init, show for all contents, hide, notifications, and Tauri modal windows", async () => {
 	const mockApp: AppModalTarget = {

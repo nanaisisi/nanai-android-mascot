@@ -166,7 +166,7 @@ globalThis.__TAURI_INTERNALS__ = tauriInternals;
 
 // Import context-menu to initialize listeners
 const { adjustMenuWindowSize, computeMenuWindowSize } = await import(
-	"../ui/ts/ui/context-menu.js"
+	"../ui/ts/ui/menu/context-menu.js"
 );
 
 test("context-menu event handlers, sync listeners, mouse events and keyboard shortcuts", async () => {

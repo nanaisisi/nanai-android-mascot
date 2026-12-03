@@ -1,7 +1,7 @@
 /**
  * コンテキストメニューのアクション送出およびスコープ管理
  */
-import { emit, invoke, isTauriAvailable } from "../core/tauri-helper.js";
+import { emit, invoke, isTauriAvailable } from "../../core/tauri-helper.js";
 
 export class MenuDispatcher {
 	currentScope: number;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import type { ModalManager } from "../ui/ts/ui/modal.js";
+import type { ModalManager } from "../ui/ts/ui/modal/modal.js";
 
 interface MockGhostHandlerElement {
 	className: string;
@@ -27,7 +27,7 @@ globalThis.document = {
 } as unknown as Document;
 
 const { ModalGhostHandlers } = await import(
-	"../ui/ts/ui/modal-ghost-handlers.js"
+	"../ui/ts/ui/modal/modal-ghost-handlers.js"
 );
 
 test("ModalGhostHandlers covers constructor and setupExplorerListeners", () => {

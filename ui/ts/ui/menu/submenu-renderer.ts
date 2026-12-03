@@ -1,13 +1,13 @@
-import { invoke, isTauriAvailable } from "../core/tauri-helper.js";
+import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
 import type {
 	BalloonMenuItem,
 	DressupMenuPayload,
 	RecentGhostInput,
-} from "./renderers/menu-balloon-dressup-renderer.js";
+} from "../renderers/menu-balloon-dressup-renderer.js";
 import type {
 	MenuGhostInput,
 	MenuShellInput,
-} from "./renderers/menu-ghost-shell-renderer.js";
+} from "../renderers/menu-ghost-shell-renderer.js";
 
 export type PluginMenuItem = string | { name?: string; id?: string };
 

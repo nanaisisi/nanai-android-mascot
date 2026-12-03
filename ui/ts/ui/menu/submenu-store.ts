@@ -1,13 +1,13 @@
-import type { SubmenuSyncStatePatch } from "./context-menu-sync.js";
 import type {
 	BalloonMenuItem,
 	DressupMenuPayload,
 	RecentGhostInput,
-} from "./renderers/menu-balloon-dressup-renderer.js";
+} from "../renderers/menu-balloon-dressup-renderer.js";
 import type {
 	MenuGhostInput,
 	MenuShellInput,
-} from "./renderers/menu-ghost-shell-renderer.js";
+} from "../renderers/menu-ghost-shell-renderer.js";
+import type { SubmenuSyncStatePatch } from "./context-menu-sync.js";
 import type { PluginMenuItem } from "./submenu-renderer.js";
 
 export interface SubmenuStoreState {

@@ -6,7 +6,7 @@ import {
 	recordScriptLog,
 	subscribeScriptLogs,
 } from "../ui/ts/core/diagnostics/script-log.js";
-import { ModalManager } from "../ui/ts/ui/modal.js";
+import { ModalManager } from "../ui/ts/ui/modal/modal.js";
 
 function createMockDom() {
 	const elements = new Map<string, Record<string, unknown>>();

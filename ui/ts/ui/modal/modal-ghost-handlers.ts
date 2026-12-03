@@ -3,23 +3,23 @@
  * @brief ゴースト・バルーン・導入関連のモーダルハンドラ管理クラス（ファイル選択・アーカイブインポート対応）
  */
 
-import { confirmBalloonSwitch } from "../core/actions/balloon-recommend-guard.js";
+import { confirmBalloonSwitch } from "../../core/actions/balloon-recommend-guard.js";
 import {
 	installGhostArchiveFile,
 	pickAndInstallGhostArchive,
-} from "../core/actions/ghost-install-action.js";
-import type { GhostAssets } from "../core/events/ui-bridge.js";
+} from "../../core/actions/ghost-install-action.js";
+import type { GhostAssets } from "../../core/events/ui-bridge.js";
 import {
 	convertFileSrc,
 	invoke,
 	isAndroidMobile,
 	isTauriAvailable,
-} from "../core/tauri-helper.js";
-import { setupExplorerListeners } from "./modal-explorer.js";
+} from "../../core/tauri-helper.js";
 import type {
 	AppModalTarget,
 	ModalManagerHost,
-} from "./templates/modal-types.js";
+} from "../templates/modal-types.js";
+import { setupExplorerListeners } from "./modal-explorer.js";
 
 interface InstalledGhostInfo {
 	name?: string;

@@ -6,7 +6,7 @@
 import type {
 	AppModalTarget,
 	ModalManagerHost,
-} from "./templates/modal-types.js";
+} from "../templates/modal-types.js";
 
 export interface ExplorerGhostInfo {
 	name: string;

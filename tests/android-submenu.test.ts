@@ -298,7 +298,7 @@ g.__TAURI_INTERNALS__ = {
 	transformCallback: (cb: unknown) => cb,
 };
 
-await import("../ui/ts/ui/context-menu.js");
+await import("../ui/ts/ui/menu/context-menu.js");
 
 function dispatchWindowMessage(data: Record<string, unknown>) {
 	for (const cb of globalListeners.message ?? []) {

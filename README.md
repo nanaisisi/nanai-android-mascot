@@ -14,7 +14,7 @@
 
 ## 注意事項
 
-本ソフトウェアは開発段階であり、いかなる環境でも十分に動作しない段階です。
+本ソフトウェアは開発段階であり、あまり動作しません。
 
 ## 🌟 主な特徴(目標と現実)
 
@@ -23,14 +23,14 @@
 - 🔧 **Tauri v2 + Rust + TypeScript / WASM** - 軽量・省メモリ・高速起動と、TypeScript / Vite / HTML5 Canvas / CSS3 および Rust WASM（`wasm-pack`）による高い拡張性を両立
 - 🛡️ **SHIORI 実行環境 & 動的モジュール戦略**:
   - **同梱版（標準方針: 静的同梱 Static Linking）**: 定番 SHIORI（`cpp/satoriya-shiori`, `cpp/yaya-shiori`, `cpp/kawari`）の C++ ソースを Cargo `cc` / NDK で直接バイナリへ静的リンク（`dlopen()` 不要で確実・LTO により最速）。Windows 環境では既存 DLL 互換検証用の動的ロード（`libloading` / 32bit ホスト `shiori-host32`）も提供。
-  - **配信ルート別の動的拡張 & WebView (V8) WASM**: Google Play 版の **Dynamic Feature Modules (DFM)** オンデマンド配信や、GitHub / 野良 APK 版の外部 `.so` サイドローディングに対応。また Rust 側の重い `wasmi` インタープリタ依存を通常ビルドから削除・オプショナル化し、WASM 実行は WebView (Chromium V8) の JIT 付き標準 `WebAssembly.instantiate` に一本化することでバイナリ軽量化と省メモリ化（800MB メモリ膨張対策・二重保持/二重ランタイム排除）を実現。
+  - **配信ルート別の動的拡張 & WebView (V8) WASM**: Google Play 版の **Dynamic Feature Modules (DFM)** オンデマンド配信や、GitHub / 野良 APK 版の外部 `.so` サイドローディングに対応。WASM 実行は WebView (Chromium V8) の JIT 付き標準 `WebAssembly.instantiate`を採用。
 - 👻 **SSP風ゴースト情報**: メニューの「情報」から、現在のゴーストの名前・バージョン・作者・SHIORI・キャラクター名・インストール先を確認できます。処理中バナーにも対象ゴーストの `descript.txt` に記載された `version` を表示します。ゴースト一覧からは各ゴーストの `readme.txt` / `terms.txt` およびシェルの `readme.txt` をモーダルビューアで閲覧できます。
 
 ---
 
 ## 🛠️ 技術構成
 
-- **バックエンド / ワークスペース**: Rust 2024, Tauri v2 (`src-tauri`), ドメイン分割クレート群 (`crates/nanai-core`, `nanai-surface`, `nanai-shiori-vm`, `nanai-vfs`, `ui`), `encoding_rs`, C++ (`cpp/` 配下 SHIORI 静的リンク & Windows 32bit/64bit DLL ローダー `shiori-host32`) ※`wasmi` は通常ビルドから削除・オプショナル化方針
+- **バックエンド / ワークスペース**: Rust 2024, Tauri v2 (`src-tauri`), ドメイン分割クレート群 (`crates/nanai-core`, `nanai-surface`, `nanai-shiori-vm`, `nanai-vfs`, `ui`), `encoding_rs`, C++ (`cpp/` 配下 SHIORI 静的リンク & Windows 32bit/64bit DLL ローダー `shiori-host32`) 
 - **フロントエンド / WebView (V8) & WASM コア**: TypeScript, Vite, HTML5 Canvas 2D, CSS3, WebView (V8) 標準 `WebAssembly.instantiate`, `wasm-pack` (`wasm-bindgen` / `tsify`) による `nanai-core` WASM バインディング (`ui/ts/core/wasm/pkg`)
 - **ゴーストデータ**: 公式モックキャラクター `mock_nanai` 同梱（`assets/ghost/mock_nanai`）
 

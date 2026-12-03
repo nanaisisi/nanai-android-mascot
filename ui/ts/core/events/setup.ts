@@ -134,6 +134,75 @@ function dispatchGestureWithCollision(
 	);
 }
 
+const handledBalloonClickEvents = new WeakSet<object>();
+
+function resolveBalloonElementFromTarget(
+	target: HTMLElement | null | undefined,
+): HTMLElement | null {
+	return (
+		(target?.closest?.(
+			".balloon-display, .kero-balloon, [id='balloon-display'], [id='kero-balloon-display'], [id^='char-balloon-display-']",
+		) as HTMLElement | null | undefined) ?? null
+	);
+}
+
+function resolveBalloonScopeFromTarget(
+	target: HTMLElement | null | undefined,
+): number {
+	const balloonEl = resolveBalloonElementFromTarget(target);
+	if (!balloonEl) return 0;
+	if (
+		balloonEl.id === "kero-balloon-display" ||
+		balloonEl.classList?.contains("kero-balloon") ||
+		balloonEl.classList?.contains("char-balloon-1")
+	) {
+		return 1;
+	}
+	const idMatch = /^char-balloon-display-(\d+)$/.exec(balloonEl.id || "");
+	if (idMatch) {
+		return Number.parseInt(idMatch[1], 10);
+	}
+	const clsMatch = /\bchar-balloon-(\d+)\b/.exec(balloonEl.className || "");
+	if (clsMatch) {
+		return Number.parseInt(clsMatch[1], 10);
+	}
+	return 0;
+}
+
+function isInteractiveBalloonClickTarget(
+	target: HTMLElement | null | undefined,
+): boolean {
+	return Boolean(
+		target?.closest?.(
+			"a, button, input, textarea, select, .balloon-choice-btn, .balloon-anchor, .balloon-scroll-arrow",
+		),
+	);
+}
+
+function handleBalloonTapAction(
+	appContext: SetupAppContext & {
+		sakuraPlayer?: { isPlaying?: boolean; skip?: () => void };
+		hideBalloon?: (scopeId?: number, reason?: string) => void;
+	},
+	scopeId: number,
+	event?: Event | null,
+	balloonEl?: HTMLElement | null,
+) {
+	if (event && typeof event === "object") {
+		if (handledBalloonClickEvents.has(event)) return;
+		const target = (event as { target?: HTMLElement | null }).target ?? null;
+		if (isInteractiveBalloonClickTarget(target)) return;
+		const resolvedEl = balloonEl ?? resolveBalloonElementFromTarget(target);
+		if (resolvedEl?.dataset?.justDragged === "1") return;
+		handledBalloonClickEvents.add(event);
+	}
+	if (appContext.sakuraPlayer?.isPlaying) {
+		appContext.sakuraPlayer.skip?.();
+	} else {
+		appContext.hideBalloon?.(scopeId, "close");
+	}
+}
+
 export const setupMethods = {
 	async setupEventListeners() {
 		if (
@@ -569,23 +638,42 @@ export const setupMethods = {
 				});
 		}
 
-		(
-			this as unknown as import("../../../main.js").NanaiAndroidMascotApp
-		).elements?.balloonDisplay?.addEventListener("click", () => {
-			const app = this as unknown as SetupAppContext & {
-				sakuraPlayer?: { isPlaying?: boolean; skip?: () => void };
-				hideBalloon?: (scopeId?: number, reason?: string) => void;
+		const appForBalloon = this as unknown as SetupAppContext & {
+			sakuraPlayer?: { isPlaying?: boolean; skip?: () => void };
+			hideBalloon?: (scopeId?: number, reason?: string) => void;
+			elements?: {
+				balloonDisplay?: HTMLElement | null;
+				keroBalloonDisplay?: HTMLElement | null;
 			};
-			if (app.sakuraPlayer?.isPlaying) {
-				app.sakuraPlayer.skip?.();
-			} else {
-				app.hideBalloon?.(0, "close");
-			}
-		});
+		};
+		const bindBalloonClick = (
+			el: HTMLElement | null | undefined,
+			scopeId: number,
+		) => {
+			el?.addEventListener("click", (e?: Event) => {
+				handleBalloonTapAction(appForBalloon, scopeId, e ?? null, el);
+			});
+		};
+		bindBalloonClick(appForBalloon.elements?.balloonDisplay, 0);
+		bindBalloonClick(appForBalloon.elements?.keroBalloonDisplay, 1);
 	},
 
 	setupGlobalListeners() {
-		document.addEventListener("click", () => {
+		document.addEventListener("click", (e: MouseEvent) => {
+			const target = (e?.target as HTMLElement | null) ?? null;
+			const balloonEl = resolveBalloonElementFromTarget(target);
+			if (balloonEl) {
+				const scopeId = resolveBalloonScopeFromTarget(target);
+				handleBalloonTapAction(
+					this as unknown as SetupAppContext & {
+						sakuraPlayer?: { isPlaying?: boolean; skip?: () => void };
+						hideBalloon?: (scopeId?: number, reason?: string) => void;
+					},
+					scopeId,
+					e,
+					balloonEl,
+				);
+			}
 			(
 				this as unknown as import("../../../main.js").NanaiAndroidMascotApp
 			).hideMenu();
@@ -625,11 +713,7 @@ export const setupMethods = {
 			);
 
 			if (isBalloonClick) {
-				const scopeId = target?.closest?.(
-					"#kero-balloon-display, .kero-balloon, .char-balloon-1",
-				)
-					? 1
-					: 0;
+				const scopeId = resolveBalloonScopeFromTarget(target);
 
 				void showBalloonContextMenu({
 					x: posX,

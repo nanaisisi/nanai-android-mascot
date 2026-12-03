@@ -89,6 +89,7 @@ export class BalloonDragManager {
 		this.boundBalloons.add(balloon);
 
 		let isBalloonDragging = false;
+		let hasMovedDuringDrag = false;
 		let bStartX = 0;
 		let bStartY = 0;
 		let bInitialLeft = 0;
@@ -121,6 +122,7 @@ export class BalloonDragManager {
 				return false;
 			}
 			isBalloonDragging = true;
+			hasMovedDuringDrag = false;
 			bStartX = clientX;
 			bStartY = clientY;
 
@@ -146,6 +148,12 @@ export class BalloonDragManager {
 
 			const deltaX = clientX - bStartX;
 			const deltaY = clientY - bStartY;
+			if (!hasMovedDuringDrag && Math.hypot(deltaX, deltaY) > 5) {
+				hasMovedDuringDrag = true;
+				if (balloon.dataset) {
+					balloon.dataset.justDragged = "1";
+				}
+			}
 
 			targetLeft = bInitialLeft + deltaX;
 			targetTop = bInitialTop + deltaY;
@@ -188,6 +196,14 @@ export class BalloonDragManager {
 				isBalloonDragging = false;
 				rafPending = false;
 				balloon.style.cursor = "";
+				if (hasMovedDuringDrag && balloon.dataset) {
+					setTimeout(() => {
+						if (balloon.dataset?.justDragged === "1") {
+							delete balloon.dataset.justDragged;
+						}
+					}, 120);
+				}
+				hasMovedDuringDrag = false;
 				// 相対オフセットを保存
 				const savedOffset =
 					this.balloonOffsets.get(scopeId) ??

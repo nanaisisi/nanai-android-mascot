@@ -287,8 +287,11 @@ export const setupMethods = {
 						button: string | number,
 						device: string,
 						isDouble: boolean,
-					) =>
-						app.onGhostMouseClickEx?.(
+					) => {
+						if (isDouble) {
+							void triggerHapticFeedback("light");
+						}
+						return app.onGhostMouseClickEx?.(
 							x,
 							y,
 							rect,
@@ -296,7 +299,8 @@ export const setupMethods = {
 							device,
 							scopeId,
 							isDouble,
-						),
+						);
+					},
 					onGhostMultipleClick: (
 						x: number,
 						y: number,

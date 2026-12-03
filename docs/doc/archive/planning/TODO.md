@@ -1,4 +1,4 @@
-> **[アーカイブ / 履歴文書]** 本ドキュメントは初期開発時の TODO 記録です。現在の開発ロードマップおよび最新タスクは [implementation-roadmap.md](./implementation-roadmap.md)・[near-term-implementation-plan.md](./near-term-implementation-plan.md) を参照してください。
+> **[アーカイブ / 履歴文書]** 本ドキュメントは初期開発時の TODO 記録です。現在の開発ロードマップおよび最新タスクは [implementation-roadmap.md](../../developer/implementation-roadmap.md)・[near-term-implementation-plan.md](../../developer/near-term-implementation-plan.md) を参照してください。
 
 # Nanai Android Mascot - 開発 TODO
 
@@ -26,7 +26,7 @@
 
 ## 🎯 優先度：最高（Phase 2: インタラクション & スクリプト統合）
 
-詳細仕様: [docs/design/implementation-plan-and-spec.md](../design/planning/implementation-plan-and-spec.md)
+詳細仕様: [docs/design/implementation-plan-and-spec.md](./implementation-plan-and-spec.md)
 
 ### 3. さくらスクリプト再生キューとサーフィスの完全連動
 

@@ -3,7 +3,7 @@
 - **言及規格の元ドキュメント・権利者・ライセンス**:
   - **surfaces.txt / アニメーション合成 / 当たり判定**: [ukadoc-spec: surfaces.txt](https://ukatech.shillest.net/ukadoc-spec/spec/surfaces/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
 
-本ドキュメントでは、[Androidキャッシュ・非同期設計](android-cache-and-async-architecture.md)および[Web/WASM/Rust連携設計](web-wasm-rust-integration-spec.md)を具現化するための実装フェーズとタスク分割を整理します。
+本ドキュメントでは、[Androidキャッシュ・非同期設計](./android-cache-and-async-architecture.md)および[Web/WASM/Rust連携設計](./web-wasm-rust-integration-spec.md)を具現化するための実装フェーズとタスク分割を整理します。
 
 ---
 
@@ -50,5 +50,5 @@ timeline
 
 ## 3. 関連ドキュメント
 
-- [Androidキャッシュ階層構造と非同期アーキテクチャ設計](android-cache-and-async-architecture.md)
-- [Web/WASM/Rustクレート連携アーキテクチャ設計](web-wasm-rust-integration-spec.md)
+- [Androidキャッシュ階層構造と非同期アーキテクチャ設計](./android-cache-and-async-architecture.md)
+- [Web/WASM/Rustクレート連携アーキテクチャ設計](./web-wasm-rust-integration-spec.md)

@@ -98,5 +98,5 @@ SHIORIスクリプトエンジン（YAYA、華和梨、Satoriなど）の互換�
 
 ## 5. 関連ドキュメント
 
-- [Androidキャッシュ階層構造と非同期アーキテクチャ設計](android-cache-and-async-architecture.md)
-- [実装タスクとマイルストーン](cache-async-implementation-roadmap.md)
+- [Androidキャッシュ階層構造と非同期アーキテクチャ設計](./android-cache-and-async-architecture.md)
+- [実装タスクとマイルストーン](./cache-async-implementation-roadmap.md)

@@ -11,7 +11,7 @@
 
 - [android-window-architecture.md](./android-window-architecture.md) - Android ウインドウアーキテクチャおよびオーバーレイ提供方式の検討・計画（メニュー維持方針・オーバーレイ境界）
 - [android-native-overlay-study.md](./android-native-overlay-study.md) - Android オーバーレイ ネイティブ化案 検討書
-- [android-unified-overlay.md](./android-unified-overlay.md) - Android 全キャラ単一ウインドウ統合表示（opt-in）
+- [android-unified-overlay.md](../nam-spec/android-unified-overlay.md) - Android 全キャラ単一ウインドウ統合表示（opt-in）
 - [ssp-extension-triage.md](./ssp-extension-triage.md) - Phase E: SSP 拡張機能（`ukadoc-ssp/functions`）仕分け・実装方針
 - [ui-and-menu-spec.md](../design/ui/ui-and-menu-spec.md) - 標準 UI & 拡張メニュー仕様書
 - [右クリックメニュー（オーナードローメニュー）互換仕様.md](../ssp-spec/implicit-specs/ssp-compatibility-reference/右クリックメニュー（オーナードローメニュー）互換仕様.md) - SSP 2.x 標準コンテキストメニュー互換仕様

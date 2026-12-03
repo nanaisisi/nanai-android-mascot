@@ -89,12 +89,14 @@
 | [process/index.md](../process/index.md) | ディレクトリ目次 | `doc/process/` 開発プロセス・履歴目次 |
 | [research/index.md](../research/index.md) | ディレクトリ目次 | `doc/research/` 調査・研究メモ目次 |
 | [compliance/index.md](../compliance/index.md) | ディレクトリ目次 | `doc/compliance/` 仕様準拠・監査記録目次 |
+| [sensitive/index.md](../sensitive/index.md) | ディレクトリ目次 | `doc/sensitive/` 要慎重検討（未決定）文書目次 |
+| [archive/index.md](../archive/index.md) | ディレクトリ目次 | `doc/archive/` 旧計画・履歴・旧移行記録目次 |
 | [build-configuration.md](../developer/build-configuration.md) | 確定仕様 | Vite / Cargo Features / ビルド・検証コマンドリファレンス |
 | [strict-code-verification-system.md](../developer/strict-code-verification-system.md) | 確定仕様 | リンター・検証ゲート運用仕様 |
 | [code-continuity-and-upgrade-policy.md](../developer/code-continuity-and-upgrade-policy.md) | 現行方針 / 運用 | コードの継続性とアップデート互換性方針（データ・IPC・署名鍵保護） |
 | [dpi-patch-spec.md](../developer/specs/dpi-patch-spec.md) | 既知パッチ記録 | `Cargo.toml` の `dpi` パッチ仕様（`#251`） |
-| [asset-caching-strategy.md](../architecture/asset-caching-strategy.md) | 現行設計 | 三層アセットキャッシュ戦略 |
-| [wasm-module-architecture.md](../architecture/wasm-module-architecture.md) | 現行設計 | WASM モジュール構成 |
+| [asset-caching-strategy.md](../archive/rust-migration/asset-caching-strategy.md) | 現行設計 | 三層アセットキャッシュ戦略 |
+| [wasm-module-architecture.md](../archive/rust-migration/wasm-module-architecture.md) | 現行設計 | WASM モジュール構成 |
 | [spec-implementation-and-assurance-plan.md](../design/planning/spec-implementation-and-assurance-plan.md) | 計画仕様 | 仕様実装・動作保証通貫計画（保証レベル L0〜L4） |
 
 ---
@@ -105,15 +107,15 @@
 
 | 文書 | 区分 | センシティブな理由 |
 | :--- | :--- | :--- |
-| [cache-system-reassessment.md](../design/cache-and-async/cache-system-reassessment.md) | センシティブ検討 | 描画・SHIORI 応答・メモリ・競合状態へ広範囲に影響 |
-| [native-architecture-study.md](../architecture/native-architecture-study.md) | センシティブ検討 | 脱 Tauri / ネイティブ UI 再構築を含む破壊的変更オプション整理 |
-| [ts-to-wasm-migration-plan.md](../architecture/ts-to-wasm-migration-plan.md) | センシティブ検討 | TS / WASM / Rust 間のデータ契約・責務境界の大規模変更 |
-| [external-crate-sharing-study.md](../architecture/external-crate-sharing-study.md) | 大規模リファクタ検討 | 仕様変更なし（互換影響は軽微）だが作業量が膨大で、別リポジトリ化は開発運用負荷が高い |
-| [ssp-extension-triage.md](../nam-spec/ssp-extension-triage.md) | 仕様判断（センシティブ） | SSP 独自拡張の実装・切り捨て判断と保守負債への影響 |
-| [custom-operation-system-study.md](../nam-spec/custom-operation-system-study.md) | UI仕様改変（センシティブ） | UI 仕様・SSP メニュー互換の独自改変に関わるため慎重検討 |
-| [android-window-architecture.md](../nam-spec/android-window-architecture.md) | センシティブ検討 | Android ウィンドウ／オーバーレイ方式の根本選択 |
-| [android-native-overlay-study.md](../nam-spec/android-native-overlay-study.md) | センシティブ検討 | Android オーバーレイのネイティブ View 化・JNI スレッド安全性 |
-| [android-overlay-return-to-app-study.md](../nam-spec/android-overlay-return-to-app-study.md) | センシティブ検討 | Android OS 制約（BAL 等）に関わるアプリ復帰導線 |
+| [cache-system-reassessment.md](../sensitive/cache-system-reassessment.md) | センシティブ検討 | 描画・SHIORI 応答・メモリ・競合状態へ広範囲に影響 |
+| [native-architecture-study.md](../sensitive/native-architecture-study.md) | センシティブ検討 | 脱 Tauri / ネイティブ UI 再構築を含む破壊的変更オプション整理 |
+| [ts-to-wasm-migration-plan.md](../sensitive/ts-to-wasm-migration-plan.md) | センシティブ検討 | TS / WASM / Rust 間のデータ契約・責務境界の大規模変更 |
+| [external-crate-sharing-study.md](../sensitive/external-crate-sharing-study.md) | 大規模リファクタ検討 | 仕様変更なし（互換影響は軽微）だが作業量が膨大で、別リポジトリ化は開発運用負荷が高い |
+| [ssp-extension-triage.md](../sensitive/ssp-extension-triage.md) | 仕様判断（センシティブ） | SSP 独自拡張の実装・切り捨て判断と保守負債への影響 |
+| [custom-operation-system-study.md](../sensitive/custom-operation-system-study.md) | UI仕様改変（センシティブ） | UI 仕様・SSP メニュー互換の独自改変に関わるため慎重検討 |
+| [android-window-architecture.md](../sensitive/android-window-architecture.md) | センシティブ検討 | Android ウィンドウ／オーバーレイ方式の根本選択 |
+| [android-native-overlay-study.md](../sensitive/android-native-overlay-study.md) | センシティブ検討 | Android オーバーレイのネイティブ View 化・JNI スレッド安全性 |
+| [android-overlay-return-to-app-study.md](../sensitive/android-overlay-return-to-app-study.md) | センシティブ検討 | Android OS 制約（BAL 等）に関わるアプリ復帰導線 |
 
 ---
 
@@ -121,7 +123,7 @@
 
 過去の検討・履歴として保存している文書です。現在の実装優先度やタスクは [implementation-roadmap.md](../developer/implementation-roadmap.md) を参照してください。
 
-- [TODO.md](../developer/TODO.md)
-- [pending-issues-and-roadmap.md](../design/planning/pending-issues-and-roadmap.md)
-- [implementation_plan.artifact.md](../developer/implementation_plan.artifact.md)
-- [doc-history.md](../process/doc-history.md)
+- [TODO.md](../archive/planning/TODO.md)
+- [pending-issues-and-roadmap.md](../archive/planning/pending-issues-and-roadmap.md)
+- [implementation_plan.artifact.md](../archive/planning/implementation_plan.artifact.md)
+- [doc-history.md](../archive/planning/doc-history.md)

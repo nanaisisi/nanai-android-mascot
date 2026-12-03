@@ -10,5 +10,5 @@
 | :--- | :--- |
 | [ai-driven.md](./ai-driven.md) | AI 駆動開発の手法と実践記録 |
 | [development-approach.md](./development-approach.md) | 開発アプローチ・技術選定 |
-| [documentation-proposal.md](./documentation-proposal.md) | ドキュメント戦略・提案 |
-| [doc-history.md](./doc-history.md) | ドキュメント変更履歴（アーカイブ） |
+
+> 旧ドキュメント計画（`documentation-proposal.md`）および旧変更履歴（`doc-history.md`）は [archive/index.md](../archive/index.md) へ退避しました。

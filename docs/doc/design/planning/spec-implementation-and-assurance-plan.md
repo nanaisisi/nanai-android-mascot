@@ -168,6 +168,6 @@ flowchart TD
 
 - [SUMMARY.md](../../../spec/SUMMARY.md)
 - [strict-code-verification-system.md](../../developer/strict-code-verification-system.md)
-- [implementation-plan-and-spec.md](implementation-plan-and-spec.md)
-- [pending-issues-and-roadmap.md](pending-issues-and-roadmap.md)
+- [implementation-plan-and-spec.md](../../archive/planning/implementation-plan-and-spec.md)
+- [pending-issues-and-roadmap.md](../../archive/planning/pending-issues-and-roadmap.md)
 - [AGENTS.md](../../../../AGENTS.md)

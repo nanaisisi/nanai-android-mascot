@@ -1,6 +1,6 @@
 # ゴースト取り込み機能・アセット分離・ハードコード廃止仕様書
 
-- **規格**: `ghost-import-and-asset-separation-spec` ([index.md](index.md))
+- **規格**: `ghost-import-and-asset-separation-spec` ([index.md](./index.md))
 - **検索語**: extract_ghost_archive_from_reader
 - **対応状況**: ✅ 実装済
 

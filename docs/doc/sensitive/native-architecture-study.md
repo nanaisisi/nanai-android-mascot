@@ -8,12 +8,12 @@
 > **位置づけ**: 直近の漸進的改善（場当たり的・局所的な改修）と、中長期的な全面破壊的変更（脱 Tauri / ネイティブ UI 再構築）を混同せず、プラットフォーム横断・機能領域横断で選択肢をフラットに整理するための検討文書です。
 
 関連ドキュメント:
-- [rust-migration-summary.md](./rust-migration-summary.md) - Rust / WASM 移行計画 総論
-- [shiori-runtime-and-dynamic-module-policy.md](./shiori-runtime-and-dynamic-module-policy.md) - SHIORI 実行環境および動的モジュール配信・ロード方針仕様書
-- [shiori-support-design.md](./shiori-support-design.md) - SHIORI 対応検討・実行アーキテクチャ設計（単一ゴースト複数キャラクター前提）
-- [android-window-architecture.md](../nam-spec/android-window-architecture.md) - Android ウインドウアーキテクチャおよびオーバーレイ提供方式の検討・計画
+- [rust-migration-summary.md](../archive/rust-migration/rust-migration-summary.md) - Rust / WASM 移行計画 総論
+- [shiori-runtime-and-dynamic-module-policy.md](../architecture/shiori-runtime-and-dynamic-module-policy.md) - SHIORI 実行環境および動的モジュール配信・ロード方針仕様書
+- [shiori-support-design.md](../architecture/shiori-support-design.md) - SHIORI 対応検討・実行アーキテクチャ設計（単一ゴースト複数キャラクター前提）
+- [android-window-architecture.md](./android-window-architecture.md) - Android ウインドウアーキテクチャおよびオーバーレイ提供方式の検討・計画
 - [android-unified-overlay.md](../nam-spec/android-unified-overlay.md) - Android 全キャラ単一ウインドウ統合表示（opt-in）
-- [android-native-overlay-study.md](../nam-spec/android-native-overlay-study.md) - Android オーバーレイ ネイティブ化案 検討書（オーバーレイ特化・局所アプローチの詳細）
+- [android-native-overlay-study.md](./android-native-overlay-study.md) - Android オーバーレイ ネイティブ化案 検討書（オーバーレイ特化・局所アプローチの詳細）
 
 ---
 
@@ -36,13 +36,13 @@
 ネイティブ化の議論は Android の `TYPE_APPLICATION_OVERLAY` だけに閉じた問題ではなく、以下の 3 層・両プラットフォームにまたがる。
 
 1. **Windows（デスクトップ）領域**
-   - [shiori-runtime-and-dynamic-module-policy.md](./shiori-runtime-and-dynamic-module-policy.md) で挙げられている **800MB 級メモリ膨張問題**（キャラ・バルーン・メニュー等の複数 WebView2 プロセス、Rust と V8 の二重ヒープ、IPC 遅延）は、Android の LMK 問題と同根の構造課題である。
+   - [shiori-runtime-and-dynamic-module-policy.md](../architecture/shiori-runtime-and-dynamic-module-policy.md) で挙げられている **800MB 級メモリ膨張問題**（キャラ・バルーン・メニュー等の複数 WebView2 プロセス、Rust と V8 の二重ヒープ、IPC 遅延）は、Android の LMK 問題と同根の構造課題である。
    - Win32 Layered Window（`UpdateLayeredWindow` / Direct2D / wgpu 等）を用いれば、SSP 相当の低メモリ常駐・ピクセル単位の透過クリックスルー・非フォーカス描画・60fps ドラッグ追従が得られる。また、Explorer 等のリスト画面もネイティブコントロールなら大量データ時の応答性が大幅に向上する。
 2. **Android（オーバーレイ以外も含む）領域**
    - `TYPE_APPLICATION_OVERLAY`（常駐マスコット・バルーン・SSP メニュー）だけでなく、権限未許可時の `InAppStage`、**Explorer（大量ゴースト／シェル／バルーン一覧・サムネイル・SAF 連携・タブレット 2 ペイン Activity Embedding）**、将来的な **ライブ壁紙（`WallpaperService`）** やウィジェットまでが対象範囲に入る。
    - とくに **Explorer・ファイル管理・タブレット 2 ペイン** は、WebView 越しに大量サムネイルや仮想スクロールを扱うより、OS 標準のネイティブ UI（`RecyclerView` / Jetpack Compose・SAF・Activity Embedding）の方が適性が高い領域である。
 3. **実行コア層（UI より下層）**
-   - [shiori-support-design.md](./shiori-support-design.md) の SHIORI（`.dll` / `.so` / Rust 系エンジン）、SAORI シム（`ssu` 等）、SERIKO 合成（`nanai-surface`）、VFS（`nanai-vfs`）、さくらスクリプト解析・自律タイマーを完全に Rust 側へ集約する層。
+   - [shiori-support-design.md](../architecture/shiori-support-design.md) の SHIORI（`.dll` / `.so` / Rust 系エンジン）、SAORI シム（`ssu` 等）、SERIKO 合成（`nanai-surface`）、VFS（`nanai-vfs`）、さくらスクリプト解析・自律タイマーを完全に Rust 側へ集約する層。
    - この層を UI 非依存でネイティブ完結させておけば、上位が Tauri WebView であってもネイティブ UI であってもそのまま接続できる。
 
 ---

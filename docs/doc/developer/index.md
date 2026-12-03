@@ -56,11 +56,4 @@
 
 ---
 
-## 4. 移行レビュー・アーカイブ・履歴
-
-| 文書 | 区分 | 概要 |
-| :--- | :--- | :--- |
-| [rust-migration-review.md](./rust-migration-review.md) | レビュー記録 | Rust 移行に関するレビュー |
-| [migration_plan_ts_to_wasm.md](./migration_plan_ts_to_wasm.md) | 移行記録 | TS → WASM 移行計画メモ |
-| [TODO.md](./TODO.md) | アーカイブ | 初期開発時の TODO 記録 |
-| [implementation_plan.artifact.md](./implementation_plan.artifact.md) | アーカイブ | バルーン `descript-txt` 適合の個別計画記録 |
+> 過去の移行レビュー・`TODO.md`・`implementation_plan.artifact.md` 等のアーカイブは [archive/index.md](../archive/index.md) へ退避しました。

@@ -455,6 +455,75 @@ export async function triggerHapticFeedback(
 }
 
 /**
+ * Android モバイル環境で通知種別に応じた触覚フィードバックを実行する
+ */
+export async function triggerNotificationHaptic(
+	type: "success" | "warning" | "error" = "success",
+): Promise<void> {
+	if (!isTauriAvailable() || !isAndroidMobile()) return;
+	try {
+		const { notificationFeedback } = await import("@tauri-apps/plugin-haptics");
+		await notificationFeedback(type);
+	} catch (_e) {}
+}
+
+/**
+ * Android モバイル環境で選択操作の触覚フィードバックを実行する
+ */
+export async function triggerSelectionHaptic(): Promise<void> {
+	if (!isTauriAvailable() || !isAndroidMobile()) return;
+	try {
+		const { selectionFeedback } = await import("@tauri-apps/plugin-haptics");
+		await selectionFeedback();
+	} catch (_e) {}
+}
+
+/**
+ * ネイティブ確認ダイアログ（tauri-plugin-dialog）を表示する。
+ * 非 Tauri 環境やプラグイン失敗時は globalThis.confirm へフォールバックする。
+ */
+export async function confirmAppDialog(
+	message: string,
+	title = "確認",
+): Promise<boolean> {
+	if (isTauriAvailable()) {
+		try {
+			const { confirm } = await import("@tauri-apps/plugin-dialog");
+			return await confirm(message, { title, kind: "warning" });
+		} catch (err) {
+			console.warn("confirmAppDialog plugin fallback:", err);
+		}
+	}
+	if (typeof globalThis.confirm === "function") {
+		return globalThis.confirm(message);
+	}
+	return true;
+}
+
+/**
+ * ネイティブメッセージダイアログ（tauri-plugin-dialog）を表示する。
+ * 非 Tauri 環境やプラグイン失敗時は globalThis.alert へフォールバックする。
+ */
+export async function showAppMessageDialog(
+	message: string,
+	title = "通知",
+	kind: "info" | "warning" | "error" = "info",
+): Promise<void> {
+	if (isTauriAvailable()) {
+		try {
+			const { message: showMsg } = await import("@tauri-apps/plugin-dialog");
+			await showMsg(message, { title, kind });
+			return;
+		} catch (err) {
+			console.warn("showAppMessageDialog plugin fallback:", err);
+		}
+	}
+	if (typeof globalThis.alert === "function") {
+		globalThis.alert(message);
+	}
+}
+
+/**
  * OS 通知（tauri-plugin-notification）を送信する。
  * 権限未付与時は確認・リクエストを行い、失敗時や Web 環境ではフォールバックする。
  */

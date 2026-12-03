@@ -1,4 +1,4 @@
-import { invoke } from "../tauri-helper.js";
+import { confirmAppDialog, invoke } from "../tauri-helper.js";
 
 export interface BalloonPolicy {
 	effective?: string | null;
@@ -31,10 +31,8 @@ export async function confirmBalloonSwitch(
 	const policy = await fetchBalloonPolicy(ghostName);
 	const recommended = policy?.recommended;
 	if (!recommended || recommended === targetBalloon) return true;
-	if (typeof window === "undefined" || typeof window.confirm !== "function") {
-		return true;
-	}
-	return window.confirm(
+	return confirmAppDialog(
 		`このゴーストは推奨バルーン「${recommended}」を指定しています。\n「${targetBalloon}」に切り替えますか？`,
+		"バルーン切り替えの確認",
 	);
 }

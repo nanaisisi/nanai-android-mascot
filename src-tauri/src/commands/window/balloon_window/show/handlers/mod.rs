@@ -49,7 +49,7 @@ pub async fn resize_balloon_window(
 
 /// 独立バルーン（スコープ N）ウィンドウ非表示コマンド (\b[-1])
 #[tauri::command(rename_all = "snake_case")]
-#[allow(non_snake_case)]
+#[allow(non_snake_case, clippy::duplicate_underscore_argument)]
 #[cfg_attr(not(desktop), allow(unused_variables))]
 pub async fn hide_balloon_window(
     app_handle: tauri::AppHandle,

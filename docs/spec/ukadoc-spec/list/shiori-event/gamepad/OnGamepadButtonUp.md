@@ -8,7 +8,6 @@
 
 実装コードに「OnGamepadButtonUp」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:172` `GAMEPAD_BUTTON_UP: "OnGamepadButtonUp",`

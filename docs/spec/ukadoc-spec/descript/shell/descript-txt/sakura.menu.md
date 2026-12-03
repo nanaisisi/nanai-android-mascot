@@ -6,7 +6,6 @@
 
 実装コード内に「sakura.menu」は検出されませんでした。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:123` `assert_eq!(evaluate_property_query("sakura.menu"), "auto");`

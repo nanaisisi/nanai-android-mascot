@@ -8,7 +8,6 @@
 
 実装コードに「OnVanishButtonHold」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:87` `VANISH_BUTTON_HOLD: "OnVanishButtonHold",`

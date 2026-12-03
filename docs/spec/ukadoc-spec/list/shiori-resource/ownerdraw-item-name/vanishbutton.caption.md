@@ -8,7 +8,6 @@
 
 実装コードに「vanishbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-general-part2.ts:238` `resource: "vanishbutton.caption",`

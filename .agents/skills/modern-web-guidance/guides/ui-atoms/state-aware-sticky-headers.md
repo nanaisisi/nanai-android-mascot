@@ -57,7 +57,6 @@ html {
 }
 ```
 
-
 ### 3. Target the Stuck State
 
 Use the `@container scroll-state(...)` query to apply styles when the header is stuck.

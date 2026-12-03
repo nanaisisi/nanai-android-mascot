@@ -8,7 +8,6 @@
 
 喋る時に手前に出てくる設定のゴースト別管理は未実装。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-general.ts:12` `id: "activate-root-btn",`

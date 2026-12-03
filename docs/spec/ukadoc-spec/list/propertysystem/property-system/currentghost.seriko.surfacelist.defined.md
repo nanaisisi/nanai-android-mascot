@@ -8,7 +8,6 @@
 
 実装コードに「currentghost.seriko.surfacelist.defined」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:100` `evaluate_property_query("currentghost.seriko.surfacelist.defined"),`

@@ -8,7 +8,6 @@
 
 実装コードに「system.year」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property.rs:70` `"system.year" => "2026".to_string(),`

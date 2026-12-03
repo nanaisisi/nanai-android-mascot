@@ -8,7 +8,6 @@
 
 実装コードに「system.minute」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property.rs:74` `"system.minute" => "0".to_string(),`

@@ -8,7 +8,6 @@
 
 実装コードに「rateofusegraph」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify/ghost-lifecycle/boot.ts:161` `await this.sendShioriNotify("rateofusegraph", ["1"]);`

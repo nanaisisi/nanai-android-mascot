@@ -8,7 +8,6 @@
 
 実装コードに「activeghostlist」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/evaluator/mod.rs:77` `"ghostlist.count" | "activeghostlist.count" => {`

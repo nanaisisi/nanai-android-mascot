@@ -28,6 +28,7 @@
 The first argument defines the "base" size for the calculation.
 
 **Standard Keywords:**
+
 - `auto`: The default sizing for the element.
 - `min-content`: The smallest size the element can take without overflowing.
 - `max-content`: The size the element takes to fit all content on one line.
@@ -35,6 +36,7 @@ The first argument defines the "base" size for the calculation.
 - `content`: Only valid when `calc-size()` is used within the `flex-basis` property.
 
 **Special Arguments:**
+
 - `any`: A generic basis used when the specific intrinsic type is unknown or when nesting calculations.
 - Nested `calc-size()`: Allows for multi-step or conditional calculations.
 - `<calc-sum>`: A specific length, percentage, or mathematical expression (e.g., `100px` or `20%`). When a fixed value is used as the basis, the **`size` keyword is still available** (but only within the second argument) and represents the resolved value of that basis.
@@ -44,6 +46,7 @@ The first argument defines the "base" size for the calculation.
 ### Valid Calculation Arguments (`<calc-sum>`)
 
 The second argument is the mathematical expression.
+
 - It typically uses the `size` keyword to refer to the value of the basis.
 - While the `size` keyword is technically optional, omitting it means the calculation will resolve to a fixed value, ignoring the basis entirely.
 - It can include standard math operators (`+`, `-`, `*`, `/`).
@@ -147,7 +150,6 @@ Animations that change the size of large layout areas can be particularly disrup
 	}
 }
 ```
-
 
 ### Applying Constraints to Intrinsic Sizes
 

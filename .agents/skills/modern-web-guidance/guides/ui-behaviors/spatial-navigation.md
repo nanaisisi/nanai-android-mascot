@@ -20,6 +20,7 @@ When implementing custom arrow-key spatial focus, adhere to these foundational r
 ### Accessible Focus Management
 
 The spatial container must expose a single tab stop to sequential Page Tab navigation. Inside the widget, manage keyboard focus using the **Roving Tabindex Pattern**:
+
 - The active item has `tabindex="0"`.
 - All inactive items have `tabindex="-1"`.
 - When navigating, programmatically move focus by shifting the `tabindex="0"` attribute and calling `focus()`.

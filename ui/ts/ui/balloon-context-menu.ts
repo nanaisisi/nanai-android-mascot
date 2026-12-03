@@ -3,7 +3,12 @@
  * @brief バルーン専用コンテキストメニュー（ポップアップ UI）表示・制御モジュール
  */
 
-import { emit, invoke, isTauriAvailable } from "../core/tauri-helper.js";
+import {
+	copyTextToClipboard,
+	emit,
+	invoke,
+	isTauriAvailable,
+} from "../core/tauri-helper.js";
 
 export interface BalloonContextMenuOptions {
 	x: number;
@@ -90,6 +95,7 @@ export async function showBalloonContextMenu({
 		{ type: "separator" },
 		{ action: "balloon-leftclick", label: "左クリックと同じ" },
 		{ action: "balloon-break", label: "スクリプトブレーク" },
+		{ action: "balloon-copy-text", label: "テキストをコピー" },
 		{ type: "separator" },
 		{ action: "balloon-flip", label: "バルーン左右切替" },
 		{ action: "balloon-reset-pos", label: "バルーン位置調整" },
@@ -132,6 +138,20 @@ export async function showBalloonContextMenu({
 			e.stopPropagation();
 			menuEl.remove();
 
+			const action = item.action || "balloon-none";
+			if (action === "balloon-copy-text") {
+				const selector =
+					scopeId === 1
+						? "#kero-balloon-text, #kero-balloon-display .balloon-text, #balloon-text"
+						: "#balloon-text, #balloon-display .balloon-text";
+				const textEl = document.querySelector(selector) as HTMLElement | null;
+				const text = (textEl?.textContent || "").trim();
+				if (text) {
+					void copyTextToClipboard(text);
+				}
+				return;
+			}
+
 			const mascotApp = (app as { handleMenuAction?: unknown })
 				?.handleMenuAction
 				? app
@@ -140,7 +160,6 @@ export async function showBalloonContextMenu({
 					(typeof window !== "undefined"
 						? (window as unknown as { app?: unknown }).app
 						: null);
-			const action = item.action || "balloon-none";
 			if (
 				mascotApp &&
 				typeof (mascotApp as { handleMenuAction?: unknown })

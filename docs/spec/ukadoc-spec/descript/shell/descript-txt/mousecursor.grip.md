@@ -8,7 +8,6 @@
 
 未確認・未実装。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/evaluator/static_rules.rs:17` `"currentghost.balloon.mousecursor.grip" => "",`

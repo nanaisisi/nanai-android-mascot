@@ -8,7 +8,6 @@
 
 実装コードに「menu.separator.color.g」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/evaluator/static_rules.rs:90` `"menu.separator.color.g" => "192",`

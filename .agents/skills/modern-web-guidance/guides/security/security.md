@@ -66,6 +66,7 @@ Before attempting to deploy global security policies, focus on code-level hygien
 **Dangerous sinks to grep for**: `innerHTML`, `outerHTML`, `document.write`, `eval`, `setTimeout` with a string argument, `script.src`.
 
 **Code Pattern:**
+
 ```javascript
 // Unsafe
 element.innerHTML = `Hello, ${untrustedName}!`;
@@ -79,6 +80,7 @@ Trusted Types can enforce this pattern at runtime by blocking string assignments
 ### 1.3 Secure Cookies
 
 Ensure session and application cookies are configured securely by default, whether set via `Set-Cookie` headers or framework session configuration (such as Astro or Express session middleware).
+
 - **DO**: Name first-party session cookies with the `__Host-` prefix (`name: '__Host-session'`) when used by a single domain. This requires `Secure` (`secure: true`), `Path=/` (`path: '/'`), and omitting the `Domain` attribute, protecting against same-site and network attackers.
 - **DO**: Prefer naming cookies with the `__Secure-` prefix when `__Host-` isn't appropriate. This requires the `Secure` attribute, and protects against network attackers.
 - **DO**: Set `HttpOnly` (`httpOnly: true`) on session and authentication cookies so they cannot be read by injected client-side scripts, and explicitly set `SameSite=Lax` (`sameSite: 'lax'`) for standard first-party cookies.
@@ -93,6 +95,7 @@ Set-Cookie: third_party_var=value; SameSite=None; Secure; Partitioned
 ### 1.4 Clickjacking Protection (Frame-Ancestors & X-Frame-Options)
 
 Clickjacking protection is easy to deploy, carries extremely low risk of breaking legitimate functionality, and provides immediate defense against malicious UI redressing. Choose the policy tier that matches your framing requirements:
+
 - **DO (Default — no framing needed)**: Set `Content-Security-Policy: frame-ancestors 'none'` alongside `X-Frame-Options: DENY` when your pages never need to be embedded in an iframe.
 - **DO (Same-origin framing only)**: Set `Content-Security-Policy: frame-ancestors 'self'` alongside `X-Frame-Options: SAMEORIGIN` when your application embeds its own pages in same-origin iframes.
 - **DO (Specific cross-origin framing required)**: Set `Content-Security-Policy: frame-ancestors 'self' https://trusted-partner.com` and **omit `X-Frame-Options`** (`X-Frame-Options` cannot express cross-origin allowlists—`ALLOW-FROM` is obsolete and unsupported—and `DENY` or `SAMEORIGIN` would block the embed in any client that evaluates `X-Frame-Options` without `frame-ancestors`).
@@ -114,6 +117,7 @@ Content-Security-Policy: frame-ancestors 'self' https://trusted-partner.com;
 ### 1.5 Secure Window Messaging (postMessage)
 
 If your application communicates with other origins using `window.postMessage`, you must strictly validate the sender and receiver.
+
 - **DO**: Always validate the `event.origin` of incoming messages on the receiver side using strict equality against a list of trusted origins (or use the `Origin` API when comparing against URLs/elements, checking schemeful same-site relationships, or distinguishing opaque sandboxed iframe origins; see `validate-origins` (via `npx -y modern-web-guidance@latest retrieve "validate-origins"`)). Do **not** trust wildcards (`*`), substring checks, or unverified payloads.
 - **DO**: Always specify a target origin (rather than the wildcard `*`) when calling `postMessage` to send sensitive data, ensuring only the intended origin can receive it.
 - **DO**: Validate and sanitize the properties of incoming message payloads before performing operations or writing them to DOM sinks. Manual JSON serialization is unnecessary as `postMessage` handles object cloning internally.
@@ -139,6 +143,7 @@ Do not blindly apply strict policies to an existing application. You must first 
 ### 2.1 Inspect the Application
 
 Before turning anything on, gather facts:
+
 - **Grep for existing security headers** in server config, middleware, CDN/edge config, and meta tags: `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Permissions-Policy`, `Cross-Origin-*`, `Access-Control-*`, `Timing-Allow-Origin`, `Reporting-Endpoints`.
 - **Enumerate inline scripts and styles** in server-rendered templates and static HTML — these will need nonces, hashes, or refactoring.
 - **List third-party script origins** loaded by the app (analytics, ads, tag managers, CDNs). These dictate what `script-src` must allow or whether `'strict-dynamic'` is viable.
@@ -151,6 +156,7 @@ Before turning anything on, gather facts:
 ### 2.2 Deploy Report-Only Policies
 
 Use "Report-Only" headers to identify potential breakages before they happen.
+
 - **DO**: Use report-only headers to dry-run policies without enforcement. Standard report-only headers include:
   - `Content-Security-Policy-Report-Only` for CSP rules.
   - `Cross-Origin-Opener-Policy-Report-Only` for COOP isolation.
@@ -160,6 +166,7 @@ Use "Report-Only" headers to identify potential breakages before they happen.
 - **DO**: Run report-only for long enough to cover real traffic patterns (typically days to weeks), not just synthetic testing.
 
 **Example headers:**
+
 ```http
 Reporting-Endpoints: default="https://reports.example/default", main-endpoint="https://reports.example/main"
 Content-Security-Policy-Report-Only: script-src 'nonce-{RANDOM}' 'strict-dynamic' 'report-sample'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; report-to main-endpoint;
@@ -168,6 +175,7 @@ Content-Security-Policy-Report-Only: script-src 'nonce-{RANDOM}' 'strict-dynamic
 The `'strict-dynamic'`, `https:`, and `'unsafe-inline'` tokens together form a backwards-compatibility ladder: modern browsers honor `'strict-dynamic'` (nonce-propagating) and ignore the others; older browsers fall back to `https:`; very old browsers fall back to `'unsafe-inline'`. The fallbacks are harmless on any browser that supports a stricter token.
 
 **Managing report false-positives**: Reporting endpoints receive a significant volume of false-positive violation reports caused by client-side middleware, aggressive browser extensions, ancient browsers, web crawlers, or antivirus scanners. When analyzing report-only logs, focus on high-frequency patterns from modern user-agents and filter out noise before making deployment decisions. Specifically:
+
 - **Filter out noise**: Ignore reports sent by old browsers with known bugs triggering spurious violations, reports for markup known to be injected by popular browser extensions or client-side middleware (like identical reports seen across many distinct applications), and reports that do not contain enough information to debug.
 - **Ignore low-volume reports**: If a policy is deployed, a low violation volume often indicates a false positive that can be safely ignored.
 - **Leverage `'report-sample'`**: Always include `'report-sample'` in your `script-src` directives. This instructs the browser to include the first 40 characters of the violating script or inline code snippet in the violation report, which makes debugging much easier.
@@ -193,6 +201,7 @@ After inspecting the application (or collecting report-only data), enforce your 
 #### 3.1 Analyzing CSP Reports
 
 When reviewing CSP violation reports, first separate the noise (per §2.2) from legitimate application issues. For violations that appear to be caused by an incompatibility in your application (usually those where the "Sample" or "Blocked URI" seem like legitimate scripts or assets that might be present in your markup):
+
 - **Code Search**: Search your codebase for the offending script source, URL, or hash to see if it is present in your code, dynamic server templates, or static HTML files.
 - **Console Auditing**: Open the page that triggered the violation (the "Document URI" in the report) using the same browser, and check the developer tools/console for CSP violations while exercising as much application functionality as possible (some violations only trigger on specific user interactions).
 
@@ -213,6 +222,7 @@ Once filtered and triaged, analyze the reports against the following common scen
 When enforcing `Content-Security-Policy`, always keep `Reporting-Endpoints` and `report-to` wired up on the enforced header so any regressions remain visible.
 
 **Mandatory directives to set:**
+
 - `script-src 'nonce-{RANDOM}' 'strict-dynamic' 'report-sample'` (or SHA-256/384/512 script hashes for static HTML) — the core directive of any CSP and the primary mechanism to prevent XSS.
 - `object-src 'none'` — blocks plugin-based code execution (`<object>`, `<embed>`).
 - `base-uri 'none'` — blocks `<base>` tag hijacking of relative URLs.
@@ -222,12 +232,14 @@ When enforcing `Content-Security-Policy`, always keep `Reporting-Endpoints` and 
 - _Optional_: `form-action 'self'` prevents form submissions to attacker-controlled origins.
 
 **Enforced Header Example (CSP with reporting):**
+
 ```http
 Reporting-Endpoints: main-endpoint="https://reports.example/main"
 Content-Security-Policy: script-src 'nonce-{RANDOM}' 'strict-dynamic' 'report-sample'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; report-to main-endpoint;
 ```
 
 HTML for nonce-based CSP:
+
 ```html
 <script nonce="{RANDOM}" src="https://example.com/script.js"></script>
 ```
@@ -263,6 +275,7 @@ res.locals.nonce = nonce; // e.g., <script nonce="<%= nonce %>" src="/app.js"></
 For static/cached HTML (SPAs) where a per-response nonce is not possible, use hash-based CSP: compute the `sha256-` hash of each script and list the hashes in `script-src` alongside `'strict-dynamic' 'report-sample'`.
 
 **Avoid**:
+
 - Broad scheme or domain allowlists (such as `https:` alone or `script-src https://cdn.example.com` without `'strict-dynamic'`) as the primary `script-src` protection — they are easily bypassed by open redirects, JSONP endpoints, and dependency injection on the allowed origin.
 - Rewriting already-rendered HTML with a regular expression (such as `html.replace(/<script\b.../gi, ...)`) to stamp CSP nonces onto every `<script>` tag — post-processing rendered HTML cannot distinguish developer-authored `<script>` tags from untrusted `<script>` tags introduced via reflected or stored HTML injection, authorizing attacker-injected scripts under `script-src 'nonce-...'`.
 

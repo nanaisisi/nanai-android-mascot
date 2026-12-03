@@ -8,7 +8,6 @@
 
 フォルダ設定のその他オプションは未実装。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/install_protocol/helpers.rs:15` `other => other.to_string(),`

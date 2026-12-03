@@ -8,7 +8,6 @@
 
 実装コードに「OnGamepadButtonDown」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:171` `GAMEPAD_BUTTON_DOWN: "OnGamepadButtonDown",`

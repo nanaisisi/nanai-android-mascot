@@ -8,7 +8,6 @@
 
 未確認・未実装。
 
-
 ## 実装箇所
 
 - `ui/ts/core/actions/balloon-descript/layout/alignment.ts:20` `// [balloon.dontmove,数値], [sakura.balloon.dontmove,数値], [kero.balloon.dontmove,数`

@@ -8,7 +8,6 @@
 
 未確認・未実装。
 
-
 ## 実装箇所
 
 - `src-tauri/src/ghost/scan/shell/theme.rs:32` `let bg_color = parse_color("menu.background.color").or_else(|| parse_color("menu`

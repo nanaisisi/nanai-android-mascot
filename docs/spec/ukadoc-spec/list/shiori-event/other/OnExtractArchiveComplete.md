@@ -8,7 +8,6 @@
 
 実装コードに「OnExtractArchiveComplete」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:182` `EXTRACT_ARCHIVE_COMPLETE: "OnExtractArchiveComplete",`

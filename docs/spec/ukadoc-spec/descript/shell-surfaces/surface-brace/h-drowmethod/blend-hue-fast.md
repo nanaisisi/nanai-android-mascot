@@ -4,7 +4,6 @@
 - **検索語**: blend-hue-fast
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `ui/ts/surface/surface-compositor.ts:67` `"blend-hue-fast": "hue",`

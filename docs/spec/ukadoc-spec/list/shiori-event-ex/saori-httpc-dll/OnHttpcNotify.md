@@ -8,7 +8,6 @@
 
 実装コードに「OnHttpcNotify」が見つからない。
 
-
 ## 実装箇所
 
 実装コード内に「OnHttpcNotify」は検出されませんでした。

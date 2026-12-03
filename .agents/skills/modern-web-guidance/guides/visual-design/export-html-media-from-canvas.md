@@ -256,6 +256,7 @@ canvas.updateElementGeometry(targetHTMLElement, {
 ```
 
 Use these options to control hit testing:
+
 - Each `updateElementGeometry()` call moves the element to the top of the hit-testing order. Pass `{ preserveHitTestOrder: true }` to keep its position.
 - Call `canvas.clearElementGeometry(element)` to remove an element from hit testing, for example, when you hide it.
 

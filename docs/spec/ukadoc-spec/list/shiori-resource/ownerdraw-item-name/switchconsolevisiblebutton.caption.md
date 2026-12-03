@@ -8,7 +8,6 @@
 
 実装コードに「switchconsolevisiblebutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-switches.ts:51` `resource: "switchconsolevisiblebutton.caption",`

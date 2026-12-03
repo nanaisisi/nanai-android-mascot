@@ -62,6 +62,7 @@ When the whole card is one destination and has no independent actions, use one n
 If clicking the card triggers an action rather than navigating, use a `<button>` instead of a link.
 
 When a content card links to a primary destination, also contains other interactive elements, and needs to be clickable as a whole:
+
 - Use a single opt-in, on the primary link itself: put `.card-link` on exactly one link per card (the heading link). Footer and other links never get it, or each would stretch its own overlay and the last one would capture the whole card.
 - Link its title and stretch the pointer hit area across the card with `::after`
 

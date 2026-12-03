@@ -8,7 +8,6 @@
 
 実装コードに「ownerghostname」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify/ghost-lifecycle/boot.ts:153` `await this.sendShioriNotify("ownerghostname", [ghost.name]);`

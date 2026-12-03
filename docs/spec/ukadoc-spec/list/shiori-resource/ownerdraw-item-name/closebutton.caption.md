@@ -8,7 +8,6 @@
 
 実装コードに「closebutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-general.ts:115` `resource: "closebutton.caption",`

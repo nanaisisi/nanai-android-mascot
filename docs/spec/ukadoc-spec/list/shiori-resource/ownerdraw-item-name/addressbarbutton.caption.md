@@ -8,7 +8,6 @@
 
 実装コードに「addressbarbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-general.ts:19` `resource: "addressbarbutton.caption",`

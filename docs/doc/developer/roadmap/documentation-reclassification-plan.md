@@ -7,10 +7,12 @@
 ## 1. 現状の課題と再分類の基本方針
 
 ### 1.1 現状の課題
+
 - `doc/developer/`・`doc/nam-spec/`・`doc/design/`・`doc/architecture/` にまたがり、**実装済みの確定仕様**、**未決定の検討書**、**破壊的変更を伴うセンシティブな設計案**、**古い計画アーカイブ** が同じ階層・同じ見た目で並んでいる。
 - [docs/README.md](../../../README.md) に未登録の新規文書が増えており、テーマ（配布・更新・TOML設定・ウィンドウ等）単位で関連文書を横断しづらい。
 
 ### 1.2 基本方針（2 段階アプローチ）
+
 物理ディレクトリの大幅な移動をいきなり行うと、`scripts/verify_spec_compliance.py`、`AGENTS.md`、既存仕様書内の相対リンクが一斉に切れるリスクがある。そのため、以下の **2 段階方式** を採る。
 
 1. **段階 A（論理再分類・ハブ整備）**: 既存ファイルパスを原則維持したまま、各文書へのステータスバナー付与、[docs/README.md](../../../README.md) 刷新、およびテーマ別トピックハブによる整理を行う。
@@ -22,13 +24,13 @@
 
 ### 2.1 性質・成熟度による 5 区分
 
-| 区分 | 対象となる文書 | 扱い・表示ルール |
-| :--- | :--- | :--- |
-| 1. ユーザー向けガイド | `doc/user/` 配下（`installation.md`, `user-guide.md`, `troubleshooting.md`） | エンドユーザー視点の現行手順のみを記載し、内部検討は混ぜない |
-| 2. 現行実装の記録 / 暫定仕様 | 現行の実装・設定・運用をまとめた文書（`app-updater.md`, `distribution-strategy.md`, `packaging-and-release.md`, `toml-configuration.md`, `build-configuration.md` 等） | 現行の記録（As-Is）や暫定方針として扱い、公式仕様や修正に合わせて随時更新する |
-| 3. 通常検討書・ドラフト | 局所的・非破壊的な検討書（`windows-install-and-data-directory-study.md`, `license-display-study.md` 等） | 冒頭に「ステータス: 検討案（未決定）」を明記し、合意・実装後に区分 2 へ整理する |
-| 4. 要慎重検討（一部に破壊的論調を含む検討案） | 破壊的変更・互換性判断・OS/ネイティブ境界刷新の論調を含む検討書（後述 3 章） | 通常の段階的改善と混同されないよう、別枠ハブ・注意バナーで切り分けて管理する |
-| 5. アーカイブ・旧計画 | `TODO.md`, `implementation_plan.artifact.md`, `pending-issues-and-roadmap.md` 等 | 冒頭に現行ロードマップ（[implementation-roadmap.md](./implementation-roadmap.md)）への誘導バナーを付与する |
+| 区分                                          | 対象となる文書                                                                                                                                                         | 扱い・表示ルール                                                                                           |
+| :-------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------- |
+| 1. ユーザー向けガイド                         | `doc/user/` 配下（`installation.md`, `user-guide.md`, `troubleshooting.md`）                                                                                           | エンドユーザー視点の現行手順のみを記載し、内部検討は混ぜない                                               |
+| 2. 現行実装の記録 / 暫定仕様                  | 現行の実装・設定・運用をまとめた文書（`app-updater.md`, `distribution-strategy.md`, `packaging-and-release.md`, `toml-configuration.md`, `build-configuration.md` 等） | 現行の記録（As-Is）や暫定方針として扱い、公式仕様や修正に合わせて随時更新する                              |
+| 3. 通常検討書・ドラフト                       | 局所的・非破壊的な検討書（`windows-install-and-data-directory-study.md`, `license-display-study.md` 等）                                                               | 冒頭に「ステータス: 検討案（未決定）」を明記し、合意・実装後に区分 2 へ整理する                            |
+| 4. 要慎重検討（一部に破壊的論調を含む検討案） | 破壊的変更・互換性判断・OS/ネイティブ境界刷新の論調を含む検討書（後述 3 章）                                                                                           | 通常の段階的改善と混同されないよう、別枠ハブ・注意バナーで切り分けて管理する                               |
+| 5. アーカイブ・旧計画                         | `TODO.md`, `implementation_plan.artifact.md`, `pending-issues-and-roadmap.md` 等                                                                                       | 冒頭に現行ロードマップ（[implementation-roadmap.md](./implementation-roadmap.md)）への誘導バナーを付与する |
 
 ### 2.2 テーマ別トピックハブ・目次 (`index.md`) 整備
 
@@ -68,14 +70,14 @@
 
 ## 4. 具体的な作業ステップ
 
-1. **Step 1: 全文書の棚卸しと 5 区分タグ付け** *(完了)*
+1. **Step 1: 全文書の棚卸しと 5 区分タグ付け** _(完了)_
    - `doc/` 配下の全 Markdown をリストアップし、上記 5 区分と主担当トピックを割り当てた。
-2. **Step 2: ステータスバナーとアーカイブ誘導の統一** *(完了)*
+2. **Step 2: ステータスバナーとアーカイブ誘導の統一** _(完了)_
    - 要慎重検討の論調を含む 9 文書への共通注意バナー、および旧計画アーカイブ 3 文書への現行ロードマップ誘導バナーを付与した。
-3. **Step 3: テーマ別トピックハブ・`index.md` 目次の作成と `docs/README.md` 刷新** *(段階 A 完了)*
+3. **Step 3: テーマ別トピックハブ・`index.md` 目次の作成と `docs/README.md` 刷新** _(段階 A 完了)_
    - [topics/index.md](../../topics/index.md)、[developer/index.md](../index.md)、[design-ui/index.md](../design-ui/index.md) を作成し、[docs/README.md](../../../README.md) の入口刷新・リンク切れ修正を実施した。
 4. **Step 4: 物理整理（段階 B — 完了）**
    - 要慎重検討文書 9 件を `doc/sensitive/` へ、旧計画・履歴・旧 Rust/WASM 移行シリーズ 20 件を `doc/archive/` へ物理移動し、全相対リンクを更新した。
-5. **Step 5: 自動検証と完了確認** *(完了)*
+5. **Step 5: 自動検証と完了確認** _(完了)_
    - `npm run verify:spec` を実行し、`Broken .md Links: 0`・`Corrupted Table Rows: 0`・`Unlisted Leaf Specs: 0` を確認する。
    - リポジトリ内 Markdown ルール（相対パスのみ使用、テーブル内 `<br>` 禁止、インライン HTML 禁止）への準拠を確認する。

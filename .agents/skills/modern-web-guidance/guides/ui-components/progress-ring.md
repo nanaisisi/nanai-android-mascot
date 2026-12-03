@@ -114,7 +114,6 @@ To animate the progress ring smoothly when the value changes, register `--value`
 
 Users with motion sensitivities may find the transition between values disorienting. Respect the `prefers-reduced-motion` media query by having a 0 second (immediate) duration by default, and setting a longer time for users with no preference.
 
-
 ```css
 @property --value {
 	syntax: "<number>";

@@ -4,7 +4,6 @@
 - **検索語**: reduce
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `ui/js/surface/surface-load.js:126` `// [reduce]`

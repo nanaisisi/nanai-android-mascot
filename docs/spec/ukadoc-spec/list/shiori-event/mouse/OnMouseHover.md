@@ -8,7 +8,6 @@
 
 実装コードに「OnMouseHover」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/surface/interaction.js:359` `// マウスホバー (OnMouseHover)`

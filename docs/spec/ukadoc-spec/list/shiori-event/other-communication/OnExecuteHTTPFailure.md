@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteHTTPFailure」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:224` `EXECUTE_HTTP_FAILURE: "OnExecuteHTTPFailure",`

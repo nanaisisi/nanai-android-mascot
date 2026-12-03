@@ -51,13 +51,13 @@ SSP に倣い、Windows 版の標準配置先を **`%LOCALAPPDATA%\Programs\NAM`
 
 ### 2.1 `%LOCALAPPDATA%\Programs\NAM` の特徴
 
-| 項目 | 特徴・評価 |
-| --- | --- |
-| 権限要件 | ユーザー領域のため UAC（管理者権限）不要でインストール・更新・ファイル変更が可能 |
-| 書き込み耐性 | VirtualStore リダイレクトが発生せず、SHIORI セーブ・ネットワーク更新・ログ出力がそのまま書き込める |
-| パス長・文字種 | パスが短くスペースを含まないため、古い SHIORI DLL / SAORI での長大パス・特殊文字トラブルを抑制できる |
-| ユーザー発見性 | エクスプローラーから追いやすく、VS Code や他ユーザーアプリと同じ Windows 標準の Per-User 配置（`Programs\`）に揃う |
-| 既存環境との識別 | フォルダ名が `NAM` と簡潔で、`com.nanai-android-mascot.app` より直感的 |
+| 項目             | 特徴・評価                                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 権限要件         | ユーザー領域のため UAC（管理者権限）不要でインストール・更新・ファイル変更が可能                                   |
+| 書き込み耐性     | VirtualStore リダイレクトが発生せず、SHIORI セーブ・ネットワーク更新・ログ出力がそのまま書き込める                 |
+| パス長・文字種   | パスが短くスペースを含まないため、古い SHIORI DLL / SAORI での長大パス・特殊文字トラブルを抑制できる               |
+| ユーザー発見性   | エクスプローラーから追いやすく、VS Code や他ユーザーアプリと同じ Windows 標準の Per-User 配置（`Programs\`）に揃う |
+| 既存環境との識別 | フォルダ名が `NAM` と簡潔で、`com.nanai-android-mascot.app` より直感的                                             |
 
 ---
 
@@ -65,13 +65,13 @@ SSP に倣い、Windows 版の標準配置先を **`%LOCALAPPDATA%\Programs\NAM`
 
 `%LOCALAPPDATA%\Programs\NAM` を基準とした場合でも、「本体とユーザーデータの境界をどう引くか」により以下の 3 案が考えられる。
 
-| 観点 | 案 A: Tauri 標準分離型（現状維持） | 案 B: 完全 SSP 型（単一ディレクトリ同居） | 案 C: `%LOCALAPPDATA%\Programs\NAM` 内サブディレクトリ分離型（推奨候補） |
-| --- | --- | --- | --- |
-| インストール先 | `Program Files` または `AppData\Local\<productName>` | `%LOCALAPPDATA%\Programs\NAM` | `%LOCALAPPDATA%\Programs\NAM` |
-| ゴースト・バルーン・プラグイン | `%APPDATA%\com.nanai-android-mascot.app` と `resource_dir` に分散 | `NAM\ghost\`・`NAM\balloon\`・`NAM\plugin\` に同居 | `NAM\userData\ghost\`（または `NAM\ghost\`）へ統一 |
-| 設定・スケジュール・ログ | `%APPDATA%\com.nanai-android-mascot.app` | `NAM\config\`・`NAM\logs\` に同居 | `NAM\config\`・`NAM\logs\`（または `NAM\userData\` 配下）に集約 |
-| メリット | Tauri 標準 API のみで完結する | SSP とほぼ同じ感覚でフォルダを直接管理・バックアップ・ポータブル運用できる | SSP 的な見通しやすさと、本体ファイル／ユーザーデータの分離を両立できる |
-| デメリット / リスク | 探索パスが複雑化し、ファイル変更の所在が分かりにくい | アップデータ／アンインストーラが `NAM\` を丸ごと削除するとユーザーデータも消える | インストーラ／アップデータ側で保護対象フォルダを明示する必要がある |
+| 観点                           | 案 A: Tauri 標準分離型（現状維持）                                | 案 B: 完全 SSP 型（単一ディレクトリ同居）                                        | 案 C: `%LOCALAPPDATA%\Programs\NAM` 内サブディレクトリ分離型（推奨候補） |
+| ------------------------------ | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| インストール先                 | `Program Files` または `AppData\Local\<productName>`              | `%LOCALAPPDATA%\Programs\NAM`                                                    | `%LOCALAPPDATA%\Programs\NAM`                                            |
+| ゴースト・バルーン・プラグイン | `%APPDATA%\com.nanai-android-mascot.app` と `resource_dir` に分散 | `NAM\ghost\`・`NAM\balloon\`・`NAM\plugin\` に同居                               | `NAM\userData\ghost\`（または `NAM\ghost\`）へ統一                       |
+| 設定・スケジュール・ログ       | `%APPDATA%\com.nanai-android-mascot.app`                          | `NAM\config\`・`NAM\logs\` に同居                                                | `NAM\config\`・`NAM\logs\`（または `NAM\userData\` 配下）に集約          |
+| メリット                       | Tauri 標準 API のみで完結する                                     | SSP とほぼ同じ感覚でフォルダを直接管理・バックアップ・ポータブル運用できる       | SSP 的な見通しやすさと、本体ファイル／ユーザーデータの分離を両立できる   |
+| デメリット / リスク            | 探索パスが複雑化し、ファイル変更の所在が分かりにくい              | アップデータ／アンインストーラが `NAM\` を丸ごと削除するとユーザーデータも消える | インストーラ／アップデータ側で保護対象フォルダを明示する必要がある       |
 
 ### 3.1 案 C で想定するディレクトリ構成イメージ
 

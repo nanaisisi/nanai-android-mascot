@@ -8,7 +8,6 @@
 
 実装コードに「definedsurfaceonlybutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:53` `evaluate_property_query("definedsurfaceonlybutton.caption"),`

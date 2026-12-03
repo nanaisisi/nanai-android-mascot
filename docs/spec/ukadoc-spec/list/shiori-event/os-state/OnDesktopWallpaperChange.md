@@ -8,7 +8,6 @@
 
 実装コードに「OnDesktopWallpaperChange」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:135` `DESKTOP_WALLPAPER_CHANGE: "OnDesktopWallpaperChange",`

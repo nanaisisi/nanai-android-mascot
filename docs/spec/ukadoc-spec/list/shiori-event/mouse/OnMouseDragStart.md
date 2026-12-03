@@ -8,7 +8,6 @@
 
 実装コードに「OnMouseDragStart」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/core/app-events.js:243` `this.ghostController.sendShioriEvent("OnMouseDragStart", [`

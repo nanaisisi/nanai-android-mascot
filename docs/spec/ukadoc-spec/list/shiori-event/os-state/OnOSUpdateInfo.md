@@ -8,7 +8,6 @@
 
 実装コードに「OnOSUpdateInfo」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:134` `OS_UPDATE_INFO: "OnOSUpdateInfo",`

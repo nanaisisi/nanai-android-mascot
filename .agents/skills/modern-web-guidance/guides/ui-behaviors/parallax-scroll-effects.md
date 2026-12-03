@@ -172,7 +172,6 @@ As for setting the `animation-range`:
 - **DO** give all layers the same start offset, e.g. `entry 25%`
 - **DO** give all layers a different end offset that uses `sibling-count()` and `sibling-index()` to distribute the offsets, e.g. `exit calc(100% / sibling-count() * sibling-index())`.
 
-
 ## Browser support and fallback strategies
 
 Baseline status for Scroll-driven animations: Newly available. It's been Baseline since 2026-10-27.

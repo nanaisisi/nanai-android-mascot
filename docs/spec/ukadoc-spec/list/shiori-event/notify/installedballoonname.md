@@ -8,7 +8,6 @@
 
 実装コードに「installedballoonname」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/shiori-notify.js:14` `* - installedballoonname / balloonpathlist (バルーン情報一覧)`

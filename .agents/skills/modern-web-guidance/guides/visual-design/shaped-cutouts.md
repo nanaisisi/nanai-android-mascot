@@ -61,6 +61,7 @@ Using `maskContentUnits="objectBoundingBox"` inside the SVG mask ensures that th
 Apply the mask to an adjacent element rather than the parent element containing text. This ensures that text doesn't get clipped and remains readable.
 
 To solve this, structure your component into a two-part layout:
+
 1. A **safe, unmasked text container** (`.card-body`) for all readable content.
 2. An **empty decorative `div`** (`.card-accent`) placed next to it, which receives the custom SVG mask.
 
@@ -152,6 +153,7 @@ Baseline status for Masks: Widely available. It's been Baseline since 2023-12-07
 Supported by: Chrome 120 (Dec 2023), Edge 120 (Dec 2023), Firefox 53 (Apr 2017), and Safari 15.4 (Mar 2022).
 
 If a browser does not support `mask-image` or the prefixed version:
+
 - **For Shaped Images**: The element will degrade gracefully, displaying as a normal rectangular element with its default fallback styles.
 - **For Shaped Cards**: The adjacent decorative `.card-accent` element will remain a solid, unmasked rectangle. Since it shares the same background color as the text container, the entire card will simply render as a standard, clean rectangular container.
 - **Progressive Enhancement**: By keeping text layers outside the mask entirely, your content is guaranteed to remain completely readable, structured, and accessible on older browsers.

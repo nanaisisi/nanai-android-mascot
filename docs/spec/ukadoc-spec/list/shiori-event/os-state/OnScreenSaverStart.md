@@ -8,7 +8,6 @@
 
 実装コードに「OnScreenSaverStart」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/shiori-notify.js:23` `* - OnScreenSaverStart, OnScreenSaverEnd, OnDeviceArrival, OnDeviceRemove`

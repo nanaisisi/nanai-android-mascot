@@ -82,6 +82,7 @@ You MUST use the `@supports not` rule to apply custom fallback styles only when 
 #### 1. HTML Structure
 
 Ensure your labels wrap the text in a `<span>` to allow for sibling selectors in CSS:
+
 ```html
 <label for="subscribe-fallback">
   <input type="checkbox" id="subscribe-fallback" class="visually-hidden" checked>
@@ -92,6 +93,7 @@ Ensure your labels wrap the text in a `<span>` to allow for sibling selectors in
 #### 2. CSS Fallback
 
 Apply custom styles within a `@supports not` block:
+
 ```css
 /* Fallback for older browsers without accent-color */
 @supports not (accent-color: var(--brand-color)) {

@@ -91,7 +91,6 @@ document.startViewTransition({
 });
 ```
 
-
 ### Accessibility
 
 Always respect user preferences for reduced motion by disabling or simplifying animations.

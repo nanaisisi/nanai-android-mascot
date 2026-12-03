@@ -8,7 +8,6 @@
 
 実装コードに「installedheadlinename」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify/ghost-lifecycle/boot.ts:115` `await this.sendShioriNotify("installedheadlinename", this.headlines);`

@@ -13,6 +13,7 @@ The `text-wrap: pretty` CSS property allows you to improve the typographic quali
 For `text-wrap: balance`, select short text blocks like headings and table headers. Avoid elements that have visible boxes such as borders or backgrounds, as this can create unexpected visually empty areas in the layout.
 
 For `text-wrap: pretty`, select elements potentially containing long runs of text where orphaned words (runts) or poor line breaks are most noticeable. This includes the following elements:
+
 - `<p>`
 - `<blockquote>`
 - `<li>`

@@ -3,19 +3,19 @@
 各項目ファイルの公式仕様に対する実装状況の自動集計結果です。
 
 | 規格 (ukadoc-spec / ukadoc-ssp 層 + 1階層) | ✅ 実装済 | ⚠️ 一部対応 | ❌ 未実装 | ❓ 未確認 | 合計 |
-| :--- | --------: | ----------: | --------: | --------: | ---: |
-| ukadoc-spec/descript                 |       381 |         175 |        55 |         0 |  611 |
-| ukadoc-spec/dev                      |        18 |          17 |        15 |         0 |   50 |
-| ukadoc-spec/list                     |       481 |         583 |       202 |         1 | 1267 |
-| ukadoc-spec/manual                   |        69 |          17 |         0 |         0 |   86 |
-| ukadoc-spec/memo                     |         8 |           1 |         1 |         0 |   10 |
-| ukadoc-spec/spec                     |        30 |          30 |        59 |         0 |  119 |
-| ukadoc-ssp/about                     |         3 |           0 |         2 |         0 |    5 |
-| ukadoc-ssp/config                    |        59 |          11 |        19 |         0 |   89 |
-| ukadoc-ssp/dev                       |        34 |           0 |        33 |         0 |   67 |
-| ukadoc-ssp/functions                 |        10 |           5 |       124 |         0 |  139 |
-| ukadoc-ssp/howto                     |         7 |          28 |        31 |         0 |   66 |
-| **合計** |      1100 |         867 |       541 |         1 | 2509 |
+| :----------------------------------------- | --------: | ----------: | --------: | --------: | ---: |
+| ukadoc-spec/descript                       |       381 |         175 |        55 |         0 |  611 |
+| ukadoc-spec/dev                            |        18 |          17 |        15 |         0 |   50 |
+| ukadoc-spec/list                           |       481 |         583 |       202 |         1 | 1267 |
+| ukadoc-spec/manual                         |        69 |          17 |         0 |         0 |   86 |
+| ukadoc-spec/memo                           |         8 |           1 |         1 |         0 |   10 |
+| ukadoc-spec/spec                           |        30 |          30 |        59 |         0 |  119 |
+| ukadoc-ssp/about                           |         3 |           0 |         2 |         0 |    5 |
+| ukadoc-ssp/config                          |        59 |          11 |        19 |         0 |   89 |
+| ukadoc-ssp/dev                             |        34 |           0 |        33 |         0 |   67 |
+| ukadoc-ssp/functions                       |        10 |           5 |       124 |         0 |  139 |
+| ukadoc-ssp/howto                           |         7 |          28 |        31 |         0 |   66 |
+| **合計**                                   |      1100 |         867 |       541 |         1 | 2509 |
 
 ## 注意
 

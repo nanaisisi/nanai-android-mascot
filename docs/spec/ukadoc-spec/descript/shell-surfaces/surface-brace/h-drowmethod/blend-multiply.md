@@ -4,7 +4,6 @@
 - **検索語**: blend-multiply
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `crates/ui/src/surfaces/types/draw.rs:30` `/// `blend-xxx`：各種アルファブレンド合成（例: `blend-multiply`）`

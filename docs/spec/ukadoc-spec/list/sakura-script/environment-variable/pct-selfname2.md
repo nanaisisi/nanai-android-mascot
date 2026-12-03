@@ -8,7 +8,6 @@
 
 さくらスクリプト環境変数展開処理 (crates/ui/src/script/env.rs) にて対応する変数の置換処理を実装。
 
-
 ## 実装箇所
 
 - `crates/ui/src/script/env.rs:30` `result = result.replace("%selfname2", selfname);`

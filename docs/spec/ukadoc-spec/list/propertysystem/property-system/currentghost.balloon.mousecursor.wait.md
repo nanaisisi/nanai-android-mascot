@@ -8,7 +8,6 @@
 
 実装コードに「currentghost.balloon.mousecursor.wait」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/evaluator/static_rules.rs:16` `"currentghost.balloon.mousecursor.wait" => "wait.cur",`

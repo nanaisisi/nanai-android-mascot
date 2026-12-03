@@ -3,6 +3,8 @@
  * @brief デスクトップ環境の機能管理と状態更新モジュール
  */
 
+import { showAppMessageDialog } from "../ts/core/tauri-helper.js";
+
 interface DesktopTauriWindow {
 	setOpacity(opacity: number): Promise<void>;
 	setAlwaysOnTop(always: boolean): Promise<void>;
@@ -90,8 +92,9 @@ export async function toggleAlwaysOnTop(): Promise<void> {
 }
 
 export function configureTopmost(): void {
-	alert(
+	void showAppMessageDialog(
 		"最前面設定\n\n将来的な機能:\n• 例外アプリケーション設定\n• フルスクリーン時の動作\n• 一時的な最前面解除",
+		"最前面設定",
 	);
 }
 
@@ -116,16 +119,18 @@ export function toggleSystemTray(): void {
 	console.log(`システムトレイ: ${featureStates.systemTray}`);
 	updateStatusDisplay();
 
-	alert(
+	void showAppMessageDialog(
 		`システムトレイ: ${
 			featureStates.systemTray ? "表示" : "非表示"
 		}\n\n将来的な実装:\n• トレイアイコンの作成\n• 右クリックメニュー\n• 通知バルーン`,
+		"システムトレイ",
 	);
 }
 
 export function configureTray(): void {
-	alert(
+	void showAppMessageDialog(
 		"トレイメニュー設定\n\n将来的な機能:\n• カスタムメニュー項目\n• アイコンの変更\n• 通知設定",
+		"トレイメニュー設定",
 	);
 }
 
@@ -138,15 +143,17 @@ export function configureHotkeys(): void {
 	if (key) {
 		featureStates.hotkeys++;
 		updateStatusDisplay();
-		alert(
+		void showAppMessageDialog(
 			`ホットキー設定: ${key}\n\n将来的な実装:\n• グローバルキー登録\n• 重複検証\n• 動作のカスタマイズ`,
+			"ホットキー設定",
 		);
 	}
 }
 
 export function testHotkeys(): void {
-	alert(
+	void showAppMessageDialog(
 		"ホットキーテスト\n\n将来的な実装:\n• 登録済みキーの一覧\n• テストモード\n• 競合チェック",
+		"ホットキーテスト",
 	);
 }
 
@@ -156,31 +163,44 @@ export function enableDesktopMonitoring(): void {
 	console.log(`デスクトップ監視: ${featureStates.monitoring}`);
 	updateStatusDisplay();
 
-	alert(
+	void showAppMessageDialog(
 		`デスクトップ監視: ${
 			featureStates.monitoring ? "開始" : "停止"
 		}\n\n将来的な実装:\n• 壁紙変更検出\n• ウィンドウフォーカス監視\n• 解像度変更対応`,
+		"デスクトップ監視",
 	);
 }
 
 export function configureMonitoring(): void {
-	alert(
+	void showAppMessageDialog(
 		"監視設定\n\n将来的な機能:\n• 監視対象の選択\n• イベントハンドラー設定\n• ログレベル調整",
+		"監視設定",
 	);
 }
 
 // 高度な設定
-export function toggleStartup(): void {
+export async function toggleStartup(): Promise<void> {
 	const startupElem = document.getElementById(
 		"startup-setting",
 	) as HTMLInputElement | null;
 	const checked = startupElem?.checked ?? false;
-	console.log(`スタートアップ登録: ${checked}`);
-	alert(
-		`スタートアップ: ${
-			checked ? "登録" : "解除"
-		}\n\n将来的な実装:\n• レジストリ操作\n• 起動遅延設定\n• 管理者権限処理`,
-	);
+	if (globalThis.__TAURI__ || globalThis.__TAURI_INTERNALS__) {
+		try {
+			const { enable, disable } = await import("@tauri-apps/plugin-autostart");
+			if (checked) {
+				await enable();
+			} else {
+				await disable();
+			}
+			console.log(`スタートアップ登録を更新: ${checked}`);
+			return;
+		} catch (err) {
+			console.error("スタートアップ登録の切り替えに失敗:", err);
+			if (startupElem) startupElem.checked = !checked;
+			return;
+		}
+	}
+	console.log(`スタートアップ登録 (非Tauri環境): ${checked}`);
 }
 
 export function configureMultiMonitor(): void {
@@ -189,8 +209,9 @@ export function configureMultiMonitor(): void {
 	) as HTMLSelectElement | null;
 	const value = multiElem?.value ?? "";
 	console.log(`マルチモニター: ${value}`);
-	alert(
+	void showAppMessageDialog(
 		`マルチモニター設定: ${value}\n\n将来的な実装:\n• モニター情報取得\n• ウィンドウ配置制御\n• DPI対応`,
+		"マルチモニター設定",
 	);
 }
 
@@ -255,6 +276,21 @@ g.updateMemoryLimit = updateMemoryLimit;
 function init(): void {
 	console.log("デスクトップ機能管理画面を初期化しました");
 	updateStatusDisplay();
+	if (globalThis.__TAURI__ || globalThis.__TAURI_INTERNALS__) {
+		void (async () => {
+			try {
+				const { isEnabled } = await import("@tauri-apps/plugin-autostart");
+				const startupElem = document.getElementById(
+					"startup-setting",
+				) as HTMLInputElement | null;
+				if (startupElem) {
+					startupElem.checked = await isEnabled();
+				}
+			} catch (err) {
+				console.warn("スタートアップ状態の取得に失敗:", err);
+			}
+		})();
+	}
 }
 
 if (document.readyState === "loading") {

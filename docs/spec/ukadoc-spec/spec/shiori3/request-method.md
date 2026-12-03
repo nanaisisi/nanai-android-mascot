@@ -13,7 +13,6 @@ Rust 通信層として `crates/ui/src/shiori.rs`（SHIORI/3.0 リクエスト/�
 - 突合は実装コード (src-tauri/src、ui/js) の文字列検索に基づく一次調査です。
 - 規格の詳細は参照元ドキュメントを参照してください。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/shiori_protocol.rs:1` `//! SHIORI/3.0 プロトコルリクエスト・イベント通知構築エンジン (UKADOC / SSP 準拠)`

@@ -2,7 +2,7 @@
 
 - **言及規格の元ドキュメント・権利者・ライセンス**:
   - **ukadoc-spec (本家仕様リポジトリ)**: [ukatech/ukadoc-spec](https://ukatech.shillest.net/ukadoc-spec/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
-- **管理・検証規定**: [厳密コード検証システム規定 (Strict Code Verification Protocol)](../developer/strict-code-verification-system.md)
+- **管理・検証規定**: [厳密コード検証システム規定 (Strict Code Verification Protocol)](../../developer/release-and-ops/strict-code-verification-system.md)
 
 本ドキュメントは、すべてのカテゴリおよび個別仕様ファイル (`*.md`) と実際のソースコード実装、Vitest 単体テスト結果を 1 対 1 で厳密に照合・同期管理するためのマスタインデックスである。
 

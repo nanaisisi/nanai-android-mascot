@@ -2,7 +2,7 @@
 
 `docs/doc/archive/` 配下は、役割を終えた旧計画書・履歴書・調査記録・過去の移行メモを退避したアーカイブ領域です（未決定の検討案は [proposals/index.md](../proposals/index.md) を参照してください）。
 
-> **[現行ドキュメントへの案内]** 現在の全体ロードマップは [implementation-roadmap.md](../developer/implementation-roadmap.md)、直近タスクは [near-term-implementation-plan.md](../developer/near-term-implementation-plan.md) を参照してください。
+> **[現行ドキュメントへの案内]** 現在の全体ロードマップは [implementation-roadmap.md](../developer/roadmap/implementation-roadmap.md)、直近タスクは [near-term-implementation-plan.md](../developer/roadmap/near-term-implementation-plan.md) を参照してください。
 
 ---
 

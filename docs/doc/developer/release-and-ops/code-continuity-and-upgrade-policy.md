@@ -8,7 +8,7 @@
 - パッケージング・リリース: [packaging-and-release.md](./packaging-and-release.md)
 - TOML 設定・永続化データ棲み分け: [toml-configuration.md](./toml-configuration.md)
 - リンター・検証ゲート: [strict-code-verification-system.md](./strict-code-verification-system.md)
-- 全体ロードマップ・後回し段階: [implementation-roadmap.md](./implementation-roadmap.md), [deferred-implementation-plan.md](./deferred-implementation-plan.md)
+- 全体ロードマップ・後回し段階: [implementation-roadmap.md](../roadmap/implementation-roadmap.md), [deferred-implementation-plan.md](../roadmap/deferred-implementation-plan.md)
 
 ---
 
@@ -54,7 +54,7 @@
 
 ## 3. モジュール境界・IPC・バインディングの継続性
 
-Nanai Android Mascot は **Frontend (TypeScript) / WASM (`crates/nanai-core`) / Backend (Rust + Tauri)** の 3 層で構成されています（[architecture.md](./architecture.md) 参照）。
+Nanai Android Mascot は **Frontend (TypeScript) / WASM (`crates/nanai-core`) / Backend (Rust + Tauri)** の 3 層で構成されています（[architecture.md](../core/architecture.md) 参照）。
 
 ### 3.1 Tauri コマンド・型バインディングの同期
 
@@ -64,7 +64,7 @@ Nanai Android Mascot は **Frontend (TypeScript) / WASM (`crates/nanai-core`) / 
 ### 3.2 イベントペイロードとプラットフォーム差異の吸収
 
 - `app-updater-progress` をはじめとする Tauri イベントのペイロードは、既存フィールドの削除や型変更を避け、オプショナルフィールドの追加で拡張する。
-- デスクトップ専用機能や Android 未実装機能（例: [app_updater.rs](../../../src-tauri/src/commands/update/app_updater.rs) の Android スタブや `src-tauri/src/commands/window/android.rs`）は、フロントエンドから同一インターフェースで呼び出してもクラッシュしない安全なスタブ／エラー契約を維持する。未実装・実機未検証の部分はコードコメントおよび仕様書で明示し、実装済み挙動と混同しない。
+- デスクトップ専用機能や Android 未実装機能（例: [app_updater.rs](../../../../src-tauri/src/commands/update/app_updater.rs) の Android スタブや `src-tauri/src/commands/window/android.rs`）は、フロントエンドから同一インターフェースで呼び出してもクラッシュしない安全なスタブ／エラー契約を維持する。未実装・実機未検証の部分はコードコメントおよび仕様書で明示し、実装済み挙動と混同しない。
 
 ---
 
@@ -72,7 +72,7 @@ Nanai Android Mascot は **Frontend (TypeScript) / WASM (`crates/nanai-core`) / 
 
 - **ゴースト資産の互換性維持**: ゴーストやバルーンはサードパーティ資産であるため、アップデートによって既存の `descript.txt`・`surfaces.txt`・さくらスクリプト・SHIORI 呼び出しが壊れるリグレッションを防ぐ。
 - **仕様書の先行的更新**: ウィンドウ位置制御・スナップ・ショートカット・SSP 互換・Android オーバーレイ仕様を変更する場合は、実装前に `docs/doc/ssp-spec/` または `docs/doc/nam-spec/` 配下の該当仕様書を確認・更新し、`npm run verify:spec` で整合性を検証する。
-- **センシティブ領域の分離管理**: 互換性や基本設計に大きく影響する変更（キャッシュ再編、TS/WASM/Rust 境界刷新、SSP 独自拡張の取捨選択、Android ネイティブオーバーレイ等）は、[deferred-implementation-plan.md](./deferred-implementation-plan.md) の別枠トラックとして扱い、事前の合意・PoC・段階的ロールバック可能な設計なしに通常アップデートへ混入させない。
+- **センシティブ領域の分離管理**: 互換性や基本設計に大きく影響する変更（キャッシュ再編、TS/WASM/Rust 境界刷新、SSP 独自拡張の取捨選択、Android ネイティブオーバーレイ等）は、[deferred-implementation-plan.md](../roadmap/deferred-implementation-plan.md) の別枠トラックとして扱い、事前の合意・PoC・段階的ロールバック可能な設計なしに通常アップデートへ混入させない。
 
 ---
 
@@ -87,9 +87,9 @@ Nanai Android Mascot は **Frontend (TypeScript) / WASM (`crates/nanai-core`) / 
 | TS / CSS / 生成コード | `npm run typecheck`, `npx @biomejs/biome check` | 型安全性・整形・import 順の一貫性維持 |
 | 仕様・準拠テスト | `npm run verify:spec`, `npm test`, `npm run verify:conformance` | 仕様と実装の乖離防止、ゴースト互換の回帰検知 |
 
-長期的なコード継続性の阻害要因として、以下を計画的に解消する（Phase 3: [deferred-implementation-plan.md](./deferred-implementation-plan.md)）。
+長期的なコード継続性の阻害要因として、以下を計画的に解消する（Phase 3: [deferred-implementation-plan.md](../roadmap/deferred-implementation-plan.md)）。
 
-1. `Cargo.toml` の `[patch.crates-io]`（`dpi` クレートパッチ `#251`、[dpi-patch-spec.md](./specs/dpi-patch-spec.md)）の上流追従・撤去。
+1. `Cargo.toml` の `[patch.crates-io]`（`dpi` クレートパッチ `#251`、[dpi-patch-spec.md](../specs/dpi-patch-spec.md)）の上流追従・撤去。
 2. `ui/ts/` 配下の循環依存および `wide-directory` 指摘の解消と、`.deslop-please.allow` の段階的縮小。
 3. デッドコード警告（`shiori/cpp.rs` 等）の整理。
 

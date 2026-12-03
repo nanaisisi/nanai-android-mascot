@@ -43,7 +43,7 @@ Nanai Android Mascot における「バルーン（吹き出し）スキン規�
 
 ## 4. バルーン画像アセット・オプション設定規約
 
-ベースウェアおよび同梱バルーン（[assets/balloon/nam](../../../assets/balloon/nam) 等）で扱う画像ファイルとオプション定義ファイルの用途・解決規約です。
+ベースウェアおよび同梱バルーン（[assets/balloon/nam](../../../../assets/balloon/nam) 等）で扱う画像ファイルとオプション定義ファイルの用途・解決規約です。
 
 - **実装箇所**:
   - `../../../src-tauri/src/commands/shell/balloon/image.rs`: 画像探索・フォールバック・`.pna` 合成

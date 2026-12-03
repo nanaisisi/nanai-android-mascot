@@ -2,7 +2,7 @@
 
 - **参照公式規格**: [ukatech/ukadoc-spec](https://github.com/ukatech/ukadoc-spec) (`dev/`, `memo/`)
 - **権利表記**: © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
-- **管理・検証規定**: [厳密コード検証システム規定 (Strict Code Verification Protocol)](../developer/strict-code-verification-system.md)
+- **管理・検証規定**: [厳密コード検証システム規定 (Strict Code Verification Protocol)](../../developer/release-and-ops/strict-code-verification-system.md)
 
 本ドキュメントは、UKADOC 規格の **開発者向け解説（`dev/`）** および **開発メモ（`memo/`）** における各仕様項目（着せ替え定義、NARアーカイブ、オーナードローメニュー、シェルサーフィス、ネットワーク更新、SHIORIイベントメモ等）に対する Nanai Android Mascot の対応状況と実装方針を記録した公式文書である。
 

@@ -8,17 +8,17 @@
 
 | 領域 | ファイル | 主な役割 |
 | :--- | :--- | :--- |
-| Tauri 設定 | [tauri.conf.json](../../../src-tauri/tauri.conf.json) | `bundle.createUpdaterArtifacts`、`plugins.updater.endpoints` / `pubkey` 設定 |
-| 権限設定 | [default.json](../../../src-tauri/capabilities/default.json) | `updater:default` 権限の付与 |
-| Rust プラグイン登録 | [lib.rs](../../../src-tauri/src/lib.rs) | `#[cfg(desktop)]` での `tauri_plugin_updater` 初期化 |
-| Rust コマンド | [app_updater.rs](../../../src-tauri/src/commands/update/app_updater.rs) | `check_app_update` / `download_and_install_app_update` / `restart_app` |
-| コマンド登録 | [invoke/mod.rs](../../../src-tauri/src/invoke/mod.rs) | Tauri Invoke ハンドラーへのコマンド登録 |
-| フロントエンド制御 | [updater.ts](../../../ui/ts/core/app/updater.ts) | 更新確認・進捗イベント受信・確認/進捗/再起動ダイアログ描画 |
-| 起動時自動チェック | [lifecycle.ts](../../../ui/ts/core/app/lifecycle.ts) | 起動完了後の非同期自動チェック（`autoUpdateCheck` 設定に連動） |
-| 設定画面 UI | [settings-templates.ts](../../../ui/ts/ui/templates/settings-templates.ts) | 一般タブの「今すぐNAMの更新を確認...」ボタンと自動チェック設定 |
-| 設定ハンドラー | [modal-settings-handlers.ts](../../../ui/ts/ui/modal-settings-handlers.ts) | 設定画面からの手動更新確認トリガー |
-| メニュー / パレット | [submenu-renderer.ts](../../../ui/ts/ui/submenu-renderer.ts) | 設定サブメニュー「NAM本体の更新確認...」およびコマンドパレット導線 |
-| リリースワークフロー | [release.yml](../../../.github/workflows/release.yml) | 署名鍵注入、`.sig` 生成、`latest.json` 自動生成と GitHub Release 添付 |
+| Tauri 設定 | [tauri.conf.json](../../../../src-tauri/tauri.conf.json) | `bundle.createUpdaterArtifacts`、`plugins.updater.endpoints` / `pubkey` 設定 |
+| 権限設定 | [default.json](../../../../src-tauri/capabilities/default.json) | `updater:default` 権限の付与 |
+| Rust プラグイン登録 | [lib.rs](../../../../src-tauri/src/lib.rs) | `#[cfg(desktop)]` での `tauri_plugin_updater` 初期化 |
+| Rust コマンド | [app_updater.rs](../../../../src-tauri/src/commands/update/app_updater.rs) | `check_app_update` / `download_and_install_app_update` / `restart_app` |
+| コマンド登録 | [invoke/mod.rs](../../../../src-tauri/src/invoke/mod.rs) | Tauri Invoke ハンドラーへのコマンド登録 |
+| フロントエンド制御 | [updater.ts](../../../../ui/ts/core/app/updater.ts) | 更新確認・進捗イベント受信・確認/進捗/再起動ダイアログ描画 |
+| 起動時自動チェック | [lifecycle.ts](../../../../ui/ts/core/app/lifecycle.ts) | 起動完了後の非同期自動チェック（`autoUpdateCheck` 設定に連動） |
+| 設定画面 UI | [settings-templates.ts](../../../../ui/ts/ui/templates/settings-templates.ts) | 一般タブの「今すぐNAMの更新を確認...」ボタンと自動チェック設定 |
+| 設定ハンドラー | [modal-settings-handlers.ts](../../../../ui/ts/ui/modal-settings-handlers.ts) | 設定画面からの手動更新確認トリガー |
+| メニュー / パレット | [submenu-renderer.ts](../../../../ui/ts/ui/submenu-renderer.ts) | 設定サブメニュー「NAM本体の更新確認...」およびコマンドパレット導線 |
+| リリースワークフロー | [release.yml](../../../../.github/workflows/release.yml) | 署名鍵注入、`.sig` 生成、`latest.json` 自動生成と GitHub Release 添付 |
 
 ---
 
@@ -67,7 +67,7 @@ cargo tauri signer generate -w "$env:USERPROFILE\.tauri\nanai.key"
 | :--- | :--- | :--- |
 | Repository Secret | `TAURI_SIGNING_PRIVATE_KEY` | 生成した秘密鍵ファイルの内容（公開・コミット厳禁） |
 | Repository Secret | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | 秘密鍵にパスワードを設定した場合のみ登録 |
-| Repository Variable (または Secret) | `TAURI_UPDATER_PUBKEY` | 生成時に出力された公開鍵文字列（[tauri.conf.json](../../../src-tauri/tauri.conf.json) の `plugins.updater.pubkey` に直接記載しても可） |
+| Repository Variable (または Secret) | `TAURI_UPDATER_PUBKEY` | 生成時に出力された公開鍵文字列（[tauri.conf.json](../../../../src-tauri/tauri.conf.json) の `plugins.updater.pubkey` に直接記載しても可） |
 
 ### 3.3 CI (`release.yml`) での動作
 

@@ -6,13 +6,13 @@
 
 | 領域 | ファイル | 主な役割 |
 | :--- | :--- | :--- |
-| フロントエンドビルド | [vite.config.ts](../../../vite.config.ts) | Vite 開発サーバー、マルチエントリバンドル、ビルド時定数 (`define`) |
-| npm スクリプト | [package.json](../../../package.json) | WASM ビルド、開発サーバー起動、型チェック、テスト、Lint |
-| グローバル型定義 | [global.d.ts](../../../ui/ts/global.d.ts) | `__TARGET_PLATFORM__` や `__CACHELESS_MENU__` 等の宣言 |
-| TypeScript 設定 | [tsconfig.json](../../../tsconfig.json) | 型チェック対象 (`ui/**/*.ts`, `tests/**/*.ts`) |
-| Cargo ワークスペース | [Cargo.toml](../../../Cargo.toml) | Rust クレート群のワークスペース定義・共通依存 |
-| Tauri Rust クレート | [src-tauri/Cargo.toml](../../../src-tauri/Cargo.toml) | アプリ本体クレート設定・Cargo features (`cacheless-menu` 等) |
-| Tauri アプリ設定 | [tauri.conf.json](../../../src-tauri/tauri.conf.json) | `beforeDevCommand` / `beforeBuildCommand` / バンドルリソース定義 |
+| フロントエンドビルド | [vite.config.ts](../../../../vite.config.ts) | Vite 開発サーバー、マルチエントリバンドル、ビルド時定数 (`define`) |
+| npm スクリプト | [package.json](../../../../package.json) | WASM ビルド、開発サーバー起動、型チェック、テスト、Lint |
+| グローバル型定義 | [global.d.ts](../../../../ui/ts/global.d.ts) | `__TARGET_PLATFORM__` や `__CACHELESS_MENU__` 等の宣言 |
+| TypeScript 設定 | [tsconfig.json](../../../../tsconfig.json) | 型チェック対象 (`ui/**/*.ts`, `tests/**/*.ts`) |
+| Cargo ワークスペース | [Cargo.toml](../../../../Cargo.toml) | Rust クレート群のワークスペース定義・共通依存 |
+| Tauri Rust クレート | [src-tauri/Cargo.toml](../../../../src-tauri/Cargo.toml) | アプリ本体クレート設定・Cargo features (`cacheless-menu` 等) |
+| Tauri アプリ設定 | [tauri.conf.json](../../../../src-tauri/tauri.conf.json) | `beforeDevCommand` / `beforeBuildCommand` / バンドルリソース定義 |
 
 ---
 
@@ -22,7 +22,7 @@
 
 - **ルート / 出力先**: `root: "ui"`、`base: "./"`、`build.outDir: "../dist"`（`emptyOutDir: true`）。
 - **開発サーバー**:
-  - ポート `1420`（`strictPort: true`）。[tauri.conf.json](../../../src-tauri/tauri.conf.json) の `devUrl` (`http://localhost:1420`) と一致させます。
+  - ポート `1420`（`strictPort: true`）。[tauri.conf.json](../../../../src-tauri/tauri.conf.json) の `devUrl` (`http://localhost:1420`) と一致させます。
   - `TAURI_DEV_HOST` が設定されている場合は `ws` プロトコル・ポート `1421` で HMR を有効化します。
   - `server.watch.ignored` で `**/src-tauri/**` を監視除外しています。
 - **ビルドターゲット・最適化**:
@@ -91,7 +91,7 @@
 
 | Feature 名 | 既定 | 効果 |
 | :--- | :--- | :--- |
-| `cacheless-menu` | 無効 | デスクトップ版 [menu_window.rs](../../../src-tauri/src/commands/window/menu_window.rs) において、メイン／サブメニュー別のウィンドウ幅キャッシュを無効化し、常に初期幅 (`220.0`) で開く |
+| `cacheless-menu` | 無効 | デスクトップ版 [menu_window.rs](../../../../src-tauri/src/commands/window/menu_window.rs) において、メイン／サブメニュー別のウィンドウ幅キャッシュを無効化し、常に初期幅 (`220.0`) で開く |
 
 ---
 
@@ -101,11 +101,11 @@
 
 ### 動作の違い
 
-- **フロントエンド ([asset-cache.ts](../../../ui/ts/core/asset-cache.ts))**:
+- **フロントエンド ([asset-cache.ts](../../../../ui/ts/core/asset-cache.ts))**:
   - `__CACHELESS_MENU__` が `true` の場合、`"menu"` / `"menu-main"` / `"menu-sub"` カテゴリの `preload` は `Map` に保存・参照せず、`Image` ロードとデコードのみ行います。`has()` は `false`、`get()` は `null` を返します。
   - `"character"` および `"balloon"` キャッシュには影響しません。
   - テストやランタイム比較向けに `assetCache.setMenuCacheless(true | false | null)` も用意されています。
-- **バックエンド ([menu_window.rs](../../../src-tauri/src/commands/window/menu_window.rs))**:
+- **バックエンド ([menu_window.rs](../../../../src-tauri/src/commands/window/menu_window.rs))**:
   - `cacheless-menu` feature が有効な場合、Scope ごとの論理幅キャッシュ（`LAST_MAIN_MENU_WIDTH_BITS` / `LAST_SUB_MENU_WIDTH_BITS`）を保存・参照しません。
 
 ### ビルド・起動コマンド例

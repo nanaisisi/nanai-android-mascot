@@ -8,12 +8,12 @@
 
 ### 1.1 現状の課題
 - `doc/developer/`・`doc/nam-spec/`・`doc/design/`・`doc/architecture/` にまたがり、**実装済みの確定仕様**、**未決定の検討書**、**破壊的変更を伴うセンシティブな設計案**、**古い計画アーカイブ** が同じ階層・同じ見た目で並んでいる。
-- [docs/README.md](../../README.md) に未登録の新規文書が増えており、テーマ（配布・更新・TOML設定・ウィンドウ等）単位で関連文書を横断しづらい。
+- [docs/README.md](../../../README.md) に未登録の新規文書が増えており、テーマ（配布・更新・TOML設定・ウィンドウ等）単位で関連文書を横断しづらい。
 
 ### 1.2 基本方針（2 段階アプローチ）
 物理ディレクトリの大幅な移動をいきなり行うと、`scripts/verify_spec_compliance.py`、`AGENTS.md`、既存仕様書内の相対リンクが一斉に切れるリスクがある。そのため、以下の **2 段階方式** を採る。
 
-1. **段階 A（論理再分類・ハブ整備）**: 既存ファイルパスを原則維持したまま、各文書へのステータスバナー付与、[docs/README.md](../../README.md) 刷新、およびテーマ別トピックハブによる整理を行う。
+1. **段階 A（論理再分類・ハブ整備）**: 既存ファイルパスを原則維持したまま、各文書へのステータスバナー付与、[docs/README.md](../../../README.md) 刷新、およびテーマ別トピックハブによる整理を行う。
 2. **段階 B（最小限の物理整理）**: 論理分類で明確に浮いた文書やアーカイブのみ、影響リンクと `verify:spec` 対象を一括更新しながら段階的に移動する。
 
 ---
@@ -36,7 +36,7 @@
 
 - **目次の配置方針**:
   - 長大な仕様・検討書を分割しているディレクトリや、関連文書が多いトピックには `index.md` を置き、概要・ステータス（確定 / 検討中 / センシティブ）・配下ファイル一覧・関連リンクを記載する。
-  - [docs/README.md](../../README.md) からは各テーマ別トピックの `index.md`（またはハブセクション）へ 1 クリックで到達できるようにする。
+  - [docs/README.md](../../../README.md) からは各テーマ別トピックの `index.md`（またはハブセクション）へ 1 クリックで到達できるようにする。
 - **トピック構成**:
 
 - **トピック 1: 開発ロードマップ・進捗管理**: `implementation-roadmap.md`, `near-term-implementation-plan.md`, `deferred-implementation-plan.md`, `documentation-reclassification-plan.md`
@@ -53,14 +53,14 @@
 以下の文書群は、**実装時に既存機能への破壊的変更、仕様切り捨て判断、または OS 固有の重大リスクを伴うため「センシティブ区分」として独立管理** する。
 
 - **対象文書**:
-  - キャッシュ統廃合: [cache-system-reassessment.md](../proposals/sensitive/cache-system-reassessment.md)
-  - ネイティブ/WASM 境界刷新: [native-architecture-study.md](../proposals/sensitive/native-architecture-study.md), [ts-to-wasm-migration-plan.md](../proposals/sensitive/ts-to-wasm-migration-plan.md)
-  - 外部クレート化・ABI 分離: [external-crate-sharing-study.md](../proposals/sensitive/external-crate-sharing-study.md)
-  - SSP 拡張の取捨選択: [ssp-extension-triage.md](../proposals/sensitive/ssp-extension-triage.md)
-  - NAM 独自操作システム: [custom-operation-system-study.md](../proposals/sensitive/custom-operation-system-study.md)
-  - Android オーバーレイ全面刷新・復帰導線: [android-window-architecture.md](../proposals/sensitive/android-window-architecture.md), [android-native-overlay-study.md](../proposals/sensitive/android-native-overlay-study.md), [android-overlay-return-to-app-study.md](../proposals/sensitive/android-overlay-return-to-app-study.md)
+  - キャッシュ統廃合: [cache-system-reassessment.md](../../proposals/sensitive/cache-system-reassessment.md)
+  - ネイティブ/WASM 境界刷新: [native-architecture-study.md](../../proposals/sensitive/native-architecture-study.md), [ts-to-wasm-migration-plan.md](../../proposals/sensitive/ts-to-wasm-migration-plan.md)
+  - 外部クレート化・ABI 分離: [external-crate-sharing-study.md](../../proposals/sensitive/external-crate-sharing-study.md)
+  - SSP 拡張の取捨選択: [ssp-extension-triage.md](../../proposals/sensitive/ssp-extension-triage.md)
+  - NAM 独自操作システム: [custom-operation-system-study.md](../../proposals/sensitive/custom-operation-system-study.md)
+  - Android オーバーレイ全面刷新・復帰導線: [android-window-architecture.md](../../proposals/sensitive/android-window-architecture.md), [android-native-overlay-study.md](../../proposals/sensitive/android-native-overlay-study.md), [android-overlay-return-to-app-study.md](../../proposals/sensitive/android-overlay-return-to-app-study.md)
 - **分離ルール**:
-  1. [docs/README.md](../../README.md) やトピックハブ上では **「要慎重検討（センシティブ・未確定）」セクションとして通常仕様と別枠に配置** する。
+  1. [docs/README.md](../../../README.md) やトピックハブ上では **「要慎重検討（センシティブ・未確定）」セクションとして通常仕様と別枠に配置** する。
   2. 各ファイルの冒頭に共通の注意バナー（「要事前合意・破壊的変更リスクあり・実装着手前に PoC 必須」）を記載する。
   3. 物理移動を行う場合は `doc/sensitive/`（または `doc/design/sensitive/`）等の専用領域へ隔離し、通常仕様ディレクトリ（`doc/nam-spec/` 等）から分離する。
 
@@ -73,7 +73,7 @@
 2. **Step 2: ステータスバナーとアーカイブ誘導の統一** *(完了)*
    - 要慎重検討の論調を含む 9 文書への共通注意バナー、および旧計画アーカイブ 3 文書への現行ロードマップ誘導バナーを付与した。
 3. **Step 3: テーマ別トピックハブ・`index.md` 目次の作成と `docs/README.md` 刷新** *(段階 A 完了)*
-   - [topics/index.md](../topics/index.md)、[developer/index.md](./index.md)、[design-ui/index.md](./design-ui/index.md) を作成し、[docs/README.md](../../README.md) の入口刷新・リンク切れ修正を実施した。
+   - [topics/index.md](../../topics/index.md)、[developer/index.md](../index.md)、[design-ui/index.md](../design-ui/index.md) を作成し、[docs/README.md](../../../README.md) の入口刷新・リンク切れ修正を実施した。
 4. **Step 4: 物理整理（段階 B — 完了）**
    - 要慎重検討文書 9 件を `doc/sensitive/` へ、旧計画・履歴・旧 Rust/WASM 移行シリーズ 20 件を `doc/archive/` へ物理移動し、全相対リンクを更新した。
 5. **Step 5: 自動検証と完了確認** *(完了)*

@@ -1,4 +1,4 @@
-> **[要慎重検討・未決定の検討案]** 本ドキュメントには、一部に Android OS 制約（BAL 等）や画面遷移変更に関わる論調が含まれます。通常の段階的改善と切り分け、実装着手前に方針合意や実機検証を行う前提で参照してください（位置づけ: [deferred-implementation-plan.md](../../developer/deferred-implementation-plan.md)）。
+> **[要慎重検討・未決定の検討案]** 本ドキュメントには、一部に Android OS 制約（BAL 等）や画面遷移変更に関わる論調が含まれます。通常の段階的改善と切り分け、実装着手前に方針合意や実機検証を行う前提で参照してください（位置づけ: [deferred-implementation-plan.md](../../developer/roadmap/deferred-implementation-plan.md)）。
 
 # Android オーバーレイからアプリ画面へ戻る導線の検討書
 

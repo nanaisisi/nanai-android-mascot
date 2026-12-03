@@ -1,4 +1,4 @@
-> **[要慎重検討・未決定の検討案]** 本ドキュメントには、一部にキャッシュ統廃合や挙動変更に関わる論調が含まれます。通常の段階的改善と切り分け、実装着手前に方針合意や検証を行う前提で参照してください（位置づけ: [deferred-implementation-plan.md](../../developer/deferred-implementation-plan.md)）。
+> **[要慎重検討・未決定の検討案]** 本ドキュメントには、一部にキャッシュ統廃合や挙動変更に関わる論調が含まれます。通常の段階的改善と切り分け、実装着手前に方針合意や検証を行う前提で参照してください（位置づけ: [deferred-implementation-plan.md](../../developer/roadmap/deferred-implementation-plan.md)）。
 
 # 全キャッシュシステムの再検討 (Cache System Reassessment)
 
@@ -8,7 +8,7 @@
 
 - [asset-caching-strategy.md](../../archive/rust-migration/asset-caching-strategy.md) - 三層アセットキャッシュ戦略（現行設計）
 - [ghost-loading-and-animation-policy.md](../../developer/design-cache-and-async/ghost-loading-and-animation-policy.md) - ゴースト読み込み・サーフィス描画負荷対策
-- [build-configuration.md](../../developer/build-configuration.md) - キャッシュレスビルド（`__CACHELESS_MENU__` / `cacheless-menu`）設定
+- [build-configuration.md](../../developer/release-and-ops/build-configuration.md) - キャッシュレスビルド（`__CACHELESS_MENU__` / `cacheless-menu`）設定
 
 ---
 

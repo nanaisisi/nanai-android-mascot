@@ -19,7 +19,7 @@ Windows デスクトップ版および Android 版（APK / AAB 配布）の双�
 - [権利表記・著作権・ライセンス](../../../credits-and-license.md)
 - [依存ライセンス調査報告書](../research/dependency-licenses.md)
 - [標準UI & 拡張メニュー仕様書](../../developer/design-ui/ui-and-menu-spec.md)
-- [パッケージング・リリース方針](../../developer/packaging-and-release.md)
+- [パッケージング・リリース方針](../../developer/release-and-ops/packaging-and-release.md)
 
 ---
 

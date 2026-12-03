@@ -1,4 +1,4 @@
-> **[要慎重検討・未決定の検討案]** 本ドキュメントには、一部に Android ウィンドウ／オーバーレイ方式の刷新に関わる論調が含まれます。通常の段階的改善と切り分け、実装着手前に方針合意や実機検証を行う前提で参照してください（位置づけ: [deferred-implementation-plan.md](../../developer/deferred-implementation-plan.md)）。
+> **[要慎重検討・未決定の検討案]** 本ドキュメントには、一部に Android ウィンドウ／オーバーレイ方式の刷新に関わる論調が含まれます。通常の段階的改善と切り分け、実装着手前に方針合意や実機検証を行う前提で参照してください（位置づけ: [deferred-implementation-plan.md](../../developer/roadmap/deferred-implementation-plan.md)）。
 
 # Android ウインドウアーキテクチャおよびオーバーレイ提供方式の検討・計画
 
@@ -18,7 +18,7 @@
 - [右クリックメニュー（オーナードローメニュー）互換仕様.md](../../ssp-spec/implicit-specs/ssp-compatibility-reference/右クリックメニュー（オーナードローメニュー）互換仕様.md) - SSP 2.x 標準メニュー互換仕様
 - [menu-bitmap/index.md](../../ssp-spec/external-specs/menu-bitmap/index.md) - オーナードローメニュー背景・ビットマップ仕様
 - [window-snap/index.md](../../ssp-spec/external-specs/window-snap/index.md) - デスクトップ版スナップ・ボーダーコリジョン仕様
-- [platform-compliance.md](../../compliance/platform-compliance.md) - プラットフォーム規格対応状況
+- [platform-compliance.md](../../compliance/ssp-platform/platform-compliance.md) - プラットフォーム規格対応状況
 
 ---
 

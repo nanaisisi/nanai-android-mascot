@@ -1,6 +1,6 @@
 > **AI 関与について**: このドキュメントは Antigravity の支援により作成されました。本ドキュメントは NAM（Nanai Android Mascot）における独自操作システムおよびメニュー・サブメニュー拡張の検討案（未決定）であり、採用・実装を決定するものではありません。
 
-> **[要慎重検討・未決定の検討案]** 本ドキュメントには、一部に既存メニューや操作体系の変更に関わる論調が含まれます。通常の段階的改善と切り分け、実装着手前に方針合意や検証を行う前提で参照してください（位置づけ: [deferred-implementation-plan.md](../../developer/deferred-implementation-plan.md)）。
+> **[要慎重検討・未決定の検討案]** 本ドキュメントには、一部に既存メニューや操作体系の変更に関わる論調が含まれます。通常の段階的改善と切り分け、実装着手前に方針合意や検証を行う前提で参照してください（位置づけ: [deferred-implementation-plan.md](../../developer/roadmap/deferred-implementation-plan.md)）。
 
 # NAM 独自操作システムおよびメニュー・サブメニュー拡張 検討書
 
@@ -16,7 +16,7 @@
 - [ui-and-menu-spec.md](../../developer/design-ui/ui-and-menu-spec.md) - 標準 UI & 拡張メニュー仕様書
 - [右クリックメニュー（オーナードローメニュー）互換仕様.md](../../ssp-spec/implicit-specs/ssp-compatibility-reference/右クリックメニュー（オーナードローメニュー）互換仕様.md) - SSP 2.x 標準コンテキストメニュー互換仕様
 - [機能（functions）サブメニュー仕様.md](../../ssp-spec/implicit-specs/ssp-compatibility-reference/機能（functions）サブメニュー仕様.md) - SSP「機能」サブメニュー互換・再実装仕様
-- [ssp-menu-compliance.md](../../compliance/ssp-menu-compliance.md) - SSP 操作系・メニュー規格対応仕様
+- [ssp-menu-compliance.md](../../compliance/ssp-platform/ssp-menu-compliance.md) - SSP 操作系・メニュー規格対応仕様
 - [menu-bitmap/index.md](../../ssp-spec/external-specs/menu-bitmap/index.md) - オーナードローメニュー背景・ビットマップ仕様
 
 ---

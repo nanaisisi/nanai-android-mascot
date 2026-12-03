@@ -6,6 +6,27 @@ use crate::common::state::AppState;
 use nanai_vfs::open_shift_jis_file;
 use std::path::PathBuf;
 use tauri::Manager;
+use tauri_plugin_store::StoreExt;
+
+const RECENT_FILES_STORE: &str = "recent-files.json";
+const RECENT_FILES_KEY: &str = "recent_files";
+
+fn load_recent_files_from_store(app_handle: &tauri::AppHandle<tauri::Wry>) -> Vec<String> {
+    let Ok(store) = app_handle.store(RECENT_FILES_STORE) else {
+        return Vec::new();
+    };
+    let Some(val) = store.get(RECENT_FILES_KEY) else {
+        return Vec::new();
+    };
+    serde_json::from_value::<Vec<String>>(val).unwrap_or_default()
+}
+
+fn save_recent_files_to_store(app_handle: &tauri::AppHandle<tauri::Wry>, files: &[String]) {
+    if let Ok(store) = app_handle.store(RECENT_FILES_STORE) {
+        store.set(RECENT_FILES_KEY, serde_json::json!(files));
+        let _ = store.save();
+    }
+}
 
 // ファイルを開くコマンド
 #[tauri::command]
@@ -31,6 +52,10 @@ pub fn add_to_recent_files(
     let app_state = app_handle.state::<tauri::State<AppState>>();
     let mut recent_files = app_state.recent_files.lock();
 
+    if recent_files.is_empty() {
+        *recent_files = load_recent_files_from_store(&app_handle);
+    }
+
     if let Some(index) = recent_files.iter().position(|x| *x == path) {
         recent_files.remove(index);
     }
@@ -41,13 +66,21 @@ pub fn add_to_recent_files(
         recent_files.truncate(10);
     }
 
+    save_recent_files_to_store(&app_handle, &recent_files);
+
     Ok(())
 }
 
 #[tauri::command]
 pub fn get_recent_files(app_handle: tauri::AppHandle<tauri::Wry>) -> Result<Vec<String>, String> {
     let app_state = app_handle.state::<tauri::State<AppState>>();
-    let recent_files = app_state.recent_files.lock();
+    let mut recent_files = app_state.recent_files.lock();
+    if recent_files.is_empty() {
+        let loaded = load_recent_files_from_store(&app_handle);
+        if !loaded.is_empty() {
+            *recent_files = loaded;
+        }
+    }
     Ok(recent_files.clone())
 }
 

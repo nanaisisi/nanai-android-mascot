@@ -75,7 +75,7 @@
 | :--- | :--- | :--- |
 | `window-state` | `with_denylist` で `balloon_window_*` やメニュー等を除外し、キャラウィンドウ座標の保存・復元のみを委譲する。 | 1) バルーンはキャラ相対オフセットと `work_area()` 縦クランプが必須。 2) キャラウィンドウも初期位置・スナップ・HiDPI スケール・マルチキャラ管理と連動しており、復元後の再補正が二重化する。 3) `UserDataRoot` 別ドライブ移行対象に含めにくい。 |
 | `positioner` | システムトレイ右クリック時のメニュー表示位置計算（`TrayCenter` 等）に部分利用できる。 | キャラ・バルーン配置は `work_area()` 基準・他キャラへのスナップ・キャラ相対配置が要件であり、プリセット位置だけでは仕様を満たせない。 |
-| `store` | **部分導入済み**: `recent_files`（`recent-files.json`）を `tauri-plugin-store` へ永続化済み。 | メイン設定は人間が編集可能な TOML（`config.initial.toml` / `config.local.toml`）であり、`set_user_data_root` によるファイル単位移行の対象でもある。設定本体を `store` へ移すと互換性・可搬性を損なう。 |
+| `store` | **部分導入済み**: `recent_files`（`recent-files.json`）および `shellBalloonHistory`（`ui-cache.json`）を `tauri-plugin-store` へ永続化済み。 | メイン設定は人間が編集可能な TOML（`config.initial.toml` / `config.local.toml`）であり、`set_user_data_root` によるファイル単位移行の対象でもある。設定本体を `store` へ移すと互換性・可搬性を損なう。 |
 | `http` | フロントエンド（TS）から直接外部 URL を取得したい場合に CORS 回避クライアントとして使える。 | ネットワーク更新（`updates2.dau` の Shift_JIS パースや `.nar` 展開）は Rust 側 `reqwest` で完結しており、JS 側へ HTTP 権限を開くメリットが薄い。 |
 | `upload` | フロントエンドからマルチパートアップロードを行いたい場合に利用可能。 | 現状アップロード要件がなく、必要時も Rust 側 `reqwest` で対応可能。 |
 | `websocket` | フロントエンドから Rust 経由の WebSocket クライアントを使いたい場合に利用可能。 | SSTP 連携等はローカル TCP/HTTP や Rust 側で処理する構造であり、現行不要。 |
@@ -116,7 +116,7 @@
 
 ### 4.3 `tauri-plugin-store` の部分導入境界（導入済み）
 
-- **分離対象**: `commands/file/general.rs` の `recent_files`（`recent-files.json` として `tauri-plugin-store` で永続化済み）や、ウィンドウ以外の UI キャッシュ状態。
+- **分離対象**: `commands/file/general.rs` の `recent_files`（`recent-files.json`）および `ghost.ts` の `shellBalloonHistory`（`ui-cache.json`）を `tauri-plugin-store` で永続化済み。
 - **維持対象**: `config.initial.toml` / `config.local.toml`（設定本体・`last_ghost`・`UserDataRoot` 移行対象）は人間による編集とポータブル移行の互換性維持のため TOML のまま維持する。
 
 ---

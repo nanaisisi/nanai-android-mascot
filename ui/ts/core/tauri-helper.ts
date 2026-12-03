@@ -631,5 +631,88 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
 	return false;
 }
 
+/**
+ * ローカルファイル/フォルダパスを OS 標準アプリで開く（tauri-plugin-opener 優先）
+ */
+export async function openLocalPath(path: string): Promise<boolean> {
+	if (!path || !isTauriAvailable()) return false;
+	const isAbsolute =
+		/^[A-Za-z]:[\\/]/.test(path) ||
+		path.startsWith("/") ||
+		path.startsWith("\\\\");
+	if (isAbsolute) {
+		try {
+			const { openPath } = await import("@tauri-apps/plugin-opener");
+			await openPath(path);
+			return true;
+		} catch (err) {
+			console.warn("openLocalPath plugin fallback:", err);
+		}
+	}
+	try {
+		await invoke("open_path", { path });
+		return true;
+	} catch (err) {
+		console.warn("openLocalPath invoke fallback failed:", err);
+		return false;
+	}
+}
+
+/**
+ * アプリ内部キャッシュ用ストア（tauri-plugin-store: ui-cache.json）から値を取得する。
+ * 非 Tauri 環境や失敗時は localStorage へフォールバックする。
+ */
+export async function getAppCacheValue<T = unknown>(
+	key: string,
+): Promise<T | null> {
+	if (!key) return null;
+	if (isTauriAvailable()) {
+		try {
+			const { load } = await import("@tauri-apps/plugin-store");
+			const store = await load("ui-cache.json", {
+				autoSave: true,
+				defaults: {},
+			});
+			const val = await store.get<T>(key);
+			return val ?? null;
+		} catch (_err) {}
+	}
+	try {
+		if (typeof localStorage !== "undefined") {
+			const raw = localStorage.getItem(`nanai_cache_${key}`);
+			return raw ? (JSON.parse(raw) as T) : null;
+		}
+	} catch (_err) {}
+	return null;
+}
+
+/**
+ * アプリ内部キャッシュ用ストア（tauri-plugin-store: ui-cache.json）へ値を保存する。
+ * 非 Tauri 環境や失敗時は localStorage へフォールバックする。
+ */
+export async function setAppCacheValue(
+	key: string,
+	value: unknown,
+): Promise<void> {
+	if (!key) return;
+	if (isTauriAvailable()) {
+		try {
+			const { load } = await import("@tauri-apps/plugin-store");
+			const store = await load("ui-cache.json", {
+				autoSave: true,
+				defaults: {},
+			});
+			await store.set(key, value);
+			await store.save();
+			return;
+		} catch (_err) {}
+	}
+	try {
+		if (typeof localStorage !== "undefined") {
+			localStorage.setItem(`nanai_cache_${key}`, JSON.stringify(value));
+		}
+	} catch (_err) {}
+}
+
 (globalThis as unknown as Record<string, unknown>).__NANAI_IPC_QUEUE_STATS__ =
 	ipcQueueStats;

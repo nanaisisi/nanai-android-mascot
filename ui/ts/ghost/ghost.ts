@@ -2,8 +2,10 @@ import { fetchBalloonPolicy } from "../core/actions/balloon-recommend-guard.js";
 import { AppConfig } from "../core/config.js";
 import {
 	convertFileSrc,
+	getAppCacheValue,
 	invoke,
 	isTauriAvailable,
+	setAppCacheValue,
 } from "../core/tauri-helper.js";
 import { ghostSurfaceMethods } from "../surface/ghost-surface.js";
 import {
@@ -368,6 +370,7 @@ export class GhostController {
 
 	/** シェルごとの最後のバルーン (ユーザーがそのシェルで切り替えた履歴の代わり) */
 	private shellBalloonHistory = new Map<string, string>();
+	private shellBalloonHistoryLoaded = false;
 
 	/**
 	 * [標準と推奨の使い分け] シェル切り替え時のバルーン決定:
@@ -380,9 +383,27 @@ export class GhostController {
 		const ghostName = this.currentGhost?.name;
 		if (!ghostName || !this.app?.setBalloonTheme) return;
 		try {
+			if (!this.shellBalloonHistoryLoaded) {
+				this.shellBalloonHistoryLoaded = true;
+				const saved = await getAppCacheValue<Record<string, string>>(
+					"shell_balloon_history",
+				);
+				if (saved && typeof saved === "object") {
+					for (const [k, v] of Object.entries(saved)) {
+						if (typeof v === "string" && !this.shellBalloonHistory.has(k)) {
+							this.shellBalloonHistory.set(k, v);
+						}
+					}
+				}
+			}
 			const current = localStorage.getItem("nanai_balloon_theme");
-			if (current)
+			if (current) {
 				this.shellBalloonHistory.set(`${ghostName}/${prevShell}`, current);
+				void setAppCacheValue(
+					"shell_balloon_history",
+					Object.fromEntries(this.shellBalloonHistory),
+				);
+			}
 			const history = this.shellBalloonHistory.get(`${ghostName}/${shellName}`);
 			const policy = history
 				? null

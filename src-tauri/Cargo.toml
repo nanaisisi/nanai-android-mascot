@@ -57,7 +57,9 @@ tauri-plugin-dialog = "2"
 image = { workspace = true }
 clap = { version = "4.6.10", features = ["derive"] }
 tauri-plugin-fs = "2"
-tauri-plugin-os = "2"
+tauri-plugin-log = "2"
+tauri-plugin-deep-link = "2"
+log = "0.4"
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
 tauri = { workspace = true, features = ["specta"] }
@@ -75,3 +77,4 @@ ndk-context = "0.1.1"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-cli = "2"
+tauri-plugin-single-instance = "2"

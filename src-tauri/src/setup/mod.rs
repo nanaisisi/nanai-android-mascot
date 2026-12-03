@@ -17,6 +17,26 @@ pub fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>>
     );
 
     crate::invoke::android_overlay_ipc::register_overlay_app_handle(app.handle().clone());
+    {
+        use tauri_plugin_deep_link::DeepLinkExt;
+
+        let deep_link_handle = app.handle().clone();
+        if let Ok(Some(urls)) = app.deep_link().get_current() {
+            for url in urls {
+                let _ = commands::web::process_ukagaka_uri(&deep_link_handle, url.as_str());
+            }
+        }
+        let open_url_handle = app.handle().clone();
+        app.deep_link().on_open_url(move |event| {
+            for url in event.urls() {
+                let _ = commands::web::process_ukagaka_uri(&open_url_handle, url.as_str());
+            }
+        });
+        #[cfg(desktop)]
+        {
+            let _ = app.deep_link().register_all();
+        }
+    }
     let startup_opts = app.state::<AppState>().startup_options.lock().clone();
     if !startup_opts.options.is_bootunlock_effective() {
         shiori::fmo::acquire_base_ware_mutexes();

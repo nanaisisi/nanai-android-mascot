@@ -7,6 +7,9 @@
 		"opener:default",
 		"dialog:default",
 		"updater:default",
+		"fs:default",
+		"log:default",
+		"deep-link:default",
 		"core:window:default",
 		"core:window:allow-start-dragging"
 	]

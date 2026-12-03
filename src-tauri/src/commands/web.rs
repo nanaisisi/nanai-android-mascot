@@ -3,10 +3,9 @@
 
 use tauri::Emitter;
 
-#[tauri::command]
-pub async fn handle_ukagaka_uri(
-    uri: String,
-    app_handle: tauri::AppHandle,
+pub(crate) fn process_ukagaka_uri(
+    app_handle: &tauri::AppHandle,
+    uri: &str,
 ) -> Result<String, String> {
     println!("🌐 [Web Spec] Handling Ukagaka URI: {}", uri);
     let lower = uri.to_lowercase();
@@ -31,6 +30,14 @@ pub async fn handle_ukagaka_uri(
         return Ok("Triggered SSTP script execution".to_string());
     }
     Ok(format!("Processed URI: {}", uri))
+}
+
+#[tauri::command]
+pub async fn handle_ukagaka_uri(
+    uri: String,
+    app_handle: tauri::AppHandle,
+) -> Result<String, String> {
+    process_ukagaka_uri(&app_handle, &uri)
 }
 
 #[cfg(test)]

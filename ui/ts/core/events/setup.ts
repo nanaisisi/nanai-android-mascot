@@ -8,6 +8,7 @@ import {
 	renderCollisionOverlayForScope,
 } from "../../surface/ghost-surface-dom.js";
 import { showBalloonContextMenu } from "../../ui/balloon-context-menu.js";
+import { applyCharacterScaleToDom } from "../app-settings.js";
 import {
 	emit,
 	frontendLog,
@@ -804,6 +805,98 @@ export const setupMethods = {
 		};
 		await listen("menu-action", forward);
 		await listen("native-menu-action", forward);
+
+		await listen("character-scale-changed", (event: unknown) => {
+			const payload = (
+				event as {
+					payload?: {
+						scale?: unknown;
+						scalePercent?: unknown;
+						scale_percent?: unknown;
+					};
+				}
+			)?.payload;
+			if (!payload) return;
+			let scalePercent: number | null = null;
+			if (
+				typeof payload.scalePercent === "number" &&
+				Number.isFinite(payload.scalePercent)
+			) {
+				scalePercent = Math.round(payload.scalePercent);
+			} else if (
+				typeof payload.scale_percent === "number" &&
+				Number.isFinite(payload.scale_percent)
+			) {
+				scalePercent = Math.round(payload.scale_percent);
+			} else if (
+				typeof payload.scale === "number" &&
+				Number.isFinite(payload.scale)
+			) {
+				scalePercent = Math.round(
+					payload.scale > 10 ? payload.scale : payload.scale * 100,
+				);
+			}
+			if (scalePercent === null || scalePercent <= 0) return;
+			const scaleApp = app as SetupAppContext & {
+				settings?: Record<string, unknown>;
+				saveSettings?: () => void;
+				applySettings?: () => void;
+				elements?: { ghostDisplay?: HTMLElement | null };
+			};
+			if (scaleApp.settings) {
+				scaleApp.settings.shellScale = String(scalePercent);
+				scaleApp.saveSettings?.();
+			}
+			try {
+				localStorage.setItem("nanai_shell_scale", String(scalePercent));
+			} catch (_e) {}
+			applyCharacterScaleToDom(
+				scaleApp as unknown as import("../../../main.js").NanaiAndroidMascotApp,
+				scalePercent,
+			);
+			if (isOverlayWindow() && scaleApp.elements?.ghostDisplay) {
+				const fitW = Math.round(
+					Number.parseFloat(scaleApp.elements.ghostDisplay.style.width) || 180,
+				);
+				const fitH = Math.round(
+					Number.parseFloat(scaleApp.elements.ghostDisplay.style.height) || 320,
+				);
+				if (fitW > 0 && fitH > 0) {
+					void invoke("resize_overlay_window", {
+						width: fitW,
+						height: fitH,
+					}).catch(() => {});
+				}
+			}
+		});
+
+		await listen("balloon-scale-changed", (event: unknown) => {
+			const payload = (
+				event as {
+					payload?: { userScale?: unknown; scale?: unknown } | number;
+				}
+			)?.payload;
+			const raw =
+				typeof payload === "object" && payload !== null
+					? (payload.userScale ?? payload.scale)
+					: payload;
+			if (typeof raw !== "number" || !Number.isFinite(raw) || raw <= 0) return;
+			const pct = Math.round(raw > 10 ? raw : raw * 100);
+			const scaleApp = app as SetupAppContext & {
+				settings?: Record<string, unknown>;
+				saveSettings?: () => void;
+			};
+			if (
+				scaleApp.settings &&
+				String(scaleApp.settings.balloonScale) !== String(pct)
+			) {
+				scaleApp.settings.balloonScale = String(pct);
+				scaleApp.saveSettings?.();
+			}
+			try {
+				localStorage.setItem("nanai_balloon_scale", String(pct));
+			} catch (_e) {}
+		});
 
 		await listen("balloon-clicked", (event: unknown) => {
 			const scopeId =

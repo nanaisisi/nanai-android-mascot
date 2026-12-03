@@ -63,6 +63,7 @@ tauri-plugin-clipboard-manager = "2"
 tauri-plugin-notification = "2"
 tauri-plugin-haptics = "2"
 tauri-plugin-store = "2"
+tauri-plugin-persisted-scope = "2"
 tauri-plugin-android-overlay = { workspace = true }
 log = "0.4"
 

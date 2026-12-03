@@ -71,6 +71,7 @@ The following notices and license texts are provided for the included dependenci
 | base62 | 2.2.6 | rust | MIT License | https://github.com/fbernier/base62 |
 | base64 | 0.21.7 | rust | MIT License | https://github.com/marshallpierce/rust-base64 |
 | base64 | 0.23.1 | rust | MIT License | https://github.com/marshallpierce/rust-base64 |
+| bincode | 1.3.3 | rust | MIT License | https://github.com/servo/bincode |
 | bit_field | 0.10.4 | rust | MIT License | https://github.com/phil-opp/rust-bit-field |
 | bit-set | 0.11.1 | rust | MIT License | https://github.com/contain-rs/bit-vec |
 | bit-vec | 0.10.2 | rust | MIT License | https://github.com/contain-rs/bit-vec |
@@ -535,6 +536,7 @@ The following notices and license texts are provided for the included dependenci
 | tauri-plugin-log | 2.10.2 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
 | tauri-plugin-notification | 2.8.1 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
 | tauri-plugin-opener | 2.7.3 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
+| tauri-plugin-persisted-scope | 2.5.0 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
 | tauri-plugin-single-instance | 2.5.5 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
 | tauri-plugin-store | 2.5.1 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
 | tauri-plugin-updater | 2.14.1 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
@@ -8811,7 +8813,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [238] block2 0.6.2, brotli-decompressor 6.4.1, cargo_toml 1.0.1, cesu8 1.1.0, dispatch2 0.3.1, dlopen2 0.8.2, dlopen2_derive 0.4.3, gloo-utils 0.2.0, granit-parser 1.3.0, jni 0.22.4, jni-macros 0.22.4, jni-sys-macros 0.4.1, libappindicator-sys 0.10.0, mac-notification-sys 0.6.15, minisign-verify 0.3.0, nanai-android-mascot 0.1.0, nanai-android-mascot-ui 0.1.0, nanai-shiori-vm 0.1.0, nanai-surface 0.1.0, nanai-vfs 0.1.0, ndk 0.9.0, ndk-context 0.1.1, ndk-sys 0.6.0+11769913, objc2 0.6.5, objc2-app-kit 0.3.2, objc2-cloud-kit 0.3.2, objc2-core-data 0.3.2, objc2-core-foundation 0.3.2, objc2-core-graphics 0.3.2, objc2-core-image 0.3.2, objc2-core-location 0.3.2, objc2-core-text 0.3.2, objc2-encode 4.1.0, objc2-exception-helper 0.1.1, objc2-foundation 0.3.2, objc2-osa-kit 0.3.2, objc2-quartz-core 0.3.2, objc2-security 0.3.2, objc2-service-management 0.3.2, objc2-ui-kit 0.3.2, objc2-uniform-type-identifiers 0.3.2, objc2-user-notifications 0.3.2, objc2-web-kit 0.3.2, profiling 1.0.18, profiling-procmacros 1.0.18, r-efi 5.3.0, r-efi 6.0.0, rust-i18n-macro 4.2.4, rust-i18n-support 4.2.4, rustls-platform-verifier-android 0.2.0, simd_helpers 0.1.1, specta 2.0.0-rc.28, specta-macros 2.0.0-rc.28, specta-serde 0.0.15, specta-typescript 0.0.15, specta-util 0.0.15, tauri-plugin 2.8.0, tauri-plugin-android-overlay 0.1.0, tauri-plugin-autostart 2.7.0, tauri-plugin-cli 2.5.0, tauri-plugin-clipboard-manager 2.5.0, tauri-plugin-deep-link 2.6.3, tauri-plugin-dialog 2.9.0, tauri-plugin-fs 2.8.0, tauri-plugin-haptics 2.4.2, tauri-plugin-log 2.10.2, tauri-plugin-notification 2.8.1, tauri-plugin-opener 2.7.3, tauri-plugin-single-instance 2.5.5, tauri-plugin-store 2.5.1, tauri-plugin-updater 2.14.1, tauri-specta-macros 2.0.0-rc.29, tauri-winrt-notification 0.8.1, tsify 0.5.8, tsify-macros 0.5.8, webview2-com 0.39.1, webview2-com-macros 0.8.1, webview2-com-sys 0.39.1, winapi-i686-pc-windows-gnu 0.4.0, winapi-x86_64-pc-windows-gnu 0.4.0, windows 0.62.2, windows_aarch64_gnullvm 0.42.2, windows_aarch64_gnullvm 0.52.6, windows_aarch64_msvc 0.42.2, windows_aarch64_msvc 0.52.6, windows_i686_gnu 0.42.2, windows_i686_gnu 0.52.6, windows_i686_gnullvm 0.52.6, windows_i686_msvc 0.42.2, windows_i686_msvc 0.52.6, windows_x86_64_gnu 0.42.2, windows_x86_64_gnu 0.52.6, windows_x86_64_gnullvm 0.42.2, windows_x86_64_gnullvm 0.52.6, windows_x86_64_msvc 0.42.2, windows_x86_64_msvc 0.52.6, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.101.0, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.6.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.101.0, windows-sys 0.45.0, windows-sys 0.52.0, windows-sys 0.61.2, windows-targets 0.42.2, windows-targets 0.52.6, windows-threading 0.2.1, windows-version 0.1.7, zune-inflate 0.2.54
+### [238] block2 0.6.2, brotli-decompressor 6.4.1, cargo_toml 1.0.1, cesu8 1.1.0, dispatch2 0.3.1, dlopen2 0.8.2, dlopen2_derive 0.4.3, gloo-utils 0.2.0, granit-parser 1.3.0, jni 0.22.4, jni-macros 0.22.4, jni-sys-macros 0.4.1, libappindicator-sys 0.10.0, mac-notification-sys 0.6.15, minisign-verify 0.3.0, nanai-android-mascot 0.1.0, nanai-android-mascot-ui 0.1.0, nanai-shiori-vm 0.1.0, nanai-surface 0.1.0, nanai-vfs 0.1.0, ndk 0.9.0, ndk-context 0.1.1, ndk-sys 0.6.0+11769913, objc2 0.6.5, objc2-app-kit 0.3.2, objc2-cloud-kit 0.3.2, objc2-core-data 0.3.2, objc2-core-foundation 0.3.2, objc2-core-graphics 0.3.2, objc2-core-image 0.3.2, objc2-core-location 0.3.2, objc2-core-text 0.3.2, objc2-encode 4.1.0, objc2-exception-helper 0.1.1, objc2-foundation 0.3.2, objc2-osa-kit 0.3.2, objc2-quartz-core 0.3.2, objc2-security 0.3.2, objc2-service-management 0.3.2, objc2-ui-kit 0.3.2, objc2-uniform-type-identifiers 0.3.2, objc2-user-notifications 0.3.2, objc2-web-kit 0.3.2, profiling 1.0.18, profiling-procmacros 1.0.18, r-efi 5.3.0, r-efi 6.0.0, rust-i18n-macro 4.2.4, rust-i18n-support 4.2.4, rustls-platform-verifier-android 0.2.0, simd_helpers 0.1.1, specta 2.0.0-rc.28, specta-macros 2.0.0-rc.28, specta-serde 0.0.15, specta-typescript 0.0.15, specta-util 0.0.15, tauri-plugin 2.8.0, tauri-plugin-android-overlay 0.1.0, tauri-plugin-autostart 2.7.0, tauri-plugin-cli 2.5.0, tauri-plugin-clipboard-manager 2.5.0, tauri-plugin-deep-link 2.6.3, tauri-plugin-dialog 2.9.0, tauri-plugin-fs 2.8.0, tauri-plugin-haptics 2.4.2, tauri-plugin-log 2.10.2, tauri-plugin-notification 2.8.1, tauri-plugin-opener 2.7.3, tauri-plugin-persisted-scope 2.5.0, tauri-plugin-single-instance 2.5.5, tauri-plugin-store 2.5.1, tauri-plugin-updater 2.14.1, tauri-specta-macros 2.0.0-rc.29, tauri-winrt-notification 0.8.1, tsify 0.5.8, tsify-macros 0.5.8, webview2-com 0.39.1, webview2-com-macros 0.8.1, webview2-com-sys 0.39.1, winapi-i686-pc-windows-gnu 0.4.0, winapi-x86_64-pc-windows-gnu 0.4.0, windows 0.62.2, windows_aarch64_gnullvm 0.42.2, windows_aarch64_gnullvm 0.52.6, windows_aarch64_msvc 0.42.2, windows_aarch64_msvc 0.52.6, windows_i686_gnu 0.42.2, windows_i686_gnu 0.52.6, windows_i686_gnullvm 0.52.6, windows_i686_msvc 0.42.2, windows_i686_msvc 0.52.6, windows_x86_64_gnu 0.42.2, windows_x86_64_gnu 0.52.6, windows_x86_64_gnullvm 0.42.2, windows_x86_64_gnullvm 0.52.6, windows_x86_64_msvc 0.42.2, windows_x86_64_msvc 0.52.6, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.101.0, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.6.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.101.0, windows-sys 0.45.0, windows-sys 0.52.0, windows-sys 0.61.2, windows-targets 0.42.2, windows-targets 0.52.6, windows-threading 0.2.1, windows-version 0.1.7, zune-inflate 0.2.54
 
 ```text
 MIT License
@@ -10153,7 +10155,33 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [290] urlencoding 2.1.3
+### [290] bincode 1.3.3
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2014 Ty Overby
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### [291] urlencoding 2.1.3
 
 ```text
 © 2016 Bertram Truong
@@ -10178,7 +10206,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [291] loop9 0.1.5
+### [292] loop9 0.1.5
 
 ```text
 © Kornel Lesiński
@@ -10190,7 +10218,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [292] dtoa-short 0.3.5
+### [293] dtoa-short 0.3.5
 
 ```text
 Mozilla Public License Version 2.0
@@ -10568,7 +10596,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 ```
 
-### [293] cssparser 0.38.0, cssparser-macros 0.7.1
+### [294] cssparser 0.38.0, cssparser-macros 0.7.1
 
 ```text
 Mozilla Public License Version 2.0
@@ -10946,7 +10974,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 ```
 
-### [294] option-ext 0.2.0, selectors 0.41.0
+### [295] option-ext 0.2.0, selectors 0.41.0
 
 ```text
 Mozilla Public License Version 2.0
@@ -11324,7 +11352,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 ```
 
-### [295] 
+### [296] 
 
 ```text
 University of Illinois/NCSA Open Source License
@@ -11344,7 +11372,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE CONTRIBUTORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS WITH THE SOFTWARE.
 ```
 
-### [296] 
+### [297] 
 
 ```text
 UNICODE LICENSE V3
@@ -11388,7 +11416,7 @@ dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 ```
 
-### [297] icu_collections 2.4.0, icu_locale_core 2.4.0, icu_normalizer 2.4.0, icu_normalizer_data 2.4.0, icu_properties 2.4.0, icu_properties_data 2.4.0, icu_provider 2.4.0, litemap 0.8.3, potential_utf 0.1.6, tinystr 0.8.5, writeable 0.6.4, yoke 0.8.4, yoke-derive 0.8.4, zerofrom 0.1.8, zerofrom-derive 0.1.8, zerotrie 0.2.5, zerovec 0.11.9, zerovec-derive 0.11.7
+### [298] icu_collections 2.4.0, icu_locale_core 2.4.0, icu_normalizer 2.4.0, icu_normalizer_data 2.4.0, icu_properties 2.4.0, icu_properties_data 2.4.0, icu_provider 2.4.0, litemap 0.8.3, potential_utf 0.1.6, tinystr 0.8.5, writeable 0.6.4, yoke 0.8.4, yoke-derive 0.8.4, zerofrom 0.1.8, zerofrom-derive 0.1.8, zerotrie 0.2.5, zerovec 0.11.9, zerovec-derive 0.11.7
 
 ```text
 UNICODE LICENSE V3
@@ -11439,7 +11467,7 @@ Portions of ICU4X may have been adapted from ICU4C and/or ICU4J.
 ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 ```
 
-### [298] zlib-rs 0.6.9
+### [299] zlib-rs 0.6.9
 
 ```text
 (C) 2024 Trifecta Tech Foundation 
@@ -11463,7 +11491,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 ```
 
-### [299] foldhash 0.1.5, foldhash 0.2.0
+### [300] foldhash 0.1.5, foldhash 0.2.0
 
 ```text
 Copyright (c) 2024 Orson Peters
@@ -11487,67 +11515,67 @@ the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 ```
 
-### [300] @tauri-apps/plugin-autostart 2.7.0
+### [301] @tauri-apps/plugin-autostart 2.7.0
 
 ```text
 @tauri-apps/plugin-autostart (2.7.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [301] @tauri-apps/plugin-cli 2.5.0
+### [302] @tauri-apps/plugin-cli 2.5.0
 
 ```text
 @tauri-apps/plugin-cli (2.5.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [302] @tauri-apps/plugin-clipboard-manager 2.5.0
+### [303] @tauri-apps/plugin-clipboard-manager 2.5.0
 
 ```text
 @tauri-apps/plugin-clipboard-manager (2.5.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [303] @tauri-apps/plugin-deep-link 2.6.3
+### [304] @tauri-apps/plugin-deep-link 2.6.3
 
 ```text
 @tauri-apps/plugin-deep-link (2.6.3) is licensed under MIT OR Apache-2.0.
 ```
 
-### [304] @tauri-apps/plugin-dialog 2.9.0
+### [305] @tauri-apps/plugin-dialog 2.9.0
 
 ```text
 @tauri-apps/plugin-dialog (2.9.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [305] @tauri-apps/plugin-fs 2.8.0
+### [306] @tauri-apps/plugin-fs 2.8.0
 
 ```text
 @tauri-apps/plugin-fs (2.8.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [306] @tauri-apps/plugin-haptics 2.4.2
+### [307] @tauri-apps/plugin-haptics 2.4.2
 
 ```text
 @tauri-apps/plugin-haptics (2.4.2) is licensed under MIT OR Apache-2.0.
 ```
 
-### [307] @tauri-apps/plugin-log 2.10.2
+### [308] @tauri-apps/plugin-log 2.10.2
 
 ```text
 @tauri-apps/plugin-log (2.10.2) is licensed under MIT OR Apache-2.0.
 ```
 
-### [308] @tauri-apps/plugin-notification 2.8.1
+### [309] @tauri-apps/plugin-notification 2.8.1
 
 ```text
 @tauri-apps/plugin-notification (2.8.1) is licensed under MIT OR Apache-2.0.
 ```
 
-### [309] @tauri-apps/plugin-opener 2.7.3
+### [310] @tauri-apps/plugin-opener 2.7.3
 
 ```text
 @tauri-apps/plugin-opener (2.7.3) is licensed under MIT OR Apache-2.0.
 ```
 
-### [310] @tauri-apps/plugin-updater 2.14.1
+### [311] @tauri-apps/plugin-updater 2.14.1
 
 ```text
 @tauri-apps/plugin-updater (2.14.1) is licensed under MIT OR Apache-2.0.

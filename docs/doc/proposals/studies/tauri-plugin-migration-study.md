@@ -1,6 +1,6 @@
 # Tauri v2 全プラグイン移行・活用検討書
 
-- **ステータス**: 検討中（フェーズ 1〜3 の一部は先行実装済み）
+- **ステータス**: フェーズ 1〜4 実装済み（Android 実機検証は未実施）
 - **対象範囲**: Tauri v2 公式プラグイン全 31 種およびプロジェクト固有機能の自作 Tauri プラグイン化
 - **関連文書**:
   - [Android マルチランタイム・クレート整理計画](../../developer/design-cache-and-async/android-system-and-crate-cleanup-plan.md)
@@ -23,21 +23,28 @@
 
 ---
 
-## 2. 現在のプラグイン構成（フェーズ 1〜3 先行実装後の状態）
+## 2. 現在のプラグイン構成（フェーズ 1〜4 実装後の状態）
 
 | プラグイン名 | 種別 | 対象環境 | 初期化 / Capabilities | 現状・残課題 |
 | :--- | :--- | :--- | :--- | :--- |
-| `tauri-plugin-opener` | 公式 | Desktop / Mobile | `lib.rs` / `opener:default` | `open_ghost_directory` 等で利用中。CLI プリ GUI ヘルプ起動（`setup/cli/help.rs`）は Tauri 起動前のため `std::process::Command` を維持。 |
-| `tauri-plugin-dialog` | 公式 | Desktop / Mobile | `lib.rs` / `dialog:default` | インストール・ゴースト選択・設定モーダルで利用中。 |
+| `tauri-plugin-opener` | 公式 | Desktop / Mobile | `lib.rs` / `opener:default` | `open_ghost_directory`・`open_path`・`openExternalUrl`・`openLocalPath` で利用中。CLI プリ GUI ヘルプ起動（`setup/cli/help.rs`）は Tauri 起動前のため `std::process::Command` を維持。 |
+| `tauri-plugin-dialog` | 公式 | Desktop / Mobile | `lib.rs` / `dialog:default` | インストール・ゴースト選択・設定モーダル・`confirmAppDialog`・`showAppMessageDialog`・`saveTextFileWithDialog` で利用中。 |
 | `tauri-plugin-updater` | 公式 | Desktop | `lib.rs` / `updater:default` (`desktop.json`) | `commands/update/app_updater.rs` で利用中（Android ビルド衝突回避のため `desktop.json` へ分離済み）。 |
 | `tauri-plugin-cli` | 公式 | Desktop | `lib.rs` (`not(mobile)`) / `cli:default` (`desktop.json`) | `tauri.conf.json` に `"cli": {}` を追加済み。実際の引数解析は `setup/cli/` (`clap`) が担当しており、将来的な役割整理の余地あり。 |
-| `tauri-plugin-fs` | 公式 | Desktop / Mobile | `lib.rs` / `fs:default` | `ui/ts/core/host-bridge.ts` の `readFile` 用に配線済み。Shift_JIS・大文字小文字非区別解決は Rust `nanai-vfs` を維持。 |
-| `tauri-plugin-log` | 公式 | Desktop / Mobile | `lib.rs` / `log:default` | `common/logging.rs` と `frontend_log.rs` を `log` クレート経由で統合済み。 |
+| `tauri-plugin-fs` | 公式 | Desktop / Mobile | `lib.rs` / `fs:default` | `ui/ts/core/host-bridge.ts` の `readFile` および `saveTextFileWithDialog`（`writeTextFile`）で利用中。Shift_JIS・大文字小文字非区別解決は Rust `nanai-vfs` を維持。 |
+| `tauri-plugin-persisted-scope` | 公式 | Desktop / Mobile | `lib.rs` | `dialog` で選択した外部フォルダ等への `fs` アクセススコープを再起動後も自動永続化。 |
+| `tauri-plugin-log` | 公式 | Desktop / Mobile | `lib.rs` / `log:default` | `common/logging.rs`・`frontend_log.rs` および `@tauri-apps/plugin-log`（`attachConsole`）を統合済み。 |
 | `tauri-plugin-deep-link` | 公式 | Desktop / Mobile | `lib.rs` / `deep-link:default` | `tauri.conf.json` に `ukagaka` / `ghost` / `sstp` を登録し、`setup/mod.rs` から `process_ukagaka_uri` へ接続済み。 |
 | `tauri-plugin-single-instance` | 公式 | Desktop | `lib.rs` (`not(mobile)` / `--bootunlock` 無効時) | 2つ目のインスタンス引数から URI を転送済み。`shiori/fmo.rs` の SSP 互換 Mutex は維持。 |
-| `tauri-plugin-android-overlay` | 自作 | Mobile / Desktop (Stub) | `lib.rs` / `crates/tauri-plugin-android-overlay` | `commands/android.rs` の生 JNI を撤去し Kotlin `AndroidOverlayPlugin` + `OverlayHostBridge` へ移行。Android 実機動作・`android_overlay_ipc.rs` 統合は次段階。 |
+| `tauri-plugin-os` | 公式 | Desktop / Mobile | `lib.rs` / `os:default` | `system_os.rs`（`system.os.*` プロパティ）および `tauri-helper.ts` の `getOsInfo()` / `env.ts` で利用中。 |
+| `tauri-plugin-clipboard-manager` | 公式 | Desktop / Mobile | `lib.rs` / `clipboard-manager:allow-write-text` | `copyTextToClipboard` 経由でスクリプトログコピー・バルーンテキストコピーに利用中。 |
+| `tauri-plugin-notification` | 公式 | Desktop / Mobile | `lib.rs` / `notification:default` | `sendAppNotification` 経由でトレイバルーン通知・サイレント更新検知通知に利用中。 |
+| `tauri-plugin-autostart` | Desktop | Desktop | `lib.rs` (`not(mobile)`) / `autostart:default` (`desktop.json`) | 設定モーダルおよび `desktop-features.html` の自動起動トグルと同期済み。 |
+| `tauri-plugin-store` | 公式 | Desktop / Mobile | `lib.rs` / `store:default` | `recent_files`（`recent-files.json`）および `shellBalloonHistory`（`ui-cache.json`）の永続化に部分利用中。 |
+| `tauri-plugin-process` | 公式 | Desktop / Mobile | `lib.rs` / `process:default` | `restartApplication()`（`relaunch()` 優先、`restart_app` フォールバック）を更新・データフォルダ変更時の再起動に利用中。 |
+| `tauri-plugin-android-overlay` | 自作 | Mobile / Desktop (Stub) | `lib.rs` / `crates/tauri-plugin-android-overlay` | `commands/android.rs` と `android_overlay_ipc.rs` の生 JNI 呼び出しを `AndroidOverlayPlugin` + `OverlayHostBridge` へ集約。Android 実機動作検証は次段階。 |
 
-※ 未使用だった `tauri-plugin-os`（`@tauri-apps/plugin-os`）は依存から削除済み。
+※ `tauri-plugin-haptics` はマスコット操作での振動が不要と判断したため依存・実装から撤去済み。
 
 ---
 

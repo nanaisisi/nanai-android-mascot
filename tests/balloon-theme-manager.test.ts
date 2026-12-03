@@ -18,7 +18,6 @@ describe("BalloonThemeManager & balloonThemeActions (Slot-10)", () => {
 			transformOrigin: string;
 			padding: string;
 			maxWidth: string;
-			borderImage: string;
 			setProperty: (k: string, v: string) => void;
 			removeProperty: (k: string) => void;
 		};
@@ -34,7 +33,6 @@ describe("BalloonThemeManager & balloonThemeActions (Slot-10)", () => {
 				transformOrigin: "",
 				padding: "",
 				maxWidth: "",
-				borderImage: "",
 				setProperty(k: string, v: string) {
 					cssVars[k] = v;
 				},

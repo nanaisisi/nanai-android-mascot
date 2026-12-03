@@ -132,9 +132,7 @@ describe("nanai-core WASM module parity and fallback", () => {
 			1,
 		);
 		expect(validRect).not.toBeNull();
-		expect(validRect?.slice).toBe("14 12 16 10 fill");
-		expect(validRect?.width).toBe("14px 12px 16px 10px");
-		expect(validRect?.repeat).toBe("stretch");
+		expect(validRect?.source).toBe("balloons0.png");
 		expect(validRect?.scopeId).toBe(1);
 
 		const textLayout = wasmBridge.computeBalloonTextLayout(

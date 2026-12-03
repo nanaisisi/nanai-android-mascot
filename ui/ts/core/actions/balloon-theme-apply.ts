@@ -156,10 +156,6 @@ export function applyBalloonScale(
 	}
 
 	(manager.app as { syncMenuGhosts?: () => void })?.syncMenuGhosts?.();
-	if (manager.app?.showBalloon) {
-		manager.app.showBalloon(`バルーン倍率を ${percent}% に変更しました`);
-		setTimeout(() => manager.app?.hideBalloon?.(), 1500);
-	}
 	return { scale, finalScale, percent };
 }
 

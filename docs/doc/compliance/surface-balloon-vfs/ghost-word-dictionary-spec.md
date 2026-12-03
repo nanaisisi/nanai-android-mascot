@@ -34,6 +34,7 @@
 ### 【第1優先】 ゴースト側 SHIORI 辞書応答 (Ghost-Side Word Dictionary Response)
 
 ベースウェアがスクリプト内で `%<変数名>` (例: `%me`, `%mp`) を検出した場合、アクティブな SHIORI へ対応するイベントリクエストを発行する。
+
 - **イベントID命名規則**: `On_\<変数名>` (例: `On_\me`, `On_\mp`, `On_\mh`, `On_\mc`, `On_\mt`, `On_\mz`, `On_\ml`, `On_\ms`, `On_\dms`)
 - **応答形式**: SHIORI は `200 OK` とともに `Value: <選択単語>` を返却する。
 - **実証根拠**: `assets/ghost/emily4/ghost/master/aya_word.dic` (LINE 350-395)

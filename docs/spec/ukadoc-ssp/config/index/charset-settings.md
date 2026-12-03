@@ -8,7 +8,6 @@
 
 文字コード自動判別・設定を一部対応。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/descript_parser/tests.rs:19` `assert_eq!(manifest.charset(), Some("Shift_JIS"));`

@@ -8,7 +8,6 @@
 
 実装コードに「OnDisplayHandover」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:120` `DISPLAY_HANDOVER: "OnDisplayHandover",`

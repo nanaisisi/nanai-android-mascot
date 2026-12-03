@@ -8,7 +8,6 @@
 
 タッチ/ドラッグ、クリック/ダブルクリック判定、当たり判定、着せ替え。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/lib.rs:3` `pub mod balloon_descript;`

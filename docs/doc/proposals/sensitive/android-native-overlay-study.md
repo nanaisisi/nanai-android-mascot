@@ -8,6 +8,7 @@
 > **対象スコープ**: Android の `TYPE_APPLICATION_OVERLAY`（キャラクター・SSP オーナードローメニュー・バルーン）をネイティブ View（Kotlin `View` / `Canvas` ＋ Rust コア）で実装する場合の技術検討。
 
 関連ドキュメント:
+
 - [android-window-architecture.md](./android-window-architecture.md) - Android ウインドウアーキテクチャおよびオーバーレイ提供方式の検討・計画（全 5 案比較・メニュー維持・共通 Phase 1）
 - [android-unified-overlay.md](../../nam-spec/android-unified-overlay.md) - Android 全キャラ単一ウインドウ統合表示（opt-in）
 - [native-architecture-study.md](./native-architecture-study.md) - ネイティブ化アーキテクチャ検討案（Windows / Android 横断・直近局所対応 vs 全面破壊的変更オプション整理）
@@ -26,12 +27,12 @@
 
 ## 2. オーバーレイ面ネイティブ化の粒度比較（段階 A〜C）と全面変更（段階 D）
 
-| 段階 | オーバーレイ面（常駐 `TYPE_APPLICATION_OVERLAY`） | 前景 `MainActivity` | 常駐/発話メモリ目安 | 主な強み | 主な負担・トレードオフ |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **段階 A: キャラのみネイティブ**（案 3） | キャラは Kotlin View、メニューとバルーンは WebView | Tauri WebView 維持 | 待機 10〜20MB、発話・メニュー時 +50〜80MB | バルーン・メニューの既存 Web UI を 100% 流用でき、キャラ自由配置と待機時省メモリを両立 | 発話・メニュー時の WebView 起動ラグ（150〜400ms）、サブメニューのはみ出し制約や `BadTokenException` が残る |
-| **段階 B: キャラ＋メニューをネイティブ**（案 3'） | キャラと SSP メニューは Kotlin View、バルーンのみ WebView | Tauri WebView 維持 | 待機 10〜25MB、発話時 +50〜80MB | オーバーレイ WebView 最大の課題であるキャラ常駐と階層サブメニュー制約を先に解消できる | 発話時のみ WebView の常駐・都度生成トレードオフと、レンダラープロセス維持のケアが残る |
-| **段階 C: オーバーレイ全 3 要素をネイティブ**（案 4） | キャラ・SSP メニュー・バルーンすべて Kotlin View | Tauri WebView 維持 | **常時 10〜25MB**（WebView 常駐 0 個） | LMK 耐性・60fps 追従・即時表示・Android 12+ 背面透過がすべて最良となり、管理画面の全面書き換えを回避できる | バルーン描画（さくらスクリプト表現・選択肢・インライン画像）を Kotlin 側にも実装する必要がある |
-| **（参考）段階 D: Tauri 脱却・全面ネイティブ** | すべて Kotlin View | Jetpack Compose / Kotlin（Explorer 含む） | 最小（APK 容量も削減） | Tauri / WebView の制約が完全に消滅し、Explorer（仮想一覧・SAF・Activity Embedding）も含めて OS 統合が最も素直 | オーバーレイに留まらない全面的な破壊的変更となり、設定・開発パレット等を含む全画面の再開発・保守コストが発生 |
+| 段階                                                  | オーバーレイ面（常駐 `TYPE_APPLICATION_OVERLAY`）         | 前景 `MainActivity`                       | 常駐/発話メモリ目安                       | 主な強み                                                                                                      | 主な負担・トレードオフ                                                                                       |
+| :---------------------------------------------------- | :-------------------------------------------------------- | :---------------------------------------- | :---------------------------------------- | :------------------------------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------- |
+| **段階 A: キャラのみネイティブ**（案 3）              | キャラは Kotlin View、メニューとバルーンは WebView        | Tauri WebView 維持                        | 待機 10〜20MB、発話・メニュー時 +50〜80MB | バルーン・メニューの既存 Web UI を 100% 流用でき、キャラ自由配置と待機時省メモリを両立                        | 発話・メニュー時の WebView 起動ラグ（150〜400ms）、サブメニューのはみ出し制約や `BadTokenException` が残る   |
+| **段階 B: キャラ＋メニューをネイティブ**（案 3'）     | キャラと SSP メニューは Kotlin View、バルーンのみ WebView | Tauri WebView 維持                        | 待機 10〜25MB、発話時 +50〜80MB           | オーバーレイ WebView 最大の課題であるキャラ常駐と階層サブメニュー制約を先に解消できる                         | 発話時のみ WebView の常駐・都度生成トレードオフと、レンダラープロセス維持のケアが残る                        |
+| **段階 C: オーバーレイ全 3 要素をネイティブ**（案 4） | キャラ・SSP メニュー・バルーンすべて Kotlin View          | Tauri WebView 維持                        | **常時 10〜25MB**（WebView 常駐 0 個）    | LMK 耐性・60fps 追従・即時表示・Android 12+ 背面透過がすべて最良となり、管理画面の全面書き換えを回避できる    | バルーン描画（さくらスクリプト表現・選択肢・インライン画像）を Kotlin 側にも実装する必要がある               |
+| **（参考）段階 D: Tauri 脱却・全面ネイティブ**        | すべて Kotlin View                                        | Jetpack Compose / Kotlin（Explorer 含む） | 最小（APK 容量も削減）                    | Tauri / WebView の制約が完全に消滅し、Explorer（仮想一覧・SAF・Activity Embedding）も含めて OS 統合が最も素直 | オーバーレイに留まらない全面的な破壊的変更となり、設定・開発パレット等を含む全画面の再開発・保守コストが発生 |
 
 ---
 
@@ -82,11 +83,11 @@ flowchart TD
 
 ワークスペース内の既存クレート（`crates/nanai-surface`、`crates/nanai-vfs`、`crates/nanai-core`）へ仕様解釈・状態計算を集約し、Kotlin 側は **「Rust から渡された描画データ／ビットマップを表示し、ユーザー操作を Reverse JNI で返すだけの薄い表示層」** に徹する。
 
-| パーツ | Rust 側で一元化する責務（Windows / Android 共通） | Kotlin 側の責務（薄いネイティブ表示層） | 実装難易度・保守性評価 |
-| :--- | :--- | :--- | :--- |
-| **キャラクター** | `surfaces.txt` 解釈、SERIKO アニメーション進行、合成フレーム生成（`nanai-surface`）、当たり判定矩形、統合レイアウト座標計算 | `WindowManager` 窓管理、RGBA `Bitmap` 描画、60fps ネイティブドラッグ移動、タップ／ダブルタップ／撫で／長押しの Reverse JNI 通知 | **低〜中**（合成ロジックが Rust にあるため二重化が最小） |
-| **SSP オーナードローメニュー** | SSP 2.x メニュー項目ツリー生成、`menu.background/sidebar/foreground.bitmap`・配色・フォント・チェック状態・無効状態の解決 | `Canvas` による背景・テキスト・区切り線描画、`WRAP_CONTENT` 実寸配置、`ACTION_OUTSIDE` 枠外タップ閉鎖、カスケード／ドリルダウン展開 | **中**（表示データの生成を Rust 側へ寄せれば View は薄い） |
-| **バルーン** | さくらスクリプト解析、文字送りタイムライン、96 DPI 基準フォント換算、選択肢 `\q`・アンカー `\_a`・インライン画像 `\_b`・スクロール状態管理 | バルーン背景描画、`StaticLayout` / `Spannable` / `Canvas` テキスト描画、選択肢タップ通知、Y 軸ワークエリアクランプと IME 回避 | **中〜高**（さくらスクリプト標準表現の再現精度が鍵） |
+| パーツ                         | Rust 側で一元化する責務（Windows / Android 共通）                                                                                          | Kotlin 側の責務（薄いネイティブ表示層）                                                                                             | 実装難易度・保守性評価                                     |
+| :----------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------- |
+| **キャラクター**               | `surfaces.txt` 解釈、SERIKO アニメーション進行、合成フレーム生成（`nanai-surface`）、当たり判定矩形、統合レイアウト座標計算                | `WindowManager` 窓管理、RGBA `Bitmap` 描画、60fps ネイティブドラッグ移動、タップ／ダブルタップ／撫で／長押しの Reverse JNI 通知     | **低〜中**（合成ロジックが Rust にあるため二重化が最小）   |
+| **SSP オーナードローメニュー** | SSP 2.x メニュー項目ツリー生成、`menu.background/sidebar/foreground.bitmap`・配色・フォント・チェック状態・無効状態の解決                  | `Canvas` による背景・テキスト・区切り線描画、`WRAP_CONTENT` 実寸配置、`ACTION_OUTSIDE` 枠外タップ閉鎖、カスケード／ドリルダウン展開 | **中**（表示データの生成を Rust 側へ寄せれば View は薄い） |
+| **バルーン**                   | さくらスクリプト解析、文字送りタイムライン、96 DPI 基準フォント換算、選択肢 `\q`・アンカー `\_a`・インライン画像 `\_b`・スクロール状態管理 | バルーン背景描画、`StaticLayout` / `Spannable` / `Canvas` テキスト描画、選択肢タップ通知、Y 軸ワークエリアクランプと IME 回避       | **中〜高**（さくらスクリプト標準表現の再現精度が鍵）       |
 
 ### JNI / ブリッジの設計不変条件
 
@@ -128,12 +129,12 @@ flowchart TD
 
 [android-window-architecture.md](./android-window-architecture.md) の Phase 1 を土台とし、各ステップが前のステップを壊さない順序で進める場合の想定ステップは以下の通りである。
 
-| ステップ | 目標 | 主な作業内容 |
-| :--- | :--- | :--- |
-| **Step 1: 全案共通の基盤整備**（手戻りゼロ） | スレッド安全化・権限実測・Rust 自律制御の土台 | `OverlayJniBridge` の `MainLooper` 統一、`get_overlay_permission_state` / `request_overlay_permission` の実 JNI 接続、`get_android_work_area` 実装、`MainActivity` リサイズ誤結合解消と `InAppStage` / `SystemOverlay` 分離、`onTrimMemory` 接続、Rust 側タイマー・さくらスクリプト状態管理の独立化 |
-| **Step 2: キャラ ネイティブ化 ＋ 里々 `.so` 垂直貫通** | WebView なしでのマスコット常駐表示 | `nanai-surface` の合成 Bitmap を `CharacterOverlayWindow` へ接続し、`libsatori.so` + `ssu` シムで `mock_nanai` の起動・ドラッグ・タップ・ランダムトークを通す |
-| **Step 3: SSP オーナードローメニュー ネイティブ化** | 階層メニューの即時表示・外タップ閉鎖 | Rust 側でメニューツリーと `menu.*.bitmap` を解決し、Kotlin `MenuOverlayWindow` を実装（設定・エクスプローラー等のみ `MainActivity` を起動） |
-| **Step 4: バルーン ネイティブ化** | オーバーレイ面の WebView 依存ゼロ化 | Rust 側で解析済みの文字送り・96 DPI 換算・選択肢 `\q`・インライン画像モデルを Kotlin `BalloonOverlayWindow` で描画し、常駐時 WebView 0 個を達成 |
+| ステップ                                               | 目標                                          | 主な作業内容                                                                                                                                                                                                                                                                                        |
+| :----------------------------------------------------- | :-------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Step 1: 全案共通の基盤整備**（手戻りゼロ）           | スレッド安全化・権限実測・Rust 自律制御の土台 | `OverlayJniBridge` の `MainLooper` 統一、`get_overlay_permission_state` / `request_overlay_permission` の実 JNI 接続、`get_android_work_area` 実装、`MainActivity` リサイズ誤結合解消と `InAppStage` / `SystemOverlay` 分離、`onTrimMemory` 接続、Rust 側タイマー・さくらスクリプト状態管理の独立化 |
+| **Step 2: キャラ ネイティブ化 ＋ 里々 `.so` 垂直貫通** | WebView なしでのマスコット常駐表示            | `nanai-surface` の合成 Bitmap を `CharacterOverlayWindow` へ接続し、`libsatori.so` + `ssu` シムで `mock_nanai` の起動・ドラッグ・タップ・ランダムトークを通す                                                                                                                                       |
+| **Step 3: SSP オーナードローメニュー ネイティブ化**    | 階層メニューの即時表示・外タップ閉鎖          | Rust 側でメニューツリーと `menu.*.bitmap` を解決し、Kotlin `MenuOverlayWindow` を実装（設定・エクスプローラー等のみ `MainActivity` を起動）                                                                                                                                                         |
+| **Step 4: バルーン ネイティブ化**                      | オーバーレイ面の WebView 依存ゼロ化           | Rust 側で解析済みの文字送り・96 DPI 換算・選択肢 `\q`・インライン画像モデルを Kotlin `BalloonOverlayWindow` で描画し、常駐時 WebView 0 個を達成                                                                                                                                                     |
 
 ---
 

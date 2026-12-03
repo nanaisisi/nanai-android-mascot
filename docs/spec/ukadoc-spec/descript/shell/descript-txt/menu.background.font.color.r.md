@@ -4,7 +4,6 @@
 - **検索語**: menu.background.font.color.r
 - **対応状況**: ⚠️ 一部対応
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:130` `assert_eq!(evaluate_property_query("menu.background.font.color.r"), "0");`

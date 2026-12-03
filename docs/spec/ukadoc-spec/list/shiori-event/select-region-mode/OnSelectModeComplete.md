@@ -8,7 +8,6 @@
 
 実装コードに「OnSelectModeComplete」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:211` `SELECT_MODE_COMPLETE: "OnSelectModeComplete",`

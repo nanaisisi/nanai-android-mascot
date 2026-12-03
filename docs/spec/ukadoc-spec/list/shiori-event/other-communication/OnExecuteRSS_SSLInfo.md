@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteRSS_SSLInfo」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:234` `EXECUTE_RSS_SSL_INFO: "OnExecuteRSS_SSLInfo",`

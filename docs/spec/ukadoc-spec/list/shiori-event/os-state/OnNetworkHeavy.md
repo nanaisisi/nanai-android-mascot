@@ -8,7 +8,6 @@
 
 実装コードに「OnNetworkHeavy」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:126` `NETWORK_HEAVY: "OnNetworkHeavy",`

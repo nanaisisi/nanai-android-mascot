@@ -8,7 +8,6 @@
 
 UKADOC 規格準拠の「OnInstallFailure」イベント引数生成および失敗理由パース (`parse_install_error_reason` / `parseErrorReason`) を Rust コアおよび TypeScript アクションとして完全実装。
 
-
 ## 実装箇所
 
 - `ui/ts/core/actions/ghost-install-action.ts:121` `"OnInstallFailure",`

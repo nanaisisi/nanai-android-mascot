@@ -8,7 +8,6 @@
 
 実装コードに「enable_debug」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify/ghost-lifecycle/boot.ts:158` `await this.sendShioriNotify("enable_debug", ["1"]);`

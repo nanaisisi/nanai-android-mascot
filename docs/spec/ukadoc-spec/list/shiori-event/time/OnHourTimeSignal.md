@@ -8,7 +8,6 @@
 
 実装コードに「OnHourTimeSignal」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/command-handler/system/target.js:44` `* 時報イベント発火ハンドラ (\![raise,OnHourTimeSignal,...])`

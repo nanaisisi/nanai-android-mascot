@@ -8,7 +8,6 @@
 
 実装コードに「ExtractArchive」が見つからない。
 
-
 ## 実装箇所
 
 - `crates/ui/src/sstp/tests/execution/command_context/execute_commands/security_fmo.rs:47` `handle_execute_command("ExtractArchive[/a,/b]", &ctx_remote).status,`

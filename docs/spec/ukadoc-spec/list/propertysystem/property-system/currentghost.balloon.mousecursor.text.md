@@ -8,7 +8,6 @@
 
 実装コードに「currentghost.balloon.mousecursor.text」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/evaluator/static_rules.rs:15` `"currentghost.balloon.mousecursor.text" => "text.cur",`

@@ -8,7 +8,6 @@
 
 使用するネットワークプロトコル（IPv4/IPv6）および SSL/TLS サーバ証明書検証の設定は未実装。
 
-
 ## 実装箇所
 
 - `crates/ui/src/shiori/mod.rs:13` `pub mod protocol;`

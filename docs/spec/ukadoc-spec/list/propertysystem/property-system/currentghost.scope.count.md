@@ -8,7 +8,6 @@
 
 実装コードに「currentghost.scope.count」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/evaluator/mod.rs:91` `"currentghost.scope.count" => {`

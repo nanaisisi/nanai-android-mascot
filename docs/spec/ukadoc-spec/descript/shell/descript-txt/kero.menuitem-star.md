@@ -6,7 +6,6 @@
 
 実装コード内に「kero.menuitem」は検出されませんでした。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/evaluator/static_rules.rs:97` `|| q.starts_with("kero.menuitem")`

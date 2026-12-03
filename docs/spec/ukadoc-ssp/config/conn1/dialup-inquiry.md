@@ -8,7 +8,6 @@
 
 ダイアルアップ接続監視および時間帯による自動接続禁止設定は未実装。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/shiori_protocol_helpers/events/mod.rs:4` `pub mod network;`

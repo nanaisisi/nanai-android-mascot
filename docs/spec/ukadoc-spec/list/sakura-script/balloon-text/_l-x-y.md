@@ -8,7 +8,6 @@
 
 `\_l[x,y]` (Offset) タグのパース処理および `SakuraCommand::Offset` マッピングを実装 (`crates/ui/src/script/parser/brackets/handlers/underscore.rs`)。
 
-
 ## 実装箇所
 
 - `crates/ui/src/script/command.rs:88` `}, // \_l[x,y] (座標移動)`

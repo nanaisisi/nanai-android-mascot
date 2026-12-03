@@ -8,7 +8,6 @@
 
 実装コードに「switchrootbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property.rs:75` `| "switchrootbutton.caption"`

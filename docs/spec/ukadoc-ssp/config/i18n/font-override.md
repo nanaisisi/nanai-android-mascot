@@ -8,7 +8,6 @@
 
 メニュー/バルーンフォント設定の上書き UI は未実装。
 
-
 ## 実装箇所
 
 - `crates/ui/src/main.rs:5` `rust_i18n::i18n!("locales");`

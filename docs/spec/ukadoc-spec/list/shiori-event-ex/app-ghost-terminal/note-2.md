@@ -8,7 +8,6 @@
 
 実装コード内に「補足」を確認。
 
-
 ## 実装箇所
 
 - `crates/ui/src/update.rs:44` `// [相対パス,ignore], [補足]: updates_def.txt / updates2.dau における相対パス指定、ignore, readon`

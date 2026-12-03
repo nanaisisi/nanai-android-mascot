@@ -8,7 +8,6 @@
 
 未確認・未実装。
 
-
 ## 実装箇所
 
 - `ui/ts/core/actions/balloon-descript/layout/alignment.ts:34` `// [balloon.syncscale,true], [sakura.balloon.syncscale,true], [kero.balloon.sync`

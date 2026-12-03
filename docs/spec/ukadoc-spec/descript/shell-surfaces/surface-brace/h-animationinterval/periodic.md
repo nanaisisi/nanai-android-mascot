@@ -4,7 +4,6 @@
 - **検索語**: periodic
 - **対応状況**: ⚠️ 一部対応
 
-
 ## 実装箇所
 
 - `crates/nanai-surface/src/types/draw/interval.rs:68` `"periodic" => {`

@@ -8,7 +8,6 @@
 
 ゴーストごとの開発用オプション設定は未実装。
 
-
 ## 実装箇所
 
 - `crates/ui/src/update/parser/mod.rs:3` `pub mod developer_options;`

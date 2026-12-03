@@ -8,7 +8,6 @@
 
 実装コードに「update_time」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:81` `assert_eq!(evaluate_property_query("update_time"), "");`

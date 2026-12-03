@@ -4,7 +4,6 @@
 - **検索語**: blend-lighter-color-fast
 - **対応状況**: ❌ 未実装
 
-
 ## 実装箇所
 
 実装コード内に「blend-lighter-color-fast」は検出されませんでした。

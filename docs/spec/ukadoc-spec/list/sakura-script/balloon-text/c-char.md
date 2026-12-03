@@ -8,7 +8,6 @@
 
 `\c[char,...]` 引数付きクリアタグのパース処理および `SakuraCommand::ClearArg` へのマッピングを実装 (`crates/ui/src/script/parser/mod.rs`)。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/sakura_player.rs:20` `/// バルーンクリア (\c / \C)`

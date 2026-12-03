@@ -8,7 +8,6 @@
 
 実装コードに「OnPingProgress」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:247` `PING_PROGRESS: "OnPingProgress",`

@@ -8,7 +8,6 @@
 
 実装コードに「property.get」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/command-handler/system/surface.js:20` `// UKADOC property.set / property.get SHIORI連携`

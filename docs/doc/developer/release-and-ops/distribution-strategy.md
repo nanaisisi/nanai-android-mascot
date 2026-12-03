@@ -8,15 +8,15 @@
 
 現時点の配布・署名・更新に関する公式サポート範囲は以下の通りです。
 
-| 項目 | 現行ステータス | 備考 |
-| :--- | :--- | :--- |
-| GitHub Releases 直接配布 (Windows / Android) | 対応（主軸） | インストーラー・ポータブル ZIP・APK/AAB のビルド基盤あり |
-| アプリ本体自動アップデーター (`tauri-plugin-updater`) | 実装済み（鍵設定で有効化） | デスクトップ直接配布向け。Minisign 公開鍵・秘密鍵の登録で稼働 |
-| アプリストア系 (Microsoft Store / Google Play / F-Droid) | 非対応（将来検討） | 審査・規約・再現ビルド要件のため現時点では対象外 |
-| 商用コード署名・Android 配布署名運用 (Authenticode 等) | 非対応（未署名 / 任意設定） | Windows は SmartScreen 回避手順を案内。Android は Secrets 設定時のみ署名 |
-| Scoop (独自バケット `scoop-bucket`) | 未構築（早期対応予定） | 外部審査不要のため専用バケットリポジトリを作成し、ポータブル ZIP で早期提供予定 |
-| その他パッケージ管理・CLI 配布 (`winget` / `install.ps1`) | 非対応（努力目標・検討枠） | 登録やスクリプト提供は余力に応じたベストエフォート対象 |
-| Cargo 配布 (`cargo install`) | 対象外 | フロントエンド・アセット統合ビルドが必要なため非対応 |
+| 項目                                                      | 現行ステータス              | 備考                                                                            |
+| :-------------------------------------------------------- | :-------------------------- | :------------------------------------------------------------------------------ |
+| GitHub Releases 直接配布 (Windows / Android)              | 対応（主軸）                | インストーラー・ポータブル ZIP・APK/AAB のビルド基盤あり                        |
+| アプリ本体自動アップデーター (`tauri-plugin-updater`)     | 実装済み（鍵設定で有効化）  | デスクトップ直接配布向け。Minisign 公開鍵・秘密鍵の登録で稼働                   |
+| アプリストア系 (Microsoft Store / Google Play / F-Droid)  | 非対応（将来検討）          | 審査・規約・再現ビルド要件のため現時点では対象外                                |
+| 商用コード署名・Android 配布署名運用 (Authenticode 等)    | 非対応（未署名 / 任意設定） | Windows は SmartScreen 回避手順を案内。Android は Secrets 設定時のみ署名        |
+| Scoop (独自バケット `scoop-bucket`)                       | 未構築（早期対応予定）      | 外部審査不要のため専用バケットリポジトリを作成し、ポータブル ZIP で早期提供予定 |
+| その他パッケージ管理・CLI 配布 (`winget` / `install.ps1`) | 非対応（努力目標・検討枠）  | 登録やスクリプト提供は余力に応じたベストエフォート対象                          |
+| Cargo 配布 (`cargo install`)                              | 対象外                      | フロントエンド・アセット統合ビルドが必要なため非対応                            |
 
 ---
 
@@ -39,28 +39,28 @@
 
 ### 2.2 具体的な形式・経路対応表
 
-| OS | インストール形式（種別） | 現行ステータス | 主な配布経路（チャネル） |
-| :--- | :--- | :--- | :--- |
-| Windows | NSIS インストーラー (`*-setup.exe`) | 生成中 (`bundle.targets: "all"`) | GitHub Releases 直接配布 / `tauri-plugin-updater` 自動更新 /（将来: `winget`, Microsoft Store Win32） |
-| Windows | WiX MSI インストーラー (`*.msi`) | 生成中 (`bundle.targets: "all"`) | GitHub Releases 直接配布 / 企業・一括展開 /（将来: `winget`, Microsoft Store Win32） |
-| Windows | ポータブル ZIP (`*-windows-x86_64-portable.zip`) | 生成中 (`release.yml`) | GitHub Releases 直接配布 /（早期予定: Scoop 独自バケット）/（検討: `install.ps1`） |
-| Windows | Scoop マニフェスト (`*.json`) | 未導入（早期対応予定） | Scoop 独自バケット (`scoop-bucket`) 経由でポータブル ZIP 展開・`bin` エイリアス・`persist` 構成 |
-| Windows | PowerShell スクリプト (`install.ps1`) | 未導入（検討中） | GitHub Releases 上からポータブル ZIP 取得・ハッシュ検証・`-InstallDir` 指定展開 |
-| Windows | MSIX パッケージ (`.msix`) | 未導入（将来検討） |（将来: Microsoft Store 提出用、`windows.fullTrustProcess` 宣言構成） |
-| Android | APK (`*.apk`) | 生成中 (`release.yml`) | GitHub Releases 直接配布 /（将来: IzzyOnDroid, 自前 F-Droid リポジトリ） |
-| Android | AAB (`*.aab`) | 生成中 (`release.yml`) |（将来: Google Play 提出用） |
-| macOS / Linux | `.dmg` / `.app` / `.AppImage` / `.deb` | 対象外（将来余地） | 現行 `release.yml` は未ビルド。将来対応時は GitHub Releases / Homebrew / 各ディストリ配布 |
+| OS            | インストール形式（種別）                         | 現行ステータス                   | 主な配布経路（チャネル）                                                                              |
+| :------------ | :----------------------------------------------- | :------------------------------- | :---------------------------------------------------------------------------------------------------- |
+| Windows       | NSIS インストーラー (`*-setup.exe`)              | 生成中 (`bundle.targets: "all"`) | GitHub Releases 直接配布 / `tauri-plugin-updater` 自動更新 /（将来: `winget`, Microsoft Store Win32） |
+| Windows       | WiX MSI インストーラー (`*.msi`)                 | 生成中 (`bundle.targets: "all"`) | GitHub Releases 直接配布 / 企業・一括展開 /（将来: `winget`, Microsoft Store Win32）                  |
+| Windows       | ポータブル ZIP (`*-windows-x86_64-portable.zip`) | 生成中 (`release.yml`)           | GitHub Releases 直接配布 /（早期予定: Scoop 独自バケット）/（検討: `install.ps1`）                    |
+| Windows       | Scoop マニフェスト (`*.json`)                    | 未導入（早期対応予定）           | Scoop 独自バケット (`scoop-bucket`) 経由でポータブル ZIP 展開・`bin` エイリアス・`persist` 構成       |
+| Windows       | PowerShell スクリプト (`install.ps1`)            | 未導入（検討中）                 | GitHub Releases 上からポータブル ZIP 取得・ハッシュ検証・`-InstallDir` 指定展開                       |
+| Windows       | MSIX パッケージ (`.msix`)                        | 未導入（将来検討）               | （将来: Microsoft Store 提出用、`windows.fullTrustProcess` 宣言構成）                                 |
+| Android       | APK (`*.apk`)                                    | 生成中 (`release.yml`)           | GitHub Releases 直接配布 /（将来: IzzyOnDroid, 自前 F-Droid リポジトリ）                              |
+| Android       | AAB (`*.aab`)                                    | 生成中 (`release.yml`)           | （将来: Google Play 提出用）                                                                          |
+| macOS / Linux | `.dmg` / `.app` / `.AppImage` / `.deb`           | 対象外（将来余地）               | 現行 `release.yml` は未ビルド。将来対応時は GitHub Releases / Homebrew / 各ディストリ配布             |
 
 ---
 
 ## 3. 配布チャネル別の全体比較
 
-| 観点 | アプリストア系 (Google Play / Microsoft Store 等) | 実行ファイル直接配布系 (GitHub Releases 等) |
-| :--- | :--- | :--- |
-| 導入のしやすさ | ストア検索からワンクリックで導入でき、一般ユーザー向け | ブラウザ等からダウンロード・実行する手間がある |
-| 自動更新 | ストア側が OS レベルで管理（アプリ独自の自己更新は原則禁止） | アプリ内蔵アップデーター（`tauri-plugin-updater` 等）が必要 |
-| 制約・審査 | サンドボックス制約や権限・コンテンツ審査がある | ストア制約がなく、自由な構成・即時公開が可能 |
-| 信頼性・警告 | ストア審査・配信署名により OS 警告が出にくい | 未署名バイナリでは OS 警告や不明アプリ許可が必要になる |
+| 観点           | アプリストア系 (Google Play / Microsoft Store 等)            | 実行ファイル直接配布系 (GitHub Releases 等)                 |
+| :------------- | :----------------------------------------------------------- | :---------------------------------------------------------- |
+| 導入のしやすさ | ストア検索からワンクリックで導入でき、一般ユーザー向け       | ブラウザ等からダウンロード・実行する手間がある              |
+| 自動更新       | ストア側が OS レベルで管理（アプリ独自の自己更新は原則禁止） | アプリ内蔵アップデーター（`tauri-plugin-updater` 等）が必要 |
+| 制約・審査     | サンドボックス制約や権限・コンテンツ審査がある               | ストア制約がなく、自由な構成・即時公開が可能                |
+| 信頼性・警告   | ストア審査・配信署名により OS 警告が出にくい                 | 未署名バイナリでは OS 警告や不明アプリ許可が必要になる      |
 
 ---
 
@@ -108,15 +108,15 @@
 
 ## 5. プラットフォーム別の署名整理
 
-| 配布形態 | 対象 | 必須の署名 | 任意の署名・補足 |
-| :--- | :--- | :--- | :--- |
-| Windows 直接配布 | `.exe` / `.msi` | Minisign 署名（`TAURI_SIGNING_PRIVATE_KEY` / `TAURI_UPDATER_PUBKEY`） | OS コード署名（SmartScreen 警告の抑制用） |
-| Windows パッケージ管理 (winget / Scoop) | `.exe` / `.msi` / `-portable.zip` | なし（マニフェストの SHA256 ハッシュ検証。`SHA256SUMS.txt` を活用） | Scoop はポータブル ZIP 推奨。winget はサイレントインストール対応 |
-| Windows ストア提出 (Microsoft Store / MSIX) | `.msix` | パッケージ署名（提出後は Microsoft Store が再署名して配信） | `windows.fullTrustProcess` 宣言とストア管理更新（自己更新無効） |
-| Windows ストア提出 (Microsoft Store / Win32) | `.exe` / `.msi` | コード署名証明書（Authenticode 署名） | サイレントインストール対応・ストア管理更新（自己更新無効） |
-| Android 直接配布 / IzzyOnDroid | `.apk` | Android Keystore（`ANDROID_KEYSTORE_*`） | 未署名（`-unsigned.apk`）は実機インストール不可 |
-| Android ストア提出 (Google Play) | `.aab` | Android Keystore（アップロード鍵） | 最終配信署名は Google Play App Signing が管理 |
-| Android ストア提出 (公式 F-Droid) | ソースビルド APK | F-Droid ビルドサーバー側の署名鍵 | 再現ビルドレシピと完全 FOSS 依存の維持が必要 |
+| 配布形態                                     | 対象                              | 必須の署名                                                            | 任意の署名・補足                                                 |
+| :------------------------------------------- | :-------------------------------- | :-------------------------------------------------------------------- | :--------------------------------------------------------------- |
+| Windows 直接配布                             | `.exe` / `.msi`                   | Minisign 署名（`TAURI_SIGNING_PRIVATE_KEY` / `TAURI_UPDATER_PUBKEY`） | OS コード署名（SmartScreen 警告の抑制用）                        |
+| Windows パッケージ管理 (winget / Scoop)      | `.exe` / `.msi` / `-portable.zip` | なし（マニフェストの SHA256 ハッシュ検証。`SHA256SUMS.txt` を活用）   | Scoop はポータブル ZIP 推奨。winget はサイレントインストール対応 |
+| Windows ストア提出 (Microsoft Store / MSIX)  | `.msix`                           | パッケージ署名（提出後は Microsoft Store が再署名して配信）           | `windows.fullTrustProcess` 宣言とストア管理更新（自己更新無効）  |
+| Windows ストア提出 (Microsoft Store / Win32) | `.exe` / `.msi`                   | コード署名証明書（Authenticode 署名）                                 | サイレントインストール対応・ストア管理更新（自己更新無効）       |
+| Android 直接配布 / IzzyOnDroid               | `.apk`                            | Android Keystore（`ANDROID_KEYSTORE_*`）                              | 未署名（`-unsigned.apk`）は実機インストール不可                  |
+| Android ストア提出 (Google Play)             | `.aab`                            | Android Keystore（アップロード鍵）                                    | 最終配信署名は Google Play App Signing が管理                    |
+| Android ストア提出 (公式 F-Droid)            | ソースビルド APK                  | F-Droid ビルドサーバー側の署名鍵                                      | 再現ビルドレシピと完全 FOSS 依存の維持が必要                     |
 
 ---
 
@@ -124,11 +124,11 @@
 
 ### 6.1 本体同梱アセットとユーザーデータの境界
 
-| 種別 | 対象例 | 配置先（現行） | 本体アップデート時の挙動 |
-| :--- | :--- | :--- | :--- |
-| 本体同梱アセット | `ghost/mock_nanai`, `balloon/nam`, `balloon/nam_vertical`, `LICENSE-*` | `resource_dir`（[tauri.conf.json](../../../../src-tauri/tauri.conf.json) の `bundle.resources`） | 新バージョンの内容で差し替わる |
-| ユーザー導入データ | `.nar` 導入ゴースト・バルーン・プラグイン・`schedules.json` | `app_data_dir()`（Windows では `%APPDATA%\com.nanai-android-mascot.app` 系） | 保持され、上書き・消失しない |
-| UI 設定 | 画面・挙動設定（`nanai-android-mascot-settings`） | WebView の `localStorage` | 通常のインプレース更新では引き継がれる |
+| 種別               | 対象例                                                                 | 配置先（現行）                                                                                   | 本体アップデート時の挙動               |
+| :----------------- | :--------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------- | :------------------------------------- |
+| 本体同梱アセット   | `ghost/mock_nanai`, `balloon/nam`, `balloon/nam_vertical`, `LICENSE-*` | `resource_dir`（[tauri.conf.json](../../../../src-tauri/tauri.conf.json) の `bundle.resources`） | 新バージョンの内容で差し替わる         |
+| ユーザー導入データ | `.nar` 導入ゴースト・バルーン・プラグイン・`schedules.json`            | `app_data_dir()`（Windows では `%APPDATA%\com.nanai-android-mascot.app` 系）                     | 保持され、上書き・消失しない           |
+| UI 設定            | 画面・挙動設定（`nanai-android-mascot-settings`）                      | WebView の `localStorage`                                                                        | 通常のインプレース更新では引き継がれる |
 
 ### 6.2 設計上の留意点（保護・権利・サイズ）
 

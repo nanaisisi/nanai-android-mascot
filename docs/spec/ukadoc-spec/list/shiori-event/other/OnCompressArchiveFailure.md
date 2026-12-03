@@ -8,7 +8,6 @@
 
 実装コードに「OnCompressArchiveFailure」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:181` `COMPRESS_ARCHIVE_FAILURE: "OnCompressArchiveFailure",`

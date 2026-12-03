@@ -6,19 +6,19 @@
 
 ## 1. 関連ファイル一覧
 
-| 領域 | ファイル | 主な役割 |
-| :--- | :--- | :--- |
-| Tauri 設定 | [tauri.conf.json](../../../../src-tauri/tauri.conf.json) | `bundle.createUpdaterArtifacts`、`plugins.updater.endpoints` / `pubkey` 設定 |
-| 権限設定 | [default.json](../../../../src-tauri/capabilities/default.json) | `updater:default` 権限の付与 |
-| Rust プラグイン登録 | [lib.rs](../../../../src-tauri/src/lib.rs) | `#[cfg(desktop)]` での `tauri_plugin_updater` 初期化 |
-| Rust コマンド | [app_updater.rs](../../../../src-tauri/src/commands/update/app_updater.rs) | `check_app_update` / `download_and_install_app_update` / `restart_app` |
-| コマンド登録 | [invoke/mod.rs](../../../../src-tauri/src/invoke/mod.rs) | Tauri Invoke ハンドラーへのコマンド登録 |
-| フロントエンド制御 | [updater.ts](../../../../ui/ts/core/app/updater.ts) | 更新確認・進捗イベント受信・確認/進捗/再起動ダイアログ描画 |
-| 起動時自動チェック | [lifecycle.ts](../../../../ui/ts/core/app/lifecycle.ts) | 起動完了後の非同期自動チェック（`autoUpdateCheck` 設定に連動） |
-| 設定画面 UI | [settings-templates.ts](../../../../ui/ts/ui/templates/settings-templates.ts) | 一般タブの「今すぐNAMの更新を確認...」ボタンと自動チェック設定 |
-| 設定ハンドラー | [modal-settings-handlers.ts](../../../../ui/ts/ui/modal-settings-handlers.ts) | 設定画面からの手動更新確認トリガー |
-| メニュー / パレット | [submenu-renderer.ts](../../../../ui/ts/ui/submenu-renderer.ts) | 設定サブメニュー「NAM本体の更新確認...」およびコマンドパレット導線 |
-| リリースワークフロー | [release.yml](../../../../.github/workflows/release.yml) | 署名鍵注入、`.sig` 生成、`latest.json` 自動生成と GitHub Release 添付 |
+| 領域                 | ファイル                                                                      | 主な役割                                                                     |
+| :------------------- | :---------------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
+| Tauri 設定           | [tauri.conf.json](../../../../src-tauri/tauri.conf.json)                      | `bundle.createUpdaterArtifacts`、`plugins.updater.endpoints` / `pubkey` 設定 |
+| 権限設定             | [default.json](../../../../src-tauri/capabilities/default.json)               | `updater:default` 権限の付与                                                 |
+| Rust プラグイン登録  | [lib.rs](../../../../src-tauri/src/lib.rs)                                    | `#[cfg(desktop)]` での `tauri_plugin_updater` 初期化                         |
+| Rust コマンド        | [app_updater.rs](../../../../src-tauri/src/commands/update/app_updater.rs)    | `check_app_update` / `download_and_install_app_update` / `restart_app`       |
+| コマンド登録         | [invoke/mod.rs](../../../../src-tauri/src/invoke/mod.rs)                      | Tauri Invoke ハンドラーへのコマンド登録                                      |
+| フロントエンド制御   | [updater.ts](../../../../ui/ts/core/app/updater.ts)                           | 更新確認・進捗イベント受信・確認/進捗/再起動ダイアログ描画                   |
+| 起動時自動チェック   | [lifecycle.ts](../../../../ui/ts/core/app/lifecycle.ts)                       | 起動完了後の非同期自動チェック（`autoUpdateCheck` 設定に連動）               |
+| 設定画面 UI          | [settings-templates.ts](../../../../ui/ts/ui/templates/settings-templates.ts) | 一般タブの「今すぐNAMの更新を確認...」ボタンと自動チェック設定               |
+| 設定ハンドラー       | [modal-settings-handlers.ts](../../../../ui/ts/ui/modal-settings-handlers.ts) | 設定画面からの手動更新確認トリガー                                           |
+| メニュー / パレット  | [submenu-renderer.ts](../../../../ui/ts/ui/submenu-renderer.ts)               | 設定サブメニュー「NAM本体の更新確認...」およびコマンドパレット導線           |
+| リリースワークフロー | [release.yml](../../../../.github/workflows/release.yml)                      | 署名鍵注入、`.sig` 生成、`latest.json` 自動生成と GitHub Release 添付        |
 
 ---
 
@@ -38,12 +38,12 @@
 
 ### 2.2 ユーザー操作導線
 
-| 導線 | トリガー | 挙動 |
-| :--- | :--- | :--- |
-| 起動時自動チェック | アプリ初期化完了の 3 秒後 | `settings.autoUpdateCheck !== false` かつ Tauri 環境時にサイレント実行 |
-| 設定画面 | 一般タブ「今すぐNAMの更新を確認...」ボタン | 更新有無・エラーを含めてモーダル表示 |
-| 設定サブメニュー | 「設定(O)」→「NAM本体の更新確認...」 | 更新有無・エラーを含めてモーダル表示 |
-| コマンドパレット | 「NAM本体の更新確認」（`check-app-update`） | 更新有無・エラーを含めてモーダル表示 |
+| 導線               | トリガー                                    | 挙動                                                                   |
+| :----------------- | :------------------------------------------ | :--------------------------------------------------------------------- |
+| 起動時自動チェック | アプリ初期化完了の 3 秒後                   | `settings.autoUpdateCheck !== false` かつ Tauri 環境時にサイレント実行 |
+| 設定画面           | 一般タブ「今すぐNAMの更新を確認...」ボタン  | 更新有無・エラーを含めてモーダル表示                                   |
+| 設定サブメニュー   | 「設定(O)」→「NAM本体の更新確認...」        | 更新有無・エラーを含めてモーダル表示                                   |
+| コマンドパレット   | 「NAM本体の更新確認」（`check-app-update`） | 更新有無・エラーを含めてモーダル表示                                   |
 
 ---
 
@@ -63,11 +63,11 @@ cargo tauri signer generate -w "$env:USERPROFILE\.tauri\nanai.key"
 
 ### 3.2 GitHub Secrets / Variables の設定
 
-| 種別 | 名前 | 設定内容 |
-| :--- | :--- | :--- |
-| Repository Secret | `TAURI_SIGNING_PRIVATE_KEY` | 生成した秘密鍵ファイルの内容（公開・コミット厳禁） |
-| Repository Secret | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | 秘密鍵にパスワードを設定した場合のみ登録 |
-| Repository Variable (または Secret) | `TAURI_UPDATER_PUBKEY` | 生成時に出力された公開鍵文字列（[tauri.conf.json](../../../../src-tauri/tauri.conf.json) の `plugins.updater.pubkey` に直接記載しても可） |
+| 種別                                | 名前                                 | 設定内容                                                                                                                                  |
+| :---------------------------------- | :----------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| Repository Secret                   | `TAURI_SIGNING_PRIVATE_KEY`          | 生成した秘密鍵ファイルの内容（公開・コミット厳禁）                                                                                        |
+| Repository Secret                   | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | 秘密鍵にパスワードを設定した場合のみ登録                                                                                                  |
+| Repository Variable (または Secret) | `TAURI_UPDATER_PUBKEY`               | 生成時に出力された公開鍵文字列（[tauri.conf.json](../../../../src-tauri/tauri.conf.json) の `plugins.updater.pubkey` に直接記載しても可） |
 
 ### 3.3 CI (`release.yml`) での動作
 
@@ -97,13 +97,13 @@ cargo tauri signer generate -w "$env:USERPROFILE\.tauri\nanai.key"
 
 アップデートの仕組みは **「更新の主体（誰が差し替えるか）」** と **「差分データの生成・適用方式（作成者の関与度）」** の 2 軸で整理できます。
 
-| 分類（主体 × 方式） | 仕組み・作成者の関与 | 代表例 | ストア規約・ローカル改変への耐性 |
-| :--- | :--- | :--- | :--- |
-| セルフアップデート × 全体配布 | アプリ自身が最新版インストーラー全体を取得・署名検証し、再実行して差し替える（作成者は最新版のみ公開） | 本アプリの `tauri-plugin-updater`（NSIS `passive` 実行） | ストア不可。ローカル改変に左右されず確実に適用できる |
-| セルフアップデート × 作成者差分生成 | 作成者側が旧版とのバイナリ差分（`bsdiff` 等）を事前生成・公開し、アプリがパッチ適用する | 一部デスクトップアプリの自前差分更新 | ストア不可。**ローカルで内部ファイルが改変されているとパッチ適用が失敗しやすい** |
-| 外部／ストア × プラットフォーム自動差分 | 作成者は最新版全体（Depot / AAB）を上げるだけで、プラットフォーム側が差分・チャンク計算と更新を管理する | Steam（SteamPipe）/ Google Play / Microsoft Store | ストア標準。本体領域を読み取り専用として扱う前提 |
-| 外部再インストール × 全体配布 | 外部パッケージ管理やユーザーが最新版インストーラー／ZIP を再導入する | `winget` / `scoop` / F-Droid / GitHub Releases 手動更新 | ストア適合。`UserDataRoot` を分離しておけば安全 |
-| 本体・コンテンツ分離 × ファイル単位差分 | 本体は上記いずれかで更新し、コンテンツのみ作成者が用意したハッシュ一覧（`updates2.dau` 等）でファイル単位更新する | スマホゲームのアセット DL / 「伺か」のネットワーク更新 | ストア適合。ファイル単位で上書き・保護を制御できる |
+| 分類（主体 × 方式）                     | 仕組み・作成者の関与                                                                                              | 代表例                                                   | ストア規約・ローカル改変への耐性                                                 |
+| :-------------------------------------- | :---------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------- | :------------------------------------------------------------------------------- |
+| セルフアップデート × 全体配布           | アプリ自身が最新版インストーラー全体を取得・署名検証し、再実行して差し替える（作成者は最新版のみ公開）            | 本アプリの `tauri-plugin-updater`（NSIS `passive` 実行） | ストア不可。ローカル改変に左右されず確実に適用できる                             |
+| セルフアップデート × 作成者差分生成     | 作成者側が旧版とのバイナリ差分（`bsdiff` 等）を事前生成・公開し、アプリがパッチ適用する                           | 一部デスクトップアプリの自前差分更新                     | ストア不可。**ローカルで内部ファイルが改変されているとパッチ適用が失敗しやすい** |
+| 外部／ストア × プラットフォーム自動差分 | 作成者は最新版全体（Depot / AAB）を上げるだけで、プラットフォーム側が差分・チャンク計算と更新を管理する           | Steam（SteamPipe）/ Google Play / Microsoft Store        | ストア標準。本体領域を読み取り専用として扱う前提                                 |
+| 外部再インストール × 全体配布           | 外部パッケージ管理やユーザーが最新版インストーラー／ZIP を再導入する                                              | `winget` / `scoop` / F-Droid / GitHub Releases 手動更新  | ストア適合。`UserDataRoot` を分離しておけば安全                                  |
+| 本体・コンテンツ分離 × ファイル単位差分 | 本体は上記いずれかで更新し、コンテンツのみ作成者が用意したハッシュ一覧（`updates2.dau` 等）でファイル単位更新する | スマホゲームのアセット DL / 「伺か」のネットワーク更新   | ストア適合。ファイル単位で上書き・保護を制御できる                               |
 
 ### 6.1 内部ファイル改変（アセット運用）を踏まえた方針
 
@@ -123,6 +123,3 @@ GUI メニューだけでなくコマンドラインや自動化スクリプト�
    - Scoop 管理下（実行パスが `scoop\apps\` 配下等）を検出した場合は、`scoop update nanai-android-mascot` へ委譲する（または最新版の案内のみ行う）ことでパッケージマネージャーとの競合を防ぐ。
 2. **CLI エイリアス連携（Scoop `"bin"` / シェルエイリアス）**
    - Scoop マニフェストの `"bin"` 定義で短いコマンド名（例: `nanai`）のエイリアスを設定し、導入直後からターミナル上で `nanai` や `nanai update` を実行できるようにする。
-
-
-

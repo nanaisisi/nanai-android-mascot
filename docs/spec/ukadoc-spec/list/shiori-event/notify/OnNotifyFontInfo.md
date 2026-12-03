@@ -8,7 +8,6 @@
 
 実装コードに「OnNotifyFontInfo」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/shiori-notify.js:20` `* - OnNotifyUserInfo, OnNotifyFontInfo, OnNotifyHolidayInfo, OnNotifyInternation`

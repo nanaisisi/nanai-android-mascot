@@ -8,7 +8,6 @@
 
 実装コードに「OnPingComplete」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:246` `PING_COMPLETE: "OnPingComplete",`

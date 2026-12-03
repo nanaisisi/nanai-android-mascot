@@ -7,7 +7,6 @@
 
 `src-tauri/src/commands/update/dau.rs` および UI 側の `parse_update_definition` にて相対パス、MD5、ファイルサイズ、文字コード等のフィールドパース処理を完備。
 
-
 ## 実装箇所
 
 - `crates/ui/src/shiori/protocol/request/parser.rs:11` `let mut fields = first.split_whitespace();`

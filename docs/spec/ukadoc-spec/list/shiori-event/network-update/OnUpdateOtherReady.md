@@ -8,7 +8,6 @@
 
 実装コードに「OnUpdateOtherReady」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/core/actions/update-protocol.ts:8` `* - OnUpdateOtherBegin / OnUpdateOtherReady / OnUpdateOtherComplete / OnUpdateOt`

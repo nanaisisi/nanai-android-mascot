@@ -8,7 +8,6 @@
 
 `\_b[...]` (InlineBitmap) タグのパース処理を実装 (`crates/ui/src/script/parser/brackets/handlers/underscore.rs`)。
 
-
 ## 実装箇所
 
 - `crates/ui/src/script/command.rs:23` `}, // \_b[...]`

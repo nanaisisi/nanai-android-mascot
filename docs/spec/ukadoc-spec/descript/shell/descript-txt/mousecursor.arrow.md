@@ -8,7 +8,6 @@
 
 未確認・未実装。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:98` `evaluate_property_query("currentghost.balloon.mousecursor.arrow"),`

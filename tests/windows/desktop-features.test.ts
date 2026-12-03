@@ -56,8 +56,10 @@ test("desktop-features.js 100% coverage", async () => {
 
 	// System tray toggle ON and OFF
 	desktopFeatures.toggleSystemTray();
+	await new Promise((r) => setTimeout(r, 0));
 	assert.ok(env.lastAlertMessage.includes("システムトレイ: 表示"));
 	desktopFeatures.toggleSystemTray();
+	await new Promise((r) => setTimeout(r, 0));
 	assert.ok(env.lastAlertMessage.includes("システムトレイ: 非表示"));
 	desktopFeatures.configureTray();
 
@@ -70,8 +72,10 @@ test("desktop-features.js 100% coverage", async () => {
 
 	// Desktop monitoring ON and OFF
 	desktopFeatures.enableDesktopMonitoring();
+	await new Promise((r) => setTimeout(r, 0));
 	assert.ok(env.lastAlertMessage.includes("開始"));
 	desktopFeatures.enableDesktopMonitoring();
+	await new Promise((r) => setTimeout(r, 0));
 	assert.ok(env.lastAlertMessage.includes("停止"));
 	desktopFeatures.configureMonitoring();
 

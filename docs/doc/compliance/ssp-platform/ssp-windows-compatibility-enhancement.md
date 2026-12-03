@@ -42,7 +42,7 @@ Windows デスクトップ環境において、**SSP (現代の事実上の標�
 | SHIORI/3.0           | 92%      | ネイティブDLL WASM化 🚧                            |
 | SakuraScript         | 96%      | 主要タグ完備 ✅                                    |
 | surfaces.txt/SERIKO  | 98%      | Phase B/C フレーム差分描画検証済 (14.9ms/60fps) ✅ |
-| Balloon/descript.txt | 85%      | 動的CSS反映・9スライス描画 ✅                      |
+| Balloon/descript.txt | 85%      | 動的CSS反映・背景画像描画 ✅                       |
 | SSPメニュー/UI       | 85%      | iframe隔離オーナードロー完備 ✅                    |
 | VFS/Encoding/NAR     | 要再評価 | Shell/Plugin/Headline NAR未対応                    |
 
@@ -160,7 +160,7 @@ graph TB
 | 項目                      | 現状               | Windows強化                                          |
 | ------------------------- | ------------------ | ---------------------------------------------------- |
 | **descript.txt 動的反映** | ✅ CSS変数適用     | DPIスケール対応 `validrect`/`origin` 逆算            |
-| **9スライス描画**         | ✅`border-image`   | 高DPI時のボーダー画像スケール品質                    |
+| **背景画像描画**          | ✅ 背景画像適用    | 高DPI時のバルーン画像スケール品質                    |
 | **フォントレンダリング**  | ✅ Webフォント/CSS | DirectWrite相当のグリフ配置、ClearType調整           |
 | **マルチモニタ**          | 基本対応           | モニタごとのDPI取得、ウィンドウ移動時のスケール追従  |
 | **クリックスルー制御**    | ✅ Tauri透過       | 非描画領域ポインタ透過、バルーン領域のみヒットテスト |
@@ -209,7 +209,7 @@ graph TB
 | `mock_nanai`                   | 基礎動作         | OnBoot, OnSecondChange, 当たり判定, 着せ替え                 |
 | **既存フリーゴースト (3-5種)** | 互換性           | surfaces.txt複雑合成、さくらスクリプト全タグ、バルーンスキン |
 | **YAYA/里々辞書ゴースト**      | SHIORIネイティブ | DLLロード、辞書セーブ、ネットワーク更新                      |
-| **バルーンスキン (3-5種)**     | UI互換           | descript.txt全プロパティ、9スライス描画、フォント/色         |
+| **バルーンスキン (3-5種)**     | UI互換           | descript.txt全プロパティ、背景画像描画、フォント/色          |
 
 ### 8.2 自動化テスト
 

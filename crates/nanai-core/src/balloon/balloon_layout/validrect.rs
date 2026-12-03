@@ -76,24 +76,8 @@ pub fn compute_validrect_layout(
         format!("{}_{}_{}_{}_{}_{}", t, r, b, l, repeat, source)
     };
 
-    let slice = format!("{} {} {} {} fill", t, r, b, l);
-    let width = format!("{}px {}px {}px {}px", t, r, b, l);
-
-    let css_border_image = if !source.is_empty() {
-        format!(
-            "url(\"{}\") {} {} {} {} fill / {} {}",
-            source, t, r, b, l, width, repeat
-        )
-    } else {
-        String::new()
-    };
-
     ValidRectLayoutResult {
         source: source.to_string(),
-        slice,
-        width,
-        repeat: repeat.to_string(),
-        css_border_image,
         scope_id,
         cache_key,
     }

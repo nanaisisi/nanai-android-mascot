@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { registerCollisionOverlayHandlers } from "../core/events/surface-bridge.js";
 import {
 	convertFileSrc,
 	emit,
@@ -440,3 +441,8 @@ export function renderAllCollisionOverlays(
 		);
 	}
 }
+
+registerCollisionOverlayHandlers({
+	renderAll: renderAllCollisionOverlays,
+	renderForScope: renderCollisionOverlayForScope,
+});

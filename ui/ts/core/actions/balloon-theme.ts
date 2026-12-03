@@ -3,37 +3,38 @@
  * @brief バルーンスキンテーマ切替およびスキャン・リセット処理 (BalloonThemeManager)
  */
 import {
-	applyBalloonDescript,
-	loadBalloonSkinImages,
-} from "../../ghost/balloon-window/theme.js";
+	type ApplyBalloonDescriptParams,
+	requestApplyBalloonDescript,
+	requestLoadBalloonSkinImages,
+} from "../events/ghost-bridge.js";
 import { emit, invoke, isTauriAvailable, listen } from "../tauri-helper.js";
 import {
 	applyBalloonScale,
 	type BalloonThemeManagerInterface,
 	setBalloonThemeImpl,
-} from "./balloon-theme-apply.js";
-import { BALLOON_THEMES } from "./balloon-theme-constants.js";
+} from "./balloon-theme/balloon-theme-apply.js";
+import { BALLOON_THEMES } from "./balloon-theme/balloon-theme-constants.js";
 import {
 	computeValidRectLayout,
 	resetBalloonDescriptDom,
 	type ValidRectLayoutResult,
-} from "./balloon-theme-dom.js";
+} from "./balloon-theme/balloon-theme-dom.js";
 
 export {
 	applyBalloonScale,
 	setBalloonThemeImpl,
-} from "./balloon-theme-apply.js";
+} from "./balloon-theme/balloon-theme-apply.js";
 export {
 	BALLOON_SCALE_MAP,
 	BALLOON_THEMES,
 	MAX_BALLOON_SCALE,
 	MIN_BALLOON_SCALE,
 	THEME_LABELS,
-} from "./balloon-theme-constants.js";
+} from "./balloon-theme/balloon-theme-constants.js";
 export {
 	computeValidRectLayout,
 	resetBalloonDescriptDom,
-} from "./balloon-theme-dom.js";
+} from "./balloon-theme/balloon-theme-dom.js";
 
 export interface BalloonInfoItem {
 	dir_name?: string;
@@ -221,13 +222,11 @@ export class BalloonThemeManager implements BalloonThemeManagerInterface {
 		side: "left" | "right" | "top" | "auto" = "auto",
 		balloonId: number | null = null,
 	): Promise<string | null> {
-		return loadBalloonSkinImages(theme, scopeId, side, balloonId);
+		return requestLoadBalloonSkinImages(theme, scopeId, side, balloonId);
 	}
 
-	async applyDescript(
-		params: Parameters<typeof applyBalloonDescript>[0],
-	): ReturnType<typeof applyBalloonDescript> {
-		return applyBalloonDescript(params);
+	async applyDescript(params: ApplyBalloonDescriptParams): Promise<unknown> {
+		return requestApplyBalloonDescript(params);
 	}
 
 	/**

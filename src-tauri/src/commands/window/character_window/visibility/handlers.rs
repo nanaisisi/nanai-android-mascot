@@ -56,7 +56,7 @@ pub(crate) async fn show_character_window(
             .decorations(false)
             .shadow(false)
             .always_on_top(true)
-            .skip_taskbar(false)
+            .skip_taskbar(scope_id != 0)
             .resizable(false)
             .maximizable(false)
             .minimizable(false)
@@ -75,6 +75,10 @@ pub(crate) async fn show_character_window(
 
         let _ = sub_win.set_decorations(false);
         let _ = sub_win.set_shadow(false);
+        let _ = sub_win.set_skip_taskbar(scope_id != 0);
+        if scope_id == 0 {
+            crate::commands::window::taskbar_preview::register_taskbar_preview(&sub_win);
+        }
 
         let should_resize = width.is_some() || height.is_some() || is_new;
         let mut moved_or_resized = should_resize;
@@ -143,6 +147,9 @@ pub(crate) async fn show_character_window(
         if is_new || !is_visible {
             let _ = sub_win.show();
         }
+        if is_new || !is_visible || moved_or_resized {
+            crate::commands::window::taskbar_preview::invalidate_taskbar_preview(&app_handle);
+        }
         let menu_is_visible = app_handle
             .get_webview_window("menu_window")
             .and_then(|w| w.is_visible().ok())
@@ -178,6 +185,7 @@ async fn hide_character_window(
         let label = format!("subchar_window_{}", scope_id);
         if let Some(sub_win) = app_handle.get_webview_window(&label) {
             let _ = sub_win.hide();
+            crate::commands::window::taskbar_preview::invalidate_taskbar_preview(&app_handle);
         }
     }
     #[cfg(target_os = "android")]
@@ -190,7 +198,7 @@ async fn hide_character_window(
 
 /// 互換用: サブキャラクターウィンドウ表示コマンド
 #[tauri::command(rename_all = "snake_case")]
-#[allow(non_snake_case)]
+#[allow(non_snake_case, clippy::too_many_arguments)]
 pub(crate) async fn show_subchar_window(
     _app_handle: tauri::AppHandle,
     params: Option<ShowSubcharWindowParams>,
@@ -224,7 +232,7 @@ pub(crate) async fn show_subchar_window(
 
 /// 互換用: サブキャラクターウィンドウ非表示コマンド
 #[tauri::command(rename_all = "snake_case")]
-#[allow(non_snake_case)]
+#[allow(non_snake_case, clippy::duplicate_underscore_argument)]
 pub(crate) async fn hide_subchar_window(
     _app_handle: tauri::AppHandle,
     scope_id: Option<i32>,
@@ -256,6 +264,7 @@ pub(crate) async fn hide_extra_character_windows(
                 let _ = win.hide();
             }
         }
+        crate::commands::window::taskbar_preview::invalidate_taskbar_preview(&app_handle);
     }
     #[cfg(target_os = "android")]
     {

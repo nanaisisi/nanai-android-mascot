@@ -25,6 +25,8 @@ class MainActivity : TauriActivity() {
   private var isOverlayDialogShowing = false
   private var isOverlayServiceEnabled = false
   private var isActivityForeground = false
+  private var mainWebView: WebView? = null
+  private var pendingNarPath: String? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
     extractBundledGhostIfNeeded()
@@ -34,6 +36,7 @@ class MainActivity : TauriActivity() {
     applyOsWallpaperBackground()
     currentActivity = WeakReference(this)
     AndroidOverlayPlugin.hostBridge = overlayHostBridge
+    handleIncomingNarIntent(intent)
     requestNotificationPermission()
     requestOverlayPermission()
   }
@@ -95,10 +98,12 @@ class MainActivity : TauriActivity() {
 
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
+    mainWebView = webView
     webView.overScrollMode = android.view.View.OVER_SCROLL_NEVER
     webView.setBackgroundColor(Color.TRANSPARENT)
     (webView.parent as? android.view.View)?.setBackgroundColor(Color.TRANSPARENT)
     window.decorView.setBackgroundColor(Color.TRANSPARENT)
+    dispatchPendingNarImport(webView, 0)
   }
 
   private val overlayHostBridge = object : AndroidOverlayPlugin.OverlayHostBridge {
@@ -214,6 +219,49 @@ class MainActivity : TauriActivity() {
     super.onNewIntent(intent)
     setIntent(intent)
     handleServiceIntent(intent)
+    handleIncomingNarIntent(intent)
+  }
+
+  private fun handleIncomingNarIntent(intent: Intent?) {
+    if (intent?.action != Intent.ACTION_VIEW) return
+    val uri = intent.data ?: return
+    val mime = intent.type?.lowercase() ?: ""
+    val pathLower = (uri.lastPathSegment ?: uri.toString()).lowercase()
+    if (mime != "application/x-nar" && !pathLower.endsWith(".nar")) return
+
+    try {
+      val outFile = File(cacheDir, "incoming_import_${System.currentTimeMillis()}.nar")
+      contentResolver.openInputStream(uri)?.use { input ->
+        outFile.outputStream().use { output ->
+          input.copyTo(output)
+        }
+      } ?: return
+      pendingNarPath = outFile.absolutePath
+      mainWebView?.let { dispatchPendingNarImport(it, 0) }
+    } catch (_: Exception) {
+    }
+  }
+
+  private fun dispatchPendingNarImport(webView: WebView, attempt: Int) {
+    val narPath = pendingNarPath ?: return
+    val quotedPath = org.json.JSONObject.quote(narPath)
+    val script = """
+      (function() {
+        var inv = window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke;
+        if (!inv) return "WAIT";
+        inv("install_ghost_archive", { archivePath: $quotedPath, password: null });
+        return "OK";
+      })();
+    """.trimIndent()
+    webView.postDelayed({
+      webView.evaluateJavascript(script) { result ->
+        if (result == "\"OK\"") {
+          pendingNarPath = null
+        } else if (attempt < 10) {
+          dispatchPendingNarImport(webView, attempt + 1)
+        }
+      }
+    }, if (attempt == 0) 600L else 500L)
   }
 
   private fun handleServiceIntent(intent: Intent) {

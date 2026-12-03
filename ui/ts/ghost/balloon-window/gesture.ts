@@ -3,6 +3,7 @@
  */
 
 import { Window } from "@tauri-apps/api/window";
+import { requestBalloonContextMenu } from "../../core/events/ui-bridge.js";
 import {
 	emit,
 	getCurrentWindowPosition,
@@ -10,7 +11,6 @@ import {
 	isTauriAvailable,
 	startDraggingWindow,
 } from "../../core/tauri-helper.js";
-import { showBalloonContextMenu } from "../../ui/balloon-context-menu.js";
 import { updateBalloonWindowScale } from "./scale.js";
 
 const boundGestureBoxes = new WeakSet<object>();
@@ -263,7 +263,7 @@ export function setupWindowGestures(
 			lastContextMenuEvent = e;
 		}
 
-		void showBalloonContextMenu({
+		void requestBalloonContextMenu({
 			x: e?.clientX ?? 100,
 			y: e?.clientY ?? 100,
 			screenX: e?.screenX,

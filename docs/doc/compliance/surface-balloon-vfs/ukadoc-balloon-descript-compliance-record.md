@@ -90,4 +90,4 @@ UKADOC (SSP仕様) 準拠のバルーン `descript.txt` プロパティ群のフ
 
 ## 🧪 単体テスト検証
 
-すべてのプロパティ設定と CSS 変数バインディングは、[tests/balloon-descript.test.ts](../../../../tests/balloon-descript.test.ts) および [tests/balloon-window.test.ts](../../../../tests/balloon-window.test.ts) により全件検証され、PASS（成功）している。
+すべてのプロパティ設定と CSS 変数バインディングは、[tests/balloon/balloon-descript/balloon-descript.test.ts](../../../../tests/balloon/balloon-descript/balloon-descript.test.ts) および [tests/balloon/balloon-window/balloon-window.test.ts](../../../../tests/balloon/balloon-window/balloon-window.test.ts) により全件検証され、PASS（成功）している。

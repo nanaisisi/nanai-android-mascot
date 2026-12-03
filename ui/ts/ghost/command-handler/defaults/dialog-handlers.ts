@@ -1,5 +1,8 @@
-import { closeCommunicateBox, openCommunicateBox } from "../communicatebox.js";
-import { handleOpenDialogCommand } from "../dialog.js";
+import {
+	closeCommunicateBox,
+	openCommunicateBox,
+} from "../dialogs/communicatebox.js";
+import { handleOpenDialogCommand } from "../dialogs/dialog.js";
 import {
 	closeDialog,
 	closeInputBox,
@@ -11,9 +14,9 @@ import {
 	openSliderInput,
 	openTextAreaBox,
 	openTimeInput,
-} from "../inputbox.js";
+} from "../dialogs/inputbox.js";
+import { closeTeachBox, openTeachBox } from "../dialogs/teachbox.js";
 import { registerCommandHandler } from "../registry.js";
-import { closeTeachBox, openTeachBox } from "../teachbox.js";
 
 export function registerDialogCommandHandlers() {
 	registerCommandHandler("open:inputbox", async (handler, args) => {

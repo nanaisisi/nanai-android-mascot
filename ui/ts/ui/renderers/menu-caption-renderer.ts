@@ -2,7 +2,7 @@
  * @file menu-caption-renderer.ts
  * @brief UKADOC ownerdraw-item-name 準拠のメニュー項目キャプション動的解決・反映モジュール
  */
-import { MENU_CAPTION_DEFINITIONS } from "./menu-caption-definitions.js";
+import { MENU_CAPTION_DEFINITIONS } from "./caption/menu-caption-definitions.js";
 
 export { MENU_CAPTION_DEFINITIONS };
 

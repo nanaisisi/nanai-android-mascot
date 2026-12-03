@@ -60,7 +60,8 @@ pub fn run() {
 
     bindings::export_typescript_bindings();
 
-    let boot_unlock = startup_opts.options.is_bootunlock_effective();
+    let boot_unlock = startup_opts.options.is_bootunlock_effective()
+        || startup_opts.options.is_standalone_effective();
     let app_state = AppState::new();
     cli::apply_startup_options_to_state(&startup_opts, &app_state);
 

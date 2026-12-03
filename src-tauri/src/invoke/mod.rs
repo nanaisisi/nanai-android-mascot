@@ -81,6 +81,7 @@ pub fn get_invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool {
         commands::window::hide_submenu_window,
         commands::window::character_window::visibility::show_subchar_window,
         commands::window::character_window::visibility::hide_subchar_window,
+        commands::window::character_window::visibility::hide_extra_character_windows,
         commands::window::character_scale::set_character_scale,
         commands::window::character_scale::set_balloon_scale,
         commands::window::character_window::visibility::reset_character_positions,

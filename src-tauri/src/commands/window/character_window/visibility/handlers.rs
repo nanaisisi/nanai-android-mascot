@@ -180,6 +180,11 @@ async fn hide_character_window(
             let _ = sub_win.hide();
         }
     }
+    #[cfg(target_os = "android")]
+    {
+        use tauri_plugin_android_overlay::AndroidOverlayExt;
+        let _ = _app_handle.android_overlay().hide_subchar(_scope_id);
+    }
     Ok(())
 }
 
@@ -229,6 +234,46 @@ pub(crate) async fn hide_subchar_window(
     let app_handle = _app_handle;
     let resolved_scope_id = scope_id.or(scopeId).or(_scope_id).unwrap_or(0);
     hide_character_window(app_handle, resolved_scope_id).await
+}
+
+/// ゴースト切り替え時などに 3キャラクター目以降 (scope >= 2) のウィンドウ・バルーンを一括非表示にする
+#[tauri::command]
+pub(crate) async fn hide_extra_character_windows(
+    app_handle: tauri::AppHandle,
+    state: tauri::State<'_, crate::common::state::AppState>,
+) -> Result<(), String> {
+    #[cfg(desktop)]
+    {
+        use tauri::Manager;
+        for (label, win) in app_handle.webview_windows() {
+            let scope_opt = label
+                .strip_prefix("subchar_window_")
+                .or_else(|| label.strip_prefix("balloon_window_"))
+                .and_then(|s| s.parse::<i32>().ok());
+            if let Some(scope_id) = scope_opt
+                && scope_id >= 2
+            {
+                let _ = win.hide();
+            }
+        }
+    }
+    #[cfg(target_os = "android")]
+    {
+        use tauri_plugin_android_overlay::AndroidOverlayExt;
+        let max_scope = (*state.num_characters.lock()).max(10);
+        let overlay = app_handle.android_overlay();
+        for scope_id in 2..max_scope {
+            let _ = overlay.hide_subchar(scope_id);
+            let _ = overlay.hide_balloon(scope_id);
+        }
+    }
+    #[cfg(not(target_os = "android"))]
+    let _ = &app_handle;
+    let mut num_chars = state.num_characters.lock();
+    if *num_chars > 2 {
+        *num_chars = 2;
+    }
+    Ok(())
 }
 
 /// キャラクターウィンドウ位置リセットコマンド

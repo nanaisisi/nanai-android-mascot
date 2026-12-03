@@ -27,7 +27,7 @@ body {
 }
 
 html[data-overlay="1"] .balloon-window-container {
-	padding: 0;
+	padding: 2px;
 }
 
 .balloon {

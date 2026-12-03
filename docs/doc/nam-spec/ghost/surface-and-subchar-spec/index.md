@@ -5,3 +5,12 @@
   - **さくらスクリプト (Sakura Script)**: [ukadoc-spec: さくらスクリプト](https://ukatech.shillest.net/ukadoc-spec/spec/sakura-script/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
   - **伺か標準仕様 / ゴースト / シェル**: [ukatech/ukadoc-spec (UKADOC project)](https://ukatech.shillest.net/ukadoc-spec/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
   - **surfaces.txt / アニメーション合成 / 当たり判定**: [ukadoc-spec: surfaces.txt](https://ukatech.shillest.net/ukadoc-spec/spec/surfaces/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
+
+## ドキュメント一覧
+
+| ファイル | セクション / タイトル |
+| :--- | :--- |
+| [アーキテクチャと影響ファイル.md](./アーキテクチャと影響ファイル.md) | 4. アーキテクチャと影響ファイル |
+| [サブキャラクター（kero-scope-1）対応仕様.md](./サブキャラクター（kero-scope-1）対応仕様.md) | 2. サブキャラクター（kero / scope 1）対応仕様 |
+| [概要-overview.md](./概要-overview.md) | 1. 概要 (Overview) |
+| [表情差分・サーフェス描画システム仕様.md](./表情差分・サーフェス描画システム仕様.md) | 3. 表情差分・サーフェス描画システム仕様 |

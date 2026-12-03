@@ -36,6 +36,7 @@ Reducing the amount of data collected and strictly limiting its use is the most 
 
 **Fuzzing Data Collection (HTML/JS)**
 Instead of asking for exact age:
+
 ```html
 <label for="age-bracket">Age Bracket:</label>
 <select id="age-bracket" name="age-bracket">
@@ -65,6 +66,7 @@ Build trust by being open about your data practices and providing easy ways for 
 #### Code Examples:
 
 **Inline Transparency (HTML)**
+
 ```html
 <div>
   <label for="phone">Phone Number (Optional)</label>
@@ -77,6 +79,7 @@ Build trust by being open about your data practices and providing easy ways for 
 ```
 
 **Clear-Site-Data on Logout (HTTP Response)**
+
 ```http
 HTTP/1.1 200 OK
 Clear-Site-Data: "*"
@@ -84,6 +87,7 @@ Clear-Site-Data: "*"
 _Note: If clearing the cache, avoid sending this on the main navigation page to prevent blocking UI rendering on slow devices; trigger it via a subresource._
 
 **Page Embedded Permission Control (HTML)**
+
 ```html
 <!-- Declarative permission element with fallback -->
 <permission type="geolocation" onpromptdismiss="updateMap()">
@@ -113,11 +117,13 @@ Privacy relies on a foundation of secure coding. Vulnerabilities in the applicat
 #### Code Examples:
 
 **Secure Session Cookie (HTTP)**
+
 ```http
 Set-Cookie: session_id=xyz123; Secure; HttpOnly; SameSite=Lax
 ```
 
 **CHIPS Cookie (HTTP)**
+
 ```http
 Set-Cookie: theme_pref=dark; SameSite=None; Secure; Path=/; Partitioned; HttpOnly
 ```
@@ -142,6 +148,7 @@ Third-party scripts and resources are a common source of privacy leaks. You are 
 #### Code Examples:
 
 **Privacy-Preserving Social Sharing (HTML)**
+
 ```html
 <!-- No JS SDK required -->
 <a href="https://x.com/intent/tweet?text=Check%20this%20out&url=https%3A%2F%2Fexample.com" 
@@ -151,6 +158,7 @@ Third-party scripts and resources are a common source of privacy leaks. You are 
 ```
 
 **Video Façade Pattern (HTML/JS)**
+
 ```html
 <div id="video-container" data-video-id="abc123">
   <img src="https://img.youtube.com/vi/abc123/maxresdefault.jpg" alt="Play Video" id="play-btn">
@@ -166,6 +174,7 @@ document.getElementById('play-btn').addEventListener('click', function() {
 ```
 
 **FedCM Sign-In (JavaScript)**
+
 ```javascript
 try {
 	const credential = await navigator.credentials.get({
@@ -197,12 +206,14 @@ Use standard HTTP headers to instruct the browser to enforce privacy boundaries.
 #### Code Examples:
 
 **Strict Referrer Policy (HTTP)**
+
 ```http
 Referrer-Policy: strict-origin-when-cross-origin
 ```
 
 **Defensive Permissions Policy (HTTP)**
 Disables powerful features for all origins by default.
+
 ```http
 Permissions-Policy: geolocation=(), camera=(), microphone=(), accelerometer=()
 ```
@@ -224,6 +235,7 @@ Avoid techniques that attempt to uniquely identify users covertly based on their
 #### Code Examples:
 
 **Feature Detection (JavaScript)**
+
 ```javascript
 // GOOD: Check if the API exists
 if ('IntersectionObserver' in window) {
@@ -237,6 +249,7 @@ if ('IntersectionObserver' in window) {
 ```
 
 **User-Agent Client Hints (JavaScript)**
+
 ```javascript
 if (navigator.userAgentData) {
 	navigator.userAgentData

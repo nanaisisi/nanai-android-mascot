@@ -6,7 +6,6 @@
 
 実装コード内に「sakura.menuitem」は検出されませんでした。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/evaluator/static_rules.rs:96` `} else if q.starts_with("sakura.menuitem")`

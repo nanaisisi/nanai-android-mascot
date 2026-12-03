@@ -8,7 +8,6 @@
 
 未確認・未実装。
 
-
 ## 実装箇所
 
 - `src-tauri/src/ghost/scan/directory/manifest/parser.rs:139` `m.get("shiori.logo.y")`

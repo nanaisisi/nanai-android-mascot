@@ -8,7 +8,6 @@
 
 実装コードに「OnSNTPBegin」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/command-handler/system/target.js:20` `* [bang-executesntp.md], [OnSNTPBegin.md], [OnSNTPCompare.md], [OnSNTPCompareEx.`

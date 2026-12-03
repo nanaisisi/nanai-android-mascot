@@ -8,7 +8,6 @@
 
 半透明ウィンドウ設定（透明度・クリックスルー等）は未実装。
 
-
 ## 実装箇所
 
 - `ui/ts/surface/ghost-surface-dom.ts:175` `img.style.opacity = "1";`

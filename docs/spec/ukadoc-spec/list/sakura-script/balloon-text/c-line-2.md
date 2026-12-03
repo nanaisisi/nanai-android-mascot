@@ -8,7 +8,6 @@
 
 `\c[line,N,pos]` 行クリアタグのパース処理を実装 (`crates/ui/src/script/parser/mod.rs`)。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/sakura_player.rs:20` `/// バルーンクリア (\c / \C)`

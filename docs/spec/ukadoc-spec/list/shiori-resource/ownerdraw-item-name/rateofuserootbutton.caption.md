@@ -8,7 +8,6 @@
 
 実装コードに「rateofuserootbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-general-part2.ts:118` `resource: "rateofuserootbutton.caption",`

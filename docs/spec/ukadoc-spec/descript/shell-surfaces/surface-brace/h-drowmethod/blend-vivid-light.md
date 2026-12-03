@@ -4,7 +4,6 @@
 - **検索語**: blend-vivid-light
 - **対応状況**: ❌ 未実装
 
-
 ## 実装箇所
 
 実装コード内に「blend-vivid-light」は検出されませんでした。

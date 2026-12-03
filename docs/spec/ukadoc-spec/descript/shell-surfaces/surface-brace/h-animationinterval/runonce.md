@@ -4,7 +4,6 @@
 - **検索語**: runonce
 - **対応状況**: ⚠️ 一部対応
 
-
 ## 実装箇所
 
 - `crates/nanai-surface/src/types/draw/interval.rs:83` `"runonce" => return Self::RunOnce,`

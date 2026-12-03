@@ -4,15 +4,15 @@
 
 ## 関連設定ファイル
 
-| 領域 | ファイル | 主な役割 |
-| :--- | :--- | :--- |
-| フロントエンドビルド | [vite.config.ts](../../../../vite.config.ts) | Vite 開発サーバー、マルチエントリバンドル、ビルド時定数 (`define`) |
-| npm スクリプト | [package.json](../../../../package.json) | WASM ビルド、開発サーバー起動、型チェック、テスト、Lint |
-| グローバル型定義 | [global.d.ts](../../../../ui/ts/global.d.ts) | `__TARGET_PLATFORM__` や `__CACHELESS_MENU__` 等の宣言 |
-| TypeScript 設定 | [tsconfig.json](../../../../tsconfig.json) | 型チェック対象 (`ui/**/*.ts`, `tests/**/*.ts`) |
-| Cargo ワークスペース | [Cargo.toml](../../../../Cargo.toml) | Rust クレート群のワークスペース定義・共通依存 |
-| Tauri Rust クレート | [src-tauri/Cargo.toml](../../../../src-tauri/Cargo.toml) | アプリ本体クレート設定・Cargo features (`cacheless-menu` 等) |
-| Tauri アプリ設定 | [tauri.conf.json](../../../../src-tauri/tauri.conf.json) | `beforeDevCommand` / `beforeBuildCommand` / バンドルリソース定義 |
+| 領域                 | ファイル                                                 | 主な役割                                                           |
+| :------------------- | :------------------------------------------------------- | :----------------------------------------------------------------- |
+| フロントエンドビルド | [vite.config.ts](../../../../vite.config.ts)             | Vite 開発サーバー、マルチエントリバンドル、ビルド時定数 (`define`) |
+| npm スクリプト       | [package.json](../../../../package.json)                 | WASM ビルド、開発サーバー起動、型チェック、テスト、Lint            |
+| グローバル型定義     | [global.d.ts](../../../../ui/ts/global.d.ts)             | `__TARGET_PLATFORM__` や `__CACHELESS_MENU__` 等の宣言             |
+| TypeScript 設定      | [tsconfig.json](../../../../tsconfig.json)               | 型チェック対象 (`ui/**/*.ts`, `tests/**/*.ts`)                     |
+| Cargo ワークスペース | [Cargo.toml](../../../../Cargo.toml)                     | Rust クレート群のワークスペース定義・共通依存                      |
+| Tauri Rust クレート  | [src-tauri/Cargo.toml](../../../../src-tauri/Cargo.toml) | アプリ本体クレート設定・Cargo features (`cacheless-menu` 等)       |
+| Tauri アプリ設定     | [tauri.conf.json](../../../../src-tauri/tauri.conf.json) | `beforeDevCommand` / `beforeBuildCommand` / バンドルリソース定義   |
 
 ---
 
@@ -44,23 +44,23 @@
 
 `envPrefix` として `VITE_` と `TAURI_ENV_*` が公開されています。`define` で注入されるコンパイル時定数は以下のとおりです。
 
-| 定数名 | 決定条件 | 既定値（環境変数未指定時） | 主な用途 |
-| :--- | :--- | :--- | :--- |
-| `__TARGET_PLATFORM__` | `TAURI_ENV_PLATFORM` | Win32 なら `"windows"`、それ以外は `"android"` | ターゲットプラットフォーム判定 |
-| `__IS_WINDOWS__` | `__TARGET_PLATFORM__ === "windows"` | OS に応じた真偽値 | Windows 固有処理の分岐 |
-| `__IS_ANDROID__` | `TAURI_ENV_PLATFORM === "android"` | `false` | Android 固有処理の分岐 |
-| `__CACHELESS_MENU__` | `NANAI_CACHELESS_MENU === "1"` または `VITE_CACHELESS_MENU === "1"` | `false` | メニュー画像キャッシュのバイパス（詳細は後述） |
+| 定数名                | 決定条件                                                            | 既定値（環境変数未指定時）                     | 主な用途                                       |
+| :-------------------- | :------------------------------------------------------------------ | :--------------------------------------------- | :--------------------------------------------- |
+| `__TARGET_PLATFORM__` | `TAURI_ENV_PLATFORM`                                                | Win32 なら `"windows"`、それ以外は `"android"` | ターゲットプラットフォーム判定                 |
+| `__IS_WINDOWS__`      | `__TARGET_PLATFORM__ === "windows"`                                 | OS に応じた真偽値                              | Windows 固有処理の分岐                         |
+| `__IS_ANDROID__`      | `TAURI_ENV_PLATFORM === "android"`                                  | `false`                                        | Android 固有処理の分岐                         |
+| `__CACHELESS_MENU__`  | `NANAI_CACHELESS_MENU === "1"` または `VITE_CACHELESS_MENU === "1"` | `false`                                        | メニュー画像キャッシュのバイパス（詳細は後述） |
 
 ### 主要 npm スクリプト (`package.json`)
 
-| スクリプト | コマンド内容 | 用途 |
-| :--- | :--- | :--- |
-| `npm run dev` | `npm run build:wasm && vite` | WASM (dev) ビルド後に Vite 開発サーバーを起動 |
-| `npm run build:wasm` | `wasm-pack build crates/nanai-core --target web --out-dir ../../ui/ts/core/wasm/pkg --dev` | `nanai-core` WASM パッケージの dev ビルド |
+| スクリプト                   | コマンド内容                                                                                   | 用途                                          |
+| :--------------------------- | :--------------------------------------------------------------------------------------------- | :-------------------------------------------- |
+| `npm run dev`                | `npm run build:wasm && vite`                                                                   | WASM (dev) ビルド後に Vite 開発サーバーを起動 |
+| `npm run build:wasm`         | `wasm-pack build crates/nanai-core --target web --out-dir ../../ui/ts/core/wasm/pkg --dev`     | `nanai-core` WASM パッケージの dev ビルド     |
 | `npm run build:wasm:release` | `wasm-pack build crates/nanai-core --target web --out-dir ../../ui/ts/core/wasm/pkg --release` | `nanai-core` WASM パッケージの release ビルド |
-| `npm run build` | `npm run build:wasm:release && vite build` | 本番用 WASM + Vite フロントエンドビルド |
-| `npm run typecheck` | `tsc --noEmit -p tsconfig.json` | TypeScript 型チェック |
-| `npm test` | `npm run build:wasm && vitest run` | WASM ビルド後に全 Vitest テストを実行 |
+| `npm run build`              | `npm run build:wasm:release && vite build`                                                     | 本番用 WASM + Vite フロントエンドビルド       |
+| `npm run typecheck`          | `tsc --noEmit -p tsconfig.json`                                                                | TypeScript 型チェック                         |
+| `npm test`                   | `npm run build:wasm && vitest run`                                                             | WASM ビルド後に全 Vitest テストを実行         |
 
 ---
 
@@ -88,8 +88,8 @@
 
 ### Cargo Features (`src-tauri/Cargo.toml`)
 
-| Feature 名 | 既定 | 効果 |
-| :--- | :--- | :--- |
+| Feature 名       | 既定 | 効果                                                                                                                                                                                      |
+| :--------------- | :--- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `cacheless-menu` | 無効 | デスクトップ版 [menu_window.rs](../../../../src-tauri/src/commands/window/menu_window.rs) において、メイン／サブメニュー別のウィンドウ幅キャッシュを無効化し、常に初期幅 (`220.0`) で開く |
 
 ---
@@ -147,12 +147,12 @@ with-env { NANAI_CACHELESS_MENU: "1" } { cargo tauri build -- --features cachele
 
 変更内容に応じて以下のコマンドで検証します。
 
-| 対象 | コマンド | 備考 |
-| :--- | :--- | :--- |
-| TypeScript 型チェック | `npm run typecheck` | `tsc --noEmit -p tsconfig.json` |
-| Biome Lint / Format | `npx @biomejs/biome check <対象ファイル>` | TS / CSS の整形・Lint 確認 |
-| UI 単体テスト | `npx vitest run` | WASM 未ビルド時は `npm test` を使用 |
-| Rust コンパイル検証 | `cargo check --tests --manifest-path src-tauri/Cargo.toml` | `--features cacheless-menu` 付きでも確認可能 |
-| Rust フォーマット | `cargo fmt --check --manifest-path src-tauri/Cargo.toml` | フォーマット差分確認 |
-| Rust 構造リンター | `npm run lint:rust` | `deslop-please` / `cargo-coupling` の実行 |
-| 仕様書整合性チェック | `npm run verify:spec` | `docs/` 更新時のリンク・一覧整合性検証 |
+| 対象                  | コマンド                                                   | 備考                                         |
+| :-------------------- | :--------------------------------------------------------- | :------------------------------------------- |
+| TypeScript 型チェック | `npm run typecheck`                                        | `tsc --noEmit -p tsconfig.json`              |
+| Biome Lint / Format   | `npx @biomejs/biome check <対象ファイル>`                  | TS / CSS の整形・Lint 確認                   |
+| UI 単体テスト         | `npx vitest run`                                           | WASM 未ビルド時は `npm test` を使用          |
+| Rust コンパイル検証   | `cargo check --tests --manifest-path src-tauri/Cargo.toml` | `--features cacheless-menu` 付きでも確認可能 |
+| Rust フォーマット     | `cargo fmt --check --manifest-path src-tauri/Cargo.toml`   | フォーマット差分確認                         |
+| Rust 構造リンター     | `npm run lint:rust`                                        | `deslop-please` / `cargo-coupling` の実行    |
+| 仕様書整合性チェック  | `npm run verify:spec`                                      | `docs/` 更新時のリンク・一覧整合性検証       |

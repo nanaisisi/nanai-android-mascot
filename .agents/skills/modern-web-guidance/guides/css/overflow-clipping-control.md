@@ -113,6 +113,7 @@ Supported by: Firefox 148 (Feb 2026).
 Unsupported in: Chrome, Edge, and Safari.
 
 For target environments lacking native support for `overflow: clip` or `overflow-clip-margin`, progressive enhancement fallback strategies depend directly on the visual intent:
+
 - Fallback to `overflow: hidden` as the base experience to guarantee core boundaries are maintained.
 - Fallback to `overflow: visible` on elements where drop-shadows or external corner badges must not be truncated.
 

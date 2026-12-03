@@ -8,7 +8,6 @@
 
 実装コードに「OnVideoPlayEx」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:200` `VIDEO_PLAY_EX: "OnVideoPlayEx",`

@@ -8,7 +8,6 @@
 
 外部ブラウザの指定設定は未実装。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/command-handler/system/target.ts:112` `case "browser": {`

@@ -76,6 +76,7 @@ Baseline status for Masks: Widely available. It's been Baseline since 2023-12-07
 Supported by: Chrome 120 (Dec 2023), Edge 120 (Dec 2023), Firefox 53 (Apr 2017), and Safari 15.4 (Mar 2022).
 
 If a browser does not support `mask-image` or the prefixed version:
+
 - The element will display without the texture (clean and solid fill).
 - Ensure the content is still readable without the texture (progressive enhancement).
 - You can use a background image or an overlay as a fallback to simulate the texture, although it will not affect the transparency of the content itself.

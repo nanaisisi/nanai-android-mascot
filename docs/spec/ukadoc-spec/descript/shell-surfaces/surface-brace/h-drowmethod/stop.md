@@ -4,7 +4,6 @@
 - **検索語**: stop
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `crates/nanai-surface/src/parser/handlers/animation.rs:86` `|| first == "stop"`

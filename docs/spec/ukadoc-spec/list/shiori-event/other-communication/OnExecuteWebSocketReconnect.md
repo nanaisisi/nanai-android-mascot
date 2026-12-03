@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteWebSocketReconnect」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:242` `EXECUTE_WEBSOCKET_RECONNECT: "OnExecuteWebSocketReconnect",`

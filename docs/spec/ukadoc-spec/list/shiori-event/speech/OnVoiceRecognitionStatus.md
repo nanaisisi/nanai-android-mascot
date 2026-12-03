@@ -8,7 +8,6 @@
 
 実装コードに「OnVoiceRecognitionStatus」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:217` `VOICE_RECOGNITION_STATUS: "OnVoiceRecognitionStatus",`

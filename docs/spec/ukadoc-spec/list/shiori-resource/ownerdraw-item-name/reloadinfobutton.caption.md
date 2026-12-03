@@ -8,7 +8,6 @@
 
 実装コードに「reloadinfobutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-general-part2.ts:148` `resource: "reloadinfobutton.caption",`

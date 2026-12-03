@@ -8,7 +8,6 @@
 
 実装コードに「debugballoonbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ui/renderers/menu-caption-renderer.js:168` `resource: "debugballoonbutton.caption",`

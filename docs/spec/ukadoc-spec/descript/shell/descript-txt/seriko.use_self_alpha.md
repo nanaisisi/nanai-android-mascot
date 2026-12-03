@@ -6,7 +6,6 @@
 
 実装コード内に「seriko.use_self_alpha」は検出されませんでした。
 
-
 ## 実装箇所
 
 - `crates/ui/src/descript/tests.rs:114` `let desc1 = Descript::parse("seriko.use_self_alpha,1\n");`

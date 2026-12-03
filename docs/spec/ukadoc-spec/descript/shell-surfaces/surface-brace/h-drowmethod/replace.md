@@ -4,7 +4,6 @@
 - **検索語**: replace
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/balloon_descript.rs:47` `let norm_expected = expected_path.replace('\\', "/").to_ascii_lowercase();`

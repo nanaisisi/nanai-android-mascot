@@ -7,6 +7,7 @@ Marking required fields with an error state immediately upon page load can be co
 ## The Solution
 
 The `:user-invalid` pseudo-class solves this perfectly. For a required field, it will not match on page load. It will only match if:
+
 1.  The user interacts with the field (e.g., types a character and deletes it) and then leaves it (blur), leaving it empty.
 2.  The user attempts to submit the form while the field is empty.
 

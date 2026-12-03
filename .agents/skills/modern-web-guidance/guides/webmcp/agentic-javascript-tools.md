@@ -3,6 +3,7 @@
 The Imperative API uses `document.modelContext.registerTool()` to programmatically define JavaScript tools. This is ideal for Single Page Applications (SPAs) where tools need to be added or removed based on the current route or user state.
 
 WebMCP operates on a producer/consumer architecture:
+
 - **Web pages are tool producers:** You define and register tools using `document.modelContext.registerTool()`. That is all a web page needs to implement. **You do not need to call `getTools()` or `executeTool()` on the page to expose tools to agents.**
 - **Browser and extension agents are the primary consumers:** Agents provided by or through the browser — including the browser's built-in agent, browser extensions, DevTools, and system-level assistants — discover and invoke registered tools out-of-band through internal platform mechanisms.
 - **In-page agents and test harnesses:** `getTools()` and `executeTool()` exist specifically for in-page JavaScript assistants (e.g. an embedded chat widget or `<iframe>`) and automated test suites that need to discover and invoke tools directly within the page context.
@@ -10,6 +11,7 @@ WebMCP operates on a producer/consumer architecture:
 ## Registration and Lifecycle
 
 Tools are registered by passing a tool definition object and an optional options object (`ModelContextRegisterToolOptions`), which supports two optional members:
+
 - `signal`: An `AbortSignal` used to unregister the tool when it is no longer needed.
 - `exposedTo`: An array of origin strings controlling which documents in the document tree are allowed to discover and execute the tool across frame boundaries.
 
@@ -140,6 +142,7 @@ The `execute` callback always receives two arguments: the input object, and an o
 ### When to use `async execute`
 
 Use `async` when the tool involves operations that return a Promise or take time to complete:
+
 - **Network calls**: Fetching data from an API.
 - **Asynchronous Storage**: Accessing IndexedDB.
 - **External Events**: Waiting for a specific state change or animation to finish.
@@ -154,6 +157,7 @@ async execute(input, { signal }) {
 ### When to use `execute` (Synchronous)
 
 Use a standard synchronous function for immediate operations. A synchronous tool runs to completion before cancellation can be observed, so it can ignore the signal:
+
 - **Pure logic**: Math, filtering, or sorting data already in memory.
 - **Synchronous state**: Reading from `localStorage` or a synchronous state manager.
 
@@ -291,6 +295,7 @@ await document.modelContext.registerTool({
 **Web pages do not need `getTools()` or `executeTool()` to expose tools to AI agents.** Simply calling `document.modelContext.registerTool()` is all that is required for browser agents, browser extensions, DevTools, and system-level assistants to discover and execute your tools out-of-band.
 
 The `getTools()` and `executeTool()` methods exist specifically for consumers running inside the JavaScript environment:
+
 1. **In-page JavaScript agents:** An AI assistant, copilot widget, or chat interface embedded directly in the page (or running inside an `<iframe>`) that needs to discover what tools the surrounding page or accessible frames in the document tree offer, and invoke them on behalf of the user.
 2. **Automated testing and debugging:** Test suites (such as Playwright, Vitest, or in-browser unit tests) that inspect registered tool metadata and simulate agent tool invocations without requiring a live external LLM harness.
 
@@ -365,6 +370,7 @@ if (areaTool) {
 ```
 
 The returned promise rejects if:
+
 - `inputObject` is not an object or cannot be serialized to a JSON string (e.g. circular references or `BigInt` values). Note that values omitted by JSON serialization (such as functions and `undefined`) will be omitted from the object received by the tool rather than causing a rejection.
 - The execution is aborted via `options.signal`.
 - The tool was unregistered prior to execution or encounters an unhandled runtime error.
@@ -414,6 +420,7 @@ In TypeScript projects, **DO NOT** hand-write declarations for `document.modelCo
 | Vue       | `@vueuse/core`                            | `useWebMCP(options)` composable                                                                                                                                                                                    | vueuse.org/core/usewebmcp         |
 
 All the rules in this guide still apply when you use these integrations:
+
 - Keep the tool definition shape the same: `name`, `description`, `inputSchema`, `execute(input, { signal })`, and `annotations`.
 - Follow the rules for descriptions and annotations.
 - Validate input and apply defaults inside `execute`.

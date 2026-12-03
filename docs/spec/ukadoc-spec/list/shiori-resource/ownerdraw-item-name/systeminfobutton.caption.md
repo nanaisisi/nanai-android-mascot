@@ -8,7 +8,6 @@
 
 実装コードに「systeminfobutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-general-part2.ts:196` `resource: "systeminfobutton.caption",`

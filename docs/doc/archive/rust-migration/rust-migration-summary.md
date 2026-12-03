@@ -48,7 +48,6 @@ graph TD
 3. **3層境界と型安全性の相関 (各論1 ✕ 各論4 ✕ 各論5)**:
    - TS ⇔ WASM ⇔ Native Rust の 3 層（各論4）に対し、`web-sys` / `tauri-specta`（各論1）および `nanai-core` の単一型モデルで型安全性を保証し、Native オフロード（各論5）時の通信トラブルを防止。
 
-
 ## 2. 段階的移行ロードマップ
 
 > [!IMPORTANT]

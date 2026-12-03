@@ -8,7 +8,6 @@
 
 プロキシサーバ有効化トグルは未実装。
 
-
 ## 実装箇所
 
 - `crates/ui/src/script/parser/tests.rs:74` `\\![set,proxy,127.0.0.1,8080]\`

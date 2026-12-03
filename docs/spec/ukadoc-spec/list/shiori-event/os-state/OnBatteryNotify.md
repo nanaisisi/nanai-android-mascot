@@ -8,7 +8,6 @@
 
 実装コードに「OnBatteryNotify」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify/environment.ts:126` `notify: "OnBatteryNotify",`

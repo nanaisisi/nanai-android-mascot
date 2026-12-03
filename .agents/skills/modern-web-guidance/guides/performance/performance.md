@@ -20,6 +20,7 @@ The Critical Rendering Path dictates how quickly the browser converts HTML, CSS,
 ### Code Examples
 
 **HTML: Deferring Non-Critical CSS & Scripts**
+
 ```html
 <!-- Inline critical styles directly in head -->
 <style>
@@ -69,6 +70,7 @@ LCP measures the time required to render the largest visible text or image block
 ### Code Examples
 
 **HTML: LCP Image Optimization**
+
 ```html
 <!-- Standard LCP Image -->
 <img 
@@ -106,6 +108,7 @@ INP measures the latency of all interactive events across the page's lifecycle. 
 ### Code Examples
 
 **JS: `scheduler.yield` Polyfill and Usage**
+
 ```javascript
 // Polyfill for yielding to main thread
 async function yieldToMain() {
@@ -131,6 +134,7 @@ async function processLargeList(items) {
 ### Main Thread Task Slicing Heuristic
 
 **The 50ms Rule for INP**:
+
 - **< 50ms**: Execute synchronously.
 - **50ms - 250ms**: Slice tasks and yield with `scheduler.yield()`.
 - **> 250ms**: Offload to a Web Worker.
@@ -147,6 +151,7 @@ Third-party scripts (analytics, ads, chat widgets) are the primary source of mai
 ### Code Examples
 
 **HTML: Third-Party Script Execution**
+
 ```html
 <!-- 1. Place third-party scripts near the end of the page with the defer attribute -->
 <script defer src="https://www.example.com/third-party.js"></script>
@@ -173,6 +178,7 @@ Rendering involves Layout, Style, Paint, and Compositing calculations. CSS Conta
 ### Code Examples
 
 **CSS: Content Visibility and Containment**
+
 ```css
 /* Optimize a long list of articles below the fold */
 .article-list-item {
@@ -225,6 +231,7 @@ Images typically represent the largest payload on a given web page. Optimization
 ### Code Examples
 
 **HTML: Comprehensive Responsive Image Component**
+
 ```html
 <picture>
   <!-- Modern Formats with Source Negotiation -->
@@ -276,6 +283,7 @@ Client-side caching via Service Workers allows applications to bypass the networ
 ### Code Examples
 
 **JS: Service Worker Caching via Workbox**
+
 ```javascript
 import { registerRoute } from "workbox-routing";
 import {
@@ -334,6 +342,7 @@ Web fonts are a common source of render blocking. Optimizing them reduces the Fl
 ### Code Examples
 
 **CSS: Font Loading Face**
+
 ```css
 @font-face {
 	font-family: "Modern Sans";
@@ -342,6 +351,7 @@ Web fonts are a common source of render blocking. Optimizing them reduces the Fl
 ```
 
 **HTML: Critical Font Preload**
+
 ```html
 <!-- Always use crossorigin for fonts even if on the same origin -->
 <link rel="preload" href="/fonts/modern-sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -368,6 +378,7 @@ Video payloads are among the heaviest assets. Optimization focuses on reducing b
 ### Code Examples
 
 **HTML: Accessible and Dynamic Video Loader**
+
 ```html
 <video 
   controls 
@@ -400,6 +411,7 @@ Heavy monolithic bundles block main thread parse times on low-end devices. Split
 ### Code Examples
 
 **JS: Route based Dynamic Splitting**
+
 ```javascript
 // Dynamic import of heavy module only when button is clicked
 document.getElementById("heavy-btn").addEventListener("click", async () => {

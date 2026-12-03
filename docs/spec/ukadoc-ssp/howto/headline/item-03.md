@@ -8,7 +8,6 @@
 
 RSS/Atom フィード読み込みと HEADLINE 連携。
 
-
 ## 実装箇所
 
 - `src-tauri/src/invoke.rs:108` `shiori::headline::fetch_headline_feed,`

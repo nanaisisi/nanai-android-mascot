@@ -4,7 +4,6 @@
 - **検索語**: scaling
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `ui/js/ghost/sakura-command-handler.js:202` `registerCommandHandler("set:scaling", async (handler, args) => {`

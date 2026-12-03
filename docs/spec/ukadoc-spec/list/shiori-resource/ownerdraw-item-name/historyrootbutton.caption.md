@@ -8,7 +8,6 @@
 
 実装コードに「historyrootbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property.rs:76` `| "historyrootbutton.caption"`

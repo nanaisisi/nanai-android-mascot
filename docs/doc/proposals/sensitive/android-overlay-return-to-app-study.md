@@ -16,14 +16,14 @@
 
 ### 現状コードでの挙動整理
 
-| 操作・経路 | 現在の実装箇所 | 現在の挙動 | 課題 |
-| :--- | :--- | :--- | :--- |
-| アプリ画面 → オーバーレイ | `src-tauri/gen/android/app/src/main/java/com/nanai_android_mascot/app/MainActivity.kt` (`setupForegroundService`, `onStop`) | オーバーレイ有効化時に `moveTaskToBack(true)` でアプリ画面を退避。ホーム移動時も `onStop()` でオーバーレイ自動表示 | 意図通りに常駐移行できる |
-| オーバーレイ → アプリ画面（通知） | `src-tauri/gen/android/app/src/main/java/com/nanai_android_mascot/app/NanaiForegroundService.kt` (`buildNotification`) | 通知タップ／「管理画面」アクションで `MainActivity` を `ACTION_SHOW` 起動 | OS の通知シェード操作が必須。通知オフや全画面アプリ中は遠い |
-| コンテキストメニュー「アイコン化 (I)」 | `ui/ts/core/actions/menu-action-dispatcher.ts` → `src-tauri/src/invoke/android_overlay_ipc.rs` → `hideOverlayFromNative()` | オーバーレイを非表示にするのみ | `MainActivity` は開かず、復帰は通知頼みになる |
-| コンテキストメニュー「終了」 | `src-tauri/src/commands/window/lifecycle.rs` → `stopAndExitFromNative()` | サービス停止＋`MainActivity` 終了 | アプリ画面へ戻る用途には使えない |
-| 「本体設定」「開発パレット」等のモーダル系項目 | `src-tauri/src/commands/window/lifecycle.rs` (`show_modal_window`) | `#[cfg(desktop)]` のみ実装されており Android では no-op | オーバーレイ上から設定・開発機能へ遷移できない |
-| コンテキストメニュー構成 | `ui/menu-iframe.html` | SSP 標準メニュー準拠（アプリ画面復帰項目なし） | オーバーレイ内から復帰を明示できない |
+| 操作・経路                                     | 現在の実装箇所                                                                                                              | 現在の挙動                                                                                                         | 課題                                                        |
+| :--------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------- |
+| アプリ画面 → オーバーレイ                      | `src-tauri/gen/android/app/src/main/java/com/nanai_android_mascot/app/MainActivity.kt` (`setupForegroundService`, `onStop`) | オーバーレイ有効化時に `moveTaskToBack(true)` でアプリ画面を退避。ホーム移動時も `onStop()` でオーバーレイ自動表示 | 意図通りに常駐移行できる                                    |
+| オーバーレイ → アプリ画面（通知）              | `src-tauri/gen/android/app/src/main/java/com/nanai_android_mascot/app/NanaiForegroundService.kt` (`buildNotification`)      | 通知タップ／「管理画面」アクションで `MainActivity` を `ACTION_SHOW` 起動                                          | OS の通知シェード操作が必須。通知オフや全画面アプリ中は遠い |
+| コンテキストメニュー「アイコン化 (I)」         | `ui/ts/core/actions/menu-action-dispatcher.ts` → `src-tauri/src/invoke/android_overlay_ipc.rs` → `hideOverlayFromNative()`  | オーバーレイを非表示にするのみ                                                                                     | `MainActivity` は開かず、復帰は通知頼みになる               |
+| コンテキストメニュー「終了」                   | `src-tauri/src/commands/window/lifecycle.rs` → `stopAndExitFromNative()`                                                    | サービス停止＋`MainActivity` 終了                                                                                  | アプリ画面へ戻る用途には使えない                            |
+| 「本体設定」「開発パレット」等のモーダル系項目 | `src-tauri/src/commands/window/lifecycle.rs` (`show_modal_window`)                                                          | `#[cfg(desktop)]` のみ実装されており Android では no-op                                                            | オーバーレイ上から設定・開発機能へ遷移できない              |
+| コンテキストメニュー構成                       | `ui/menu-iframe.html`                                                                                                       | SSP 標準メニュー準拠（アプリ画面復帰項目なし）                                                                     | オーバーレイ内から復帰を明示できない                        |
 
 ---
 
@@ -74,14 +74,14 @@ Android のクイック設定パネルに「Nanai オーバーレイ切替 / ア
 
 ### 比較表
 
-| 案 | 操作の手軽さ | マスコット表示への影響 | SSP メニュー準拠性 | タッチ透過中の利用 | 実装コスト | 総合評価 |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 案 A-1（メインメニュー直下） | 高い（長押し→1タップ） | なし | 1行のみ増える（オーバーレイ限定） | 不可 | 低 | **本命（最速）** |
-| 案 A-2（設定/機能サブメニュー） | 中（長押し→サブ→1タップ） | なし | 高い（メイン高さ不変） | 不可 | 低 | **本命（保守的）** |
-| 案 B（モーダル系から自動遷移） | 非常に高い（意識不要） | なし | 高い（既存項目の延長） | 不可 | 中 | **案 A との併用推奨** |
-| 案 C（常設ボタン／ジェスチャー） | 高い | 見た目・他アプリ操作を阻害 | ジェスチャー競合の懸念 | 不可 | 中 | 非推奨 |
-| 案 D（Quick Settings タイル） | 中（OSパネル操作） | なし | 影響なし | **可能** | 中 | 補助・非常口として有効 |
-| 案 E（「アイコン化」置換・整理） | 高い | なし | オーバーレイ時の意味が自然になる | 不可 | 低 | 案 A と併せて検討価値あり |
+| 案                               | 操作の手軽さ              | マスコット表示への影響     | SSP メニュー準拠性                | タッチ透過中の利用 | 実装コスト | 総合評価                  |
+| :------------------------------- | :------------------------ | :------------------------- | :-------------------------------- | :----------------- | :--------- | :------------------------ |
+| 案 A-1（メインメニュー直下）     | 高い（長押し→1タップ）    | なし                       | 1行のみ増える（オーバーレイ限定） | 不可               | 低         | **本命（最速）**          |
+| 案 A-2（設定/機能サブメニュー）  | 中（長押し→サブ→1タップ） | なし                       | 高い（メイン高さ不変）            | 不可               | 低         | **本命（保守的）**        |
+| 案 B（モーダル系から自動遷移）   | 非常に高い（意識不要）    | なし                       | 高い（既存項目の延長）            | 不可               | 中         | **案 A との併用推奨**     |
+| 案 C（常設ボタン／ジェスチャー） | 高い                      | 見た目・他アプリ操作を阻害 | ジェスチャー競合の懸念            | 不可               | 中         | 非推奨                    |
+| 案 D（Quick Settings タイル）    | 中（OSパネル操作）        | なし                       | 影響なし                          | **可能**           | 中         | 補助・非常口として有効    |
+| 案 E（「アイコン化」置換・整理） | 高い                      | なし                       | オーバーレイ時の意味が自然になる  | 不可               | 低         | 案 A と併せて検討価値あり |
 
 ---
 

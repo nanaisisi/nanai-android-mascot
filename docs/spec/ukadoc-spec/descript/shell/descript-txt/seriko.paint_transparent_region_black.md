@@ -6,7 +6,6 @@
 
 実装コード内に「seriko.paint_transparent_region_black」は検出されませんでした。
 
-
 ## 実装箇所
 
 - `crates/nanai-surface/src/compositor/blend/chromakey.rs:37` `/// `seriko.paint_transparent_region_black`:`

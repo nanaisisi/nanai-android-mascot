@@ -6,7 +6,6 @@
 
 実装コード内に「sakura.balloon.dontmove」は検出されませんでした。
 
-
 ## 実装箇所
 
 - `ui/js/core/actions/balloon-descript/layout.js:193` `// [balloon.dontmove,数値], [sakura.balloon.dontmove,数値], [kero.balloon.dontmove,数`

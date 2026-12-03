@@ -8,7 +8,6 @@
 
 旧仕様サポート設定は未実装。
 
-
 ## 実装箇所
 
 - `crates/ui/src/shiori/tests/response_tests.rs:99` `let text = "SHIORI/2.2 200 OK\r\nCharset: Shift_JIS\r\nSender: Kawari\r\nValue: `

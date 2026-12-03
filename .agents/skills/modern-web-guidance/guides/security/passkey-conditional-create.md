@@ -5,6 +5,7 @@ This guide details how to automatically and silently register a passkey for a us
 ## The Right Trigger Moment
 
 Automatic passkey creation (also known as Conditional Create or silent post-login promotion) MUST only be triggered **immediately after a successful, full sign-in that involved a password**.
+
 - Do not attempt conditional creation for passwordless flows (e.g., magic links, SMS OTP, or identity federation).
 - If multi-factor authentication is required, you MUST wait until all factors have succeeded before initiating conditional creation.
 - Ensure a valid, authenticated user session is active before making requests to creation endpoints.
@@ -14,6 +15,7 @@ Automatic passkey creation (also known as Conditional Create or silent post-logi
 ### 1. Abort Prior Autofill Actions
 
 If the sign-in page utilizes form autofill (Conditional UI/Get), the active credential get call must be aborted to prevent browser conflicts.
+
 - Call `abortController.abort()` on the `AbortController` attached to the pending `navigator.credentials.get()` autofill request before calling `navigator.credentials.create()`.
 
 ### 2. Feature Detection
@@ -131,6 +133,7 @@ Supported by: Chrome 132 (Jan 2025), Edge 132 (Jan 2025), and Safari 26 (Sep 202
 Unsupported in: Firefox.
 
 The WebAuthn Signal API (`webauthn-signals`) is a progressive optimization used to keep password managers in sync with the server credential state.
+
 -   **Fallback Experience**: Gated via `if (PublicKeyCredential.signalUnknownCredential)`. If unsupported, the background verification sync is bypassed gracefully without throwing browser exceptions.
 
 ### Easy JSON Serialization Fallback

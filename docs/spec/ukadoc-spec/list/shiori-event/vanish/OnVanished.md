@@ -8,7 +8,6 @@
 
 実装コードに「OnVanished」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify.ts:205` `| "OnVanished"`

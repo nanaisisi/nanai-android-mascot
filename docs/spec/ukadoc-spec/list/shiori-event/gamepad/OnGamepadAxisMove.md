@@ -8,7 +8,6 @@
 
 実装コードに「OnGamepadAxisMove」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:170` `GAMEPAD_AXIS_MOVE: "OnGamepadAxisMove",`

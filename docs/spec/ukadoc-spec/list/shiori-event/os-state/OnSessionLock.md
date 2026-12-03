@@ -8,7 +8,6 @@
 
 実装コードに「OnSessionLock」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/shiori-notify.js:24` `* - OnSessionLock, OnSessionUnlock, OnSessionDisconnect, OnSessionReconnect`

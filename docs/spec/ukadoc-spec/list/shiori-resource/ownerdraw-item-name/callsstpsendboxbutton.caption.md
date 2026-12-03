@@ -8,7 +8,6 @@
 
 実装コードに「callsstpsendboxbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:108` `evaluate_property_query("callsstpsendboxbutton.caption"),`

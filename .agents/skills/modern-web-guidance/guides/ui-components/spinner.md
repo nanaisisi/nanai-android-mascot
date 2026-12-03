@@ -10,7 +10,6 @@ This guide implements a spinner by:
 
 See `progress-ring` (via `npx -y modern-web-guidance@latest retrieve "progress-ring"`) for handling determinate tasks with a known duration.
 
-
 ## Implementation
 
 ### 1. Markup

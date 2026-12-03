@@ -7,7 +7,6 @@
 
 さくらスクリプト手動送信、テスト発話
 
-
 ## 実装箇所
 
 - `ui/ts/core/actions/menu-action-dispatcher.ts:5` `import { showDevPalette } from "../../ui/dev-palette.js";`

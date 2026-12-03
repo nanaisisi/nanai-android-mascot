@@ -8,7 +8,6 @@
 
 実装コードに「OnVanishCancel」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:86` `VANISH_CANCEL: "OnVanishCancel",`

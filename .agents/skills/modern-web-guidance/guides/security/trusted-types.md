@@ -72,6 +72,7 @@ trustedTypes.createPolicy("default", {
 ```
 
 Common sinks that support Trusted Types include:
+
 - **HTML:** `element.innerHTML`, `element.outerHTML`, `document.write()`, `element.setHTMLUnsafe()`, `Document.parseHTMLUnsafe()`
 - **Script:** `<script>` text content, `eval()`
 - **ScriptURL:** `<script src>`, `Worker()`, `SharedWorker()`

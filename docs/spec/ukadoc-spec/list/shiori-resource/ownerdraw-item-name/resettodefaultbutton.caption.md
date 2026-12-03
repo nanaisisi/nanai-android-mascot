@@ -8,7 +8,6 @@
 
 実装コードに「resettodefaultbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-general-part2.ts:160` `resource: "resettodefaultbutton.caption",`

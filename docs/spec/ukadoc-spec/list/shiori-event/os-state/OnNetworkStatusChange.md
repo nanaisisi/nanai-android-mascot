@@ -8,7 +8,6 @@
 
 実装コードに「OnNetworkStatusChange」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:125` `NETWORK_STATUS_CHANGE: "OnNetworkStatusChange",`

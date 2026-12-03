@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteICal_SSLInfo」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:231` `EXECUTE_ICAL_SSL_INFO: "OnExecuteICal_SSLInfo",`

@@ -118,7 +118,6 @@ function goFromDetailToList() {
 
 The method you choose will depend on the use case. The dynamic list item requires less repeated CSS, but more manual JavaScript cleanup.
 
-
 ### Step 3: Fix Aspect Ratio "Stretching"
 
 By default, the browser cross-fades the old and new snapshots within a group that stretches to fit both. If you are transitioning text, set the width of the text element to `fit-content` on both the old and new views, so that the transitioned element's aspect ratio is stable.

@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteWebSocket_SSLInfo」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:243` `EXECUTE_WEBSOCKET_SSL_INFO: "OnExecuteWebSocket_SSLInfo",`

@@ -8,7 +8,6 @@
 
 実装コードに「system.memory.」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property.rs:94` `if q.starts_with("system.memory.") {`

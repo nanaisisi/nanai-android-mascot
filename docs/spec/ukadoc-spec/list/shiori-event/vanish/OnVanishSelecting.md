@@ -8,7 +8,6 @@
 
 実装コードに「OnVanishSelecting」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:84` `VANISH_SELECTING: "OnVanishSelecting",`

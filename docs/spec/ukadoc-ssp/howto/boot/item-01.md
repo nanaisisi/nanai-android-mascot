@@ -8,7 +8,6 @@
 
 アプリ起動、前回終了位置・ゴーストの自動復元、常駐通知連携。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/ffi/builder.rs:72` `pub fn on_boot() -> Self {`

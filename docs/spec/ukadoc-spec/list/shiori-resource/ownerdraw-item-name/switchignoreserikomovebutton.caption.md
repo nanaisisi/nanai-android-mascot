@@ -8,7 +8,6 @@
 
 実装コードに「switchignoreserikomovebutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-switches.ts:93` `resource: "switchignoreserikomovebutton.caption",`

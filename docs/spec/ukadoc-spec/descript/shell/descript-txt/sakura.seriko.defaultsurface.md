@@ -8,7 +8,6 @@
 
 未確認・未実装。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/descript_parser/types.rs:206` `/// Sakura側デフォルトサーフィスID (`sakura.seriko.defaultsurface`)`

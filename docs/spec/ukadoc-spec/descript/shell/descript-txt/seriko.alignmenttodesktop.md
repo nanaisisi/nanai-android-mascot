@@ -6,7 +6,6 @@
 
 実装コード内に「seriko.alignmenttodesktop」は検出されませんでした。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/descript_parser.rs:193` `/// デスクトップ位置揃え設定 (`seriko.alignmenttodesktop`)`

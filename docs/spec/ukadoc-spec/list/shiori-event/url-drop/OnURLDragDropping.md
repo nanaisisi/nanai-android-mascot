@@ -8,7 +8,6 @@
 
 実装コードに「OnURLDragDropping」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:93` `URL_DRAG_DROPPING: "OnURLDragDropping",`

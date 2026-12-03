@@ -441,5 +441,18 @@ export function frontendLog(message: string, level = "info") {
 	}
 }
 
+/**
+ * Android モバイル環境で触覚フィードバック（Haptics）を実行する
+ */
+export async function triggerHapticFeedback(
+	style: "light" | "medium" | "heavy" = "light",
+): Promise<void> {
+	if (!isTauriAvailable() || !isAndroidMobile()) return;
+	try {
+		const { impactFeedback } = await import("@tauri-apps/plugin-haptics");
+		await impactFeedback(style);
+	} catch (_e) {}
+}
+
 (globalThis as unknown as Record<string, unknown>).__NANAI_IPC_QUEUE_STATS__ =
 	ipcQueueStats;

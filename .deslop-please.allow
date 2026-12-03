@@ -1,9 +1,6 @@
 # Existing architectural debt suppressed by `deslop-please --allow`.
 # Fixing an entry here never fails CI; new issues not listed here fail.
 module-cycle nanai-android-mascot/ui/ts/core,nanai-android-mascot/ui/ts/ghost,nanai-android-mascot/ui/ts/surface,nanai-android-mascot/ui/ts/ui
-module-cycle nanai-android-mascot/ui/ts/ui/modal,nanai-android-mascot/ui/ts/ui/modal-explorer,nanai-android-mascot/ui/ts/ui/modal-ghost-handlers,nanai-android-mascot/ui/ts/ui/modal-settings-handlers
-module-cycle nanai_vfs::mock::queries,nanai_vfs::mock::vfs_trait
-tangle nanai-android-mascot/ui/ts/ui/modal-explorer/setupExplorerListeners,nanai-android-mascot/ui/ts/ui/modal-ghost-handlers/ModalGhostHandlers,nanai-android-mascot/ui/ts/ui/modal-settings-handlers/ModalSettingsHandlers,nanai-android-mascot/ui/ts/ui/modal/ModalManager
 field-leak nanai-android-mascot/ui/ts/ghost/ghost/GhostController::currentGhost
 field-leak nanai-android-mascot/ui/ts/ghost/ghost/GhostController::sendShioriEvent
 field-leak nanai-android-mascot/ui/ts/ghost/ghost/GhostController::stopSecondChangeTimer

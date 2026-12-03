@@ -53,6 +53,7 @@
 		]
 	},
 	"plugins": {
+		"cli": {},
 		"deep-link": {
 			"desktop": {
 				"schemes": ["ukagaka", "ghost", "sstp"]

@@ -14,3 +14,4 @@
 | [tray-origin-ssp-comparison.md](./tray-origin-ssp-comparison.md)                                       | システムトレイメニューの起点位置と SSP / 伺かとの挙動比較           |
 | [window-and-ghost-preloading-architecture.md](./window-and-ghost-preloading-architecture.md)           | 事前ロード（Preload）改善計画および設計方針                         |
 | [window-display-and-interaction-status-summary.md](./window-display-and-interaction-status-summary.md) | ウインドウ表示・インタラクション改善進捗まとめ (Status Summary)     |
+| [windows-taskbar-and-preview-spec.md](./windows-taskbar-and-preview-spec.md)                           | Windows タスクバー表示・プレビュー仕様書                            |

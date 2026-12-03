@@ -39,6 +39,7 @@
 | [android-overlay-and-service-spec/index.md](../nam-spec/platform/android-overlay-and-service-spec/index.md)                      | 確定仕様 | Android システムオーバーレイおよび ForegroundService 常駐仕様 |
 | [android-unified-overlay.md](../nam-spec/android-unified-overlay.md)                                                             | 機能仕様 | Android 全キャラ単一ウインドウ統合表示（opt-in）              |
 | [ssp-windows-taskbar-jumplist-spec.md](../developer/window-and-shell/ssp-windows-taskbar-jumplist-spec.md)                       | 確定仕様 | Windows タスクバー JumpList 仕様                              |
+| [windows-taskbar-and-preview-spec.md](../developer/window-and-shell/windows-taskbar-and-preview-spec.md)                         | 暫定仕様 | Windows タスクバー表示・プレビュー仕様（`#270`）              |
 | [system-tray-troubleshooting-and-architecture.md](../developer/window-and-shell/system-tray-troubleshooting-and-architecture.md) | 確定仕様 | システムトレイ構成・トラブルシューティング                    |
 
 ---
@@ -72,6 +73,7 @@
 | [explorer/index.md](../ssp-spec/external-specs/explorer/index.md)                        | 詳細仕様         | エクスプローラ機能仕様                     |
 | [balloon-dpi-scaling-spec.md](../developer/balloon-and-menu/balloon-dpi-scaling-spec.md) | 確定仕様         | バルーン DPI スケーリング仕様              |
 | [license-display-study.md](../proposals/studies/license-display-study.md)                | 検討案（未決定） | ライセンス表示モーダル・配布統合方針の検討 |
+| [calendar-enhancement-study.md](../proposals/studies/calendar-enhancement-study.md)      | 検討案（未決定） | カレンダー専用ウィンドウ化・機能強化の検討 |
 
 ---
 

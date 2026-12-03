@@ -3,15 +3,15 @@
  * @brief Lifecycle and state management actions for VirtualWindow
  */
 
-import type { VirtualWindow } from "./class.js";
+import type { VirtualWindowContext } from "../types.js";
 
-export function setTitle(win: VirtualWindow, title: string) {
+export function setTitle(win: VirtualWindowContext, title: string) {
 	if (win.titleElement) {
 		win.titleElement.textContent = title;
 	}
 }
 
-export function toggleMinimize(win: VirtualWindow) {
+export function toggleMinimize(win: VirtualWindowContext) {
 	if (win.isMinimized) {
 		win.restore();
 	} else {
@@ -19,7 +19,7 @@ export function toggleMinimize(win: VirtualWindow) {
 	}
 }
 
-export function minimize(win: VirtualWindow) {
+export function minimize(win: VirtualWindowContext) {
 	if (win.isMinimized) return;
 	win.isMinimized = true;
 	win.element.classList.add("is-minimized");
@@ -29,7 +29,7 @@ export function minimize(win: VirtualWindow) {
 	}
 }
 
-export function restore(win: VirtualWindow) {
+export function restore(win: VirtualWindowContext) {
 	if (win.isMinimized) {
 		win.isMinimized = false;
 		win.element.classList.remove("is-minimized");
@@ -50,7 +50,7 @@ export function restore(win: VirtualWindow) {
 	}
 }
 
-export function toggleMaximize(win: VirtualWindow) {
+export function toggleMaximize(win: VirtualWindowContext) {
 	if (win.isMaximized) {
 		win.restore();
 	} else {
@@ -58,7 +58,7 @@ export function toggleMaximize(win: VirtualWindow) {
 	}
 }
 
-export function maximize(win: VirtualWindow) {
+export function maximize(win: VirtualWindowContext) {
 	if (win.isMinimized) {
 		win.restore();
 	}
@@ -76,7 +76,7 @@ export function maximize(win: VirtualWindow) {
 	win.element.style.height = "100%";
 }
 
-export function togglePin(win: VirtualWindow) {
+export function togglePin(win: VirtualWindowContext) {
 	win.isPinned = !win.isPinned;
 	if (win.isPinned) {
 		win.element.classList.add("is-pinned");
@@ -87,7 +87,7 @@ export function togglePin(win: VirtualWindow) {
 }
 
 export function clampToViewport(
-	win: VirtualWindow,
+	win: VirtualWindowContext,
 	viewportWidth?: number,
 	viewportHeight?: number,
 ) {
@@ -123,17 +123,17 @@ export function clampToViewport(
 	win.element.style.top = `${Math.max(0, curY)}px`;
 }
 
-export function show(win: VirtualWindow) {
+export function show(win: VirtualWindowContext) {
 	win.isVisible = true;
 	win.element.style.display = "block";
 	win.manager.bringToFront(win);
 }
 
-export function hide(win: VirtualWindow) {
+export function hide(win: VirtualWindowContext) {
 	win.isVisible = false;
 	win.element.style.display = "none";
 }
 
-export function close(win: VirtualWindow) {
+export function close(win: VirtualWindowContext) {
 	win.manager.removeWindow(win.scopeId);
 }

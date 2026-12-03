@@ -95,6 +95,14 @@ pub fn run() {
                 for arg in args.iter().skip(1) {
                     if commands::web::is_ukagaka_uri(arg) {
                         let _ = commands::web::process_ukagaka_uri(app, arg);
+                    } else if let Some(nar_path) = commands::web::extract_local_nar_path(arg) {
+                        let app_handle = app.clone();
+                        tauri::async_runtime::spawn(async move {
+                            let _ = commands::install::install_ghost_archive(
+                                nar_path, None, app_handle,
+                            )
+                            .await;
+                        });
                     }
                 }
                 if let Some(win) = app.get_webview_window("subchar_window_0") {

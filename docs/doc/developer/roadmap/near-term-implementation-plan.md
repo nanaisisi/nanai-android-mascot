@@ -62,9 +62,9 @@
 
 - **目的**: OS 上で `.nar` ファイルを Nanai からも直接開けるようにしつつ、既に SSP 等を利用している環境の既定設定を尊重する。
 - **主な作業**:
-  - [ ] Windows（`tauri.conf.json` の `fileAssociations` / NSIS フック）および Android（`AndroidManifest.xml` の `intent-filter`）へ `.nar` 拡張子・MIME の受け口を追加する
-  - [ ] **SSP 優先の関連付け方針**: Windows で既に SSP や他ベースウェアが `.nar` の既定アプリとして関連付けられている場合は勝手に上書きせず（SSP を優先）、未関連付け時の登録または「プログラムから開く（Open With）」候補としての登録・インストーラー／設定での任意選択にとどめる
-  - [ ] 起動引数やシングルインスタンス通知・Android Intent 経由で渡された `.nar` ファイルパス／URI を既存のゴースト／バルーン取り込み処理へ接続する
+  - [x] Windows（`tauri.conf.json` / NSIS フック [hooks.nsh](../../../../src-tauri/windows/hooks.nsh)）および Android（`AndroidManifest.xml` の `intent-filter`）へ `.nar` 拡張子・MIME の受け口を追加する
+  - [x] **SSP 優先の関連付け方針**: Windows で既に SSP や他ベースウェアが `.nar` の既定アプリとして関連付けられている場合は勝手に上書きせず（SSP を優先）、未関連付け時の登録または「プログラムから開く（Open With）」候補としての登録・インストーラー／設定での任意選択にとどめる
+  - [x] 起動引数やシングルインスタンス通知・Android Intent 経由で渡された `.nar` ファイルパス／URI を既存のゴースト／バルーン取り込み処理へ接続する（Android 実機・NSIS 実機確認は Phase 4 QA で検証）
 
 ---
 

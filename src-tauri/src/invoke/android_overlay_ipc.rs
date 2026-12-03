@@ -472,12 +472,25 @@ pub(crate) async fn dispatch_overlay_command(
             call_service_hide_subchar(scope_id)?;
             Ok(Value::Null)
         }
-        "show_loading_banner_window"
-        | "hide_loading_banner_window"
-        | "set_character_scale"
-        | "reset_character_positions"
-        | "reset_balloon_positions"
-        | "set_balloon_offset" => Ok(Value::Null),
+        "show_loading_banner_window" | "hide_loading_banner_window" => Ok(Value::Null),
+        "set_character_scale" => {
+            let scale_percent: Option<u32> = parse_opt_arg(&args, "scale_percent")
+                .or_else(|| parse_opt_arg(&args, "scalePercent"));
+            let scale: Option<f64> = parse_opt_arg(&args, "scale");
+            to_json(
+                commands::window::character_scale::set_character_scale(
+                    app_handle.clone(),
+                    scale_percent,
+                    scale_percent,
+                    scale_percent,
+                    scale,
+                )
+                .await,
+            )
+        }
+        "reset_character_positions" | "reset_balloon_positions" | "set_balloon_offset" => {
+            Ok(Value::Null)
+        }
         "minimize_app" => {
             call_service_hide_overlay()?;
             to_json(commands::window::lifecycle::minimize_app(app_handle.clone()).await)

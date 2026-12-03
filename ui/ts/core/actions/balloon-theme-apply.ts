@@ -92,6 +92,9 @@ export function applyBalloonScale(
 			String(percent);
 		(manager.app as { saveSettings?: () => void }).saveSettings?.();
 	}
+	try {
+		localStorage.setItem("nanai_balloon_scale", String(percent));
+	} catch (_e) {}
 
 	if (typeof document !== "undefined") {
 		const root = document.documentElement;
@@ -144,6 +147,7 @@ export function applyBalloonScale(
 		}
 	}
 
+	(manager.app as { syncMenuGhosts?: () => void })?.syncMenuGhosts?.();
 	if (manager.app?.showBalloon) {
 		manager.app.showBalloon(`バルーン倍率を ${percent}% に変更しました`);
 		setTimeout(() => manager.app?.hideBalloon?.(), 1500);

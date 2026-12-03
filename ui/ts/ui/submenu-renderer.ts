@@ -27,12 +27,38 @@ export interface SubmenuRenderOptions {
 	skipDirectInvoke?: boolean;
 	hasSyncedBalloons?: boolean;
 	hasSyncedShells?: boolean;
+	currentShellScale?: number;
+	currentBalloonScale?: number;
 	dispatchSubmenuAction: (action: string, payload?: unknown) => void;
 }
 
 /**
  * サブメニューの内容を描画するレンダラ
  */
+function readSavedScalePercent(
+	settingKey: "shellScale" | "balloonScale",
+	legacyKey: string,
+): number {
+	try {
+		const rawSettings = localStorage.getItem("nanai-android-mascot-settings");
+		if (rawSettings) {
+			const parsed = JSON.parse(rawSettings) as Record<string, unknown>;
+			const val = parsed?.[settingKey];
+			if (val !== undefined && val !== null && val !== "") {
+				const n = parseInt(String(val), 10);
+				if (Number.isFinite(n) && n > 0) return n;
+			}
+		}
+		const saved =
+			localStorage.getItem(legacyKey) || localStorage.getItem(settingKey);
+		if (saved) {
+			const n = parseInt(saved, 10);
+			if (Number.isFinite(n) && n > 0) return n;
+		}
+	} catch (_e) {}
+	return 100;
+}
+
 export function renderSubmenuContent({
 	currentSubmenuType,
 	cachedGhosts,
@@ -49,6 +75,8 @@ export function renderSubmenuContent({
 	skipDirectInvoke = false,
 	hasSyncedBalloons = false,
 	hasSyncedShells = false,
+	currentShellScale,
+	currentBalloonScale,
 	dispatchSubmenuAction,
 }: SubmenuRenderOptions) {
 	const container =
@@ -375,15 +403,10 @@ export function renderSubmenuContent({
 		currentSubmenuType === "ghost-scale-root" ||
 		currentSubmenuType === "ghost-scale"
 	) {
-		let currentScale = 100;
-		try {
-			const saved =
-				localStorage.getItem("nanai_shell_scale") ||
-				localStorage.getItem("shellScale");
-			if (saved) {
-				currentScale = parseInt(saved, 10) || 100;
-			}
-		} catch (_e) {}
+		const currentScale =
+			typeof currentShellScale === "number" && currentShellScale > 0
+				? currentShellScale
+				: readSavedScalePercent("shellScale", "nanai_shell_scale");
 
 		const otherBtn = document.createElement("button");
 		otherBtn.type = "button";
@@ -416,15 +439,10 @@ export function renderSubmenuContent({
 			container.appendChild(btn);
 		});
 	} else if (currentSubmenuType === "balloon-scale") {
-		let currentBalloonScale = 100;
-		try {
-			const saved =
-				localStorage.getItem("nanai_balloon_scale") ||
-				localStorage.getItem("balloonScale");
-			if (saved) {
-				currentBalloonScale = parseInt(saved, 10) || 100;
-			}
-		} catch (_e) {}
+		const resolvedBalloonScale =
+			typeof currentBalloonScale === "number" && currentBalloonScale > 0
+				? currentBalloonScale
+				: readSavedScalePercent("balloonScale", "nanai_balloon_scale");
 
 		const otherBtn = document.createElement("button");
 		otherBtn.type = "button";
@@ -442,7 +460,7 @@ export function renderSubmenuContent({
 
 		const balloonScales = [200, 150, 125, 100, 75, 50];
 		balloonScales.forEach((pct) => {
-			const isCurrent = pct === currentBalloonScale;
+			const isCurrent = pct === resolvedBalloonScale;
 			const btn = document.createElement("button");
 			btn.type = "button";
 			btn.className = `menu-item${isCurrent ? " is-current" : ""}`;

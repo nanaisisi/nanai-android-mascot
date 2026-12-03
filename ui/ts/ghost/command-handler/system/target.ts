@@ -3,7 +3,11 @@
  * @brief メールチェック・時刻同期・エクスプローラー/ファイルオープンハンドラ
  */
 
-import { invoke, isTauriAvailable } from "../../../core/tauri-helper.js";
+import {
+	invoke,
+	isTauriAvailable,
+	openExternalUrl,
+} from "../../../core/tauri-helper.js";
 
 export async function handleBiffCommand(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
@@ -111,9 +115,7 @@ export async function handleOpenSystemTarget(
 
 		case "browser": {
 			if (pathOrParam && /^https?:\/\//i.test(pathOrParam)) {
-				if (typeof globalThis !== "undefined" && globalThis.open) {
-					globalThis.open(pathOrParam, "_blank", "noopener,noreferrer");
-				}
+				await openExternalUrl(pathOrParam);
 			}
 			break;
 		}
@@ -149,9 +151,7 @@ export async function handleOpenSystemTarget(
 			const helpUrl = pathOrParam
 				? `https://ukatech.shillest.net/ukadoc-ssp/${encodeURIComponent(pathOrParam)}`
 				: "https://ukatech.shillest.net/ukadoc-ssp/";
-			if (typeof globalThis !== "undefined" && globalThis.open) {
-				globalThis.open(helpUrl, "_blank", "noopener,noreferrer");
-			}
+			await openExternalUrl(helpUrl);
 			break;
 		}
 

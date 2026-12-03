@@ -4,7 +4,9 @@ import { test } from "vitest";
 globalThis.window = globalThis as unknown as Window & typeof globalThis;
 
 import {
+	confirmAppDialog,
 	convertFileSrc,
+	copyTextToClipboard,
 	emit,
 	getCurrentWindowPosition,
 	invoke,
@@ -14,7 +16,12 @@ import {
 	isWindowsDesktop,
 	listen,
 	moveCurrentWindowBy,
+	openExternalUrl,
+	sendAppNotification,
+	showAppMessageDialog,
 	startDraggingWindow,
+	triggerNotificationHaptic,
+	triggerSelectionHaptic,
 } from "../ui/ts/core/tauri-helper.js";
 
 test("convertFileSrc covers empty path, Tauri available, protocol startsWith branches, and fallback normalization", async () => {
@@ -205,4 +212,66 @@ test("invoke, listen, emit, moveCurrentWindowBy, getCurrentWindowPosition, and i
 
 	delete tauriGlobal.__TAURI_INTERNALS__;
 	assert.ok(true);
+});
+
+test("plugin wrapper helpers fallback safely in non-Tauri environments", async () => {
+	const origConfirm = globalThis.confirm;
+	const origAlert = globalThis.alert;
+	const origOpen = globalThis.open;
+	const origClipboard = Object.getOwnPropertyDescriptor(
+		globalThis,
+		"navigator",
+	);
+
+	try {
+		delete (globalThis as unknown as Record<string, unknown>)
+			.__TAURI_INTERNALS__;
+		delete (globalThis as unknown as Record<string, unknown>).__TAURI__;
+
+		globalThis.confirm = () => false;
+		assert.equal(await confirmAppDialog("確認?"), false);
+		globalThis.confirm = () => true;
+		assert.equal(await confirmAppDialog("確認?"), true);
+
+		let alerted = "";
+		globalThis.alert = (msg?: unknown) => {
+			alerted = String(msg ?? "");
+		};
+		await showAppMessageDialog("通知メッセージ");
+		assert.equal(alerted, "通知メッセージ");
+
+		let openedUrl = "";
+		globalThis.open = ((url?: string | URL) => {
+			openedUrl = String(url ?? "");
+			return null;
+		}) as typeof globalThis.open;
+		assert.equal(await openExternalUrl(""), false);
+		assert.equal(await openExternalUrl("https://example.com"), true);
+		assert.equal(openedUrl, "https://example.com");
+
+		let copied = "";
+		Object.defineProperty(globalThis, "navigator", {
+			configurable: true,
+			value: {
+				clipboard: {
+					writeText: async (t: string) => {
+						copied = t;
+					},
+				},
+			},
+		});
+		assert.equal(await copyTextToClipboard("hello"), true);
+		assert.equal(copied, "hello");
+
+		assert.equal(await sendAppNotification("title", "body"), false);
+		await triggerNotificationHaptic("success");
+		await triggerSelectionHaptic();
+	} finally {
+		globalThis.confirm = origConfirm;
+		globalThis.alert = origAlert;
+		globalThis.open = origOpen;
+		if (origClipboard) {
+			Object.defineProperty(globalThis, "navigator", origClipboard);
+		}
+	}
 });

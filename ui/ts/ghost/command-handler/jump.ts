@@ -1,4 +1,8 @@
-import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
+import {
+	invoke,
+	isTauriAvailable,
+	openExternalUrl,
+} from "../../core/tauri-helper.js";
 
 export async function handleJumpCommand(
 	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
@@ -16,8 +20,8 @@ export async function handleJumpCommand(
 			if (destination.startsWith("file://") && isTauriAvailable()) {
 				const filePath = destination.replace(/^file:\/\/\/?/i, "");
 				await invoke("open_path", { path: filePath });
-			} else if (typeof globalThis !== "undefined" && globalThis.open) {
-				globalThis.open(destination, "_blank", "noopener,noreferrer");
+			} else {
+				await openExternalUrl(destination);
 			}
 		} catch (err) {
 			console.warn(

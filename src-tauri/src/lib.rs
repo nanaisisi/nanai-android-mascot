@@ -81,11 +81,7 @@ pub fn run() {
         if !boot_unlock {
             builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
                 for arg in args.iter().skip(1) {
-                    let lower = arg.to_ascii_lowercase();
-                    if lower.starts_with("ukagaka://")
-                        || lower.starts_with("ghost://")
-                        || lower.starts_with("sstp://")
-                    {
+                    if commands::web::is_ukagaka_uri(arg) {
                         let _ = commands::web::process_ukagaka_uri(app, arg);
                     }
                 }

@@ -624,6 +624,13 @@ export async function parseSurfacesTextWithRust(
 }
 
 /**
+ * UKADOC 規定値に基づくスコープ別デフォルトサーフェス ID フォールバック
+ */
+export function defaultSurfaceIdFallback(scopeId: number): number {
+	return scopeId === 0 ? 0 : 10;
+}
+
+/**
  * `surfacetable.txt` から `__disabled` グループを除外した表示用グループ一覧を返す
  */
 export function getVisibleSurfaceTableGroups(

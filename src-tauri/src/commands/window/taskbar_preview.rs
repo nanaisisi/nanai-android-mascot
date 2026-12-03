@@ -335,6 +335,18 @@ mod win32 {
         for scope_id in 0..scope_count {
             let label = format!("subchar_window_{}", scope_id);
             let Some(win) = app_handle.get_webview_window(&label) else {
+                // まだ一度も表示（生成）されていないスコープでも、定義済み枠としてスペースを確保する
+                list.push((
+                    ScopePreviewRect {
+                        scope_id,
+                        x: 0,
+                        y: 0,
+                        width: 64,
+                        height: 120,
+                        visible: false,
+                    },
+                    None,
+                ));
                 continue;
             };
             let Ok(pos) = win.outer_position() else {
@@ -673,25 +685,6 @@ mod win32 {
             for pair in compacted.windows(2) {
                 let left_end = offset_x
                     + ((pair[0].x + pair[0].width - bounds.x) as f64 * scale).round() as i32;
-                let right_start = offset_x + ((pair[1].x - bounds.x) as f64 * scale).round() as i32;
-                let sep_x = (left_end + right_start) / 2;
-                if sep_x > 0 && sep_x < canvas_w {
-                    for py in pad_y..(canvas_h - pad_y) {
-                        let idx = (py * canvas_w + sep_x) as usize;
-                        if dst_pixels[idx] == 0 {
-                            dst_pixels[idx] = sep_color;
-                        }
-                    }
-                }
-            }
-        }
-
-        // キャラクター間のセパレート線（OS 背景の反対色）を描画
-        if compacted.len() >= 2 && canvas_h > 8 {
-            let sep_color = separator_line_premultiplied_argb();
-            let pad_y = (canvas_h / 12).clamp(4, 12);
-            for pair in compacted.windows(2) {
-                let left_end = offset_x + ((pair[0].x + pair[0].width - bounds.x) as f64 * scale).round() as i32;
                 let right_start = offset_x + ((pair[1].x - bounds.x) as f64 * scale).round() as i32;
                 let sep_x = (left_end + right_start) / 2;
                 if sep_x > 0 && sep_x < canvas_w {

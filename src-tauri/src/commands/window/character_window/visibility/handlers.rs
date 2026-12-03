@@ -185,6 +185,7 @@ async fn hide_character_window(
         let label = format!("subchar_window_{}", scope_id);
         if let Some(sub_win) = app_handle.get_webview_window(&label) {
             let _ = sub_win.hide();
+            crate::commands::window::taskbar_preview::invalidate_taskbar_preview(&app_handle);
         }
     }
     #[cfg(target_os = "android")]
@@ -263,6 +264,7 @@ pub(crate) async fn hide_extra_character_windows(
                 let _ = win.hide();
             }
         }
+        crate::commands::window::taskbar_preview::invalidate_taskbar_preview(&app_handle);
     }
     #[cfg(target_os = "android")]
     {

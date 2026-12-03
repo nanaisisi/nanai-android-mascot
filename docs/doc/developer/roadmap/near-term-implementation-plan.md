@@ -34,7 +34,7 @@
 - **目的**: アプリ内の著作権・サードパーティライセンス表示を最新化し、タスクバー・アプリ状態保存の不具合を解消する。
 - **主な作業**:
   - [x] `#282` [license-display-study.md](../../proposals/studies/license-display-study.md) の検討内容に沿い、ライセンス表示モーダルおよび同梱ファイル（`THIRD-PARTY-NOTICES.md` / `LICENSE-3RD-PARTY.html`）の内容を `npm run generate:licenses` で最新化する（新規追加した `tauri-plugin-updater` 等を含む）
-  - [ ] `#270` Save Taskbar App（タスクバー・ウィンドウ状態保存の不具合／改善）の修正と動作確認を行う（暫定仕様: [windows-taskbar-and-preview-spec.md](../window-and-shell/windows-taskbar-and-preview-spec.md)）
+  - [x] `#270` Save Taskbar App（タスクバー・連結プレビューの実装: [taskbar_preview.rs](../../../../src-tauri/src/commands/window/taskbar_preview.rs) / 仕様: [windows-taskbar-and-preview-spec.md](../window-and-shell/windows-taskbar-and-preview-spec.md) — Windows 実機での最終動作確認は Phase 4 QA で実施）
 
 ---
 

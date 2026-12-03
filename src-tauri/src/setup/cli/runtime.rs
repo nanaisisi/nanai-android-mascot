@@ -7,15 +7,24 @@ use tauri::Manager;
 use super::types::{StartupOptions, TimeShiftSpec, WindowModeOption};
 use crate::common::state::AppState;
 
-/// Run pre-GUI CLI modes (`--offline-tool`, `--offline-dump`, `--help`, `--version`).
+/// Run pre-GUI CLI modes (`--offline-tool`, `--offline-dump`, `--help`, `--version`, Scoop update).
 /// Returns `Some(exit_code)` when the process should exit immediately without starting Tauri GUI.
 pub fn handle_pre_gui_cli(opts: &StartupOptions) -> Option<i32> {
+    let is_scoop_update = (opts.check_update || opts.update) && is_scoop_managed_install();
     let will_exit = opts.offline_tool.kind.is_some()
         || opts.offline_dump.ghost_dir.is_some()
         || opts.help.is_some()
-        || opts.version;
+        || opts.version
+        || is_scoop_update;
     if will_exit {
         attach_parent_console_if_windows();
+    }
+
+    if is_scoop_update {
+        std::println!(
+            "Nanai Android Mascot is managed by Scoop. Run `scoop update nanai-android-mascot` to update."
+        );
+        return Some(0);
     }
 
     if opts.version {
@@ -32,6 +41,66 @@ pub fn handle_pre_gui_cli(opts: &StartupOptions) -> Option<i32> {
         return Some(super::help::handle_help_request(help));
     }
     None
+}
+
+fn is_scoop_path(path: &std::path::Path) -> bool {
+    let lower = path.to_string_lossy().to_ascii_lowercase();
+    lower.contains("\\scoop\\apps\\") || lower.contains("/scoop/apps/")
+}
+
+fn is_scoop_managed_install() -> bool {
+    std::env::current_exe()
+        .ok()
+        .is_some_and(|p| is_scoop_path(&p))
+}
+
+/// Handle `--check-update` / `--update` after Tauri `AppHandle` is initialized.
+pub fn handle_post_setup_cli_update(app_handle: tauri::AppHandle, opts: &StartupOptions) {
+    attach_parent_console_if_windows();
+    let do_install = opts.update;
+
+    tauri::async_runtime::spawn(async move {
+        let exit_code = if do_install {
+            match crate::commands::update::app_updater::download_and_install_app_update(
+                app_handle.clone(),
+            )
+            .await
+            {
+                Ok(true) => {
+                    std::println!("Update downloaded and installed.");
+                    0
+                }
+                Ok(false) => {
+                    std::println!("Already up to date.");
+                    0
+                }
+                Err(e) => {
+                    std::eprintln!("Update failed: {e}");
+                    1
+                }
+            }
+        } else {
+            match crate::commands::update::app_updater::check_app_update(app_handle.clone()).await {
+                Ok(info) if info.available => {
+                    std::println!(
+                        "Update available: {} -> {}",
+                        info.current_version,
+                        info.version.as_deref().unwrap_or("unknown")
+                    );
+                    0
+                }
+                Ok(info) => {
+                    std::println!("Up to date ({}).", info.current_version);
+                    0
+                }
+                Err(e) => {
+                    std::eprintln!("Update check failed: {e}");
+                    1
+                }
+            }
+        };
+        app_handle.exit(exit_code);
+    });
 }
 
 #[cfg(target_os = "windows")]

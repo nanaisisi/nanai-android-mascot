@@ -129,6 +129,8 @@ pub struct StartupOptions {
     pub ghosts: Vec<String>,
     pub help: Option<HelpRequest>,
     pub version: bool,
+    pub check_update: bool,
+    pub update: bool,
     pub ukagaka_links: Vec<String>,
     pub install_nars: Vec<String>,
     pub ssf_files: Vec<String>,
@@ -149,6 +151,8 @@ impl StartupOptions {
         self.ghosts.clear();
         self.help = None;
         self.version = false;
+        self.check_update = false;
+        self.update = false;
         self.ukagaka_links.clear();
         self.install_nars.clear();
         self.ssf_files.clear();

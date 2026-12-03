@@ -52,9 +52,9 @@
 
 - **目的**: ターミナルや OS の実行ランチャーから短いコマンド名で起動・更新確認・適用を行えるようにする。
 - **主な作業**:
-  - [ ] Windows 通常版（NSIS インストーラー）での `App Paths` レジストリ登録やユーザー PATH 連携、および Scoop 版 `"bin"` エイリアス（例: `nanai`）によるコマンドエイリアス登録を整備する
-  - [ ] 起動引数（`--check-update` / `update` 等）のパースを追加し、通常版は `tauri-plugin-updater`、Scoop 配下では `scoop update` 案内または委譲を行う
-  - [ ] PowerShell インストーラー（`install.ps1`）の要否を判断し、提供する場合は `release.yml` へ組み込む
+  - [x] Windows 通常版（NSIS インストーラー [hooks.nsh](../../../../src-tauri/windows/hooks.nsh)）での `App Paths` レジストリ登録（`nam.exe` / `nanai.exe`）を整備する（Scoop 版 `"bin"` エイリアスは Step 4 バケット作成時に設定）
+  - [x] 起動引数（`--check-update` / `--update` / `update`）のパースを追加し、通常版は `tauri-plugin-updater`、Scoop 配下（`\scoop\apps\` 検出）では `scoop update` 案内を行う（[parser.rs](../../../../src-tauri/src/setup/cli/parser.rs), [runtime.rs](../../../../src-tauri/src/setup/cli/runtime.rs)）
+  - [x] PowerShell インストーラー（[install.ps1](../../../../install.ps1)）を作成し、[release.yml](../../../../.github/workflows/release.yml) のリリースアセットへ組み込む
 
 ---
 

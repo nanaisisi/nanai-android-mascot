@@ -15,6 +15,12 @@
   ${AndIf} $1 == ""
     WriteRegStr HKCU "Software\Classes\.nar" "" "NanaiAndroidMascot.nar"
   ${EndIf}
+
+  ; Register App Paths for CLI / Run dialog launch (`nam`, `nanai`)
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\nam.exe" "" "$INSTDIR\nam.exe"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\nam.exe" "Path" "$INSTDIR"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\nanai.exe" "" "$INSTDIR\nam.exe"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\nanai.exe" "Path" "$INSTDIR"
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL
@@ -24,4 +30,6 @@
   ${EndIf}
   DeleteRegValue HKCU "Software\Classes\.nar\OpenWithProgids" "NanaiAndroidMascot.nar"
   DeleteRegKey HKCU "Software\Classes\NanaiAndroidMascot.nar"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\nam.exe"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\nanai.exe"
 !macroend

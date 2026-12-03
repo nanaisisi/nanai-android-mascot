@@ -524,6 +524,30 @@ export async function showAppMessageDialog(
 }
 
 /**
+ * 外部 URL（https/http/mailto 等）を OS 標準ブラウザ / アプリで開く（tauri-plugin-opener 優先）
+ */
+export async function openExternalUrl(url: string): Promise<boolean> {
+	if (!url) return false;
+	if (isTauriAvailable()) {
+		try {
+			const { openUrl } = await import("@tauri-apps/plugin-opener");
+			await openUrl(url);
+			return true;
+		} catch (err) {
+			console.warn("openExternalUrl plugin fallback:", err);
+		}
+	}
+	if (
+		typeof globalThis !== "undefined" &&
+		typeof globalThis.open === "function"
+	) {
+		globalThis.open(url, "_blank", "noopener,noreferrer");
+		return true;
+	}
+	return false;
+}
+
+/**
  * OS 通知（tauri-plugin-notification）を送信する。
  * 権限未付与時は確認・リクエストを行い、失敗時や Web 環境ではフォールバックする。
  */

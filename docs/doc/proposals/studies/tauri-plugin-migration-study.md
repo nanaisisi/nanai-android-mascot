@@ -52,7 +52,7 @@
 | `single-instance` | Desktop | **移行済み** | `--bootunlock` 無効時のみ有効化し、起動引数 URI を転送。 | SSP 互換 Mutex（`fmo.rs`）は他ベースウェアとの相互検出用に維持。 |
 | `fs` | Desktop / Mobile | **配線済み** | `host-bridge.ts` からの利用経路を補完。 | 外部任意パスを読む場合は `fs:scope-*` または `persisted-scope` の設計が必要。 |
 | `cli` | Desktop | **配線整理済み** | `clap` との二重管理を将来的に統一するか判断。 | `--offline-dump` 等のプリ GUI 終了処理には `clap` 維持が必須。 |
-| `opener` | Desktop / Mobile | **導入済み** | GUI 起動後の URL / フォルダオープンで利用中。 | プリ GUI の `--help-url` は `std::process::Command` 維持。 |
+| `opener` | Desktop / Mobile | **導入・共通化済み** | GUI 起動後の URL（`openExternalUrl` 経由で `\![open,browser]` / `help` / `\q` ジャンプ対応）・フォルダオープンで利用中。 | プリ GUI の `--help-url` は `std::process::Command` 維持。 |
 | `dialog` | Desktop / Mobile | **導入・共通化済み** | ファイル選択に加え、`confirmAppDialog` / `showAppMessageDialog` を経由してバルーン切替・設定初期化等の確認ダイアログへ利用中。 | Android でのパス URI 解決は引き続き検証が必要。 |
 | `updater` | Desktop | **導入済み** | GitHub Releases 連携のアプリ自己更新で利用中。 | Microsoft Store 版や Scoop 版の無効化フラグ対応は別途検討。 |
 | `os` | Desktop / Mobile | **削除済み** | Rust `std::env::consts` と `tauri-helper.ts` で十分のため削除。 | 将来 JS 側で詳細な OS バージョン判定が必要になった場合のみ再導入。 |
@@ -66,7 +66,7 @@
 | `autostart` | Desktop | 設定モーダル & `desktop-features.html` 接続済み | **導入済み**: `enable()` / `disable()` / `isEnabled()` を UI トグルと双方向同期。 | 起動時オプション（最小化起動や前回ゴースト復元）との連携設計は必要に応じて拡張。 |
 | `notification` | Desktop / Mobile | `sendAppNotification` 共通ヘルパー導入済み | **導入済み**: `\![set,trayballoon,...]` およびサイレント更新検知時の OS 通知に利用。 | Android 常駐サービスの継続通知チャネルは Kotlin 側が必須。 |
 | `global-shortcut` | Desktop | WebView 内 `keydown` (`Ctrl+Shift+F10` / `F12`) | **要件次第**: 非フォーカス時にも座標リセットを受けたい場合のみ導入。 | 他アプリとのキー競合リスクがあるため、フォーカス時限定仕様なら現行維持が安全。 |
-| `persisted-scope` | Desktop / Mobile | `UserDataRoot` 配下アクセス | **併用検討**: `dialog` で選んだ外部フォルダへのアクセス権を永続化したい場合に有効。 | `fs` プラグインを JS 側から本格利用する場合にのみ意味を持つ。 |
+| `persisted-scope` | Desktop / Mobile | **導入済み** (`lib.rs` 登録) | **導入済み**: `dialog` で選んだ外部フォルダへの `fs` アクセス権を再起動後も自動永続化。 | `fs` スコープ拡張時の権限維持に有効。 |
 | `shell` | Desktop | `std::process::Command`（`shiori-host` 等） | **限定的**: JS 側から外部ツール・サイドカーを起動したい場合のみ。 | `shiori-host` 制御や `taskkill` は Rust 側維持が安全（URL/ファイル起動は `opener` を使用）。 |
 
 ### 3.3 「本当にやれないのか？」— 移行に強い制約・トレードオフがあるプラグイン

@@ -65,4 +65,87 @@ describe("SakuraCommandHandler - Dialog Commands", () => {
 			eventsSent.some((e) => e.ev === "closeDialog" && e.id === "SliderID"),
 		);
 	});
+
+	it("delegates inputbox, sliderinput, teachbox, communicatebox, and system dialog to balloon window in multi-window mode", async () => {
+		const origWindow = globalThis.window;
+		const origDoc = globalThis.document;
+		const origTauri = (globalThis as { __TAURI_INTERNALS__?: unknown })
+			.__TAURI_INTERNALS__;
+		const origLocation = globalThis.location;
+
+		const tauriCalls: Array<{ cmd: string; args: Record<string, unknown> }> =
+			[];
+		const shioriEvents: Array<{ ev: string; args: unknown[] }> = [];
+
+		globalThis.window = globalThis as unknown as Window & typeof globalThis;
+		Object.defineProperty(globalThis, "location", {
+			configurable: true,
+			value: { search: "", protocol: "http:", hostname: "localhost" },
+		});
+		globalThis.document = {
+			getElementById: () => null,
+			querySelectorAll: () => [],
+		} as unknown as Document;
+		(globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {
+			invoke: async (cmd: string, args?: unknown) => {
+				tauriCalls.push({ cmd, args: (args ?? {}) as Record<string, unknown> });
+				return null;
+			},
+			transformCallback: () => 0,
+		};
+
+		try {
+			const { SakuraCommandHandler } = await import(
+				"../../../../ui/ts/ghost/sakura-command-handler.js"
+			);
+			const handler = new SakuraCommandHandler({
+				app: {
+					elements: {},
+					ghostController: {
+						sendShioriEvent: async (ev: string, args: unknown[] = []) => {
+							shioriEvents.push({ ev, args });
+						},
+					},
+				},
+				currentScope: 0,
+			} as never);
+
+			await handler.runCommand(["open", "inputbox", "OnUser", "5000", "def"]);
+			await handler.runCommand(["open", "sliderinput", "Slider1", "--min=0"]);
+			await handler.runCommand(["open", "teachbox", "--text=hello"]);
+			await handler.runCommand(["open", "communicatebox", "initial"]);
+			await handler.runCommand(["open", "dialog", "color"]);
+			await handler.runCommand(["close", "inputbox", "OnUser"]);
+
+			const emittedMethods = tauriCalls
+				.filter(
+					(c) =>
+						c.cmd === "plugin:event|emit" &&
+						c.args.event === "balloon-dialog-command-0",
+				)
+				.map(
+					(c) => (c.args.payload as { method?: string } | undefined)?.method,
+				);
+
+			assert.ok(tauriCalls.some((c) => c.cmd === "show_balloon_window"));
+			assert.deepEqual(emittedMethods, [
+				"openInputBox",
+				"openSliderInput",
+				"openTeachBox",
+				"openCommunicateBox",
+				"openSystemDialog",
+				"closeInputBox",
+			]);
+			assert.ok(shioriEvents.some((e) => e.ev === "OnTeachStart"));
+		} finally {
+			globalThis.window = origWindow;
+			globalThis.document = origDoc;
+			(globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ =
+				origTauri;
+			Object.defineProperty(globalThis, "location", {
+				configurable: true,
+				value: origLocation,
+			});
+		}
+	});
 });

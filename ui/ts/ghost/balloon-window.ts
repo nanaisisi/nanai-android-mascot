@@ -3,6 +3,7 @@
  * @brief Nanai Android Mascot - 独立バルーンウィンドウ制御スクリプト
  */
 
+import { createModalDialogControllerInstance } from "../core/events/ui-bridge.js";
 import {
 	emit,
 	invoke,
@@ -588,6 +589,65 @@ export function initBalloonWindow() {
 			};
 		};
 		applyBalloonContentUpdate(ev.payload);
+	});
+
+	let balloonDialogController: Record<
+		string,
+		(...args: unknown[]) => unknown
+	> | null = null;
+	const getBalloonDialogController = () => {
+		if (!balloonDialogController) {
+			const textHost = document.getElementById("balloon-text");
+			const proxyApp = {
+				elements: {
+					balloonText: textHost,
+					keroBalloonText: textHost,
+				},
+				ghostController: {
+					sendShioriEvent: async (eventName: string, refs: unknown[] = []) => {
+						await emit("balloon-dialog-shiori-event", {
+							scopeId,
+							event: eventName,
+							refs,
+						});
+					},
+				},
+			};
+			balloonDialogController = createModalDialogControllerInstance({
+				app: proxyApp,
+				player: { currentScope: scopeId },
+			}) as Record<string, (...args: unknown[]) => unknown> | null;
+		}
+		return balloonDialogController;
+	};
+
+	void listen(`balloon-dialog-command-${scopeId}`, (event: unknown) => {
+		const payload = (
+			event as {
+				payload?: {
+					method?: string;
+					args?: unknown[];
+				};
+			}
+		)?.payload;
+		if (!payload?.method) return;
+		const controller = getBalloonDialogController();
+		const fn = controller?.[payload.method];
+		if (typeof fn === "function") {
+			void Promise.resolve(
+				fn.apply(controller, Array.isArray(payload.args) ? payload.args : []),
+			).finally(() => {
+				const targetBox = document.getElementById("balloon-box");
+				const targetText = document.getElementById("balloon-text");
+				if (targetText) {
+					targetText.scrollTop =
+						typeof targetText.scrollHeight === "number"
+							? targetText.scrollHeight
+							: 0;
+				}
+				updateBalloonScrollArrows(targetBox, targetText);
+			});
+		}
 	});
 
 	void listen("balloon-update", (event: unknown) => {

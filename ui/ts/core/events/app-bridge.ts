@@ -58,6 +58,7 @@ export interface AppFactories {
 	createInteractionManager: (app: unknown) => AppInteractionManager;
 	createSurfaceManager: () => AppSurfaceManager;
 	createModalManager: (app: unknown) => AppModalManager;
+	createModalDialogController?: (app: unknown, player: unknown) => unknown;
 }
 
 let registeredFactories: AppFactories | null = null;

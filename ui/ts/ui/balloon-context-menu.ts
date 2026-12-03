@@ -3,6 +3,7 @@
  * @brief バルーン専用コンテキストメニュー（ポップアップ UI）表示・制御モジュール
  */
 
+import { registerBalloonContextMenuHandler } from "../core/events/ui-bridge.js";
 import {
 	copyTextToClipboard,
 	emit,
@@ -195,3 +196,5 @@ export async function showBalloonContextMenu({
 		document.addEventListener("contextmenu", closeHandler);
 	}, 10);
 }
+
+registerBalloonContextMenuHandler(showBalloonContextMenu);

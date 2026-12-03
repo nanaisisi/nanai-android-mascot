@@ -8,13 +8,13 @@ import {
 	installGhostArchiveFile,
 	pickAndInstallGhostArchive,
 } from "../core/actions/ghost-install-action.js";
+import type { GhostAssets } from "../core/events/ui-bridge.js";
 import {
 	convertFileSrc,
 	invoke,
 	isAndroidMobile,
 	isTauriAvailable,
 } from "../core/tauri-helper.js";
-import type { GhostAssets } from "../ghost/ghost.js";
 import { setupExplorerListeners } from "./modal-explorer.js";
 import type {
 	AppModalTarget,

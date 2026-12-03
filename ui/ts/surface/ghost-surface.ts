@@ -11,6 +11,7 @@ import {
 	type CursorAssetData,
 	stopAnimatedCursor,
 } from "../core/cursor-animator.js";
+import { requestBalloonContextMenu } from "../core/events/ui-bridge.js";
 import {
 	convertFileSrc,
 	invoke,
@@ -18,7 +19,6 @@ import {
 	isOverlayWindow,
 	isTauriAvailable,
 } from "../core/tauri-helper.js";
-import { showBalloonContextMenu } from "../ui/balloon-context-menu.js";
 import {
 	updateCurrentGhostDisplay,
 	updateGhostCharacter,
@@ -111,7 +111,7 @@ export const ghostSurfaceMethods = {
 						(e: MouseEvent) => {
 							e.preventDefault();
 							e.stopPropagation();
-							void showBalloonContextMenu({
+							void requestBalloonContextMenu({
 								x: e.clientX || 100,
 								y: e.clientY || 100,
 								screenX: e.screenX,

@@ -12,7 +12,7 @@
   - [x] 起動時自動チェック・設定画面・サブメニュー・コマンドパレット・進捗ダイアログ実装（[updater.ts](../../../../ui/ts/core/app/updater.ts)）
   - [x] `release.yml` への `.sig` / `latest.json` 生成組み込み（[release.yml](../../../../.github/workflows/release.yml)）
   - [x] ローカルで `cargo tauri signer generate` を実行し、公開鍵（`TAURI_UPDATER_PUBKEY`）と秘密鍵（`TAURI_SIGNING_PRIVATE_KEY`）を GitHub Secrets / Variables へ登録する
-  - [ ] テストタグ（Pre-release または検証タグ）で `release.yml` の `.sig` / `latest.json` 生成を確認する
+  - [x] テストタグ（Pre-release または検証タグ）で `release.yml` の `.sig` / `latest.json` 生成を確認する（`v0.1.0` リリースにて生成を確認済み）
 
 ---
 

@@ -30,8 +30,9 @@
 
 現時点では非対応とし、公開規模の拡大や要望に応じて個別に着手する。詳細は [distribution-strategy.md](../release-and-ops/distribution-strategy.md) を参照。
 
-- **署名・SmartScreen 対策**:
+- **署名・証明書・SmartScreen 対策**:
   - [ ] Windows 向け商用コード署名証明書または OSS 向けコード署名（SignPath.io 等）の導入を検討する
+  - [ ] Android 向けリリース署名証明書（Keystore / アップロード鍵）の生成・安全なバックアップと GitHub Secrets（`ANDROID_KEYSTORE_*`）への登録・運用を整備する（Google Play 提出時は Play App Signing との鍵分離も検討）
 - **アプリストア系**:
   - [ ] **Microsoft Store**: MSIX（`windows.fullTrustProcess` 宣言と仮想化対応）または非パッケージ Win32 インストーラー提出、およびストア版向けビルドフラグでの `tauri-plugin-updater` 無効化を整備する
   - [ ] **Google Play**: AAB 提出、オーバーレイ権限等のストア審査説明準備、プレイポリシー整合確認を行う

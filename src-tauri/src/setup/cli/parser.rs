@@ -165,6 +165,10 @@ pub struct CliArgs {
     /// Set log level (off, error, warn, info, debug, trace)
     #[arg(long = "log-level", value_name = "LEVEL")]
     pub log_level: Option<String>,
+
+    /// Positional archive files (.nar) passed via file association or drag-and-drop
+    #[arg(value_name = "FILES")]
+    pub positional_files: Vec<String>,
 }
 
 /// Parse `std::env::args()` (skipping argv[0]).
@@ -242,6 +246,13 @@ fn convert_cli_args(cli: CliArgs) -> StartupOptions {
         }
     });
 
+    let mut install_nars = cli.install;
+    for raw in cli.positional_files {
+        if let Some(nar_path) = crate::commands::web::extract_local_nar_path(&raw) {
+            install_nars.push(nar_path);
+        }
+    }
+
     StartupOptions {
         options: boot_flags,
         fmo_name: cli.fmo_name,
@@ -251,7 +262,7 @@ fn convert_cli_args(cli: CliArgs) -> StartupOptions {
         help,
         version: cli.version,
         ukagaka_links: cli.ukagaka_link,
-        install_nars: cli.install,
+        install_nars,
         ssf_files: cli.ssf,
         window_mode,
         sstp_listen: cli.sstp_listen.as_deref().map(parse_sstp_listen),
@@ -522,5 +533,11 @@ mod tests {
         ]);
         assert_eq!(tool.offline_tool.kind, Some(OfflineToolKind::Nar));
         assert_eq!(tool.offline_tool.password.as_deref(), Some("secret"));
+    }
+
+    #[test]
+    fn test_parse_positional_nar_args() {
+        let opts = parse_args([r"C:\downloads\sample.nar", r"C:\downloads\ignore.txt"]);
+        assert_eq!(opts.install_nars, vec![r"C:\downloads\sample.nar"]);
     }
 }

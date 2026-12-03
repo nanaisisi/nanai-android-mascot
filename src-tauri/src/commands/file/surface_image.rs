@@ -156,6 +156,81 @@ pub fn load_surface_pna(
     Err(format!("PNA file not found for surface_id: {sid}"))
 }
 
+/// ゴースト/シェル/バルーン基準の相対画像ファイルを読み込み、Data URL として返す (\_b[path,...] 用)
+#[tauri::command]
+pub fn load_ghost_image(
+    ghost_path: Option<String>,
+    #[allow(non_snake_case)] ghostPath: Option<String>,
+    shell_name: Option<String>,
+    #[allow(non_snake_case)] shellName: Option<String>,
+    balloon_name: Option<String>,
+    #[allow(non_snake_case)] balloonName: Option<String>,
+    file: String,
+    app_handle: tauri::AppHandle<tauri::Wry>,
+) -> Result<Option<String>, String> {
+    let normalized = file
+        .trim()
+        .trim_matches('"')
+        .replace('\\', "/")
+        .trim_start_matches('/')
+        .to_string();
+    if normalized.is_empty()
+        || normalized
+            .split('/')
+            .any(|seg| seg == ".." || seg.contains(':'))
+    {
+        return Ok(None);
+    }
+
+    let gp = ghost_path.or(ghostPath).unwrap_or_default();
+    let sn = shell_name
+        .or(shellName)
+        .unwrap_or_else(|| "master".to_string());
+    let bn = balloon_name.or(balloonName);
+
+    let mut search_paths: Vec<PathBuf> = Vec::new();
+    if !gp.is_empty() {
+        let (base_gp, shell_dir, master_dir) = resolve_ghost_and_shell_dirs(&gp, &sn, &app_handle);
+        search_paths.push(base_gp.join("ghost").join("master").join(&normalized));
+        search_paths.push(base_gp.join(&normalized));
+        search_paths.push(shell_dir.join(&normalized));
+        search_paths.push(master_dir.join(&normalized));
+    }
+    if let Some(balloon) = bn
+        && !balloon.is_empty()
+        && let Ok(balloon_dir) =
+            crate::commands::shell::balloon::resolve_balloon_dir(&balloon, &app_handle)
+    {
+        search_paths.push(balloon_dir.join(&normalized));
+    }
+
+    for candidate in search_paths {
+        if let Some(target) = find_file_case_insensitive(&candidate)
+            && target.is_file()
+            && let Ok(bytes) = fs::read(&target)
+        {
+            let ext = target
+                .extension()
+                .and_then(|e| e.to_str())
+                .map(|s| s.to_lowercase())
+                .unwrap_or_default();
+            let mime = match ext.as_str() {
+                "png" => "image/png",
+                "jpg" | "jpeg" => "image/jpeg",
+                "gif" => "image/gif",
+                "webp" => "image/webp",
+                "bmp" => "image/bmp",
+                "svg" => "image/svg+xml",
+                _ => "application/octet-stream",
+            };
+            let b64 = base64::engine::general_purpose::STANDARD.encode(&bytes);
+            return Ok(Some(format!("data:{};base64,{}", mime, b64)));
+        }
+    }
+
+    Ok(None)
+}
+
 /// `.cur` / `.ani` / `.ico` 等のカーソルアセットをフレーム列（Data URL + ホットスポット + 待ち時間）として読み込む
 #[tauri::command]
 #[specta::specta]

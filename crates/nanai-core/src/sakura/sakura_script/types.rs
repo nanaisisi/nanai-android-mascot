@@ -226,6 +226,14 @@ pub enum SakuraToken {
     Command { command: String, args: Vec<String> },
     /// 選択肢マーカー / 箇条書き記号 (\![*])
     Marker,
+    /// バルーン内画像表示 (\_b[path,x,y,...] / \_b[path,inline,...])
+    BalloonImage {
+        path: String,
+        x: i32,
+        y: i32,
+        inline: bool,
+        options: Vec<String>,
+    },
     /// スクリプト終了 (\e)
     Halt,
 }

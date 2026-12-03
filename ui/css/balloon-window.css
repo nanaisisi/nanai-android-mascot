@@ -545,3 +545,19 @@ html[data-overlay="1"] .balloon-window-container {
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
+
+.balloon-inline-image {
+	display: inline-block;
+	vertical-align: middle;
+	max-width: 100%;
+	height: auto;
+	pointer-events: none;
+}
+
+.balloon-pos-image {
+	position: absolute;
+	max-width: 100%;
+	height: auto;
+	pointer-events: none;
+	z-index: 1;
+}

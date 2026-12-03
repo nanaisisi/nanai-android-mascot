@@ -3,7 +3,7 @@
  * @brief InternalWindowManager class for managing multiple VirtualWindows
  */
 
-import type { VirtualWindowOptions } from "./types.js";
+import type { VirtualWindowContext, VirtualWindowOptions } from "./types.js";
 import { VirtualWindow } from "./virtual-window.js";
 
 export class InternalWindowManager {
@@ -66,7 +66,7 @@ export class InternalWindowManager {
 		return this.windows.get(this.activeWindowId) || null;
 	}
 
-	bringToFront(win: VirtualWindow) {
+	bringToFront(win: VirtualWindowContext) {
 		this.highestZIndex++;
 		const baseZ = win.isPinned
 			? this.highestZIndex + this.pinnedZIndexOffset

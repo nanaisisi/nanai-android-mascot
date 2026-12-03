@@ -11,8 +11,8 @@ pub mod types;
 #[cfg(test)]
 mod tests;
 
-pub use parser::{is_parts_name, parse_surface_table};
-pub use types::{SurfTableEntry, SurfTableGroup, SurfaceTable};
+pub use parser::parse_surface_table;
+pub use types::{SurfTableEntry, SurfTableGroup, SurfaceTable, is_parts_name};
 
 impl SurfaceTable {
     /// テキスト内容から `surfacetable.txt` をパースする

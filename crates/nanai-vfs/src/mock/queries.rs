@@ -36,7 +36,7 @@ impl MockVfs {
 
     /// 大小文字を区別せず、自動文字コード判定（Shift_JIS / UTF-8）を行いテキストを取得
     pub fn read_text(&self, path: &str) -> Result<String, io::Error> {
-        let bytes = self.read_binary(path)?;
+        let bytes = Self::read_binary(self, path)?;
         let (decoded, _) = detect_and_decode(&bytes);
         Ok(decoded)
     }

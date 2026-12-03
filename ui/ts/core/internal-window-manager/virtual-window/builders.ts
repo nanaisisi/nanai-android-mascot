@@ -3,10 +3,12 @@
  * @brief DOM builders for VirtualWindow title bar and resize handles
  */
 
-import type { VirtualWindowResizeDirection } from "../types.js";
-import type { VirtualWindow } from "./class.js";
+import type {
+	VirtualWindowContext,
+	VirtualWindowResizeDirection,
+} from "../types.js";
 
-export function buildTitleBar(win: VirtualWindow) {
+export function buildTitleBar(win: VirtualWindowContext) {
 	const bar = document.createElement("div");
 	bar.className = "virtual-window-titlebar";
 
@@ -81,7 +83,7 @@ export function buildTitleBar(win: VirtualWindow) {
 	win.element.appendChild(bar);
 }
 
-export function buildResizeHandles(win: VirtualWindow) {
+export function buildResizeHandles(win: VirtualWindowContext) {
 	const directions: VirtualWindowResizeDirection[] = [
 		"n",
 		"s",

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it, vi } from "vitest";
 import { handleMenuActionImpl } from "../../ui/ts/core/actions/menu-action-dispatcher.js";
-import { eventMethods } from "../../ui/ts/core/app-events.js";
+import { eventMethods } from "../../ui/ts/core/app/app-events.js";
 import {
 	resetPartTracking,
 	trackPartTransition,

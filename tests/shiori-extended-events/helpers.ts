@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import { eventMethods } from "../../ui/ts/core/app-events.js";
+import { eventMethods } from "../../ui/ts/core/app/app-events.js";
 import type { LifecycleContext } from "../../ui/ts/ghost/shiori-notify/ghost-lifecycle/lifecycle-events.js";
 import { shioriNotifyMethods } from "../../ui/ts/ghost/shiori-notify.js";
 

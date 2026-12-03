@@ -1,4 +1,9 @@
-import { invoke, isTauriAvailable, listen } from "../tauri-helper.js";
+import {
+	invoke,
+	isTauriAvailable,
+	listen,
+	sendAppNotification,
+} from "../tauri-helper.js";
 
 export interface AppUpdateInfo {
 	available: boolean;
@@ -247,8 +252,17 @@ export async function checkAppUpdate(
 
 		const info = await invoke<AppUpdateInfo>("check_app_update");
 		if (info.available) {
-			if (modalManager) {
+			if (modalManager && !silent) {
 				showUpdateAvailableDialog(modalManager, info);
+			} else {
+				const nextVer = info.version ? `v${info.version}` : "最新版";
+				void sendAppNotification(
+					"NAM アップデート",
+					`新しいバージョン ${nextVer} が利用可能です。`,
+				);
+				if (modalManager) {
+					showUpdateAvailableDialog(modalManager, info);
+				}
 			}
 		} else if (!silent) {
 			modalManager?.showNotification?.(

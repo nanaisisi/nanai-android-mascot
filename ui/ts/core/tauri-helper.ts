@@ -454,5 +454,53 @@ export async function triggerHapticFeedback(
 	} catch (_e) {}
 }
 
+/**
+ * OS 通知（tauri-plugin-notification）を送信する。
+ * 権限未付与時は確認・リクエストを行い、失敗時や Web 環境ではフォールバックする。
+ */
+export async function sendAppNotification(
+	title: string,
+	body?: string,
+): Promise<boolean> {
+	if (!isTauriAvailable()) return false;
+	try {
+		const { isPermissionGranted, requestPermission, sendNotification } =
+			await import("@tauri-apps/plugin-notification");
+		let granted = await isPermissionGranted();
+		if (!granted) {
+			const permission = await requestPermission();
+			granted = permission === "granted";
+		}
+		if (!granted) return false;
+		sendNotification(body ? { title, body } : { title });
+		return true;
+	} catch (err) {
+		console.warn("sendAppNotification failed:", err);
+		return false;
+	}
+}
+
+/**
+ * クリップボードへテキストをコピーする（tauri-plugin-clipboard-manager 優先、Web API フォールバック）
+ */
+export async function copyTextToClipboard(text: string): Promise<boolean> {
+	if (isTauriAvailable()) {
+		try {
+			const { writeText } = await import(
+				"@tauri-apps/plugin-clipboard-manager"
+			);
+			await writeText(text);
+			return true;
+		} catch (_err) {}
+	}
+	if (navigator?.clipboard?.writeText) {
+		try {
+			await navigator.clipboard.writeText(text);
+			return true;
+		} catch (_err) {}
+	}
+	return false;
+}
+
 (globalThis as unknown as Record<string, unknown>).__NANAI_IPC_QUEUE_STATS__ =
 	ipcQueueStats;

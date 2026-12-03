@@ -442,43 +442,6 @@ export function frontendLog(message: string, level = "info") {
 }
 
 /**
- * Android モバイル環境で触覚フィードバック（Haptics）を実行する
- */
-export async function triggerHapticFeedback(
-	style: "light" | "medium" | "heavy" = "light",
-): Promise<void> {
-	if (!isTauriAvailable() || !isAndroidMobile()) return;
-	try {
-		const { impactFeedback } = await import("@tauri-apps/plugin-haptics");
-		await impactFeedback(style);
-	} catch (_e) {}
-}
-
-/**
- * Android モバイル環境で通知種別に応じた触覚フィードバックを実行する
- */
-export async function triggerNotificationHaptic(
-	type: "success" | "warning" | "error" = "success",
-): Promise<void> {
-	if (!isTauriAvailable() || !isAndroidMobile()) return;
-	try {
-		const { notificationFeedback } = await import("@tauri-apps/plugin-haptics");
-		await notificationFeedback(type);
-	} catch (_e) {}
-}
-
-/**
- * Android モバイル環境で選択操作の触覚フィードバックを実行する
- */
-export async function triggerSelectionHaptic(): Promise<void> {
-	if (!isTauriAvailable() || !isAndroidMobile()) return;
-	try {
-		const { selectionFeedback } = await import("@tauri-apps/plugin-haptics");
-		await selectionFeedback();
-	} catch (_e) {}
-}
-
-/**
  * ネイティブ確認ダイアログ（tauri-plugin-dialog）を表示する。
  * 非 Tauri 環境やプラグイン失敗時は globalThis.confirm へフォールバックする。
  */

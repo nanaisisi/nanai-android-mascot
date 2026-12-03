@@ -11,7 +11,6 @@
 		"deep-link:default",
 		"clipboard-manager:allow-write-text",
 		"notification:default",
-		"haptics:default",
 		"store:default",
 		"core:window:default",
 		"core:window:allow-start-dragging"

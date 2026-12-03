@@ -7,7 +7,6 @@ import {
 	isNativeMultiWindow,
 	isOverlayWindow,
 	isTauriAvailable,
-	triggerHapticFeedback,
 } from "../core/tauri-helper.js";
 import { dressupMenuPayload } from "../surface/bind-menu.js";
 import { menuThemeRenderer } from "./renderers/menu-theme-renderer.js";
@@ -27,7 +26,6 @@ export const menuMethods = {
 		screenY: number | null = null,
 		scope: number = 0,
 	) {
-		void triggerHapticFeedback("light");
 		const app = this as unknown as MenuAppContext;
 		if (isTauriAvailable() && isNativeMultiWindow()) {
 			const { x: sX, y: sY } = getOverlayWindowOrigin();

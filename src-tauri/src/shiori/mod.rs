@@ -1,3 +1,4 @@
+#[cfg(target_os = "android")]
 pub mod cpp;
 pub mod dynamic;
 pub mod error;

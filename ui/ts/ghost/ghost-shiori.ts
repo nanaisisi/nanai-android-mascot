@@ -6,7 +6,7 @@
 import { recordScriptLog } from "../core/diagnostics/script-log.js";
 import { requestHideLoadingBanner } from "../core/events/ui-bridge.js";
 import { frontendLog, invoke, isTauriAvailable } from "../core/tauri-helper.js";
-import { fromRustResponse } from "./shiori-protocol.js";
+import { fromRustResponse } from "./shiori/shiori-protocol.js";
 
 export interface GhostShioriContext {
 	sendShioriEvent: (event: string, refs?: unknown[]) => Promise<unknown>;

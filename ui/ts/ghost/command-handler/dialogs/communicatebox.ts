@@ -4,7 +4,7 @@
  */
 
 export function openCommunicateBox(
-	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	params: string[] = [],
 ) {
 	closeCommunicateBox(handler, false);
@@ -147,7 +147,7 @@ export function openCommunicateBox(
 }
 
 export function closeCommunicateBox(
-	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	notifyCancel: boolean = false,
 ) {
 	if (handler.communicateForm) {

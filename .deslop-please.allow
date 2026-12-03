@@ -16,6 +16,7 @@ field-leak nanai-android-mascot/ui/ts/ui/touch/bridge/overlay/OverlayManager::_i
 field-leak nanai-android-mascot/ui/ts/ui/touch/bridge/overlay/OverlayManager::_isOverlayEnabled
 field-leak nanai-android-mascot/ui/ts/ui/touch/bridge/overlay/OverlayManager::_overlayTransparency
 shallow-module nanai-android-mascot/scripts/verification
+shallow-module nanai-android-mascot/ui/ts/ghost/command-handler/dialogs
 shallow-module nanai-android-mascot/ui/ts/ghost/command-handler/system
 shallow-module nanai-android-mascot/ui/ts/surface/interaction/drag
 shallow-module nanai_android_mascot_lib::commands::file
@@ -23,6 +24,4 @@ shallow-module nanai_android_mascot_lib::commands::shell
 wide-directory cpp/yaya-shiori/tinyxml2/docs/search/
 wide-directory tests/
 wide-directory ui/ts/core/
-wide-directory ui/ts/ghost/
-wide-directory ui/ts/ghost/command-handler/
 wide-directory ui/ts/ui/

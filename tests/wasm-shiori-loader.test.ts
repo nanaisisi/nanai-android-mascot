@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, expect, it, vi } from "vitest";
-import { executeWasmRequest } from "../ui/ts/ghost/shiori-worker.js";
-import { WasmShioriLoader } from "../ui/ts/ghost/wasm-shiori-loader.js";
+import { executeWasmRequest } from "../ui/ts/ghost/shiori/shiori-worker.js";
+import { WasmShioriLoader } from "../ui/ts/ghost/shiori/wasm-shiori-loader.js";
 
 describe("executeWasmRequest C ABI execution", () => {
 	it("should handle mock fallback when exports are missing", () => {

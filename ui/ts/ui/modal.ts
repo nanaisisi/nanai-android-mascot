@@ -59,9 +59,9 @@ export class ModalManager {
 		});
 	}
 
-	showWindowIfNeeded() {
+	showWindowIfNeeded(skipTaskbar = false) {
 		if (isTauriAvailable()) {
-			invoke("show_modal_window").catch((e) =>
+			invoke("show_modal_window", { skipTaskbar }).catch((e) =>
 				console.warn("show_modal_window failed:", e),
 			);
 		}
@@ -79,7 +79,7 @@ export class ModalManager {
 
 		this.content.innerHTML = html;
 		this.overlay.style.display = "flex";
-		this.showWindowIfNeeded();
+		this.showWindowIfNeeded(contentId === "calendar-modal-content");
 		this.setupListeners(contentId);
 	}
 

@@ -116,6 +116,9 @@ mod tests {
             "seriko.alignmenttodesktop".to_string(),
             "bottom".to_string(),
         );
+        props.insert("sakura.seriko.defaultsurface".to_string(), "0".to_string());
+        props.insert("kero.seriko.defaultsurface".to_string(), "10".to_string());
+        props.insert("char2.seriko.defaultsurface".to_string(), "200".to_string());
 
         let cfg = extract_shell_seriko_config(&props);
         assert_eq!(cfg.dpi, Some(144));
@@ -124,6 +127,9 @@ mod tests {
         assert_eq!(cfg.sticky_window, vec![0, 1]);
         assert_eq!(cfg.sakura_alignment_to_desktop.as_deref(), Some("bottom"));
         assert_eq!(cfg.kero_alignment_to_desktop.as_deref(), Some("free"));
+        assert_eq!(cfg.default_surfaces.get(&0), Some(&0));
+        assert_eq!(cfg.default_surfaces.get(&1), Some(&10));
+        assert_eq!(cfg.default_surfaces.get(&2), Some(&200));
     }
 
     #[test]

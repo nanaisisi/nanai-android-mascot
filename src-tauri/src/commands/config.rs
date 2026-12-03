@@ -176,10 +176,11 @@ pub async fn set_user_data_root(
     migrate_existing: Option<bool>,
 ) -> Result<UserDataRootInfo, String> {
     use crate::common::paths::{
-        clean_verbatim_path, move_path_cross_drive, normalize_path, resolve_user_data_root,
-        write_custom_user_data_root,
+        clean_verbatim_path, move_path_cross_drive, normalize_path, read_custom_user_data_root,
+        resolve_user_data_root, write_custom_user_data_root,
     };
 
+    let prev_custom = read_custom_user_data_root(&app_handle);
     let old_root = resolve_user_data_root(&app_handle)?;
     let next_path = custom_path
         .map(|s| clean_verbatim_path(s.trim()))
@@ -199,11 +200,22 @@ pub async fn set_user_data_root(
             "schedules.json",
             "config.local.toml",
         ];
+        let mut newly_moved: Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
         for name in entries {
             let src = old_root.join(name);
             let dst = new_root.join(name);
-            if src.exists() && !dst.exists() {
-                move_path_cross_drive(&src, &dst)?;
+            if src.exists() {
+                let dst_existed = dst.exists();
+                if let Err(err) = move_path_cross_drive(&src, &dst) {
+                    for (prev_src, prev_dst) in newly_moved.into_iter().rev() {
+                        let _ = move_path_cross_drive(&prev_dst, &prev_src);
+                    }
+                    let _ = write_custom_user_data_root(&app_handle, prev_custom.as_deref());
+                    return Err(err);
+                }
+                if !dst_existed {
+                    newly_moved.push((src, dst));
+                }
             }
         }
     }

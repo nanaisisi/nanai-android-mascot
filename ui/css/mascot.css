@@ -757,3 +757,19 @@ body.is-android-overlay .balloon {
 	vertical-align: middle;
 	margin: 0 2px;
 }
+
+.balloon-inline-image {
+	display: inline-block;
+	vertical-align: middle;
+	max-width: 100%;
+	height: auto;
+	pointer-events: none;
+}
+
+.balloon-pos-image {
+	position: absolute;
+	max-width: 100%;
+	height: auto;
+	pointer-events: none;
+	z-index: 1;
+}

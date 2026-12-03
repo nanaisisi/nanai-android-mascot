@@ -328,7 +328,7 @@ export async function setBalloonThemeImpl(
 						| HTMLElement
 						| null
 						| undefined;
-					applyToElement(balloonDisplay, true);
+					applyToElement(balloonDisplay, false);
 					if (typeof document !== "undefined") {
 						const keroDisplay =
 							(manager.app?.elements?.keroBalloonDisplay as
@@ -426,7 +426,7 @@ export async function setBalloonThemeImpl(
 							(typeof document !== "undefined"
 								? document.getElementById?.("kero-balloon-display")
 								: null);
-						applyScopeSkin(mainDisplay, 0, true);
+						applyScopeSkin(mainDisplay, 0, false);
 						applyScopeSkin(keroDisplay, 1, false);
 						if (typeof document !== "undefined") {
 							document

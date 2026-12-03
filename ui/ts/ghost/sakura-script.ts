@@ -8,8 +8,10 @@ import {
 	emit,
 	frontendLog,
 	invoke,
+	isNativeMultiWindow,
 	isOverlayWindow,
 	isSinglePageUi,
+	isTauriAvailable,
 } from "../core/tauri-helper.js";
 import type { StepOutput } from "../core/wasm/pkg/nanai_core.js";
 import {
@@ -98,6 +100,10 @@ export interface StepOutputData {
 		animation_id?: number;
 		keep_settings?: boolean;
 		path?: string;
+		x?: number;
+		y?: number;
+		inline?: boolean;
+		options?: string[];
 		title?: string;
 		id?: string;
 		duration_ms?: number;
@@ -314,6 +320,16 @@ export class SakuraScriptPlayer {
 				this.appendMarkerToBalloon(app, scope);
 				break;
 			}
+			case "BalloonImage": {
+				this.appendBalloonImageToBalloon(app, scope, {
+					path: stepRes.data?.path || "",
+					x: stepRes.data?.x ?? 0,
+					y: stepRes.data?.y ?? 0,
+					inline: Boolean(stepRes.data?.inline),
+					options: stepRes.data?.options || [],
+				});
+				break;
+			}
 			case "Wait": {
 				nextDelayMs = stepRes.data?.duration_ms ?? 100;
 				break;
@@ -389,6 +405,38 @@ export class SakuraScriptPlayer {
 				mainDisplay.appendChild(slotEl);
 
 				textEl = this.getDocElement(`char-balloon-text-${scope}`);
+				if (isSinglePageUi() && !isOverlayWindow()) {
+					const targetApp = app || this.getApp();
+					const btm = targetApp?.balloonThemeManager as
+						| {
+								loadSkinImages?: (
+									theme: string,
+									scopeId: number,
+								) => Promise<string | null>;
+						  }
+						| undefined;
+					const activeTheme = targetApp?.currentBalloonTheme || "default";
+					if (typeof btm?.loadSkinImages === "function") {
+						const targetDisp = dispEl;
+						void Promise.resolve(btm.loadSkinImages(activeTheme, scope))
+							.then((scopeDataUrl) => {
+								if (!scopeDataUrl || !targetDisp) return;
+								targetDisp.style.setProperty(
+									"--balloon-bg-image",
+									`url("${scopeDataUrl}")`,
+								);
+								const inner = targetDisp.querySelector(
+									".balloon",
+								) as HTMLElement | null;
+								inner?.style?.setProperty?.(
+									"--balloon-bg-image",
+									`url("${scopeDataUrl}")`,
+								);
+								applyBalloonImageDimensions(scopeDataUrl, targetDisp, false);
+							})
+							.catch(() => {});
+					}
+				}
 				try {
 					(
 						app as unknown as {
@@ -410,38 +458,6 @@ export class SakuraScriptPlayer {
 					app?.elements?.balloonDisplay ||
 					this.getDocElement("balloon-display"),
 				slotEl: app?.elements?.sakuraSlot || this.getDocElement("sakura-slot"),
-			};
-		}
-		if (scope === 1) {
-			return {
-				textEl:
-					app?.elements?.keroBalloonText ||
-					this.getDocElement("kero-balloon-text"),
-				dispEl:
-					app?.elements?.keroBalloonDisplay ||
-					this.getDocElement("kero-balloon-display"),
-				slotEl: app?.elements?.keroSlot || this.getDocElement("kero-slot"),
-			};
-		}
-		const textEl = this.getDocElement(`char-balloon-text-${scope}`);
-		const dispEl = this.getDocElement(`char-balloon-display-${scope}`);
-		const slotEl = this.getDocElement(`char-slot-${scope}`);
-		if (textEl && dispEl && slotEl) {
-			return { textEl, dispEl, slotEl };
-		}
-		return this.ensureDynamicScopeBalloonElements(app, scope);
-	}
-
-	private getBalloonElements(app: CommandHandlerApp | null, scope: number) {
-		if (scope === 0) {
-			return {
-				textEl:
-					app?.elements?.balloonText || this.getDocElement("balloon-text"),
-				dispEl:
-					app?.elements?.balloonDisplay ||
-					this.getDocElement("balloon-display"),
-				slotEl:
-					app?.elements?.sakuraSlot || this.getDocElement("sakura-slot"),
 			};
 		}
 		if (scope === 1) {
@@ -646,6 +662,9 @@ export class SakuraScriptPlayer {
 			textEl.innerHTML = "";
 			textEl.textContent = "";
 		}
+		dispEl?.querySelectorAll?.(".balloon-pos-image")?.forEach?.((el) => {
+			el.remove();
+		});
 		if (dispEl?.style) {
 			dispEl.style.display = "none";
 		}
@@ -715,6 +734,116 @@ export class SakuraScriptPlayer {
 			theme,
 			balloonId: this.scopeBalloonIds.get(targetScope) ?? null,
 		});
+	}
+
+	private appendBalloonImageToBalloon(
+		app: CommandHandlerApp | null,
+		scope: number,
+		data: {
+			path: string;
+			x: number;
+			y: number;
+			inline: boolean;
+			options: string[];
+		},
+	): void {
+		if (!data.path || typeof document === "undefined") return;
+		const { textEl, dispEl, slotEl } = this.getBalloonElements(app, scope);
+		if (
+			slotEl?.style &&
+			slotEl.style.display === "none" &&
+			!(isOverlayWindow() && scope >= 1)
+		) {
+			slotEl.style.display = "flex";
+		}
+		if (dispEl?.style && isSinglePageUi() && !isOverlayWindow()) {
+			dispEl.style.display = "block";
+		}
+
+		const img = document.createElement("img");
+		img.alt = "";
+		img.draggable = false;
+		if (data.inline) {
+			img.className = "balloon-inline-image";
+			if (!textEl) return;
+			textEl.appendChild(img);
+		} else {
+			img.className = "balloon-pos-image";
+			img.style.left = `${data.x}px`;
+			img.style.top = `${data.y}px`;
+			const balloonContainer =
+				(dispEl?.querySelector?.(".balloon") as HTMLElement | null) ?? dispEl;
+			if (!balloonContainer) return;
+			balloonContainer.appendChild(img);
+		}
+
+		if (data.inline && textEl) {
+			const htmlContent = textEl.innerHTML;
+			const theme = app?.currentBalloonTheme || "default";
+			const balloonId = this.scopeBalloonIds.get(scope) ?? null;
+			if (isNativeMultiWindow()) {
+				void invoke("show_balloon_window", {
+					params: {
+						scopeId: scope,
+						theme,
+						html: htmlContent,
+						balloonId,
+					},
+					scope_id: scope,
+					scopeId: scope,
+					theme,
+					html: htmlContent,
+					balloonId,
+				}).catch(() => {});
+			}
+			void emit(`update-balloon-content-${scope}`, {
+				html: htmlContent,
+				theme,
+				balloonId,
+			});
+		}
+
+		if (!isTauriAvailable()) return;
+		const targetApp = app || this.getApp();
+		const ghostPath =
+			(targetApp?.ghostController?.currentGhost as { path?: string } | null)
+				?.path || null;
+		const shellName =
+			(
+				targetApp?.ghostController as
+					| { currentShellName?: string }
+					| null
+					| undefined
+			)?.currentShellName || null;
+		const balloonName = targetApp?.currentBalloonTheme || "default";
+
+		void invoke<string | null>("load_ghost_image", {
+			ghostPath,
+			shellName,
+			balloonName,
+			file: data.path,
+		})
+			.then((dataUrl) => {
+				if (!dataUrl) {
+					img.remove();
+					return;
+				}
+				img.src = dataUrl;
+				if (data.inline && textEl) {
+					textEl.scrollTop = textEl.scrollHeight;
+					const htmlContent = textEl.innerHTML;
+					const theme = app?.currentBalloonTheme || "default";
+					const balloonId = this.scopeBalloonIds.get(scope) ?? null;
+					void emit(`update-balloon-content-${scope}`, {
+						html: htmlContent,
+						theme,
+						balloonId,
+					});
+				}
+			})
+			.catch(() => {
+				img.remove();
+			});
 	}
 
 	private appendClickWaitMarker(
@@ -912,6 +1041,14 @@ export class SakuraScriptPlayer {
 					stepRes.data?.text || "",
 					stepRes.data?.id || "",
 				);
+			} else if (stepRes.action === "BalloonImage") {
+				this.appendBalloonImageToBalloon(app, scope, {
+					path: stepRes.data?.path || "",
+					x: stepRes.data?.x ?? 0,
+					y: stepRes.data?.y ?? 0,
+					inline: Boolean(stepRes.data?.inline),
+					options: stepRes.data?.options || [],
+				});
 			} else if (stepRes.action === "ClickWait") {
 				this.isLoopRunning = false;
 				this.isWaitingForClick = true;

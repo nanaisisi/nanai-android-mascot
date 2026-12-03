@@ -59,16 +59,16 @@
 - **[code-continuity-and-upgrade-policy.md](./doc/developer/code-continuity-and-upgrade-policy.md)** - コードの継続性とアップデート互換性方針（データ・IPC・署名鍵保護）
 - **[dpi-patch-spec.md](./doc/developer/specs/dpi-patch-spec.md)** - `dpi` クレート改変仕様・記録書（`patches/dpi` / `#251`）
 
-### 📐 設計・UI・調査 (`doc/design` — [全目次](./doc/design/index.md), `doc/nam-spec` — [全目次](./doc/nam-spec/index.md), `doc/architecture` — [全目次](./doc/architecture/index.md))
+### 📐 設計・開発サブ領域・検討中 (`doc/index.md` — [全体目次](./doc/index.md), `doc/proposals/` — [検討中・未決定](./doc/proposals/index.md), `doc/archive/` — [アーカイブ](./doc/archive/index.md))
 
-- **[ghost-loading-and-animation-policy.md](./doc/design/cache-and-async/ghost-loading-and-animation-policy.md)** - ゴースト読み込み・バナー・会話表示・サーフィス描画の負荷対策コンセプト
+- **[ghost-loading-and-animation-policy.md](./doc/developer/design-cache-and-async/ghost-loading-and-animation-policy.md)** - ゴースト読み込み・バナー・会話表示・サーフィス描画の負荷対策コンセプト
 - **[implementation-plan-and-spec.md](./doc/archive/planning/implementation-plan-and-spec.md)** - 統合技術仕様書 (Phase 2+)
-- **[spec-implementation-and-assurance-plan.md](./doc/design/planning/spec-implementation-and-assurance-plan.md)** - 仕様実装・動作保証 通貫計画（保証レベル L0〜L4・Phase A〜F）
-- **[mockup-and-android-spec.md](./doc/design/ui/mockup-and-android-spec.md)** - UI/UX & モックアップ仕様書（PCシミュレーション・モバイル画面設計）
-- **[ui-and-menu-spec.md](./doc/design/ui/ui-and-menu-spec.md)** - 標準UI & 拡張メニュー仕様書
-- **[license-display-study.md](./doc/design/ui/license-display-study.md)** - ライセンス表示の検討ドキュメント（現行課題・表示方式比較・配布/CI統合方針）
-- **[window-design.md](./doc/design/ui/window-design.md)** - ウィンドウ設計（Windows検証 / Android Single Container）
-- **[windows-install-and-data-directory-study.md](./doc/nam-spec/windows-install-and-data-directory-study.md)** - Windows 版インストール先・`UserDataRoot`・マルチドライブ検討書
+- **[spec-implementation-and-assurance-plan.md](./doc/developer/planning/spec-implementation-and-assurance-plan.md)** - 仕様実装・動作保証 通貫計画（保証レベル L0〜L4・Phase A〜F）
+- **[mockup-and-android-spec.md](./doc/developer/design-ui/mockup-and-android-spec.md)** - UI/UX & モックアップ仕様書（PCシミュレーション・モバイル画面設計）
+- **[ui-and-menu-spec.md](./doc/developer/design-ui/ui-and-menu-spec.md)** - 標準UI & 拡張メニュー仕様書
+- **[license-display-study.md](./doc/proposals/studies/license-display-study.md)** - ライセンス表示の検討ドキュメント（現行課題・表示方式比較・配布/CI統合方針）
+- **[window-design.md](./doc/developer/design-ui/window-design.md)** - ウィンドウ設計（Windows検証 / Android Single Container）
+- **[windows-install-and-data-directory-study.md](./doc/proposals/studies/windows-install-and-data-directory-study.md)** - Windows 版インストール先・`UserDataRoot`・マルチドライブ検討書
 
 ## 📚 第2層: 外部リポジトリ (公式仕様)
 
@@ -97,43 +97,43 @@
 - **[android-unified-overlay.md](./doc/nam-spec/android-unified-overlay.md)** - Android 全キャラ単一ウインドウ統合表示（opt-in）
 - **[plugin-and-shiori-fallback-spec](./doc/nam-spec/shiori-script/plugin-and-shiori-fallback-spec/index.md)** - プラグイン & SHIORI 読込み・代替読込み (Fallback) 仕様書
 - **[wasm-and-plugin-extensibility](./doc/nam-spec/platform/wasm-and-plugin-extensibility/index.md)** - WASM化指針 & JavaScript拡張システム仕様書
-- **[shiori-support-design.md](./doc/architecture/shiori-support-design.md)** - SHIORI 対応検討・実行アーキテクチャ設計（単一ゴースト複数キャラクター前提）
+- **[shiori-support-design.md](./doc/developer/architecture/shiori-support-design.md)** - SHIORI 対応検討・実行アーキテクチャ設計（単一ゴースト複数キャラクター前提）
 - **[shiori-integration](./doc/nam-spec/shiori-script/shiori-integration/index.md)** - SHIORI 組み込み統合技術仕様
 - **[ssp-compatibility-reference](./doc/ssp-spec/implicit-specs/ssp-compatibility-reference/index.md)** - SSP 仕様ベース 統合互換リファレンスマニュアル
 - **[local-reference-and-test-spec](./doc/ssp-spec/external-specs/local-reference-and-test-spec/index.md)** - ローカル外部仕様・試験環境（local/）連携仕様書
 - **[ghost-compatibility-gap-and-roadmap](./doc/nam-spec/ghost/ghost-compatibility-gap-and-roadmap/index.md)** - 伺かゴースト互換性ギャップ分析と実装改善ロードマップ仕様書
-- **[compatibility-implementation-plan](./doc/nam-spec/compatibility-implementation-plan/index.md)** - 互換実装計画仕様書
+- **[compatibility-implementation-plan](./doc/archive/compatibility-implementation-plan/index.md)** - 互換実装計画仕様書
 
 ## ⚠️ 要慎重検討（一部に破壊的変更・互換判断の論調を含む検討案）
 
 以下の文書には **破壊的変更オプション・互換性切り捨て判断・OS 制約** に踏み込む論調が含まれます（未決定）。通常の段階的改善と切り分けて参照してください。
 
-- **[cache-system-reassessment.md](./doc/sensitive/cache-system-reassessment.md)** - 全キャッシュシステムの棚卸し・統合・廃止検討
-- **[native-architecture-study.md](./doc/sensitive/native-architecture-study.md)** - ネイティブ化アーキテクチャ検討案（Windows / Android 横断・破壊的変更オプション整理）
-- **[ts-to-wasm-migration-plan.md](./doc/sensitive/ts-to-wasm-migration-plan.md)** - TypeScript → WASM (Rust) 網羅的移行計画
-- **[external-crate-sharing-study.md](./doc/sensitive/external-crate-sharing-study.md)** - 他ベースウェアとの共通化・外部クレート化検討
-- **[ssp-extension-triage.md](./doc/sensitive/ssp-extension-triage.md)** - SSP 拡張機能（`ukadoc-ssp/functions`）仕分け・実装方針
-- **[custom-operation-system-study.md](./doc/sensitive/custom-operation-system-study.md)** - NAM 独自操作システムおよびメニュー・サブメニュー拡張 検討書
-- **[android-window-architecture.md](./doc/sensitive/android-window-architecture.md)** - Android ウインドウアーキテクチャおよびオーバーレイ提供方式の検討・計画
-- **[android-native-overlay-study.md](./doc/sensitive/android-native-overlay-study.md)** - Android オーバーレイ ネイティブ化案 検討書
-- **[android-overlay-return-to-app-study.md](./doc/sensitive/android-overlay-return-to-app-study.md)** - Android オーバーレイからアプリ画面へ戻る導線の検討書
+- **[cache-system-reassessment.md](./doc/proposals/sensitive/cache-system-reassessment.md)** - 全キャッシュシステムの棚卸し・統合・廃止検討
+- **[native-architecture-study.md](./doc/proposals/sensitive/native-architecture-study.md)** - ネイティブ化アーキテクチャ検討案（Windows / Android 横断・破壊的変更オプション整理）
+- **[ts-to-wasm-migration-plan.md](./doc/proposals/sensitive/ts-to-wasm-migration-plan.md)** - TypeScript → WASM (Rust) 網羅的移行計画
+- **[external-crate-sharing-study.md](./doc/proposals/sensitive/external-crate-sharing-study.md)** - 他ベースウェアとの共通化・外部クレート化検討
+- **[ssp-extension-triage.md](./doc/proposals/sensitive/ssp-extension-triage.md)** - SSP 拡張機能（`ukadoc-ssp/functions`）仕分け・実装方針
+- **[custom-operation-system-study.md](./doc/proposals/sensitive/custom-operation-system-study.md)** - NAM 独自操作システムおよびメニュー・サブメニュー拡張 検討書
+- **[android-window-architecture.md](./doc/proposals/sensitive/android-window-architecture.md)** - Android ウインドウアーキテクチャおよびオーバーレイ提供方式の検討・計画
+- **[android-native-overlay-study.md](./doc/proposals/sensitive/android-native-overlay-study.md)** - Android オーバーレイ ネイティブ化案 検討書
+- **[android-overlay-return-to-app-study.md](./doc/proposals/sensitive/android-overlay-return-to-app-study.md)** - Android オーバーレイからアプリ画面へ戻る導線の検討書
 
 ## 📋 プロセス・調査研究
 
-### 開発プロセス & 履歴 (`doc/process` — [全目次](./doc/process/index.md))
+### 開発プロセス & 履歴 (`doc/developer/process` — [全目次](./doc/developer/process/index.md), [アーカイブ](./doc/archive/index.md))
 
-- **[ai-driven.md](./doc/process/ai-driven.md)** - AI 駆動開発の手法と実践記録
-- **[development-approach.md](./doc/process/development-approach.md)** - 開発アプローチ・技術選定
+- **[ai-driven.md](./doc/developer/process/ai-driven.md)** - AI 駆動開発の手法と実践記録
+- **[development-approach.md](./doc/developer/process/development-approach.md)** - 開発アプローチ・技術選定
 - **[doc-history.md](./doc/archive/planning/doc-history.md)** - ドキュメント変更履歴
 - **[documentation-proposal.md](./doc/archive/planning/documentation-proposal.md)** - ドキュメント戦略・提案
 
-### 🔬 調査・研究メモ (`doc/research` — [全目次](./doc/research/index.md))
+### 🔬 調査・研究メモ (`doc/proposals/research` — [全目次](./doc/proposals/research/index.md))
 
-- **[all_desktopmascot.md](./doc/research/all_desktopmascot.md)** - デスクトップマスコットの立ち位置・原理検討メモ
-- **[baseware-comparison-plan.md](./doc/research/baseware-comparison-plan.md)** - 既存ベースウェア比較検討（計画・比較一覧・技術コミュニティ）
-- **[compare_chara_solution.md](./doc/research/compare_chara_solution.md)** - キャラクターソリューション比較
-- **[compare_device_solution.md](./doc/research/compare_device_solution.md)** - 音声アシスタント・スマートデバイス比較
-- **[dependency-licenses.md](./doc/research/dependency-licenses.md)** - 依存ライセンス調査報告書（Rust/npm/伺か系SHIORI）
+- **[all_desktopmascot.md](./doc/proposals/research/all_desktopmascot.md)** - デスクトップマスコットの立ち位置・原理検討メモ
+- **[baseware-comparison-plan.md](./doc/proposals/research/baseware-comparison-plan.md)** - 既存ベースウェア比較検討（計画・比較一覧・技術コミュニティ）
+- **[compare_chara_solution.md](./doc/proposals/research/compare_chara_solution.md)** - キャラクターソリューション比較
+- **[compare_device_solution.md](./doc/proposals/research/compare_device_solution.md)** - 音声アシスタント・スマートデバイス比較
+- **[dependency-licenses.md](./doc/proposals/research/dependency-licenses.md)** - 依存ライセンス調査報告書（Rust/npm/伺か系SHIORI）
 
 ## 🚀 クイックスタート
 
@@ -147,7 +147,7 @@
 
 1. **[貢献ガイド](../CONTRIBUTING.md)** で貢献方法を確認
 2. **[システムアーキテクチャ](./doc/developer/architecture.md)** でシステム構成を理解
-3. **[AI 主導開発](./doc/process/ai-driven.md)** で開発手法を把握
+3. **[AI 主導開発](./doc/developer/process/ai-driven.md)** で開発手法を把握
 
 ## 📝 ドキュメントの特徴
 
@@ -194,7 +194,7 @@
 - **問題を解決したい** → [トラブルシューティング](./doc/user/troubleshooting.md)
 - **開発に参加したい** → [貢献ガイド](../CONTRIBUTING.md)
 - **システムを理解したい** → [アーキテクチャ](./doc/developer/architecture.md)
-- **AI 開発に興味がある** → [AI 主導開発](./doc/process/ai-driven.md)
+- **AI 開発に興味がある** → [AI 主導開発](./doc/developer/process/ai-driven.md)
 
 ### 技術レベル別
 
@@ -202,7 +202,7 @@
 - **開発者・コントリビューター** → [システムアーキテクチャ](./doc/developer/architecture.md) (`doc/developer` ディレクトリ)
 - **設計・ロードマップ確認** → [全体ロードマップ](./doc/developer/implementation-roadmap.md)、[テーマ別トピック目次](./doc/topics/index.md)
 - **仕様策定・互換レイヤー実装** → [文字コード/VFS仕様](./doc/nam-spec/platform/encoding-and-vfs-spec/index.md)、[SHIORIフォールバック仕様](./doc/nam-spec/shiori-script/plugin-and-shiori-fallback-spec/index.md)、`spec/` ディレクトリ
-- **開発プロセス・背景設計** → [AI主導開発](./doc/process/ai-driven.md)、[開発アプローチ](./doc/process/development-approach.md) (`doc/process` ディレクトリ)
+- **開発プロセス・背景設計** → [AI主導開発](./doc/developer/process/ai-driven.md)、[開発アプローチ](./doc/developer/process/development-approach.md) (`doc/process` ディレクトリ)
 
 ## 🤝 ドキュメントの改善
 

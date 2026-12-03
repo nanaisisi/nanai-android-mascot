@@ -122,6 +122,7 @@ pub fn find_ghost_terms(ghost_dir: &Path) -> Option<PathBuf> {
     find_ci(ghost_dir, &["terms.txt", "terms.md"])
 }
 
+#[cfg(test)]
 pub fn read_ghost_terms(ghost_dir: &Path) -> Option<String> {
     std::fs::read_to_string(find_ghost_terms(ghost_dir)?).ok()
 }

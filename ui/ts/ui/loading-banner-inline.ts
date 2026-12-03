@@ -1,3 +1,4 @@
+import { registerLoadingBannerHandlers } from "../core/events/ui-bridge.js";
 import {
 	invoke,
 	isNativeMultiWindow,
@@ -47,3 +48,8 @@ export async function hideLoadingBanner(): Promise<void> {
 		await invoke("hide_loading_banner_window");
 	}
 }
+
+registerLoadingBannerHandlers({
+	show: showLoadingBanner,
+	hide: hideLoadingBanner,
+});

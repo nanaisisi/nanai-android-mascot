@@ -23,6 +23,7 @@ mod ghost;
 mod invoke;
 mod jumplist;
 mod setup;
+pub(crate) use setup::cli;
 mod shiori;
 mod sstp;
 mod tray;
@@ -51,10 +52,19 @@ impl Nanai_android_mascot_uiInterface for NanaiAndroidMascotUiApp {
 pub fn run() {
     common::initialize_logging_from_args();
 
+    let startup_opts = cli::parse_env_args();
+    cli::apply_dpiaware_if_requested(&startup_opts);
+    if let Some(exit_code) = cli::handle_pre_gui_cli(&startup_opts) {
+        std::process::exit(exit_code);
+    }
+
     bindings::export_typescript_bindings();
 
+    let app_state = AppState::new();
+    cli::apply_startup_options_to_state(&startup_opts, &app_state);
+
     let builder = tauri::Builder::default()
-        .manage(AppState::new())
+        .manage(app_state)
         .setup(|app| setup::setup_app(app));
 
     #[cfg(desktop)]

@@ -105,7 +105,7 @@ impl HideBalloonWindowParams {
     }
 }
 
-#[cfg(any(desktop, test))]
+#[cfg(any(desktop, target_os = "android", test))]
 pub(in crate::commands::window::balloon_window::show) fn resolve_hide_balloon_scope(
     params: Option<HideBalloonWindowParams>,
     scope_id: Option<i32>,

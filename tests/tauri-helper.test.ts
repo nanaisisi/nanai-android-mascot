@@ -8,6 +8,7 @@ import {
 	convertFileSrc,
 	copyTextToClipboard,
 	emit,
+	getAppCacheValue,
 	getCurrentWindowPosition,
 	getOsInfo,
 	invoke,
@@ -18,7 +19,9 @@ import {
 	listen,
 	moveCurrentWindowBy,
 	openExternalUrl,
+	openLocalPath,
 	sendAppNotification,
+	setAppCacheValue,
 	showAppMessageDialog,
 	startDraggingWindow,
 } from "../ui/ts/core/tauri-helper.js";
@@ -245,6 +248,8 @@ test("plugin wrapper helpers fallback safely in non-Tauri environments", async (
 			return null;
 		}) as typeof globalThis.open;
 		assert.equal(await openExternalUrl(""), false);
+		assert.equal(await openLocalPath(""), false);
+		assert.equal(await openLocalPath("readme.txt"), false);
 		assert.equal(await openExternalUrl("https://example.com"), true);
 		assert.equal(openedUrl, "https://example.com");
 
@@ -266,6 +271,8 @@ test("plugin wrapper helpers fallback safely in non-Tauri environments", async (
 		const osInfo = await getOsInfo();
 		assert.equal(typeof osInfo.platform, "string");
 		assert.ok(osInfo.platform.length > 0);
+		await setAppCacheValue("test_cache_key", { ok: true });
+		assert.equal(await getAppCacheValue(""), null);
 	} finally {
 		globalThis.confirm = origConfirm;
 		globalThis.alert = origAlert;

@@ -41,22 +41,22 @@
 散在する設計書・仕様書・検討書を横断して探す場合は、以下のトピック目次および現行ロードマップを起点にしてください。
 
 - **[テーマ別トピック目次 (doc/topics/index.md)](./doc/topics/index.md)** - 全テーマ（配布・更新 / ウィンドウ / SHIORI・VFS / UI / 品質検証 / センシティブ / アーカイブ）の総合目次
-- **[全体実装ロードマップ (implementation-roadmap.md)](./doc/developer/implementation-roadmap.md)** - Phase 1〜6 の全体開発段階
-- **[当面の実装計画 (near-term-implementation-plan.md)](./doc/developer/near-term-implementation-plan.md)** - Phase 2 の具体的な実装手順
-- **[後回しの実装計画 (deferred-implementation-plan.md)](./doc/developer/deferred-implementation-plan.md)** - Phase 3〜6 および要慎重検討トラック
-- **[ドキュメント再分類作業計画 (documentation-reclassification-plan.md)](./doc/developer/documentation-reclassification-plan.md)** - Phase 1 のドキュメント整理方針
+- **[全体実装ロードマップ (implementation-roadmap.md)](./doc/developer/roadmap/implementation-roadmap.md)** - Phase 1〜6 の全体開発段階
+- **[当面の実装計画 (near-term-implementation-plan.md)](./doc/developer/roadmap/near-term-implementation-plan.md)** - Phase 2 の具体的な実装手順
+- **[後回しの実装計画 (deferred-implementation-plan.md)](./doc/developer/roadmap/deferred-implementation-plan.md)** - Phase 3〜6 および要慎重検討トラック
+- **[ドキュメント再分類作業計画 (documentation-reclassification-plan.md)](./doc/developer/roadmap/documentation-reclassification-plan.md)** - Phase 1 のドキュメント整理方針
 
 ## 🛠️ 第1層: 内部設計・開発者向け文書 (`doc/`)
 
 ### 開発者向け (`doc/developer` — [全目次](./doc/developer/index.md))
 
-- **[architecture.md](./doc/developer/architecture.md)** - システムアーキテクチャ（Frontend / Tauri Bridge / Rust Backend）
-- **[build-configuration.md](./doc/developer/build-configuration.md)** - ビルド設定リファレンス（Vite / Cargo Features / キャッシュレスビルド / 検証コマンド）
-- **[app-updater.md](./doc/developer/app-updater.md)** - アプリ本体自動アップデーター仕様（`tauri-plugin-updater`・署名・更新分類）
-- **[distribution-strategy.md](./doc/developer/distribution-strategy.md)** - 配布形態・チャネル戦略（形式×経路・アセット保護）
-- **[packaging-and-release.md](./doc/developer/packaging-and-release.md)** - パッケージング・リリース方針（Windows / Android ビルド構成・`release.yml`）
-- **[toml-configuration.md](./doc/developer/toml-configuration.md)** - TOML 設定ファイル仕様（`config.initial.toml` / `config.local.toml`）
-- **[code-continuity-and-upgrade-policy.md](./doc/developer/code-continuity-and-upgrade-policy.md)** - コードの継続性とアップデート互換性方針（データ・IPC・署名鍵保護）
+- **[architecture.md](./doc/developer/core/architecture.md)** - システムアーキテクチャ（Frontend / Tauri Bridge / Rust Backend）
+- **[build-configuration.md](./doc/developer/release-and-ops/build-configuration.md)** - ビルド設定リファレンス（Vite / Cargo Features / キャッシュレスビルド / 検証コマンド）
+- **[app-updater.md](./doc/developer/release-and-ops/app-updater.md)** - アプリ本体自動アップデーター仕様（`tauri-plugin-updater`・署名・更新分類）
+- **[distribution-strategy.md](./doc/developer/release-and-ops/distribution-strategy.md)** - 配布形態・チャネル戦略（形式×経路・アセット保護）
+- **[packaging-and-release.md](./doc/developer/release-and-ops/packaging-and-release.md)** - パッケージング・リリース方針（Windows / Android ビルド構成・`release.yml`）
+- **[toml-configuration.md](./doc/developer/release-and-ops/toml-configuration.md)** - TOML 設定ファイル仕様（`config.initial.toml` / `config.local.toml`）
+- **[code-continuity-and-upgrade-policy.md](./doc/developer/release-and-ops/code-continuity-and-upgrade-policy.md)** - コードの継続性とアップデート互換性方針（データ・IPC・署名鍵保護）
 - **[dpi-patch-spec.md](./doc/developer/specs/dpi-patch-spec.md)** - `dpi` クレート改変仕様・記録書（`patches/dpi` / `#251`）
 
 ### 📐 設計・開発サブ領域・検討中 (`doc/index.md` — [全体目次](./doc/index.md), `doc/proposals/` — [検討中・未決定](./doc/proposals/index.md), `doc/archive/` — [アーカイブ](./doc/archive/index.md))
@@ -146,7 +146,7 @@
 ### 開発に参加したい方
 
 1. **[貢献ガイド](../CONTRIBUTING.md)** で貢献方法を確認
-2. **[システムアーキテクチャ](./doc/developer/architecture.md)** でシステム構成を理解
+2. **[システムアーキテクチャ](./doc/developer/core/architecture.md)** でシステム構成を理解
 3. **[AI 主導開発](./doc/developer/process/ai-driven.md)** で開発手法を把握
 
 ## 📝 ドキュメントの特徴
@@ -193,14 +193,14 @@
 - **使い方を知りたい** → [ユーザーガイド](./doc/user/user-guide.md)
 - **問題を解決したい** → [トラブルシューティング](./doc/user/troubleshooting.md)
 - **開発に参加したい** → [貢献ガイド](../CONTRIBUTING.md)
-- **システムを理解したい** → [アーキテクチャ](./doc/developer/architecture.md)
+- **システムを理解したい** → [アーキテクチャ](./doc/developer/core/architecture.md)
 - **AI 開発に興味がある** → [AI 主導開発](./doc/developer/process/ai-driven.md)
 
 ### 技術レベル別
 
 - **初心者・ユーザー** → [ユーザー向けガイド](./doc/user/user-guide.md) (`doc/user` ディレクトリ)
-- **開発者・コントリビューター** → [システムアーキテクチャ](./doc/developer/architecture.md) (`doc/developer` ディレクトリ)
-- **設計・ロードマップ確認** → [全体ロードマップ](./doc/developer/implementation-roadmap.md)、[テーマ別トピック目次](./doc/topics/index.md)
+- **開発者・コントリビューター** → [システムアーキテクチャ](./doc/developer/core/architecture.md) (`doc/developer` ディレクトリ)
+- **設計・ロードマップ確認** → [全体ロードマップ](./doc/developer/roadmap/implementation-roadmap.md)、[テーマ別トピック目次](./doc/topics/index.md)
 - **仕様策定・互換レイヤー実装** → [文字コード/VFS仕様](./doc/nam-spec/platform/encoding-and-vfs-spec/index.md)、[SHIORIフォールバック仕様](./doc/nam-spec/shiori-script/plugin-and-shiori-fallback-spec/index.md)、`spec/` ディレクトリ
 - **開発プロセス・背景設計** → [AI主導開発](./doc/developer/process/ai-driven.md)、[開発アプローチ](./doc/developer/process/development-approach.md) (`doc/process` ディレクトリ)
 

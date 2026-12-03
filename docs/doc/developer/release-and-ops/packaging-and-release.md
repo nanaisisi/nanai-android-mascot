@@ -6,13 +6,13 @@
 
 | 領域 | ファイル | 主な役割 |
 | :--- | :--- | :--- |
-| リリースワークフロー | [release.yml](../../../.github/workflows/release.yml) | タグ push / 手動実行での Windows・Android ビルドと GitHub Release 作成 |
-| CI ワークフロー | [ci.yml](../../../.github/workflows/ci.yml) | PR / push 時のフロントエンド・Rust・Android ビルド検証 |
-| Tauri 共通設定 | [tauri.conf.json](../../../src-tauri/tauri.conf.json) | `productName`、`version`、`bundle.targets`、共通同梱リソース定義 |
-| Tauri Windows 設定 | [tauri.windows.conf.json](../../../src-tauri/tauri.windows.conf.json) | Windows 固有の同梱リソース（`shiori-host32.exe`）定義 |
-| Tauri ビルドスクリプト | [build.rs](../../../src-tauri/build.rs) | `shiori-host32.exe` のビルド、Android YAYA スタブ/ネイティブ連携 |
-| Android Gradle 設定 | [build.gradle.kts](../../../src-tauri/gen/android/app/build.gradle.kts) | `compileSdk` / `targetSdk`、R8/ProGuard、リリース最適化設定 |
-| npm スクリプト | [package.json](../../../package.json) | `build`（WASM リリースビルド + Vite 本番バンドル） |
+| リリースワークフロー | [release.yml](../../../../.github/workflows/release.yml) | タグ push / 手動実行での Windows・Android ビルドと GitHub Release 作成 |
+| CI ワークフロー | [ci.yml](../../../../.github/workflows/ci.yml) | PR / push 時のフロントエンド・Rust・Android ビルド検証 |
+| Tauri 共通設定 | [tauri.conf.json](../../../../src-tauri/tauri.conf.json) | `productName`、`version`、`bundle.targets`、共通同梱リソース定義 |
+| Tauri Windows 設定 | [tauri.windows.conf.json](../../../../src-tauri/tauri.windows.conf.json) | Windows 固有の同梱リソース（`shiori-host32.exe`）定義 |
+| Tauri ビルドスクリプト | [build.rs](../../../../src-tauri/build.rs) | `shiori-host32.exe` のビルド、Android YAYA スタブ/ネイティブ連携 |
+| Android Gradle 設定 | [build.gradle.kts](../../../../src-tauri/gen/android/app/build.gradle.kts) | `compileSdk` / `targetSdk`、R8/ProGuard、リリース最適化設定 |
+| npm スクリプト | [package.json](../../../../package.json) | `build`（WASM リリースビルド + Vite 本番バンドル） |
 
 ---
 
@@ -22,7 +22,7 @@
 
 - `cargo tauri build` / `cargo tauri android build` の `beforeBuildCommand` として `npm run build` が実行されます。
 - `npm run build` は `npm run build:wasm:release && vite build` を実行し、最適化済み WASM（`nanai-core`）とフロントエンド資材を `dist/` へ出力します。
-- [tauri.conf.json](../../../src-tauri/tauri.conf.json) の `bundle.resources` により、以下の既定アセットがアプリに同梱されます。
+- [tauri.conf.json](../../../../src-tauri/tauri.conf.json) の `bundle.resources` により、以下の既定アセットがアプリに同梱されます。
   - `assets/ghost/mock_nanai` → `ghost/mock_nanai`
   - `assets/balloon/nam` → `balloon/nam`
   - `assets/balloon/nam_vertical` → `balloon/nam_vertical`
@@ -31,8 +31,8 @@
 
 - **ビルドコマンド**: `cargo tauri build --ci`
 - **32bit SHIORI ヘルパー**:
-  - [build.rs](../../../src-tauri/build.rs) が `x86_64` Windows ビルド時に `shiori-host/Cargo.toml` を `i686-pc-windows-msvc` ターゲットで `--target-dir ../target_shiori_host` へリリースビルドします。
-  - [tauri.windows.conf.json](../../../src-tauri/tauri.windows.conf.json) が `../target_shiori_host/i686-pc-windows-msvc/release/shiori-host32.exe` を `shiori-host32.exe` としてリソース同梱します。
+  - [build.rs](../../../../src-tauri/build.rs) が `x86_64` Windows ビルド時に `shiori-host/Cargo.toml` を `i686-pc-windows-msvc` ターゲットで `--target-dir ../target_shiori_host` へリリースビルドします。
+  - [tauri.windows.conf.json](../../../../src-tauri/tauri.windows.conf.json) が `../target_shiori_host/i686-pc-windows-msvc/release/shiori-host32.exe` を `shiori-host32.exe` としてリソース同梱します。
 - **成果物**: `bundle.targets: "all"` により NSIS インストーラー（`*-setup.exe`）および WiX インストーラー（`*.msi`）を生成し、加えて本体 `.exe`・`shiori-host32.exe`・同梱アセットをまとめたポータブル版（`*-windows-x86_64-portable.zip`）を生成して GitHub Actions Artifact (`windows-x86_64`) として収集します。
 - **32bit ヘルパー重複ビルドの解消**: `release.yml` 側の事前ビルドは行わず、`cargo tauri build --ci` 内の `build.rs` によるビルドへ一本化しています。
 - **コード署名**: 現状は未署名です。
@@ -51,7 +51,7 @@
     - APK: `zipalign -f -p 4` → `apksigner sign` → `apksigner verify`
     - AAB: `jarsigner`（SHA256withRSA / SHA-256）
   - Secrets 未設定時は `-unsigned.apk` / `-unsigned.aab` としてステージングされます。
-- **最適化**: [build.gradle.kts](../../../src-tauri/gen/android/app/build.gradle.kts) の `release` ビルドタイプで R8 / ProGuard (`optimization { enable = true }`) が有効です。
+- **最適化**: [build.gradle.kts](../../../../src-tauri/gen/android/app/build.gradle.kts) の `release` ビルドタイプで R8 / ProGuard (`optimization { enable = true }`) が有効です。
 
 ### 2.4 GitHub Release 公開フロー
 

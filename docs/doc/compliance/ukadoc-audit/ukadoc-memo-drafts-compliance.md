@@ -2,7 +2,7 @@
 
 - **参照公式規格**: [ukatech/ukadoc-spec: memo](https://github.com/ukatech/ukadoc-spec/tree/main/memo)
 - **権利表記**: © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
-- **管理・検証規定**: [厳密コード検証システム規定 (Strict Code Verification Protocol)](../developer/strict-code-verification-system.md)
+- **管理・検証規定**: [厳密コード検証システム規定 (Strict Code Verification Protocol)](../../developer/release-and-ops/strict-code-verification-system.md)
 
 本ドキュメントは、`ukadoc-spec/memo` 配下のメモ・互換性ノート（`memo.md`: ベースウェア機能比較・バナー仕様・互換性注意点、`shiori-event.md`: SHIORI Event 概説・GET/NOTIFY・Reference 体系）に対する Nanai Android Mascot の適合状態および設計方針をまとめた公式対応文書である。
 

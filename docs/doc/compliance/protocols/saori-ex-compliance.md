@@ -3,7 +3,7 @@
 - **仕様リファレンス**: [ukatech/ukadoc-spec: SAORI-EX](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/)
 - **言及規格の元ドキュメント・権利者・ライセンス**:
   - **SAORI-EX 規格**: [ukadoc-spec: saori-ex](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
-- **管理・検証規定**: [厳密コード検証システム規定 (Strict Code Verification Protocol)](../developer/strict-code-verification-system.md)
+- **管理・検証規定**: [厳密コード検証システム規定 (Strict Code Verification Protocol)](../../developer/release-and-ops/strict-code-verification-system.md)
 
 本ドキュメントは、Nanai Android Mascot における SAORI-EX 規格（内部拡張モジュール群、非同期実行、暗号化・ファイル操作・JWT・時間計算等の組み込みモジュール）の適合状態および実装方針を管理するためのものである。
 

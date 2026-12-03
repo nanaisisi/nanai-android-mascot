@@ -167,7 +167,7 @@ flowchart TD
 ## 7. 関連ドキュメント
 
 - [SUMMARY.md](../../../spec/SUMMARY.md)
-- [strict-code-verification-system.md](../strict-code-verification-system.md)
+- [strict-code-verification-system.md](../release-and-ops/strict-code-verification-system.md)
 - [implementation-plan-and-spec.md](../../archive/planning/implementation-plan-and-spec.md)
 - [pending-issues-and-roadmap.md](../../archive/planning/pending-issues-and-roadmap.md)
 - [AGENTS.md](../../../../AGENTS.md)

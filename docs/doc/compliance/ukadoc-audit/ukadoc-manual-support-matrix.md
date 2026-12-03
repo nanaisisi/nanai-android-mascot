@@ -1,7 +1,7 @@
 # マニュアル仕様 (ukadoc-spec/manual/) 実ファイルハンドリング対応評価マトリクス (Manual File Handling Support Matrix)
 
 - **参照公式仕様**: [ukatech/ukadoc-spec: manual](https://github.com/ukatech/ukadoc-spec/tree/main/manual)
-- **管理・検証規定**: [厳密コード検証システム規定 (Strict Code Verification Protocol)](../developer/strict-code-verification-system.md)
+- **管理・検証規定**: [厳密コード検証システム規定 (Strict Code Verification Protocol)](../../developer/release-and-ops/strict-code-verification-system.md)
 
 本ドキュメントは、`ukadoc-spec/manual/` 配下の各マニュアル仕様書（テキスト解析に留まらず、**実際のフォルダ構造やファイル群をいかに発見し、ロード・合成・適用して適切にハンドリングするか**）に対する Nanai Android Mascot の実ファイル対応状況を再確認・評価した公式マトリクスである。
 

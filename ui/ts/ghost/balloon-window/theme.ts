@@ -140,7 +140,7 @@ export function resizeBalloonWindowForScale(
 	if (!isTauriAvailable()) return;
 	const { width, height } = getBalloonBaseDimensions(balloonBox, scopeId);
 	const finalScale = +((userScale || 1) * (dpiScale || 1)).toFixed(4);
-	const windowPadding = isOverlayWindow() ? 0 : BALLOON_WINDOW_PADDING;
+	const windowPadding = isOverlayWindow() ? 4 : BALLOON_WINDOW_PADDING;
 	const safeWidth = Math.ceil(width * finalScale + windowPadding);
 	const safeHeight = Math.ceil(height * finalScale + windowPadding);
 	void invoke("resize_balloon_window", {

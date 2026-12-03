@@ -67,7 +67,9 @@ pub(crate) async fn set_character_scale(
             "scale": factor,
             "scalePercent": (factor * 100.0).round() as u32,
         });
-        let _ = _app_handle.emit("character-scale-changed", payload);
+        let _ = _app_handle.emit("character-scale-changed", payload.clone());
+        #[cfg(target_os = "android")]
+        crate::invoke::android_overlay_ipc::emit_overlay_event("character-scale-changed", &payload);
     }
     Ok(())
 }

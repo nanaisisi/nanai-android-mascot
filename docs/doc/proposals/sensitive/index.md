@@ -15,3 +15,4 @@
 | [android-window-architecture.md](./android-window-architecture.md) | Android 方式比較 | Android ウィンドウ／オーバーレイ提供方式の全 5 案比較 |
 | [android-native-overlay-study.md](./android-native-overlay-study.md) | ネイティブ View 化 | Android オーバーレイのネイティブ View 化案（案 3〜4） |
 | [android-overlay-return-to-app-study.md](./android-overlay-return-to-app-study.md) | OS 制約・復帰導線 | オーバーレイからアプリ画面へ戻る導線の検討（BAL 制約等） |
+| [android-overlay-scaling-bounds-study.md](./android-overlay-scaling-bounds-study.md) | スケーリング・境界仕様 | Android オーバーレイ・アプリ画面間の拡大上限・境界クランプ・サイズ共有の未決定論点 |

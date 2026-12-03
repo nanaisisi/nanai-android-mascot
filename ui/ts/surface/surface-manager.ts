@@ -14,6 +14,7 @@ import {
 } from "./bind-menu.js";
 import {
 	collisionRecord,
+	defaultSurfaceIdFallback,
 	getAlignmentToDesktop,
 	getSerikoDpi,
 	getSerikoDpiScale,
@@ -866,7 +867,7 @@ export class SurfaceManager {
 			}
 		}
 
-		return scopeId === 0 ? 0 : 10;
+		return defaultSurfaceIdFallback(scopeId);
 	}
 
 	currentSurfaceIdFor(scopeId = 0): number | string {

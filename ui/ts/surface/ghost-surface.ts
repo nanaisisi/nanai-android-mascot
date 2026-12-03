@@ -25,6 +25,7 @@ import {
 import { applySurfaceImageToDom } from "./ghost-surface-dom.js";
 import { ghostSurfaceLoaderMethods } from "./ghost-surface-loader.js";
 import { notifySurfaceChangeEvents } from "./ghost-surface-notify.js";
+import { defaultSurfaceIdFallback } from "./shell-manifest.js";
 
 export {
 	updateCurrentGhostDisplay,
@@ -65,7 +66,7 @@ export const ghostSurfaceMethods = {
 					placeholder: byId("sakura-placeholder"),
 					container: byId("ghost-display"),
 					slot: byId("ghost-container") || byId("sakura-slot"),
-					fallbackSurface: 0,
+					fallbackSurface: defaultSurfaceIdFallback(0),
 					isMain: true,
 				};
 			}
@@ -75,7 +76,7 @@ export const ghostSurfaceMethods = {
 					placeholder: byId("kero-placeholder"),
 					container: byId("kero-display"),
 					slot: byId("kero-slot"),
-					fallbackSurface: 10,
+					fallbackSurface: defaultSurfaceIdFallback(1),
 					isMain: false,
 				};
 			}
@@ -155,7 +156,7 @@ export const ghostSurfaceMethods = {
 					this.app?.surfaceManager?.resolveDefaultSurfaceId?.(
 						sId,
 						this.currentGhost,
-					) ?? (sId === 0 ? 0 : 10),
+					) ?? defaultSurfaceIdFallback(sId),
 				isMain: false,
 			};
 		};

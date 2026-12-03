@@ -3,6 +3,11 @@
 
 use tauri::Emitter;
 
+pub(crate) fn is_ukagaka_uri(uri: &str) -> bool {
+    let lower = uri.to_ascii_lowercase();
+    lower.starts_with("ukagaka://") || lower.starts_with("ghost://") || lower.starts_with("sstp://")
+}
+
 pub(crate) fn process_ukagaka_uri(
     app_handle: &tauri::AppHandle,
     uri: &str,

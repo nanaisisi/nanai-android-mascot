@@ -39,7 +39,6 @@
   - `testMenu`: `ui/test-menu.html`
   - `desktopFeatures`: `ui/windows/desktop-features.html`
   - `multiWindow`: `ui/windows/multi-window.html`
-  - `splashscreen`: `ui/windows/splashscreen.html`
 
 ### 環境変数とビルド時定数 (`define`)
 

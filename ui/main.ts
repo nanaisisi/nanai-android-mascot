@@ -3,6 +3,50 @@
  * @brief Nanai Android Mascot メインアプリケーションエントリーポイント (UKADOC / SSP仕様準拠)
  */
 import { NanaiAndroidMascotApp } from "./ts/core/app/lifecycle.js";
+import { registerAppFactories } from "./ts/core/events/app-bridge.js";
+import "./ts/ghost/balloon-choice-dispatch.js";
+import "./ts/ghost/balloon-window/theme.js";
+import { GhostController } from "./ts/ghost/ghost.js";
+import { SakuraScriptPlayer } from "./ts/ghost/sakura-script.js";
+import "./ts/surface/ghost-surface-dom.js";
+import { InteractionManager } from "./ts/surface/interaction.js";
+import { SurfaceManager } from "./ts/surface/surface-manager.js";
+import { menuMethods } from "./ts/ui/app-menu.js";
+import "./ts/ui/balloon-context-menu.js";
+import "./ts/ui/command-palette.js";
+import "./ts/ui/dev-palette.js";
+import { ModalManager } from "./ts/ui/modal/modal.js";
+
+registerAppFactories({
+	createGhostController: (app) =>
+		new GhostController(
+			app as unknown as ConstructorParameters<typeof GhostController>[0],
+		) as unknown as ReturnType<
+			Parameters<typeof registerAppFactories>[0]["createGhostController"]
+		>,
+	createSakuraPlayer: () =>
+		new SakuraScriptPlayer() as unknown as ReturnType<
+			Parameters<typeof registerAppFactories>[0]["createSakuraPlayer"]
+		>,
+	createInteractionManager: (app) =>
+		new InteractionManager(
+			app as unknown as ConstructorParameters<typeof InteractionManager>[0],
+		) as unknown as ReturnType<
+			Parameters<typeof registerAppFactories>[0]["createInteractionManager"]
+		>,
+	createSurfaceManager: () =>
+		new SurfaceManager() as unknown as ReturnType<
+			Parameters<typeof registerAppFactories>[0]["createSurfaceManager"]
+		>,
+	createModalManager: (app) =>
+		new ModalManager(
+			app as unknown as ConstructorParameters<typeof ModalManager>[0],
+		) as unknown as ReturnType<
+			Parameters<typeof registerAppFactories>[0]["createModalManager"]
+		>,
+});
+
+Object.assign(NanaiAndroidMascotApp.prototype, menuMethods);
 
 export * from "./ts/core/app/types.js";
 export { NanaiAndroidMascotApp };

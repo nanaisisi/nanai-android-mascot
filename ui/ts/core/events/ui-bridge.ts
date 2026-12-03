@@ -27,6 +27,22 @@ export interface BalloonContextMenuRequest {
 	app?: unknown;
 }
 
+export interface CommandPaletteRequest {
+	handleMenuAction?: (action: string, payload?: unknown) => unknown;
+	ghostController?: {
+		currentGhost?: { name?: string } | null;
+		ghosts?: Array<{ name?: string }> | null;
+	} | null;
+	availableBalloons?: Array<{ name?: string; dir_name?: string }> | null;
+	settings?: Record<string, unknown> | null;
+	isDevMode?: boolean;
+}
+
+export interface DevPaletteRequest {
+	ghostName?: string;
+	app?: unknown;
+}
+
 type BalloonContextMenuHandler = (
 	req: BalloonContextMenuRequest,
 ) => Promise<void> | void;
@@ -37,10 +53,14 @@ type ShowLoadingBannerHandler = (
 ) => Promise<void> | void;
 
 type HideLoadingBannerHandler = () => Promise<void> | void;
+type CommandPaletteHandler = (req: CommandPaletteRequest) => void;
+type DevPaletteHandler = (req: DevPaletteRequest) => void;
 
 let balloonContextMenuHandler: BalloonContextMenuHandler | null = null;
 let showLoadingBannerHandler: ShowLoadingBannerHandler | null = null;
 let hideLoadingBannerHandler: HideLoadingBannerHandler | null = null;
+let commandPaletteHandler: CommandPaletteHandler | null = null;
+let devPaletteHandler: DevPaletteHandler | null = null;
 
 export function registerBalloonContextMenuHandler(
 	handler: BalloonContextMenuHandler,
@@ -54,6 +74,24 @@ export function registerLoadingBannerHandlers(handlers: {
 }): void {
 	showLoadingBannerHandler = handlers.show;
 	hideLoadingBannerHandler = handlers.hide;
+}
+
+export function registerCommandPaletteHandler(
+	handler: CommandPaletteHandler,
+): void {
+	commandPaletteHandler = handler;
+}
+
+export function registerDevPaletteHandler(handler: DevPaletteHandler): void {
+	devPaletteHandler = handler;
+}
+
+export function requestCommandPalette(req: CommandPaletteRequest): void {
+	commandPaletteHandler?.(req);
+}
+
+export function requestDevPalette(req: DevPaletteRequest): void {
+	devPaletteHandler?.(req);
 }
 
 export async function requestBalloonContextMenu(

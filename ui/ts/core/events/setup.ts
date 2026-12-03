@@ -1,13 +1,3 @@
-import {
-	type BalloonChoiceApp,
-	dispatchBalloonAnchor,
-	dispatchBalloonChoice,
-} from "../../ghost/balloon-choice-dispatch.js";
-import {
-	type CollisionOverlayController,
-	renderCollisionOverlayForScope,
-} from "../../surface/ghost-surface-dom.js";
-import { showBalloonContextMenu } from "../../ui/balloon-context-menu.js";
 import { applyCharacterScaleToDom } from "../app-settings.js";
 import {
 	emit,
@@ -18,10 +8,20 @@ import {
 	listen,
 } from "../tauri-helper.js";
 import {
+	type BalloonChoiceApp,
+	requestDispatchBalloonAnchor,
+	requestDispatchBalloonChoice,
+} from "./ghost-bridge.js";
+import {
 	clearPartTracking,
 	resetPartTracking,
 	trackPartTransition,
 } from "./mouse/hover.js";
+import {
+	type CollisionOverlayController,
+	requestRenderCollisionOverlayForScope,
+} from "./surface-bridge.js";
+import { requestBalloonContextMenu } from "./ui-bridge.js";
 
 type SetupAppContext = import("../../../main.js").NanaiAndroidMascotApp & {
 	onGhostClick: (
@@ -400,7 +400,7 @@ export const setupMethods = {
 				e.stopPropagation();
 				const posX = e.clientX || e.pageX || 100;
 				const posY = e.clientY || e.pageY || 100;
-				showBalloonContextMenu({
+				void requestBalloonContextMenu({
 					x: posX,
 					y: posY,
 					scopeId,
@@ -722,7 +722,7 @@ export const setupMethods = {
 			if (isBalloonClick) {
 				const scopeId = resolveBalloonScopeFromTarget(target);
 
-				void showBalloonContextMenu({
+				void requestBalloonContextMenu({
 					x: posX,
 					y: posY,
 					screenX: sX,
@@ -964,7 +964,7 @@ export const setupMethods = {
 					};
 				}
 			)?.payload;
-			void dispatchBalloonChoice(
+			void requestDispatchBalloonChoice(
 				app as unknown as BalloonChoiceApp,
 				payload?.choiceId,
 				payload?.choiceText,
@@ -981,7 +981,7 @@ export const setupMethods = {
 					};
 				}
 			)?.payload;
-			void dispatchBalloonAnchor(
+			void requestDispatchBalloonAnchor(
 				app as unknown as BalloonChoiceApp,
 				payload?.anchorId,
 				payload?.anchorText,
@@ -1036,7 +1036,12 @@ export const setupMethods = {
 						(app.ghostController as unknown as CollisionOverlayController) ?? {
 							app: app as unknown as CollisionOverlayController["app"],
 						};
-					renderCollisionOverlayForScope(controller, scopeId, null, null);
+					requestRenderCollisionOverlayForScope(
+						controller,
+						scopeId,
+						null,
+						null,
+					);
 				}
 			}
 		});

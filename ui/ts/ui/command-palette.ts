@@ -3,6 +3,7 @@
  * @brief コマンドパレット UI モジュール (ネイティブ <dialog> + IME-safe キーボード操作)
  */
 
+import { registerCommandPaletteHandler } from "../core/events/ui-bridge.js";
 import { invoke, isTauriAvailable } from "../core/tauri-helper.js";
 
 export interface CommandPaletteItem {
@@ -791,3 +792,5 @@ export function showCommandPalette(context?: CommandPaletteContext): void {
 		input.focus();
 	});
 }
+
+registerCommandPaletteHandler(showCommandPalette);

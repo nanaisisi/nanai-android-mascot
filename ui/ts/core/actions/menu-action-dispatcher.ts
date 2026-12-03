@@ -1,10 +1,12 @@
+import { AppConfig } from "../config.js";
 import {
 	type CollisionOverlayController,
-	renderAllCollisionOverlays,
-} from "../../surface/ghost-surface-dom.js";
-import { showCommandPalette } from "../../ui/command-palette.js";
-import { showDevPalette } from "../../ui/dev-palette.js";
-import { AppConfig } from "../config.js";
+	requestRenderAllCollisionOverlays,
+} from "../events/surface-bridge.js";
+import {
+	requestCommandPalette,
+	requestDevPalette,
+} from "../events/ui-bridge.js";
 import { invoke, isTauriAvailable } from "../tauri-helper.js";
 import { confirmBalloonSwitch } from "./balloon-recommend-guard.js";
 import { handleSystemMenuAction } from "./menu-action-system.js";
@@ -268,7 +270,7 @@ export function handleMenuActionImpl(
 	}
 	if (action === "command-palette" || action === "show-command-palette") {
 		const targetApp = (context.app || context) as Record<string, unknown>;
-		showCommandPalette({
+		requestCommandPalette({
 			handleMenuAction: context.handleMenuAction,
 			ghostController: context.ghostController as
 				| {
@@ -287,7 +289,7 @@ export function handleMenuActionImpl(
 		action === "open-dev"
 	) {
 		const ghostName = context.ghostController?.currentGhost?.name || "Emily";
-		showDevPalette({ ghostName, app: context.app || context });
+		requestDevPalette({ ghostName, app: context.app || context });
 		return;
 	}
 
@@ -324,7 +326,7 @@ export function handleMenuActionImpl(
 			const gc = targetApp.ghostController as
 				| CollisionOverlayController
 				| undefined;
-			renderAllCollisionOverlays(
+			requestRenderAllCollisionOverlays(
 				gc ?? {
 					app: targetApp as unknown as CollisionOverlayController["app"],
 				},

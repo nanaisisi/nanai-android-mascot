@@ -1,14 +1,16 @@
-import { GhostController } from "../../ghost/ghost.js";
-import { SakuraScriptPlayer } from "../../ghost/sakura-script.js";
-import { InteractionManager } from "../../surface/interaction.js";
-import { SurfaceManager } from "../../surface/surface-manager.js";
-import { menuMethods } from "../../ui/app-menu.js";
-import { ModalManager } from "../../ui/modal/modal.js";
 import { BalloonThemeManager } from "../actions/balloon-theme.js";
 import { DictationManager } from "../actions/dictation.js";
 import { actionMethods } from "../app-actions.js";
 import { settingsMethods } from "../app-settings.js";
 import { AppConfig, loadAppConfig } from "../config.js";
+import {
+	type AppGhostController,
+	type AppInteractionManager,
+	type AppModalManager,
+	type AppSakuraPlayer,
+	type AppSurfaceManager,
+	getAppFactories,
+} from "../events/app-bridge.js";
 import { InternalWindowManager } from "../internal-window-manager.js";
 import {
 	invoke,
@@ -129,12 +131,12 @@ export class NanaiAndroidMascotApp {
 	settings: AppSettings;
 	ghostId: string;
 	initialGhostName: string | null;
-	ghostController: GhostController;
+	ghostController: AppGhostController;
 	dictationManager: DictationManager;
-	interactionManager: InteractionManager;
-	surfaceManager: SurfaceManager;
-	sakuraPlayer: SakuraScriptPlayer;
-	modalManager: ModalManager | null;
+	interactionManager: AppInteractionManager;
+	surfaceManager: AppSurfaceManager;
+	sakuraPlayer: AppSakuraPlayer;
+	modalManager: AppModalManager | null;
 	elements: Record<string, HTMLElement | null>;
 	availableBalloons?: unknown[];
 	availablePlugins?: unknown[];
@@ -168,20 +170,19 @@ export class NanaiAndroidMascotApp {
 			urlParams.get("ghost_name") ||
 			(urlParams.get("ghost_id") ? AppConfig.paths.fallbackGhostName : null);
 
+		const factories = getAppFactories();
 		this.balloonThemeManager = new BalloonThemeManager(
 			this as unknown as ConstructorParameters<typeof BalloonThemeManager>[0],
 		);
-		this.ghostController = new GhostController(
-			this as unknown as ConstructorParameters<typeof GhostController>[0],
-		);
+		this.ghostController = factories
+			? factories.createGhostController(this)
+			: { sendShioriEvent: async () => ({}) };
 		this.dictationManager = new DictationManager(this);
-		this.interactionManager = new InteractionManager(
-			this as unknown as ConstructorParameters<typeof InteractionManager>[0],
-		);
-		this.surfaceManager =
-			new SurfaceManager() as unknown as typeof this.surfaceManager;
-		this.sakuraPlayer =
-			new SakuraScriptPlayer() as unknown as typeof this.sakuraPlayer;
+		this.interactionManager = factories
+			? factories.createInteractionManager(this)
+			: {};
+		this.surfaceManager = factories ? factories.createSurfaceManager() : {};
+		this.sakuraPlayer = factories ? factories.createSakuraPlayer() : {};
 		this.internalWindowManager = new InternalWindowManager();
 		this.modalManager = null;
 		this.elements = {};
@@ -228,9 +229,8 @@ export class NanaiAndroidMascotApp {
 
 		initUIEnvironment(this);
 
-		this.modalManager = new ModalManager(
-			this as unknown as ConstructorParameters<typeof ModalManager>[0],
-		);
+		const factories = getAppFactories();
+		this.modalManager = factories ? factories.createModalManager(this) : null;
 		try {
 			this.loadSettings?.();
 		} catch (_e) {}
@@ -387,7 +387,6 @@ export class NanaiAndroidMascotApp {
 
 Object.assign(
 	NanaiAndroidMascotApp.prototype,
-	menuMethods,
 	actionMethods,
 	eventMethods,
 	settingsMethods,

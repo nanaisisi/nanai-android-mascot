@@ -3,9 +3,10 @@
  * @brief バルーンスキンテーマ切替およびスキャン・リセット処理 (BalloonThemeManager)
  */
 import {
-	applyBalloonDescript,
-	loadBalloonSkinImages,
-} from "../../ghost/balloon-window/theme.js";
+	type ApplyBalloonDescriptParams,
+	requestApplyBalloonDescript,
+	requestLoadBalloonSkinImages,
+} from "../events/ghost-bridge.js";
 import { emit, invoke, isTauriAvailable, listen } from "../tauri-helper.js";
 import {
 	applyBalloonScale,
@@ -221,13 +222,11 @@ export class BalloonThemeManager implements BalloonThemeManagerInterface {
 		side: "left" | "right" | "top" | "auto" = "auto",
 		balloonId: number | null = null,
 	): Promise<string | null> {
-		return loadBalloonSkinImages(theme, scopeId, side, balloonId);
+		return requestLoadBalloonSkinImages(theme, scopeId, side, balloonId);
 	}
 
-	async applyDescript(
-		params: Parameters<typeof applyBalloonDescript>[0],
-	): ReturnType<typeof applyBalloonDescript> {
-		return applyBalloonDescript(params);
+	async applyDescript(params: ApplyBalloonDescriptParams): Promise<unknown> {
+		return requestApplyBalloonDescript(params);
 	}
 
 	/**

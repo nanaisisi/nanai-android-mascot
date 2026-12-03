@@ -3,7 +3,7 @@ import {
 	runAllUiComplianceProbes,
 	type UiComplianceSuiteReport,
 	wireManualCheckProgress,
-} from "./spec-compliance-runner.js";
+} from "./modal/spec-compliance-runner.js";
 
 function buildCompliancePanelHtml(bodyHtml: string): string {
 	return `

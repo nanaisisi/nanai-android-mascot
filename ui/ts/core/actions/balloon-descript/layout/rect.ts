@@ -1,4 +1,4 @@
-import { parseValidRect } from "../../balloon-theme-dom.js";
+import { parseValidRect } from "../../balloon-theme/balloon-theme-dom.js";
 
 export function applyValidRectProperties(
 	root: HTMLElement,

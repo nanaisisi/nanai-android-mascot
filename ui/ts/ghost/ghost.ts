@@ -1,6 +1,11 @@
 import { fetchBalloonPolicy } from "../core/actions/balloon-recommend-guard.js";
 import { AppConfig } from "../core/config.js";
 import {
+	type GhostAssets,
+	requestHideLoadingBanner,
+	requestShowLoadingBanner,
+} from "../core/events/ui-bridge.js";
+import {
 	convertFileSrc,
 	getAppCacheValue,
 	invoke,
@@ -8,19 +13,9 @@ import {
 	setAppCacheValue,
 } from "../core/tauri-helper.js";
 import { ghostSurfaceMethods } from "../surface/ghost-surface.js";
-import {
-	hideLoadingBanner,
-	showLoadingBanner,
-} from "../ui/loading-banner-inline.js";
 import { ghostShioriMethods } from "./ghost-shiori.js";
 
-export interface GhostAssets {
-	thumbnail?: string | null;
-	ai0?: string | null;
-	ai0_dark?: string | null;
-	cursors?: string[];
-	icons?: string[];
-}
+export type { GhostAssets };
 
 export interface GhostShellMeta {
 	name: string;
@@ -258,7 +253,7 @@ export class GhostController {
 		// 【フェーズ 1: プリロードバナー表示 (完全待機)】
 		try {
 			console.log("👻 [selectGhost] invoking showLoadingBanner");
-			await showLoadingBanner(ghost.name);
+			await requestShowLoadingBanner(ghost.name);
 		} catch (e) {
 			console.warn("⚠️ show_loading_banner_window warning:", e);
 		}
@@ -364,7 +359,7 @@ export class GhostController {
 			this.app as { syncMenuGhosts?: (scope?: number) => unknown }
 		)?.syncMenuGhosts?.(0);
 		try {
-			await hideLoadingBanner();
+			await requestHideLoadingBanner();
 		} catch (_e) {}
 	}
 

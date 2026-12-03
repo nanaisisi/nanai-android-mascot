@@ -3,10 +3,12 @@
  * @brief Focus, dragging, and resizing interactions for VirtualWindow
  */
 
-import type { VirtualWindowResizeDirection } from "../types.js";
-import type { VirtualWindow } from "./class.js";
+import type {
+	VirtualWindowContext,
+	VirtualWindowResizeDirection,
+} from "../types.js";
 
-export function setupFocusHandling(win: VirtualWindow) {
+export function setupFocusHandling(win: VirtualWindowContext) {
 	win.element.addEventListener("mousedown", () => {
 		win.manager.bringToFront(win);
 	});
@@ -19,7 +21,7 @@ export function setupFocusHandling(win: VirtualWindow) {
 	);
 }
 
-export function setupDragging(win: VirtualWindow) {
+export function setupDragging(win: VirtualWindowContext) {
 	const dragHandle = win.titleBarElement || win.element;
 
 	const onDown = (e: MouseEvent | TouchEvent) => {
@@ -106,7 +108,7 @@ export function setupDragging(win: VirtualWindow) {
 }
 
 export function setupResizing(
-	win: VirtualWindow,
+	win: VirtualWindowContext,
 	handle: HTMLElement,
 	dir: VirtualWindowResizeDirection,
 ) {

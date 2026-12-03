@@ -11,6 +11,7 @@ use nanai_surface::{
 use super::types::{DumpBindEntry, OfflineDumpOptions};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[allow(dead_code)]
 enum LogLevel {
     Info = 0,
     Notice = 1,

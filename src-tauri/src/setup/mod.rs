@@ -38,6 +38,10 @@ pub fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>>
         }
     }
     let startup_opts = app.state::<AppState>().startup_options.lock().clone();
+    if startup_opts.check_update || startup_opts.update {
+        cli::handle_post_setup_cli_update(app.handle().clone(), &startup_opts);
+        return Ok(());
+    }
     if !startup_opts.options.is_bootunlock_effective() {
         shiori::fmo::acquire_base_ware_mutexes();
     }

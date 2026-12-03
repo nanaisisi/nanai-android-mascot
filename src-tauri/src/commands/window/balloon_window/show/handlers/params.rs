@@ -11,6 +11,16 @@ pub struct ShowBalloonWindowParams {
 }
 
 #[cfg(any(desktop, test))]
+pub(in crate::commands::window::balloon_window::show) type ResolvedShowBalloonArgs = (
+    i32,
+    Option<String>,
+    Option<f64>,
+    Option<f64>,
+    Option<f64>,
+    Option<f64>,
+);
+
+#[cfg(any(desktop, test))]
 #[allow(clippy::too_many_arguments)]
 pub(in crate::commands::window::balloon_window::show) fn resolve_show_balloon_args(
     params: Option<ShowBalloonWindowParams>,
@@ -21,14 +31,7 @@ pub(in crate::commands::window::balloon_window::show) fn resolve_show_balloon_ar
     y: Option<f64>,
     width: Option<f64>,
     height: Option<f64>,
-) -> (
-    i32,
-    Option<String>,
-    Option<f64>,
-    Option<f64>,
-    Option<f64>,
-    Option<f64>,
-) {
+) -> ResolvedShowBalloonArgs {
     let resolved_params = params.unwrap_or_default();
     let s_id = resolved_params
         .scope_id

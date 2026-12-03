@@ -1,7 +1,7 @@
 import {
 	applyAnimatedCssVarCursor,
 	type CursorAssetData,
-} from "../../cursor-animator.js";
+} from "../../app/cursor-animator.js";
 import { invoke } from "../../tauri-helper.js";
 import { wasmBridge } from "../../wasm-bridge.js";
 

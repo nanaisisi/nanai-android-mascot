@@ -306,7 +306,7 @@ export async function invoke<T = unknown>(
 	args: Record<string, unknown> = {},
 ): Promise<T> {
 	if (!isTauriAvailable()) {
-		const { getHostBridge } = await import("./host-bridge.js");
+		const { getHostBridge } = await import("./wasm/host-bridge.js");
 		return await getHostBridge().invokeCommand<T>(cmd, args);
 	}
 

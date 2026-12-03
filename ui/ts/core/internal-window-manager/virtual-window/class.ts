@@ -4,11 +4,12 @@
  */
 
 import type {
+	InternalWindowManagerHost,
+	VirtualWindowContext,
 	VirtualWindowOptions,
 	VirtualWindowResizeDirection,
 	WindowGeometry,
 } from "../types.js";
-import type { InternalWindowManager } from "../window-manager.js";
 import { buildResizeHandles, buildTitleBar } from "./builders.js";
 import {
 	setupDragging,
@@ -29,7 +30,7 @@ import {
 	togglePin,
 } from "./lifecycle.js";
 
-export class VirtualWindow {
+export class VirtualWindow implements VirtualWindowContext {
 	id: string;
 	scopeId: number | string;
 	element: HTMLElement;
@@ -59,9 +60,12 @@ export class VirtualWindow {
 	savedGeometry: WindowGeometry | null = null;
 	currentResizeDir: VirtualWindowResizeDirection | null = null;
 	options: VirtualWindowOptions;
-	manager: InternalWindowManager;
+	manager: InternalWindowManagerHost;
 
-	constructor(options: VirtualWindowOptions, manager: InternalWindowManager) {
+	constructor(
+		options: VirtualWindowOptions,
+		manager: InternalWindowManagerHost,
+	) {
 		this.options = options;
 		this.manager = manager;
 		this.scopeId = options.scopeId;

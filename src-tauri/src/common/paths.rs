@@ -167,22 +167,50 @@ pub fn copy_dir_all(src: &Path, dst: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// 同一ドライブなら `rename`、別ドライブ間 (`EXDEV`) なら `copy + remove` で移動する
+/// 同一ドライブなら `rename`、別ドライブ間 (`EXDEV`) なら `copy + remove` で移動する。
+/// 移動先が既にディレクトリとして存在する場合は中身を再帰的にマージ移動し、既存ファイルは保護する。
 pub fn move_path_cross_drive(src: &Path, dst: &Path) -> Result<(), String> {
+    if src == dst {
+        return Ok(());
+    }
     if let Some(parent) = dst.parent() {
         std::fs::create_dir_all(parent)
             .map_err(|e| format!("Failed to create parent dir {parent:?}: {e}"))?;
+    }
+    if dst.exists() {
+        if src.is_dir() && dst.is_dir() {
+            let entries = std::fs::read_dir(src)
+                .map_err(|e| format!("Failed to read source dir {src:?}: {e}"))?;
+            for entry in entries.flatten() {
+                let child_src = entry.path();
+                let child_dst = dst.join(entry.file_name());
+                move_path_cross_drive(&child_src, &child_dst)?;
+            }
+            let is_empty = std::fs::read_dir(src)
+                .map(|mut d| d.next().is_none())
+                .unwrap_or(false);
+            if is_empty {
+                std::fs::remove_dir(src)
+                    .map_err(|e| format!("Failed to remove empty source dir {src:?}: {e}"))?;
+            }
+        }
+        return Ok(());
     }
     if std::fs::rename(src, dst).is_ok() {
         return Ok(());
     }
     if src.is_dir() {
-        copy_dir_all(src, dst)?;
+        if let Err(err) = copy_dir_all(src, dst) {
+            let _ = std::fs::remove_dir_all(dst);
+            return Err(err);
+        }
         std::fs::remove_dir_all(src)
             .map_err(|e| format!("Failed to remove source dir {src:?}: {e}"))?;
     } else {
-        std::fs::copy(src, dst)
-            .map_err(|e| format!("Failed to copy file {src:?} to {dst:?}: {e}"))?;
+        if let Err(e) = std::fs::copy(src, dst) {
+            let _ = std::fs::remove_file(dst);
+            return Err(format!("Failed to copy file {src:?} to {dst:?}: {e}"));
+        }
         std::fs::remove_file(src)
             .map_err(|e| format!("Failed to remove source file {src:?}: {e}"))?;
     }
@@ -513,6 +541,42 @@ mod tests {
             std::fs::read(dst_dir.join("nested").join("hello.txt")).unwrap(),
             b"world"
         );
+
+        let _ = std::fs::remove_dir_all(&temp_base);
+    }
+
+    #[test]
+    fn test_move_path_cross_drive_merges_existing_dir() {
+        let temp_base = std::env::temp_dir().join("nanai_test_move_cross_drive_merge");
+        let _ = std::fs::remove_dir_all(&temp_base);
+        let src_dir = temp_base.join("src");
+        let dst_dir = temp_base.join("dst");
+
+        std::fs::create_dir_all(src_dir.join("ghost_a")).unwrap();
+        std::fs::write(src_dir.join("ghost_a").join("a.txt"), b"new_a").unwrap();
+        std::fs::create_dir_all(src_dir.join("shared")).unwrap();
+        std::fs::write(src_dir.join("shared").join("conflict.txt"), b"from_src").unwrap();
+        std::fs::write(src_dir.join("shared").join("only_src.txt"), b"only_src").unwrap();
+
+        std::fs::create_dir_all(dst_dir.join("shared")).unwrap();
+        std::fs::write(dst_dir.join("shared").join("conflict.txt"), b"keep_dst").unwrap();
+
+        move_path_cross_drive(&src_dir, &dst_dir).unwrap();
+
+        assert_eq!(
+            std::fs::read(dst_dir.join("ghost_a").join("a.txt")).unwrap(),
+            b"new_a"
+        );
+        assert_eq!(
+            std::fs::read(dst_dir.join("shared").join("only_src.txt")).unwrap(),
+            b"only_src"
+        );
+        assert_eq!(
+            std::fs::read(dst_dir.join("shared").join("conflict.txt")).unwrap(),
+            b"keep_dst"
+        );
+        assert!(!src_dir.join("ghost_a").exists());
+        assert!(src_dir.join("shared").join("conflict.txt").exists());
 
         let _ = std::fs::remove_dir_all(&temp_base);
     }

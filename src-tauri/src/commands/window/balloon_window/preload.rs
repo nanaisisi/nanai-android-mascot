@@ -80,18 +80,23 @@ pub async fn preload_auxiliary_windows(_app_handle: tauri::AppHandle) -> Result<
         for scope_id in 0..max_scopes {
             let subchar_label = format!("subchar_window_{}", scope_id);
             if app_handle.get_webview_window(&subchar_label).is_none() {
+                let title = if scope_id == 0 {
+                    "Nanai Android Mascot - Main Character".to_string()
+                } else {
+                    format!("Nanai Android Mascot - Character {}", scope_id)
+                };
                 let _ = tauri::WebviewWindowBuilder::new(
                     &app_handle,
                     &subchar_label,
                     tauri::WebviewUrl::App(format!("character.html?scope={}", scope_id).into()),
                 )
-                .title(format!("Nanai Android Mascot - Character {}", scope_id))
+                .title(title)
                 .inner_size(200.0, 360.0)
                 .transparent(true)
                 .decorations(false)
                 .shadow(false)
                 .always_on_top(true)
-                .skip_taskbar(scope_id == 0)
+                .skip_taskbar(scope_id != 0)
                 .resizable(false)
                 .maximizable(false)
                 .minimizable(false)

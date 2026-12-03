@@ -61,6 +61,14 @@ pub struct CliArgs {
     #[arg(long = "version", short = 'V')]
     pub version: bool,
 
+    /// Check for application updates and exit
+    #[arg(long = "check-update")]
+    pub check_update: bool,
+
+    /// Check and install application updates and exit
+    #[arg(long = "update")]
+    pub update: bool,
+
     /// Execute x-ukagaka-link: URL
     #[arg(long = "ukagaka-link", short = 'm', value_name = "URL")]
     pub ukagaka_link: Vec<String>,
@@ -165,6 +173,10 @@ pub struct CliArgs {
     /// Set log level (off, error, warn, info, debug, trace)
     #[arg(long = "log-level", value_name = "LEVEL")]
     pub log_level: Option<String>,
+
+    /// Positional archive files (.nar) passed via file association or drag-and-drop
+    #[arg(value_name = "FILES")]
+    pub positional_files: Vec<String>,
 }
 
 /// Parse `std::env::args()` (skipping argv[0]).
@@ -242,6 +254,16 @@ fn convert_cli_args(cli: CliArgs) -> StartupOptions {
         }
     });
 
+    let mut install_nars = cli.install;
+    let mut update = cli.update;
+    for raw in cli.positional_files {
+        if raw.eq_ignore_ascii_case("update") {
+            update = true;
+        } else if let Some(nar_path) = crate::commands::web::extract_local_nar_path(&raw) {
+            install_nars.push(nar_path);
+        }
+    }
+
     StartupOptions {
         options: boot_flags,
         fmo_name: cli.fmo_name,
@@ -250,8 +272,10 @@ fn convert_cli_args(cli: CliArgs) -> StartupOptions {
         ghosts: cli.ghost,
         help,
         version: cli.version,
+        check_update: cli.check_update,
+        update,
         ukagaka_links: cli.ukagaka_link,
-        install_nars: cli.install,
+        install_nars,
         ssf_files: cli.ssf,
         window_mode,
         sstp_listen: cli.sstp_listen.as_deref().map(parse_sstp_listen),
@@ -387,14 +411,13 @@ fn parse_dump_bind(raw: &str) -> Vec<DumpBindEntry> {
             let mut parts = entry.splitn(3, ',');
             let category = parts.next()?.to_string();
             let part = parts.next().unwrap_or("").to_string();
-            let enabled = match parts
-                .next()
-                .map(|v| v.trim().to_ascii_lowercase())
-                .as_deref()
-            {
-                Some("0") | Some("false") => false,
-                _ => true,
-            };
+            let enabled = !matches!(
+                parts
+                    .next()
+                    .map(|v| v.trim().to_ascii_lowercase())
+                    .as_deref(),
+                Some("0" | "false")
+            );
             Some(DumpBindEntry {
                 category,
                 part,
@@ -522,5 +545,25 @@ mod tests {
         ]);
         assert_eq!(tool.offline_tool.kind, Some(OfflineToolKind::Nar));
         assert_eq!(tool.offline_tool.password.as_deref(), Some("secret"));
+    }
+
+    #[test]
+    fn test_parse_positional_nar_args() {
+        let opts = parse_args([r"C:\downloads\sample.nar", r"C:\downloads\ignore.txt"]);
+        assert_eq!(opts.install_nars, vec![r"C:\downloads\sample.nar"]);
+    }
+
+    #[test]
+    fn test_parse_update_cli_flags() {
+        let check = parse_args(["--check-update"]);
+        assert!(check.check_update);
+        assert!(!check.update);
+
+        let flag_update = parse_args(["--update"]);
+        assert!(flag_update.update);
+        assert!(!flag_update.check_update);
+
+        let subcmd_update = parse_args(["update"]);
+        assert!(subcmd_update.update);
     }
 }

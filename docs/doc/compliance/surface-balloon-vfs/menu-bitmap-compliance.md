@@ -38,7 +38,7 @@ Nanai Android Mascot では、この仕様をモダンな Tauri v2 + Web フロ�
 
 ### 3.2 セキュアなローカルアセットURL変換
 
-- `../../../ui/ts/ui/submenu.ts` および `../../../ui/ts/ui/submenu-theme.ts` の `applyShellMenuTheme()` 内において、シェルの絶対パスと相対ビットマップファイル名から Tauri の `convertFileSrc` を用いたブラウザセーフなローカルアセットURLを生成し、動的にスタイルへ適用。
+- `../../../ui/ts/ui/menu/submenu.ts` および `../../../ui/ts/ui/menu/submenu-theme.ts` の `applyShellMenuTheme()` 内において、シェルの絶対パスと相対ビットマップファイル名から Tauri の `convertFileSrc` を用いたブラウザセーフなローカルアセットURLを生成し、動的にスタイルへ適用。
 
 ### 3.3 サイドバー & タイリングレイアウト
 

@@ -8,12 +8,12 @@
 
 - **目的**: 静的解析・構造リンターで許容リスト（`.deslop-please.allow`）に逃がしている構造負債や未使用警告を解消し、保守性を高める。
 - **主な作業**:
-  - [ ] `npm run lint:deslop` で報告されるフロントエンド循環依存（`ui/ts/` 配下の `core` / `ui` / `surface` / `ghost` 間および `internal-window-manager` 内）をイベント・インターフェース分離で段階的に解消する
-  - [ ] `wide-directory` 指摘ディレクトリ（`ui/ts/core/`, `ui/ts/ui/`, `ui/ts/surface/`, `ui/ts/ghost/`, `tests/` 等）を責務単位のサブディレクトリへ整理する
-  - [ ] `.deslop-please.allow` を `deslop-please --update-allow` で段階的に縮小する
-  - [ ] `cargo check --tests` で出ている既存デッドコード警告（`shiori/cpp.rs` 等）の使用箇所整理または整理削除を行う
-  - [ ] `npm run lint:rust`（`cargo-coupling` Grade B+ 以上、Critical/High/Cycle 0）を維持する
-  - [ ] `#251` 外部クレート `dpi` パッチ（`Cargo.toml` の `[patch.crates-io]`、[dpi-patch-spec.md](../specs/dpi-patch-spec.md)）の解消：パッチ維持は望ましくないため、上流クレートの修正取り込みまたはバージョン更新によるパッチ撤去を目標とする
+  - [x] `npm run lint:deslop` で報告されるフロントエンド循環依存（`ui/ts/` 配下の `core` / `ui` / `surface` / `ghost` 間および `internal-window-manager` 内）をイベント・インターフェース分離で段階的に解消する
+  - [x] `wide-directory` 指摘ディレクトリ（`ui/ts/core/`, `ui/ts/ui/`, `ui/ts/surface/`, `ui/ts/ghost/`, `tests/` 等）を責務単位のサブディレクトリへ整理する
+  - [x] `.deslop-please.allow` を `deslop-please --update-allow` で段階的に縮小する（36 件 → 20 件）
+  - [x] `cargo check --tests` で出ている既存デッドコード警告（`shiori/cpp.rs` 等）の使用箇所整理または整理削除を行う
+  - [x] `npm run lint:rust`（`cargo-coupling` Grade B+ 以上、Critical/High/Cycle 0）を維持する
+  - [x] `#251` 外部クレート `dpi` パッチ（`Cargo.toml` の `[patch.crates-io]`、[dpi-patch-spec.md](../specs/dpi-patch-spec.md)）の解消：真因が `.cargo/config.toml` の `[profile.dev]` における Cranelift × LLVM コード生成バックエンド混在（Windows x64 ABI 不整合）であることを特定し、`llvm` 統一により公式 `dpi 0.1.2` で正常起動することを確認・撤去完了
 
 ---
 
@@ -47,6 +47,7 @@
 - **目的**: 課題がなくなるまで時間をかけて継続的に取り組む長期トラックとして、UKADOC / SSP 互換仕様の未実装・部分実装・互換不具合を段階的に解消するとともに、アプリ全体の多言語対応（i18n）を進める。
 - **主な作業（代表的な関連 Issue）**:
   - [ ] **【優先実装】Add input boxes**: 各種インプットボックス（`inputbox` / `passwordinput` / `textareabox` / `sliderinput` / `dateinput` / `timeinput` / `ipinput` / `teachbox` / `communicatebox` 等）の未対応仕様・オプション・ウィンドウ／Android 経路・イベント通知の仕上げと互換性検証を、後回し（Phase 6）内の最優先項目として先行実装する
+  - [ ] **【強化方針】カレンダー（シェル・バルーン・メニュー系に次ぐ常駐デスクトップ表現）**: 現行の `main` 共用モーダルから専用ウィンドウ（`skip_taskbar: true`）へ分離し、カレンダースキン・プラグイン・スケジュール連携・常駐配置を含む主要機能として段階的に強化する（[calendar-enhancement-study.md](../../proposals/studies/calendar-enhancement-study.md), [windows-taskbar-and-preview-spec.md](../window-and-shell/windows-taskbar-and-preview-spec.md)）
   - [ ] `#284` Improve any ghost and shiori（多様なゴースト・SHIORI の動作安定化と互換性向上）
   - [ ] `#250` Broken spec support（規格サポートの破損箇所・未対応仕様の継続的な修正）
   - [ ] `#248` Add collision detection event（当たり判定イベントの網羅・整合性向上）

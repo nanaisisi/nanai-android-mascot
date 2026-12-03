@@ -8,6 +8,49 @@ pub(crate) fn is_ukagaka_uri(uri: &str) -> bool {
     lower.starts_with("ukagaka://") || lower.starts_with("ghost://") || lower.starts_with("sstp://")
 }
 
+/// 起動引数やシングルインスタンス通知で渡された `.nar` ファイルパスまたは `file://` URI をローカルパスへ変換する
+pub(crate) fn extract_local_nar_path(arg: &str) -> Option<String> {
+    let trimmed = arg.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let candidate = if trimmed
+        .get(..7)
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case("file://"))
+    {
+        let rest = &trimmed[7..];
+        let path_part = if rest
+            .get(..10)
+            .is_some_and(|prefix| prefix.eq_ignore_ascii_case("localhost/"))
+        {
+            &rest[9..]
+        } else {
+            rest
+        };
+        let decoded = urlencoding::decode(path_part)
+            .map(|c| c.into_owned())
+            .unwrap_or_else(|_| path_part.to_string());
+        let bytes = decoded.as_bytes();
+        if bytes.len() >= 3
+            && bytes[0] == b'/'
+            && bytes[1].is_ascii_alphabetic()
+            && bytes[2] == b':'
+        {
+            decoded[1..].to_string()
+        } else {
+            decoded
+        }
+    } else {
+        trimmed.to_string()
+    };
+
+    if candidate.to_ascii_lowercase().ends_with(".nar") {
+        Some(candidate)
+    } else {
+        None
+    }
+}
+
 pub(crate) fn process_ukagaka_uri(
     app_handle: &tauri::AppHandle,
     uri: &str,
@@ -52,5 +95,29 @@ mod tests {
     fn test_ukagaka_uri_parsing() {
         let uri = "ukagaka://install?url=https%3A%2F%2Fexample.com%2Fghost.nar";
         assert!(uri.starts_with("ukagaka://install"));
+    }
+
+    #[test]
+    fn test_extract_local_nar_path() {
+        let file_scheme = "file://";
+        let file_uri_win = format!("{file_scheme}/C:/ghosts/my%20ghost.NAR");
+        let file_uri_posix = format!("{file_scheme}/home/user/ghost.nar");
+        assert_eq!(
+            super::extract_local_nar_path(r"C:\ghosts\sample.nar").as_deref(),
+            Some(r"C:\ghosts\sample.nar")
+        );
+        assert_eq!(
+            super::extract_local_nar_path(&file_uri_win).as_deref(),
+            Some("C:/ghosts/my ghost.NAR")
+        );
+        assert_eq!(
+            super::extract_local_nar_path("File://localhost/C:/ghosts/my%20ghost.nar").as_deref(),
+            Some("C:/ghosts/my ghost.nar")
+        );
+        assert_eq!(
+            super::extract_local_nar_path(&file_uri_posix).as_deref(),
+            Some("/home/user/ghost.nar")
+        );
+        assert_eq!(super::extract_local_nar_path(r"C:\ghosts\readme.txt"), None);
     }
 }

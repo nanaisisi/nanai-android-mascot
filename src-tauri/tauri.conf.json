@@ -36,6 +36,11 @@
 		"active": true,
 		"targets": "all",
 		"createUpdaterArtifacts": true,
+		"windows": {
+			"nsis": {
+				"installerHooks": "windows/hooks.nsh"
+			}
+		},
 		"resources": {
 			"../assets/ghost/mock_nanai": "ghost/mock_nanai",
 			"../assets/balloon/nam": "balloon/nam",

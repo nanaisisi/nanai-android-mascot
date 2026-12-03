@@ -3,7 +3,22 @@
 use super::MockVfs;
 use crate::encoding::detect_and_decode;
 use crate::path::normalize_vfs_path;
+use std::collections::HashMap;
 use std::io;
+
+fn read_binary_from_map(
+    files: &HashMap<String, (String, Vec<u8>)>,
+    path: &str,
+) -> Result<Vec<u8>, io::Error> {
+    let key = normalize_vfs_path(path).to_lowercase();
+    match files.get(&key) {
+        Some((_, data)) => Ok(data.clone()),
+        None => Err(io::Error::new(
+            io::ErrorKind::NotFound,
+            format!("File not found in MockVfs: {}", path),
+        )),
+    }
+}
 
 impl MockVfs {
     /// 大小文字を区別せず、ファイルが存在するか判定
@@ -24,19 +39,12 @@ impl MockVfs {
 
     /// 大小文字を区別せずバイナリデータを取得
     pub fn read_binary(&self, path: &str) -> Result<Vec<u8>, io::Error> {
-        let key = normalize_vfs_path(path).to_lowercase();
-        match self.files.get(&key) {
-            Some((_, data)) => Ok(data.clone()),
-            None => Err(io::Error::new(
-                io::ErrorKind::NotFound,
-                format!("File not found in MockVfs: {}", path),
-            )),
-        }
+        read_binary_from_map(&self.files, path)
     }
 
     /// 大小文字を区別せず、自動文字コード判定（Shift_JIS / UTF-8）を行いテキストを取得
     pub fn read_text(&self, path: &str) -> Result<String, io::Error> {
-        let bytes = self.read_binary(path)?;
+        let bytes = read_binary_from_map(&self.files, path)?;
         let (decoded, _) = detect_and_decode(&bytes);
         Ok(decoded)
     }

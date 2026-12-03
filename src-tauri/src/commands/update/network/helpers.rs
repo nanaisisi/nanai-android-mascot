@@ -48,6 +48,10 @@ pub(super) fn resolve_update_ghost_dir(
         }
     }
 
+    if let Ok(user_root) = crate::common::paths::resolve_user_data_root(app_handle) {
+        return user_root.join("ghost").join(ghost_name);
+    }
+
     PathBuf::from(format!("assets/ghost/{}", ghost_name))
 }
 
@@ -74,6 +78,10 @@ pub(super) fn resolve_update_asset_dir(
         {
             return resolved;
         }
+    }
+
+    if let Ok(user_root) = crate::common::paths::resolve_user_data_root(app_handle) {
+        return user_root.join(kind).join(name);
     }
 
     PathBuf::from(format!("assets/{}/{}", kind, name))

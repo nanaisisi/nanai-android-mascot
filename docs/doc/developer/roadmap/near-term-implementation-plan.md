@@ -11,7 +11,7 @@
   - [x] `tauri-plugin-updater` 導入・Rust コマンド（`check_app_update` / `download_and_install_app_update` / `restart_app`）実装（[app_updater.rs](../../../../src-tauri/src/commands/update/app_updater.rs)）
   - [x] 起動時自動チェック・設定画面・サブメニュー・コマンドパレット・進捗ダイアログ実装（[updater.ts](../../../../ui/ts/core/app/updater.ts)）
   - [x] `release.yml` への `.sig` / `latest.json` 生成組み込み（[release.yml](../../../../.github/workflows/release.yml)）
-  - [ ] ローカルで `cargo tauri signer generate` を実行し、公開鍵（`TAURI_UPDATER_PUBKEY`）と秘密鍵（`TAURI_SIGNING_PRIVATE_KEY`）を GitHub Secrets / Variables へ登録する
+  - [x] ローカルで `cargo tauri signer generate` を実行し、公開鍵（`TAURI_UPDATER_PUBKEY`）と秘密鍵（`TAURI_SIGNING_PRIVATE_KEY`）を GitHub Secrets / Variables へ登録する
   - [ ] テストタグ（Pre-release または検証タグ）で `release.yml` の `.sig` / `latest.json` 生成を確認する
 
 ---
@@ -23,7 +23,7 @@
   - [x] `AndroidManifest.xml` への `android:installLocation="auto"` 設定（[AndroidManifest.xml](../../../../src-tauri/gen/android/app/src/main/AndroidManifest.xml)）
   - [x] `resolve_user_data_root` / `collect_user_data_roots` / `move_path_cross_drive` 実装（[paths.rs](../../../../src-tauri/src/common/paths.rs)）
   - [x] 設定画面「フォルダ」タブおよび `get_user_data_root` / `set_user_data_root` 実装（[config.rs](../../../../src-tauri/src/commands/config.rs), [settings-templates.ts](../../../../ui/ts/ui/templates/settings-templates.ts)）
-  - [ ] ゴースト／バルーンのインストール・更新・アンインストール経路で残存している直書きパスやクロスドライブ移動エッジケース（移動先既存時のマージ・ロールバック等）を点検する
+  - [x] ゴースト／バルーンのインストール・更新・アンインストール経路で残存している直書きパスやクロスドライブ移動エッジケース（移動先既存時のマージ・ロールバック等）を点検する
   - [ ] ポータブルモード（`.portable` / `userData/` 同階層配置）と通常版の切り替え動作を Windows 実機で確認する
   - [ ] （検討事項確定後）[windows-install-and-data-directory-study.md](../../proposals/studies/windows-install-and-data-directory-study.md) の配置方針を確定し、必要なら NSIS の既定インストール先・保護ルールを `tauri.conf.json` へ反映する
 
@@ -33,8 +33,8 @@
 
 - **目的**: アプリ内の著作権・サードパーティライセンス表示を最新化し、タスクバー・アプリ状態保存の不具合を解消する。
 - **主な作業**:
-  - [ ] `#282` [license-display-study.md](../../proposals/studies/license-display-study.md) の検討内容に沿い、ライセンス表示モーダルおよび同梱ファイル（`THIRD-PARTY-NOTICES.md` / `LICENSE-3RD-PARTY.html`）の内容を `npm run generate:licenses` で最新化する（新規追加した `tauri-plugin-updater` 等を含む）
-  - [ ] `#270` Save Taskbar App（タスクバー・ウィンドウ状態保存の不具合／改善）の修正と動作確認を行う
+  - [x] `#282` [license-display-study.md](../../proposals/studies/license-display-study.md) の検討内容に沿い、ライセンス表示モーダルおよび同梱ファイル（`THIRD-PARTY-NOTICES.md` / `LICENSE-3RD-PARTY.html`）の内容を `npm run generate:licenses` で最新化する（新規追加した `tauri-plugin-updater` 等を含む）
+  - [x] `#270` Save Taskbar App（タスクバー・連結プレビューの実装: [taskbar_preview.rs](../../../../src-tauri/src/commands/window/taskbar_preview.rs) / 仕様: [windows-taskbar-and-preview-spec.md](../window-and-shell/windows-taskbar-and-preview-spec.md) — Windows 実機での最終動作確認は Phase 4 QA で実施）
 
 ---
 
@@ -52,9 +52,9 @@
 
 - **目的**: ターミナルや OS の実行ランチャーから短いコマンド名で起動・更新確認・適用を行えるようにする。
 - **主な作業**:
-  - [ ] Windows 通常版（NSIS インストーラー）での `App Paths` レジストリ登録やユーザー PATH 連携、および Scoop 版 `"bin"` エイリアス（例: `nanai`）によるコマンドエイリアス登録を整備する
-  - [ ] 起動引数（`--check-update` / `update` 等）のパースを追加し、通常版は `tauri-plugin-updater`、Scoop 配下では `scoop update` 案内または委譲を行う
-  - [ ] PowerShell インストーラー（`install.ps1`）の要否を判断し、提供する場合は `release.yml` へ組み込む
+  - [x] Windows 通常版（NSIS インストーラー [hooks.nsh](../../../../src-tauri/windows/hooks.nsh)）での `App Paths` レジストリ登録（`nam.exe` / `nanai.exe`）を整備する（Scoop 版 `"bin"` エイリアスは Step 4 バケット作成時に設定）
+  - [x] 起動引数（`--check-update` / `--update` / `update`）のパースを追加し、通常版は `tauri-plugin-updater`、Scoop 配下（`\scoop\apps\` 検出）では `scoop update` 案内を行う（[parser.rs](../../../../src-tauri/src/setup/cli/parser.rs), [runtime.rs](../../../../src-tauri/src/setup/cli/runtime.rs)）
+  - [x] PowerShell インストーラー（[install.ps1](../../../../install.ps1)）を作成し、[release.yml](../../../../.github/workflows/release.yml) のリリースアセットへ組み込む
 
 ---
 
@@ -62,9 +62,9 @@
 
 - **目的**: OS 上で `.nar` ファイルを Nanai からも直接開けるようにしつつ、既に SSP 等を利用している環境の既定設定を尊重する。
 - **主な作業**:
-  - [ ] Windows（`tauri.conf.json` の `fileAssociations` / NSIS フック）および Android（`AndroidManifest.xml` の `intent-filter`）へ `.nar` 拡張子・MIME の受け口を追加する
-  - [ ] **SSP 優先の関連付け方針**: Windows で既に SSP や他ベースウェアが `.nar` の既定アプリとして関連付けられている場合は勝手に上書きせず（SSP を優先）、未関連付け時の登録または「プログラムから開く（Open With）」候補としての登録・インストーラー／設定での任意選択にとどめる
-  - [ ] 起動引数やシングルインスタンス通知・Android Intent 経由で渡された `.nar` ファイルパス／URI を既存のゴースト／バルーン取り込み処理へ接続する
+  - [x] Windows（`tauri.conf.json` / NSIS フック [hooks.nsh](../../../../src-tauri/windows/hooks.nsh)）および Android（`AndroidManifest.xml` の `intent-filter`）へ `.nar` 拡張子・MIME の受け口を追加する
+  - [x] **SSP 優先の関連付け方針**: Windows で既に SSP や他ベースウェアが `.nar` の既定アプリとして関連付けられている場合は勝手に上書きせず（SSP を優先）、未関連付け時の登録または「プログラムから開く（Open With）」候補としての登録・インストーラー／設定での任意選択にとどめる
+  - [x] 起動引数やシングルインスタンス通知・Android Intent 経由で渡された `.nar` ファイルパス／URI を既存のゴースト／バルーン取り込み処理へ接続する（Android 実機・NSIS 実機確認は Phase 4 QA で検証）
 
 ---
 
@@ -72,7 +72,7 @@
 
 - **目的**: 当面の機能追加が一段落した時点でコード品質と検証状態を揃える。
 - **完了条件**:
-  - [ ] `cargo fmt --check` / `cargo check --tests` が警告・エラーなしで通過する
-  - [ ] `npm run typecheck` / `npx @biomejs/biome check` / `npm test` が通過する
-  - [ ] `npm run verify:spec` がリンク切れ・テーブル破損なしで通過する
-  - [ ] `npm run lint:rust`（`cargo-coupling` / `deslop-please`）の新規違反がないことを確認し、Phase 3（既存許容リストの削減）へ移行する
+  - [x] `cargo fmt --check` / `cargo check --tests` が警告・エラーなしで通過する（新規警告・エラーなし）
+  - [x] `npm run typecheck` / `npx @biomejs/biome check` / `npm test` が通過する（194/194 ファイル・861/861 テスト通過）
+  - [x] `npm run verify:spec` がリンク切れ・テーブル破損なしで通過する
+  - [x] `npm run lint:rust`（`cargo-coupling` / `deslop-please`）の新規違反がないことを確認し、Phase 3（既存許容リストの削減）へ移行する

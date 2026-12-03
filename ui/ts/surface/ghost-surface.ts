@@ -3,14 +3,15 @@
  * @file ghost-surface.js
  * @brief サーフィスおよびキャラクター表示メソッド (GhostController mixin)
  */
-import { applyBalloonImageDimensions } from "../core/actions/balloon-theme-apply.js";
-import { applyCharacterScaleToDom } from "../core/app-settings.js";
-import { AppConfig } from "../core/config.js";
+import { applyBalloonImageDimensions } from "../core/actions/balloon-theme/balloon-theme-apply.js";
 import {
 	applyAnimatedElementsCursor,
 	type CursorAssetData,
 	stopAnimatedCursor,
-} from "../core/cursor-animator.js";
+} from "../core/app/cursor-animator.js";
+import { applyCharacterScaleToDom } from "../core/app-settings.js";
+import { AppConfig } from "../core/config.js";
+import { requestBalloonContextMenu } from "../core/events/ui-bridge.js";
 import {
 	convertFileSrc,
 	invoke,
@@ -18,22 +19,21 @@ import {
 	isOverlayWindow,
 	isTauriAvailable,
 } from "../core/tauri-helper.js";
-import { showBalloonContextMenu } from "../ui/balloon-context-menu.js";
 import {
 	updateCurrentGhostDisplay,
 	updateGhostCharacter,
-} from "./ghost-surface-char.js";
+} from "./ghost-surface/ghost-surface-char.js";
+import { ghostSurfaceLoaderMethods } from "./ghost-surface/ghost-surface-loader.js";
+import { notifySurfaceChangeEvents } from "./ghost-surface/ghost-surface-notify.js";
 import { applySurfaceImageToDom } from "./ghost-surface-dom.js";
-import { ghostSurfaceLoaderMethods } from "./ghost-surface-loader.js";
-import { notifySurfaceChangeEvents } from "./ghost-surface-notify.js";
 import { defaultSurfaceIdFallback } from "./shell-manifest.js";
 
 export {
 	updateCurrentGhostDisplay,
 	updateGhostCharacter,
-} from "./ghost-surface-char.js";
+} from "./ghost-surface/ghost-surface-char.js";
+export { notifySurfaceChangeEvents } from "./ghost-surface/ghost-surface-notify.js";
 export { applySurfaceImageToDom } from "./ghost-surface-dom.js";
-export { notifySurfaceChangeEvents } from "./ghost-surface-notify.js";
 
 const byId = (id) => document.getElementById(id);
 
@@ -111,7 +111,7 @@ export const ghostSurfaceMethods = {
 						(e: MouseEvent) => {
 							e.preventDefault();
 							e.stopPropagation();
-							void showBalloonContextMenu({
+							void requestBalloonContextMenu({
 								x: e.clientX || 100,
 								y: e.clientY || 100,
 								screenX: e.screenX,

@@ -1,10 +1,6 @@
 use super::types::{SurfTableEntry, SurfTableGroup, SurfaceTable};
 
 /// アニメーション用サーフィス名か（名前に `__parts` を含むものはサーフィス一覧に表示されない）
-pub fn is_parts_name(name: &str) -> bool {
-    name.contains("__parts")
-}
-
 /// テキスト内容から `surfacetable.txt` をパースする
 pub fn parse_surface_table(text: &str) -> SurfaceTable {
     let mut table = SurfaceTable::default();

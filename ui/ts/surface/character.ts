@@ -9,6 +9,7 @@ import {
 	getCurrentWindow,
 	primaryMonitor,
 } from "@tauri-apps/api/window";
+import { computeScaledCharacterSize } from "../core/app-settings.js";
 import {
 	emit,
 	getCurrentWindowPosition,
@@ -312,14 +313,14 @@ function initCharacterWindow() {
 				const parsed = JSON.parse(raw) as Record<string, unknown>;
 				const val = parseInt(String(parsed?.shellScale ?? ""), 10);
 				if (Number.isFinite(val) && val > 0) {
-					return Math.min(3.0, Math.max(0.25, val / 100));
+					return Math.min(5.0, Math.max(0.2, val / 100));
 				}
 			}
 			const saved = localStorage.getItem("nanai_shell_scale");
 			if (saved) {
 				const val = parseInt(saved, 10);
 				if (Number.isFinite(val) && val > 0) {
-					return Math.min(3.0, Math.max(0.25, val / 100));
+					return Math.min(5.0, Math.max(0.2, val / 100));
 				}
 			}
 		} catch (_e) {}
@@ -470,8 +471,23 @@ function initCharacterWindow() {
 		if (naturalW <= 0 || naturalH <= 0) return;
 		lastNaturalWidth = naturalW;
 		lastNaturalHeight = naturalH;
-		const targetW = Math.max(32, Math.ceil(naturalW * currentScale));
-		const targetH = Math.max(32, Math.ceil(naturalH * currentScale));
+		let sakuraNaturalH = 0;
+		try {
+			const rawH = localStorage.getItem("nanai_sakura_natural_height");
+			if (rawH) {
+				const parsedH = Number.parseFloat(rawH);
+				if (Number.isFinite(parsedH) && parsedH > 0) {
+					sakuraNaturalH = parsedH;
+				}
+			}
+		} catch {}
+		const { width: targetW, height: targetH } = computeScaledCharacterSize(
+			naturalW,
+			naturalH,
+			currentScale,
+			sakuraNaturalH,
+			32,
+		);
 		if (img) {
 			img.width = targetW;
 			img.height = targetH;
@@ -575,7 +591,7 @@ function initCharacterWindow() {
 				nextScale = payload.scale_percent / 100;
 			}
 			if (nextScale === null || nextScale <= 0) return;
-			currentScale = Math.min(3.0, Math.max(0.25, nextScale));
+			currentScale = Math.min(5.0, Math.max(0.2, nextScale));
 			if (lastNaturalWidth > 0 && lastNaturalHeight > 0) {
 				syncCharacterWindowSize(lastNaturalWidth, lastNaturalHeight);
 			} else {

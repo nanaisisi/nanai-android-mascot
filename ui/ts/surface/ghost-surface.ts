@@ -288,6 +288,14 @@ export const ghostSurfaceMethods = {
 			}
 
 			if (!isAnimationFrame && this.app) {
+				if (scopeId === 0 && img && img.naturalHeight > 0) {
+					try {
+						localStorage.setItem(
+							"nanai_sakura_natural_height",
+							String(img.naturalHeight),
+						);
+					} catch (_e) {}
+				}
 				applyCharacterScaleToDom(this.app);
 				if (isOverlayWindow() && scopeId === 0 && container) {
 					const fitW = Math.round(

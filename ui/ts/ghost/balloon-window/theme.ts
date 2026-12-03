@@ -204,6 +204,10 @@ export async function loadBalloonSkinImages(
 					`balloonp${scopeId}def${id}.bmp`,
 					`balloonp${scopeId}_${id}.png`,
 					`balloonp${scopeId}_${id}.bmp`,
+					`balloonp${id}.png`,
+					`balloonp${id}.bmp`,
+					`balloonk${id}.png`,
+					`balloonk${id}.bmp`,
 				);
 			}
 		}
@@ -226,7 +230,13 @@ export async function loadBalloonSkinImages(
 					: ["balloonk0.png", "balloonk1.png", "balloonk3.png", "balloonk.png"];
 		candidates.push(...sideCands);
 	} else {
-		const sideCands =
+		const pSideCands =
+			side === "top"
+				? ["balloonp2.png", "balloonp0.png", "balloonp.png"]
+				: side === "left"
+					? ["balloonp1.png", "balloonp3.png", "balloonp0.png", "balloonp.png"]
+					: ["balloonp0.png", "balloonp1.png", "balloonp3.png", "balloonp.png"];
+		const scopeSideCands =
 			side === "top"
 				? [
 						`balloonp${scopeId}def2.png`,
@@ -247,9 +257,9 @@ export async function loadBalloonSkinImages(
 							`balloonp${scopeId}def.png`,
 						];
 		candidates.push(
-			...sideCands,
-			`balloonp${scopeId}.png`,
+			...scopeSideCands,
 			`balloonp${scopeId}_0.png`,
+			...pSideCands,
 			"balloonk0.png",
 			"balloonk.png",
 			"balloons0.png",

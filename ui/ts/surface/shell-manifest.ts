@@ -627,7 +627,9 @@ export async function parseSurfacesTextWithRust(
  * UKADOC 規定値に基づくスコープ別デフォルトサーフェス ID フォールバック
  */
 export function defaultSurfaceIdFallback(scopeId: number): number {
-	return scopeId === 0 ? 0 : 10;
+	if (scopeId === 0) return 0;
+	if (scopeId === 1) return 10;
+	return -1;
 }
 
 /**

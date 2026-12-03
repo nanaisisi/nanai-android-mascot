@@ -157,7 +157,9 @@ pub fn parse_extended_tag<I: Iterator<Item = char>>(params: Parse_extended_tagPa
                 }
             }
             _ => {
-                // 未知の拡張タグはテキストとして露出させない（スキップ）
+                // 未知の拡張タグはタグ文字と後続 [...] 引数を消費し、テキストとして露出させない
+                chars.next();
+                let _ = parse_bracket_arg(chars);
             }
         }
     }

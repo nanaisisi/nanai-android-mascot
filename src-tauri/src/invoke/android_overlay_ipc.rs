@@ -166,6 +166,25 @@ pub(crate) async fn dispatch_overlay_command(
                 app_handle.clone(),
             ))
         }
+        "load_ghost_image" => {
+            let ghost_path: Option<String> =
+                parse_opt_arg(&args, "ghostPath").or_else(|| parse_opt_arg(&args, "ghost_path"));
+            let shell_name: Option<String> =
+                parse_opt_arg(&args, "shellName").or_else(|| parse_opt_arg(&args, "shell_name"));
+            let balloon_name: Option<String> = parse_opt_arg(&args, "balloonName")
+                .or_else(|| parse_opt_arg(&args, "balloon_name"));
+            let file: String = parse_arg(&args, "file")?;
+            to_json(commands::file::load_ghost_image(
+                ghost_path.clone(),
+                ghost_path,
+                shell_name.clone(),
+                shell_name,
+                balloon_name.clone(),
+                balloon_name,
+                file,
+                app_handle.clone(),
+            ))
+        }
         "load_surface_pna" => {
             let ghost_path: Option<String> =
                 parse_opt_arg(&args, "ghostPath").or_else(|| parse_opt_arg(&args, "ghost_path"));

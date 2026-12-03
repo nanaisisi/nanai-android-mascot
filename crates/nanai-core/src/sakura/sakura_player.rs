@@ -49,6 +49,15 @@ pub enum StepOutput {
     },
     /// 選択肢マーカー (\![*])
     Marker { scope: u32 },
+    /// バルーン内画像表示 (\_b[...])
+    BalloonImage {
+        scope: u32,
+        path: String,
+        x: i32,
+        y: i32,
+        inline: bool,
+        options: Vec<String>,
+    },
     /// スクリプト再生終了 (\e)
     Halt,
     /// 終了/無効ステップ
@@ -185,6 +194,20 @@ impl SakuraPlayerEngine {
             },
             SakuraToken::Marker => StepOutput::Marker {
                 scope: self.current_scope,
+            },
+            SakuraToken::BalloonImage {
+                path,
+                x,
+                y,
+                inline,
+                options,
+            } => StepOutput::BalloonImage {
+                scope: self.current_scope,
+                path,
+                x,
+                y,
+                inline,
+                options,
             },
             SakuraToken::Font { .. }
             | SakuraToken::Sync(_)

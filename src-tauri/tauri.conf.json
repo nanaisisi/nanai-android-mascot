@@ -53,6 +53,11 @@
 		]
 	},
 	"plugins": {
+		"deep-link": {
+			"desktop": {
+				"schemes": ["ukagaka", "ghost", "sstp"]
+			}
+		},
 		"updater": {
 			"pubkey": "",
 			"endpoints": [

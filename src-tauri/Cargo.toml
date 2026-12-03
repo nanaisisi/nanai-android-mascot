@@ -55,6 +55,7 @@ thiserror = { workspace = true }
 anyhow = { workspace = true }
 tauri-plugin-dialog = { workspace = true }
 image = { workspace = true }
+clap = { version = "4.6.10", features = ["derive"] }
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
 tauri = { workspace = true, features = ["specta"] }

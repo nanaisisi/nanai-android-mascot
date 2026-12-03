@@ -1,13 +1,166 @@
-//! Command-line parser for `nam` startup options.
+//! `clap`-based command-line parser for `nam` startup options.
 
 use std::net::{Ipv4Addr, Ipv6Addr};
 use std::path::PathBuf;
+
+use clap::Parser;
 
 use super::types::{
     BootOptionFlags, DumpBindEntry, DumpSurfaceOptions, HelpRequest, OfflineDumpOptions,
     OfflineToolKind, OfflineToolOptions, SstpListenTarget, StartupOptions, TimeShiftSpec,
     WindowModeOption,
 };
+
+/// `clap` CLI definition for `nam`.
+#[derive(Debug, Parser)]
+#[command(
+    name = "nam",
+    about = "Nanai Android Mascot (SSP-compatible desktop/mobile mascot)",
+    version,
+    disable_help_flag = true,
+    ignore_errors = true
+)]
+pub struct CliArgs {
+    /// Comma-separated boot options (nobootcheck, layered, region, bootunlock, standalone, kiosk, readonly, dontloadmodule, dpiaware, callghost, deletesource)
+    #[arg(long = "option", short = 'o', value_name = "FLAGS")]
+    pub option: Vec<String>,
+
+    /// Override FMO name
+    #[arg(long = "fmo-name", short = 'f', value_name = "NAME")]
+    pub fmo_name: Option<String>,
+
+    /// Launch a random ghost
+    #[arg(long = "random", short = 'r')]
+    pub random: bool,
+
+    /// Place ghost behind other windows on startup (on/off)
+    #[arg(
+        long = "boot-background",
+        value_name = "ON|OFF",
+        num_args = 0..=1,
+        default_missing_value = "on"
+    )]
+    pub boot_background: Option<String>,
+
+    /// Ghost folder name, display name, UUID, or absolute path
+    #[arg(long = "ghost", short = 'g', value_name = "GHOST", num_args = 1..)]
+    pub ghost: Vec<String>,
+
+    /// Show CLI help or open/print help for a topic, local doc, or URL
+    #[arg(
+        long = "help",
+        short = 'h',
+        value_name = "TOPIC",
+        num_args = 0..=1,
+        default_missing_value = ""
+    )]
+    pub help: Option<String>,
+
+    /// Execute x-ukagaka-link: URL
+    #[arg(long = "ukagaka-link", short = 'm', value_name = "URL")]
+    pub ukagaka_link: Vec<String>,
+
+    /// Install NAR archive(s)
+    #[arg(long = "install", short = 'i', value_name = "NAR", num_args = 1..)]
+    pub install: Vec<String>,
+
+    /// Execute SSF file
+    #[arg(long = "ssf", short = 's', value_name = "SSF")]
+    pub ssf: Vec<String>,
+
+    /// Launch in window mode (shared / perghost)
+    #[arg(
+        long = "windowmode",
+        value_name = "MODE",
+        num_args = 0..=1,
+        default_missing_value = "default"
+    )]
+    pub windowmode: Option<String>,
+
+    /// Temporary SSTP listen targets (comma-separated)
+    #[arg(long = "sstp-listen", value_name = "TARGETS")]
+    pub sstp_listen: Option<String>,
+
+    /// Override GUI font name
+    #[arg(long = "guifont", value_name = "FONT")]
+    pub guifont: Option<String>,
+
+    /// Temporary virtual time offset (+sec, -sec, 0, or ISO8601)
+    #[arg(long = "time-shift", value_name = "VALUE", allow_hyphen_values = true)]
+    pub time_shift: Option<String>,
+
+    /// Allow runtime timemachine control via SakuraScript / SSTP
+    #[arg(long = "allow-timemachine-control")]
+    pub allow_timemachine_control: bool,
+
+    /// Offline surface dump: target ghost directory
+    #[arg(long = "offline-dump", value_name = "DIR")]
+    pub offline_dump: Option<PathBuf>,
+
+    /// Offline surface dump: shell folder or name
+    #[arg(long = "dump-shell", value_name = "SHELL")]
+    pub dump_shell: Option<String>,
+
+    /// Offline surface dump: scope ID
+    #[arg(long = "dump-scope", value_name = "ID", default_value_t = 0)]
+    pub dump_scope: u32,
+
+    /// Offline surface dump: comma-separated surface list or ranges
+    #[arg(long = "dump-surface-list", value_name = "LIST")]
+    pub dump_surface_list: Option<String>,
+
+    /// Offline surface dump: output directory
+    #[arg(long = "dump-output-dir", value_name = "DIR")]
+    pub dump_output_dir: Option<PathBuf>,
+
+    /// Offline surface dump: filename prefix
+    #[arg(
+        long = "dump-output-prefix",
+        value_name = "PREFIX",
+        default_value = "surface"
+    )]
+    pub dump_output_prefix: String,
+
+    /// Offline surface dump: CSV error log path
+    #[arg(long = "dump-error-log", value_name = "FILE")]
+    pub dump_error_log: Option<PathBuf>,
+
+    /// Offline surface dump: backlog,collision
+    #[arg(long = "dump-surface-option", value_name = "OPTS")]
+    pub dump_surface_option: Option<String>,
+
+    /// Offline surface dump: bind specification (cat,part,on/off;...)
+    #[arg(long = "dump-bind", value_name = "SPEC")]
+    pub dump_bind: Option<String>,
+
+    /// Offline surface dump: animation ID for frame sequence output
+    #[arg(long = "dump-animation", value_name = "ID")]
+    pub dump_animation: Option<String>,
+
+    /// Offline tool mode: nar, updatedata, or archive
+    #[arg(long = "offline-tool", value_name = "KIND")]
+    pub offline_tool: Option<String>,
+
+    /// Offline tool: target directory
+    #[arg(long = "target-dir", value_name = "DIR")]
+    pub target_dir: Option<PathBuf>,
+
+    /// Offline tool: output file path
+    #[arg(long = "output", value_name = "FILE")]
+    pub output: Option<PathBuf>,
+
+    /// Offline tool: archive encryption password
+    #[arg(long = "password", value_name = "PASS")]
+    pub password: Option<String>,
+
+    /// Suppress log output
+    #[arg(long = "quiet")]
+    pub quiet: bool,
+
+    /// Set log level (off, error, warn, info, debug, trace)
+    #[arg(long = "log-level", value_name = "LEVEL")]
+    pub log_level: Option<String>,
+}
 
 /// Parse `std::env::args()` (skipping argv[0]).
 pub fn parse_env_args() -> StartupOptions {
@@ -20,344 +173,111 @@ where
     I: IntoIterator<Item = S>,
     S: AsRef<str>,
 {
-    let tokens: Vec<String> = args.into_iter().map(|s| s.as_ref().to_string()).collect();
-    let mut opts = StartupOptions {
-        offline_dump: OfflineDumpOptions {
-            output_prefix: "surface".to_string(),
-            ..Default::default()
-        },
-        offline_tool: OfflineToolOptions::default(),
-        ..Default::default()
-    };
-
-    let mut i = 0;
-    while i < tokens.len() {
-        let token = &tokens[i];
-        if let Some(long_body) = token.strip_prefix("--") {
-            i = parse_long_option(long_body, &tokens, i, &mut opts);
-        } else if is_short_option(token) {
-            i = parse_short_option(token, &tokens, i, &mut opts);
-        } else {
-            i += 1;
-        }
+    let mut normalized = Vec::with_capacity(16);
+    normalized.push("nam".to_string());
+    for raw in args {
+        normalized.push(normalize_short_switch(raw.as_ref()));
     }
 
-    opts
+    let parsed = CliArgs::parse_from(normalized);
+    convert_cli_args(parsed)
 }
 
-fn is_short_option(token: &str) -> bool {
-    if token.len() < 2 {
-        return false;
+fn normalize_short_switch(token: &str) -> String {
+    if token.starts_with("--") || token.len() != 2 {
+        return token.to_string();
     }
     let bytes = token.as_bytes();
-    (bytes[0] == b'/' || bytes[0] == b'-') && !token.starts_with("--")
-}
-
-fn is_option_token(token: &str) -> bool {
-    token.starts_with("--") || is_short_option(token)
-}
-
-fn take_value<'a>(
-    inline_val: Option<&'a str>,
-    tokens: &'a [String],
-    idx: usize,
-) -> (Option<String>, usize) {
-    if let Some(v) = inline_val {
-        return (Some(v.to_string()), idx + 1);
+    if bytes[0] != b'/' && bytes[0] != b'-' {
+        return token.to_string();
     }
-    if let Some(next) = tokens.get(idx + 1)
-        && !is_option_token(next)
-    {
-        return (Some(next.clone()), idx + 2);
+    match (bytes[1] as char).to_ascii_lowercase() {
+        'o' => "-o".to_string(),
+        'f' => "-f".to_string(),
+        'r' => "-r".to_string(),
+        'g' => "-g".to_string(),
+        '?' | 'h' => "-h".to_string(),
+        'm' => "-m".to_string(),
+        'i' => "-i".to_string(),
+        's' => "-s".to_string(),
+        _ => token.to_string(),
     }
-    (None, idx + 1)
 }
 
-fn take_multi_values(tokens: &[String], idx: usize) -> (Vec<String>, usize) {
-    let mut values = Vec::new();
-    let mut j = idx + 1;
-    while j < tokens.len() && !is_option_token(&tokens[j]) {
-        values.push(tokens[j].clone());
-        j += 1;
+fn convert_cli_args(cli: CliArgs) -> StartupOptions {
+    let mut boot_flags = BootOptionFlags::default();
+    for raw in &cli.option {
+        apply_option_flags(raw, &mut boot_flags);
     }
-    (values, j)
-}
 
-fn parse_long_option(
-    body: &str,
-    tokens: &[String],
-    idx: usize,
-    opts: &mut StartupOptions,
-) -> usize {
-    let (name, inline_val) = match body.split_once('=') {
-        Some((n, v)) => (n, Some(v)),
-        None => (body, None),
-    };
+    let boot_background = cli.boot_background.as_deref().map(|val| {
+        !matches!(
+            val.trim().to_ascii_lowercase().as_str(),
+            "off" | "0" | "false"
+        )
+    });
 
-    match name {
-        "option" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                apply_option_flags(&v, &mut opts.options);
-            }
-            next
-        }
-        "fmo-name" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.fmo_name = Some(v);
-            }
-            next
-        }
-        "random" => {
-            opts.random_ghost = true;
-            idx + 1
-        }
-        "boot-background" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            let enabled = match val.as_deref().map(str::to_ascii_lowercase).as_deref() {
-                Some("off") | Some("0") | Some("false") => false,
-                _ => true,
-            };
-            opts.boot_background = Some(enabled);
-            next
-        }
-        "ghost" => {
-            if let Some(v) = inline_val {
-                opts.ghosts.push(v.to_string());
-                idx + 1
-            } else {
-                let (vals, next) = take_multi_values(tokens, idx);
-                opts.ghosts.extend(vals);
-                next
-            }
-        }
-        "help" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            opts.help = Some(HelpRequest { file: val });
-            next
-        }
-        "ukagaka-link" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.ukagaka_links.push(v);
-            }
-            next
-        }
-        "install" => {
-            if let Some(v) = inline_val {
-                opts.install_nars.push(v.to_string());
-                idx + 1
-            } else {
-                let (vals, next) = take_multi_values(tokens, idx);
-                opts.install_nars.extend(vals);
-                next
-            }
-        }
-        "ssf" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.ssf_files.push(v);
-            }
-            next
-        }
-        "windowmode" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            let mode = match val.as_deref().map(str::to_ascii_lowercase).as_deref() {
-                Some("shared") => WindowModeOption::Shared,
-                Some("perghost") => WindowModeOption::PerGhost,
+    let window_mode =
+        cli.windowmode
+            .as_deref()
+            .map(|val| match val.trim().to_ascii_lowercase().as_str() {
+                "shared" => WindowModeOption::Shared,
+                "perghost" => WindowModeOption::PerGhost,
                 _ => WindowModeOption::Default,
-            };
-            opts.window_mode = Some(mode);
-            next
-        }
-        "sstp-listen" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            let targets = val
-                .as_deref()
-                .map(parse_sstp_listen)
-                .unwrap_or_else(|| vec![SstpListenTarget::None]);
-            opts.sstp_listen = Some(targets);
-            next
-        }
-        "guifont" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.gui_font = Some(v);
-            }
-            next
-        }
-        "time-shift" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.time_shift = Some(parse_time_shift(&v));
-            }
-            next
-        }
-        "allow-timemachine-control" => {
-            opts.allow_timemachine_control = true;
-            idx + 1
-        }
-        "offline-dump" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.offline_dump.ghost_dir = Some(PathBuf::from(v));
-            }
-            next
-        }
-        "dump-shell" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.offline_dump.shell = Some(v);
-            }
-            next
-        }
-        "dump-scope" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val
-                && let Ok(scope) = v.trim().parse::<u32>()
-            {
-                opts.offline_dump.scope = scope;
-            }
-            next
-        }
-        "dump-surface-list" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.offline_dump.surface_list = Some(v);
-            }
-            next
-        }
-        "dump-output-dir" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.offline_dump.output_dir = Some(PathBuf::from(v));
-            }
-            next
-        }
-        "dump-output-prefix" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.offline_dump.output_prefix = v;
-            }
-            next
-        }
-        "dump-error-log" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.offline_dump.error_log = Some(PathBuf::from(v));
-            }
-            next
-        }
-        "dump-surface-option" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.offline_dump.surface_options = parse_dump_surface_options(&v);
-            }
-            next
-        }
-        "dump-bind" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.offline_dump.bind_entries = parse_dump_bind(&v);
-            }
-            next
-        }
-        "dump-animation" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.offline_dump.animation_id = Some(v);
-            }
-            next
-        }
-        "offline-tool" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.offline_tool.kind = Some(parse_offline_tool_kind(&v));
-            }
-            next
-        }
-        "target-dir" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.offline_tool.target_dir = Some(PathBuf::from(v));
-            }
-            next
-        }
-        "output" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.offline_tool.output = Some(PathBuf::from(v));
-            }
-            next
-        }
-        "password" => {
-            let (val, next) = take_value(inline_val, tokens, idx);
-            if let Some(v) = val {
-                opts.offline_tool.password = Some(v);
-            }
-            next
-        }
-        _ => idx + 1,
-    }
-}
+            });
 
-fn parse_short_option(
-    token: &str,
-    tokens: &[String],
-    idx: usize,
-    opts: &mut StartupOptions,
-) -> usize {
-    let key = token[1..].to_ascii_lowercase();
-    match key.as_str() {
-        "o" => {
-            let (val, next) = take_value(None, tokens, idx);
-            if let Some(v) = val {
-                apply_option_flags(&v, &mut opts.options);
-            }
-            next
+    let help = cli.help.map(|raw| {
+        let trimmed = raw.trim().to_string();
+        HelpRequest {
+            file: if trimmed.is_empty() {
+                None
+            } else {
+                Some(trimmed)
+            },
         }
-        "f" => {
-            let (val, next) = take_value(None, tokens, idx);
-            if let Some(v) = val {
-                opts.fmo_name = Some(v);
-            }
-            next
-        }
-        "r" => {
-            opts.random_ghost = true;
-            idx + 1
-        }
-        "g" => {
-            let (vals, next) = take_multi_values(tokens, idx);
-            opts.ghosts.extend(vals);
-            next
-        }
-        "?" => {
-            let (val, next) = take_value(None, tokens, idx);
-            opts.help = Some(HelpRequest { file: val });
-            next
-        }
-        "m" => {
-            let (val, next) = take_value(None, tokens, idx);
-            if let Some(v) = val {
-                opts.ukagaka_links.push(v);
-            }
-            next
-        }
-        "i" => {
-            let (vals, next) = take_multi_values(tokens, idx);
-            opts.install_nars.extend(vals);
-            next
-        }
-        "s" => {
-            let (val, next) = take_value(None, tokens, idx);
-            if let Some(v) = val {
-                opts.ssf_files.push(v);
-            }
-            next
-        }
-        _ => idx + 1,
+    });
+
+    StartupOptions {
+        options: boot_flags,
+        fmo_name: cli.fmo_name,
+        random_ghost: cli.random,
+        boot_background,
+        ghosts: cli.ghost,
+        help,
+        ukagaka_links: cli.ukagaka_link,
+        install_nars: cli.install,
+        ssf_files: cli.ssf,
+        window_mode,
+        sstp_listen: cli.sstp_listen.as_deref().map(parse_sstp_listen),
+        gui_font: cli.guifont,
+        time_shift: cli.time_shift.as_deref().map(parse_time_shift),
+        allow_timemachine_control: cli.allow_timemachine_control,
+        offline_dump: OfflineDumpOptions {
+            ghost_dir: cli.offline_dump,
+            shell: cli.dump_shell,
+            scope: cli.dump_scope,
+            surface_list: cli.dump_surface_list,
+            output_dir: cli.dump_output_dir,
+            output_prefix: cli.dump_output_prefix,
+            error_log: cli.dump_error_log,
+            surface_options: cli
+                .dump_surface_option
+                .as_deref()
+                .map(parse_dump_surface_options)
+                .unwrap_or_default(),
+            bind_entries: cli
+                .dump_bind
+                .as_deref()
+                .map(parse_dump_bind)
+                .unwrap_or_default(),
+            animation_id: cli.dump_animation,
+        },
+        offline_tool: OfflineToolOptions {
+            kind: cli.offline_tool.as_deref().map(parse_offline_tool_kind),
+            target_dir: cli.target_dir,
+            output: cli.output,
+            password: cli.password,
+        },
     }
 }
 
@@ -389,7 +309,8 @@ fn apply_option_flags(raw: &str, flags: &mut BootOptionFlags) {
 }
 
 fn parse_sstp_listen(raw: &str) -> Vec<SstpListenTarget> {
-    raw.split(',')
+    let targets: Vec<SstpListenTarget> = raw
+        .split(',')
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .map(|entry| {
@@ -417,7 +338,12 @@ fn parse_sstp_listen(raw: &str) -> Vec<SstpListenTarget> {
             }
             SstpListenTarget::Invalid(entry.to_string())
         })
-        .collect()
+        .collect();
+    if targets.is_empty() {
+        vec![SstpListenTarget::None]
+    } else {
+        targets
+    }
 }
 
 fn parse_time_shift(raw: &str) -> TimeShiftSpec {
@@ -493,6 +419,20 @@ mod tests {
         assert!(opts.options.callghost);
         assert!(opts.options.is_bootunlock_effective());
         assert!(opts.options.is_standalone_effective());
+    }
+
+    #[test]
+    fn parses_help_short_and_topic() {
+        let bare = parse_args(["/?"]);
+        assert_eq!(bare.help, Some(HelpRequest { file: None }));
+
+        let topic = parse_args(["--help", "offline-tool"]);
+        assert_eq!(
+            topic.help,
+            Some(HelpRequest {
+                file: Some("offline-tool".to_string())
+            })
+        );
     }
 
     #[test]

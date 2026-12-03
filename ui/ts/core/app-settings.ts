@@ -143,7 +143,11 @@ export const settingsMethods = {
 		const scalePercent = parseInt(String(shellScaleVal), 10) || 100;
 		applyCharacterScaleToDom(app, scalePercent);
 		if (isTauriAvailable()) {
-			invoke("set_character_scale", { scalePercent }).catch(() => {});
+			invoke("set_character_scale", {
+				scale_percent: scalePercent,
+				scalePercent,
+				scale: scalePercent / 100,
+			}).catch(() => {});
 		}
 
 		// バルーン倍率

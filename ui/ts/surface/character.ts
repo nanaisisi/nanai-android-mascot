@@ -305,7 +305,26 @@ function initCharacterWindow() {
 	let pollTimer: unknown = null;
 
 	let currentImageToken = 0;
-	let currentScale = 1.0;
+	let currentScale = (() => {
+		try {
+			const raw = localStorage.getItem("nanai-android-mascot-settings");
+			if (raw) {
+				const parsed = JSON.parse(raw) as Record<string, unknown>;
+				const val = parseInt(String(parsed?.shellScale ?? ""), 10);
+				if (Number.isFinite(val) && val > 0) {
+					return Math.min(3.0, Math.max(0.25, val / 100));
+				}
+			}
+			const saved = localStorage.getItem("nanai_shell_scale");
+			if (saved) {
+				const val = parseInt(saved, 10);
+				if (Number.isFinite(val) && val > 0) {
+					return Math.min(3.0, Math.max(0.25, val / 100));
+				}
+			}
+		} catch (_e) {}
+		return 1.0;
+	})();
 	let lastNaturalWidth = 0;
 	let lastNaturalHeight = 0;
 	let lastSyncedWidth = 0;

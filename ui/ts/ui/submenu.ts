@@ -115,6 +115,8 @@ function renderContent(options: { syncShow?: boolean } = {}) {
 		currentBalloonTheme,
 		cachedRecentGhosts: state.recentGhosts,
 		cachedPlugins: state.plugins,
+		currentShellScale: state.shellScale,
+		currentBalloonScale: state.balloonScale,
 		dispatchSubmenuAction,
 	});
 	if (options.syncShow) {

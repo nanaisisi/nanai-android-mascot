@@ -9,7 +9,6 @@ pub(crate) async fn sync_character_balloon(
     super::balloon_window::sync_balloon_position_impl(&app_handle, &state, scope_id).await
 }
 
-#[cfg(any(desktop, test))]
 fn resolve_character_scale_factor(
     scale_percent: Option<u32>,
     scale_percent_camel: Option<u32>,
@@ -61,13 +60,14 @@ pub(crate) async fn set_character_scale(
     }
     #[cfg(not(desktop))]
     {
-        let _ = (
-            &_app_handle,
-            scale_percent,
-            scalePercent,
-            _scale_percent,
-            scale,
-        );
+        use tauri::Emitter;
+        let factor =
+            resolve_character_scale_factor(scale_percent, scalePercent, _scale_percent, scale);
+        let payload = serde_json::json!({
+            "scale": factor,
+            "scalePercent": (factor * 100.0).round() as u32,
+        });
+        let _ = _app_handle.emit("character-scale-changed", payload);
     }
     Ok(())
 }

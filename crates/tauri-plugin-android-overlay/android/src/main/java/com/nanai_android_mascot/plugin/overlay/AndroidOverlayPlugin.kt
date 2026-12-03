@@ -32,6 +32,54 @@ class ResizeOverlayArgs {
     var height: Int = 0
 }
 
+@InvokeArg
+class ShowMenuArgs {
+    var x: Double = 0.0
+    var y: Double = 0.0
+    var scope: Int = 0
+}
+
+@InvokeArg
+class ResizePopupArgs {
+    var width: Double = 0.0
+    var height: Double = 0.0
+}
+
+@InvokeArg
+class ShowSubmenuArgs {
+    var menuType: String = ""
+    var x: Double = 0.0
+    var y: Double = 0.0
+    var width: Double = 0.0
+    var height: Double = 0.0
+}
+
+@InvokeArg
+class ScopeArgs {
+    var scopeId: Int = 0
+}
+
+@InvokeArg
+class ShowBalloonArgs {
+    var scopeId: Int = 0
+    var payloadJson: String = "{}"
+    var width: Double = 0.0
+    var height: Double = 0.0
+}
+
+@InvokeArg
+class ScopeSizeArgs {
+    var scopeId: Int = 0
+    var width: Double = 0.0
+    var height: Double = 0.0
+}
+
+@InvokeArg
+class DispatchOverlayEventArgs {
+    var eventName: String = ""
+    var payloadJson: String = "{}"
+}
+
 @TauriPlugin
 class AndroidOverlayPlugin(private val activity: Activity) : Plugin(activity) {
     interface OverlayHostBridge {
@@ -39,6 +87,20 @@ class AndroidOverlayPlugin(private val activity: Activity) : Plugin(activity) {
         fun updateOverlayTransparency(alpha: Float)
         fun updateClickThrough(enabled: Boolean)
         fun updateOverlaySize(width: Int, height: Int)
+        fun showMenu(x: Double, y: Double, scope: Int)
+        fun hideMenu()
+        fun resizeMenu(width: Double, height: Double)
+        fun showSubmenu(menuType: String, x: Double, y: Double, width: Double, height: Double)
+        fun hideSubmenu()
+        fun resizeSubmenu(width: Double, height: Double)
+        fun hideOverlay()
+        fun stopAndExit()
+        fun showBalloon(scopeId: Int, payloadJson: String, width: Double, height: Double)
+        fun hideBalloon(scopeId: Int)
+        fun resizeBalloon(scopeId: Int, width: Double, height: Double)
+        fun showSubchar(scopeId: Int, width: Double, height: Double)
+        fun hideSubchar(scopeId: Int)
+        fun dispatchOverlayEvent(eventName: String, payloadJson: String)
     }
 
     companion object {
@@ -91,6 +153,100 @@ class AndroidOverlayPlugin(private val activity: Activity) : Plugin(activity) {
     fun resizeOverlayWindow(invoke: Invoke) {
         val args = invoke.parseArgs(ResizeOverlayArgs::class.java)
         hostBridge?.updateOverlaySize(args.width, args.height)
+        invoke.resolve()
+    }
+
+    @Command
+    fun showMenu(invoke: Invoke) {
+        val args = invoke.parseArgs(ShowMenuArgs::class.java)
+        hostBridge?.showMenu(args.x, args.y, args.scope)
+        invoke.resolve()
+    }
+
+    @Command
+    fun hideMenu(invoke: Invoke) {
+        hostBridge?.hideMenu()
+        invoke.resolve()
+    }
+
+    @Command
+    fun resizeMenu(invoke: Invoke) {
+        val args = invoke.parseArgs(ResizePopupArgs::class.java)
+        hostBridge?.resizeMenu(args.width, args.height)
+        invoke.resolve()
+    }
+
+    @Command
+    fun showSubmenu(invoke: Invoke) {
+        val args = invoke.parseArgs(ShowSubmenuArgs::class.java)
+        hostBridge?.showSubmenu(args.menuType, args.x, args.y, args.width, args.height)
+        invoke.resolve()
+    }
+
+    @Command
+    fun hideSubmenu(invoke: Invoke) {
+        hostBridge?.hideSubmenu()
+        invoke.resolve()
+    }
+
+    @Command
+    fun resizeSubmenu(invoke: Invoke) {
+        val args = invoke.parseArgs(ResizePopupArgs::class.java)
+        hostBridge?.resizeSubmenu(args.width, args.height)
+        invoke.resolve()
+    }
+
+    @Command
+    fun hideOverlay(invoke: Invoke) {
+        hostBridge?.hideOverlay()
+        invoke.resolve()
+    }
+
+    @Command
+    fun stopAndExit(invoke: Invoke) {
+        hostBridge?.stopAndExit()
+        invoke.resolve()
+    }
+
+    @Command
+    fun showBalloon(invoke: Invoke) {
+        val args = invoke.parseArgs(ShowBalloonArgs::class.java)
+        hostBridge?.showBalloon(args.scopeId, args.payloadJson, args.width, args.height)
+        invoke.resolve()
+    }
+
+    @Command
+    fun hideBalloon(invoke: Invoke) {
+        val args = invoke.parseArgs(ScopeArgs::class.java)
+        hostBridge?.hideBalloon(args.scopeId)
+        invoke.resolve()
+    }
+
+    @Command
+    fun resizeBalloon(invoke: Invoke) {
+        val args = invoke.parseArgs(ScopeSizeArgs::class.java)
+        hostBridge?.resizeBalloon(args.scopeId, args.width, args.height)
+        invoke.resolve()
+    }
+
+    @Command
+    fun showSubchar(invoke: Invoke) {
+        val args = invoke.parseArgs(ScopeSizeArgs::class.java)
+        hostBridge?.showSubchar(args.scopeId, args.width, args.height)
+        invoke.resolve()
+    }
+
+    @Command
+    fun hideSubchar(invoke: Invoke) {
+        val args = invoke.parseArgs(ScopeArgs::class.java)
+        hostBridge?.hideSubchar(args.scopeId)
+        invoke.resolve()
+    }
+
+    @Command
+    fun dispatchOverlayEvent(invoke: Invoke) {
+        val args = invoke.parseArgs(DispatchOverlayEventArgs::class.java)
+        hostBridge?.dispatchOverlayEvent(args.eventName, args.payloadJson)
         invoke.resolve()
     }
 }

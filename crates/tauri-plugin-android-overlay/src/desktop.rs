@@ -46,4 +46,73 @@ impl<R: Runtime> AndroidOverlay<R> {
         }
         Ok((width, height))
     }
+
+    pub fn show_menu(&self, _x: f64, _y: f64, _scope: i32) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn hide_menu(&self) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn resize_menu(&self, _width: f64, _height: f64) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn show_submenu(
+        &self,
+        _menu_type: &str,
+        _x: f64,
+        _y: f64,
+        _width: f64,
+        _height: f64,
+    ) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn hide_submenu(&self) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn resize_submenu(&self, _width: f64, _height: f64) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn hide_overlay(&self) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn stop_and_exit(&self) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn show_balloon(
+        &self,
+        _scope_id: i32,
+        _payload_json: &str,
+        _width: f64,
+        _height: f64,
+    ) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn hide_balloon(&self, _scope_id: i32) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn resize_balloon(&self, _scope_id: i32, _width: f64, _height: f64) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn show_subchar(&self, _scope_id: i32, _width: f64, _height: f64) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn hide_subchar(&self, _scope_id: i32) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn dispatch_overlay_event(&self, _event_name: &str, _payload_json: &str) -> Result<()> {
+        Ok(())
+    }
 }

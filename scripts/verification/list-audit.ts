@@ -170,7 +170,7 @@ export function runListAndComparisonAudit(): void {
 			"crates/nanai-surface/src/types/txt/surfaces_txt/alias.rs",
 		"ui/ts/surface/compositor/chromakey.ts":
 			"crates/nanai-surface/src/compositor/blend/chromakey.rs",
-		"tests/ghost.test.ts": "tests/ghost-actions.test.ts",
+		"tests/ghost.test.ts": "tests/ghost/ghost-actions.test.ts",
 	};
 
 	for (const relDoc of implRefSourceDocs) {

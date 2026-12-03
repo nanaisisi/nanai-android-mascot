@@ -24,4 +24,3 @@ shallow-module nanai-android-mascot/ui/ts/surface/interaction/drag
 shallow-module nanai_android_mascot_lib::commands::file
 shallow-module nanai_android_mascot_lib::commands::shell
 wide-directory cpp/yaya-shiori/tinyxml2/docs/search/
-wide-directory tests/

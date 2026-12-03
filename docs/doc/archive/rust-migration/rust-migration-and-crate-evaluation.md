@@ -187,6 +187,6 @@ Cargo.toml (workspace)
 ## 6. 関連ドキュメント相互参照
 
 - [次期フェーズ実装計画 & 統合技術仕様書 (Phase 2+)](../planning/implementation-plan-and-spec.md)
-- [Android OSシステム連携とRustクレート整理の検討実行計画](../../design/cache-and-async/android-system-and-crate-cleanup-plan.md)
-- [Web / WASM / Rustクレート連携アーキテクチャ設計](../../design/cache-and-async/web-wasm-rust-integration-spec.md)
-- [Androidキャッシュ階層構造と非同期アーキテクチャ設計](../../design/cache-and-async/android-cache-and-async-architecture.md)
+- [Android OSシステム連携とRustクレート整理の検討実行計画](../../developer/design-cache-and-async/android-system-and-crate-cleanup-plan.md)
+- [Web / WASM / Rustクレート連携アーキテクチャ設計](../../developer/design-cache-and-async/web-wasm-rust-integration-spec.md)
+- [Androidキャッシュ階層構造と非同期アーキテクチャ設計](../../developer/design-cache-and-async/android-cache-and-async-architecture.md)

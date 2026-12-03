@@ -2,7 +2,7 @@
 
 本文書では、Nanai Android Mascot アプリケーションにおける画像・グラフィックアセットおよび UI 状態のキャッシュ構造・LRU 上限・ライフサイクル管理について規定します。
 
-関連設計: [cache-system-reassessment.md](../../sensitive/cache-system-reassessment.md)
+関連設計: [cache-system-reassessment.md](../../proposals/sensitive/cache-system-reassessment.md)
 
 ---
 

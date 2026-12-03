@@ -1,10 +1,19 @@
 # SSP 互換仕様目次 (`doc/ssp-spec/`)
 
-`docs/doc/ssp-spec/` 配下の SSP 外部仕様・暗黙仕様ドキュメントのディレクトリ目次です。テーマ別の横断目次は [topics/index.md](../topics/index.md) を参照してください。
+`docs/doc/ssp-spec/` 配下の SSP 外部仕様・暗黙仕様ドキュメントの目次です。全体目次は [docs/doc/index.md](../index.md) を参照してください。
 
 ---
 
-## 1. SSP 外部仕様 (`external-specs/`)
+## サブディレクトリ一覧
+
+| ディレクトリ | 役割・対象範囲 | 目次 |
+| :--- | :--- | :--- |
+| `external-specs/` | SSP 公式マニュアル・外部ツールから参照可能な仕様（エクスプローラ、メニュービットマップ、ウィンドウスナップ、ローカル検証環境） | [external-specs/index.md](./external-specs/index.md) |
+| `implicit-specs/` | SSP の実装挙動・暗黙仕様（96 DPI 換算、フォントサイズフィット、Mutex/DLL 規約、統合互換リファレンス） | [implicit-specs/index.md](./implicit-specs/index.md) |
+
+---
+
+## 1. SSP 外部仕様 ([`external-specs/`](./external-specs/index.md))
 
 | 仕様 | 概要 |
 | :--- | :--- |
@@ -15,7 +24,7 @@
 
 ---
 
-## 2. SSP 暗黙仕様 (`implicit-specs/`)
+## 2. SSP 暗黙仕様 ([`implicit-specs/`](./implicit-specs/index.md))
 
 | 仕様 | 概要 |
 | :--- | :--- |
@@ -25,8 +34,8 @@
 
 ---
 
-## 3. 補足・推論仕様
+## 3. 補足・推論仕様（ルート直下）
 
-| 文書 | 概要 |
+| ファイル | 概要 |
 | :--- | :--- |
 | [window-snap-inferred-spec.md](./window-snap-inferred-spec.md) | ウィンドウ・スナップ推論仕様メモ |

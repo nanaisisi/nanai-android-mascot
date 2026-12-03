@@ -192,6 +192,9 @@ class NanaiForegroundService : Service() {
       settings.domStorageEnabled = true
       settings.allowFileAccess = false
       settings.textZoom = 100
+      settings.setSupportZoom(false)
+      settings.builtInZoomControls = false
+      settings.displayZoomControls = false
       webChromeClient = object : WebChromeClient() {
         override fun onConsoleMessage(consoleMessage: ConsoleMessage): Boolean {
           Log.i(

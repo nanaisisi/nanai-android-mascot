@@ -198,6 +198,9 @@ export async function handleExecuteCommand(
 		case "http-post":
 			await handleUploadExec(handler, restArgs);
 			break;
+		case "websocket":
+			await handleWebSocketExec(handler, restArgs);
+			break;
 		case "mailcheck":
 			await handleMailCheckExec(handler, restArgs);
 			break;
@@ -271,6 +274,131 @@ export async function handleUploadExec(
 ) {
 	const [url, filePath] = args.slice(1);
 	console.log(`📤 Upload requested: url=${url}, filePath=${filePath}`);
+}
+
+const activeWebSockets = new Map<string, { disconnect: () => Promise<void> }>();
+
+function resolveWebSocketEventNames(asyncId: string) {
+	if (asyncId.startsWith("On")) {
+		return {
+			open: `${asyncId}Open`,
+			receive: asyncId,
+			close: `${asyncId}Close`,
+			failure: `${asyncId}Failure`,
+		};
+	}
+	return {
+		open: "OnExecuteWebSocketOpen",
+		receive: "OnExecuteWebSocketReceive",
+		close: "OnExecuteWebSocketClose",
+		failure: "OnExecuteWebSocketFailure",
+	};
+}
+
+export async function handleWebSocketExec(
+	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	args: string[],
+) {
+	const url = (args[1] ?? "").trim();
+	if (!url) return;
+
+	let asyncId = "";
+	const headers: Record<string, string> = {};
+	const protocols: string[] = [];
+
+	for (const opt of args.slice(2)) {
+		if (!opt) continue;
+		if (opt.startsWith("--async=")) {
+			asyncId = opt.slice("--async=".length).trim();
+		} else if (opt.startsWith("--authorization=")) {
+			headers.Authorization = opt.slice("--authorization=".length);
+		} else if (opt.startsWith("--m_websocketProtocol=")) {
+			const proto = opt.slice("--m_websocketProtocol=".length).trim();
+			if (proto) {
+				protocols.push(proto);
+				headers["Sec-WebSocket-Protocol"] = proto;
+			}
+		} else if (opt.startsWith("--header=")) {
+			const rawHeader = opt.slice("--header=".length);
+			const colonIdx = rawHeader.indexOf(":");
+			if (colonIdx > 0) {
+				const k = rawHeader.slice(0, colonIdx).trim();
+				const v = rawHeader.slice(colonIdx + 1).trim();
+				if (k) headers[k] = v;
+			}
+		}
+	}
+
+	const sessionKey = asyncId || url;
+	const existing = activeWebSockets.get(sessionKey);
+	if (existing) {
+		await existing.disconnect().catch(() => {});
+		activeWebSockets.delete(sessionKey);
+	}
+
+	const events = resolveWebSocketEventNames(asyncId);
+	const notify = (eventName: string, refs: string[]) => {
+		void handler.app?.ghostController
+			?.sendShioriEvent?.(eventName, refs)
+			?.catch(() => {});
+	};
+
+	if (isTauriAvailable()) {
+		try {
+			const { default: TauriWebSocket } = await import(
+				"@tauri-apps/plugin-websocket"
+			);
+			const ws = await TauriWebSocket.connect(
+				url,
+				Object.keys(headers).length > 0 ? { headers } : undefined,
+			);
+			activeWebSockets.set(sessionKey, {
+				disconnect: () => ws.disconnect(),
+			});
+			notify(events.open, [url, asyncId]);
+			ws.addListener((msg) => {
+				if (msg.type === "Text" || msg.type === "Binary") {
+					const payload =
+						typeof msg.data === "string" ? msg.data : String(msg.data ?? "");
+					notify(events.receive, [url, asyncId, payload]);
+				} else if (msg.type === "Close") {
+					activeWebSockets.delete(sessionKey);
+					notify(events.close, [url, asyncId]);
+				}
+			});
+			return;
+		} catch (err) {
+			notify(events.failure, [url, asyncId, String(err)]);
+			return;
+		}
+	}
+
+	if (typeof globalThis.WebSocket === "function") {
+		try {
+			const ws =
+				protocols.length > 0
+					? new globalThis.WebSocket(url, protocols)
+					: new globalThis.WebSocket(url);
+			activeWebSockets.set(sessionKey, {
+				disconnect: async () => ws.close(),
+			});
+			ws.addEventListener("open", () => {
+				notify(events.open, [url, asyncId]);
+			});
+			ws.addEventListener("message", (ev) => {
+				notify(events.receive, [url, asyncId, String(ev.data ?? "")]);
+			});
+			ws.addEventListener("close", () => {
+				activeWebSockets.delete(sessionKey);
+				notify(events.close, [url, asyncId]);
+			});
+			ws.addEventListener("error", () => {
+				notify(events.failure, [url, asyncId, "WebSocket connection error"]);
+			});
+		} catch (err) {
+			notify(events.failure, [url, asyncId, String(err)]);
+		}
+	}
 }
 
 export async function handleMailCheckExec(

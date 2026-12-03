@@ -11,6 +11,7 @@ import {
 	invoke,
 	isAndroidMobile,
 	isTauriAvailable,
+	restartApplication,
 } from "../core/tauri-helper.js";
 import {
 	getSurfaceDisplayName,
@@ -564,6 +565,13 @@ export class ModalSettingsHandlers {
 				if (statusEl) {
 					statusEl.textContent =
 						"データフォルダを更新しました。変更を完全に反映するにはアプリを再起動してください。";
+				}
+				const shouldRestart = await confirmAppDialog(
+					"データフォルダを更新しました。変更を反映するため今すぐアプリを再起動しますか？",
+					"再起動の確認",
+				);
+				if (shouldRestart) {
+					await restartApplication();
 				}
 			} catch (e) {
 				if (statusEl) statusEl.textContent = `更新失敗: ${String(e)}`;

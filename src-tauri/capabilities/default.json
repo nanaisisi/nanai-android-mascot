@@ -12,6 +12,7 @@
 		"clipboard-manager:allow-write-text",
 		"notification:default",
 		"os:default",
+		"process:default",
 		"store:default",
 		"core:window:default",
 		"core:window:allow-start-dragging"

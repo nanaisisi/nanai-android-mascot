@@ -89,6 +89,10 @@ describe("Command Handler Plugins & Desktop Coverage", () => {
 		};
 		globalWithTauri.__TAURI_INTERNALS__ = {
 			invoke: async (cmd: string, args?: unknown) => {
+				if (cmd === "plugin:opener|open_url") {
+					windowOpened.push((args as { url?: string })?.url);
+					return;
+				}
 				pathOpened.push({ cmd, args: args as { path: string } });
 			},
 		};
@@ -156,10 +160,17 @@ describe("Command Handler Plugins & Desktop Coverage", () => {
 		const actionDispatched: string[] = [];
 
 		globalThis.window = globalThis as unknown as Window & typeof globalThis;
+		const origNotification = globalThis.Notification;
+		globalThis.Notification = class MockNotification {
+			static permission = "granted";
+			constructor(title: string, options?: { body?: string }) {
+				notificationShown = { title, text: options?.body ?? "" };
+			}
+		} as unknown as typeof Notification;
 		globalWithTauri.__TAURI_INTERNALS__ = {
 			invoke: async (cmd: string, args?: unknown) => {
 				if (cmd === "set_tray_icon") trayIconSet = args;
-				if (cmd === "show_tray_notification") notificationShown = args;
+				if (cmd === "plugin:notification|is_permission_granted") return true;
 			},
 		};
 
@@ -181,13 +192,17 @@ describe("Command Handler Plugins & Desktop Coverage", () => {
 		assert.deepEqual(trayIconSet, { iconPath: "/icon.ico" });
 
 		// tray balloon notification
-		await handleSetTrayBalloon(handler, [
-			"set",
-			"trayballoon",
-			"Title",
-			"Text",
-		]);
-		assert.deepEqual(notificationShown, { title: "Title", text: "Text" });
+		try {
+			await handleSetTrayBalloon(handler, [
+				"set",
+				"trayballoon",
+				"Title",
+				"Text",
+			]);
+			assert.deepEqual(notificationShown, { title: "Title", text: "Text" });
+		} finally {
+			globalThis.Notification = origNotification;
+		}
 
 		// reset window and balloon pos
 		await handleExecuteResetWindowPos(handler, []);

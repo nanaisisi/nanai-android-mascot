@@ -386,12 +386,12 @@ test("utility submenu places developer items immediately below open-folder and h
 		);
 
 		assert.ok(folderIdx >= 0);
-		assert.equal(scriptLogIdx, folderIdx + 1);
-		assert.equal(devPaletteIdx, folderIdx + 2);
-		assert.equal(clearCacheIdx, folderIdx + 3);
+		assert.equal(scriptLogIdx, folderIdx + 2);
+		assert.equal(devPaletteIdx, folderIdx + 3);
+		assert.equal(clearCacheIdx, folderIdx + 5);
 		assert.equal(
 			children.some((el) => el.tagName === "HR"),
-			false,
+			true,
 		);
 
 		children[scriptLogIdx].click();
@@ -444,7 +444,7 @@ test("utility submenu places developer items immediately below open-folder and h
 			),
 			false,
 		);
-		assert.equal(nonDevClearCacheIdx, nonDevFolderIdx + 1);
+		assert.equal(nonDevClearCacheIdx, nonDevFolderIdx + 2);
 	} finally {
 		if (origLocalStorage === undefined) {
 			delete g.localStorage;

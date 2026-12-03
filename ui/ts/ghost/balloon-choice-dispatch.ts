@@ -2,6 +2,8 @@
  * バルーン内の選択肢 (\q) およびアンカー (\_a) 選択時の SHIORI ディスパッチ・応答スクリプト再生
  */
 
+import { registerBalloonChoiceHandlers } from "../core/events/ghost-bridge.js";
+
 export interface BalloonChoiceApp {
 	ghostController?: {
 		sendShioriEvent?: (event: string, refs?: unknown[]) => Promise<unknown>;
@@ -112,3 +114,8 @@ export async function dispatchBalloonAnchor(
 		"OnAnchorSelect",
 	);
 }
+
+registerBalloonChoiceHandlers({
+	dispatchChoice: dispatchBalloonChoice,
+	dispatchAnchor: dispatchBalloonAnchor,
+});

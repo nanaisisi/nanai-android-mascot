@@ -3,7 +3,37 @@
  * @brief Collision detection and part detection helpers for mouse events
  */
 
-import { resolveContainedImageRect } from "../../../surface/interaction/transparency.js";
+export function resolveContainedImageRect(
+	rect: { left: number; top: number; width: number; height: number },
+	naturalWidth: number,
+	naturalHeight: number,
+	alignY: "center" | "bottom" = "center",
+): { left: number; top: number; width: number; height: number } {
+	if (
+		naturalWidth <= 0 ||
+		naturalHeight <= 0 ||
+		rect.width <= 0 ||
+		rect.height <= 0
+	) {
+		return rect;
+	}
+	const scale = Math.min(
+		rect.width / naturalWidth,
+		rect.height / naturalHeight,
+	);
+	const width = naturalWidth * scale;
+	const height = naturalHeight * scale;
+	const top =
+		alignY === "bottom"
+			? rect.top + (rect.height - height)
+			: rect.top + (rect.height - height) / 2;
+	return {
+		left: rect.left + (rect.width - width) / 2,
+		top,
+		width,
+		height,
+	};
+}
 
 interface CollisionRectLike {
 	left?: number;

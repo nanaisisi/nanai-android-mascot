@@ -3,6 +3,7 @@
  * @brief 独立開発パレット UI モジュール (サブメニューではなく独立した開発者用デバッグツール)
  */
 
+import { registerDevPaletteHandler } from "../core/events/ui-bridge.js";
 import { invoke, isTauriAvailable } from "../core/tauri-helper.js";
 import {
 	type CollisionOverlayController,
@@ -410,3 +411,5 @@ export function showDevPalette(options: DevPaletteOptions = {}) {
 		paletteEl.querySelector?.("#close-dev-palette-btn");
 	closeBtn?.addEventListener("click", () => closeDevPalette(paletteEl));
 }
+
+registerDevPaletteHandler(showDevPalette);

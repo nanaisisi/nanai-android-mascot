@@ -56,7 +56,7 @@ pub(crate) async fn show_character_window(
             .decorations(false)
             .shadow(false)
             .always_on_top(true)
-            .skip_taskbar(false)
+            .skip_taskbar(scope_id != 0)
             .resizable(false)
             .maximizable(false)
             .minimizable(false)
@@ -75,6 +75,7 @@ pub(crate) async fn show_character_window(
 
         let _ = sub_win.set_decorations(false);
         let _ = sub_win.set_shadow(false);
+        let _ = sub_win.set_skip_taskbar(scope_id != 0);
 
         let should_resize = width.is_some() || height.is_some() || is_new;
         let mut moved_or_resized = should_resize;

@@ -170,17 +170,28 @@ export function configureMonitoring(): void {
 }
 
 // 高度な設定
-export function toggleStartup(): void {
+export async function toggleStartup(): Promise<void> {
 	const startupElem = document.getElementById(
 		"startup-setting",
 	) as HTMLInputElement | null;
 	const checked = startupElem?.checked ?? false;
-	console.log(`スタートアップ登録: ${checked}`);
-	alert(
-		`スタートアップ: ${
-			checked ? "登録" : "解除"
-		}\n\n将来的な実装:\n• レジストリ操作\n• 起動遅延設定\n• 管理者権限処理`,
-	);
+	if (globalThis.__TAURI__ || globalThis.__TAURI_INTERNALS__) {
+		try {
+			const { enable, disable } = await import("@tauri-apps/plugin-autostart");
+			if (checked) {
+				await enable();
+			} else {
+				await disable();
+			}
+			console.log(`スタートアップ登録を更新: ${checked}`);
+			return;
+		} catch (err) {
+			console.error("スタートアップ登録の切り替えに失敗:", err);
+			if (startupElem) startupElem.checked = !checked;
+			return;
+		}
+	}
+	console.log(`スタートアップ登録 (非Tauri環境): ${checked}`);
 }
 
 export function configureMultiMonitor(): void {
@@ -255,6 +266,21 @@ g.updateMemoryLimit = updateMemoryLimit;
 function init(): void {
 	console.log("デスクトップ機能管理画面を初期化しました");
 	updateStatusDisplay();
+	if (globalThis.__TAURI__ || globalThis.__TAURI_INTERNALS__) {
+		void (async () => {
+			try {
+				const { isEnabled } = await import("@tauri-apps/plugin-autostart");
+				const startupElem = document.getElementById(
+					"startup-setting",
+				) as HTMLInputElement | null;
+				if (startupElem) {
+					startupElem.checked = await isEnabled();
+				}
+			} catch (err) {
+				console.warn("スタートアップ状態の取得に失敗:", err);
+			}
+		})();
+	}
 }
 
 if (document.readyState === "loading") {

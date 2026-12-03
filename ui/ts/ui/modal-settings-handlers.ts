@@ -5,7 +5,12 @@ import {
 	type ScriptLogKind,
 	subscribeScriptLogs,
 } from "../core/diagnostics/script-log.js";
-import { invoke, isTauriAvailable } from "../core/tauri-helper.js";
+import {
+	copyTextToClipboard,
+	invoke,
+	isAndroidMobile,
+	isTauriAvailable,
+} from "../core/tauri-helper.js";
 import {
 	getSurfaceDisplayName,
 	getVisibleSurfaceTableGroups,
@@ -109,6 +114,29 @@ export class ModalSettingsHandlers {
 		const registerHotkeys = getCheck("register-hotkeys");
 		const showStatusWindow = getCheck("show-transparent-status-window");
 		const virusCheckEnabled = getCheck("virus-check-enabled");
+		const autostartEnabled = getCheck("autostart-enabled");
+		const autostartRow = document.getElementById("autostart-enabled-row");
+		let initialAutostartEnabled: boolean | null = null;
+		if (
+			autostartEnabled &&
+			autostartRow &&
+			isTauriAvailable() &&
+			!isAndroidMobile()
+		) {
+			autostartRow.style.display = "inline-flex";
+			autostartRow.style.alignItems = "center";
+			autostartRow.style.gap = "4px";
+			void (async () => {
+				try {
+					const { isEnabled } = await import("@tauri-apps/plugin-autostart");
+					const enabled = await isEnabled();
+					initialAutostartEnabled = enabled;
+					autostartEnabled.checked = enabled;
+				} catch (err) {
+					console.warn("自動起動設定の取得に失敗:", err);
+				}
+			})();
+		}
 		// 統合オーバーレイ設定チェックボックス (テンプレートに無ければ動的挿入)
 		if (
 			!document.getElementById("android-overlay-unified") &&
@@ -363,6 +391,30 @@ export class ModalSettingsHandlers {
 					userBirthday: userBirthday?.value || "",
 					userGender: getRadio("user-gender")?.value || "none",
 				};
+
+				if (
+					autostartEnabled &&
+					isTauriAvailable() &&
+					!isAndroidMobile() &&
+					initialAutostartEnabled !== null &&
+					autostartEnabled.checked !== initialAutostartEnabled
+				) {
+					const nextEnabled = autostartEnabled.checked;
+					void (async () => {
+						try {
+							const { enable, disable } = await import(
+								"@tauri-apps/plugin-autostart"
+							);
+							if (nextEnabled) {
+								await enable();
+							} else {
+								await disable();
+							}
+						} catch (err) {
+							console.error("自動起動設定の更新に失敗:", err);
+						}
+					})();
+				}
 
 				localStorage.setItem(
 					"nanai-android-mascot-settings",
@@ -884,20 +936,7 @@ export class ModalSettingsHandlers {
 						`[${e.timestamp}] [${e.kind.toUpperCase()}] ${e.title}${e.detail ? `\n${e.detail}` : ""}`,
 				)
 				.join("\n");
-			void (async () => {
-				if (isTauriAvailable()) {
-					try {
-						const { writeText } = await import(
-							"@tauri-apps/plugin-clipboard-manager"
-						);
-						await writeText(text);
-						return;
-					} catch (_err) {}
-				}
-				if (navigator?.clipboard?.writeText) {
-					await navigator.clipboard.writeText(text).catch(() => {});
-				}
-			})();
+			void copyTextToClipboard(text);
 		});
 
 		render();

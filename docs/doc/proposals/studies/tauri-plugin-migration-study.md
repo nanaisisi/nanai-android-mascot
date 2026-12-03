@@ -61,10 +61,10 @@
 
 | プラグイン | 対象プラットフォーム | 現状・代替手段 | 移行・採用方針 | 技術的制約・注意点 |
 | :--- | :--- | :--- | :--- | :--- |
-| `clipboard-manager` | Desktop / Mobile | ブラウザ `navigator.clipboard` / 未統一 | **第 2 陣推奨**: スクリプトログコピー等での WebView 権限エラーを回避。 | Capabilities に `clipboard-manager:allow-write-text` 等を追加するだけで導入可能。 |
+| `clipboard-manager` | Desktop / Mobile | 共通ヘルパー化済み (`copyTextToClipboard`) | **導入済み**: スクリプトログコピー等から優先利用し、非 Tauri 環境のみ Web API へフォールバック。 | Capabilities (`clipboard-manager:allow-write-text`) 設定済み。 |
 | `process` | Desktop / Mobile | `app_handle.exit()` / `restart()` / `lifecycle.rs` | **部分活用検討**: フロントエンドから直接終了/再起動したい場合のみ。 | `lifecycle.rs` の `shutdown_application`（`shiori-host32.exe` 終了やオーバーレイ停止）を必ず経由させるため、Rust コマンド維持が安全。 |
-| `autostart` | Desktop | 未実装 | **新規機能向け**: 設定画面に「OS 起動時に自動起動」を追加する際に採用。 | 起動時オプション（最小化起動や前回ゴースト復元）との連携設計が必要。 |
-| `notification` | Desktop / Mobile | Android Foreground 通知（Kotlin 側） | **部分活用**: デスクトップでの更新通知やバックグラウンド通知に利用可能。 | Android 常駐サービスの継続通知チャネルは Kotlin 側が必須。 |
+| `autostart` | Desktop | 設定モーダル & `desktop-features.html` 接続済み | **導入済み**: `enable()` / `disable()` / `isEnabled()` を UI トグルと双方向同期。 | 起動時オプション（最小化起動や前回ゴースト復元）との連携設計は必要に応じて拡張。 |
+| `notification` | Desktop / Mobile | `sendAppNotification` 共通ヘルパー導入済み | **導入済み**: `\![set,trayballoon,...]` およびサイレント更新検知時の OS 通知に利用。 | Android 常駐サービスの継続通知チャネルは Kotlin 側が必須。 |
 | `global-shortcut` | Desktop | WebView 内 `keydown` (`Ctrl+Shift+F10` / `F12`) | **要件次第**: 非フォーカス時にも座標リセットを受けたい場合のみ導入。 | 他アプリとのキー競合リスクがあるため、フォーカス時限定仕様なら現行維持が安全。 |
 | `persisted-scope` | Desktop / Mobile | `UserDataRoot` 配下アクセス | **併用検討**: `dialog` で選んだ外部フォルダへのアクセス権を永続化したい場合に有効。 | `fs` プラグインを JS 側から本格利用する場合にのみ意味を持つ。 |
 | `shell` | Desktop | `std::process::Command`（`shiori-host` 等） | **限定的**: JS 側から外部ツール・サイドカーを起動したい場合のみ。 | `shiori-host` 制御や `taskkill` は Rust 側維持が安全（URL/ファイル起動は `opener` を使用）。 |
@@ -152,7 +152,7 @@
    - [x] `commands/android.rs` を `crates/tauri-plugin-android-overlay`（`AndroidOverlayPlugin.kt` + `MainActivity` `OverlayHostBridge`）へ移行する。
    - [x] `invoke/android_overlay_ipc.rs` の Service 側操作・イベント配信を `tauri-plugin-android-overlay` 側ブリッジへ統合する。
    - [ ] Android 実機 / エミュレータで `tauri-plugin-android-overlay` の全コマンド動作を検証する。
-4. **フェーズ 4（第 2 陣・機能拡張時）**: UX 向上プラグインの段階導入（**基盤配線・一部利用実装済み**）
-   - [x] `tauri-plugin-clipboard-manager` を導入し、スクリプトログコピー等を安定化する。
-   - [x] `tauri-plugin-autostart` / `tauri-plugin-notification` / `tauri-plugin-haptics` のプラグイン基盤と Capabilities を導入する（UI 設定トグルや触覚イベント接続は機能拡張時に順次接続）。
+4. **フェーズ 4（第 2 陣・機能拡張時）**: UX 向上プラグインの段階導入（**実装済み**）
+   - [x] `tauri-plugin-clipboard-manager` を導入し、スクリプトログコピー等を `copyTextToClipboard` へ統一する。
+   - [x] `tauri-plugin-autostart` / `tauri-plugin-notification` / `tauri-plugin-haptics` のプラグイン基盤・Capabilities と UI/コマンド接続（自動起動設定、トレイバルーン・更新通知、触覚フィードバック）を実装する。
    - [x] `npm run generate:licenses` を実行し、新規追加プラグインのサードパーティライセンス表示を最新化する。

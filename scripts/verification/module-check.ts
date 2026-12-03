@@ -15,7 +15,7 @@ export function runModuleExistenceCheck(): void {
 		"ui/ts/core/actions/balloon-descript/layout/position.ts",
 		"ui/ts/ghost/balloon-window/theme.ts",
 		"ui/css/balloon-window.css",
-		"tests/balloon-descript/recommended-ghost.test.ts",
+		"tests/balloon/balloon-descript/recommended-ghost.test.ts",
 		"ui/ts/ui/spec-compliance-runner.ts",
 		"ui/ts/ui/modal.ts",
 		"ui/ts/ui/modal-settings-handlers.ts",

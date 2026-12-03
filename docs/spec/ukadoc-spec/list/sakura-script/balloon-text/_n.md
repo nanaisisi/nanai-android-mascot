@@ -8,7 +8,6 @@
 
 `\_n` (NewLineNoPause) タグのパーサ処理を実装 (`crates/ui/src/script/parser/brackets/handlers/underscore.rs`)。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/sakura_script/types.rs:217` `/// オートラップ無効化 (\_n)`

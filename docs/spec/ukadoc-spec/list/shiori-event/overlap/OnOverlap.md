@@ -8,7 +8,6 @@
 
 実装コードに「OnOverlap」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify.ts:707` `return await this.sendShioriNotify("OnOverlap", [String(scope0), String(scope1),`

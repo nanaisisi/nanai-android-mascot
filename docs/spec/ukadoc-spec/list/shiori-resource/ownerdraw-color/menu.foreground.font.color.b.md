@@ -8,7 +8,6 @@
 
 実装コードに「menu.foreground.font.color.b」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/evaluator/static_rules.rs:85` `"menu.foreground.font.color.b" => "255",`

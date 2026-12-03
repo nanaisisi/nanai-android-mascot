@@ -4,7 +4,6 @@
 - **検索語**: overlay-fast
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `crates/nanai-surface/src/types/draw/method.rs:62` `"overlayfast" | "fast" | "overlay-fast" => Self::OverlayFast,`

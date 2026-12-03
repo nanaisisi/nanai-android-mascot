@@ -8,7 +8,6 @@
 
 未確認・未実装。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/install_protocol/tests.rs:7` `assert_eq!(normalize_install_type(Some(" Balloon ")), "balloon");`

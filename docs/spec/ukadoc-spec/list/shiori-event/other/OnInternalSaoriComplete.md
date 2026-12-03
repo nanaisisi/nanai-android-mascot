@@ -8,7 +8,6 @@
 
 実装コードに「OnInternalSaoriComplete」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:186` `INTERNAL_SAORI_COMPLETE: "OnInternalSaoriComplete",`

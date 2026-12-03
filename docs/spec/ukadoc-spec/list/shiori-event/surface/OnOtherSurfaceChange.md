@@ -8,7 +8,6 @@
 
 実装コードに「OnOtherSurfaceChange」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify.ts:604` `* 他ゴーストのサーフェス変更通知 (OnOtherSurfaceChange) を送信 (UKADOC 規格準拠)`

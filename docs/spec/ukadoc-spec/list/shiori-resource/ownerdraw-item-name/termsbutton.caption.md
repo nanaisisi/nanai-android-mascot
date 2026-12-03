@@ -8,7 +8,6 @@
 
 実装コードに「termsbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property.rs:78` `| "termsbutton.caption"`

@@ -4,7 +4,6 @@
 - **検索語**: blend-saturation-fast
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `ui/ts/surface/surface-compositor.ts:69` `"blend-saturation-fast": "saturation",`

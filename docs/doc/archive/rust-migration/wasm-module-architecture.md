@@ -6,6 +6,7 @@
 
 本プロジェクトは、過去に存在した複雑なTypeScript製のパーサーや状態マシンをすべてRust (WASM) へ完全移行し終えています。
 **以下のディレクトリやファイルは既に完全に削除・廃止済みであり、検索や編集を試みないでください。**
+
 - `ui/ts/ghost/parser/` (TS製さくらスクリプト/タグパーサー)
 - `tests/sakura-ast.test.ts`, `tests/tag-tokenizer.test.ts`, `tests/parser-fuzzing/` 等の関連レガシーテスト
 - TS側の古い型定義 (`wasm-types.ts` 内の手書き定義など)

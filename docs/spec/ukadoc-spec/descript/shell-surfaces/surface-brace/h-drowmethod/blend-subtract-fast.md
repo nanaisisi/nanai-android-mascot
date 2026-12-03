@@ -4,7 +4,6 @@
 - **検索語**: blend-subtract-fast
 - **対応状況**: ❌ 未実装
 
-
 ## 実装箇所
 
 実装コード内に「blend-subtract-fast」は検出されませんでした。

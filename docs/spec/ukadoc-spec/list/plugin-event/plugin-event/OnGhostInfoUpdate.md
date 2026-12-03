@@ -8,7 +8,6 @@
 
 実装コードに「OnGhostInfoUpdate」が見つからない。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/shiori_protocol.rs:240` `/// OnGhostInfoUpdate プラグインイベントリクエスト構築 (ukadoc-spec/list/plugin-event/plugin-eve`

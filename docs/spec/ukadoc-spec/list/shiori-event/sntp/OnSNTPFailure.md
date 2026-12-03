@@ -8,7 +8,6 @@
 
 実装コードに「OnSNTPFailure」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/command-handler/system/target.ts:25` `await gc?.sendShioriEvent?.("OnSNTPFailure", [String(err)]);`

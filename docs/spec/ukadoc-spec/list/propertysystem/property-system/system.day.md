@@ -8,7 +8,6 @@
 
 実装コードに「system.day」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property.rs:72` `"system.day" => "3".to_string(),`

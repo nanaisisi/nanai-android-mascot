@@ -8,7 +8,6 @@
 
 実装コードに「system.network.」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:40` `assert_eq!(evaluate_property_query("system.network.state"), "online");`

@@ -4,7 +4,6 @@
 - **検索語**: parallelstart
 - **対応状況**: ⚠️ 一部対応
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/surfaces_parser/parser/animations.rs:119` `"start" | "stop" | "alternativestart" | "parallelstart"`

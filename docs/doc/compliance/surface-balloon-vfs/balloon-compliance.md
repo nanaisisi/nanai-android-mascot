@@ -52,17 +52,17 @@ Nanai Android Mascot における「バルーン（吹き出し）スキン規�
 
 ### 4.1 画像ファイル名と用途
 
-| ファイル名（拡張子除く） | 対象 / 用途 | 備考・フォールバック |
-| :--- | :--- | :--- |
-| `balloons0` / `balloons1` | 本体（`\0`）通常バルーン（左右向き） | `balloons0` 不在時は `balloons` へフォールバック |
-| `balloons2` / `balloons3` | 本体（`\0`）大きめ・縦長バルーン（`\b[2]` 用） | 選択肢一覧や長文向け |
-| `balloonk0` / `balloonk1` | 相方（`\1`）通常バルーン（左右向き） | `balloonk0` 不在時は `balloonk` へフォールバック |
-| `balloonk2` / `balloonk3` | 相方（`\1`）大きめ・縦長バルーン（`\b[2]` 用） | 選択肢一覧や長文向け |
-| `balloonc0` 〜 `balloonc5` | 入力ボックス（`inputbox` 等）・コミュニケート枠 | `is_input_box` 時に使用、`balloonc0` 不在時は `balloonc` へフォールバック |
-| `balloonp*` | 3人目以降（`\p[2]`〜）用バルーン | 不在時は `balloonk` / `balloons` 系へフォールバック |
-| `arrow0` / `arrow1` | スクロール矢印（`arrow0`=上、`arrow1`=下） | `--balloon-arrow0-image` / `--balloon-arrow1-image` で使用 |
-| `online` / `online0` 〜 `online3` | オンラインマーカー | `.online-marker`（`--balloon-online-image`）で使用 |
-| `sstp` | SSTP 受信時マーカー | 標準バルーン構成ファイル |
+| ファイル名（拡張子除く）          | 対象 / 用途                                     | 備考・フォールバック                                                      |
+| :-------------------------------- | :---------------------------------------------- | :------------------------------------------------------------------------ |
+| `balloons0` / `balloons1`         | 本体（`\0`）通常バルーン（左右向き）            | `balloons0` 不在時は `balloons` へフォールバック                          |
+| `balloons2` / `balloons3`         | 本体（`\0`）大きめ・縦長バルーン（`\b[2]` 用）  | 選択肢一覧や長文向け                                                      |
+| `balloonk0` / `balloonk1`         | 相方（`\1`）通常バルーン（左右向き）            | `balloonk0` 不在時は `balloonk` へフォールバック                          |
+| `balloonk2` / `balloonk3`         | 相方（`\1`）大きめ・縦長バルーン（`\b[2]` 用）  | 選択肢一覧や長文向け                                                      |
+| `balloonc0` 〜 `balloonc5`        | 入力ボックス（`inputbox` 等）・コミュニケート枠 | `is_input_box` 時に使用、`balloonc0` 不在時は `balloonc` へフォールバック |
+| `balloonp*`                       | 3人目以降（`\p[2]`〜）用バルーン                | 不在時は `balloonk` / `balloons` 系へフォールバック                       |
+| `arrow0` / `arrow1`               | スクロール矢印（`arrow0`=上、`arrow1`=下）      | `--balloon-arrow0-image` / `--balloon-arrow1-image` で使用                |
+| `online` / `online0` 〜 `online3` | オンラインマーカー                              | `.online-marker`（`--balloon-online-image`）で使用                        |
+| `sstp`                            | SSTP 受信時マーカー                             | 標準バルーン構成ファイル                                                  |
 
 ### 4.2 対応拡張子・透過（`.pna`）とオプション設定解決
 

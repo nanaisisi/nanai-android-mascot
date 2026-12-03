@@ -8,7 +8,6 @@
 
 実装コードに「system.millisecond」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property.rs:76` `"system.millisecond" => "0".to_string(),`

@@ -8,7 +8,6 @@
 
 ウインドウモード切替は未実装。
 
-
 ## 実装箇所
 
 - `src-tauri/src/common/state.rs:7` `pub(crate) window_mode: Mutex<String>,`

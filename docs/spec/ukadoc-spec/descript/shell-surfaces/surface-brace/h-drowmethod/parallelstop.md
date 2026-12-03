@@ -4,7 +4,6 @@
 - **検索語**: parallelstop
 - **対応状況**: ⚠️ 一部対応
 
-
 ## 実装箇所
 
 - `crates/nanai-surface/src/types/draw/method.rs:98` `s if s.starts_with("parallelstop") => {`

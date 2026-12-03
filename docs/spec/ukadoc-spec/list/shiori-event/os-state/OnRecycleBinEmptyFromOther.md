@@ -8,7 +8,6 @@
 
 実装コードに「OnRecycleBinEmptyFromOther」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:132` `RECYCLE_BIN_EMPTY_FROM_OTHER: "OnRecycleBinEmptyFromOther",`

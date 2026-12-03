@@ -5,11 +5,11 @@
 
 スケジュール・アラーム管理機能 (`src-tauri/src/commands/calendar.rs`) およびアプリデータディレクトリへの JSON 永続化 (`schedules.json`) の実装完了。
 
-| 仕様項目 | 対応状況 | 実装・備考 |
-| :--- | :---: | :--- |
-| [ゴーストによる予定の読み上げ](index/section-01.md) | ✅ 対応済 | docs/ukadoc-ssp/functions/calendar/index.md の「ゴーストによる予定の読み上げ」 |
+| 仕様項目                                                  | 対応状況  | 実装・備考                                                                           |
+| :-------------------------------------------------------- | :-------: | :----------------------------------------------------------------------------------- |
+| [ゴーストによる予定の読み上げ](index/section-01.md)       | ✅ 対応済 | docs/ukadoc-ssp/functions/calendar/index.md の「ゴーストによる予定の読み上げ」       |
 | [ネットワークによるスケジュール共有](index/section-02.md) | ✅ 対応済 | docs/ukadoc-ssp/functions/calendar/index.md の「ネットワークによるスケジュール共有」 |
-| [カレンダースキン](index/section-03.md) | ✅ 対応済 | docs/ukadoc-ssp/functions/calendar/index.md の「カレンダースキン」 |
+| [カレンダースキン](index/section-03.md)                   | ✅ 対応済 | docs/ukadoc-ssp/functions/calendar/index.md の「カレンダースキン」                   |
 
 ## 実装箇所
 

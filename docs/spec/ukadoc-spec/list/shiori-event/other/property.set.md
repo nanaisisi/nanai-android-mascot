@@ -8,7 +8,6 @@
 
 実装コードに「property.set」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/command-handler/system/surface.ts:16` `.sendShioriEvent("property.set", [key, val])`

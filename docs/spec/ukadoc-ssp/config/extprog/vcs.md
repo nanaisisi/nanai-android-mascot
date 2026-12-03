@@ -8,7 +8,6 @@
 
 バージョン管理ツールの指定設定は未実装。
 
-
 ## 実装箇所
 
 - `src-tauri/src/commands/install/archive/packaging.rs:18` `".git",`

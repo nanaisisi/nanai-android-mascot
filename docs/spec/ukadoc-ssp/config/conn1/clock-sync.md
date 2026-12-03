@@ -8,7 +8,6 @@
 
 SNTP/HTTP サーバによる時刻合わせおよび自動実行間隔の設定は未実装。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/evaluator/rules/system_cpu.rs:10` `"clock" => get_cpu_clock_mhz().to_string(),`

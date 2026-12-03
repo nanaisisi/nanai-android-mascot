@@ -8,7 +8,6 @@
 
 メール着信時の音声ファイル指定は未実装。
 
-
 ## 実装箇所
 
 - `crates/nanai-vfs/src/path.rs:49` `parts.pop();`

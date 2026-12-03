@@ -8,7 +8,6 @@
 
 実装コードに「menu.foreground.font.color.r」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:132` `evaluate_property_query("menu.foreground.font.color.r"),`

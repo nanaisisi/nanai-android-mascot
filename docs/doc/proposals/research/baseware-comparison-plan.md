@@ -40,22 +40,22 @@
 
 対象ごとに「対応 OS / 言語・GUI 基盤 / 開発状況 / ライセンス / 設計思想 / 本作での参照位置づけ」を一覧化する。
 
-| 対象 | リポジトリ / 参照先 | 主な対象 OS | 本作での参照位置づけ |
-| :--- | :--- | :--- | :--- |
-| **SSP (BUGFIX)** | 公式サイト | Windows | 動作互換・仕様目標の基準リファレンス |
-| **ninix-kagari** | [Tatakinov/ninix-kagari](https://github.com/Tatakinov/ninix-kagari) | Linux | 非 Windows 環境での互換実装・Ruby/GTK 構成の参照 |
-| **ninixw** | [Tatakinov/ninixw](https://github.com/Tatakinov/ninixw) | Linux / Windows 等 | Wayland/X/Windows クロスプラットフォーム設計の参照 |
-| **Utatane** | [opera7133/Utatane](https://github.com/opera7133/Utatane) | macOS | macOS ネイティブ統合・SHIORI 連携方式の参照 |
-| **Ourin** | [eightman999/Ourin](https://github.com/eightman999/Ourin) | macOS | モダン macOS (Swift) 実装・UI/ウィンドウ設計の参照 |
-| **areka** | [ekicyou/areka](https://github.com/ekicyou/areka) | 独自基盤 | GUI フレームワーク段階からの新設計アプローチの参照 |
-| **pono-droid** | [ukagaka-irono/pono-droid](https://github.com/ukagaka-irono/pono-droid) | Android | Android オーバーレイ・NAR 運用・モバイル UI の参照（現行推奨） |
-| **Ukadroid** | [Google Play](https://play.google.com/store/apps/details?id=com.hiro.ukadroid) | Android | Google Play 配信中の既存 Android 先行実装・互換比較対象 |
-| **Nanidroid** | [Google Play](https://play.google.com/store/apps/details?id=com.cattailsw.nanidroid) / [xCatG/Nanidroid](https://github.com/xCatG/Nanidroid) | Android | 初期の Android 互換実装（CatTail Software、2012/05/16 リリース）の参照 |
-| **Androidの伺か** | （公開終了） | Android | かつて提供されていた Android 先行実装・歴史的経緯の参考 |
-| **まめフラスコ** | App Store | iOS | スマホ（iOS）向けマスコットビューワー・里々中心のモバイル表現の参考 |
-| **Engawa** | [ukagaka-irono/Engawa](https://github.com/ukagaka-irono/Engawa) | Web | Web/JS ベースでの描画・バルーン・配布体験の参照 |
-| **Ikagaka** | [Ikagaka](https://github.com/Ikagaka) | Web / ブラウザ（Electron 含む） | JS/TS ベースの伺か互換ライブラリ群・Web 描画/SHIORI 実行アーキテクチャの参照 |
-| **Nanai Android Mascot** | 本リポジトリ | Windows / Android / Web | Tauri v2 + Rust + WebView + WASM による比較軸の主体 |
+| 対象                     | リポジトリ / 参照先                                                                                                                          | 主な対象 OS                     | 本作での参照位置づけ                                                         |
+| :----------------------- | :------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------ | :--------------------------------------------------------------------------- |
+| **SSP (BUGFIX)**         | 公式サイト                                                                                                                                   | Windows                         | 動作互換・仕様目標の基準リファレンス                                         |
+| **ninix-kagari**         | [Tatakinov/ninix-kagari](https://github.com/Tatakinov/ninix-kagari)                                                                          | Linux                           | 非 Windows 環境での互換実装・Ruby/GTK 構成の参照                             |
+| **ninixw**               | [Tatakinov/ninixw](https://github.com/Tatakinov/ninixw)                                                                                      | Linux / Windows 等              | Wayland/X/Windows クロスプラットフォーム設計の参照                           |
+| **Utatane**              | [opera7133/Utatane](https://github.com/opera7133/Utatane)                                                                                    | macOS                           | macOS ネイティブ統合・SHIORI 連携方式の参照                                  |
+| **Ourin**                | [eightman999/Ourin](https://github.com/eightman999/Ourin)                                                                                    | macOS                           | モダン macOS (Swift) 実装・UI/ウィンドウ設計の参照                           |
+| **areka**                | [ekicyou/areka](https://github.com/ekicyou/areka)                                                                                            | 独自基盤                        | GUI フレームワーク段階からの新設計アプローチの参照                           |
+| **pono-droid**           | [ukagaka-irono/pono-droid](https://github.com/ukagaka-irono/pono-droid)                                                                      | Android                         | Android オーバーレイ・NAR 運用・モバイル UI の参照（現行推奨）               |
+| **Ukadroid**             | [Google Play](https://play.google.com/store/apps/details?id=com.hiro.ukadroid)                                                               | Android                         | Google Play 配信中の既存 Android 先行実装・互換比較対象                      |
+| **Nanidroid**            | [Google Play](https://play.google.com/store/apps/details?id=com.cattailsw.nanidroid) / [xCatG/Nanidroid](https://github.com/xCatG/Nanidroid) | Android                         | 初期の Android 互換実装（CatTail Software、2012/05/16 リリース）の参照       |
+| **Androidの伺か**        | （公開終了）                                                                                                                                 | Android                         | かつて提供されていた Android 先行実装・歴史的経緯の参考                      |
+| **まめフラスコ**         | App Store                                                                                                                                    | iOS                             | スマホ（iOS）向けマスコットビューワー・里々中心のモバイル表現の参考          |
+| **Engawa**               | [ukagaka-irono/Engawa](https://github.com/ukagaka-irono/Engawa)                                                                              | Web                             | Web/JS ベースでの描画・バルーン・配布体験の参照                              |
+| **Ikagaka**              | [Ikagaka](https://github.com/Ikagaka)                                                                                                        | Web / ブラウザ（Electron 含む） | JS/TS ベースの伺か互換ライブラリ群・Web 描画/SHIORI 実行アーキテクチャの参照 |
+| **Nanai Android Mascot** | 本リポジトリ                                                                                                                                 | Windows / Android / Web         | Tauri v2 + Rust + WebView + WASM による比較軸の主体                          |
 
 ### 3. アーキテクチャ軸での横断比較
 

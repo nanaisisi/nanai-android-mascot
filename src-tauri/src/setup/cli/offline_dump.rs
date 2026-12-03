@@ -347,7 +347,7 @@ fn resolve_bind_ids(
     for ov in overrides {
         let mut matched = false;
         let is_all = ov.part.is_empty() || ov.part == "__ALL__";
-        for (_, (cat, part, enabled)) in bindgroups.iter_mut() {
+        for (cat, part, enabled) in bindgroups.values_mut() {
             if *cat == ov.category && (is_all || *part == ov.part) {
                 *enabled = ov.enabled;
                 matched = true;

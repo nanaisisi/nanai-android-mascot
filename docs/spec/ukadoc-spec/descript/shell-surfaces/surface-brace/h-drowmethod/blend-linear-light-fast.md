@@ -4,7 +4,6 @@
 - **検索語**: blend-linear-light-fast
 - **対応状況**: ❌ 未実装
 
-
 ## 実装箇所
 
 実装コード内に「blend-linear-light-fast」は検出されませんでした。

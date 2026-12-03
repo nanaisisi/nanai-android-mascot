@@ -8,7 +8,6 @@
 
 実装コードに「OnSoundLoop」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/command-handler/media.js:95` `* [OnSoundStop.md], [OnSoundLoop.md], [OnSoundError.md], [OnMusicPlayEx.md]`

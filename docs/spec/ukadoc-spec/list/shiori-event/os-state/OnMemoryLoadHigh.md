@@ -8,7 +8,6 @@
 
 実装コードに「OnMemoryLoadHigh」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:129` `MEMORY_LOAD_HIGH: "OnMemoryLoadHigh",`

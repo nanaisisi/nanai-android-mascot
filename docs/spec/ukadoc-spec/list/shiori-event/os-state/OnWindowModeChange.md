@@ -8,7 +8,6 @@
 
 実装コードに「OnWindowModeChange」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:124` `WINDOW_MODE_CHANGE: "OnWindowModeChange",`

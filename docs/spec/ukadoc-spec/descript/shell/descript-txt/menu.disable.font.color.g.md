@@ -4,7 +4,6 @@
 - **検索語**: menu.disable.font.color.g
 - **対応状況**: ⚠️ 一部対応
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/evaluator/static_rules.rs:87` `"menu.disable.font.color.g" => "128",`

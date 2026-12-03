@@ -8,7 +8,6 @@
 
 実装コードに「OnNotifyDressupInfo」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/shiori-notify.js:19` `* - OnNotifyOSInfo, OnNotifySelfInfo, OnNotifyBalloonInfo, OnNotifyShellInfo, On`

@@ -8,7 +8,6 @@
 
 実装コードに「OnSurfaceChange」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify.ts:580` `* サーフェス変更通知 (OnSurfaceChange) を送信 (UKADOC 規格準拠)`

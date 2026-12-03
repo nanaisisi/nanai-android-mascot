@@ -8,7 +8,6 @@
 
 実装コードに「enable_log」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify/ghost-lifecycle/boot.ts:159` `await this.sendShioriNotify("enable_log", ["1"]);`

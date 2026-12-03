@@ -4,7 +4,6 @@
 - **検索語**: blend-divide-fast
 - **対応状況**: ❌ 未実装
 
-
 ## 実装箇所
 
 実装コード内に「blend-divide-fast」は検出されませんでした。

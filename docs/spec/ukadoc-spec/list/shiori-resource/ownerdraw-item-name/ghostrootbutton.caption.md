@@ -8,7 +8,6 @@
 
 実装コードに「ghostrootbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-general-part2.ts:22` `resource: "ghostrootbutton.caption",`

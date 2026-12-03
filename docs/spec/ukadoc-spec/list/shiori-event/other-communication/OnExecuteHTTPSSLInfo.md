@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteHTTPSSLInfo」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:226` `EXECUTE_HTTP_SSL_INFO: "OnExecuteHTTPSSLInfo",`

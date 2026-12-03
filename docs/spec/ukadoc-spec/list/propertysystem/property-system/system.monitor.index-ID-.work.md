@@ -8,7 +8,6 @@
 
 実装コードに「system.monitor.index」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:42` `evaluate_property_query("system.monitor.index(0).rect"),`

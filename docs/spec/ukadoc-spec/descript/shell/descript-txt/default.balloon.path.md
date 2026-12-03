@@ -8,7 +8,6 @@
 
 未確認・未実装。
 
-
 ## 実装箇所
 
 - `src-tauri/src/commands/install/archive/postprocess.rs:136` `.and_then(|m| m.get("default.balloon.path").cloned());`

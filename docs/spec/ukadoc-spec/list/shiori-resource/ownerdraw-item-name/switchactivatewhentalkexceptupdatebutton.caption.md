@@ -8,7 +8,6 @@
 
 実装コードに「switchactivatewhentalkexceptupdatebutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-switches.ts:15` `resource: "switchactivatewhentalkexceptupdatebutton.caption",`

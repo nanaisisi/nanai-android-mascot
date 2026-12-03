@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteICalProgress」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:230` `EXECUTE_ICAL_PROGRESS: "OnExecuteICalProgress",`

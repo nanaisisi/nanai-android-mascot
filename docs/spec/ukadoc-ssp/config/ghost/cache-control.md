@@ -8,7 +8,6 @@
 
 ゴーストキャッシュ制御設定は未実装。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/balloon_descript.rs:32` `let rec_name = get_prop("recommended.ghost")`

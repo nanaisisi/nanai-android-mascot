@@ -8,7 +8,6 @@
 
 開発用オプション（`developer_options.txt`）および更新定義ファイル生成機能（`src-tauri/src/commands/update/generation.rs`）を実装済み。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/update_protocol/helpers.rs:26` `/// developer_options.txt の noupdate ディレクティブ除外判定`

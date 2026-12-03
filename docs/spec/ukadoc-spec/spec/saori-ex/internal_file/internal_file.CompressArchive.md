@@ -8,7 +8,6 @@
 
 実装コードに「CompressArchive」が見つからない。
 
-
 ## 実装箇所
 
 - `crates/ui/src/sstp/tests/execution/command_context/execute_commands/security_fmo.rs:43` `handle_execute_command("CompressArchive[/a,/b]", &ctx_remote).status,`

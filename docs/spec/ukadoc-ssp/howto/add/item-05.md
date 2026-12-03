@@ -8,7 +8,6 @@
 
 .nar / .zip のドラッグ＆ドロップ、ファイル選択、Ghost/Balloon 自動仕分け。
 
-
 ## 実装箇所
 
 - `src-tauri/src/invoke.rs:92` `commands::install::install_ghost_archive,`

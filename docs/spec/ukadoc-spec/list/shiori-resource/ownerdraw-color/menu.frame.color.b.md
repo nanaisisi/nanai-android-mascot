@@ -8,7 +8,6 @@
 
 実装コードに「menu.frame.color.b」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:129` `assert_eq!(evaluate_property_query("menu.frame.color.b"), "0");`

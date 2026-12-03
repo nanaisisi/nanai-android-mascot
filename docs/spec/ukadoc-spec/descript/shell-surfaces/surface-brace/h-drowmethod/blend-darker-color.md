@@ -4,7 +4,6 @@
 - **検索語**: blend-darker-color
 - **対応状況**: ❌ 未実装
 
-
 ## 実装箇所
 
 実装コード内に「blend-darker-color」は検出されませんでした。

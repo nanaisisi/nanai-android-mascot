@@ -8,7 +8,6 @@
 
 シェル倍率設定の一部を実装。
 
-
 ## 実装箇所
 
 - `src-tauri/src/commands/window/menu_window.rs:62` `let scale = m.scale_factor();`

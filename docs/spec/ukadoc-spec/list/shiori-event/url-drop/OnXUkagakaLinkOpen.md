@@ -8,7 +8,6 @@
 
 実装コードに「OnXUkagakaLinkOpen」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:96` `X_UKAGAKA_LINK_OPEN: "OnXUkagakaLinkOpen",`

@@ -8,7 +8,6 @@
 
 本体設定ダイアログ下部の「ヘルプ」「閉じる」ボタン。
 
-
 ## 実装箇所
 
 - `ui/ts/core/actions/menu-action-system.ts:32` `if (action === "inquire" || action === "help") {`

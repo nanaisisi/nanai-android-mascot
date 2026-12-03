@@ -5,14 +5,14 @@
 
 docs/ukadoc-ssp/functions/explorer/menu.md の仕様項目一覧。
 
-| 仕様項目 | 対応状況 | 実装・備考 |
-| :--- | :---: | :--- |
-| [共通する項目](menu/section-01.md) | ✅ 実装済 | docs/ukadoc-ssp/functions/explorer/menu.md の「共通する項目」 |
-| [ゴーストの項目](menu/section-02.md) | ✅ 実装済 | docs/ukadoc-ssp/functions/explorer/menu.md の「ゴーストの項目」 |
-| [バルーンの項目](menu/section-03.md) | ✅ 実装済 | docs/ukadoc-ssp/functions/explorer/menu.md の「バルーンの項目」 |
-| [シェルの項目](menu/section-04.md) | ✅ 実装済 | docs/ukadoc-ssp/functions/explorer/menu.md の「シェルの項目」 |
+| 仕様項目                                 | 対応状況  | 実装・備考                                                          |
+| :--------------------------------------- | :-------: | :------------------------------------------------------------------ |
+| [共通する項目](menu/section-01.md)       | ✅ 実装済 | docs/ukadoc-ssp/functions/explorer/menu.md の「共通する項目」       |
+| [ゴーストの項目](menu/section-02.md)     | ✅ 実装済 | docs/ukadoc-ssp/functions/explorer/menu.md の「ゴーストの項目」     |
+| [バルーンの項目](menu/section-03.md)     | ✅ 実装済 | docs/ukadoc-ssp/functions/explorer/menu.md の「バルーンの項目」     |
+| [シェルの項目](menu/section-04.md)       | ✅ 実装済 | docs/ukadoc-ssp/functions/explorer/menu.md の「シェルの項目」       |
 | [ヘッドラインの項目](menu/section-05.md) | ✅ 実装済 | docs/ukadoc-ssp/functions/explorer/menu.md の「ヘッドラインの項目」 |
-| [プラグインの項目](menu/section-06.md) | ✅ 実装済 | docs/ukadoc-ssp/functions/explorer/menu.md の「プラグインの項目」 |
+| [プラグインの項目](menu/section-06.md)   | ✅ 実装済 | docs/ukadoc-ssp/functions/explorer/menu.md の「プラグインの項目」   |
 
 ## 実装箇所
 

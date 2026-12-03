@@ -8,7 +8,6 @@
 
 実装コードに「installedcalendarpluginname」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify/ghost-lifecycle/boot.ts:125` `"installedcalendarpluginname",`

@@ -8,7 +8,6 @@
 
 未確認・未実装。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/descript_parser/types.rs:250` `/// [char*.seriko.defaultsurface,数値], [char*.balloon.defaultsurface,数値]: キャラクター別`

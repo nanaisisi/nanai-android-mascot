@@ -4,7 +4,6 @@
 - **検索語**: import
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `crates/nanai-core/ui/ts/core/wasm/pkg/nanai_core.js:917` `module_or_path = new URL('nanai_core_bg.wasm', import.meta.url);`

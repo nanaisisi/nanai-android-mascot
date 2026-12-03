@@ -89,6 +89,7 @@ pub fn log_message(msg: &str) {
 用途（Web用, TauriBridge用, フル機能版 等）に合わせてビルド時に機能の有効/無効を指定できます。
 
 `Cargo.toml`:
+
 ```toml
 [features]
 default = ["web"]
@@ -102,6 +103,7 @@ web-sys = { version = "0.3", optional = true, features = ["Console"] }
 ```
 
 Rust コード:
+
 ```rust
 #[cfg(feature = "tauri-bridge")]
 pub fn tauri_bridge_init() { ... }
@@ -111,6 +113,7 @@ pub fn web_init() { ... }
 ```
 
 ビルドコマンド例:
+
 ```bash
 # Web用
 wasm-pack build crates/nanai-core --target web -- --features web
@@ -124,6 +127,7 @@ wasm-pack build crates/nanai-core --target web -- --no-default-features --featur
 WASM ビルド時のみ必要なクレートと、Native ビルド時のみ必要なクレートを分離定義します。
 
 `Cargo.toml`:
+
 ```toml
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "0.2"
@@ -189,6 +193,7 @@ wasm-pack build crates/nanai-core --target web \
 本プロジェクトは純粋な Web ブラウザ単体運用ではなく、**Native 依存の WebView (Tauri for Android / Native WebView) + Native (Rust / NDK) のハイブリッド構成**です。
 
 コアロジック (`nanai-core`) を WASM 適用可能クレートとして設計し、`target-android` / `target-desktop` の Feature Flag でコンパイル分岐することで：
+
 1. **Desktop ハイブリッド**: Tauri (Rust Native) IPC または WebView 上の高速演算用 WASM (`target-desktop`)
 2. **Android ハイブリッド**: Tauri for Android / Android Native WebView 上での軽量処理用 WASM (`target-android`)
    の両ターゲットに対して、完全に最適化されたネイティブハイブリッド実行基盤を提供できます。

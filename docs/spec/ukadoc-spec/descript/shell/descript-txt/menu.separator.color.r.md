@@ -6,7 +6,6 @@
 
 実装コード内に「menu.separator.color.r」は検出されませんでした。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:136` `assert_eq!(evaluate_property_query("menu.separator.color.r"), "192");`

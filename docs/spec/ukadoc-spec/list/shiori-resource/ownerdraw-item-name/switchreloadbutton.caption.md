@@ -8,7 +8,6 @@
 
 実装コードに「switchreloadbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property.rs:74` `| "switchreloadbutton.caption"`

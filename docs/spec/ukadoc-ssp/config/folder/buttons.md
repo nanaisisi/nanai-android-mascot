@@ -8,7 +8,6 @@
 
 フォルダ追加・削除・移動ボタン UI は未実装。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/state.rs:141` `self.active_binds.remove(pos);`

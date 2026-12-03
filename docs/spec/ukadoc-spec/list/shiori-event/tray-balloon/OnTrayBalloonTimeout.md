@@ -8,7 +8,6 @@
 
 実装コードに「OnTrayBalloonTimeout」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/command-handler/system/desktop.js:74` `// UKADOCトレイバルーンイベント連携: OnTrayBalloonClick, OnTrayBalloonTimeout`

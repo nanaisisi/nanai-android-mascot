@@ -8,7 +8,6 @@
 
 実装コードに「system.hour」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property.rs:73` `"system.hour" => "12".to_string(),`

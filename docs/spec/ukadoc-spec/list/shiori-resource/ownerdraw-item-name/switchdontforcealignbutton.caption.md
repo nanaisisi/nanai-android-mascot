@@ -8,7 +8,6 @@
 
 実装コードに「switchdontforcealignbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-switches.ts:69` `resource: "switchdontforcealignbutton.caption",`

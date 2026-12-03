@@ -8,7 +8,6 @@
 
 実装コードに「OnSelectModeCancel」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:210` `SELECT_MODE_CANCEL: "OnSelectModeCancel",`

@@ -8,7 +8,6 @@
 
 実装コードに「OnUpdateOther.OnMD5CompareFailure」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/core/actions/update-protocol.js:9` `* - OnUpdateOther.OnDownloadBegin / OnUpdateOther.OnMD5CompareBegin / OnUpdateOt`

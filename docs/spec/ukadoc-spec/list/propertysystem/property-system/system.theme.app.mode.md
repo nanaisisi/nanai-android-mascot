@@ -8,7 +8,6 @@
 
 実装コードに「system.theme.app.mode」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property.rs:79` `"system.theme.app.mode" => "dark".to_string(),`

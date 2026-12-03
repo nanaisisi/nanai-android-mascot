@@ -8,7 +8,6 @@
 
 実装コードに「currentghost.balloon.scope」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:75` `evaluate_property_query("currentghost.balloon.scope(0).rect"),`

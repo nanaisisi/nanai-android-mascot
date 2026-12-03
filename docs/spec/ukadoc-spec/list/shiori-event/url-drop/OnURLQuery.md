@@ -8,7 +8,6 @@
 
 実装コードに「OnURLQuery」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:95` `URL_QUERY: "OnURLQuery",`

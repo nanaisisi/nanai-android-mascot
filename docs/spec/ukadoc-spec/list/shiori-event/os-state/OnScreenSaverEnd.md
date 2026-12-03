@@ -8,7 +8,6 @@
 
 実装コードに「OnScreenSaverEnd」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify/environment.ts:170` `const event = isStarted ? "OnScreenSaverStart" : "OnScreenSaverEnd";`

@@ -8,7 +8,6 @@
 
 UKADOC 規格準拠の「OnInstallBegin」イベント引数構築 (`build_install_begin_args`) を Rust コアおよび TypeScript アクションとして完全実装。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/install_protocol/events.rs` (`build_install_begin_args`)

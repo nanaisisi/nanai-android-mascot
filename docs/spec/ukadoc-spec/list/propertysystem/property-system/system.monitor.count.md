@@ -8,7 +8,6 @@
 
 実装コードに「system.monitor.count」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property.rs:82` `"system.monitor.count" => "1".to_string(),`

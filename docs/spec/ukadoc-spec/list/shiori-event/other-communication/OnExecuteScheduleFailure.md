@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteScheduleFailure」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:236` `EXECUTE_SCHEDULE_FAILURE: "OnExecuteScheduleFailure",`

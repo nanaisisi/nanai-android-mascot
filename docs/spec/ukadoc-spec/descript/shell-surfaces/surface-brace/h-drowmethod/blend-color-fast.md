@@ -4,7 +4,6 @@
 - **検索語**: blend-color-fast
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `ui/ts/surface/surface-compositor.ts:71` `"blend-color-fast": "color",`

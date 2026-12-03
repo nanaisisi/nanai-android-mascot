@@ -8,7 +8,6 @@
 
 実装コードに「OnOtherOffscreen」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify.ts:719` `return await this.sendShioriNotify("OnOtherOffscreen", [ghostName, rect]);`

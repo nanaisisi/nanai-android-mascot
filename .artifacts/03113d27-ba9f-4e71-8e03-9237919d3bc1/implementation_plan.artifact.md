@@ -21,6 +21,7 @@ SSP (PC環境) の約90MBに対して、現在のAndroidリリースビルドで
 ### フェーズ 1: 計測とボトルネックの特定 (プロファイリング)
 
 何よりもまず「何がメモリを食っているか」を可視化します。
+
 - **Android Studio Profiler (Memory)**: 端末を接続し、Memory Profilerで「Java Heap (WebView等)」「Native Heap (Rust)」「Graphics (GPU/テクスチャ)」の割合を確認します。
 - **WebViewのリモートデバッグ**: `chrome://inspect` でAndroid上のWebViewに接続し、MemoryタブでJSヒープとDOMノード/Canvasのサイズをスナップショットで確認します。
 - **Rust側のヒーププロファイリング**: 必要に応じてRust側の割り当て(alloc)アロケータを監視します。

@@ -8,7 +8,6 @@
 
 Windows プロキシ自動利用・手動プロキシサーバ指定・認証設定は未実装。
 
-
 ## 実装箇所
 
 - `crates/ui/src/script/parser/tests.rs:74` `\\![set,proxy,127.0.0.1,8080]\`

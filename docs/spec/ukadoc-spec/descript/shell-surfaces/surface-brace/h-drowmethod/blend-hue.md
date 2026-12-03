@@ -4,7 +4,6 @@
 - **検索語**: blend-hue
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `ui/ts/surface/surface-compositor.ts:66` `"blend-hue": "hue",`

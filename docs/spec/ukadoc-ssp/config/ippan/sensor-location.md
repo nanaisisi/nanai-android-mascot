@@ -8,7 +8,6 @@
 
 センサー・位置情報利用設定は未実装。
 
-
 ## 実装箇所
 
 - `ui/assets/LICENSE-3RD-PARTY.html:7440` `<li><a href="https://github.com/madsmtm/objc2" target="_blank" rel="noopener">ob`

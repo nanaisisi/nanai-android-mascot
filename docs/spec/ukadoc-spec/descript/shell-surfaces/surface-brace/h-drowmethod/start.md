@@ -4,7 +4,6 @@
 - **検索語**: start
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/surfaces_parser.rs:44` `&& let (Ok(start), Ok(end)) = (start_s.trim().parse::<u32>(), end_s.trim().parse`

@@ -8,7 +8,6 @@
 
 さくらスクリプト環境変数展開処理にて `%day` の置換処理を完全実装。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/sakura_script/env.rs:219` `result = result.replace("%day", &ctx.day().to_string());`

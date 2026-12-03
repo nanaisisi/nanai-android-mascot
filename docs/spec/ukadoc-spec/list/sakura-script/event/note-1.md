@@ -8,7 +8,6 @@
 
 実装コードに「補足」が見つからない(短いトークンのため誤検出の可能性大)。
 
-
 ## 実装箇所
 
 - `crates/ui/src/update.rs:44` `// [相対パス,ignore], [補足]: updates_def.txt / updates2.dau における相対パス指定、ignore, readon`

@@ -8,7 +8,6 @@
 
 実装コードに「activaterootbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-general.ts:13` `resource: "activaterootbutton.caption",`

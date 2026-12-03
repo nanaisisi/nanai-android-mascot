@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteICalFailure」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:229` `EXECUTE_ICAL_FAILURE: "OnExecuteICalFailure",`

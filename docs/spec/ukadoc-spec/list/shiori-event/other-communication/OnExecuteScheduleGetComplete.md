@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteScheduleGetComplete」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:237` `EXECUTE_SCHEDULE_GET_COMPLETE: "OnExecuteScheduleGetComplete",`

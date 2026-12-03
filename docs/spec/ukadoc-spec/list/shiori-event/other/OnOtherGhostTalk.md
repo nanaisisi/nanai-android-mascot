@@ -8,7 +8,6 @@
 
 実装コードに「OnOtherGhostTalk」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:192` `OTHER_GHOST_TALK: "OnOtherGhostTalk",`

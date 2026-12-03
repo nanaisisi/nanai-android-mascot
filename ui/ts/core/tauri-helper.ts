@@ -155,12 +155,25 @@ export function isTauriAvailable(): boolean {
 	);
 }
 
+let cachedTauriOsPlatform: string | null = null;
+let cachedOsInfo: AppOsInfo | null = null;
+
+/**
+ * キャッシュ済みの OS 情報（tauri-plugin-os 取得結果）を同期的に返す
+ */
+export function getCachedOsInfo(): AppOsInfo | null {
+	return cachedOsInfo;
+}
+
 /**
  * 静的コンパイル時確定: Windows / デスクトップ環境かどうかを判定
  */
 export function isWindowsDesktop(): boolean {
 	if (typeof __IS_WINDOWS__ !== "undefined") {
 		return __IS_WINDOWS__;
+	}
+	if (cachedTauriOsPlatform !== null) {
+		return cachedTauriOsPlatform === "windows";
 	}
 	if (typeof navigator !== "undefined" && navigator.userAgent) {
 		return /Windows|Win32|Win64|x86_64|WOW64/i.test(navigator.userAgent);
@@ -175,9 +188,69 @@ export function isAndroidMobile(): boolean {
 	if (typeof __IS_ANDROID__ !== "undefined") {
 		return __IS_ANDROID__;
 	}
+	if (cachedTauriOsPlatform !== null) {
+		return cachedTauriOsPlatform === "android";
+	}
 	if (isWindowsDesktop()) return false;
 	if (typeof navigator === "undefined" || !navigator.userAgent) return false;
 	return /Android/i.test(navigator.userAgent);
+}
+
+export interface AppOsInfo {
+	platform: string;
+	osType: string;
+	version: string;
+	arch: string;
+	locale: string | null;
+}
+
+/**
+ * OS 情報（tauri-plugin-os 優先、非 Tauri 環境では navigator/process フォールバック）を取得する
+ */
+export async function getOsInfo(): Promise<AppOsInfo> {
+	if (isTauriAvailable()) {
+		try {
+			const osPlugin = await import("@tauri-apps/plugin-os");
+			const [osPlatform, osType, osVersion, osArch, osLocale] =
+				await Promise.all([
+					Promise.resolve(osPlugin.platform()),
+					Promise.resolve(osPlugin.type()),
+					Promise.resolve(osPlugin.version()),
+					Promise.resolve(osPlugin.arch()),
+					osPlugin.locale().catch(() => null),
+				]);
+			cachedTauriOsPlatform = osPlatform;
+			cachedOsInfo = {
+				platform: osPlatform,
+				osType,
+				version: osVersion,
+				arch: osArch,
+				locale: osLocale,
+			};
+			return cachedOsInfo;
+		} catch (_err) {}
+	}
+	const fallbackPlatform = isAndroidMobile()
+		? "android"
+		: isWindowsDesktop()
+			? "windows"
+			: typeof process !== "undefined"
+				? process.platform
+				: "web";
+	return {
+		platform: fallbackPlatform,
+		osType: fallbackPlatform,
+		version: "",
+		arch: typeof process !== "undefined" ? process.arch : "",
+		locale:
+			typeof navigator !== "undefined" && navigator.language
+				? navigator.language
+				: null,
+	};
+}
+
+if (isTauriAvailable()) {
+	void getOsInfo().catch(() => {});
 }
 
 export function getOverlayWindowOrigin(): { x: number; y: number } {
@@ -442,16 +515,269 @@ export function frontendLog(message: string, level = "info") {
 }
 
 /**
- * Android モバイル環境で触覚フィードバック（Haptics）を実行する
+ * ネイティブ確認ダイアログ（tauri-plugin-dialog）を表示する。
+ * 非 Tauri 環境やプラグイン失敗時は globalThis.confirm へフォールバックする。
  */
-export async function triggerHapticFeedback(
-	style: "light" | "medium" | "heavy" = "light",
+export async function confirmAppDialog(
+	message: string,
+	title = "確認",
+): Promise<boolean> {
+	if (isTauriAvailable()) {
+		try {
+			const { confirm } = await import("@tauri-apps/plugin-dialog");
+			return await confirm(message, { title, kind: "warning" });
+		} catch (err) {
+			console.warn("confirmAppDialog plugin fallback:", err);
+		}
+	}
+	if (typeof globalThis.confirm === "function") {
+		return globalThis.confirm(message);
+	}
+	return true;
+}
+
+/**
+ * ネイティブメッセージダイアログ（tauri-plugin-dialog）を表示する。
+ * 非 Tauri 環境やプラグイン失敗時は globalThis.alert へフォールバックする。
+ */
+export async function showAppMessageDialog(
+	message: string,
+	title = "通知",
+	kind: "info" | "warning" | "error" = "info",
 ): Promise<void> {
-	if (!isTauriAvailable() || !isAndroidMobile()) return;
+	if (isTauriAvailable()) {
+		try {
+			const { message: showMsg } = await import("@tauri-apps/plugin-dialog");
+			await showMsg(message, { title, kind });
+			return;
+		} catch (err) {
+			console.warn("showAppMessageDialog plugin fallback:", err);
+		}
+	}
+	if (typeof globalThis.alert === "function") {
+		globalThis.alert(message);
+	}
+}
+
+/**
+ * 外部 URL（https/http/mailto 等）を OS 標準ブラウザ / アプリで開く（tauri-plugin-opener 優先）
+ */
+export async function openExternalUrl(url: string): Promise<boolean> {
+	if (!url) return false;
+	if (isTauriAvailable()) {
+		try {
+			const { openUrl } = await import("@tauri-apps/plugin-opener");
+			await openUrl(url);
+			return true;
+		} catch (err) {
+			console.warn("openExternalUrl plugin fallback:", err);
+		}
+	}
+	if (
+		typeof globalThis !== "undefined" &&
+		typeof globalThis.open === "function"
+	) {
+		globalThis.open(url, "_blank", "noopener,noreferrer");
+		return true;
+	}
+	return false;
+}
+
+/**
+ * OS 通知（tauri-plugin-notification）を送信する。
+ * 権限未付与時は確認・リクエストを行い、失敗時や Web 環境ではフォールバックする。
+ */
+export async function sendAppNotification(
+	title: string,
+	body?: string,
+): Promise<boolean> {
+	if (!isTauriAvailable()) return false;
 	try {
-		const { impactFeedback } = await import("@tauri-apps/plugin-haptics");
-		await impactFeedback(style);
-	} catch (_e) {}
+		const { isPermissionGranted, requestPermission, sendNotification } =
+			await import("@tauri-apps/plugin-notification");
+		let granted = await isPermissionGranted();
+		if (!granted) {
+			const permission = await requestPermission();
+			granted = permission === "granted";
+		}
+		if (!granted) return false;
+		sendNotification(body ? { title, body } : { title });
+		return true;
+	} catch (err) {
+		console.warn("sendAppNotification failed:", err);
+		return false;
+	}
+}
+
+/**
+ * クリップボードへテキストをコピーする（tauri-plugin-clipboard-manager 優先、Web API フォールバック）
+ */
+export async function copyTextToClipboard(text: string): Promise<boolean> {
+	if (isTauriAvailable()) {
+		try {
+			const { writeText } = await import(
+				"@tauri-apps/plugin-clipboard-manager"
+			);
+			await writeText(text);
+			return true;
+		} catch (_err) {}
+	}
+	if (navigator?.clipboard?.writeText) {
+		try {
+			await navigator.clipboard.writeText(text);
+			return true;
+		} catch (_err) {}
+	}
+	return false;
+}
+
+/**
+ * ローカルファイル/フォルダパスを OS 標準アプリで開く（tauri-plugin-opener 優先）
+ */
+export async function openLocalPath(path: string): Promise<boolean> {
+	if (!path || !isTauriAvailable()) return false;
+	const isAbsolute =
+		/^[A-Za-z]:[\\/]/.test(path) ||
+		path.startsWith("/") ||
+		path.startsWith("\\\\");
+	if (isAbsolute) {
+		try {
+			const { openPath } = await import("@tauri-apps/plugin-opener");
+			await openPath(path);
+			return true;
+		} catch (err) {
+			console.warn("openLocalPath plugin fallback:", err);
+		}
+	}
+	try {
+		await invoke("open_path", { path });
+		return true;
+	} catch (err) {
+		console.warn("openLocalPath invoke fallback failed:", err);
+		return false;
+	}
+}
+
+/**
+ * アプリ内部キャッシュ用ストア（tauri-plugin-store: ui-cache.json）から値を取得する。
+ * 非 Tauri 環境や失敗時は localStorage へフォールバックする。
+ */
+export async function getAppCacheValue<T = unknown>(
+	key: string,
+): Promise<T | null> {
+	if (!key) return null;
+	if (isTauriAvailable()) {
+		try {
+			const { load } = await import("@tauri-apps/plugin-store");
+			const store = await load("ui-cache.json", {
+				autoSave: true,
+				defaults: {},
+			});
+			const val = await store.get<T>(key);
+			return val ?? null;
+		} catch (_err) {}
+	}
+	try {
+		if (typeof localStorage !== "undefined") {
+			const raw = localStorage.getItem(`nanai_cache_${key}`);
+			return raw ? (JSON.parse(raw) as T) : null;
+		}
+	} catch (_err) {}
+	return null;
+}
+
+/**
+ * アプリ内部キャッシュ用ストア（tauri-plugin-store: ui-cache.json）へ値を保存する。
+ * 非 Tauri 環境や失敗時は localStorage へフォールバックする。
+ */
+export async function setAppCacheValue(
+	key: string,
+	value: unknown,
+): Promise<void> {
+	if (!key) return;
+	if (isTauriAvailable()) {
+		try {
+			const { load } = await import("@tauri-apps/plugin-store");
+			const store = await load("ui-cache.json", {
+				autoSave: true,
+				defaults: {},
+			});
+			await store.set(key, value);
+			await store.save();
+			return;
+		} catch (_err) {}
+	}
+	try {
+		if (typeof localStorage !== "undefined") {
+			localStorage.setItem(`nanai_cache_${key}`, JSON.stringify(value));
+		}
+	} catch (_err) {}
+}
+
+/**
+ * アプリを再起動する（tauri-plugin-process の relaunch を優先し、restart_app コマンドへフォールバック）
+ */
+export async function restartApplication(): Promise<void> {
+	if (!isTauriAvailable()) return;
+	try {
+		const { relaunch } = await import("@tauri-apps/plugin-process");
+		await relaunch();
+		return;
+	} catch (_err) {}
+	await invoke("restart_app").catch((err) => {
+		console.warn("restartApplication failed:", err);
+	});
+}
+
+/**
+ * ファイル保存ダイアログ（tauri-plugin-dialog）とファイル書き込み（tauri-plugin-fs）でテキストを保存する。
+ * 非 Tauri 環境ではブラウザ Blob ダウンロードへフォールバックする。
+ */
+export async function saveTextFileWithDialog(
+	defaultFileName: string,
+	content: string,
+): Promise<boolean> {
+	if (isTauriAvailable()) {
+		try {
+			const { save } = await import("@tauri-apps/plugin-dialog");
+			const targetPath = await save({
+				defaultPath: defaultFileName,
+				filters: [{ name: "Text", extensions: ["txt", "log", "json"] }],
+			});
+			if (!targetPath) return false;
+			const { writeTextFile } = await import("@tauri-apps/plugin-fs");
+			await writeTextFile(targetPath, content);
+			return true;
+		} catch (err) {
+			console.warn("saveTextFileWithDialog plugin fallback:", err);
+		}
+	}
+	if (
+		typeof document !== "undefined" &&
+		typeof Blob !== "undefined" &&
+		typeof URL !== "undefined" &&
+		typeof URL.createObjectURL === "function"
+	) {
+		const blob = new Blob([content], { type: "text/plain" });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = defaultFileName;
+		a.click();
+		URL.revokeObjectURL(url);
+		return true;
+	}
+	return false;
+}
+
+if (
+	isTauriAvailable() &&
+	!isOverlayIpcAvailable() &&
+	(globalThis as { __TAURI__?: unknown }).__TAURI__
+) {
+	void import("@tauri-apps/plugin-log")
+		.then(({ attachConsole }) => attachConsole())
+		.catch(() => {});
 }
 
 (globalThis as unknown as Record<string, unknown>).__NANAI_IPC_QUEUE_STATS__ =

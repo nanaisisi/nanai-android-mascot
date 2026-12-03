@@ -8,7 +8,6 @@
 
 実装コードに「OnBalloonScaling」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/shiori-notify.js:15` `* - OnBalloonBreak, OnBalloonClose, OnBalloonTimeout, OnBalloonScaling (バルーン操作イベ`

@@ -8,7 +8,6 @@
 
 実装コードに「menu.disable.font.color.g」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/evaluator/static_rules.rs:87` `"menu.disable.font.color.g" => "128",`

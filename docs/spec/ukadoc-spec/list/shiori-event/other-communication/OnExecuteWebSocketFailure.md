@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteWebSocketFailure」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:239` `EXECUTE_WEBSOCKET_FAILURE: "OnExecuteWebSocketFailure",`

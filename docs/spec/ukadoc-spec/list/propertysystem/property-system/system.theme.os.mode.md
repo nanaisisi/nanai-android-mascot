@@ -8,7 +8,6 @@
 
 実装コードに「system.theme.os.mode」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:32` `assert_eq!(evaluate_property_query("system.theme.os.mode"), "dark");`

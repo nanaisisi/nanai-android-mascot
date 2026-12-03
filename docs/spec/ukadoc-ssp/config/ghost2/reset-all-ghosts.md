@@ -8,7 +8,6 @@
 
 全ゴーストの設定一括リセットボタンは未実装。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/templates/settings-templates.ts:15` `<button type="button" class="ssp-tab-btn" data-tab="ghost2" style="padding: 3px `

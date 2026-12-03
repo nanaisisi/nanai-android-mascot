@@ -4,7 +4,6 @@
 - **検索語**: menu.frame.color.g
 - **対応状況**: ⚠️ 一部対応
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:128` `assert_eq!(evaluate_property_query("menu.frame.color.g"), "0");`

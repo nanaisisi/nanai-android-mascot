@@ -4,7 +4,6 @@
 - **検索語**: insert
 - **対応状況**: ⚠️ 一部対応
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/balloon_descript.rs:147` `properties.insert(k, v);`

@@ -8,7 +8,6 @@
 
 `\__v[...]` (Voice) タグのパースおよびエンジン・フロントエンドにおける音声再生ルーティングを完全実装 (`crates/nanai-core/src/sakura_script/parser/extended_tags.rs` / `ui/ts/ghost/sakura-script.ts`)。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/sakura_player.rs:22` `/// 音声再生 (\__v[path])`

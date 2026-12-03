@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteICalComplete」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:228` `EXECUTE_ICAL_COMPLETE: "OnExecuteICalComplete",`

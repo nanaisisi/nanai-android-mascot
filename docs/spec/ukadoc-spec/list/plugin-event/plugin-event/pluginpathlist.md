@@ -8,7 +8,6 @@
 
 実装コードに「pluginpathlist」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify/ghost-lifecycle/boot.ts:109` `"pluginpathlist",`

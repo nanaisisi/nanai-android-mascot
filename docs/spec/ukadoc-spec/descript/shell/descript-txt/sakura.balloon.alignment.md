@@ -6,7 +6,6 @@
 
 実装コード内に「sakura.balloon.alignment」は検出されませんでした。
 
-
 ## 実装箇所
 
 - `ui/js/core/actions/balloon-descript/layout.js:217` `// [sakura.balloon.alignment,位置情報], [kero.balloon.alignment,位置情報]:`

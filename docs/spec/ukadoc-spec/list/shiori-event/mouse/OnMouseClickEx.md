@@ -8,7 +8,6 @@
 
 実装コードに「OnMouseClickEx」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/shiori-notify.js:27` `* - OnMouseEnter, OnMouseLeave, OnMouseClickEx, OnMouseDoubleClickEx, OnMouseDow`

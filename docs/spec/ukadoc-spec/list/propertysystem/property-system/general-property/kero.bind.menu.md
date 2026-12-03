@@ -8,7 +8,6 @@
 
 実装コードに「kero.bind.menu」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:83` `assert_eq!(evaluate_property_query("kero.bind.menu"), "auto");`

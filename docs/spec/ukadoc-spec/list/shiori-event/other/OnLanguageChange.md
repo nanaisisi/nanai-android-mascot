@@ -8,7 +8,6 @@
 
 実装コードに「OnLanguageChange」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:189` `LANGUAGE_CHANGE: "OnLanguageChange",`

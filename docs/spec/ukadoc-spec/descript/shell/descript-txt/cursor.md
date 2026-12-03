@@ -8,7 +8,6 @@
 
 未確認・未実装。
 
-
 ## 実装箇所
 
 - `crates/nanai-surface/src/parser/helpers/blocks.rs:42` `"sakura.cursor",`

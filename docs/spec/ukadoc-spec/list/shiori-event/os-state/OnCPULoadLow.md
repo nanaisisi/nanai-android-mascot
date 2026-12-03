@@ -8,7 +8,6 @@
 
 実装コードに「OnCPULoadLow」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:128` `CPU_LOAD_LOW: "OnCPULoadLow",`

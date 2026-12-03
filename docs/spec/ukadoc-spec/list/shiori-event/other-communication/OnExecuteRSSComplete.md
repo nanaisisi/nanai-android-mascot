@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteRSSComplete」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:232` `EXECUTE_RSS_COMPLETE: "OnExecuteRSSComplete",`

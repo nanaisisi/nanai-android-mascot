@@ -8,7 +8,6 @@
 
 ヘッドライン/RSS の自動チェック周期・更新通知設定は未実装。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/install_protocol/types.rs:59` `"headline",`

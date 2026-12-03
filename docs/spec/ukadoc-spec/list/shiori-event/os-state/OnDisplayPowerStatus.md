@@ -8,7 +8,6 @@
 
 実装コードに「OnDisplayPowerStatus」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:121` `DISPLAY_POWER_STATUS: "OnDisplayPowerStatus",`

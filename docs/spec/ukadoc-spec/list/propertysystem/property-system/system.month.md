@@ -8,7 +8,6 @@
 
 実装コードに「system.month」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property.rs:71` `"system.month" => "11".to_string(),`

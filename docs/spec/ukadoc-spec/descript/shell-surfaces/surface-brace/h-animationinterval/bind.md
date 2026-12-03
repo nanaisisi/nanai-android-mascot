@@ -4,7 +4,6 @@
 - **検索語**: bind
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/seriko_animation.rs:19` `pub interval: String, // sometimes, rarely, always, runagain, bind, never`

@@ -8,7 +8,6 @@
 
 選択肢・カーソルマーカー仕様に関する解説補足ページ。実装対象のコマンドではなく仕様解説文書。
 
-
 ## 実装箇所
 
 - `crates/ui/src/update.rs:44` `// [相対パス,ignore], [補足]: updates_def.txt / updates2.dau における相対パス指定、ignore, readon`

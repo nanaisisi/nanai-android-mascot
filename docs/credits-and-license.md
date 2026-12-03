@@ -14,11 +14,11 @@
 
 ## 2. 組み込み SHIORI エンジン（C++ 実装）
 
-| エンジン | 権利者 / 開発元 | ライセンス | ライセンス原文 |
-| --- | --- | --- | --- |
-| **YAYA (`yaya-shiori`)** | 整備班 (SEIBIHAN) | BSD 3-Clause License | [cpp/yaya-shiori/LICENSE](../cpp/yaya-shiori/LICENSE) |
+| エンジン                     | 権利者 / 開発元            | ライセンス           | ライセンス原文                                                |
+| ---------------------------- | -------------------------- | -------------------- | ------------------------------------------------------------- |
+| **YAYA (`yaya-shiori`)**     | 整備班 (SEIBIHAN)          | BSD 3-Clause License | [cpp/yaya-shiori/LICENSE](../cpp/yaya-shiori/LICENSE)         |
 | **里々 (`satoriya-shiori`)** | Kusigahama Yagi / SEIBIHAN | BSD 2-Clause License | [cpp/satoriya-shiori/LICENSE](../cpp/satoriya-shiori/LICENSE) |
-| **華和梨 (`kawari`)** | KAWARI Development Team | BSD 2-Clause License | [cpp/kawari/LICENSE](../cpp/kawari/LICENSE) |
+| **華和梨 (`kawari`)**        | KAWARI Development Team    | BSD 2-Clause License | [cpp/kawari/LICENSE](../cpp/kawari/LICENSE)                   |
 
 ---
 

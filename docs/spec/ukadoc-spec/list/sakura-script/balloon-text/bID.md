@@ -8,7 +8,6 @@
 
 `\b0`～`\b9` などの数字直結型バルーン切替コマンドのパース処理および `SakuraCommand::Balloon(n)` へのマッピングを実装 (`crates/ui/src/script/parser/mod.rs`, `basic.rs`)。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/sakura_player.rs:16` `/// バルーンの切り替え (\b[0])`

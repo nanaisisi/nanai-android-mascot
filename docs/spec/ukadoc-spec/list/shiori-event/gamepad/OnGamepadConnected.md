@@ -8,7 +8,6 @@
 
 実装コードに「OnGamepadConnected」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify.ts:372` `| "OnGamepadConnected"`

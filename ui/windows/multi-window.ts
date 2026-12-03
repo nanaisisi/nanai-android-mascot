@@ -3,7 +3,12 @@
  * @brief マルチウィンドウ管理センターモジュール
  */
 
-import { invoke, isTauriAvailable } from "../ts/core/tauri-helper.js";
+import {
+	confirmAppDialog,
+	invoke,
+	isTauriAvailable,
+	showAppMessageDialog,
+} from "../ts/core/tauri-helper.js";
 
 interface TauriWindowHandle {
 	label?: string;
@@ -101,8 +106,9 @@ export async function toggleGhostWindow(): Promise<void> {
 }
 
 export function configureGhostWindow(): void {
-	alert(
+	void showAppMessageDialog(
 		"ゴーストウィンドウ設定\n\n将来的な機能:\n• 透過度設定\n• フローティング位置\n• アニメーション設定\n• キャラクター選択",
+		"ゴーストウィンドウ設定",
 	);
 }
 
@@ -112,9 +118,13 @@ export async function toggleSettingsWindow(): Promise<void> {
 }
 
 export function resetSettings(): void {
-	if (confirm("設定をリセットしますか？")) {
-		console.log("設定をリセットします...");
-	}
+	void confirmAppDialog("設定をリセットしますか？", "設定のリセット").then(
+		(ok) => {
+			if (ok) {
+				console.log("設定をリセットします...");
+			}
+		},
+	);
 }
 
 // バルーンウィンドウ制御
@@ -131,8 +141,9 @@ export async function testBalloonWindow(): Promise<void> {
 }
 
 export function configureBalloon(): void {
-	alert(
+	void showAppMessageDialog(
 		"バルーン設定\n\n将来的な機能:\n• 表示時間設定\n• フォント・色設定\n• 位置調整\n• エフェクト設定",
+		"バルーン設定",
 	);
 }
 
@@ -157,8 +168,9 @@ export async function connectYAYA(): Promise<void> {
 }
 
 export function debugYAYA(): void {
-	alert(
+	void showAppMessageDialog(
 		"YAYAデバッグ\n\n将来的な機能:\n• リアルタイムログ\n• 変数状態表示\n• エラー詳細情報\n• パフォーマンス監視",
+		"YAYAデバッグ",
 	);
 }
 
@@ -170,7 +182,10 @@ export function initializeAllWindows(): void {
 	});
 
 	setTimeout(() => {
-		alert("全ウィンドウの初期化が完了しました");
+		void showAppMessageDialog(
+			"全ウィンドウの初期化が完了しました",
+			"初期化完了",
+		);
 	}, 1000);
 }
 
@@ -183,12 +198,17 @@ export function restoreAllWindows(): void {
 }
 
 export function closeAllWindows(): void {
-	if (confirm("全てのウィンドウを閉じますか？")) {
-		console.log("全ウィンドウを閉じます...");
-		Object.keys(windowStates).forEach((window) => {
-			updateWindowStatus(window, false);
-		});
-	}
+	void confirmAppDialog(
+		"全てのウィンドウを閉じますか？",
+		"ウィンドウ一括終了",
+	).then((ok) => {
+		if (ok) {
+			console.log("全ウィンドウを閉じます...");
+			Object.keys(windowStates).forEach((window) => {
+				updateWindowStatus(window, false);
+			});
+		}
+	});
 }
 
 // 設定制御

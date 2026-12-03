@@ -8,7 +8,6 @@
 
 複数フォルダ登録リスト UI は未実装。
 
-
 ## 実装箇所
 
 - `src-tauri/src/commands/install/mod.rs:109` `"📦 Creating NAR archive from folder: {} -> {}",`

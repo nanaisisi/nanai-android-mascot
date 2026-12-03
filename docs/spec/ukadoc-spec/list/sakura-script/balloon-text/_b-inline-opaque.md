@@ -8,7 +8,6 @@
 
 `\_b[...]` (InlineBitmap) opaqueオプション付きタグのパース処理を実装。
 
-
 ## 実装箇所
 
 - `crates/ui/src/script/command.rs:23` `}, // \_b[...]`

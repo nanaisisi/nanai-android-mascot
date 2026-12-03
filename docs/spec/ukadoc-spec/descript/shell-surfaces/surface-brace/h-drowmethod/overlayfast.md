@@ -4,7 +4,6 @@
 - **検索語**: overlayfast
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `src-tauri/src/commands/shell/manifest.rs:117` `DrawMethod::OverlayFast => "overlayfast".to_string(),`

@@ -8,7 +8,6 @@
 
 実装コードに「OnBatteryCritical」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/shiori-notify.js:21` `* - OnBatteryNotify, OnBatteryCritical, OnBatteryLow, OnBatteryChargingStart, On`

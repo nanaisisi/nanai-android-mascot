@@ -8,7 +8,6 @@
 
 実装コードに「ghostlist.current.」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/evaluator/mod.rs:73` `"ghostlist.index(0).name" | "ghostlist.index(0)" | "ghostlist.current.name" => {`

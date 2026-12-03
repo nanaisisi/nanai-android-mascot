@@ -6,8 +6,8 @@
 
 ## ドキュメント一覧
 
-| 文書 | 概要 |
-| :--- | :--- |
-| [installation.md](./installation.md) | インストール手順・ソースビルドガイド（Windows / Android） |
-| [user-guide.md](./user-guide.md) | 基本的な使用方法・操作ガイド |
-| [troubleshooting.md](./troubleshooting.md) | よくある問題とトラブルシューティング |
+| 文書                                       | 概要                                                      |
+| :----------------------------------------- | :-------------------------------------------------------- |
+| [installation.md](./installation.md)       | インストール手順・ソースビルドガイド（Windows / Android） |
+| [user-guide.md](./user-guide.md)           | 基本的な使用方法・操作ガイド                              |
+| [troubleshooting.md](./troubleshooting.md) | よくある問題とトラブルシューティング                      |

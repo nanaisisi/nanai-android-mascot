@@ -8,7 +8,6 @@
 
 実装コードに「OnResetWindowPos」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/command-handler/system/desktop.js:111` `await handler.app.ghostController.sendShioriEvent("OnResetWindowPos", [`

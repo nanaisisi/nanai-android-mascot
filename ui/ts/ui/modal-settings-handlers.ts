@@ -5,7 +5,15 @@ import {
 	type ScriptLogKind,
 	subscribeScriptLogs,
 } from "../core/diagnostics/script-log.js";
-import { invoke, isTauriAvailable } from "../core/tauri-helper.js";
+import {
+	confirmAppDialog,
+	copyTextToClipboard,
+	invoke,
+	isAndroidMobile,
+	isTauriAvailable,
+	restartApplication,
+	saveTextFileWithDialog,
+} from "../core/tauri-helper.js";
 import {
 	getSurfaceDisplayName,
 	getVisibleSurfaceTableGroups,
@@ -109,6 +117,29 @@ export class ModalSettingsHandlers {
 		const registerHotkeys = getCheck("register-hotkeys");
 		const showStatusWindow = getCheck("show-transparent-status-window");
 		const virusCheckEnabled = getCheck("virus-check-enabled");
+		const autostartEnabled = getCheck("autostart-enabled");
+		const autostartRow = document.getElementById("autostart-enabled-row");
+		let initialAutostartEnabled: boolean | null = null;
+		if (
+			autostartEnabled &&
+			autostartRow &&
+			isTauriAvailable() &&
+			!isAndroidMobile()
+		) {
+			autostartRow.style.display = "inline-flex";
+			autostartRow.style.alignItems = "center";
+			autostartRow.style.gap = "4px";
+			void (async () => {
+				try {
+					const { isEnabled } = await import("@tauri-apps/plugin-autostart");
+					const enabled = await isEnabled();
+					initialAutostartEnabled = enabled;
+					autostartEnabled.checked = enabled;
+				} catch (err) {
+					console.warn("自動起動設定の取得に失敗:", err);
+				}
+			})();
+		}
 		// 統合オーバーレイ設定チェックボックス (テンプレートに無ければ動的挿入)
 		if (
 			!document.getElementById("android-overlay-unified") &&
@@ -364,6 +395,30 @@ export class ModalSettingsHandlers {
 					userGender: getRadio("user-gender")?.value || "none",
 				};
 
+				if (
+					autostartEnabled &&
+					isTauriAvailable() &&
+					!isAndroidMobile() &&
+					initialAutostartEnabled !== null &&
+					autostartEnabled.checked !== initialAutostartEnabled
+				) {
+					const nextEnabled = autostartEnabled.checked;
+					void (async () => {
+						try {
+							const { enable, disable } = await import(
+								"@tauri-apps/plugin-autostart"
+							);
+							if (nextEnabled) {
+								await enable();
+							} else {
+								await disable();
+							}
+						} catch (err) {
+							console.error("自動起動設定の更新に失敗:", err);
+						}
+					})();
+				}
+
 				localStorage.setItem(
 					"nanai-android-mascot-settings",
 					JSON.stringify(this.app.settings),
@@ -385,7 +440,7 @@ export class ModalSettingsHandlers {
 
 		const resetBtn = document.getElementById("reset-settings-btn");
 		resetBtn?.addEventListener("click", () => {
-			if (confirm("設定を初期値に戻しますか？")) {
+			const applyReset = () => {
 				localStorage.removeItem("nanai-android-mascot-settings");
 				if (this.app) {
 					this.app.settings = {
@@ -399,8 +454,22 @@ export class ModalSettingsHandlers {
 					};
 					this.app.applySettings?.();
 				}
-				this.app?.showBalloon?.("設定を初期化しました。");
-				setTimeout(() => this.app?.hideBalloon?.(), 2000);
+				this.manager.showNotification(
+					"設定の初期化",
+					"設定を初期値に戻しました。",
+				);
+			};
+			if (isTauriAvailable()) {
+				void confirmAppDialog(
+					"設定を初期値に戻しますか？",
+					"設定の初期化",
+				).then((ok) => {
+					if (ok) applyReset();
+				});
+				return;
+			}
+			if (confirm("設定を初期値に戻しますか？")) {
+				applyReset();
 			}
 		});
 
@@ -498,6 +567,13 @@ export class ModalSettingsHandlers {
 					statusEl.textContent =
 						"データフォルダを更新しました。変更を完全に反映するにはアプリを再起動してください。";
 				}
+				const shouldRestart = await confirmAppDialog(
+					"データフォルダを更新しました。変更を反映するため今すぐアプリを再起動しますか？",
+					"再起動の確認",
+				);
+				if (shouldRestart) {
+					await restartApplication();
+				}
 			} catch (e) {
 				if (statusEl) statusEl.textContent = `更新失敗: ${String(e)}`;
 			}
@@ -551,13 +627,10 @@ export class ModalSettingsHandlers {
 		document.getElementById("export-logs")?.addEventListener("click", () => {
 			const output = document.getElementById("log-output");
 			const text = output?.textContent || "";
-			const blob = new Blob([text], { type: "text/plain" });
-			const url = URL.createObjectURL(blob);
-			const a = document.createElement("a");
-			a.href = url;
-			a.download = `nanai-android-mascot-debug-${Date.now()}.txt`;
-			a.click();
-			URL.revokeObjectURL(url);
+			void saveTextFileWithDialog(
+				`nanai-android-mascot-debug-${Date.now()}.txt`,
+				text,
+			);
 		});
 	}
 
@@ -884,20 +957,7 @@ export class ModalSettingsHandlers {
 						`[${e.timestamp}] [${e.kind.toUpperCase()}] ${e.title}${e.detail ? `\n${e.detail}` : ""}`,
 				)
 				.join("\n");
-			void (async () => {
-				if (isTauriAvailable()) {
-					try {
-						const { writeText } = await import(
-							"@tauri-apps/plugin-clipboard-manager"
-						);
-						await writeText(text);
-						return;
-					} catch (_err) {}
-				}
-				if (navigator?.clipboard?.writeText) {
-					await navigator.clipboard.writeText(text).catch(() => {});
-				}
-			})();
+			void copyTextToClipboard(text);
 		});
 
 		render();

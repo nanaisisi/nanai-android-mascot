@@ -8,7 +8,6 @@
 
 フォルダごとの個別設定は未実装。
 
-
 ## 実装箇所
 
 - `src-tauri/src/commands/install/mod.rs:109` `"📦 Creating NAR archive from folder: {} -> {}",`

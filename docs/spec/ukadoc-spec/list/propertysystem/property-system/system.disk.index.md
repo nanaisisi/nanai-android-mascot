@@ -8,7 +8,6 @@
 
 実装コードに「system.disk.index」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:46` `evaluate_property_query("system.disk.index(0).free"),`

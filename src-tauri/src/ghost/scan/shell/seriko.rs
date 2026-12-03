@@ -1,6 +1,6 @@
 //! シェル `descript.txt` の `seriko.*` 設定抽出
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 pub use nanai_android_mascot_ui::manifest::ShellSerikoConfig;
 
@@ -63,6 +63,26 @@ pub fn extract_shell_seriko_config(props: &HashMap<String, String>) -> ShellSeri
         .filter(|v| !v.is_empty())
         .or(base_alignment);
 
+    let mut default_surfaces = BTreeMap::new();
+    for (k, v) in props {
+        let lower = k.to_ascii_lowercase();
+        if let Some(rest) = lower.strip_prefix("char")
+            && let Some(num_str) = rest.strip_suffix(".seriko.defaultsurface")
+            && let Ok(char_id) = num_str.trim().parse::<i32>()
+            && let Ok(surface_id) = v.trim().parse::<i32>()
+        {
+            default_surfaces.insert(char_id, surface_id);
+        } else if lower == "sakura.seriko.defaultsurface"
+            && let Ok(surface_id) = v.trim().parse::<i32>()
+        {
+            default_surfaces.insert(0, surface_id);
+        } else if lower == "kero.seriko.defaultsurface"
+            && let Ok(surface_id) = v.trim().parse::<i32>()
+        {
+            default_surfaces.insert(1, surface_id);
+        }
+    }
+
     ShellSerikoConfig {
         dpi,
         force_disable_crossfade,
@@ -70,6 +90,7 @@ pub fn extract_shell_seriko_config(props: &HashMap<String, String>) -> ShellSeri
         sticky_window,
         sakura_alignment_to_desktop,
         kero_alignment_to_desktop,
+        default_surfaces,
     }
 }
 

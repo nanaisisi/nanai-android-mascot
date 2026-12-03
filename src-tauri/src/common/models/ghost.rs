@@ -39,6 +39,8 @@ pub struct GhostInfo {
     pub(crate) sakura_balloon_defaultsurface: Option<i32>,
     pub(crate) kero_balloon_defaultsurface: Option<i32>,
     pub(crate) char_balloon_defaultsurfaces: BTreeMap<i32, i32>,
+    #[serde(default)]
+    pub(crate) char_seriko_defaultsurfaces: BTreeMap<i32, i32>,
     pub(crate) shiori_version: Option<String>,
     pub(crate) shiori_cache: Option<String>,
     pub(crate) shiori_encoding: Option<String>,
@@ -129,6 +131,9 @@ impl GhostInfo {
     }
     pub fn char_balloon_defaultsurfaces(&self) -> &BTreeMap<i32, i32> {
         &self.char_balloon_defaultsurfaces
+    }
+    pub fn char_seriko_defaultsurfaces(&self) -> &BTreeMap<i32, i32> {
+        &self.char_seriko_defaultsurfaces
     }
     pub fn shiori_version(&self) -> Option<&str> {
         self.shiori_version.as_deref()

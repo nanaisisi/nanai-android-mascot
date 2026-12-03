@@ -151,7 +151,11 @@ export const ghostSurfaceMethods = {
 				placeholder: placeholderEl || byId(`char-placeholder-${sId}`),
 				container: containerEl || byId(`char-display-${sId}`),
 				slot: slotEl || byId(`char-slot-${sId}`),
-				fallbackSurface: sId * 10,
+				fallbackSurface:
+					this.app?.surfaceManager?.resolveDefaultSurfaceId?.(
+						sId,
+						this.currentGhost,
+					) ?? (sId === 0 ? 0 : 10),
 				isMain: false,
 			};
 		};
@@ -255,9 +259,21 @@ export const ghostSurfaceMethods = {
 						`⚠️ [Surface] load_surface_image 失敗 (scope=${scopeId}, surface=${surfaceId})、フォールバック(${fallbackSurface})へ移行:`,
 						err,
 					);
+					if (fallbackSurface < 0) {
+						if (img) img.style.display = "none";
+						if (!isMain && slot) slot.style.display = "none";
+						return null;
+					}
 					try {
-						const fallbackUrl = await load(fallbackSurface);
-						tauriResult = await applyImageSrc(fallbackUrl);
+						const [fallbackUrl, fallbackPnaUrl] = await Promise.all([
+							load(fallbackSurface),
+							loadPna(fallbackSurface),
+						]);
+						tauriResult = await applyImageSrc(
+							fallbackUrl,
+							null,
+							fallbackPnaUrl,
+						);
 					} catch (_err) {
 						console.error(
 							`❌ [Surface] サーフィスフォールバックも失敗 (scope=${scopeId}, fallback=${fallbackSurface}):`,

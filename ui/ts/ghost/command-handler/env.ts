@@ -4,6 +4,11 @@
  * [environmentvariable.md], [notes_environmentvariable.md], [pct-star.md], [pct-m-q.md], [notes_lifespan.md]
  */
 
+import {
+	getCachedOsInfo,
+	isAndroidMobile,
+	isWindowsDesktop,
+} from "../../core/tauri-helper.js";
 import type { SakuraEnvContext } from "../../core/wasm/pkg/nanai_core.js";
 
 export interface SakuraEnvExpandOptions extends Partial<SakuraEnvContext> {
@@ -190,7 +195,32 @@ export function expandSakuraScriptEnv(
 				default:
 					if (key.endsWith(".bind.menu") || key.endsWith(".menu"))
 						return "auto";
-					if (key.startsWith("system.os.")) return "Linux";
+					if (key.startsWith("system.os.")) {
+						const osInfo = getCachedOsInfo();
+						const sub = key.slice("system.os.".length);
+						const defaultType = isAndroidMobile()
+							? "Android"
+							: isWindowsDesktop()
+								? "Windows"
+								: "Linux";
+						if (sub === "type") {
+							if (osInfo?.platform === "android") return "Android";
+							if (osInfo?.platform === "windows") return "Windows";
+							if (osInfo?.platform === "macos") return "MacOS";
+							if (osInfo?.osType) return osInfo.osType;
+							return defaultType;
+						}
+						if (sub === "version") return osInfo?.version ?? "";
+						if (sub === "arch") {
+							const arch = osInfo?.arch ?? "";
+							if (arch === "x86_64") return "x64";
+							if (arch === "aarch64") return "arm64";
+							return arch || "x64";
+						}
+						return osInfo?.version
+							? `${osInfo.platform === "android" ? "Android" : osInfo.platform === "windows" ? "Windows" : osInfo.osType || defaultType} ${osInfo.version}`
+							: defaultType;
+					}
 					if (key.startsWith("system.cpu.")) return "x86_64";
 					if (key.startsWith("system.memory.")) return "1024";
 					if (key.startsWith("system.power.")) return "ac";

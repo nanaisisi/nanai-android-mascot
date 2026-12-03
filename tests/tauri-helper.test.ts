@@ -9,6 +9,7 @@ import {
 	copyTextToClipboard,
 	emit,
 	getCurrentWindowPosition,
+	getOsInfo,
 	invoke,
 	ipcQueueStats,
 	isAndroidMobile,
@@ -262,6 +263,9 @@ test("plugin wrapper helpers fallback safely in non-Tauri environments", async (
 		assert.equal(copied, "hello");
 
 		assert.equal(await sendAppNotification("title", "body"), false);
+		const osInfo = await getOsInfo();
+		assert.equal(typeof osInfo.platform, "string");
+		assert.ok(osInfo.platform.length > 0);
 	} finally {
 		globalThis.confirm = origConfirm;
 		globalThis.alert = origAlert;

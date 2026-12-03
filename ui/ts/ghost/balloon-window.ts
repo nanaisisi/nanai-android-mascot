@@ -15,6 +15,8 @@ import { setupInteractiveElements } from "./balloon-window/interactive.js";
 import { updateBalloonWindowScale } from "./balloon-window/scale.js";
 import {
 	applyBalloonDescript as applyThemeDescript,
+	BALLOON_WINDOW_PADDING,
+	getBalloonBaseDimensions,
 	resizeBalloonWindowForScale,
 } from "./balloon-window/theme.js";
 
@@ -382,8 +384,10 @@ export async function applyBalloonDescript(
 			appliedBalloonId = balloonId;
 			appliedSide = side;
 			if (typeof document !== "undefined") {
+				const boxEl = document.getElementById("balloon-box");
+				applyFittedOverlayBalloonScale(boxEl);
 				updateBalloonScrollArrows(
-					document.getElementById("balloon-box"),
+					boxEl,
 					document.getElementById("balloon-text"),
 				);
 			}
@@ -392,6 +396,39 @@ export async function applyBalloonDescript(
 	} finally {
 		if (applyingKey === stateKey) applyingKey = null;
 	}
+}
+
+function applyFittedOverlayBalloonScale(balloonBox: HTMLElement | null) {
+	if (!balloonBox) return;
+	const baseScale = +(currentUserScale * currentDpiScale).toFixed(4);
+	if (!isOverlayWindow()) {
+		updateBalloonWindowScale(balloonBox, currentUserScale, currentDpiScale);
+		return;
+	}
+	const viewportW = globalThis.innerWidth || 0;
+	const viewportH = globalThis.innerHeight || 0;
+	if (viewportW <= 0 || viewportH <= 0) {
+		updateBalloonWindowScale(balloonBox, currentUserScale, currentDpiScale);
+		return;
+	}
+	const { width: baseW, height: baseH } = getBalloonBaseDimensions(
+		balloonBox,
+		scopeId,
+	);
+	const expectedW = baseW * baseScale;
+	const expectedH = baseH * baseScale;
+	const pad = Math.min(BALLOON_WINDOW_PADDING, 8);
+	const availW = Math.max(80, viewportW - pad);
+	const availH = Math.max(48, viewportH - pad);
+	const fitRatio =
+		expectedW > 0 && expectedH > 0
+			? Math.min(1, availW / expectedW, availH / expectedH)
+			: 1;
+	updateBalloonWindowScale(
+		balloonBox,
+		currentUserScale * fitRatio,
+		currentDpiScale,
+	);
 }
 
 export function initBalloonWindow() {
@@ -417,6 +454,11 @@ export function initBalloonWindow() {
 	void applyBalloonDescript(savedTheme, currentBalloonId, currentSide);
 
 	setupBalloonScroll(balloonBox, balloonText);
+	if (isOverlayWindow() && typeof globalThis.addEventListener === "function") {
+		globalThis.addEventListener("resize", () => {
+			applyFittedOverlayBalloonScale(document.getElementById("balloon-box"));
+		});
+	}
 	setupWindowGestures(balloonBox, {
 		scopeId,
 		getIsBalloonDontMove: () => _isBalloonDontMove,
@@ -648,7 +690,7 @@ export function initBalloonWindow() {
 		if (typeof scale === "number" && !Number.isNaN(scale)) {
 			currentUserScale = scale;
 			if (balloonBox) {
-				updateBalloonWindowScale(balloonBox, currentUserScale, currentDpiScale);
+				applyFittedOverlayBalloonScale(balloonBox);
 				resizeBalloonWindowForScale(
 					balloonBox,
 					scopeId,

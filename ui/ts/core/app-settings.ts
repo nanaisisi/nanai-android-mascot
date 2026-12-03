@@ -7,6 +7,39 @@ import {
 	isTauriAvailable,
 } from "./tauri-helper.js";
 
+export function computeCharacterBaseFitScale(
+	sakuraNaturalHeight: number,
+): number {
+	return sakuraNaturalHeight > 0
+		? Math.min(1.5, 360 / sakuraNaturalHeight)
+		: 1.0;
+}
+
+export function computeScaledCharacterSize(
+	naturalWidth: number,
+	naturalHeight: number,
+	scaleFactorOrPercent: number,
+	sakuraNaturalHeight = 0,
+	minSize = 48,
+): { width: number; height: number } {
+	const factor =
+		scaleFactorOrPercent > 10
+			? scaleFactorOrPercent / 100
+			: scaleFactorOrPercent;
+	const safeFactor = Number.isFinite(factor) && factor > 0 ? factor : 1.0;
+	const baseFitScale = computeCharacterBaseFitScale(sakuraNaturalHeight);
+	return {
+		width: Math.max(
+			minSize,
+			Math.round(naturalWidth * baseFitScale * safeFactor),
+		),
+		height: Math.max(
+			minSize,
+			Math.round(naturalHeight * baseFitScale * safeFactor),
+		),
+	};
+}
+
 /**
  * シングルページ/オーバーレイ上で全キャラクター表示枠を実寸比率＋シェル倍率で統一サイズ調整する
  */
@@ -45,8 +78,14 @@ export function applyCharacterScaleToDom(
 			? document.querySelector<HTMLImageElement>("#sakura-placeholder img")
 			: null;
 	const sakuraNaturalH = sakuraImg?.naturalHeight ?? 0;
-	const baseFitScale =
-		sakuraNaturalH > 0 ? Math.min(1.5, 360 / sakuraNaturalH) : 1.0;
+	if (sakuraNaturalH > 0) {
+		try {
+			localStorage.setItem(
+				"nanai_sakura_natural_height",
+				String(sakuraNaturalH),
+			);
+		} catch (_e) {}
+	}
 
 	const containers: HTMLElement[] = [];
 	const mainDisplay = app.elements?.ghostDisplay || getEl("ghost-display");
@@ -69,8 +108,13 @@ export function applyCharacterScaleToDom(
 		const natW = img?.naturalWidth ?? 0;
 		const natH = img?.naturalHeight ?? 0;
 		if (natW > 0 && natH > 0) {
-			const w = Math.max(48, Math.round(natW * baseFitScale * factor));
-			const h = Math.max(48, Math.round(natH * baseFitScale * factor));
+			const { width: w, height: h } = computeScaledCharacterSize(
+				natW,
+				natH,
+				factor,
+				sakuraNaturalH,
+				48,
+			);
 			container.style.aspectRatio = "auto";
 			container.style.width = `${w}px`;
 			container.style.height = `${h}px`;
@@ -465,6 +509,22 @@ export const settingsMethods = {
 			if (document.visibilityState === "visible") {
 				const app =
 					this as unknown as import("../../main.js").NanaiAndroidMascotApp;
+				app.loadSettings?.();
+				app.applySettings?.();
+				if (isOverlayWindow() && app.elements?.ghostDisplay) {
+					const fitW = Math.round(
+						Number.parseFloat(app.elements.ghostDisplay.style.width) || 180,
+					);
+					const fitH = Math.round(
+						Number.parseFloat(app.elements.ghostDisplay.style.height) || 320,
+					);
+					if (fitW > 0 && fitH > 0) {
+						void invoke("resize_overlay_window", {
+							width: fitW,
+							height: fitH,
+						}).catch(() => {});
+					}
+				}
 				void app.ghostController?.sendShioriEvent?.("OnWindowStateRestore");
 			}
 		});

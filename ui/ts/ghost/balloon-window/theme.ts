@@ -12,7 +12,7 @@ import { updateBalloonWindowScale } from "./scale.js";
 
 const DEFAULT_BALLOON_WIDTH = 280;
 const DEFAULT_BALLOON_HEIGHT = 140;
-const BALLOON_WINDOW_PADDING = 16;
+export const BALLOON_WINDOW_PADDING = 16;
 
 const balloonBaseDimensions = new Map<
 	number,

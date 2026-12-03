@@ -122,5 +122,6 @@
    - [x] `tauri-plugin-log` を導入し、`common/logging.rs` と `frontend_log.rs` を統合する。
    - [x] `tauri-plugin-deep-link` を導入し、`commands/web.rs` の URI 処理を統合する。
    - [x] `tauri-plugin-single-instance` を導入する（`--bootunlock` 無効時のみ登録し、`fmo.rs` の SSP 互換 Mutex は維持）。
-3. **フェーズ 3（中期・Android 強化時）**: ネイティブ境界のプラグイン化
-   - [ ] `commands/android.rs` と `invoke/android_overlay_ipc.rs` を `tauri-plugin-android-overlay`（仮）等の Tauri Mobile Plugin 構造へ段階的にリファクタリングする。
+3. **フェーズ 3（中期・Android 強化時）**: ネイティブ境界のプラグイン化（**クレート・Kotlin 実装済み / Android 実機ビルド未検証**）
+   - [x] `commands/android.rs` を `crates/tauri-plugin-android-overlay`（`AndroidOverlayPlugin.kt` + `MainActivity` `OverlayHostBridge`）へ移行する。
+   - [ ] `invoke/android_overlay_ipc.rs`（Service 側独立 WebView の双方向 JNI ブリッジ）は将来的にプラグイン内または専用サービス連携層へ統合するか検討する。

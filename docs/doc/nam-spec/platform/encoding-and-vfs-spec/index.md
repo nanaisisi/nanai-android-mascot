@@ -1,6 +1,6 @@
 # 文字コードおよび仮想ファイルシステム(VFS)仕様
 
-- **規格**: `encoding-and-vfs-spec` ([index.md](index.md))
+- **規格**: `encoding-and-vfs-spec` ([index.md](./index.md))
 - **検索語**: resolve_vfs_path
 - **対応状況**: ✅ 実装済
 

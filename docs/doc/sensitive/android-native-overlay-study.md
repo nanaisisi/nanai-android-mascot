@@ -1,4 +1,4 @@
-> **AI 関与について**: このドキュメントは Antigravity の支援により作成されました。本ドキュメントは [android-window-architecture.md](./android-window-architecture.md) のうち **Android システムオーバーレイ面（案 3・案 3'・案 4）に焦点を当てた検討案（未決定）** であり、採用・実装を決定するものではありません。Windows / Android 横断・Explorer 等を含む全面的な破壊的変更の比較は [native-architecture-study.md](../architecture/native-architecture-study.md) を参照してください。
+> **AI 関与について**: このドキュメントは Antigravity の支援により作成されました。本ドキュメントは [android-window-architecture.md](./android-window-architecture.md) のうち **Android システムオーバーレイ面（案 3・案 3'・案 4）に焦点を当てた検討案（未決定）** であり、採用・実装を決定するものではありません。Windows / Android 横断・Explorer 等を含む全面的な破壊的変更の比較は [native-architecture-study.md](./native-architecture-study.md) を参照してください。
 
 > **[要慎重検討・未決定の検討案]** 本ドキュメントには、一部に Android オーバーレイのネイティブ全面置換に関わる論調が含まれます。通常の段階的改善と切り分け、実装着手前に方針合意や PoC・実機検証を行う前提で参照してください（位置づけ: [deferred-implementation-plan.md](../developer/deferred-implementation-plan.md)）。
 
@@ -9,8 +9,8 @@
 
 関連ドキュメント:
 - [android-window-architecture.md](./android-window-architecture.md) - Android ウインドウアーキテクチャおよびオーバーレイ提供方式の検討・計画（全 5 案比較・メニュー維持・共通 Phase 1）
-- [android-unified-overlay.md](./android-unified-overlay.md) - Android 全キャラ単一ウインドウ統合表示（opt-in）
-- [native-architecture-study.md](../architecture/native-architecture-study.md) - ネイティブ化アーキテクチャ検討案（Windows / Android 横断・直近局所対応 vs 全面破壊的変更オプション整理）
+- [android-unified-overlay.md](../nam-spec/android-unified-overlay.md) - Android 全キャラ単一ウインドウ統合表示（opt-in）
+- [native-architecture-study.md](./native-architecture-study.md) - ネイティブ化アーキテクチャ検討案（Windows / Android 横断・直近局所対応 vs 全面破壊的変更オプション整理）
 - [shiori-support-design.md](../architecture/shiori-support-design.md) - SHIORI 対応検討・実行アーキテクチャ設計（単一ゴースト複数キャラクター前提）
 - [shiori-runtime-and-dynamic-module-policy.md](../architecture/shiori-runtime-and-dynamic-module-policy.md) - SHIORI 実行環境および動的モジュール配信・ロード方針仕様書
 
@@ -20,7 +20,7 @@
 
 - **対象範囲**: [android-window-architecture.md](./android-window-architecture.md) で整理された 5 案のうち、オーバーレイ面をネイティブ View 化する **案 3（キャラのみネイティブ）・案 3'（キャラ＋メニューをネイティブ）・案 4（オーバーレイ全 3 要素をネイティブ）** の具体設計を深掘りする。
 - **前景 `MainActivity` を一旦そのまま残す前提の意味**: 本検討書で「オーバーレイ 3 要素のみを対象とする」のは、あくまで **既存 Tauri WebView 資産の全面書き換え（全面的な破壊的変更）を避け、オーバーレイ固有の制約（Service 内 WebView の IPC 非接続、別プロセス Chromium レンダラーの単独停止・キル、`BadTokenException`、サブメニューのはみ出し制約、LMK 圧迫）へスコープを絞るため** の割り切りである。
-  - Explorer や設定・タブレット 2 ペイン（Activity Embedding）・SAF 連携自体はネイティブ UI 適性が高い領域だが、それらを含む全面再構築の比較は [native-architecture-study.md](../architecture/native-architecture-study.md) 側で扱う。
+  - Explorer や設定・タブレット 2 ペイン（Activity Embedding）・SAF 連携自体はネイティブ UI 適性が高い領域だが、それらを含む全面再構築の比較は [native-architecture-study.md](./native-architecture-study.md) 側で扱う。
 
 ---
 
@@ -100,7 +100,7 @@ flowchart TD
 
 ### 5.1 キャラクター（`CharacterOverlayWindow`）
 
-- **自由配置と統合表示の両立**: 軽量ネイティブ View であるため、1 キャラ 1 窓（sakura と kero を離れた位置へ個別配置）でも、`androidOverlayUnified`（[android-unified-overlay.md](./android-unified-overlay.md) の単一統合表示）でも、常駐メモリ増加は数 MB 未満に収まる。
+- **自由配置と統合表示の両立**: 軽量ネイティブ View であるため、1 キャラ 1 窓（sakura と kero を離れた位置へ個別配置）でも、`androidOverlayUnified`（[android-unified-overlay.md](../nam-spec/android-unified-overlay.md) の単一統合表示）でも、常駐メモリ増加は数 MB 未満に収まる。
 - **透明ピクセルと当たり判定**: `nanai-surface` の合成 RGBA バッファまたはアルファマスクを参照し、完全透明領域のタッチ判定や部位（`collision`）判定を正確に処理する。
 - **ドラッグ追従と端ドッキング**: `MotionEvent` を Kotlin UI スレッド内で直接処理して `WindowManager.updateViewLayout` を駆動するため 60fps で追従する。ドラッグ終了時や画面端フリック時の半透明プルタブへのドッキング退避、バルーン追従座標の再計算は確定後に Rust へ通知する。
 
@@ -139,7 +139,7 @@ flowchart TD
 
 ## 7. 方針確定に向けた未決論点・判断チェックリスト
 
-1. **アーキテクチャ方針の選択**: 現行延長の WebView オーバーレイ（案 1・案 2）、本検討書のオーバーレイ限定ネイティブ化（案 3〜案 4）、あるいは [native-architecture-study.md](../architecture/native-architecture-study.md) で整理した Explorer 等も含む全面ネイティブ化のいずれを採るか。
+1. **アーキテクチャ方針の選択**: 現行延長の WebView オーバーレイ（案 1・案 2）、本検討書のオーバーレイ限定ネイティブ化（案 3〜案 4）、あるいは [native-architecture-study.md](./native-architecture-study.md) で整理した Explorer 等も含む全面ネイティブ化のいずれを採るか。
 2. **バルーン移行順の選択**: オーバーレイネイティブ化を採る場合、最初からバルーンもネイティブ View 前提で設計するか、一時的にバルーンのみ WebView 維持（案 3'）を挟むか。
 3. **Android における WASM / JS SHIORI の位置づけ**: 常駐時はネイティブ `.so`（里々・YAYA・華和梨・Rust 系）を主軸とし、WASM / JS SHIORI は「オンデマンド補助（後回し）」として扱ってよいか。
 4. **バルーンの非標準 HTML / CSS 表現の扱い**: ネイティブバルーンの互換対象を「SSP 標準さくらスクリプト仕様（テキスト・装飾・選択肢・インライン画像・スクロール）」に割り切るか。

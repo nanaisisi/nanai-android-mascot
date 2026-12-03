@@ -40,4 +40,4 @@
 - `npx biome lint ui/js/ghost/ghost.js ui/js/ghost/ghost-shiori.js ui/js/ghost/sakura-play.js ui/js/surface/ghost-surface.js ui/js/surface/surface-animation-manager.js` と `npm run build` を実行する。
 - 自動テストは Tauri/Windows の実ウィンドウ描画、実際の CPU・メモリ・IPC 件数を測っていない。効果の判定には、同じゴースト・会話・稼働時間で変更前後の CPU、メモリ、アニメーション再生数、IPC 件数、バナー表示順序を実機比較する。`0x80070718` の解消は未確認。
 
-関連する広域の検討事項は [軽量化・IPC安定化計画](performance-and-ipc-stabilization.md) を参照。そこにあるドラッグ最適化や先読みの段階化まで、ここで実装済みとみなさない。
+関連する広域の検討事項は [軽量化・IPC安定化計画](./performance-and-ipc-stabilization.md) を参照。そこにあるドラッグ最適化や先読みの段階化まで、ここで実装済みとみなさない。

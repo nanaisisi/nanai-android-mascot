@@ -2,7 +2,7 @@
 
 本文書では、Nanai Android Mascot アプリケーションにおける画像・グラフィックアセットおよび UI 状態のキャッシュ構造・LRU 上限・ライフサイクル管理について規定します。
 
-関連設計: [cache-system-reassessment.md](../design/cache-and-async/cache-system-reassessment.md)
+関連設計: [cache-system-reassessment.md](../../sensitive/cache-system-reassessment.md)
 
 ---
 
@@ -31,17 +31,17 @@ graph TD
 
 ## 2. 実装レイヤー構造
 
-TypeScript フロントエンド階層では、[asset-cache.ts](../../../ui/ts/core/asset-cache.ts) の `AssetCacheManager` (`assetCache`) を中心に、各専門キャッシュが `LruMap` とクリアフック（`registerClearHook()` / `clearAllCaches()`）でライフサイクルを連携します。
+TypeScript フロントエンド階層では、[asset-cache.ts](../../../../ui/ts/core/asset-cache.ts) の `AssetCacheManager` (`assetCache`) を中心に、各専門キャッシュが `LruMap` とクリアフック（`registerClearHook()` / `clearAllCaches()`）でライフサイクルを連携します。
 
 ### 1) `AssetCacheManager` (`assetCache`)
 
-- [asset-cache.ts](../../../ui/ts/core/asset-cache.ts) が `LruMap` を用いてカテゴリ別の `HTMLImageElement` キャッシュ（`character`: 上限 64、`balloon`: 上限 32、`menu` / `menu-main` / `menu-sub`: 各上限 16）と `Image.decode()` プリロードを管理します。
+- [asset-cache.ts](../../../../ui/ts/core/asset-cache.ts) が `LruMap` を用いてカテゴリ別の `HTMLImageElement` キャッシュ（`character`: 上限 64、`balloon`: 上限 32、`menu` / `menu-main` / `menu-sub`: 各上限 16）と `Image.decode()` プリロードを管理します。
 - `menu` 系カテゴリはビルドフラグ `__CACHELESS_MENU__` によってバイパス可能です。
 - `registerClearHook()` により外部キャッシュ（サーフィス系・サムネイル系）のクリア関数を登録でき、`clearAllCaches()` で一括破棄できます。
 
 ### 2) サーフィスキャッシュ (`ghost-surface-loader.ts`)
 
-- [ghost-surface-loader.ts](../../../ui/ts/surface/ghost-surface-loader.ts) は `ensureSurfaceCaches()` により、`attachLruToMap` を用いた以下の有界 LRU キャッシュを管理します。
+- [ghost-surface-loader.ts](../../../../ui/ts/surface/ghost-surface-loader.ts) は `ensureSurfaceCaches()` により、`attachLruToMap` を用いた以下の有界 LRU キャッシュを管理します。
   - `_surfaceAssetCache`: サーフィス画像ロード `Promise<string>`（上限 64）
   - `chromaKeyCache`: クロマキー処理済みデータ URL（上限 64）
   - `baseCanvasCache`: 合成ベース `HTMLCanvasElement`（上限 32、退避・クリア時に `width = 0; height = 0` で明示解放）
@@ -49,19 +49,19 @@ TypeScript フロントエンド階層では、[asset-cache.ts](../../../ui/ts/c
 
 ### 3) シェルサムネイルキャッシュ (`shellThumbnailCache`)
 
-- [menu-ghost-shell-renderer.ts](../../../ui/ts/ui/renderers/menu-ghost-shell-renderer.ts) の `shellThumbnailCache` は `LruMap`（上限 64）でシェルサムネイル URL を保持します。
+- [menu-ghost-shell-renderer.ts](../../../../ui/ts/ui/renderers/menu-ghost-shell-renderer.ts) の `shellThumbnailCache` は `LruMap`（上限 64）でシェルサムネイル URL を保持します。
 - 明示的なクリア関数 `clearShellThumbnailCache()` を公開し、`assetCache.registerClearHook()` へ登録されています。
 
 ### 4) 共有サブメニューストア (`SubmenuStore`)
 
-- [submenu-store.ts](../../../ui/ts/ui/submenu-store.ts) の `submenuStore` シングルトンが、ゴースト一覧・シェル一覧・バルーン一覧・スコープ別着せ替え一覧（`dressupByScope`）・同期済みフラグ（`hasSyncedShells` / `hasSyncedBalloons`）を一元保持します。
-- 独立サブメニューウィンドウ（[submenu.ts](../../../ui/ts/ui/submenu.ts)）とインラインサブメニュー（[context-menu-inline-submenu.ts](../../../ui/ts/ui/context-menu-inline-submenu.ts)）の双方が `submenuStore` を読み書きすることで、UI 表示モード間の状態不整合を防ぎます。
+- [submenu-store.ts](../../../../ui/ts/ui/submenu-store.ts) の `submenuStore` シングルトンが、ゴースト一覧・シェル一覧・バルーン一覧・スコープ別着せ替え一覧（`dressupByScope`）・同期済みフラグ（`hasSyncedShells` / `hasSyncedBalloons`）を一元保持します。
+- 独立サブメニューウィンドウ（[submenu.ts](../../../../ui/ts/ui/submenu.ts)）とインラインサブメニュー（[context-menu-inline-submenu.ts](../../../../ui/ts/ui/context-menu-inline-submenu.ts)）の双方が `submenuStore` を読み書きすることで、UI 表示モード間の状態不整合を防ぎます。
 
 ---
 
 ## 3. Rust バックエンド (`crates/` / `src-tauri/`) との連携
 
-- Native OS / Tauri 環境下では、ローカルファイルシステム (`convertFileSrc` 経由) または VFS ([resolver/mod.rs](../../../crates/nanai-vfs/src/resolver/mod.rs)) からアセットを解決・配信します。
+- Native OS / Tauri 環境下では、ローカルファイルシステム (`convertFileSrc` 経由) または VFS ([resolver/mod.rs](../../../../crates/nanai-vfs/src/resolver/mod.rs)) からアセットを解決・配信します。
 - `AssetCacheManager` が `HTMLImageElement` および `Image.decode()` を用いて明示的に GPU テクスチャデコードをプロンプトするため、UI レンダリングスレッドのブロックを回避します。
-- Rust 側では `GLOBAL_SURFACE_CACHE`（20 MB LRU、[cache.rs](../../../crates/nanai-surface/src/compositor/cache.rs)）、`VfsResolver`（最大 128 ルート）、`BALLOON_SCAN_CACHE` / `BALLOON_DIR_CACHE`（[info.rs](../../../src-tauri/src/commands/shell/balloon/info.rs)）を保持し、ゴースト切替・アーカイブ展開・ネットワーク更新・低メモリ通知（`trim_memory_command`）に応じて無効化します。
+- Rust 側では `GLOBAL_SURFACE_CACHE`（20 MB LRU、[cache.rs](../../../../crates/nanai-surface/src/compositor/cache.rs)）、`VfsResolver`（最大 128 ルート）、`BALLOON_SCAN_CACHE` / `BALLOON_DIR_CACHE`（[info.rs](../../../../src-tauri/src/commands/shell/balloon/info.rs)）を保持し、ゴースト切替・アーカイブ展開・ネットワーク更新・低メモリ通知（`trim_memory_command`）に応じて無効化します。
 

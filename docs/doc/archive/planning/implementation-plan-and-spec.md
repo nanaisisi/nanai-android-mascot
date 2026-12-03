@@ -189,9 +189,9 @@ flowchart TD
 
 ## 4. ドキュメント相互参照
 
-- [Rust側へのコード移行および外部クレート・ライブラリ利用検討書](rust-migration-and-crate-evaluation.md) - Rust移行とクレート選定検討書
+- [Rust側へのコード移行および外部クレート・ライブラリ利用検討書](../rust-migration/rust-migration-and-crate-evaluation.md) - Rust移行とクレート選定検討書
 - [PROJECT-SPEC.md](../../developer/PROJECT-SPEC.md) - プロジェクト全体仕様書
-- [TODO.md](../../developer/TODO.md) - 詳細タスクチェックリスト
+- [TODO.md](./TODO.md) - 詳細タスクチェックリスト
 - [docs/spec/sakura-script-and-balloon-spec.md](../../shiori-script/sakura-script-and-balloon-spec.md) - さくらスクリプト & バルーン仕様
 - [docs/spec/surfaces-and-collision-spec.md](../../ghost/surfaces-and-collision-spec.md) - サーフィス合成 & 当たり判定仕様
 - [docs/spec/encoding-and-vfs-spec.md](../../platform/encoding-and-vfs-spec.md) - 文字コード & VFS 仕様

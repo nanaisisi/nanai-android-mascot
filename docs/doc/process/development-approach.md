@@ -25,7 +25,7 @@
 
 ### 2.1 開発戦略: Windows First から段階的 Android 適応へ
 
-当初は Android 向けに特化した開発を進めていましたが、プラットフォーム制約と実装の混在による複雑化を回避するため、**「Windows 環境での先行実証（Windows First）」** を開発プロセスとして定義し、検証済みの資産を Android へ段階展開する方針を採用しています（詳細は [doc-history.md](doc-history.md) 参照）。
+当初は Android 向けに特化した開発を進めていましたが、プラットフォーム制約と実装の混在による複雑化を回避するため、**「Windows 環境での先行実証（Windows First）」** を開発プロセスとして定義し、検証済みの資産を Android へ段階展開する方針を採用しています（詳細は [doc-history.md](../archive/planning/doc-history.md) 参照）。
 
 ```mermaid
 flowchart LR
@@ -80,7 +80,7 @@ flowchart LR
 
 ### 3.2 実行環境方針: WebView 主導 + 軽量 Rust バックエンドモデル
 
-画面表示およびユーザーインターフェース (UI) の実行環境として、**WebView (Chromium V8: HTML5 Canvas 2D / CSS3 / TypeScript / Vite / `wasm-pack` `nanai-core`)** を主導とし、**軽量な Rust / Native (NDK) バックエンド** と組み合わせた最適化ハイブリッドモデルを採用します（WASM 接続ファサード構成の詳細は [wasm-module-architecture.md](../architecture/wasm-module-architecture.md) 参照）。
+画面表示およびユーザーインターフェース (UI) の実行環境として、**WebView (Chromium V8: HTML5 Canvas 2D / CSS3 / TypeScript / Vite / `wasm-pack` `nanai-core`)** を主導とし、**軽量な Rust / Native (NDK) バックエンド** と組み合わせた最適化ハイブリッドモデルを採用します（WASM 接続ファサード構成の詳細は [wasm-module-architecture.md](../archive/rust-migration/wasm-module-architecture.md) 参照）。
 
 - **採用理由とフロントエンド構成**:
   - **軽量フレームワークレス構成 (TypeScript + Vite + Canvas 2D / CSS3)**: React/Vue 等の重量級 UI フレームワークを排し、`ui/ts/` 配下の TypeScript + Vite 構成と HTML5 Canvas 2D / CSS3 によりマスコット描画の応答性を最大化しています。
@@ -110,7 +110,7 @@ flowchart LR
 
 ## 4. SHIORI 連携 & クロスプラットフォーム戦略
 
-伺かゴーストの中核である「SHIORI」を Windows と Android（W^X ポリシー・Google Play DCL 規約下）の双方で安全かつ高速に稼働させるため、通常ビルドでの静的同梱を基本軸としつつ、配信ルートに応じた動的ロード戦略を採用します。詳細は [shiori-runtime-and-dynamic-module-policy.md](../architecture/shiori-runtime-and-dynamic-module-policy.md) および [wasm-module-architecture.md](../architecture/wasm-module-architecture.md) を参照してください。
+伺かゴーストの中核である「SHIORI」を Windows と Android（W^X ポリシー・Google Play DCL 規約下）の双方で安全かつ高速に稼働させるため、通常ビルドでの静的同梱を基本軸としつつ、配信ルートに応じた動的ロード戦略を採用します。詳細は [shiori-runtime-and-dynamic-module-policy.md](../architecture/shiori-runtime-and-dynamic-module-policy.md) および [wasm-module-architecture.md](../archive/rust-migration/wasm-module-architecture.md) を参照してください。
 
 ```mermaid
 flowchart TD
@@ -222,7 +222,7 @@ assets/ghost/
 
 ### 7.1 AI 駆動開発 (AI-Driven Development)
 
-本プロジェクトは、AI アシスタント（GitHub Copilot / Antigravity）との協調を前提とした開発体制を採用しています（詳細は [ai-driven.md](ai-driven.md) 参照）。
+本プロジェクトは、AI アシスタント（GitHub Copilot / Antigravity）との協調を前提とした開発体制を採用しています（詳細は [ai-driven.md](./ai-driven.md) 参照）。
 
 - **オーナーユーザー**:
   - プロジェクトのビジョン策定、要件定義、アーキテクチャの妥当性評価、ライセンス確認

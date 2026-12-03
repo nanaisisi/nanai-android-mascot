@@ -1,6 +1,6 @@
 # Android常駐・オーバーレイ仕様
 
-- **規格**: `android-overlay-and-service-spec` ([index.md](index.md))
+- **規格**: `android-overlay-and-service-spec` ([index.md](./index.md))
 - **検索語**: request_overlay_permission
 - **対応状況**: ✅ 実装済
 

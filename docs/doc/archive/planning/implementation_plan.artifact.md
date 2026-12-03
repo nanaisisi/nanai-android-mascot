@@ -1,4 +1,4 @@
-> **[アーカイブ / 個別計画記録]** 本ドキュメントはバルーン descript-txt 適合の個別計画記録です。現在の全体ロードマップは [implementation-roadmap.md](./implementation-roadmap.md)、長期の規格対応トラックは [deferred-implementation-plan.md](./deferred-implementation-plan.md) を参照してください。
+> **[アーカイブ / 個別計画記録]** 本ドキュメントはバルーン descript-txt 適合の個別計画記録です。現在の全体ロードマップは [implementation-roadmap.md](../../developer/implementation-roadmap.md)、長期の規格対応トラックは [deferred-implementation-plan.md](../../developer/deferred-implementation-plan.md) を参照してください。
 
 # バルーン descript-txt 詳細プロパティ完全適合計画
 

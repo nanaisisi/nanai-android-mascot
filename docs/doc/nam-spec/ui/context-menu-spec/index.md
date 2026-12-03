@@ -1,6 +1,6 @@
 # コンテキストメニュー仕様
 
-- **規格**: `context-menu-spec` ([index.md](index.md))
+- **規格**: `context-menu-spec` ([index.md](./index.md))
 - **検索語**: show_menu_window
 - **対応状況**: ✅ 対応済
 

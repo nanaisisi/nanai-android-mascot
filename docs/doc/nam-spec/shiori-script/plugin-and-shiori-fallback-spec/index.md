@@ -1,6 +1,6 @@
 # プラグインおよびSHIORIフォールバック仕様
 
-- **規格**: `plugin-and-shiori-fallback-spec` ([index.md](index.md))
+- **規格**: `plugin-and-shiori-fallback-spec` ([index.md](./index.md))
 - **検索語**: execute_plugin_event
 - **対応状況**: ✅ 実装済
 

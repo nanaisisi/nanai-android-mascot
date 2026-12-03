@@ -80,10 +80,6 @@ export default defineConfig({
 					import.meta.dirname,
 					"ui/windows/multi-window.html",
 				),
-				splashscreen: resolve(
-					import.meta.dirname,
-					"ui/windows/splashscreen.html",
-				),
 			},
 		},
 	},

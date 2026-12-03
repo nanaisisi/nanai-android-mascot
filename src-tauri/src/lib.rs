@@ -23,6 +23,7 @@ mod ghost;
 mod invoke;
 mod jumplist;
 mod setup;
+pub(crate) use setup::cli;
 mod shiori;
 mod sstp;
 mod tray;
@@ -51,23 +52,65 @@ impl Nanai_android_mascot_uiInterface for NanaiAndroidMascotUiApp {
 pub fn run() {
     common::initialize_logging_from_args();
 
+    let startup_opts = cli::parse_env_args();
+    cli::apply_dpiaware_if_requested(&startup_opts);
+    if let Some(exit_code) = cli::handle_pre_gui_cli(&startup_opts) {
+        std::process::exit(exit_code);
+    }
+
     bindings::export_typescript_bindings();
 
-    let builder = tauri::Builder::default()
-        .manage(AppState::new())
+    let boot_unlock = startup_opts.options.is_bootunlock_effective();
+    let app_state = AppState::new();
+    cli::apply_startup_options_to_state(&startup_opts, &app_state);
+
+    #[allow(unused_mut)]
+    let mut builder = tauri::Builder::default()
+        .plugin(common::logging::build_tauri_log_plugin())
+        .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_haptics::init())
+        .plugin(tauri_plugin_android_overlay::init())
+        .manage(app_state)
         .setup(|app| setup::setup_app(app));
 
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        builder = builder
+            .plugin(tauri_plugin_cli::init())
+            .plugin(tauri_plugin_autostart::init(
+                tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+                None,
+            ));
+        if !boot_unlock {
+            builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+                for arg in args.iter().skip(1) {
+                    if commands::web::is_ukagaka_uri(arg) {
+                        let _ = commands::web::process_ukagaka_uri(app, arg);
+                    }
+                }
+                if let Some(win) = app.get_webview_window("subchar_window_0") {
+                    let _ = win.set_focus();
+                }
+            }));
+        }
+    }
+
     #[cfg(desktop)]
-    let builder = builder.on_menu_event(move |app_handle, event| {
-        events::handle_menu_event(app_handle, event);
-    });
+    let builder = builder
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .on_menu_event(move |app_handle, event| {
+            events::handle_menu_event(app_handle, event);
+        });
 
     builder
         .on_window_event(|window, event| {
             events::handle_window_event(window, event);
         })
-        .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(invoke::get_invoke_handler())
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

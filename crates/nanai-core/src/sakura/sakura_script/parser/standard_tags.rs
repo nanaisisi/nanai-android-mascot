@@ -91,6 +91,7 @@ pub fn parse_backslash_sequence<I: Iterator<Item = char>>(
             }
             'n' | 'N' => {
                 chars.next();
+                let _ = parse_bracket_arg(chars);
                 tokens.push(SakuraToken::Newline);
             }
             c @ ('c' | 'C') => {
@@ -112,6 +113,7 @@ pub fn parse_backslash_sequence<I: Iterator<Item = char>>(
             }
             'x' | 'X' => {
                 chars.next();
+                let _ = parse_bracket_arg(chars);
                 tokens.push(SakuraToken::ClickWait);
             }
             'e' | 'E' => {
@@ -144,7 +146,11 @@ pub fn parse_backslash_sequence<I: Iterator<Item = char>>(
             }
             'w' | 'W' => {
                 chars.next();
-                if let Some(wait_num) = parse_number(chars) {
+                if let Some(ms) =
+                    parse_bracket_arg(chars).and_then(|arg| arg.trim().parse::<u32>().ok())
+                {
+                    tokens.push(SakuraToken::Wait(ms));
+                } else if let Some(wait_num) = parse_number(chars) {
                     let wait_ms = (wait_num as u32) * 50;
                     tokens.push(SakuraToken::Wait(wait_ms));
                 }
@@ -216,7 +222,9 @@ pub fn parse_backslash_sequence<I: Iterator<Item = char>>(
                 ));
             }
             _ => {
-                // 未知のタグはテキストとして露出させない（スキップ）
+                // 未知の標準タグはタグ文字と後続 [...] 引数を消費し、テキストとして露出させない
+                chars.next();
+                let _ = parse_bracket_arg(chars);
             }
         }
     } else {

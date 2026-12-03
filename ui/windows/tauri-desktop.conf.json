@@ -97,21 +97,6 @@
 		"windows": [
 			{
 				"fullscreen": false,
-				"resizable": false,
-				"title": "Nanai Android Mascot - スプラッシュ",
-				"width": 400,
-				"height": 300,
-				"center": true,
-				"decorations": false,
-				"transparent": true,
-				"alwaysOnTop": true,
-				"skipTaskbar": true,
-				"visible": true,
-				"url": "windows/splashscreen.html",
-				"label": "splashscreen"
-			},
-			{
-				"fullscreen": false,
 				"resizable": true,
 				"title": "Nanai Android Mascot - ウィンドウ管理",
 				"width": 900,

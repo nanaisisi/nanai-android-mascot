@@ -6,6 +6,7 @@ members = [
     "crates/nanai-surface",
     "crates/nanai-shiori-vm",
     "crates/nanai-vfs",
+    "crates/tauri-plugin-android-overlay",
 ]
 resolver = "2"
 
@@ -15,6 +16,8 @@ tauri = "2.13.0"
 tauri-build = "2.8.0"
 tauri-plugin-opener = "2.7.3"
 tauri-plugin-dialog = "2.9.0"
+tauri-plugin-updater = "2.14.1"
+tauri-plugin-android-overlay = { path = "crates/tauri-plugin-android-overlay" }
 tauri-specta = "=2.0.0-rc.29"
 specta-typescript = "=0.0.15"
 specta = "=2.0.0-rc.28"
@@ -31,7 +34,7 @@ md-5 = "0.11.0"
 # Runtime, Async & System
 tokio = { version = "1.54.1", features = ["full"] }
 reqwest = { version = "0.13.5", features = ["blocking", "json"] }
-jiff = "1.0.3"
+jiff = "1.1.0"
 parking_lot = "0.13.0"
 thiserror = "2.0.21"
 anyhow = "1.0.105"

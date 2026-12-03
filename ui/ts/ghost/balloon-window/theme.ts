@@ -6,17 +6,13 @@ import { applyAssetProperties } from "../../core/actions/balloon-descript/assets
 import { applyFontProperties } from "../../core/actions/balloon-descript/font.js";
 import { applyLayoutProperties } from "../../core/actions/balloon-descript/layout.js";
 import { parseValidRect } from "../../core/actions/balloon-theme-dom.js";
-import {
-	invoke,
-	isOverlayWindow,
-	isTauriAvailable,
-} from "../../core/tauri-helper.js";
+import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
 import { processChromaKey } from "../../surface/surface-compositor.js";
 import { updateBalloonWindowScale } from "./scale.js";
 
 const DEFAULT_BALLOON_WIDTH = 280;
 const DEFAULT_BALLOON_HEIGHT = 140;
-const BALLOON_WINDOW_PADDING = 16;
+export const BALLOON_WINDOW_PADDING = 16;
 
 const balloonBaseDimensions = new Map<
 	number,
@@ -140,7 +136,7 @@ export function resizeBalloonWindowForScale(
 	if (!isTauriAvailable()) return;
 	const { width, height } = getBalloonBaseDimensions(balloonBox, scopeId);
 	const finalScale = +((userScale || 1) * (dpiScale || 1)).toFixed(4);
-	const windowPadding = isOverlayWindow() ? 0 : BALLOON_WINDOW_PADDING;
+	const windowPadding = BALLOON_WINDOW_PADDING;
 	const safeWidth = Math.ceil(width * finalScale + windowPadding);
 	const safeHeight = Math.ceil(height * finalScale + windowPadding);
 	void invoke("resize_balloon_window", {
@@ -208,6 +204,10 @@ export async function loadBalloonSkinImages(
 					`balloonp${scopeId}def${id}.bmp`,
 					`balloonp${scopeId}_${id}.png`,
 					`balloonp${scopeId}_${id}.bmp`,
+					`balloonp${id}.png`,
+					`balloonp${id}.bmp`,
+					`balloonk${id}.png`,
+					`balloonk${id}.bmp`,
 				);
 			}
 		}
@@ -230,7 +230,13 @@ export async function loadBalloonSkinImages(
 					: ["balloonk0.png", "balloonk1.png", "balloonk3.png", "balloonk.png"];
 		candidates.push(...sideCands);
 	} else {
-		const sideCands =
+		const pSideCands =
+			side === "top"
+				? ["balloonp2.png", "balloonp0.png", "balloonp.png"]
+				: side === "left"
+					? ["balloonp1.png", "balloonp3.png", "balloonp0.png", "balloonp.png"]
+					: ["balloonp0.png", "balloonp1.png", "balloonp3.png", "balloonp.png"];
+		const scopeSideCands =
 			side === "top"
 				? [
 						`balloonp${scopeId}def2.png`,
@@ -251,9 +257,9 @@ export async function loadBalloonSkinImages(
 							`balloonp${scopeId}def.png`,
 						];
 		candidates.push(
-			...sideCands,
-			`balloonp${scopeId}.png`,
+			...scopeSideCands,
 			`balloonp${scopeId}_0.png`,
+			...pSideCands,
 			"balloonk0.png",
 			"balloonk.png",
 			"balloons0.png",

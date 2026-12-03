@@ -8,6 +8,7 @@ import {
 	renderCollisionOverlayForScope,
 } from "../../surface/ghost-surface-dom.js";
 import { showBalloonContextMenu } from "../../ui/balloon-context-menu.js";
+import { applyCharacterScaleToDom } from "../app-settings.js";
 import {
 	emit,
 	frontendLog,
@@ -15,6 +16,7 @@ import {
 	isOverlayWindow,
 	isTauriAvailable,
 	listen,
+	triggerHapticFeedback,
 } from "../tauri-helper.js";
 import {
 	clearPartTracking,
@@ -132,6 +134,75 @@ function dispatchGestureWithCollision(
 		direction,
 		scopeId,
 	);
+}
+
+const handledBalloonClickEvents = new WeakSet<object>();
+
+function resolveBalloonElementFromTarget(
+	target: HTMLElement | null | undefined,
+): HTMLElement | null {
+	return (
+		(target?.closest?.(
+			".balloon-display, .kero-balloon, [id='balloon-display'], [id='kero-balloon-display'], [id^='char-balloon-display-']",
+		) as HTMLElement | null | undefined) ?? null
+	);
+}
+
+function resolveBalloonScopeFromTarget(
+	target: HTMLElement | null | undefined,
+): number {
+	const balloonEl = resolveBalloonElementFromTarget(target);
+	if (!balloonEl) return 0;
+	if (
+		balloonEl.id === "kero-balloon-display" ||
+		balloonEl.classList?.contains("kero-balloon") ||
+		balloonEl.classList?.contains("char-balloon-1")
+	) {
+		return 1;
+	}
+	const idMatch = /^char-balloon-display-(\d+)$/.exec(balloonEl.id || "");
+	if (idMatch) {
+		return Number.parseInt(idMatch[1], 10);
+	}
+	const clsMatch = /\bchar-balloon-(\d+)\b/.exec(balloonEl.className || "");
+	if (clsMatch) {
+		return Number.parseInt(clsMatch[1], 10);
+	}
+	return 0;
+}
+
+function isInteractiveBalloonClickTarget(
+	target: HTMLElement | null | undefined,
+): boolean {
+	return Boolean(
+		target?.closest?.(
+			"a, button, input, textarea, select, .balloon-choice-btn, .balloon-anchor, .balloon-scroll-arrow",
+		),
+	);
+}
+
+function handleBalloonTapAction(
+	appContext: SetupAppContext & {
+		sakuraPlayer?: { isPlaying?: boolean; skip?: () => void };
+		hideBalloon?: (scopeId?: number, reason?: string) => void;
+	},
+	scopeId: number,
+	event?: Event | null,
+	balloonEl?: HTMLElement | null,
+) {
+	if (event && typeof event === "object") {
+		if (handledBalloonClickEvents.has(event)) return;
+		const target = (event as { target?: HTMLElement | null }).target ?? null;
+		if (isInteractiveBalloonClickTarget(target)) return;
+		const resolvedEl = balloonEl ?? resolveBalloonElementFromTarget(target);
+		if (resolvedEl?.dataset?.justDragged === "1") return;
+		handledBalloonClickEvents.add(event);
+	}
+	if (appContext.sakuraPlayer?.isPlaying) {
+		appContext.sakuraPlayer.skip?.();
+	} else {
+		appContext.hideBalloon?.(scopeId, "close");
+	}
 }
 
 export const setupMethods = {
@@ -298,6 +369,7 @@ export const setupMethods = {
 			el.addEventListener("contextmenu", (e: MouseEvent) => {
 				e.preventDefault();
 				e.stopPropagation();
+				void triggerHapticFeedback("light");
 				app.toggleMenu(e.screenX, e.screenY, scopeId);
 			});
 		};
@@ -464,6 +536,12 @@ export const setupMethods = {
 					] = String(next);
 					(app as { saveSettings?: () => void }).saveSettings?.();
 				}
+				try {
+					localStorage.setItem(
+						isBalloon ? "nanai_balloon_scale" : "nanai_shell_scale",
+						String(next),
+					);
+				} catch (_e) {}
 				void app.handleMenuAction(
 					isBalloon ? `balloon-scale-${next}` : `scale-${next}`,
 				);
@@ -518,6 +596,7 @@ export const setupMethods = {
 				case "balloon-manager":
 					app.modalManager?.show("balloon-modal-content");
 					break;
+				case "command-palette":
 				case "shell-scale-other":
 				case "balloon-scale-other":
 				case "reset-shell-position":
@@ -568,23 +647,42 @@ export const setupMethods = {
 				});
 		}
 
-		(
-			this as unknown as import("../../../main.js").NanaiAndroidMascotApp
-		).elements?.balloonDisplay?.addEventListener("click", () => {
-			const app = this as unknown as SetupAppContext & {
-				sakuraPlayer?: { isPlaying?: boolean; skip?: () => void };
-				hideBalloon?: (scopeId?: number, reason?: string) => void;
+		const appForBalloon = this as unknown as SetupAppContext & {
+			sakuraPlayer?: { isPlaying?: boolean; skip?: () => void };
+			hideBalloon?: (scopeId?: number, reason?: string) => void;
+			elements?: {
+				balloonDisplay?: HTMLElement | null;
+				keroBalloonDisplay?: HTMLElement | null;
 			};
-			if (app.sakuraPlayer?.isPlaying) {
-				app.sakuraPlayer.skip?.();
-			} else {
-				app.hideBalloon?.(0, "close");
-			}
-		});
+		};
+		const bindBalloonClick = (
+			el: HTMLElement | null | undefined,
+			scopeId: number,
+		) => {
+			el?.addEventListener("click", (e?: Event) => {
+				handleBalloonTapAction(appForBalloon, scopeId, e ?? null, el);
+			});
+		};
+		bindBalloonClick(appForBalloon.elements?.balloonDisplay, 0);
+		bindBalloonClick(appForBalloon.elements?.keroBalloonDisplay, 1);
 	},
 
 	setupGlobalListeners() {
-		document.addEventListener("click", () => {
+		document.addEventListener("click", (e: MouseEvent) => {
+			const target = (e?.target as HTMLElement | null) ?? null;
+			const balloonEl = resolveBalloonElementFromTarget(target);
+			if (balloonEl) {
+				const scopeId = resolveBalloonScopeFromTarget(target);
+				handleBalloonTapAction(
+					this as unknown as SetupAppContext & {
+						sakuraPlayer?: { isPlaying?: boolean; skip?: () => void };
+						hideBalloon?: (scopeId?: number, reason?: string) => void;
+					},
+					scopeId,
+					e,
+					balloonEl,
+				);
+			}
 			(
 				this as unknown as import("../../../main.js").NanaiAndroidMascotApp
 			).hideMenu();
@@ -624,11 +722,7 @@ export const setupMethods = {
 			);
 
 			if (isBalloonClick) {
-				const scopeId = target?.closest?.(
-					"#kero-balloon-display, .kero-balloon, .char-balloon-1",
-				)
-					? 1
-					: 0;
+				const scopeId = resolveBalloonScopeFromTarget(target);
 
 				void showBalloonContextMenu({
 					x: posX,
@@ -670,6 +764,11 @@ export const setupMethods = {
 				(
 					this as unknown as import("../../../main.js").NanaiAndroidMascotApp
 				).hideMenu();
+			} else if ((e.ctrlKey || e.metaKey) && e.shiftKey && key === "p") {
+				e.preventDefault();
+				(
+					this as unknown as import("../../../main.js").NanaiAndroidMascotApp
+				).handleMenuAction?.("command-palette");
 			} else if ((e.ctrlKey || e.metaKey) && (key === "w" || key === "q")) {
 				e.preventDefault();
 				(
@@ -706,6 +805,142 @@ export const setupMethods = {
 		};
 		await listen("menu-action", forward);
 		await listen("native-menu-action", forward);
+
+		await listen("character-scale-changed", (event: unknown) => {
+			const payload = (
+				event as {
+					payload?: {
+						scale?: unknown;
+						scalePercent?: unknown;
+						scale_percent?: unknown;
+					};
+				}
+			)?.payload;
+			if (!payload) return;
+			let scalePercent: number | null = null;
+			if (
+				typeof payload.scalePercent === "number" &&
+				Number.isFinite(payload.scalePercent)
+			) {
+				scalePercent = Math.round(payload.scalePercent);
+			} else if (
+				typeof payload.scale_percent === "number" &&
+				Number.isFinite(payload.scale_percent)
+			) {
+				scalePercent = Math.round(payload.scale_percent);
+			} else if (
+				typeof payload.scale === "number" &&
+				Number.isFinite(payload.scale)
+			) {
+				scalePercent = Math.round(
+					payload.scale > 10 ? payload.scale : payload.scale * 100,
+				);
+			}
+			if (scalePercent === null || scalePercent <= 0) return;
+			const scaleApp = app as SetupAppContext & {
+				settings?: Record<string, unknown>;
+				saveSettings?: () => void;
+				applySettings?: () => void;
+				elements?: { ghostDisplay?: HTMLElement | null };
+			};
+			if (scaleApp.settings) {
+				scaleApp.settings.shellScale = String(scalePercent);
+				scaleApp.saveSettings?.();
+			}
+			try {
+				localStorage.setItem("nanai_shell_scale", String(scalePercent));
+			} catch (_e) {}
+			applyCharacterScaleToDom(
+				scaleApp as unknown as import("../../../main.js").NanaiAndroidMascotApp,
+				scalePercent,
+			);
+			const shellValEl = document.getElementById?.("android-shell-scale-value");
+			if (shellValEl) {
+				shellValEl.textContent = `${scalePercent}%`;
+			}
+			if (isOverlayWindow() && scaleApp.elements?.ghostDisplay) {
+				const fitW = Math.round(
+					Number.parseFloat(scaleApp.elements.ghostDisplay.style.width) || 180,
+				);
+				const fitH = Math.round(
+					Number.parseFloat(scaleApp.elements.ghostDisplay.style.height) || 320,
+				);
+				if (fitW > 0 && fitH > 0) {
+					void invoke("resize_overlay_window", {
+						width: fitW,
+						height: fitH,
+					}).catch(() => {});
+				}
+			}
+		});
+
+		await listen("balloon-scale-changed", (event: unknown) => {
+			const payload = (
+				event as {
+					payload?:
+						| {
+								userScale?: unknown;
+								scale?: unknown;
+								dpiScale?: unknown;
+								finalScale?: unknown;
+						  }
+						| number;
+				}
+			)?.payload;
+			const raw =
+				typeof payload === "object" && payload !== null
+					? (payload.userScale ?? payload.scale)
+					: payload;
+			if (typeof raw !== "number" || !Number.isFinite(raw) || raw <= 0) return;
+			const pct = Math.round(raw > 10 ? raw : raw * 100);
+			const scaleFactor = pct / 100;
+			const scaleApp = app as SetupAppContext & {
+				settings?: Record<string, unknown>;
+				saveSettings?: () => void;
+				balloonUserScale?: number;
+				balloonThemeManager?: { userScale?: number; dpiScale?: number };
+			};
+			if (
+				scaleApp.settings &&
+				String(scaleApp.settings.balloonScale) !== String(pct)
+			) {
+				scaleApp.settings.balloonScale = String(pct);
+				scaleApp.saveSettings?.();
+			}
+			try {
+				localStorage.setItem("nanai_balloon_scale", String(pct));
+			} catch (_e) {}
+			if (scaleApp.balloonThemeManager) {
+				scaleApp.balloonThemeManager.userScale = scaleFactor;
+			}
+			scaleApp.balloonUserScale = scaleFactor;
+			const finalScale =
+				typeof payload === "object" &&
+				payload !== null &&
+				typeof payload.finalScale === "number" &&
+				Number.isFinite(payload.finalScale)
+					? payload.finalScale
+					: +(
+							scaleFactor * (scaleApp.balloonThemeManager?.dpiScale || 1)
+						).toFixed(4);
+			if (typeof document !== "undefined") {
+				document.documentElement?.style?.setProperty?.(
+					"--balloon-user-scale",
+					String(scaleFactor),
+				);
+				document.querySelectorAll?.(".balloon")?.forEach?.((el) => {
+					const bEl = el as HTMLElement;
+					bEl.style.transform = finalScale !== 1 ? `scale(${finalScale})` : "";
+					bEl.style.transformOrigin = "top left";
+				});
+				const balloonValEl = document.getElementById?.(
+					"android-balloon-scale-value",
+				);
+				if (balloonValEl) {
+					balloonValEl.textContent = `${pct}%`;
+				}
+			}
+		});
 
 		await listen("balloon-clicked", (event: unknown) => {
 			const scopeId =

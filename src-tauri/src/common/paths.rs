@@ -55,6 +55,140 @@ fn expand_app_data_roots(app_data_dir: &Path) -> Vec<PathBuf> {
     vec![app_data_dir.to_path_buf(), app_data_dir.join("files")]
 }
 
+const DATA_ROOT_FILE: &str = "data_root.txt";
+
+/// 実行ファイルと同階層に `userData` または `.portable` が存在するか判定する
+pub fn detect_portable_root() -> Option<PathBuf> {
+    let exe_path = std::env::current_exe().ok()?;
+    let exe_dir = exe_path.parent()?;
+    if exe_dir.join("userData").is_dir() || exe_dir.join(".portable").is_file() {
+        return Some(normalize_path(exe_dir));
+    }
+    None
+}
+
+/// カスタムデータディレクトリ設定 (`data_root.txt`) を読み込む
+pub fn read_custom_user_data_root(app_handle: &tauri::AppHandle) -> Option<PathBuf> {
+    let app_dir = app_handle.path().app_data_dir().ok()?;
+    let config_file = app_dir.join(DATA_ROOT_FILE);
+    let raw = std::fs::read_to_string(config_file).ok()?;
+    let trimmed = clean_verbatim_path(raw.trim());
+    if trimmed.is_empty() {
+        return None;
+    }
+    Some(normalize_path(Path::new(&trimmed)))
+}
+
+/// カスタムデータディレクトリ設定 (`data_root.txt`) を保存・解除する
+pub fn write_custom_user_data_root(
+    app_handle: &tauri::AppHandle,
+    new_root: Option<&Path>,
+) -> Result<(), String> {
+    let app_dir = app_handle
+        .path()
+        .app_data_dir()
+        .map_err(|e| format!("Failed to resolve app_data_dir: {e}"))?;
+    std::fs::create_dir_all(&app_dir).map_err(|e| format!("Failed to create app_data_dir: {e}"))?;
+    let config_file = app_dir.join(DATA_ROOT_FILE);
+    match new_root {
+        Some(path) => {
+            std::fs::create_dir_all(path)
+                .map_err(|e| format!("Failed to create custom data directory: {e}"))?;
+            let normalized = clean_verbatim_path(&normalize_path(path).to_string_lossy());
+            std::fs::write(&config_file, normalized)
+                .map_err(|e| format!("Failed to save data_root.txt: {e}"))?;
+        }
+        None => {
+            if config_file.exists() {
+                std::fs::remove_file(&config_file)
+                    .map_err(|e| format!("Failed to remove data_root.txt: {e}"))?;
+            }
+        }
+    }
+    Ok(())
+}
+
+/// ユーザーデータルート (`UserDataRoot`) を解決する
+/// 優先順: 環境変数 `NANAI_DATA_DIR` > ポータブル判定 > `data_root.txt` > `app_data_dir()`
+pub fn resolve_user_data_root(app_handle: &tauri::AppHandle) -> Result<PathBuf, String> {
+    if let Ok(env_dir) = std::env::var("NANAI_DATA_DIR") {
+        let trimmed = clean_verbatim_path(env_dir.trim());
+        if !trimmed.is_empty() {
+            return Ok(normalize_path(Path::new(&trimmed)));
+        }
+    }
+    if let Some(portable_dir) = detect_portable_root() {
+        return Ok(portable_dir);
+    }
+    if let Some(custom_dir) = read_custom_user_data_root(app_handle) {
+        return Ok(custom_dir);
+    }
+    app_handle
+        .path()
+        .app_data_dir()
+        .map(|p| normalize_path(&p))
+        .map_err(|e| format!("Failed to resolve app_data_dir: {e}"))
+}
+
+/// 探索対象となるユーザーデータルート群（カスタム／ポータブル優先＋既定フォールバック）を返す
+pub fn collect_user_data_roots(app_handle: &tauri::AppHandle) -> Vec<PathBuf> {
+    let mut roots = Vec::new();
+    if let Ok(primary) = resolve_user_data_root(app_handle) {
+        for base in expand_app_data_roots(&primary) {
+            if !roots.contains(&base) {
+                roots.push(base);
+            }
+        }
+    }
+    if let Ok(app_dir) = app_handle.path().app_data_dir() {
+        for base in expand_app_data_roots(&app_dir) {
+            if !roots.contains(&base) {
+                roots.push(base);
+            }
+        }
+    }
+    roots
+}
+
+/// ディレクトリを再帰的にコピーする（クロスドライブ移動フォールバック用）
+pub fn copy_dir_all(src: &Path, dst: &Path) -> Result<(), String> {
+    std::fs::create_dir_all(dst).map_err(|e| format!("Failed to create dir {dst:?}: {e}"))?;
+    let entries = std::fs::read_dir(src).map_err(|e| format!("Failed to read dir {src:?}: {e}"))?;
+    for entry in entries.flatten() {
+        let src_path = entry.path();
+        let dst_path = dst.join(entry.file_name());
+        if src_path.is_dir() {
+            copy_dir_all(&src_path, &dst_path)?;
+        } else {
+            std::fs::copy(&src_path, &dst_path)
+                .map_err(|e| format!("Failed to copy {src_path:?} to {dst_path:?}: {e}"))?;
+        }
+    }
+    Ok(())
+}
+
+/// 同一ドライブなら `rename`、別ドライブ間 (`EXDEV`) なら `copy + remove` で移動する
+pub fn move_path_cross_drive(src: &Path, dst: &Path) -> Result<(), String> {
+    if let Some(parent) = dst.parent() {
+        std::fs::create_dir_all(parent)
+            .map_err(|e| format!("Failed to create parent dir {parent:?}: {e}"))?;
+    }
+    if std::fs::rename(src, dst).is_ok() {
+        return Ok(());
+    }
+    if src.is_dir() {
+        copy_dir_all(src, dst)?;
+        std::fs::remove_dir_all(src)
+            .map_err(|e| format!("Failed to remove source dir {src:?}: {e}"))?;
+    } else {
+        std::fs::copy(src, dst)
+            .map_err(|e| format!("Failed to copy file {src:?} to {dst:?}: {e}"))?;
+        std::fs::remove_file(src)
+            .map_err(|e| format!("Failed to remove source file {src:?}: {e}"))?;
+    }
+    Ok(())
+}
+
 fn strip_assets_prefix(clean: &str) -> Option<PathBuf> {
     if clean == "assets" {
         return Some(PathBuf::from("."));
@@ -110,6 +244,14 @@ pub fn resolve_asset_path(
             .join(&path),
     ];
 
+    if let Ok(user_root) = resolve_user_data_root(app_handle) {
+        for base in expand_app_data_roots(&user_root) {
+            let candidate = base.join(&path);
+            if !path_candidates.contains(&candidate) {
+                path_candidates.push(candidate);
+            }
+        }
+    }
     if let Ok(app_dir) = app_handle.path().app_data_dir() {
         for base in expand_app_data_roots(&app_dir) {
             let candidate = base.join(&path);
@@ -120,9 +262,20 @@ pub fn resolve_asset_path(
     }
 
     if let Some(stripped) = strip_assets_prefix(&clean) {
+        if let Ok(user_root) = resolve_user_data_root(app_handle) {
+            for base in expand_app_data_roots(&user_root) {
+                let candidate = base.join(&stripped);
+                if !path_candidates.contains(&candidate) {
+                    path_candidates.push(candidate);
+                }
+            }
+        }
         if let Ok(app_dir) = app_handle.path().app_data_dir() {
             for base in expand_app_data_roots(&app_dir) {
-                path_candidates.push(base.join(&stripped));
+                let candidate = base.join(&stripped);
+                if !path_candidates.contains(&candidate) {
+                    path_candidates.push(candidate);
+                }
             }
         }
         if let Ok(resource_dir) = app_handle.path().resource_dir() {
@@ -146,9 +299,14 @@ pub fn resolve_asset_path(
         }
     }
 
-    let fallback = std::env::current_dir()
-        .unwrap_or_else(|_| PathBuf::from("."))
-        .join(&path);
+    let fallback = if let Ok(user_root) = resolve_user_data_root(app_handle) {
+        let target = strip_assets_prefix(&clean).unwrap_or(path);
+        user_root.join(target)
+    } else {
+        std::env::current_dir()
+            .unwrap_or_else(|_| PathBuf::from("."))
+            .join(&path)
+    };
 
     Ok(normalize_path(&fallback))
 }
@@ -175,10 +333,22 @@ pub fn resolve_ghost_directory(
     }
 
     let mut roots = Vec::new();
-    if let Ok(app_data_dir) = app_handle.path().app_data_dir() {
-        for base in expand_app_data_roots(&app_data_dir) {
+    if let Ok(user_root) = resolve_user_data_root(app_handle) {
+        for base in expand_app_data_roots(&user_root) {
             roots.push(base.join("userData").join("ghost"));
             roots.push(base.join("ghost"));
+        }
+    }
+    if let Ok(app_data_dir) = app_handle.path().app_data_dir() {
+        for base in expand_app_data_roots(&app_data_dir) {
+            let ud = base.join("userData").join("ghost");
+            let g = base.join("ghost");
+            if !roots.contains(&ud) {
+                roots.push(ud);
+            }
+            if !roots.contains(&g) {
+                roots.push(g);
+            }
         }
     }
     for root in ["assets/ghost", "ghost"] {
@@ -326,5 +496,24 @@ mod tests {
             expand_app_data_roots(base),
             vec![base.to_path_buf(), base.join("files")]
         );
+    }
+
+    #[test]
+    fn test_move_path_cross_drive_file_and_dir() {
+        let temp_base = std::env::temp_dir().join("nanai_test_move_cross_drive");
+        let _ = std::fs::remove_dir_all(&temp_base);
+        let src_dir = temp_base.join("src_dir");
+        let dst_dir = temp_base.join("dst_dir");
+        std::fs::create_dir_all(src_dir.join("nested")).unwrap();
+        std::fs::write(src_dir.join("nested").join("hello.txt"), b"world").unwrap();
+
+        move_path_cross_drive(&src_dir, &dst_dir).unwrap();
+        assert!(!src_dir.exists());
+        assert_eq!(
+            std::fs::read(dst_dir.join("nested").join("hello.txt")).unwrap(),
+            b"world"
+        );
+
+        let _ = std::fs::remove_dir_all(&temp_base);
     }
 }

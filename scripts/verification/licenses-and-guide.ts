@@ -1,6 +1,4 @@
 import { execSync } from "node:child_process";
-import fs from "node:fs";
-import path from "node:path";
 import { projectRoot } from "./config.ts";
 
 export function runLicensesAndGuide(): void {
@@ -8,20 +6,12 @@ export function runLicensesAndGuide(): void {
 		"\n5️⃣ [Licenses & Semi-Auto UI Guide] サードパーティライセンス更新 & UI半自動確認ガイド表示...",
 	);
 	try {
-		execSync("cargo about generate about.hbs -o THIRD-PARTY-NOTICES.md", {
+		execSync("node scripts/generate-licenses.mjs", {
 			stdio: "inherit",
 			cwd: projectRoot,
 		});
-		const uiAssetsDir = path.join(projectRoot, "ui/assets");
-		if (!fs.existsSync(uiAssetsDir)) {
-			fs.mkdirSync(uiAssetsDir, { recursive: true });
-		}
-		execSync(
-			"cargo about generate about.hbs -o ui/assets/LICENSE-3RD-PARTY.html",
-			{ stdio: "inherit", cwd: projectRoot },
-		);
 		console.log(
-			"✅ Licenses: サードパーティライセンス通知ファイルの自動更新に成功!\n",
+			"✅ Licenses: サードパーティライセンス通知・構造化JSONの自動更新に成功!\n",
 		);
 	} catch (_err) {
 		console.warn(

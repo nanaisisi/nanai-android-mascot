@@ -1,5 +1,6 @@
 import { invoke, isTauriAvailable } from "../core/tauri-helper.js";
 import { ModalGhostHandlers } from "./modal-ghost-handlers.js";
+import { setupLicenseModalListeners } from "./modal-license.js";
 import { ModalSettingsHandlers } from "./modal-settings-handlers.js";
 import { modalTemplates } from "./modal-templates.js";
 
@@ -114,6 +115,12 @@ export class ModalManager {
 			this.settingsHandlers.setupSurfaceTestListeners();
 		} else if (contentId === "script-log-modal-content") {
 			this.settingsHandlers.setupScriptLogListeners();
+		} else if (contentId === "help-modal-content") {
+			this.content
+				?.querySelector("#help-open-license-btn")
+				?.addEventListener("click", () => this.show("license-modal-content"));
+		} else if (contentId === "license-modal-content") {
+			setupLicenseModalListeners(this.content);
 		}
 	}
 

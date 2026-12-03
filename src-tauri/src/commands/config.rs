@@ -131,3 +131,82 @@ pub fn record_ghost_loaded(
 
     Ok(())
 }
+
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct UserDataRootInfo {
+    pub current_root: String,
+    pub default_root: String,
+    pub custom_root: Option<String>,
+    pub is_portable: bool,
+}
+
+fn build_user_data_root_info(app_handle: &tauri::AppHandle) -> Result<UserDataRootInfo, String> {
+    use crate::common::paths::{
+        clean_verbatim_path, detect_portable_root, normalize_path, read_custom_user_data_root,
+        resolve_user_data_root,
+    };
+
+    let current = resolve_user_data_root(app_handle)?;
+    let default_dir = app_handle
+        .path()
+        .app_data_dir()
+        .map(|p| normalize_path(&p))
+        .map_err(|e| format!("Failed to resolve default app_data_dir: {e}"))?;
+    let custom = read_custom_user_data_root(app_handle);
+
+    Ok(UserDataRootInfo {
+        current_root: clean_verbatim_path(&current.to_string_lossy()),
+        default_root: clean_verbatim_path(&default_dir.to_string_lossy()),
+        custom_root: custom.map(|p| clean_verbatim_path(&p.to_string_lossy())),
+        is_portable: detect_portable_root().is_some(),
+    })
+}
+
+/// 現在のユーザーデータルート (`UserDataRoot`) 情報を取得する
+#[tauri::command]
+pub fn get_user_data_root(app_handle: tauri::AppHandle) -> Result<UserDataRootInfo, String> {
+    build_user_data_root_info(&app_handle)
+}
+
+/// カスタムユーザーデータルート (`UserDataRoot`) を設定・解除する（必要に応じて既存データを移行）
+#[tauri::command]
+pub async fn set_user_data_root(
+    app_handle: tauri::AppHandle,
+    custom_path: Option<String>,
+    migrate_existing: Option<bool>,
+) -> Result<UserDataRootInfo, String> {
+    use crate::common::paths::{
+        clean_verbatim_path, move_path_cross_drive, normalize_path, resolve_user_data_root,
+        write_custom_user_data_root,
+    };
+
+    let old_root = resolve_user_data_root(&app_handle)?;
+    let next_path = custom_path
+        .map(|s| clean_verbatim_path(s.trim()))
+        .filter(|s| !s.is_empty())
+        .map(|s| normalize_path(Path::new(&s)));
+
+    write_custom_user_data_root(&app_handle, next_path.as_deref())?;
+    let new_root = resolve_user_data_root(&app_handle)?;
+
+    if migrate_existing.unwrap_or(false) && old_root != new_root {
+        let entries = [
+            "ghost",
+            "balloon",
+            "plugin",
+            "headline",
+            "userData",
+            "schedules.json",
+            "config.local.toml",
+        ];
+        for name in entries {
+            let src = old_root.join(name);
+            let dst = new_root.join(name);
+            if src.exists() && !dst.exists() {
+                move_path_cross_drive(&src, &dst)?;
+            }
+        }
+    }
+
+    build_user_data_root_info(&app_handle)
+}

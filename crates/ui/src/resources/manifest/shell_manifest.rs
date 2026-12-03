@@ -23,6 +23,9 @@ pub struct ShellSerikoConfig {
     pub sakura_alignment_to_desktop: Option<String>,
     /// Kero 側デスクトップ位置揃え (`kero.seriko.alignmenttodesktop` / `seriko.alignmenttodesktop`)
     pub kero_alignment_to_desktop: Option<String>,
+    /// スコープ別デフォルトサーフィス (`sakura.seriko.defaultsurface` / `kero.seriko.defaultsurface` / `char*.seriko.defaultsurface`)
+    #[serde(default)]
+    pub default_surfaces: BTreeMap<i32, i32>,
 }
 
 /// シェル全体のマニフェスト（`Shell::manifest()` の出力）

@@ -11,6 +11,8 @@ body {
 	background: transparent;
 	overflow: hidden;
 	overscroll-behavior: none;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 	user-select: none;
 	-webkit-user-select: none;
 }
@@ -27,7 +29,7 @@ body {
 }
 
 html[data-overlay="1"] .balloon-window-container {
-	padding: 0;
+	padding: 4px;
 }
 
 .balloon {
@@ -542,4 +544,20 @@ html[data-overlay="1"] .balloon-window-container {
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
+}
+
+.balloon-inline-image {
+	display: inline-block;
+	vertical-align: middle;
+	max-width: 100%;
+	height: auto;
+	pointer-events: none;
+}
+
+.balloon-pos-image {
+	position: absolute;
+	max-width: 100%;
+	height: auto;
+	pointer-events: none;
+	z-index: 1;
 }

@@ -84,7 +84,33 @@ jobs:
           ' "$TAG_VER"
           echo "Synced tauri.conf.json version to $TAG_VER"
 
+      - name: Configure Tauri Updater signing & pubkey
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_UPDATER_PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY || secrets.TAURI_UPDATER_PUBKEY }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = "src-tauri/tauri.conf.json";
+            const c = JSON.parse(fs.readFileSync(p, "utf8"));
+            if (process.env.TAURI_UPDATER_PUBKEY) {
+              c.plugins = c.plugins || {};
+              c.plugins.updater = c.plugins.updater || {};
+              c.plugins.updater.pubkey = process.env.TAURI_UPDATER_PUBKEY;
+            }
+            if (!process.env.TAURI_SIGNING_PRIVATE_KEY) {
+              console.log("TAURI_SIGNING_PRIVATE_KEY is not set; disabling createUpdaterArtifacts for this build.");
+              c.bundle = c.bundle || {};
+              c.bundle.createUpdaterArtifacts = false;
+            }
+            fs.writeFileSync(p, JSON.stringify(c, null, "\t") + "\n");
+          '
+
       - name: Build Tauri Windows bundles
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: cargo tauri build --ci
 
       - name: Stage Windows release artifacts
@@ -96,7 +122,8 @@ jobs:
             if [ -d "$bundle_dir" ]; then
               find "$bundle_dir" -maxdepth 3 -type f \( \
                 -name "*.msi" -o \
-                -name "*.exe" \
+                -name "*.exe" -o \
+                -name "*.sig" \
               \) -exec cp {} stage_release/ \;
             fi
           done
@@ -330,6 +357,37 @@ jobs:
         run: |
           mkdir -p release_assets
           find artifacts -type f -exec cp {} release_assets/ \;
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const dir = "release_assets";
+            const files = fs.readdirSync(dir);
+            const sigFile = files.find((f) => f.endsWith("-setup.exe.sig") || f.endsWith(".exe.sig")) || files.find((f) => f.endsWith(".msi.sig"));
+            if (sigFile) {
+              const assetFile = sigFile.slice(0, -4);
+              if (files.includes(assetFile)) {
+                const tag = process.env.GITHUB_REF_NAME;
+                const version = tag.startsWith("v") ? tag.slice(1) : tag;
+                const repo = process.env.GITHUB_REPOSITORY;
+                const sig = fs.readFileSync(path.join(dir, sigFile), "utf8").trim();
+                const latest = {
+                  version,
+                  notes: `Release ${tag}`,
+                  pub_date: new Date().toISOString(),
+                  platforms: {
+                    "windows-x86_64": {
+                      signature: sig,
+                      url: `https://github.com/${repo}/releases/download/${tag}/${encodeURIComponent(assetFile)}`
+                    }
+                  }
+                };
+                fs.writeFileSync(path.join(dir, "latest.json"), JSON.stringify(latest, null, 2) + "\n");
+                console.log("Generated latest.json for", assetFile);
+              }
+            } else {
+              console.log("No .sig file found; skipping latest.json generation.");
+            }
+          '
           (cd release_assets && sha256sum * > SHA256SUMS.txt)
           ls -la release_assets/
 

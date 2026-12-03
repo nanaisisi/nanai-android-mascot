@@ -32,6 +32,12 @@ export function createBalloonSyncManager(
 		if (syncPendingScopes.size > 0 && isTauriAvailable()) {
 			for (const sc of syncPendingScopes) {
 				const htmlContent = (sc === 1 ? keroText : sakuraText)?.innerHTML || "";
+				const balloonId =
+					(
+						player as unknown as {
+							scopeBalloonIds?: Map<number, number>;
+						}
+					)?.scopeBalloonIds?.get(sc) ?? null;
 				if (isNativeMultiWindow() && htmlContent.trim().length > 0) {
 					const activeTheme = app.currentBalloonTheme || "default";
 					void invoke("show_balloon_window", {
@@ -39,16 +45,19 @@ export function createBalloonSyncManager(
 							scopeId: sc,
 							theme: activeTheme,
 							html: htmlContent,
+							balloonId,
 						},
 						scope_id: sc,
 						scopeId: sc,
 						theme: activeTheme,
 						html: htmlContent,
+						balloonId,
 					}).catch(() => {});
 				}
 				void emit(`update-balloon-content-${sc}`, {
 					html: htmlContent,
 					theme: app.currentBalloonTheme || "default",
+					balloonId,
 				});
 			}
 			syncPendingScopes.clear();

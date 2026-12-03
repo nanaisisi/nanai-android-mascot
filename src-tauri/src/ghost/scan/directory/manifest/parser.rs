@@ -94,14 +94,29 @@ pub fn parse_ghost_manifest(path: &Path, dir_name: &str) -> GhostManifest {
     // [char*.seriko.alignmenttodesktop,位置情報], [char*.seriko.defaultsurface,数値], [char*.name,名前]:
     // char0.defaultx char0.defaulty char0.defaultleft char0.defaulttop char0.balloon.defaultsurface char0.seriko.alignmenttodesktop char0.seriko.defaultsurface char1.name
     let mut char_balloon_defaultsurfaces = BTreeMap::new();
+    let mut char_seriko_defaultsurfaces = BTreeMap::new();
     if let Some(ref m) = meta_map {
         for (k, v) in m.iter() {
-            if let Some(rest) = k.strip_prefix("char")
-                && let Some(num_str) = rest.strip_suffix(".balloon.defaultsurface")
-                && let Ok(char_id) = num_str.trim().parse::<i32>()
+            if let Some(rest) = k.strip_prefix("char") {
+                if let Some(num_str) = rest.strip_suffix(".balloon.defaultsurface")
+                    && let Ok(char_id) = num_str.trim().parse::<i32>()
+                    && let Ok(surface_id) = v.trim().parse::<i32>()
+                {
+                    char_balloon_defaultsurfaces.insert(char_id, surface_id);
+                } else if let Some(num_str) = rest.strip_suffix(".seriko.defaultsurface")
+                    && let Ok(char_id) = num_str.trim().parse::<i32>()
+                    && let Ok(surface_id) = v.trim().parse::<i32>()
+                {
+                    char_seriko_defaultsurfaces.insert(char_id, surface_id);
+                }
+            } else if k == "sakura.seriko.defaultsurface"
                 && let Ok(surface_id) = v.trim().parse::<i32>()
             {
-                char_balloon_defaultsurfaces.insert(char_id, surface_id);
+                char_seriko_defaultsurfaces.insert(0, surface_id);
+            } else if k == "kero.seriko.defaultsurface"
+                && let Ok(surface_id) = v.trim().parse::<i32>()
+            {
+                char_seriko_defaultsurfaces.insert(1, surface_id);
             }
         }
     }
@@ -201,6 +216,7 @@ pub fn parse_ghost_manifest(path: &Path, dir_name: &str) -> GhostManifest {
         sakura_balloon_defaultsurface,
         kero_balloon_defaultsurface,
         char_balloon_defaultsurfaces,
+        char_seriko_defaultsurfaces,
         shiori_version,
         shiori_cache,
         shiori_encoding,

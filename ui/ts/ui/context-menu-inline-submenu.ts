@@ -165,6 +165,8 @@ export class InlineSubmenuController {
 			skipDirectInvoke: true,
 			hasSyncedBalloons: state.hasSyncedBalloons,
 			hasSyncedShells: state.hasSyncedShells,
+			currentShellScale: state.shellScale,
+			currentBalloonScale: state.balloonScale,
 			dispatchSubmenuAction: (action, payload) => {
 				this.close(false);
 				void this.dispatcher.dispatchAction(action, payload);

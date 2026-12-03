@@ -27,12 +27,38 @@ export interface SubmenuRenderOptions {
 	skipDirectInvoke?: boolean;
 	hasSyncedBalloons?: boolean;
 	hasSyncedShells?: boolean;
+	currentShellScale?: number;
+	currentBalloonScale?: number;
 	dispatchSubmenuAction: (action: string, payload?: unknown) => void;
 }
 
 /**
  * サブメニューの内容を描画するレンダラ
  */
+function readSavedScalePercent(
+	settingKey: "shellScale" | "balloonScale",
+	legacyKey: string,
+): number {
+	try {
+		const rawSettings = localStorage.getItem("nanai-android-mascot-settings");
+		if (rawSettings) {
+			const parsed = JSON.parse(rawSettings) as Record<string, unknown>;
+			const val = parsed?.[settingKey];
+			if (val !== undefined && val !== null && val !== "") {
+				const n = parseInt(String(val), 10);
+				if (Number.isFinite(n) && n > 0) return n;
+			}
+		}
+		const saved =
+			localStorage.getItem(legacyKey) || localStorage.getItem(settingKey);
+		if (saved) {
+			const n = parseInt(saved, 10);
+			if (Number.isFinite(n) && n > 0) return n;
+		}
+	} catch (_e) {}
+	return 100;
+}
+
 export function renderSubmenuContent({
 	currentSubmenuType,
 	cachedGhosts,
@@ -49,6 +75,8 @@ export function renderSubmenuContent({
 	skipDirectInvoke = false,
 	hasSyncedBalloons = false,
 	hasSyncedShells = false,
+	currentShellScale,
+	currentBalloonScale,
 	dispatchSubmenuAction,
 }: SubmenuRenderOptions) {
 	const container =
@@ -257,6 +285,11 @@ export function renderSubmenuContent({
 		currentSubmenuType === "tools"
 	) {
 		const utilityItems = [
+			{
+				action: "command-palette",
+				label: "コマンドパレット (P)",
+				shortcut: "Ctrl+Shift+P",
+			},
 			{ action: "calendar", label: "カレンダー (C)", shortcut: "Ctrl+D" },
 			{ action: "sspim", label: "SSPメッセンジャ (M)", shortcut: "Ctrl+M" },
 			{ action: "sntp", label: "時刻合わせ (N)", shortcut: "" },
@@ -265,8 +298,10 @@ export function renderSubmenuContent({
 			{ action: "archiveviewer", label: "アーカイブビューワ", shortcut: "" },
 			{ action: "backlog", label: "バックログ/発言履歴", shortcut: "Ctrl+B" },
 			{ action: "updatecheck", label: "本体更新をチェック (U)", shortcut: "" },
+			{ type: "separator" },
 			{ action: "speech-recognition", label: "音声認識", shortcut: "" },
 			{ action: "speech-synthesis", label: "音声合成 (V)", shortcut: "" },
+			{ type: "separator" },
 			{
 				action: "addressbar",
 				label: "アドレスバー (A)",
@@ -278,6 +313,7 @@ export function renderSubmenuContent({
 				label: "フォルダを選択する (S)",
 				shortcut: "Ctrl+F",
 			},
+			{ type: "separator" },
 			{
 				action: "script-log",
 				label: "スクリプトログ (L)",
@@ -290,6 +326,7 @@ export function renderSubmenuContent({
 				shortcut: "Ctrl+Shift+D",
 				isDevOnly: true,
 			},
+			{ type: "separator" },
 			{
 				action: "clear-cache",
 				label: "ゴーストキャッシュ開放 (G)",
@@ -297,12 +334,14 @@ export function renderSubmenuContent({
 			},
 			{ action: "update-fmo", label: "FMOの整理/更新 (E)", shortcut: "" },
 			{ action: "reload-info", label: "動作情報再読み込み (R)", shortcut: "" },
+			{ type: "separator" },
 			{ action: "reload-ghost", label: "ゴースト再読み込み (○)", shortcut: "" },
 			{
 				action: "keep-temporary-ghost",
 				label: "一時起動ゴーストを保持 (K)",
 				shortcut: "Ctrl+K",
 			},
+			{ type: "separator" },
 			{
 				action: "reset-shell-position",
 				label: "シェル位置初期化 (H)",
@@ -333,7 +372,17 @@ export function renderSubmenuContent({
 			}
 		} catch (_) {}
 
+		let lastWasSeparator = true;
 		utilityItems.forEach((item) => {
+			if (item.type === "separator") {
+				if (!lastWasSeparator) {
+					const separator = document.createElement("hr");
+					separator.className = "menu-separator";
+					container.appendChild(separator);
+					lastWasSeparator = true;
+				}
+				return;
+			}
 			if (item.isDevOnly && !isDevMode) return;
 
 			const btn = document.createElement("button");
@@ -346,6 +395,7 @@ export function renderSubmenuContent({
 				}
 			});
 			container.appendChild(btn);
+			lastWasSeparator = false;
 		});
 	} else if (
 		currentSubmenuType === "shell-scale-root" ||
@@ -353,15 +403,10 @@ export function renderSubmenuContent({
 		currentSubmenuType === "ghost-scale-root" ||
 		currentSubmenuType === "ghost-scale"
 	) {
-		let currentScale = 100;
-		try {
-			const saved =
-				localStorage.getItem("nanai_shell_scale") ||
-				localStorage.getItem("shellScale");
-			if (saved) {
-				currentScale = parseInt(saved, 10) || 100;
-			}
-		} catch (_e) {}
+		const currentScale =
+			typeof currentShellScale === "number" && currentShellScale > 0
+				? currentShellScale
+				: readSavedScalePercent("shellScale", "nanai_shell_scale");
 
 		const otherBtn = document.createElement("button");
 		otherBtn.type = "button";
@@ -394,15 +439,10 @@ export function renderSubmenuContent({
 			container.appendChild(btn);
 		});
 	} else if (currentSubmenuType === "balloon-scale") {
-		let currentBalloonScale = 100;
-		try {
-			const saved =
-				localStorage.getItem("nanai_balloon_scale") ||
-				localStorage.getItem("balloonScale");
-			if (saved) {
-				currentBalloonScale = parseInt(saved, 10) || 100;
-			}
-		} catch (_e) {}
+		const resolvedBalloonScale =
+			typeof currentBalloonScale === "number" && currentBalloonScale > 0
+				? currentBalloonScale
+				: readSavedScalePercent("balloonScale", "nanai_balloon_scale");
 
 		const otherBtn = document.createElement("button");
 		otherBtn.type = "button";
@@ -418,9 +458,12 @@ export function renderSubmenuContent({
 		separator.className = "menu-separator";
 		container.appendChild(separator);
 
-		const balloonScales = [200, 150, 125, 100, 75, 50];
+		const balloonScales = [
+			300, 275, 250, 225, 200, 175, 166, 150, 133, 125, 100, 80, 75, 66, 50, 33,
+			25, 20,
+		];
 		balloonScales.forEach((pct) => {
-			const isCurrent = pct === currentBalloonScale;
+			const isCurrent = pct === resolvedBalloonScale;
 			const btn = document.createElement("button");
 			btn.type = "button";
 			btn.className = `menu-item${isCurrent ? " is-current" : ""}`;
@@ -439,6 +482,7 @@ export function renderSubmenuContent({
 		const settingsItems = [
 			{ action: "settings-main", label: "本体設定...(P)" },
 			{ action: "settings-ghost", label: "ゴーストごとの設定...(G)" },
+			{ action: "check-app-update", label: "NAM本体の更新確認..." },
 			{ type: "separator" },
 			{
 				action: "window-mode-all",

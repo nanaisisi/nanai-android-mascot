@@ -362,6 +362,7 @@ export function setupWindowGestures(
 						finalScale: +(newScale * currentDpiScale).toFixed(4),
 					});
 					void emit("request-balloon-scale-change", {
+						scopeId,
 						userScale: newScale,
 					});
 					lastTouchTapTime = 0;
@@ -422,6 +423,7 @@ export function setupWindowGestures(
 						finalScale: +(finalScale * currentDpiScale).toFixed(4),
 					});
 					void emit("request-balloon-scale-change", {
+						scopeId,
 						userScale: finalScale,
 					});
 				}

@@ -20,8 +20,6 @@ import {
 	sendAppNotification,
 	showAppMessageDialog,
 	startDraggingWindow,
-	triggerNotificationHaptic,
-	triggerSelectionHaptic,
 } from "../ui/ts/core/tauri-helper.js";
 
 test("convertFileSrc covers empty path, Tauri available, protocol startsWith branches, and fallback normalization", async () => {
@@ -264,8 +262,6 @@ test("plugin wrapper helpers fallback safely in non-Tauri environments", async (
 		assert.equal(copied, "hello");
 
 		assert.equal(await sendAppNotification("title", "body"), false);
-		await triggerNotificationHaptic("success");
-		await triggerSelectionHaptic();
 	} finally {
 		globalThis.confirm = origConfirm;
 		globalThis.alert = origAlert;

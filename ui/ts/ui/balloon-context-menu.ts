@@ -8,8 +8,6 @@ import {
 	emit,
 	invoke,
 	isTauriAvailable,
-	triggerHapticFeedback,
-	triggerNotificationHaptic,
 } from "../core/tauri-helper.js";
 
 export interface BalloonContextMenuOptions {
@@ -32,7 +30,6 @@ export async function showBalloonContextMenu({
 	console.log(
 		`👉 show_balloon_context_menu called: x=${x}, y=${y}, screenX=${screenX}, screenY=${screenY}, scope=Some(${scopeId})`,
 	);
-	void triggerHapticFeedback("light");
 	let nativeMenuSuccess = false;
 
 	if (isTauriAvailable()) {
@@ -150,9 +147,7 @@ export async function showBalloonContextMenu({
 				const textEl = document.querySelector(selector) as HTMLElement | null;
 				const text = (textEl?.textContent || "").trim();
 				if (text) {
-					void copyTextToClipboard(text).then((ok) => {
-						if (ok) void triggerNotificationHaptic("success");
-					});
+					void copyTextToClipboard(text);
 				}
 				return;
 			}

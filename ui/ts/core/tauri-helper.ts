@@ -729,6 +729,47 @@ export async function restartApplication(): Promise<void> {
 	});
 }
 
+/**
+ * ファイル保存ダイアログ（tauri-plugin-dialog）とファイル書き込み（tauri-plugin-fs）でテキストを保存する。
+ * 非 Tauri 環境ではブラウザ Blob ダウンロードへフォールバックする。
+ */
+export async function saveTextFileWithDialog(
+	defaultFileName: string,
+	content: string,
+): Promise<boolean> {
+	if (isTauriAvailable()) {
+		try {
+			const { save } = await import("@tauri-apps/plugin-dialog");
+			const targetPath = await save({
+				defaultPath: defaultFileName,
+				filters: [{ name: "Text", extensions: ["txt", "log", "json"] }],
+			});
+			if (!targetPath) return false;
+			const { writeTextFile } = await import("@tauri-apps/plugin-fs");
+			await writeTextFile(targetPath, content);
+			return true;
+		} catch (err) {
+			console.warn("saveTextFileWithDialog plugin fallback:", err);
+		}
+	}
+	if (
+		typeof document !== "undefined" &&
+		typeof Blob !== "undefined" &&
+		typeof URL !== "undefined" &&
+		typeof URL.createObjectURL === "function"
+	) {
+		const blob = new Blob([content], { type: "text/plain" });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = defaultFileName;
+		a.click();
+		URL.revokeObjectURL(url);
+		return true;
+	}
+	return false;
+}
+
 if (
 	isTauriAvailable() &&
 	!isOverlayIpcAvailable() &&

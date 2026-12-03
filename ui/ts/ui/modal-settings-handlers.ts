@@ -12,6 +12,7 @@ import {
 	isAndroidMobile,
 	isTauriAvailable,
 	restartApplication,
+	saveTextFileWithDialog,
 } from "../core/tauri-helper.js";
 import {
 	getSurfaceDisplayName,
@@ -626,13 +627,10 @@ export class ModalSettingsHandlers {
 		document.getElementById("export-logs")?.addEventListener("click", () => {
 			const output = document.getElementById("log-output");
 			const text = output?.textContent || "";
-			const blob = new Blob([text], { type: "text/plain" });
-			const url = URL.createObjectURL(blob);
-			const a = document.createElement("a");
-			a.href = url;
-			a.download = `nanai-android-mascot-debug-${Date.now()}.txt`;
-			a.click();
-			URL.revokeObjectURL(url);
+			void saveTextFileWithDialog(
+				`nanai-android-mascot-debug-${Date.now()}.txt`,
+				text,
+			);
 		});
 	}
 

@@ -14,7 +14,7 @@ Nanai Android Mascot における「SSP 互換右クリックメニュー（オ�
 - **主要実装ファイル**:
   - `../../../ui/menu-iframe.html`: 伺か標準階層メニュー独立UI（iframe隔離）
   - `ui/css/context-menu.css`, `ui/css/submenu-window.css`: レトロ＋モダン融合のメニュー装飾
-  - `../../../ui/ts/ui/submenu.ts`: 独立サブメニュー制御
+  - `../../../ui/ts/ui/menu/submenu.ts`: 独立サブメニュー制御
   - `../../../ui/ts/core/app-actions.ts`: シェル・バルーン倍率変倍およびアクション処理
 
 ---

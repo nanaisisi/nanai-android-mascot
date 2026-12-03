@@ -8,11 +8,11 @@
 
 | 役割 | ファイル | 説明 |
 | :--- | :--- | :--- |
-| 初期設定テンプレート | [config.initial.toml](../../../config.initial.toml) | 全環境共通の既定値を定義する読み取り専用ベースの TOML |
+| 初期設定テンプレート | [config.initial.toml](../../../../config.initial.toml) | 全環境共通の既定値を定義する読み取り専用ベースの TOML |
 | ローカル設定・状態ファイル | `config.local.toml` | 実行環境ごとの上書き設定および直近ゴースト履歴を保持 |
-| バックエンドコマンド | [config.rs](../../../src-tauri/src/commands/config.rs) | `get_app_config`, `record_ghost_loaded`, `set_user_data_root`（移行対象） |
-| パス解決 | [paths.rs](../../../src-tauri/src/common/paths.rs) | `resolve_asset_path` による設定ファイル探索とフォールバック |
-| フロントエンド連携 | [config.ts](../../../ui/ts/core/config.ts) | `loadAppConfig()` で起動時に `get_app_config` を呼び出し `AppConfig` へ反映 |
+| バックエンドコマンド | [config.rs](../../../../src-tauri/src/commands/config.rs) | `get_app_config`, `record_ghost_loaded`, `set_user_data_root`（移行対象） |
+| パス解決 | [paths.rs](../../../../src-tauri/src/common/paths.rs) | `resolve_asset_path` による設定ファイル探索とフォールバック |
+| フロントエンド連携 | [config.ts](../../../../ui/ts/core/config.ts) | `loadAppConfig()` で起動時に `get_app_config` を呼び出し `AppConfig` へ反映 |
 
 ---
 
@@ -20,11 +20,11 @@
 
 ### 2.1 起動時ロードとマージ (`get_app_config`)
 
-1. [config.rs](../../../src-tauri/src/commands/config.rs) が `resolve_asset_path("config.initial.toml", &app_handle)` および `resolve_asset_path("config.local.toml", &app_handle)` でパスを解決する。
+1. [config.rs](../../../../src-tauri/src/commands/config.rs) が `resolve_asset_path("config.initial.toml", &app_handle)` および `resolve_asset_path("config.local.toml", &app_handle)` でパスを解決する。
 2. `config.initial.toml` をパースしてベースとなる TOML テーブルを構築する。
 3. `config.local.toml` が存在しない場合は、`config.initial.toml` の内容をそのままコピーして `config.local.toml` を自動生成する。
 4. `config.local.toml` が存在する場合はパースし、ベーステーブルへマージする（同名のトップレベルテーブル同士はサブキー単位で上書きマージされる）。
-5. マージ結果を JSON に変換してフロントエンド（[config.ts](../../../ui/ts/core/config.ts) の `loadAppConfig()`）へ返す。
+5. マージ結果を JSON に変換してフロントエンド（[config.ts](../../../../ui/ts/core/config.ts) の `loadAppConfig()`）へ返す。
 
 ### 2.2 状態の書き戻し (`record_ghost_loaded`)
 

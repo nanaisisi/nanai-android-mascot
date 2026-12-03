@@ -1,4 +1,4 @@
-> **[アーカイブ / 履歴文書]** 本ドキュメントは過去フェーズの検討事項・ロードマップ記録です。現在の全体ロードマップは [implementation-roadmap.md](../../developer/implementation-roadmap.md) を参照してください。
+> **[アーカイブ / 履歴文書]** 本ドキュメントは過去フェーズの検討事項・ロードマップ記録です。現在の全体ロードマップは [implementation-roadmap.md](../../developer/roadmap/implementation-roadmap.md) を参照してください。
 
 # 今後の開発における検討事項・仕様化ロードマップ
 

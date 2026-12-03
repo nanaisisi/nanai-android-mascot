@@ -8,12 +8,12 @@
 
 | 段階 | 名称 | 主な目的・スコープ | 詳細・関連ドキュメント |
 | :--- | :--- | :--- | :--- |
-| Phase 1 | ドキュメント整理・トピックハブ構築（先行） | 散在した仕様・検討書の再分類、センシティブ文書の分離、`index.md` 目次作成、`docs/README.md` 刷新 | [documentation-reclassification-plan.md](./documentation-reclassification-plan.md), [README.md](../../README.md) |
+| Phase 1 | ドキュメント整理・トピックハブ構築（先行） | 散在した仕様・検討書の再分類、センシティブ文書の分離、`index.md` 目次作成、`docs/README.md` 刷新 | [documentation-reclassification-plan.md](./documentation-reclassification-plan.md), [README.md](../../../README.md) |
 | Phase 2 | 当面のもろもろの実装 | 配布・アップデーター・マルチドライブ・ライセンス表示・状態保存（`#283`, `#282`, `#270`）など直近の基盤仕上げ | [near-term-implementation-plan.md](./near-term-implementation-plan.md) |
-| Phase 3 | リンター対応・構造整理 | `deslop-please` 許容リスト削減、`cargo-coupling` 品質維持、循環依存解消、未使用コード整理、`#251` パッチ解消目標 | [deferred-implementation-plan.md](./deferred-implementation-plan.md), [strict-code-verification-system.md](./strict-code-verification-system.md) |
-| Phase 4 | 実機検証・品質保証 (QA) | Windows 実動作、Android 実機／エミュレータ（オーバーレイ・ForegroundService・R8 難読化・SD カード移動・SAF）の検証 | [deferred-implementation-plan.md](./deferred-implementation-plan.md), [packaging-and-release.md](./packaging-and-release.md) |
-| Phase 5 | 配布・公開・将来的なストア対応 | GitHub Secrets 運用、ユーザー向けガイド更新、将来的な商用署名・ストア対応 | [deferred-implementation-plan.md](./deferred-implementation-plan.md), [distribution-strategy.md](./distribution-strategy.md), [app-updater.md](./app-updater.md) |
-| Phase 6 | 規格対応の推進（長期・数か月単位） | UKADOC / SSP 互換仕様の未実装・不具合解消（`#284`, `#250`, `#248`, `#244`）を継続的に消化 | [deferred-implementation-plan.md](./deferred-implementation-plan.md), [spec-implementation-and-assurance-plan.md](./planning/spec-implementation-and-assurance-plan.md) |
+| Phase 3 | リンター対応・構造整理 | `deslop-please` 許容リスト削減、`cargo-coupling` 品質維持、循環依存解消、未使用コード整理、`#251` パッチ解消目標 | [deferred-implementation-plan.md](./deferred-implementation-plan.md), [strict-code-verification-system.md](../release-and-ops/strict-code-verification-system.md) |
+| Phase 4 | 実機検証・品質保証 (QA) | Windows 実動作、Android 実機／エミュレータ（オーバーレイ・ForegroundService・R8 難読化・SD カード移動・SAF）の検証 | [deferred-implementation-plan.md](./deferred-implementation-plan.md), [packaging-and-release.md](../release-and-ops/packaging-and-release.md) |
+| Phase 5 | 配布・公開・将来的なストア対応 | GitHub Secrets 運用、ユーザー向けガイド更新、将来的な商用署名・ストア対応 | [deferred-implementation-plan.md](./deferred-implementation-plan.md), [distribution-strategy.md](../release-and-ops/distribution-strategy.md), [app-updater.md](../release-and-ops/app-updater.md) |
+| Phase 6 | 規格対応の推進（長期・数か月単位） | UKADOC / SSP 互換仕様の未実装・不具合解消（`#284`, `#250`, `#248`, `#244`）を継続的に消化 | [deferred-implementation-plan.md](./deferred-implementation-plan.md), [spec-implementation-and-assurance-plan.md](../planning/spec-implementation-and-assurance-plan.md) |
 
 ---
 

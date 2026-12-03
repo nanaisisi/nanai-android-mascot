@@ -1,4 +1,4 @@
-> **[アーカイブ / 履歴文書]** 本ドキュメントは初期開発時の TODO 記録です。現在の開発ロードマップおよび最新タスクは [implementation-roadmap.md](../../developer/implementation-roadmap.md)・[near-term-implementation-plan.md](../../developer/near-term-implementation-plan.md) を参照してください。
+> **[アーカイブ / 履歴文書]** 本ドキュメントは初期開発時の TODO 記録です。現在の開発ロードマップおよび最新タスクは [implementation-roadmap.md](../../developer/roadmap/implementation-roadmap.md)・[near-term-implementation-plan.md](../../developer/roadmap/near-term-implementation-plan.md) を参照してください。
 
 # Nanai Android Mascot - 開発 TODO
 

@@ -52,7 +52,7 @@ export function runListAndComparisonAudit(): void {
 	const fixedComparisonDocs = [
 		"docs/spec/SUMMARY.md",
 		"docs/spec/ukadoc-and-ssp-master-comparison.md",
-		"docs/doc/developer/strict-code-verification-system.md",
+		"docs/doc/developer/release-and-ops/strict-code-verification-system.md",
 	];
 	const complianceDocs = walkMarkdownFiles("docs/doc/compliance", () => true);
 	const sspImplDocs = walkMarkdownFiles("docs/doc/ssp-spec", (_rel, name) =>
@@ -150,7 +150,7 @@ export function runListAndComparisonAudit(): void {
 
 	const implRefSourceDocs = [
 		"docs/spec/ukadoc-and-ssp-master-comparison.md",
-		"docs/doc/developer/strict-code-verification-system.md",
+		"docs/doc/developer/release-and-ops/strict-code-verification-system.md",
 		...specReadmeFiles,
 		...descriptIndexFiles,
 		...complianceDocs,

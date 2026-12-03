@@ -30,7 +30,7 @@ encoding_rs = { workspace = true }
 [dependencies]
 tauri = { workspace = true, features = ["tray-icon", "devtools"] }
 specta = { workspace = true, features = ["derive", "function"] }
-tauri-plugin-opener = "2"
+tauri-plugin-opener = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 encoding_rs = { workspace = true, features = ["std"] }
@@ -53,7 +53,7 @@ parking_lot = { workspace = true }
 sys-locale = { workspace = true }
 thiserror = { workspace = true }
 anyhow = { workspace = true }
-tauri-plugin-dialog = "2"
+tauri-plugin-dialog = { workspace = true }
 image = { workspace = true }
 clap = { version = "4.6.10", features = ["derive"] }
 tauri-plugin-fs = "2"

@@ -62,7 +62,7 @@ describe("SakuraScriptPlayer Balloon Display Integration", () => {
 		// 2. Process TextAppend for scope 1 (kero)
 		playerInternal.appendTextToBalloon(mockApp, 1, "Hello Kero");
 		assert.equal(keroDisplayOrSlotStyle(keroBalloonDisplay), "block");
-		assert.equal(keroSlot.style.display, "block");
+		assert.equal(keroSlot.style.display, "flex");
 		assert.ok(keroBalloonText.textContent.includes("Hello Kero"));
 
 		// 3. Clear balloon

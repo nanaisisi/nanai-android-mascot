@@ -1,4 +1,4 @@
-import thirdPartyData from "../generated/third-party-licenses.json" with {
+import thirdPartyData from "../../generated/third-party-licenses.json" with {
 	type: "json",
 };
 

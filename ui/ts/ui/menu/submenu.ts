@@ -3,24 +3,24 @@
  * @brief 独立サブメニューウィンドウ制御のメインエントリポイント
  */
 
-import { AppConfig } from "../core/config.js";
+import { AppConfig } from "../../core/config.js";
 import {
 	emit,
 	invoke,
 	isTauriAvailable,
 	listen,
-} from "../core/tauri-helper.js";
-import type { SubmenuSyncStatePatch } from "./context-menu-sync.js";
+} from "../../core/tauri-helper.js";
 import type {
 	BalloonMenuItem,
 	DressupMenuPayload,
 	RecentGhostInput,
-} from "./renderers/menu-balloon-dressup-renderer.js";
+} from "../renderers/menu-balloon-dressup-renderer.js";
 import type {
 	MenuGhostInput,
 	MenuGhostItem,
 	MenuShellInput,
-} from "./renderers/menu-ghost-shell-renderer.js";
+} from "../renderers/menu-ghost-shell-renderer.js";
+import type { SubmenuSyncStatePatch } from "./context-menu-sync.js";
 import {
 	type PluginMenuItem,
 	renderSubmenuContent,

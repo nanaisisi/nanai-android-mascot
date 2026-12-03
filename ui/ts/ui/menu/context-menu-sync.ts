@@ -1,16 +1,16 @@
-import { isTauriAvailable, listen } from "../core/tauri-helper.js";
-import type { MenuDispatcher } from "./menu-dispatcher.js";
-import type { MenuSubmenuRenderer } from "./menu-submenu-renderer.js";
+import { isTauriAvailable, listen } from "../../core/tauri-helper.js";
 import type {
 	BalloonMenuItem,
 	DressupMenuPayload,
 	RecentGhostInput,
-} from "./renderers/menu-balloon-dressup-renderer.js";
+} from "../renderers/menu-balloon-dressup-renderer.js";
 import type {
 	MenuGhostInput,
 	MenuGhostItem,
 	MenuShellInput,
-} from "./renderers/menu-ghost-shell-renderer.js";
+} from "../renderers/menu-ghost-shell-renderer.js";
+import type { MenuDispatcher } from "./menu-dispatcher.js";
+import type { MenuSubmenuRenderer } from "./menu-submenu-renderer.js";
 import type { PluginMenuItem } from "./submenu-renderer.js";
 
 export interface SubmenuSyncStatePatch {

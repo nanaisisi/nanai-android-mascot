@@ -3,24 +3,24 @@
  * @brief コンテキストメニューの各サブメニュー描画を統合するメインクラス
  */
 
-import type { MenuDispatcher } from "./menu-dispatcher.js";
 import {
 	type BalloonMenuItem,
 	type DressupMenuPayload,
 	menuBalloonDressupRenderer,
 	type RecentGhostInput,
-} from "./renderers/menu-balloon-dressup-renderer.js";
-import { menuCaptionRenderer } from "./renderers/menu-caption-renderer.js";
+} from "../renderers/menu-balloon-dressup-renderer.js";
+import { menuCaptionRenderer } from "../renderers/menu-caption-renderer.js";
 import {
 	type MenuGhostInput,
 	type MenuGhostItem,
 	type MenuShellInput,
 	menuGhostShellRenderer,
-} from "./renderers/menu-ghost-shell-renderer.js";
+} from "../renderers/menu-ghost-shell-renderer.js";
 import {
 	type MenuShellItem,
 	menuThemeRenderer,
-} from "./renderers/menu-theme-renderer.js";
+} from "../renderers/menu-theme-renderer.js";
+import type { MenuDispatcher } from "./menu-dispatcher.js";
 
 export class MenuSubmenuRenderer {
 	dispatcher: Pick<MenuDispatcher, "dispatchAction">;

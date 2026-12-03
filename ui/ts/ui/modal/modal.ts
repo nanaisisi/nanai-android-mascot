@@ -1,12 +1,12 @@
-import { invoke, isTauriAvailable } from "../core/tauri-helper.js";
+import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
+import type {
+	AppModalTarget,
+	ModalManagerHost,
+} from "../templates/modal-types.js";
 import { ModalGhostHandlers } from "./modal-ghost-handlers.js";
 import { setupLicenseModalListeners } from "./modal-license.js";
 import { ModalSettingsHandlers } from "./modal-settings-handlers.js";
 import { modalTemplates } from "./modal-templates.js";
-import type {
-	AppModalTarget,
-	ModalManagerHost,
-} from "./templates/modal-types.js";
 
 export type { AppModalTarget, ModalManagerHost };
 

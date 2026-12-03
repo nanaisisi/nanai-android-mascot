@@ -31,9 +31,9 @@ globalThis.document = {
 	body: { classList: { add() {}, remove() {} } as unknown as DOMTokenList },
 } as unknown as Document;
 
-const { MenuDispatcher } = await import("../ui/ts/ui/menu-dispatcher.js");
+const { MenuDispatcher } = await import("../ui/ts/ui/menu/menu-dispatcher.js");
 const { MenuSubmenuRenderer } = await import(
-	"../ui/ts/ui/menu-submenu-renderer.js"
+	"../ui/ts/ui/menu/menu-submenu-renderer.js"
 );
 
 test("MenuSubmenuRenderer covers all rendering methods and theme applications", () => {

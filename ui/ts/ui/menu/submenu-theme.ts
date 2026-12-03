@@ -3,11 +3,11 @@
  * @brief シェルの descript.txt 由来のカスタムメニュー配色・背景ビットマップテーマ適用および画像プリロードモジュール
  */
 
-import { assetCache, type CacheCategory } from "../core/asset-cache.js";
+import { assetCache, type CacheCategory } from "../../core/asset-cache.js";
 import {
 	type MenuShellItem,
 	mergeShioriMenuTheme,
-} from "./renderers/menu-theme-renderer.js";
+} from "../renderers/menu-theme-renderer.js";
 
 let applySubmenuThemeSeq = 0;
 const lastSubmenuShellKeyByCategory = new Map<string, string | null>();

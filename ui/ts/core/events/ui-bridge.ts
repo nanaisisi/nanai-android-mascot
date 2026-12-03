@@ -73,7 +73,6 @@ export async function requestBalloonContextMenu(
 				y: menuY,
 			},
 			scope_id: req.scopeId,
-			scopeId: req.scopeId,
 			x: menuX,
 			y: menuY,
 		}).catch(() => {});

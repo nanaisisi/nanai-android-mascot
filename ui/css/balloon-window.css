@@ -11,6 +11,8 @@ body {
 	background: transparent;
 	overflow: hidden;
 	overscroll-behavior: none;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 	user-select: none;
 	-webkit-user-select: none;
 }
@@ -27,7 +29,7 @@ body {
 }
 
 html[data-overlay="1"] .balloon-window-container {
-	padding: 2px;
+	padding: 4px;
 }
 
 .balloon {

@@ -29,7 +29,28 @@ let appliedSide: BalloonSide = "auto";
 let currentSide: BalloonSide = "auto";
 let applyingKey: string | null = null;
 let currentDpiScale = 1;
-let currentUserScale = 1;
+let currentUserScale = (() => {
+	try {
+		const rawScale = localStorage.getItem("nanai_balloon_scale");
+		if (rawScale) {
+			const pct = Number.parseFloat(rawScale);
+			if (Number.isFinite(pct) && pct > 0) {
+				return pct > 10 ? pct / 100 : pct;
+			}
+		}
+		const rawSettings = localStorage.getItem("nanai-android-mascot-settings");
+		if (rawSettings) {
+			const parsed = JSON.parse(rawSettings) as {
+				balloonScale?: string | number;
+			};
+			const pct = Number.parseFloat(String(parsed?.balloonScale ?? ""));
+			if (Number.isFinite(pct) && pct > 0) {
+				return pct > 10 ? pct / 100 : pct;
+			}
+		}
+	} catch (_e) {}
+	return 1;
+})();
 let _isBalloonDontMove = false;
 
 function isValidBalloonSide(side: unknown): side is BalloonSide {

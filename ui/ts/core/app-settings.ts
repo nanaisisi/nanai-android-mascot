@@ -15,10 +15,22 @@ export function applyCharacterScaleToDom(
 	explicitScalePercent?: number,
 ): void {
 	if (typeof document === "undefined") return;
+	const readFallbackScale = (key: string): string | null => {
+		try {
+			const val = localStorage.getItem(key);
+			return val && val.trim().length > 0 ? val.trim() : null;
+		} catch (_e) {
+			return null;
+		}
+	};
 	const scalePercent =
 		explicitScalePercent ??
 		(parseInt(
-			String((app.settings?.shellScale as string | number) ?? "100"),
+			String(
+				(app.settings?.shellScale as string | number | undefined) ??
+					readFallbackScale("nanai_shell_scale") ??
+					"100",
+			),
 			10,
 		) ||
 			100);
@@ -78,12 +90,33 @@ export const settingsMethods = {
 			this as unknown as import("../../main.js").NanaiAndroidMascotApp;
 		try {
 			const saved = localStorage.getItem("nanai-android-mascot-settings");
+			let parsed: Record<string, unknown> | null = null;
 			if (saved) {
-				const parsed = JSON.parse(saved) as Record<string, unknown>;
+				parsed = JSON.parse(saved) as Record<string, unknown>;
 				app.settings = {
 					...app.settings,
 					...parsed,
 				};
+			}
+			if (parsed?.shellScale === undefined) {
+				const fallbackShellScale = localStorage.getItem("nanai_shell_scale");
+				if (fallbackShellScale) {
+					app.settings = {
+						...app.settings,
+						shellScale: fallbackShellScale,
+					};
+				}
+			}
+			if (parsed?.balloonScale === undefined) {
+				const fallbackBalloonScale = localStorage.getItem(
+					"nanai_balloon_scale",
+				);
+				if (fallbackBalloonScale) {
+					app.settings = {
+						...app.settings,
+						balloonScale: fallbackBalloonScale,
+					};
+				}
 			}
 		} catch (_error) {
 			// 設定未保存またはパース失敗時はデフォルト維持
@@ -107,6 +140,21 @@ export const settingsMethods = {
 				devModeEnabled: true,
 				showCollisionArea: false,
 			};
+		}
+	},
+
+	saveSettings() {
+		const app =
+			this as unknown as import("../../main.js").NanaiAndroidMascotApp;
+		try {
+			if (typeof localStorage !== "undefined" && app.settings) {
+				localStorage.setItem(
+					"nanai-android-mascot-settings",
+					JSON.stringify(app.settings),
+				);
+			}
+		} catch (_error) {
+			// ストレージ保存失敗時は無視
 		}
 	},
 

@@ -122,9 +122,9 @@ cargo tauri android dev
 
 ## 4. コードカバレッジ計測 (`cargo llvm-cov`) の注意事項
 
-本プロジェクトでは開発プロファイル（`[profile.dev]`）で高速化のため **Cranelift** (`codegen-backend = "cranelift"`) を `../../../.cargo/config.toml` に設定しています。
+ローカルの `.cargo/config.toml` で開発プロファイル（`[profile.dev]`）に **Cranelift** (`codegen-backend = "cranelift"`) を設定している環境では、LLVM 固有のカバレッジ計測オプション（`-Cinstrument-coverage`）を使用する `cargo llvm-cov` 実行時に競合エラーが発生する場合があります。
 
-そのため、LLVM 固有のカバレッジ計測オプション（`-Cinstrument-coverage`）を使用する `cargo llvm-cov` 実行時に Cranelift との競合エラーが発生する場合があります。
+また、Windows x64 環境で自クレートのみ `cranelift`、依存クレート（`package."*"`）を `llvm` とする混在構成は Rust ABI 不整合（[dpi-patch-spec.md](../specs/dpi-patch-spec.md) 参照）を起こすため避け、標準では `llvm` 統一を推奨します。
 
 ### 諸設定を回避するカバレッジツール実行方式
 

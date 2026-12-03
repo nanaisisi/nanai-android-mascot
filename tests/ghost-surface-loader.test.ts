@@ -8,7 +8,7 @@ import {
 	type GhostSurfaceLoaderHost,
 	ghostSurfaceLoaderMethods,
 	SURFACE_ASSET_CACHE_LIMIT,
-} from "../ui/ts/surface/ghost-surface-loader.js";
+} from "../ui/ts/surface/ghost-surface/ghost-surface-loader.js";
 
 test("loadSurfaceAsset evicts rejected promises so subsequent loads retry", async () => {
 	const g = globalThis as unknown as Record<string, unknown>;

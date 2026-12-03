@@ -900,7 +900,7 @@ test("balloon-window reloads balloon images when balloonId or side changes under
 test("parseValidRect validrect.right=0 fallback and applyCommunicateBoxProperties overflow guards", async () => {
 	const env = setupBalloonMockEnvironment();
 	const { parseValidRect } = await import(
-		"../ui/ts/core/actions/balloon-theme-dom.js"
+		"../ui/ts/core/actions/balloon-theme/balloon-theme-dom.js"
 	);
 	const { applyBalloonDescript } = await import(
 		"../ui/ts/ghost/balloon-window/theme.js"

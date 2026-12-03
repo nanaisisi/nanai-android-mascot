@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { emit, invoke, isTauriAvailable } from "../tauri-helper.js";
+import { emit, invoke, isTauriAvailable } from "../../tauri-helper.js";
 import {
 	BALLOON_SCALE_MAP,
 	MAX_BALLOON_SCALE,

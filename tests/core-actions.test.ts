@@ -203,7 +203,7 @@ test("networkActions test", () => {
 
 test("setBalloonThemeImpl applies natural image dimensions to inline balloon CSS vars", async () => {
 	const { setBalloonThemeImpl } = await import(
-		"../ui/ts/core/actions/balloon-theme-apply.js"
+		"../ui/ts/core/actions/balloon-theme/balloon-theme-apply.js"
 	);
 	const origImage = globalThis.Image;
 	const origWindow = (globalThis as { window?: unknown }).window;

@@ -5,7 +5,7 @@
 import { applyAssetProperties } from "../../core/actions/balloon-descript/assets.js";
 import { applyFontProperties } from "../../core/actions/balloon-descript/font.js";
 import { applyLayoutProperties } from "../../core/actions/balloon-descript/layout.js";
-import { parseValidRect } from "../../core/actions/balloon-theme-dom.js";
+import { parseValidRect } from "../../core/actions/balloon-theme/balloon-theme-dom.js";
 import {
 	invoke,
 	isOverlayWindow,

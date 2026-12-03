@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
 	computeValidRectLayout,
 	parseValidRect,
-} from "../ui/ts/core/actions/balloon-theme-dom";
+} from "../ui/ts/core/actions/balloon-theme/balloon-theme-dom";
 import {
 	parseErrorReason as parseInstallErrorReason,
 	parseInstallErrorReasonFallback,

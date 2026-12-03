@@ -23,8 +23,6 @@ shallow-module nanai_android_mascot_lib::commands::shell
 wide-directory cpp/yaya-shiori/tinyxml2/docs/search/
 wide-directory tests/
 wide-directory ui/ts/core/
-wide-directory ui/ts/core/actions/
 wide-directory ui/ts/ghost/
 wide-directory ui/ts/ghost/command-handler/
-wide-directory ui/ts/surface/
 wide-directory ui/ts/ui/

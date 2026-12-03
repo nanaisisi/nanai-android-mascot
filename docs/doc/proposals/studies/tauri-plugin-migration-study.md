@@ -128,10 +128,9 @@
 - **フェーズ 3 前半で実施した内容**:
   - `crates/tauri-plugin-android-overlay` をワークスペースクレートとして新設。
   - `commands/android.rs` にあった `jni` / `ndk_context` 直接呼び出しを撤去し、`AndroidOverlayExt` 経由で Kotlin `AndroidOverlayPlugin`（`@TauriPlugin` / `@Command`）+ `MainActivity` `OverlayHostBridge` へ移行。
-- **残課題（フェーズ 3 後半の検討事項）**:
-  - **Service 側独立 WebView (`invoke/android_overlay_ipc.rs`) の整理**:
-    - 現状 `NanaiForegroundService`（Android `Service`）上の WebView は Tauri の `Plugin`（`Activity` に紐づく）配下にないため、`android_overlay_ipc.rs` が双方向 JNI ブリッジを担当している。
-    - 今後、Service 側のイベント配信（例：`character-scale-changed` の全オーバーレイ WebView への通知や `save_balloon_offset_from_position` の処理）を増やす際は、Kotlin 側の `OverlayHostBridge` または `NanaiForegroundService` 向けイベント転送 API を `tauri-plugin-android-overlay` 側へ集約し、Rust 側の生 JNI 記述をさらに削減できるか検討する。
+- **フェーズ 3 後半で実施した内容（Service 側独立 WebView `invoke/android_overlay_ipc.rs` の整理）**:
+  - `tauri-plugin-android-overlay`（`OverlayHostBridge` / `AndroidOverlayExt`）へ Service 側操作（メニュー／サブメニュー／バルーン／サブキャラ／オーバーレイ非表示・終了）と `dispatch_overlay_event` を集約し、`android_overlay_ipc.rs` に残っていた Rust → Kotlin 間の生 JNI 呼び出し（`call_service_*` 群・`emit_overlay_event` の直呼び）を撤去した。
+  - Service 内 WebView からの非同期コールバック入口（`nativeOverlayInvoke` / `nativeOverlayLoadAsset` / `resolveOverlayIpc`）のみ最小限の JNI 入口として残置している。
 
 ### 5.2 プラグイン化を推奨しない領域: SHIORI / SSTP / サーフェス合成
 
@@ -149,10 +148,10 @@
    - [x] `tauri-plugin-log` を導入し、`common/logging.rs` と `frontend_log.rs` を統合する。
    - [x] `tauri-plugin-deep-link` を導入し、`commands/web.rs` の URI 処理を統合する。
    - [x] `tauri-plugin-single-instance` を導入する（`--bootunlock` 無効時のみ登録し、`fmo.rs` の SSP 互換 Mutex は維持）。
-3. **フェーズ 3（中期・Android 強化時）**: ネイティブ境界のプラグイン化（**前半実施済み / 実機未検証**）
+3. **フェーズ 3（中期・Android 強化時）**: ネイティブ境界のプラグイン化（**実装済み / 実機未検証**）
    - [x] `commands/android.rs` を `crates/tauri-plugin-android-overlay`（`AndroidOverlayPlugin.kt` + `MainActivity` `OverlayHostBridge`）へ移行する。
+   - [x] `invoke/android_overlay_ipc.rs` の Service 側操作・イベント配信を `tauri-plugin-android-overlay` 側ブリッジへ統合する。
    - [ ] Android 実機 / エミュレータで `tauri-plugin-android-overlay` の全コマンド動作を検証する。
-   - [ ] `invoke/android_overlay_ipc.rs` の Service 側イベント配信・オフセット保存を整理し、必要分をプラグイン側ブリッジへ統合する。
 4. **フェーズ 4（第 2 陣・機能拡張時）**: UX 向上プラグインの段階導入（**基盤配線・一部利用実装済み**）
    - [x] `tauri-plugin-clipboard-manager` を導入し、スクリプトログコピー等を安定化する。
    - [x] `tauri-plugin-autostart` / `tauri-plugin-notification` / `tauri-plugin-haptics` のプラグイン基盤と Capabilities を導入する（UI 設定トグルや触覚イベント接続は機能拡張時に順次接続）。

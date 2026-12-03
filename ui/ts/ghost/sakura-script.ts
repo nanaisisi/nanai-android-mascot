@@ -269,6 +269,20 @@ export class SakuraScriptPlayer {
 					void invoke("show_subchar_window", { scopeId: scope }).catch(
 						() => {},
 					);
+					if (
+						scope >= 2 &&
+						app?.ghostController &&
+						!app.ghostController.currentSurfaces?.has(scope)
+					) {
+						const defaultSurf =
+							app.surfaceManager?.resolveDefaultSurfaceId?.(
+								scope,
+								app.ghostController.currentGhost,
+							) ?? -1;
+						if (defaultSurf >= 0 && app.ghostController.updateSurface) {
+							void app.ghostController.updateSurface(defaultSurf, scope);
+						}
+					}
 				}
 				break;
 			}
@@ -485,7 +499,7 @@ export class SakuraScriptPlayer {
 				).loadSkinImages(themeName, scope, "auto", balloonId),
 			)
 				.then((bgImage) => {
-					if (bgImage && isSinglePageUi()) {
+					if (bgImage && isSinglePageUi() && !isOverlayWindow()) {
 						const cssUrl = `url("${bgImage}")`;
 						if (dispEl?.style) {
 							dispEl.style.setProperty?.("--balloon-bg-image", cssUrl);
@@ -495,22 +509,13 @@ export class SakuraScriptPlayer {
 									: null;
 							inner?.style?.setProperty?.("--balloon-bg-image", cssUrl);
 						}
-						if (
-							scope === 0 &&
-							typeof document !== "undefined" &&
-							document.documentElement
-						) {
-							document.documentElement.style?.setProperty?.(
-								"--balloon-bg-image",
-								cssUrl,
-							);
-						}
-						applyBalloonImageDimensions(bgImage, dispEl, scope === 0);
+						applyBalloonImageDimensions(bgImage, dispEl, false);
 					}
 				})
 				.catch(() => {});
 		}
 		if (
+			(!isSinglePageUi() || isOverlayWindow()) &&
 			btm &&
 			typeof (btm as { applyDescript?: unknown }).applyDescript === "function"
 		) {

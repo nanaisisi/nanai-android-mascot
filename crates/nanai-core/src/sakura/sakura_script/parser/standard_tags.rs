@@ -216,7 +216,9 @@ pub fn parse_backslash_sequence<I: Iterator<Item = char>>(
                 ));
             }
             _ => {
-                // 未知のタグはテキストとして露出させない（スキップ）
+                // 未知の標準タグはタグ文字と後続 [...] 引数を消費し、テキストとして露出させない
+                chars.next();
+                let _ = parse_bracket_arg(chars);
             }
         }
     } else {

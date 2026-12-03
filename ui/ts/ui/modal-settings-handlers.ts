@@ -884,9 +884,20 @@ export class ModalSettingsHandlers {
 						`[${e.timestamp}] [${e.kind.toUpperCase()}] ${e.title}${e.detail ? `\n${e.detail}` : ""}`,
 				)
 				.join("\n");
-			if (navigator?.clipboard?.writeText) {
-				void navigator.clipboard.writeText(text).catch(() => {});
-			}
+			void (async () => {
+				if (isTauriAvailable()) {
+					try {
+						const { writeText } = await import(
+							"@tauri-apps/plugin-clipboard-manager"
+						);
+						await writeText(text);
+						return;
+					} catch (_err) {}
+				}
+				if (navigator?.clipboard?.writeText) {
+					await navigator.clipboard.writeText(text).catch(() => {});
+				}
+			})();
 		});
 
 		render();

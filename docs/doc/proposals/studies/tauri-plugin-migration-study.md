@@ -153,7 +153,7 @@
    - [x] `commands/android.rs` を `crates/tauri-plugin-android-overlay`（`AndroidOverlayPlugin.kt` + `MainActivity` `OverlayHostBridge`）へ移行する。
    - [ ] Android 実機 / エミュレータで `tauri-plugin-android-overlay` の全コマンド動作を検証する。
    - [ ] `invoke/android_overlay_ipc.rs` の Service 側イベント配信・オフセット保存を整理し、必要分をプラグイン側ブリッジへ統合する。
-4. **フェーズ 4（第 2 陣・機能拡張時）**: UX 向上プラグインの段階導入
-   - [ ] `tauri-plugin-clipboard-manager` を導入し、スクリプトログコピー等を安定化する。
-   - [ ] 要件に応じて `tauri-plugin-autostart` / `tauri-plugin-notification` / `tauri-plugin-haptics` を導入する。
-   - [ ] `npm run generate:licenses` を実行し、新規追加プラグインのサードパーティライセンス表示を最新化する。
+4. **フェーズ 4（第 2 陣・機能拡張時）**: UX 向上プラグインの段階導入（**基盤配線・一部利用実装済み**）
+   - [x] `tauri-plugin-clipboard-manager` を導入し、スクリプトログコピー等を安定化する。
+   - [x] `tauri-plugin-autostart` / `tauri-plugin-notification` / `tauri-plugin-haptics` のプラグイン基盤と Capabilities を導入する（UI 設定トグルや触覚イベント接続は機能拡張時に順次接続）。
+   - [x] `npm run generate:licenses` を実行し、新規追加プラグインのサードパーティライセンス表示を最新化する。

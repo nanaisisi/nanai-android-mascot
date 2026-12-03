@@ -73,6 +73,7 @@
 | [explorer/index.md](../ssp-spec/external-specs/explorer/index.md)                        | 詳細仕様         | エクスプローラ機能仕様                     |
 | [balloon-dpi-scaling-spec.md](../developer/balloon-and-menu/balloon-dpi-scaling-spec.md) | 確定仕様         | バルーン DPI スケーリング仕様              |
 | [license-display-study.md](../proposals/studies/license-display-study.md)                | 検討案（未決定） | ライセンス表示モーダル・配布統合方針の検討 |
+| [calendar-enhancement-study.md](../proposals/studies/calendar-enhancement-study.md)      | 検討案（未決定） | カレンダー専用ウィンドウ化・機能強化の検討 |
 
 ---
 

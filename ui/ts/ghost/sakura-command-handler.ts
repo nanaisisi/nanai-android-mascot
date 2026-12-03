@@ -3,17 +3,21 @@
  * @brief さくらスクリプトの \! 拡張コマンドおよび入力ボックス (\![open,inputbox]) ハンドラ
  */
 
+import { initDefaultCommandHandlers } from "./command-handler/defaults.js";
 import {
 	closeCommunicateBox,
 	openCommunicateBox,
-} from "./command-handler/communicatebox.js";
-import { initDefaultCommandHandlers } from "./command-handler/defaults.js";
+} from "./command-handler/dialogs/communicatebox.js";
+import { openInputBox } from "./command-handler/dialogs/inputbox.js";
+import {
+	closeTeachBox,
+	openTeachBox,
+} from "./command-handler/dialogs/teachbox.js";
 import {
 	expandSakuraScriptEnv,
 	resetScriptScopeState,
 	scriptLifetimeState,
 } from "./command-handler/env.js";
-import { openInputBox } from "./command-handler/inputbox.js";
 import { handleJumpCommand } from "./command-handler/jump.js";
 import {
 	CommandHandlerMap,
@@ -21,7 +25,6 @@ import {
 	registerCommandHandler,
 } from "./command-handler/registry.js";
 import { clearAllScriptTimers } from "./command-handler/system.js";
-import { closeTeachBox, openTeachBox } from "./command-handler/teachbox.js";
 import {
 	handleWindowState,
 	setAlignmentToDesktop,

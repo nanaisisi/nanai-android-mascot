@@ -4,7 +4,7 @@
  */
 
 export function openInputBox(
-	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	params: string[],
 	isPassword: boolean = false,
 ) {
@@ -126,14 +126,14 @@ export function openInputBox(
 }
 
 export function openPasswordInput(
-	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	params: string[],
 ) {
 	return openInputBox(handler, params, true);
 }
 
 export function openTextAreaBox(
-	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	params: string[],
 ) {
 	if (handler.app?.modalDialogController?.openTextAreaBox) {
@@ -146,7 +146,7 @@ export function openTextAreaBox(
 }
 
 export function openSliderInput(
-	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	params: string[],
 ) {
 	if (handler.app?.modalDialogController?.openSliderInput) {
@@ -159,7 +159,7 @@ export function openSliderInput(
 }
 
 export function openIpInput(
-	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	params: string[],
 ) {
 	if (handler.app?.modalDialogController?.openIpInput) {
@@ -172,7 +172,7 @@ export function openIpInput(
 }
 
 export function openDateInput(
-	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	params: string[],
 ) {
 	if (handler.app?.modalDialogController?.openDateInput) {
@@ -185,7 +185,7 @@ export function openDateInput(
 }
 
 export function openTimeInput(
-	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	params: string[],
 ) {
 	if (handler.app?.modalDialogController?.openTimeInput) {
@@ -198,7 +198,7 @@ export function openTimeInput(
 }
 
 export function closeInputBox(
-	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	paramsOrNotify: unknown = false,
 ) {
 	let notifyCancel = false;
@@ -222,7 +222,7 @@ export function closeInputBox(
 }
 
 export function closeTextAreaBox(
-	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	paramsOrNotify: unknown = false,
 ) {
 	if (handler.app?.modalDialogController?.closeTextAreaBox) {
@@ -236,7 +236,7 @@ export function closeTextAreaBox(
 }
 
 export function closeDialog(
-	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	paramsOrNotify: unknown = false,
 ) {
 	if (handler.app?.modalDialogController?.closeDialog) {

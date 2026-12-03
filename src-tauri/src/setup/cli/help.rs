@@ -1,13 +1,10 @@
 //! Generalized help resolver for `nam`.
 //!
 //! - No topic (`nam --help`, `nam -h`, `nam /?`): prints `clap` CLI usage.
-//! - Topic/path/URL (`nam --help <target>`, `nam /? <target>`):
+//! - Topic/URL (`nam --help <target>`, `nam /? <target>`):
 //!   1. Built-in `nam` CLI topics (`option`, `offline-dump`, `offline-tool`, `sstp`, `timemachine`)
-//!   2. Local documentation files (`docs/doc/`, `docs/ukadoc-ssp/`, or direct file path)
-//!   3. Explicit `http://` / `https://` URL
-//!   4. Configurable web base URL via `NAM_HELP_BASE_URL` (default: ukadoc-ssp)
-
-use std::path::{Path, PathBuf};
+//!   2. Explicit `http://` / `https://` URL
+//!   3. Configurable web base URL via `NAM_HELP_BASE_URL` (default: ukadoc-ssp)
 
 use clap::CommandFactory;
 
@@ -33,16 +30,6 @@ pub fn handle_help_request(req: &HelpRequest) -> i32 {
 
     if target.starts_with("http://") || target.starts_with("https://") {
         open_in_browser(target);
-        return 0;
-    }
-
-    if let Some(local_path) = resolve_local_doc_path(target) {
-        std::println!("Help document: {}", local_path.display());
-        if let Ok(content) = std::fs::read_to_string(&local_path) {
-            for line in content.lines().take(40) {
-                std::println!("{line}");
-            }
-        }
         return 0;
     }
 
@@ -112,41 +99,6 @@ fn resolve_builtin_topic(topic: &str) -> Option<&'static str> {
         ),
         _ => None,
     }
-}
-
-fn resolve_local_doc_path(target: &str) -> Option<PathBuf> {
-    let candidate = Path::new(target);
-    if candidate.is_file() {
-        return Some(candidate.to_path_buf());
-    }
-
-    let mut search_roots = Vec::new();
-    if let Ok(cwd) = std::env::current_dir() {
-        search_roots.push(cwd.join("docs").join("doc"));
-        search_roots.push(cwd.join("docs").join("ukadoc-ssp"));
-        search_roots.push(cwd);
-    }
-    if let Ok(exe) = std::env::current_exe()
-        && let Some(exe_dir) = exe.parent()
-    {
-        search_roots.push(exe_dir.join("docs"));
-        search_roots.push(exe_dir.to_path_buf());
-    }
-
-    let rel = target.trim_start_matches(['/', '\\']);
-    for root in search_roots {
-        let p = root.join(rel);
-        if p.is_file() {
-            return Some(p);
-        }
-        if !rel.ends_with(".md") {
-            let with_md = root.join(format!("{rel}.md"));
-            if with_md.is_file() {
-                return Some(with_md);
-            }
-        }
-    }
-    None
 }
 
 fn open_in_browser(url: &str) {

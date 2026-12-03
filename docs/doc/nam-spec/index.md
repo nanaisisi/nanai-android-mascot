@@ -74,6 +74,7 @@ SHIORI DLL/WASM の組み込み統合、読み込みフォールバック階層�
 | ファイル | 区分 | 概要 |
 | :--- | :--- | :--- |
 | [android-unified-overlay.md](./android-unified-overlay.md) | 機能仕様 | Android 全キャラ単一ウインドウ統合表示（opt-in） |
+| [ssp-differences-and-custom-specs.md](./ssp-differences-and-custom-specs.md) | 横断一覧 | SSP との差異・`nam` 独自仕様および現ビルド制約の横断リスト |
 
 ---
 

@@ -1,6 +1,11 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
+/// パーツ用サーフィス名 (`__parts`) か判定する
+pub fn is_parts_name(name: &str) -> bool {
+    name.contains("__parts")
+}
+
 /// グループ内の1登録（`[サーフィス番号],[名前]`）
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SurfTableEntry {
@@ -19,7 +24,7 @@ impl SurfTableEntry {
     }
     /// `__parts` として指定されたパーツ用サーフィスか
     pub fn is_parts(&self) -> bool {
-        super::is_parts_name(&self.name)
+        is_parts_name(&self.name)
     }
     /// サーフィステスト等での表示名（空文字や `__parts` の場合は `None`）
     pub fn display_name(&self) -> Option<&str> {

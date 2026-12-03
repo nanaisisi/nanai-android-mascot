@@ -4,10 +4,10 @@
 
 ## ドキュメント一覧
 
-| ファイル | タイトル / 概要 |
-| :--- | :--- |
-| [architecture.md](./architecture.md) | システムアーキテクチャ - Nanai Android Mascot |
-| [data-model.md](./data-model.md) | データモデル・ER図 - Nanai Android Mascot |
-| [implementation-guide.md](./implementation-guide.md) | 実装・変更ガイドライン (Implementation & Modification Guidelines) |
-| [ipc-patterns-evaluation.md](./ipc-patterns-evaluation.md) | Tauri IPC パターン評価 (Brownfield Pattern vs Isolation Pattern) |
-| [project-spec.md](./project-spec.md) | Nanai Android Mascot - プロジェクト仕様書 |
+| ファイル                                                   | タイトル / 概要                                                   |
+| :--------------------------------------------------------- | :---------------------------------------------------------------- |
+| [architecture.md](./architecture.md)                       | システムアーキテクチャ - Nanai Android Mascot                     |
+| [data-model.md](./data-model.md)                           | データモデル・ER図 - Nanai Android Mascot                         |
+| [implementation-guide.md](./implementation-guide.md)       | 実装・変更ガイドライン (Implementation & Modification Guidelines) |
+| [ipc-patterns-evaluation.md](./ipc-patterns-evaluation.md) | Tauri IPC パターン評価 (Brownfield Pattern vs Isolation Pattern)  |
+| [project-spec.md](./project-spec.md)                       | Nanai Android Mascot - プロジェクト仕様書                         |

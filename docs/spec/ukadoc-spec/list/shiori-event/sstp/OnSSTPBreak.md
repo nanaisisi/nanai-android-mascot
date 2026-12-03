@@ -8,7 +8,6 @@
 
 実装コードに「OnSSTPBreak」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/sstp.rs:154` `/// SSTP ブレイク発生時の通知ペイロード (UKADOC OnSSTPBreak 規格準拠)`

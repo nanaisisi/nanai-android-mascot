@@ -27,14 +27,14 @@
 
 アップデートを跨いで維持・引き継ぎが必要なデータは以下の通りです（詳細は [toml-configuration.md](./toml-configuration.md) を参照）。
 
-| 永続化対象 | 保存形式・場所 | 継続性上の役割・注意点 |
-| :--- | :--- | :--- |
-| `config.initial.toml` | TOML（アプリ同梱ベース設定） | 全環境共通の既定値テンプレート。更新時はアプリ側で上書きされる前提 |
-| `config.local.toml` | TOML（`UserDataRoot` または開発ルート） | ユーザーごとの上書き設定・直近ゴースト履歴（`[state]`）。更新で上書きしない |
-| `data_root.txt` | テキスト（`app_data_dir()` 直下） | 別ドライブ等のカスタム `UserDataRoot` 参照先。移行・更新後も参照を維持する |
-| `schedules.json` | JSON（`UserDataRoot` 配下） | カレンダー・スケジュール情報。スキーマ変更時は既存項目の欠損補完が必要 |
-| WebView `localStorage` | JSON（`nanai-android-mascot-settings` 等） | UI 設定（ダークモード、`autoUpdateCheck` 等）。WebView プロファイル変更の影響を受けやすい |
-| 導入アセット | `UserDataRoot` 配下（ゴースト・バルーン等） | ユーザーが追加した外部コンテンツ。`mock_nanai` 等の同梱アセット更新と混在・消失させない |
+| 永続化対象             | 保存形式・場所                              | 継続性上の役割・注意点                                                                    |
+| :--------------------- | :------------------------------------------ | :---------------------------------------------------------------------------------------- |
+| `config.initial.toml`  | TOML（アプリ同梱ベース設定）                | 全環境共通の既定値テンプレート。更新時はアプリ側で上書きされる前提                        |
+| `config.local.toml`    | TOML（`UserDataRoot` または開発ルート）     | ユーザーごとの上書き設定・直近ゴースト履歴（`[state]`）。更新で上書きしない               |
+| `data_root.txt`        | テキスト（`app_data_dir()` 直下）           | 別ドライブ等のカスタム `UserDataRoot` 参照先。移行・更新後も参照を維持する                |
+| `schedules.json`       | JSON（`UserDataRoot` 配下）                 | カレンダー・スケジュール情報。スキーマ変更時は既存項目の欠損補完が必要                    |
+| WebView `localStorage` | JSON（`nanai-android-mascot-settings` 等）  | UI 設定（ダークモード、`autoUpdateCheck` 等）。WebView プロファイル変更の影響を受けやすい |
+| 導入アセット           | `UserDataRoot` 配下（ゴースト・バルーン等） | ユーザーが追加した外部コンテンツ。`mock_nanai` 等の同梱アセット更新と混在・消失させない   |
 
 ### 2.2 設定・データ変更時の互換ルール
 
@@ -80,12 +80,12 @@ Nanai Android Mascot は **Frontend (TypeScript) / WASM (`crates/nanai-core`) / 
 
 ### 5.1 構造品質ゲートと負債返済
 
-| 対象 | ツール / コマンド | 継続性における役割 |
-| :--- | :--- | :--- |
-| Rust ビルド・整形 | `cargo fmt --check`, `cargo check --tests` | コンパイル整合性とテストコードの腐敗防止（Windows 環境制約時は `AGENTS.md` 準拠） |
-| Rust 構造・結合度 | `npm run lint:rust`（`cargo-coupling` / `deslop-please`） | Grade B+ 以上・Critical/High/Cycle 0 の維持。`.deslop-please.allow` への安易な逃がしを禁止 |
-| TS / CSS / 生成コード | `npm run typecheck`, `npx @biomejs/biome check` | 型安全性・整形・import 順の一貫性維持 |
-| 仕様・準拠テスト | `npm run verify:spec`, `npm test`, `npm run verify:conformance` | 仕様と実装の乖離防止、ゴースト互換の回帰検知 |
+| 対象                  | ツール / コマンド                                               | 継続性における役割                                                                         |
+| :-------------------- | :-------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
+| Rust ビルド・整形     | `cargo fmt --check`, `cargo check --tests`                      | コンパイル整合性とテストコードの腐敗防止（Windows 環境制約時は `AGENTS.md` 準拠）          |
+| Rust 構造・結合度     | `npm run lint:rust`（`cargo-coupling` / `deslop-please`）       | Grade B+ 以上・Critical/High/Cycle 0 の維持。`.deslop-please.allow` への安易な逃がしを禁止 |
+| TS / CSS / 生成コード | `npm run typecheck`, `npx @biomejs/biome check`                 | 型安全性・整形・import 順の一貫性維持                                                      |
+| 仕様・準拠テスト      | `npm run verify:spec`, `npm test`, `npm run verify:conformance` | 仕様と実装の乖離防止、ゴースト互換の回帰検知                                               |
 
 長期的なコード継続性の阻害要因として、以下を計画的に解消する（Phase 3: [deferred-implementation-plan.md](../roadmap/deferred-implementation-plan.md)）。
 

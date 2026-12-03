@@ -8,7 +8,6 @@
 
 実装コードに「OnInstallComplete」が見つからない。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/install_protocol.rs:51` `/// OnInstallComplete SHIORI 引数生成`

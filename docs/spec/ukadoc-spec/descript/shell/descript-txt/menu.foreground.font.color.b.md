@@ -4,7 +4,6 @@
 - **検索語**: menu.foreground.font.color.b
 - **対応状況**: ⚠️ 一部対応
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/evaluator/static_rules.rs:85` `"menu.foreground.font.color.b" => "255",`

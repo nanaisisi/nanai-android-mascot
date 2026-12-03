@@ -8,7 +8,6 @@
 
 実装コードに「OnMouseDragEnd」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/core/app-events.js:255` `this.ghostController.sendShioriEvent("OnMouseDragEnd", [`

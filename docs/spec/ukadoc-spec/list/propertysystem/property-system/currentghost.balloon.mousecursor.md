@@ -8,7 +8,6 @@
 
 実装コードに「currentghost.balloon.mousecursor」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:71` `evaluate_property_query("currentghost.balloon.mousecursor.arrow"),`

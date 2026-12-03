@@ -8,7 +8,6 @@
 
 実装コードに「system.dayofweek」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property.rs:77` `"system.dayofweek" => "2".to_string(),`

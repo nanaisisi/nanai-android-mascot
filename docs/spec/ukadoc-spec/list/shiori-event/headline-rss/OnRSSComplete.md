@@ -8,7 +8,6 @@
 
 実装コードに「OnRSSComplete」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/shiori-notify.js:26` `* - OnRSSBegin, OnRSSComplete, OnRSSFailure`

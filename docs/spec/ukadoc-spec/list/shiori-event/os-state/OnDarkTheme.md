@@ -8,7 +8,6 @@
 
 実装コードに「OnDarkTheme」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify.ts:273` `| "OnDarkTheme"`

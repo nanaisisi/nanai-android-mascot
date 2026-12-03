@@ -8,7 +8,6 @@
 
 `\_b[path,x,y,opts]` 拡張タグのパース処理を実装。
 
-
 ## 実装箇所
 
 - `crates/ui/src/script/command.rs:23` `}, // \_b[...]`

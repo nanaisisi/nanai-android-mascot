@@ -8,7 +8,6 @@
 
 実装コードに「headlinesenserootbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-general-part2.ts:34` `resource: "headlinesenserootbutton.caption",`

@@ -1,27 +1,52 @@
 //! system.os.* プロパティ評価モジュール
 
-pub fn evaluate_system_os(sub: &str) -> String {
-    match sub {
-        "type" => {
-            if check_reactos() {
-                "ReactOS".to_string()
-            } else if cfg!(target_os = "windows") {
-                "Windows".to_string()
-            } else if cfg!(target_os = "ios") {
-                "iOS".to_string()
-            } else if cfg!(target_os = "macos") {
-                "MacOS".to_string()
-            } else if cfg!(target_os = "android") {
-                "Android".to_string()
-            } else if cfg!(target_os = "linux") {
-                "Linux".to_string()
-            } else if cfg!(target_os = "freebsd") {
-                "FreeBSD".to_string()
-            } else {
-                "Web".to_string()
+fn get_os_locale() -> String {
+    let raw = tauri_plugin_os::locale().unwrap_or_else(|| "ja-JP".to_string());
+    let without_encoding = raw.split('.').next().unwrap_or(&raw);
+    let normalized = without_encoding.replace('_', "-");
+    if normalized.is_empty() {
+        "ja-JP".to_string()
+    } else {
+        normalized
+    }
+}
+
+fn get_os_type_name() -> String {
+    if check_reactos() {
+        return "ReactOS".to_string();
+    }
+    if cfg!(target_arch = "wasm32") {
+        return "Web".to_string();
+    }
+    match tauri_plugin_os::platform() {
+        "windows" => "Windows".to_string(),
+        "macos" => "MacOS".to_string(),
+        "darwin" => "Darwin".to_string(),
+        "ios" => "iOS".to_string(),
+        "android" => "Android".to_string(),
+        "freebsd" => "FreeBSD".to_string(),
+        "openbsd" => "OpenBSD".to_string(),
+        "netbsd" => "NetBSD".to_string(),
+        "dragonfly" => "DragonFly".to_string(),
+        "solaris" => "Solaris".to_string(),
+        "illumos" => "illumos".to_string(),
+        "haiku" => "Haiku".to_string(),
+        "linux" => "Linux".to_string(),
+        other if !other.is_empty() => {
+            let mut chars = other.chars();
+            match chars.next() {
+                Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+                None => "Web".to_string(),
             }
         }
-        "arch" => match std::env::consts::ARCH {
+        _ => "Web".to_string(),
+    }
+}
+
+pub fn evaluate_system_os(sub: &str) -> String {
+    match sub {
+        "type" => get_os_type_name(),
+        "arch" => match tauri_plugin_os::arch() {
             "x86_64" => "x64".to_string(),
             "aarch64" => "arm64".to_string(),
             "x86" => "x86".to_string(),
@@ -78,12 +103,32 @@ pub fn evaluate_system_os(sub: &str) -> String {
             } else if cfg!(target_os = "ios") {
                 format!("iOS {}", ver)
             } else {
-                format!("Linux {} ({})", ver, std::env::consts::ARCH)
+                let plugin_ver = tauri_plugin_os::version().to_string();
+                let effective_ver = if plugin_ver.is_empty() {
+                    ver
+                } else {
+                    plugin_ver
+                };
+                format!(
+                    "{} {} ({})",
+                    get_os_type_name(),
+                    effective_ver,
+                    tauri_plugin_os::arch()
+                )
             }
         }
         "version" => {
-            let (ver, _, _, _) = get_os_ver_and_build();
-            ver
+            if cfg!(target_os = "windows") {
+                let (ver, _, _, _) = get_os_ver_and_build();
+                ver
+            } else {
+                let ver = tauri_plugin_os::version().to_string();
+                if ver.is_empty() {
+                    get_os_ver_and_build().0
+                } else {
+                    ver
+                }
+            }
         }
         "build" => {
             let (_, build, _, _) = get_os_ver_and_build();
@@ -91,16 +136,16 @@ pub fn evaluate_system_os(sub: &str) -> String {
         }
         "parenttype" => check_wine_parent().0,
         "parentname" => check_wine_parent().1,
-        "locale" => sys_locale::get_locale().unwrap_or_else(|| "ja-JP".to_string()),
+        "locale" => get_os_locale(),
         "locale.language" => {
-            let loc = sys_locale::get_locale().unwrap_or_else(|| "ja-JP".to_string());
+            let loc = get_os_locale();
             loc.split(&['-', '_'][..])
                 .next()
                 .unwrap_or("ja")
                 .to_string()
         }
         "locale.country" => {
-            let loc = sys_locale::get_locale().unwrap_or_else(|| "ja-JP".to_string());
+            let loc = get_os_locale();
             loc.split(&['-', '_'][..])
                 .nth(1)
                 .unwrap_or("JP")
@@ -121,9 +166,10 @@ pub fn evaluate_system_os(sub: &str) -> String {
         }
         "uptime" => get_system_uptime_secs().to_string(),
         "unixtime" => jiff::Timestamp::now().as_second().to_string(),
+        "timeshift" => "0".to_string(),
         "idletime" => get_user_idle_time_secs().to_string(),
         "dnd.mode" => get_system_dnd_mode(),
-        _ => std::env::consts::OS.to_string(),
+        _ => tauri_plugin_os::platform().to_string(),
     }
 }
 

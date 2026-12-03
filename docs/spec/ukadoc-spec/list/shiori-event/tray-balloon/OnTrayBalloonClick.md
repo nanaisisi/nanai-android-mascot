@@ -8,7 +8,6 @@
 
 実装コードに「OnTrayBalloonClick」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/command-handler/system/desktop.ts:78` `await handler.app.ghostController.sendShioriEvent("OnTrayBalloonClick", [`

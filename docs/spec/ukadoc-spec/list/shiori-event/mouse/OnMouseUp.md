@@ -8,7 +8,6 @@
 
 実装コードに「OnMouseUp」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/core/app-events.js:216` `this.ghostController.sendShioriEvent("OnMouseUp", [`

@@ -8,7 +8,6 @@
 
 SSTP 通信の待ち受け・タイムアウト・受信制御設定は未実装。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/balloon_descript.rs:179` `let content = "arrow.filename,arrow.png\nmarker.filename=marker.png\nclickwaitma`

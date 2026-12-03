@@ -6,7 +6,6 @@
 
 実装コード内に「menu.font.name」は検出されませんでした。
 
-
 ## 実装箇所
 
 - `src-tauri/src/ghost/scan/shell/theme.rs:39` `let font_name = merged.get("menu.font.name").cloned();`

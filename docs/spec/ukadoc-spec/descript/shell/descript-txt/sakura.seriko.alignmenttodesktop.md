@@ -6,7 +6,6 @@
 
 実装コード内に「sakura.seriko.alignmenttodesktop」は検出されませんでした。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/descript_parser.rs:196` `.or_else(|| self.get("sakura.seriko.alignmenttodesktop"))`

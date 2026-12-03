@@ -4,15 +4,15 @@
 
 ## 1. 関連ファイル一覧
 
-| 領域 | ファイル | 主な役割 |
-| :--- | :--- | :--- |
-| リリースワークフロー | [release.yml](../../../../.github/workflows/release.yml) | タグ push / 手動実行での Windows・Android ビルドと GitHub Release 作成 |
-| CI ワークフロー | [ci.yml](../../../../.github/workflows/ci.yml) | PR / push 時のフロントエンド・Rust・Android ビルド検証 |
-| Tauri 共通設定 | [tauri.conf.json](../../../../src-tauri/tauri.conf.json) | `productName`、`version`、`bundle.targets`、共通同梱リソース定義 |
-| Tauri Windows 設定 | [tauri.windows.conf.json](../../../../src-tauri/tauri.windows.conf.json) | Windows 固有の同梱リソース（`shiori-host32.exe`）定義 |
-| Tauri ビルドスクリプト | [build.rs](../../../../src-tauri/build.rs) | `shiori-host32.exe` のビルド、Android YAYA スタブ/ネイティブ連携 |
-| Android Gradle 設定 | [build.gradle.kts](../../../../src-tauri/gen/android/app/build.gradle.kts) | `compileSdk` / `targetSdk`、R8/ProGuard、リリース最適化設定 |
-| npm スクリプト | [package.json](../../../../package.json) | `build`（WASM リリースビルド + Vite 本番バンドル） |
+| 領域                   | ファイル                                                                   | 主な役割                                                               |
+| :--------------------- | :------------------------------------------------------------------------- | :--------------------------------------------------------------------- |
+| リリースワークフロー   | [release.yml](../../../../.github/workflows/release.yml)                   | タグ push / 手動実行での Windows・Android ビルドと GitHub Release 作成 |
+| CI ワークフロー        | [ci.yml](../../../../.github/workflows/ci.yml)                             | PR / push 時のフロントエンド・Rust・Android ビルド検証                 |
+| Tauri 共通設定         | [tauri.conf.json](../../../../src-tauri/tauri.conf.json)                   | `productName`、`version`、`bundle.targets`、共通同梱リソース定義       |
+| Tauri Windows 設定     | [tauri.windows.conf.json](../../../../src-tauri/tauri.windows.conf.json)   | Windows 固有の同梱リソース（`shiori-host32.exe`）定義                  |
+| Tauri ビルドスクリプト | [build.rs](../../../../src-tauri/build.rs)                                 | `shiori-host32.exe` のビルド、Android YAYA スタブ/ネイティブ連携       |
+| Android Gradle 設定    | [build.gradle.kts](../../../../src-tauri/gen/android/app/build.gradle.kts) | `compileSdk` / `targetSdk`、R8/ProGuard、リリース最適化設定            |
+| npm スクリプト         | [package.json](../../../../package.json)                                   | `build`（WASM リリースビルド + Vite 本番バンドル）                     |
 
 ---
 
@@ -64,8 +64,8 @@
 
 ## 3. 残課題と検討事項
 
-| 優先度 | 領域 | 現状の課題 | 検討・改善案 |
-| :--- | :--- | :--- | :--- |
-| 中 | Android R8 検証 | R8 最適化が有効だが、Release APK での JNI / `NanaiForegroundService` / WebView Bridge の難読化影響が継続検証されていない | `proguard-rules.pro` の維持ルール確認と Release APK での実機スモークテストをリリース前チェックリストに組み込む |
-| 中 | Android 署名統一 | CI 後段で `apksigner` / `jarsigner` を直接呼んでおり、ローカルの `cargo tauri android build` と手順が分離している | `build.gradle.kts` の `signingConfigs`（環境変数参照）へ寄せるか、ローカル署名手順をドキュメント化する |
-| 低 | Windows 署名 | 未署名のため SmartScreen 警告が表示される | 当面はリリースノートで回避手順を案内し、将来的にコード署名証明書または OSS 署名サービスの導入を検討する |
+| 優先度 | 領域             | 現状の課題                                                                                                               | 検討・改善案                                                                                                   |
+| :----- | :--------------- | :----------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
+| 中     | Android R8 検証  | R8 最適化が有効だが、Release APK での JNI / `NanaiForegroundService` / WebView Bridge の難読化影響が継続検証されていない | `proguard-rules.pro` の維持ルール確認と Release APK での実機スモークテストをリリース前チェックリストに組み込む |
+| 中     | Android 署名統一 | CI 後段で `apksigner` / `jarsigner` を直接呼んでおり、ローカルの `cargo tauri android build` と手順が分離している        | `build.gradle.kts` の `signingConfigs`（環境変数参照）へ寄せるか、ローカル署名手順をドキュメント化する         |
+| 低     | Windows 署名     | 未署名のため SmartScreen 警告が表示される                                                                                | 当面はリリースノートで回避手順を案内し、将来的にコード署名証明書または OSS 署名サービスの導入を検討する        |

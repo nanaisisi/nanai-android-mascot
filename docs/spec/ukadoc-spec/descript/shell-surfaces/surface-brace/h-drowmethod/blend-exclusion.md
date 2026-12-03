@@ -4,7 +4,6 @@
 - **検索語**: blend-exclusion
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `ui/ts/surface/surface-compositor.ts:64` `"blend-exclusion": "exclusion",`

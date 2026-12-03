@@ -8,7 +8,6 @@
 
 実装コードに「collisionvisiblebutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:57` `evaluate_property_query("collisionvisiblebutton.caption"),`

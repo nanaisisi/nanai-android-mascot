@@ -50,7 +50,6 @@ md-5 = { workspace = true }
 jiff = { workspace = true }
 tokio = { workspace = true }
 parking_lot = { workspace = true }
-sys-locale = { workspace = true }
 thiserror = { workspace = true }
 anyhow = { workspace = true }
 tauri-plugin-dialog = { workspace = true }
@@ -61,7 +60,11 @@ tauri-plugin-log = "2"
 tauri-plugin-deep-link = "2"
 tauri-plugin-clipboard-manager = "2"
 tauri-plugin-notification = "2"
-tauri-plugin-haptics = "2"
+tauri-plugin-os = "2"
+tauri-plugin-store = "2"
+tauri-plugin-persisted-scope = "2"
+tauri-plugin-process = "2"
+tauri-plugin-websocket = "2"
 tauri-plugin-android-overlay = { workspace = true }
 log = "0.4"
 

@@ -8,7 +8,6 @@
 
 実装コードに「OnGamepadDisconnected」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:174` `GAMEPAD_DISCONNECTED: "OnGamepadDisconnected",`

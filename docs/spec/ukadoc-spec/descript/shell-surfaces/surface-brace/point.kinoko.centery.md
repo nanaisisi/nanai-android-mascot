@@ -8,7 +8,6 @@
 
 実装コードに「point.kinoko.centery」が見つからない。
 
-
 ## 実装箇所
 
 実装コード内に「point.kinoko.centery」は検出されませんでした。

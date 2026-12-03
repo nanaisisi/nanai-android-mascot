@@ -8,7 +8,6 @@
 
 実装コードに「switchautoheadlinesensebutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-switches.ts:27` `resource: "switchautoheadlinesensebutton.caption",`

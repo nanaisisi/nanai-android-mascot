@@ -6,7 +6,6 @@
 
 実装コード内に「menu.disable.font.color.r」は検出されませんでした。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:135` `assert_eq!(evaluate_property_query("menu.disable.font.color.r"), "128");`

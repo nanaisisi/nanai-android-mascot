@@ -8,7 +8,6 @@
 
 実装コードに「OnHeadlinesenseBegin」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/shiori-notify.js:25` `* - OnHeadlinesenseBegin, OnHeadlinesense.OnFind, OnHeadlinesenseComplete, OnHea`

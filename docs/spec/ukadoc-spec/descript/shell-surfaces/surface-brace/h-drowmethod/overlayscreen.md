@@ -4,7 +4,6 @@
 - **検索語**: overlayscreen
 - **対応状況**: ⚠️ 一部対応
 
-
 ## 実装箇所
 
 - `crates/nanai-surface/src/types/draw/method.rs:74` `"overlayscreen" => Self::Blend("screen-fast".to_string()),`

@@ -8,7 +8,6 @@
 
 実装コードに「OnInternalSaoriFailure」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:187` `INTERNAL_SAORI_FAILURE: "OnInternalSaoriFailure",`

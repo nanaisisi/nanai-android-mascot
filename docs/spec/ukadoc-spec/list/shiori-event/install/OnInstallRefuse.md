@@ -8,7 +8,6 @@
 
 UKADOC 規格準拠の「OnInstallRefuse」イベント引数構築 (`build_install_refuse_args` / `buildInstallRefuseArgs`) を Rust コアおよび TypeScript アクションとして完全実装。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/install_protocol/events.rs:98` `/// OnInstallRefuse SHIORI 引数生成 (accept不一致や拒否条件合致時)`

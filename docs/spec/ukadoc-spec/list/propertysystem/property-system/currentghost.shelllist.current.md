@@ -8,7 +8,6 @@
 
 実装コードに「currentghost.shelllist.current.」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/evaluator/mod.rs:83` `"currentghost.shelllist.current.name" | "currentghost.shelllist.current" => {`

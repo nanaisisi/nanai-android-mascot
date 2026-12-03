@@ -8,7 +8,6 @@
 
 実装コードに「OnSSTPBlacklisting」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/sstp.rs:162` `/// SSTP ブラックリスト登録発生時の通知ペイロード (UKADOC OnSSTPBlacklisting 規格準拠)`

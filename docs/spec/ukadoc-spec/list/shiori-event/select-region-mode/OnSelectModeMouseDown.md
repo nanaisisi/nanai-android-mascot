@@ -8,7 +8,6 @@
 
 実装コードに「OnSelectModeMouseDown」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:212` `SELECT_MODE_MOUSE_DOWN: "OnSelectModeMouseDown",`

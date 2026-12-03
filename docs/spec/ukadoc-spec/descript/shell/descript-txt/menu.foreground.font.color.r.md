@@ -4,7 +4,6 @@
 - **検索語**: menu.foreground.font.color.r
 - **対応状況**: ⚠️ 一部対応
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:132` `evaluate_property_query("menu.foreground.font.color.r"),`

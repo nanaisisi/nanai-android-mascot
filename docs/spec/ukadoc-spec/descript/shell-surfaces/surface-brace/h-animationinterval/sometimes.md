@@ -4,7 +4,6 @@
 - **検索語**: sometimes
 - **対応状況**: ⚠️ 一部対応
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/seriko_animation.rs:41` `pub(crate) interval: String, // sometimes, rarely, always, runagain, bind, never`

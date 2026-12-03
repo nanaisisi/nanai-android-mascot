@@ -8,7 +8,6 @@
 
 実装コードに「OnSessionDisconnect」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify/environment.ts:196` `disconnect: "OnSessionDisconnect",`

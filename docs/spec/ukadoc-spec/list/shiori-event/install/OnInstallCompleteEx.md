@@ -8,7 +8,6 @@
 
 UKADOC 規格準拠の「OnInstallCompleteEx」イベント引数構築 (`build_install_complete_ex_args` / `buildInstallCompleteExArgs`) を Rust コアおよび TypeScript アクションとして完全実装。
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/install_protocol/events.rs:68` `/// OnInstallCompleteEx SHIORI 引数生成 (UKADOC拡張)`

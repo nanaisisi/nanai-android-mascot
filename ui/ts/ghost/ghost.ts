@@ -2,8 +2,10 @@ import { fetchBalloonPolicy } from "../core/actions/balloon-recommend-guard.js";
 import { AppConfig } from "../core/config.js";
 import {
 	convertFileSrc,
+	getAppCacheValue,
 	invoke,
 	isTauriAvailable,
+	setAppCacheValue,
 } from "../core/tauri-helper.js";
 import { ghostSurfaceMethods } from "../surface/ghost-surface.js";
 import {
@@ -324,6 +326,7 @@ export class GhostController {
 		console.log("👻 [selectGhost] currentShell selected:", this.currentShell);
 
 		// 【フェーズ 2: シェル表示 & SHIORI 初期化のパラレル実行 (Atomic Reveal)】
+		await this.clearExtraCharacterScopes();
 		const loadId = {};
 		this._currentLoadToken = loadId;
 		const isCurrentLoad = () => this._currentLoadToken === loadId;
@@ -367,6 +370,7 @@ export class GhostController {
 
 	/** シェルごとの最後のバルーン (ユーザーがそのシェルで切り替えた履歴の代わり) */
 	private shellBalloonHistory = new Map<string, string>();
+	private shellBalloonHistoryLoaded = false;
 
 	/**
 	 * [標準と推奨の使い分け] シェル切り替え時のバルーン決定:
@@ -379,9 +383,27 @@ export class GhostController {
 		const ghostName = this.currentGhost?.name;
 		if (!ghostName || !this.app?.setBalloonTheme) return;
 		try {
+			if (!this.shellBalloonHistoryLoaded) {
+				this.shellBalloonHistoryLoaded = true;
+				const saved = await getAppCacheValue<Record<string, string>>(
+					"shell_balloon_history",
+				);
+				if (saved && typeof saved === "object") {
+					for (const [k, v] of Object.entries(saved)) {
+						if (typeof v === "string" && !this.shellBalloonHistory.has(k)) {
+							this.shellBalloonHistory.set(k, v);
+						}
+					}
+				}
+			}
 			const current = localStorage.getItem("nanai_balloon_theme");
-			if (current)
+			if (current) {
 				this.shellBalloonHistory.set(`${ghostName}/${prevShell}`, current);
+				void setAppCacheValue(
+					"shell_balloon_history",
+					Object.fromEntries(this.shellBalloonHistory),
+				);
+			}
 			const history = this.shellBalloonHistory.get(`${ghostName}/${shellName}`);
 			const policy = history
 				? null
@@ -389,6 +411,46 @@ export class GhostController {
 			const target = history ?? policy?.effective;
 			if (target && target !== current) await this.app.setBalloonTheme(target);
 		} catch (_e) {}
+	}
+
+	async clearExtraCharacterScopes() {
+		const extraScopes = new Set<number>();
+		if (this.currentSurfaces instanceof Map) {
+			for (const scopeId of this.currentSurfaces.keys()) {
+				if (scopeId >= 2) {
+					extraScopes.add(scopeId);
+				}
+			}
+		}
+		if (
+			typeof document !== "undefined" &&
+			typeof document.querySelectorAll === "function"
+		) {
+			const slotEls = document.querySelectorAll<HTMLElement>(
+				'.character-slot[id^="char-slot-"]',
+			);
+			for (const slotEl of slotEls) {
+				const parsed = Number.parseInt(slotEl.id.replace("char-slot-", ""), 10);
+				if (Number.isFinite(parsed) && parsed >= 2) {
+					extraScopes.add(parsed);
+					slotEl.remove();
+				}
+			}
+		}
+		for (const scopeId of extraScopes) {
+			if (this.currentSurfaces instanceof Map) {
+				this.currentSurfaces.delete(scopeId);
+			}
+			this.app?.surfaceManager?.setSurfaceId?.(-1, scopeId);
+			try {
+				(
+					this.app as { hideBalloon?: (scope?: number) => unknown }
+				)?.hideBalloon?.(scopeId);
+			} catch (_e) {}
+		}
+		if (isTauriAvailable()) {
+			await invoke("hide_extra_character_windows").catch(() => {});
+		}
 	}
 
 	async selectShell(shellName: string) {

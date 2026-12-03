@@ -4,10 +4,10 @@
 
 ## 仕様一覧
 
-| 仕様 | タイトル / 概要 |
-| :--- | :--- |
-| [composition-plan-integration-spec/index.md](./composition-plan-integration-spec/index.md) | `CompositionPlan` 統合仕様 |
-| [context-menu-spec/index.md](./context-menu-spec/index.md) | コンテキストメニュー画面内収束・フライアウト展開仕様 |
-| [shell-menu-pictures-spec/index.md](./shell-menu-pictures-spec/index.md) | シェルメニュー画像・起動ステータスバナー仕様 |
-| [shell-thumbnail-spec/index.md](./shell-thumbnail-spec/index.md) | シェルサムネイル仕様 |
-| [submenu-window-spec/index.md](./submenu-window-spec/index.md) | サブメニューウィンドウ仕様 |
+| 仕様                                                                                       | タイトル / 概要                                      |
+| :----------------------------------------------------------------------------------------- | :--------------------------------------------------- |
+| [composition-plan-integration-spec/index.md](./composition-plan-integration-spec/index.md) | `CompositionPlan` 統合仕様                           |
+| [context-menu-spec/index.md](./context-menu-spec/index.md)                                 | コンテキストメニュー画面内収束・フライアウト展開仕様 |
+| [shell-menu-pictures-spec/index.md](./shell-menu-pictures-spec/index.md)                   | シェルメニュー画像・起動ステータスバナー仕様         |
+| [shell-thumbnail-spec/index.md](./shell-thumbnail-spec/index.md)                           | シェルサムネイル仕様                                 |
+| [submenu-window-spec/index.md](./submenu-window-spec/index.md)                             | サブメニューウィンドウ仕様                           |

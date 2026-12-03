@@ -8,7 +8,6 @@
 
 実装コードに「OnDeviceRemove」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify/environment.ts:182` `const event = action === "arrival" ? "OnDeviceArrival" : "OnDeviceRemove";`

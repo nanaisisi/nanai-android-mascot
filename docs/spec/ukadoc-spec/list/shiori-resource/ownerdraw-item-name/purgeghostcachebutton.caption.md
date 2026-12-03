@@ -8,7 +8,6 @@
 
 実装コードに「purgeghostcachebutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-general-part2.ts:94` `resource: "purgeghostcachebutton.caption",`

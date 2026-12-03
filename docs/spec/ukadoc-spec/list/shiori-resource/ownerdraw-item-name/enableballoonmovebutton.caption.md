@@ -8,7 +8,6 @@
 
 実装コードに「enableballoonmovebutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property.rs:95` `| "enableballoonmovebutton.caption"`

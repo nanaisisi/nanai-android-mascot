@@ -134,6 +134,7 @@ graph TB
 ```
 
 **実装状況**:
+
 - `shiori-host32` IPC ブリッジ: ✅ 実装済み (`src-tauri/shiori-host/`)
 - `yaya.dll` / `satori.dll` ロード: ✅ 動作確認済み
 - WASMビルド (YAYA/里々): 🚧 進行中 (`crates/nanai-shiori-vm/`)

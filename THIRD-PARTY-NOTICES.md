@@ -11,705 +11,719 @@ The following notices and license texts are provided for the included dependenci
 
 ## Rust & Frontend Dependencies
 
-| Package | Version | Category | License | Repository |
-| :--- | :--- | :--- | :--- | :--- |
-| @tauri-apps/api | 2.13.0 | frontend | Apache-2.0 OR MIT | https://github.com/tauri-apps/tauri |
-| @tauri-apps/plugin-autostart | 2.7.0 | frontend | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace |
-| @tauri-apps/plugin-cli | 2.5.0 | frontend | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace |
-| @tauri-apps/plugin-clipboard-manager | 2.5.0 | frontend | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace |
-| @tauri-apps/plugin-deep-link | 2.6.3 | frontend | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace |
-| @tauri-apps/plugin-dialog | 2.9.0 | frontend | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace |
-| @tauri-apps/plugin-fs | 2.8.0 | frontend | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace |
-| @tauri-apps/plugin-haptics | 2.4.2 | frontend | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace |
-| @tauri-apps/plugin-log | 2.10.2 | frontend | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace |
-| @tauri-apps/plugin-notification | 2.8.1 | frontend | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace |
-| @tauri-apps/plugin-opener | 2.7.3 | frontend | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace |
-| @tauri-apps/plugin-updater | 2.14.1 | frontend | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace |
-| adler2 | 2.0.1 | rust | MIT License | https://github.com/oyvindln/adler2 |
-| aho-corasick | 1.1.5 | rust | MIT License | https://github.com/BurntSushi/aho-corasick |
-| aligned | 0.4.3 | rust | MIT License | https://github.com/rust-embedded-community/aligned |
-| aligned-vec | 0.6.4 | rust | MIT License | https://github.com/sarah-ek/aligned-vec/ |
-| alloc-no-stdlib | 3.0.0 | rust | BSD 3-Clause "New" or "Revised" License | https://github.com/dropbox/rust-alloc-no-stdlib |
-| alloc-stdlib | 0.3.0 | rust | BSD 3-Clause "New" or "Revised" License | https://github.com/dropbox/rust-alloc-no-stdlib |
-| android_log-sys | 0.3.2 | rust | MIT License | https://github.com/rust-mobile/android_log-sys-rs |
-| android_logger | 0.15.1 | rust | MIT License | https://github.com/rust-mobile/android_logger-rs |
-| android_system_properties | 0.1.6 | rust | MIT License | https://github.com/nical/android_system_properties |
-| annotate-snippets | 0.12.18 | rust | MIT License | https://github.com/rust-lang/annotate-snippets-rs |
-| anstream | 1.0.1 | rust | MIT License | https://github.com/rust-cli/anstyle.git |
-| anstyle | 1.0.14 | rust | MIT License | https://github.com/rust-cli/anstyle.git |
-| anstyle-parse | 1.0.1 | rust | MIT License | https://github.com/rust-cli/anstyle.git |
-| anstyle-query | 1.1.6 | rust | MIT License | https://github.com/rust-cli/anstyle.git |
-| anstyle-wincon | 3.0.12 | rust | MIT License | https://github.com/rust-cli/anstyle.git |
-| anyhow | 1.0.105 | rust | MIT License | https://github.com/dtolnay/anyhow |
-| arbitrary | 1.5.0 | rust | MIT License | https://github.com/rust-fuzz/arbitrary/ |
-| arboard | 3.7.0 | rust | MIT License | https://github.com/1Password/arboard |
-| arc-swap | 1.9.5 | rust | MIT License | https://github.com/vorner/arc-swap |
-| arg_enum_proc_macro | 0.3.4 | rust | MIT License | https://github.com/lu-zero/arg_enum_proc_macro |
-| arraydeque | 0.5.1 | rust | MIT License | https://github.com/andylokandy/arraydeque |
-| arrayvec | 0.7.9 | rust | MIT License | https://github.com/bluss/arrayvec |
-| as-slice | 0.2.1 | rust | MIT License | https://github.com/japaric/as-slice |
-| async-broadcast | 0.7.2 | rust | MIT License | https://github.com/smol-rs/async-broadcast |
-| async-channel | 2.5.0 | rust | MIT License | https://github.com/smol-rs/async-channel |
-| async-executor | 1.14.1 | rust | MIT License | https://github.com/smol-rs/async-executor |
-| async-io | 2.6.0 | rust | MIT License | https://github.com/smol-rs/async-io |
-| async-lock | 3.5.0 | rust | MIT License | https://github.com/smol-rs/async-lock |
-| async-process | 2.5.0 | rust | MIT License | https://github.com/smol-rs/async-process |
-| async-recursion | 1.2.0 | rust | MIT License | https://github.com/dcchut/async-recursion |
-| async-signal | 0.2.14 | rust | MIT License | https://github.com/smol-rs/async-signal |
-| async-task | 4.7.1 | rust | MIT License | https://github.com/smol-rs/async-task |
-| async-trait | 0.1.92 | rust | MIT License | https://github.com/dtolnay/async-trait |
-| atk | 0.19.0 | rust | MIT License | https://github.com/gtk-rs/gtk3-rs |
-| atk-sys | 0.19.0 | rust | MIT License | https://github.com/gtk-rs/gtk3-rs |
-| atomic-waker | 1.1.2 | rust | MIT License | https://github.com/smol-rs/atomic-waker |
-| auto-launch | 0.6.0 | rust | MIT License | https://github.com/zzzgydi/auto-launch.git |
-| autocfg | 1.5.1 | rust | MIT License | https://github.com/cuviper/autocfg |
-| av-scenechange | 0.14.1 | rust | MIT License | https://github.com/rust-av/av-scenechange |
-| av1-grain | 0.2.5 | rust | BSD 2-Clause "Simplified" License | https://github.com/rust-av/av1-grain |
-| avif-serialize | 0.8.9 | rust | BSD 3-Clause "New" or "Revised" License | https://github.com/kornelski/avif-serialize |
-| aws-lc-rs | 1.19.0 | rust | ISC License | https://github.com/aws/aws-lc-rs |
-| aws-lc-sys | 0.47.0 | rust | Apache License 2.0 | https://github.com/aws/aws-lc-rs |
-| base62 | 2.2.6 | rust | MIT License | https://github.com/fbernier/base62 |
-| base64 | 0.21.7 | rust | MIT License | https://github.com/marshallpierce/rust-base64 |
-| base64 | 0.23.1 | rust | MIT License | https://github.com/marshallpierce/rust-base64 |
-| bit_field | 0.10.4 | rust | MIT License | https://github.com/phil-opp/rust-bit-field |
-| bit-set | 0.11.1 | rust | MIT License | https://github.com/contain-rs/bit-vec |
-| bit-vec | 0.10.2 | rust | MIT License | https://github.com/contain-rs/bit-vec |
-| bitflags | 1.3.2 | rust | MIT License | https://github.com/bitflags/bitflags |
-| bitflags | 2.13.2 | rust | MIT License | https://github.com/bitflags/bitflags |
-| bitstream-io | 4.10.0 | rust | MIT License | https://github.com/tuffy/bitstream-io |
-| block-buffer | 0.12.1 | rust | MIT License | https://github.com/RustCrypto/utils |
-| block2 | 0.6.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| blocking | 1.7.0 | rust | MIT License | https://github.com/smol-rs/blocking |
-| brotli | 9.1.3 | rust | BSD 3-Clause "New" or "Revised" License | https://github.com/dropbox/rust-brotli |
-| brotli-decompressor | 6.4.1 | rust | MIT License | https://github.com/dropbox/rust-brotli-decompressor |
-| bstr | 1.14.0 | rust | MIT License | https://github.com/BurntSushi/bstr |
-| built | 0.8.1 | rust | MIT License | https://github.com/lukaslueg/built |
-| bumpalo | 3.20.4 | rust | MIT License | https://github.com/fitzgen/bumpalo |
-| bytemuck | 1.25.2 | rust | MIT License | https://github.com/Lokathor/bytemuck |
-| byteorder | 1.5.1 | rust | MIT License | https://github.com/BurntSushi/byteorder |
-| byteorder-lite | 0.1.0 | rust | MIT License | https://github.com/image-rs/byteorder-lite |
-| bytes | 1.12.2 | rust | MIT License | https://github.com/tokio-rs/bytes |
-| cairo-rs | 0.22.11 | rust | MIT License | https://github.com/gtk-rs/gtk-rs-core |
-| cairo-sys-rs | 0.22.9 | rust | MIT License | https://github.com/gtk-rs/gtk-rs-core |
-| camino | 1.2.6 | rust | MIT License | https://github.com/camino-rs/camino |
-| cargo_metadata | 0.23.1 | rust | MIT License | https://github.com/oli-obk/cargo_metadata |
-| cargo_toml | 1.0.1 | rust | MIT License | https://gitlab.com/lib.rs/cargo_toml |
-| cargo-platform | 0.3.3 | rust | MIT License | https://github.com/rust-lang/cargo |
-| cc | 1.12.0 | rust | MIT License | https://github.com/rust-lang/cc-rs |
-| cesu8 | 1.1.0 | rust | MIT License | https://github.com/emk/cesu8-rs |
-| cfb | 0.14.0 | rust | MIT License | https://github.com/mdsteele/rust-cfb |
-| cfg_aliases | 0.2.2 | rust | MIT License | https://github.com/katharostech/cfg_aliases |
-| cfg-expr | 0.20.11 | rust | MIT License | https://github.com/EmbarkStudios/cfg-expr |
-| cfg-if | 1.0.5 | rust | MIT License | https://github.com/rust-lang/cfg-if |
-| chacha20 | 0.10.2 | rust | MIT License | https://github.com/RustCrypto/stream-ciphers |
-| clap | 4.6.10 | rust | MIT License | https://github.com/clap-rs/clap |
-| clap_builder | 4.6.10 | rust | MIT License | https://github.com/clap-rs/clap |
-| clap_derive | 4.6.9 | rust | MIT License | https://github.com/clap-rs/clap |
-| clap_lex | 1.1.2 | rust | MIT License | https://github.com/clap-rs/clap |
-| clipboard-win | 5.4.3 | rust | Boost Software License 1.0 | https://github.com/DoumanAsh/clipboard-win |
-| cmake | 0.1.58 | rust | MIT License | https://github.com/rust-lang/cmake-rs |
-| color_quant | 1.1.0 | rust | MIT License | https://github.com/image-rs/color_quant.git |
-| colorchoice | 1.0.6 | rust | MIT License | https://github.com/rust-cli/anstyle.git |
-| combine | 4.6.9 | rust | MIT License | https://github.com/Marwes/combine |
-| concurrent-queue | 2.5.0 | rust | MIT License | https://github.com/smol-rs/concurrent-queue |
-| const-oid | 0.10.3 | rust | MIT License | https://github.com/RustCrypto/formats |
-| const-random | 0.1.20 | rust | MIT License | https://github.com/tkaitchuck/constrandom |
-| const-random-macro | 0.1.18 | rust | MIT License | https://github.com/tkaitchuck/constrandom |
-| constant_time_eq | 0.6.2 | rust | Apache License 2.0 | https://codeberg.org/cesarb/constant_time_eq |
-| cookie | 0.18.3 | rust | MIT License | https://github.com/SergioBenitez/cookie-rs |
-| core_detect | 1.0.0 | rust | MIT License | https://github.com/thomcc/core_detect |
-| core-foundation | 0.10.1 | rust | MIT License | https://github.com/servo/core-foundation-rs |
-| core-foundation | 0.9.4 | rust | MIT License | https://github.com/servo/core-foundation-rs |
-| core-foundation-sys | 0.8.7 | rust | MIT License | https://github.com/servo/core-foundation-rs |
-| core-graphics | 0.25.0 | rust | MIT License | https://github.com/servo/core-foundation-rs |
-| core-graphics-types | 0.2.0 | rust | MIT License | https://github.com/servo/core-foundation-rs |
-| cpufeatures | 0.3.1 | rust | MIT License | https://github.com/RustCrypto/utils |
-| crc32fast | 1.5.6 | rust | MIT License | https://github.com/srijs/rust-crc32fast |
-| crossbeam-channel | 0.5.17 | rust | MIT License | https://github.com/crossbeam-rs/crossbeam |
-| crossbeam-deque | 0.8.8 | rust | MIT License | https://github.com/crossbeam-rs/crossbeam |
-| crossbeam-epoch | 0.9.21 | rust | MIT License | https://github.com/crossbeam-rs/crossbeam |
-| crossbeam-utils | 0.8.23 | rust | MIT License | https://github.com/crossbeam-rs/crossbeam |
-| crunchy | 0.2.4 | rust | MIT License | https://github.com/eira-fransham/crunchy |
-| crypto-common | 0.2.2 | rust | MIT License | https://github.com/RustCrypto/traits |
-| cssparser | 0.38.0 | rust | Mozilla Public License 2.0 | https://github.com/servo/rust-cssparser |
-| cssparser-macros | 0.7.1 | rust | Mozilla Public License 2.0 | https://github.com/servo/rust-cssparser |
-| ctor | 1.0.14 | rust | MIT License | https://github.com/mmastrac/linktime |
-| darling | 0.24.1 | rust | MIT License | https://github.com/TedDriggs/darling |
-| darling_core | 0.24.1 | rust | MIT License | https://github.com/TedDriggs/darling |
-| darling_macro | 0.24.1 | rust | MIT License | https://github.com/TedDriggs/darling |
-| dbus | 0.9.12 | rust | MIT License | https://github.com/diwic/dbus-rs |
-| deranged | 0.5.9 | rust | MIT License | https://github.com/jhpratt/deranged |
-| derive_more | 2.1.1 | rust | MIT License | https://github.com/JelteF/derive_more |
-| derive_more-impl | 2.1.1 | rust | MIT License | https://github.com/JelteF/derive_more |
-| digest | 0.11.3 | rust | MIT License | https://github.com/RustCrypto/traits |
-| dirs | 6.0.0 | rust | MIT License | https://github.com/soc/dirs-rs |
-| dirs | 7.0.0 | rust | MIT License | https://codeberg.org/dirs/dirs-rs |
-| dirs-sys | 0.5.0 | rust | MIT License | https://github.com/dirs-dev/dirs-sys-rs |
-| dispatch2 | 0.3.1 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| displaydoc | 0.2.7 | rust | MIT License | https://github.com/yaahc/displaydoc |
-| dlopen2 | 0.8.2 | rust | MIT License | https://github.com/OpenByteDev/dlopen2 |
-| dlopen2_derive | 0.4.3 | rust | MIT License | https://github.com/OpenByteDev/dlopen2 |
-| dlv-list | 0.5.2 | rust | MIT License | https://github.com/sgodwincs/dlv-list-rs |
-| dom_query | 0.30.0 | rust | MIT License | https://github.com/niklak/dom_query |
-| downcast-rs | 1.2.1 | rust | MIT License | https://github.com/marcianx/downcast-rs |
-| dpi | 0.1.2 | rust | Apache License 2.0 | https://github.com/rust-windowing/winit |
-| dtoa | 1.0.11 | rust | MIT License | https://github.com/dtolnay/dtoa |
-| dtoa-short | 0.3.5 | rust | Mozilla Public License 2.0 | https://github.com/upsuper/dtoa-short |
-| dunce | 1.0.5 | rust | Apache License 2.0 | https://gitlab.com/kornelski/dunce |
-| dyn-clone | 1.0.20 | rust | MIT License | https://github.com/dtolnay/dyn-clone |
-| either | 1.19.0 | rust | MIT License | https://github.com/rayon-rs/either |
-| embed_plist | 1.2.2 | rust | MIT License | https://github.com/nvzqz/embed-plist-rs |
-| embed-resource | 3.0.12 | rust | MIT License | https://github.com/nabijaczleweli/rust-embed-resource |
-| encoding_rs | 0.8.44 | rust | BSD 3-Clause "New" or "Revised" License | https://github.com/hsivonen/encoding_rs |
-| encoding_rs_io | 0.1.8 | rust | MIT License | https://github.com/BurntSushi/encoding_rs_io |
-| endi | 1.1.1 | rust | MIT License | https://github.com/zeenix/endi |
-| enumflags2 | 0.7.12 | rust | MIT License | https://github.com/meithecatte/enumflags2 |
-| enumflags2_derive | 0.7.12 | rust | MIT License | https://github.com/meithecatte/enumflags2 |
-| env_filter | 0.1.4 | rust | MIT License | https://github.com/rust-cli/env_logger |
-| equator | 0.4.2 | rust | MIT License | https://github.com/sarah-ek/equator/ |
-| equator-macro | 0.4.2 | rust | MIT License | https://github.com/sarah-ek/equator/ |
-| equivalent | 1.0.3 | rust | MIT License | https://github.com/indexmap-rs/equivalent |
-| erased-serde | 0.4.11 | rust | MIT License | https://github.com/dtolnay/erased-serde |
-| errno | 0.3.15 | rust | MIT License | https://github.com/lambda-fairy/rust-errno |
-| error-code | 3.4.0 | rust | Boost Software License 1.0 | https://github.com/DoumanAsh/error-code |
-| event-listener | 5.4.2 | rust | MIT License | https://github.com/smol-rs/event-listener |
-| event-listener-strategy | 0.5.4 | rust | MIT License | https://github.com/smol-rs/event-listener-strategy |
-| exr | 1.74.3 | rust | BSD 3-Clause "New" or "Revised" License | https://github.com/johannesvollmer/exrs |
-| fastrand | 2.5.0 | rust | MIT License | https://github.com/smol-rs/fastrand |
-| fax | 0.2.7 | rust | MIT License | https://github.com/pdf-rs/fax |
-| fdeflate | 0.3.7 | rust | MIT License | https://github.com/image-rs/fdeflate |
-| fern | 0.7.1 | rust | MIT License | https://github.com/daboross/fern |
-| field-offset | 0.3.6 | rust | MIT License | https://github.com/Diggsey/rust-field-offset |
-| filetime | 0.2.30 | rust | MIT License | https://github.com/alexcrichton/filetime |
-| find-msvc-tools | 0.1.16 | rust | MIT License | https://github.com/rust-lang/cc-rs |
-| fixedbitset | 0.5.9 | rust | MIT License | https://github.com/petgraph/fixedbitset |
-| flate2 | 1.1.11 | rust | MIT License | https://github.com/rust-lang/flate2-rs |
-| fnv | 1.0.7 | rust | MIT License | https://github.com/servo/rust-fnv |
-| foldhash | 0.1.5 | rust | zlib License | https://github.com/orlp/foldhash |
-| foldhash | 0.2.0 | rust | zlib License | https://github.com/orlp/foldhash |
-| foreign-types | 0.5.0 | rust | MIT License | https://github.com/sfackler/foreign-types |
-| foreign-types-macros | 0.2.4 | rust | MIT License | https://github.com/sfackler/foreign-types |
-| foreign-types-shared | 0.3.1 | rust | MIT License | https://github.com/sfackler/foreign-types |
-| form_urlencoded | 1.2.3 | rust | MIT License | https://github.com/servo/rust-url |
-| fs_extra | 1.3.0 | rust | MIT License | https://github.com/webdesus/fs_extra |
-| futures-channel | 0.3.34 | rust | MIT License | https://github.com/rust-lang/futures-rs |
-| futures-core | 0.3.34 | rust | MIT License | https://github.com/rust-lang/futures-rs |
-| futures-executor | 0.3.34 | rust | MIT License | https://github.com/rust-lang/futures-rs |
-| futures-io | 0.3.34 | rust | MIT License | https://github.com/rust-lang/futures-rs |
-| futures-lite | 2.6.1 | rust | MIT License | https://github.com/smol-rs/futures-lite |
-| futures-macro | 0.3.34 | rust | MIT License | https://github.com/rust-lang/futures-rs |
-| futures-sink | 0.3.34 | rust | MIT License | https://github.com/rust-lang/futures-rs |
-| futures-task | 0.3.34 | rust | MIT License | https://github.com/rust-lang/futures-rs |
-| futures-util | 0.3.34 | rust | MIT License | https://github.com/rust-lang/futures-rs |
-| gdk | 0.19.0 | rust | MIT License | https://github.com/gtk-rs/gtk3-rs |
-| gdk-pixbuf | 0.22.11 | rust | MIT License | https://github.com/gtk-rs/gtk-rs-core |
-| gdk-pixbuf-sys | 0.22.9 | rust | MIT License | https://github.com/gtk-rs/gtk-rs-core |
-| gdk-sys | 0.19.0 | rust | MIT License | https://github.com/gtk-rs/gtk3-rs |
-| gdkwayland-sys | 0.19.0 | rust | MIT License | https://github.com/gtk-rs/gtk3-rs |
-| gdkx11 | 0.19.0 | rust | MIT License | https://github.com/gtk-rs/gtk3-rs |
-| gdkx11-sys | 0.19.0 | rust | MIT License | https://github.com/gtk-rs/gtk3-rs |
-| gethostname | 1.1.0 | rust | Apache License 2.0 | https://codeberg.org/swsnr/gethostname.rs.git |
-| getrandom | 0.2.17 | rust | MIT License | https://github.com/rust-random/getrandom |
-| getrandom | 0.3.4 | rust | MIT License | https://github.com/rust-random/getrandom |
-| getrandom | 0.4.3 | rust | MIT License | https://github.com/rust-random/getrandom |
-| gif | 0.14.2 | rust | MIT License | https://github.com/image-rs/image-gif |
-| gio | 0.22.11 | rust | MIT License | https://github.com/gtk-rs/gtk-rs-core |
-| gio-sys | 0.22.11 | rust | MIT License | https://github.com/gtk-rs/gtk-rs-core |
-| glib | 0.22.11 | rust | MIT License | https://github.com/gtk-rs/gtk-rs-core |
-| glib-macros | 0.22.11 | rust | MIT License | https://github.com/gtk-rs/gtk-rs-core |
-| glib-sys | 0.22.11 | rust | MIT License | https://github.com/gtk-rs/gtk-rs-core |
-| glob | 0.3.4 | rust | MIT License | https://github.com/rust-lang/glob |
-| globset | 0.4.22 | rust | MIT License | https://github.com/BurntSushi/ripgrep/tree/master/crates/globset |
-| globwalk | 0.8.1 | rust | MIT License | https://github.com/gilnaa/globwalk |
-| gloo-utils | 0.2.0 | rust | MIT License | https://github.com/rustwasm/gloo/tree/master/crates/utils |
-| gobject-sys | 0.22.9 | rust | MIT License | https://github.com/gtk-rs/gtk-rs-core |
-| granit-parser | 1.3.0 | rust | MIT License | https://github.com/bourumir-wyngs/granit-parser |
-| gtk | 0.19.0 | rust | MIT License | https://github.com/gtk-rs/gtk3-rs |
-| gtk-sys | 0.19.0 | rust | MIT License | https://github.com/gtk-rs/gtk3-rs |
-| gtk3-macros | 0.19.0 | rust | MIT License | https://github.com/gtk-rs/gtk3-rs |
-| h2 | 0.4.21 | rust | MIT License | https://github.com/hyperium/h2 |
-| half | 2.7.1 | rust | MIT License | https://github.com/VoidStarKat/half-rs |
-| hashbrown | 0.12.3 | rust | MIT License | https://github.com/rust-lang/hashbrown |
-| hashbrown | 0.14.5 | rust | MIT License | https://github.com/rust-lang/hashbrown |
-| hashbrown | 0.15.5 | rust | MIT License | https://github.com/rust-lang/hashbrown |
-| hashbrown | 0.17.2 | rust | MIT License | https://github.com/rust-lang/hashbrown |
-| heck | 0.5.0 | rust | MIT License | https://github.com/withoutboats/heck |
-| hermit-abi | 0.5.3 | rust | MIT License | https://github.com/hermit-os/hermit-rs |
-| hex | 0.4.3 | rust | MIT License | https://github.com/KokaKiwi/rust-hex |
-| html5ever | 0.40.1 | rust | MIT License | https://github.com/servo/html5ever |
-| http | 1.5.0 | rust | MIT License | https://github.com/hyperium/http |
-| http-body | 1.1.0 | rust | MIT License | https://github.com/hyperium/http-body |
-| http-body-util | 0.1.5 | rust | MIT License | https://github.com/hyperium/http-body |
-| httparse | 1.10.1 | rust | MIT License | https://github.com/seanmonstar/httparse |
-| hybrid-array | 0.4.15 | rust | MIT License | https://github.com/RustCrypto/hybrid-array |
-| hyper | 1.13.0 | rust | MIT License | https://github.com/hyperium/hyper |
-| hyper-rustls | 0.27.10 | rust | MIT License | https://github.com/rustls/hyper-rustls |
-| hyper-util | 0.1.21 | rust | MIT License | https://github.com/hyperium/hyper-util |
-| ico | 0.6.0 | rust | MIT License | https://github.com/mdsteele/rust-ico |
-| icu_collections | 2.4.0 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| icu_locale_core | 2.4.0 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| icu_normalizer | 2.4.0 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| icu_normalizer_data | 2.4.0 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| icu_properties | 2.4.0 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| icu_properties_data | 2.4.0 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| icu_provider | 2.4.0 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| ident_case | 1.0.1 | rust | MIT License | https://github.com/TedDriggs/ident_case |
-| idna | 1.1.0 | rust | MIT License | https://github.com/servo/rust-url/ |
-| idna_adapter | 1.2.2 | rust | MIT License | https://github.com/hsivonen/idna_adapter |
-| ignore | 0.4.35 | rust | MIT License | https://github.com/BurntSushi/ripgrep/tree/master/crates/ignore |
-| image | 0.25.10 | rust | MIT License | https://github.com/image-rs/image |
-| image-webp | 0.2.4 | rust | MIT License | https://github.com/image-rs/image-webp |
-| imgref | 1.12.3 | rust | Apache License 2.0 | https://github.com/kornelski/imgref |
-| indexmap | 1.9.3 | rust | MIT License | https://github.com/bluss/indexmap |
-| indexmap | 2.14.2 | rust | MIT License | https://github.com/indexmap-rs/indexmap |
-| infer | 0.22.0 | rust | MIT License | https://github.com/bojand/infer |
-| Inflector | 0.11.4 | rust | BSD 2-Clause "Simplified" License | https://github.com/whatisinternet/inflector |
-| interpolate_name | 0.2.4 | rust | MIT License | https://github.com/lu-zero/interpolate_name |
-| ipnet | 2.12.3 | rust | MIT License | https://github.com/krisprice/ipnet |
-| is_terminal_polyfill | 1.70.2 | rust | MIT License | https://github.com/polyfill-rs/is_terminal_polyfill |
-| is-docker | 0.2.0 | rust | MIT License | https://github.com/TheLarkInn/is-docker |
-| is-wsl | 0.4.0 | rust | MIT License | https://github.com/TheLarkInn/is-wsl |
-| itertools | 0.11.0 | rust | MIT License | https://github.com/rust-itertools/itertools |
-| itertools | 0.14.0 | rust | MIT License | https://github.com/rust-itertools/itertools |
-| itoa | 1.0.19 | rust | MIT License | https://github.com/dtolnay/itoa |
-| javascriptcore-rs | 2.0.0 | rust | MIT License | https://github.com/tauri-apps/javascriptcore-rs |
-| javascriptcore-rs-sys | 2.0.0 | rust | MIT License | https://github.com/tauri-apps/javascriptcore-rs |
-| jiff | 1.1.0 | rust | MIT License | https://github.com/BurntSushi/jiff |
-| jiff-core | 1.1.0 | rust | MIT License | https://github.com/BurntSushi/jiff |
-| jiff-tzdb | 1.0.0 | rust | MIT License | https://github.com/BurntSushi/jiff |
-| jiff-tzdb-platform | 1.0.0 | rust | MIT License | https://github.com/BurntSushi/jiff |
-| jni | 0.22.4 | rust | MIT License | https://github.com/jni-rs/jni-rs |
-| jni | 0.21.1 | rust | MIT License | https://github.com/jni-rs/jni-rs |
-| jni-macros | 0.22.4 | rust | MIT License | https://github.com/jni-rs/jni-rs |
-| jni-sys | 0.3.1 | rust | MIT License | https://github.com/jni-rs/jni-sys |
-| jni-sys | 0.4.1 | rust | MIT License | https://github.com/jni-rs/jni-sys |
-| jni-sys-macros | 0.4.1 | rust | MIT License | https://github.com/jni-rs/jni-sys |
-| jobserver | 0.1.35 | rust | MIT License | https://github.com/rust-lang/jobserver-rs |
-| js-sys | 0.3.107 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys |
-| json-patch | 5.0.0 | rust | MIT License | https://github.com/idubrov/json-patch |
-| jsonptr | 0.8.2 | rust | MIT License | https://github.com/chanced/jsonptr |
-| keyboard-types | 0.8.3 | rust | MIT License | https://github.com/rust-windowing/keyboard-types |
-| lebe | 0.5.3 | rust | BSD 3-Clause "New" or "Revised" License | https://github.com/johannesvollmer/lebe |
-| libappindicator | 0.10.0 | rust | MIT License | https://crates.io/crates/libappindicator |
-| libappindicator-sys | 0.10.0 | rust | MIT License | https://crates.io/crates/libappindicator-sys |
-| libc | 0.2.191 | rust | MIT License | https://github.com/rust-lang/libc |
-| libdbus-sys | 0.2.7 | rust | MIT License | https://github.com/diwic/dbus-rs |
-| libfuzzer-sys | 0.4.13 | rust | MIT License | https://github.com/rust-fuzz/libfuzzer |
-| libloading | 0.9.1 | rust | ISC License | https://github.com/nagisa/rust_libloading/ |
-| libredox | 0.1.25 | rust | MIT License | https://gitlab.redox-os.org/redox-os/libredox.git |
-| link-section | 0.19.4 | rust | MIT License | https://github.com/mmastrac/linktime |
-| linux-raw-sys | 0.12.1 | rust | MIT License | https://github.com/sunfishcode/linux-raw-sys |
-| litemap | 0.8.3 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| lock_api | 0.4.14 | rust | MIT License | https://github.com/Amanieu/parking_lot |
-| lock_api | 0.5.0 | rust | MIT License | https://github.com/Amanieu/parking_lot |
-| log | 0.4.35 | rust | MIT License | https://github.com/rust-lang/log |
-| loop9 | 0.1.5 | rust | MIT License | https://gitlab.com/kornelski/loop9.git |
-| mac-notification-sys | 0.6.15 | rust | MIT License | https://github.com/h4llow3En/mac-notification-sys |
-| markup5ever | 0.40.0 | rust | MIT License | https://github.com/servo/html5ever |
-| maybe-rayon | 0.1.1 | rust | MIT License | https://github.com/shssoichiro/maybe-rayon |
-| md-5 | 0.11.0 | rust | MIT License | https://github.com/RustCrypto/hashes |
-| memchr | 2.8.3 | rust | MIT License | https://github.com/BurntSushi/memchr |
-| memoffset | 0.9.1 | rust | MIT License | https://github.com/Gilnaa/memoffset |
-| mime | 0.3.18 | rust | MIT License | https://github.com/hyperium/mime |
-| minisign-verify | 0.3.0 | rust | MIT License | https://github.com/jedisct1/rust-minisign-verify |
-| miniz_oxide | 0.8.9 | rust | MIT License | https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide |
-| miniz_oxide | 0.9.1 | rust | MIT License | https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide |
-| mio | 1.2.5 | rust | MIT License | https://github.com/tokio-rs/mio |
-| moxcms | 0.8.1 | rust | Apache License 2.0 | https://github.com/awxkee/moxcms.git |
-| muda | 0.22.0 | rust | MIT License | https://github.com/tauri-apps/muda |
-| multiversion | 0.8.1 | rust | MIT License | https://github.com/calebzulawski/multiversion |
-| multiversion | 0.9.2 | rust | MIT License | https://github.com/calebzulawski/multiversion |
-| multiversion_no_op | 1.0.0 | rust | MIT License | https://github.com/hsivonen/multiversion_no_op |
-| multiversion-macros | 0.8.1 | rust | MIT License | https://github.com/calebzulawski/multiversion |
-| multiversion-macros | 0.9.2 | rust | MIT License | https://github.com/calebzulawski/multiversion |
-| nanai-android-mascot | 0.1.0 | rust | MIT License | https://crates.io/crates/nanai-android-mascot |
-| nanai-android-mascot-ui | 0.1.0 | rust | MIT License | https://crates.io/crates/nanai-android-mascot-ui |
-| nanai-core | 0.1.0 | rust | MIT License | https://github.com/nanaisisi/nanai-android-mascot |
-| nanai-shiori-vm | 0.1.0 | rust | MIT License | https://crates.io/crates/nanai-shiori-vm |
-| nanai-surface | 0.1.0 | rust | MIT License | https://crates.io/crates/nanai-surface |
-| nanai-vfs | 0.1.0 | rust | MIT License | https://crates.io/crates/nanai-vfs |
-| ndk | 0.9.0 | rust | MIT License | https://github.com/rust-mobile/ndk |
-| ndk-context | 0.1.1 | rust | MIT License | https://github.com/rust-windowing/android-ndk-rs |
-| ndk-sys | 0.6.0+11769913 | rust | MIT License | https://github.com/rust-mobile/ndk |
-| new_debug_unreachable | 1.0.6 | rust | MIT License | https://github.com/mbrubeck/rust-debug-unreachable |
-| nix | 0.31.4 | rust | MIT License | https://github.com/nix-rust/nix |
-| nix | 0.32.0 | rust | MIT License | https://github.com/nix-rust/nix |
-| no_std_io2 | 0.9.4 | rust | MIT License | https://github.com/wcampbell0x2a/no-std-io2 |
-| nohash-hasher | 0.2.0 | rust | MIT License | https://github.com/paritytech/nohash-hasher |
-| nom | 8.0.0 | rust | MIT License | https://github.com/rust-bakery/nom |
-| noop_proc_macro | 0.3.0 | rust | MIT License | https://github.com/lu-zero/noop_proc_macro |
-| normpath | 1.5.2 | rust | MIT License | https://github.com/dylni/normpath |
-| notify-rust | 4.19.0 | rust | MIT License | https://github.com/hoodie/notify-rust |
-| num_enum | 0.7.6 | rust | MIT License | https://github.com/illicitonion/num_enum |
-| num_enum_derive | 0.7.6 | rust | MIT License | https://github.com/illicitonion/num_enum |
-| num_threads | 0.1.8 | rust | MIT License | https://github.com/jhpratt/num_threads |
-| num-bigint | 0.4.8 | rust | MIT License | https://github.com/rust-num/num-bigint |
-| num-conv | 0.2.2 | rust | MIT License | https://github.com/jhpratt/num-conv |
-| num-derive | 0.4.2 | rust | MIT License | https://github.com/rust-num/num-derive |
-| num-integer | 0.1.47 | rust | MIT License | https://github.com/rust-num/num-integer |
-| num-rational | 0.4.2 | rust | MIT License | https://github.com/rust-num/num-rational |
-| num-traits | 0.2.19 | rust | MIT License | https://github.com/rust-num/num-traits |
-| objc2 | 0.6.5 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-app-kit | 0.3.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-cloud-kit | 0.3.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-core-data | 0.3.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-core-foundation | 0.3.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-core-graphics | 0.3.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-core-image | 0.3.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-core-location | 0.3.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-core-text | 0.3.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-encode | 4.1.0 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-exception-helper | 0.1.1 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-foundation | 0.3.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-osa-kit | 0.3.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-quartz-core | 0.3.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-security | 0.3.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-service-management | 0.3.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-ui-kit | 0.3.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-uniform-type-identifiers | 0.3.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-user-notifications | 0.3.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| objc2-web-kit | 0.3.2 | rust | MIT License | https://github.com/madsmtm/objc2 |
-| once_cell | 1.21.4 | rust | MIT License | https://github.com/matklad/once_cell |
-| once_cell_polyfill | 1.70.2 | rust | MIT License | https://github.com/polyfill-rs/once_cell_polyfill |
-| open | 5.4.5 | rust | MIT License | https://github.com/Byron/open-rs |
-| openssl-probe | 0.2.2 | rust | MIT License | https://github.com/rustls/openssl-probe |
-| option-ext | 0.2.0 | rust | Mozilla Public License 2.0 | https://github.com/soc/option-ext.git |
-| ordered-multimap | 0.7.3 | rust | MIT License | https://github.com/sgodwincs/ordered-multimap-rs |
-| ordered-stream | 0.2.0 | rust | MIT License | https://github.com/danieldg/ordered-stream |
-| os_info | 3.15.0 | rust | MIT License | https://github.com/stanislav-tkach/os_info |
-| os_pipe | 1.2.3 | rust | MIT License | https://github.com/oconnor663/os_pipe.rs |
-| osakit | 0.3.1 | rust | MIT License | https://github.com/mdevils/rust-osakit |
-| pango | 0.22.9 | rust | MIT License | https://github.com/gtk-rs/gtk-rs-core |
-| pango-sys | 0.22.11 | rust | MIT License | https://github.com/gtk-rs/gtk-rs-core |
-| parking | 2.2.1 | rust | MIT License | https://github.com/smol-rs/parking |
-| parking_lot | 0.12.5 | rust | MIT License | https://github.com/Amanieu/parking_lot |
-| parking_lot | 0.13.0 | rust | MIT License | https://github.com/Amanieu/parking_lot |
-| parking_lot_core | 0.10.0 | rust | MIT License | https://github.com/Amanieu/parking_lot |
-| parking_lot_core | 0.9.12 | rust | MIT License | https://github.com/Amanieu/parking_lot |
-| paste | 1.0.15 | rust | MIT License | https://github.com/dtolnay/paste |
-| pastey | 0.1.1 | rust | MIT License | https://github.com/as1100k/pastey |
-| percent-encoding | 2.3.2 | rust | MIT License | https://github.com/servo/rust-url/ |
-| petgraph | 0.8.3 | rust | MIT License | https://github.com/petgraph/petgraph |
-| phf | 0.14.0 | rust | MIT License | https://github.com/rust-phf/rust-phf |
-| phf_codegen | 0.14.0 | rust | MIT License | https://github.com/rust-phf/rust-phf |
-| phf_generator | 0.14.0 | rust | MIT License | https://github.com/rust-phf/rust-phf |
-| phf_macros | 0.14.0 | rust | MIT License | https://github.com/rust-phf/rust-phf |
-| phf_shared | 0.14.0 | rust | MIT License | https://github.com/rust-phf/rust-phf |
-| pin-project-lite | 0.2.18 | rust | MIT License | https://github.com/taiki-e/pin-project-lite |
-| piper | 0.2.5 | rust | MIT License | https://github.com/smol-rs/piper |
-| pkg-config | 0.3.34 | rust | MIT License | https://github.com/rust-lang/pkg-config-rs |
-| plist | 1.10.5 | rust | MIT License | https://github.com/ebarnard/rust-plist/ |
-| png | 0.18.1 | rust | MIT License | https://github.com/image-rs/image-png |
-| polling | 3.11.0 | rust | MIT License | https://github.com/smol-rs/polling |
-| portable-atomic | 1.15.0 | rust | MIT License | https://github.com/taiki-e/portable-atomic |
-| portable-atomic-util | 0.2.8 | rust | MIT License | https://github.com/taiki-e/portable-atomic-util |
-| potential_utf | 0.1.6 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| powerfmt | 0.2.1 | rust | MIT License | https://github.com/jhpratt/powerfmt |
-| ppv-lite86 | 0.2.21 | rust | MIT License | https://github.com/cryptocorrosion/cryptocorrosion |
-| precomputed-hash | 0.1.1 | rust | MIT License | https://github.com/emilio/precomputed-hash |
-| proc-macro-crate | 3.5.0 | rust | MIT License | https://github.com/bkchr/proc-macro-crate |
-| proc-macro2 | 1.0.107 | rust | MIT License | https://github.com/dtolnay/proc-macro2 |
-| profiling | 1.0.18 | rust | MIT License | https://github.com/aclysma/profiling |
-| profiling-procmacros | 1.0.18 | rust | MIT License | https://github.com/aclysma/profiling |
-| pxfm | 0.1.30 | rust | Apache License 2.0 | https://github.com/awxkee/pxfm |
-| qoi | 0.4.1 | rust | MIT License | https://github.com/aldanor/qoi-rust |
-| quick-error | 2.0.1 | rust | MIT License | http://github.com/tailhook/quick-error |
-| quick-xml | 0.42.0 | rust | MIT License | https://github.com/tafia/quick-xml |
-| quick-xml | 0.41.0 | rust | MIT License | https://github.com/tafia/quick-xml |
-| quote | 1.0.47 | rust | MIT License | https://github.com/dtolnay/quote |
-| r-efi | 5.3.0 | rust | MIT License | https://github.com/r-efi/r-efi |
-| r-efi | 6.0.0 | rust | MIT License | https://github.com/r-efi/r-efi |
-| rand | 0.10.4 | rust | MIT License | https://github.com/rust-random/rand |
-| rand | 0.9.5 | rust | MIT License | https://github.com/rust-random/rand |
-| rand_chacha | 0.9.0 | rust | MIT License | https://github.com/rust-random/rand |
-| rand_core | 0.10.1 | rust | MIT License | https://github.com/rust-random/rand_core |
-| rand_core | 0.9.5 | rust | MIT License | https://github.com/rust-random/rand |
-| rav1e | 0.8.1 | rust | BSD 2-Clause "Simplified" License | https://github.com/xiph/rav1e/ |
-| ravif | 0.13.0 | rust | BSD 3-Clause "New" or "Revised" License | https://github.com/kornelski/cavif-rs |
-| raw-window-handle | 0.6.2 | rust | MIT License | https://github.com/rust-windowing/raw-window-handle |
-| rayon | 1.12.0 | rust | MIT License | https://github.com/rayon-rs/rayon |
-| rayon-core | 1.13.0 | rust | MIT License | https://github.com/rayon-rs/rayon |
-| redox_syscall | 0.5.18 | rust | MIT License | https://gitlab.redox-os.org/redox-os/syscall |
-| redox_syscall | 0.9.5 | rust | MIT License | https://gitlab.redox-os.org/redox-os/kernel |
-| redox_users | 0.5.3 | rust | MIT License | https://gitlab.redox-os.org/redox-os/users |
-| regex | 1.13.2 | rust | MIT License | https://github.com/rust-lang/regex |
-| regex-automata | 0.4.19 | rust | MIT License | https://github.com/rust-lang/regex |
-| regex-syntax | 0.8.12 | rust | MIT License | https://github.com/rust-lang/regex |
-| reqwest | 0.13.5 | rust | MIT License | https://github.com/seanmonstar/reqwest |
-| rfd | 0.18.0 | rust | MIT License | https://github.com/PolyMeilex/rfd |
-| rgb | 0.8.53 | rust | MIT License | https://github.com/kornelski/rust-rgb |
-| ring | 0.17.14 | rust | Apache License 2.0 | https://github.com/briansmith/ring |
-| rust-i18n | 4.2.4 | rust | MIT License | https://github.com/longbridge/rust-i18n |
-| rust-i18n-macro | 4.2.4 | rust | MIT License | https://github.com/longbridge/rust-i18n |
-| rust-i18n-support | 4.2.4 | rust | MIT License | https://github.com/longbridge/rust-i18n |
-| rust-ini | 0.21.3 | rust | MIT License | https://github.com/zonyitoo/rust-ini |
-| rustc_version | 0.4.1 | rust | MIT License | https://github.com/djc/rustc-version-rs |
-| rustc-hash | 2.1.3 | rust | MIT License | https://github.com/rust-lang/rustc-hash |
-| rustix | 1.1.6 | rust | MIT License | https://github.com/bytecodealliance/rustix |
-| rustls | 0.23.46 | rust | MIT License | https://github.com/rustls/rustls |
-| rustls-native-certs | 0.8.5 | rust | MIT License | https://github.com/rustls/rustls-native-certs |
-| rustls-pki-types | 1.16.0 | rust | MIT License | https://github.com/rustls/pki-types |
-| rustls-platform-verifier | 0.7.1 | rust | MIT License | https://github.com/rustls/rustls-platform-verifier |
-| rustls-platform-verifier-android | 0.2.0 | rust | MIT License | https://github.com/rustls/rustls-platform-verifier |
-| rustls-webpki | 0.103.17 | rust | ISC License | https://github.com/rustls/webpki |
-| rustversion | 1.0.23 | rust | MIT License | https://github.com/dtolnay/rustversion |
-| same-file | 1.0.6 | rust | MIT License | https://github.com/BurntSushi/same-file |
-| schannel | 0.1.30 | rust | MIT License | https://github.com/steffengy/schannel-rs |
-| schemars | 0.8.22 | rust | MIT License | https://github.com/GREsau/schemars |
-| schemars_derive | 0.8.22 | rust | MIT License | https://github.com/GREsau/schemars |
-| scopeguard | 1.2.0 | rust | MIT License | https://github.com/bluss/scopeguard |
-| security-framework | 3.7.0 | rust | MIT License | https://github.com/kornelski/rust-security-framework |
-| security-framework-sys | 2.17.0 | rust | MIT License | https://github.com/kornelski/rust-security-framework |
-| selectors | 0.41.0 | rust | Mozilla Public License 2.0 | https://github.com/servo/stylo |
-| semver | 1.0.28 | rust | MIT License | https://github.com/dtolnay/semver |
-| serde | 1.0.229 | rust | MIT License | https://github.com/serde-rs/serde |
-| serde_core | 1.0.229 | rust | MIT License | https://github.com/serde-rs/serde |
-| serde_derive | 1.0.229 | rust | MIT License | https://github.com/serde-rs/serde |
-| serde_derive_internals | 0.29.1 | rust | MIT License | https://github.com/serde-rs/serde |
-| serde_json | 1.0.154 | rust | MIT License | https://github.com/serde-rs/json |
-| serde_repr | 0.1.21 | rust | MIT License | https://github.com/dtolnay/serde-repr |
-| serde_spanned | 0.6.9 | rust | MIT License | https://github.com/toml-rs/toml |
-| serde_spanned | 1.1.3 | rust | MIT License | https://github.com/toml-rs/toml |
-| serde_with | 3.25.0 | rust | MIT License | https://github.com/jonasbb/serde_with/ |
-| serde_with_macros | 3.25.0 | rust | MIT License | https://github.com/jonasbb/serde_with/ |
-| serde-saphyr | 1.3.0 | rust | MIT License | https://github.com/bourumir-wyngs/serde-saphyr |
-| serde-untagged | 0.1.9 | rust | MIT License | https://github.com/dtolnay/serde-untagged |
-| serde-wasm-bindgen | 0.6.5 | rust | MIT License | https://github.com/RReverser/serde-wasm-bindgen |
-| serialize-to-javascript | 0.1.2 | rust | MIT License | https://github.com/chippers/serialize-to-javascript |
-| serialize-to-javascript-impl | 0.1.2 | rust | MIT License | https://github.com/chippers/serialize-to-javascript |
-| servo_arc | 0.5.0 | rust | MIT License | https://github.com/servo/stylo |
-| sha2 | 0.11.3 | rust | MIT License | https://github.com/RustCrypto/hashes |
-| shlex | 2.0.1 | rust | MIT License | https://github.com/comex/rust-shlex |
-| signal-hook-registry | 1.4.8 | rust | MIT License | https://github.com/vorner/signal-hook |
-| simd_cesu8 | 1.2.0 | rust | MIT License | https://github.com/seancroach/simd_cesu8 |
-| simd_helpers | 0.1.1 | rust | MIT License | https://github.com/lu-zero/simd_helpers |
-| simd-adler32 | 0.3.10 | rust | MIT License | https://github.com/mcountryman/simd-adler32 |
-| simdutf8 | 0.1.5 | rust | MIT License | https://github.com/rusticstuff/simdutf8 |
-| siphasher | 1.0.4 | rust | MIT License | https://github.com/jedisct1/rust-siphash |
-| slab | 0.4.12 | rust | MIT License | https://github.com/tokio-rs/slab |
-| smallvec | 1.16.6 | rust | MIT License | https://github.com/smallvec/smallvec |
-| smappservice-rs | 0.1.3 | rust | MIT License | https://github.com/gethopp/smappservice-rs |
-| socket2 | 0.6.5 | rust | MIT License | https://github.com/rust-lang/socket2 |
-| softbuffer | 0.4.8 | rust | MIT License | https://github.com/rust-windowing/softbuffer |
-| soup3 | 0.9.0 | rust | MIT License | https://gitlab.gnome.org/World/Rust/soup3-rs |
-| soup3-sys | 0.9.0 | rust | MIT License | https://gitlab.gnome.org/World/Rust/soup3-rs |
-| specta | 2.0.0-rc.28 | rust | MIT License | https://github.com/specta-rs/specta |
-| specta-macros | 2.0.0-rc.28 | rust | MIT License | https://github.com/specta-rs/specta |
-| specta-serde | 0.0.15 | rust | MIT License | https://github.com/specta-rs/specta |
-| specta-typescript | 0.0.15 | rust | MIT License | https://github.com/specta-rs/specta |
-| specta-util | 0.0.15 | rust | MIT License | https://github.com/specta-rs/specta |
-| stable_deref_trait | 1.2.1 | rust | MIT License | https://github.com/storyyeller/stable_deref_trait |
-| static_vcruntime | 3.0.0 | rust | MIT License | https://github.com/ChrisDenton/static_vcruntime |
-| string_cache | 0.11.0 | rust | MIT License | https://github.com/servo/string-cache |
-| string_cache_codegen | 0.11.2 | rust | MIT License | https://github.com/servo/string-cache |
-| strsim | 0.11.1 | rust | MIT License | https://github.com/rapidfuzz/strsim-rs |
-| subtle | 2.6.1 | rust | BSD 3-Clause "New" or "Revised" License | https://github.com/dalek-cryptography/subtle |
-| swift-rs | 1.0.9 | rust | MIT License | https://github.com/Brendonovich/swift-rs |
-| syn | 2.0.119 | rust | MIT License | https://github.com/dtolnay/syn |
-| syn | 3.0.10 | rust | MIT License | https://github.com/dtolnay/syn |
-| sync_wrapper | 1.0.2 | rust | Apache License 2.0 | https://github.com/Actyx/sync_wrapper |
-| synstructure | 0.14.0 | rust | MIT License | https://github.com/mystor/synstructure |
-| sys-locale | 0.3.2 | rust | MIT License | https://github.com/1Password/sys-locale |
-| system-configuration | 0.7.0 | rust | MIT License | https://github.com/mullvad/system-configuration-rs |
-| system-configuration-sys | 0.6.0 | rust | MIT License | https://github.com/mullvad/system-configuration-rs |
-| system-deps | 7.0.8 | rust | MIT License | https://github.com/gdesmott/system-deps |
-| system-deps | 9.0.1 | rust | MIT License | https://github.com/gdesmott/system-deps |
-| tao | 0.38.0 | rust | Apache License 2.0 | https://github.com/tauri-apps/tao |
-| tao-macros | 0.1.4 | rust | MIT License | https://github.com/tauri-apps/tao |
-| tar | 0.4.46 | rust | MIT License | https://github.com/composefs/tar-rs |
-| target-features | 0.1.6 | rust | MIT License | https://github.com/calebzulawski/target-features |
-| target-lexicon | 0.13.5 | rust | Apache License 2.0 | https://github.com/bytecodealliance/target-lexicon |
-| tauri | 2.13.0 | rust | MIT License | https://github.com/tauri-apps/tauri |
-| tauri-build | 2.8.0 | rust | MIT License | https://github.com/tauri-apps/tauri |
-| tauri-codegen | 2.8.0 | rust | MIT License | https://github.com/tauri-apps/tauri |
-| tauri-macros | 2.8.0 | rust | MIT License | https://github.com/tauri-apps/tauri |
-| tauri-plugin | 2.8.0 | rust | MIT License | https://github.com/tauri-apps/tauri |
-| tauri-plugin-android-overlay | 0.1.0 | rust | MIT License | https://crates.io/crates/tauri-plugin-android-overlay |
-| tauri-plugin-autostart | 2.7.0 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
-| tauri-plugin-cli | 2.5.0 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
-| tauri-plugin-clipboard-manager | 2.5.0 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
-| tauri-plugin-deep-link | 2.6.3 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
-| tauri-plugin-dialog | 2.9.0 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
-| tauri-plugin-fs | 2.8.0 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
-| tauri-plugin-haptics | 2.4.2 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
-| tauri-plugin-log | 2.10.2 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
-| tauri-plugin-notification | 2.8.1 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
-| tauri-plugin-opener | 2.7.3 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
-| tauri-plugin-single-instance | 2.5.5 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
-| tauri-plugin-updater | 2.14.1 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
-| tauri-runtime | 2.13.0 | rust | MIT License | https://github.com/tauri-apps/tauri |
-| tauri-runtime-wry | 2.13.0 | rust | MIT License | https://github.com/tauri-apps/tauri |
-| tauri-specta | 2.0.0-rc.29 | rust | MIT License | https://github.com/specta-rs/tauri-specta |
-| tauri-specta-macros | 2.0.0-rc.29 | rust | MIT License | https://github.com/specta-rs/tauri-specta |
-| tauri-utils | 2.11.0 | rust | MIT License | https://github.com/tauri-apps/tauri |
-| tauri-winres | 0.3.7 | rust | MIT License | https://github.com/tauri-apps/winres |
-| tauri-winrt-notification | 0.8.1 | rust | MIT License | https://github.com/tauri-apps/winrt-notification |
-| tempfile | 3.27.0 | rust | MIT License | https://github.com/Stebalien/tempfile |
-| tendril | 0.5.1 | rust | MIT License | https://github.com/servo/html5ever |
-| thiserror | 1.0.69 | rust | MIT License | https://github.com/dtolnay/thiserror |
-| thiserror | 2.0.21 | rust | MIT License | https://github.com/dtolnay/thiserror |
-| thiserror-impl | 1.0.69 | rust | MIT License | https://github.com/dtolnay/thiserror |
-| thiserror-impl | 2.0.21 | rust | MIT License | https://github.com/dtolnay/thiserror |
-| tiff | 0.11.3 | rust | MIT License | https://github.com/image-rs/image-tiff |
-| time | 0.3.55 | rust | MIT License | https://github.com/time-rs/time |
-| time-core | 0.1.9 | rust | MIT License | https://github.com/time-rs/time |
-| time-macros | 0.2.32 | rust | MIT License | https://github.com/time-rs/time |
-| tiny-keccak | 2.0.2 | rust | Creative Commons Zero v1.0 Universal | https://crates.io/crates/tiny-keccak |
-| tinystr | 0.8.5 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| tokio | 1.54.1 | rust | MIT License | https://github.com/tokio-rs/tokio |
-| tokio-macros | 2.7.2 | rust | MIT License | https://github.com/tokio-rs/tokio |
-| tokio-rustls | 0.26.6 | rust | MIT License | https://github.com/rustls/tokio-rustls |
-| tokio-util | 0.7.20 | rust | MIT License | https://github.com/tokio-rs/tokio |
-| toml | 0.8.23 | rust | MIT License | https://github.com/toml-rs/toml |
-| toml | 1.2.3+spec-1.1.0 | rust | MIT License | https://github.com/toml-rs/toml |
-| toml_datetime | 0.6.11 | rust | MIT License | https://github.com/toml-rs/toml |
-| toml_datetime | 1.1.3+spec-1.1.0 | rust | MIT License | https://github.com/toml-rs/toml |
-| toml_edit | 0.22.27 | rust | MIT License | https://github.com/toml-rs/toml |
-| toml_edit | 0.25.21+spec-1.1.0 | rust | MIT License | https://github.com/toml-rs/toml |
-| toml_parser | 1.1.7+spec-1.1.0 | rust | MIT License | https://github.com/toml-rs/toml |
-| toml_write | 0.1.2 | rust | MIT License | https://github.com/toml-rs/toml |
-| toml_writer | 1.2.0+spec-1.1.0 | rust | MIT License | https://github.com/toml-rs/toml |
-| tower | 0.5.3 | rust | MIT License | https://github.com/tower-rs/tower |
-| tower-http | 0.6.11 | rust | MIT License | https://github.com/tower-rs/tower-http |
-| tower-layer | 0.3.3 | rust | MIT License | https://github.com/tower-rs/tower |
-| tower-service | 0.3.3 | rust | MIT License | https://github.com/tower-rs/tower |
-| tracing | 0.1.44 | rust | MIT License | https://github.com/tokio-rs/tracing |
-| tracing-attributes | 0.1.31 | rust | MIT License | https://github.com/tokio-rs/tracing |
-| tracing-core | 0.1.36 | rust | MIT License | https://github.com/tokio-rs/tracing |
-| tray-icon | 0.27.0 | rust | MIT License | https://github.com/tauri-apps/tray-icon |
-| tree_magic_mini | 3.2.2 | rust | MIT License | https://github.com/mbrubeck/tree_magic/ |
-| triomphe | 0.1.17 | rust | MIT License | https://github.com/Manishearth/triomphe |
-| try-lock | 0.2.5 | rust | MIT License | https://github.com/seanmonstar/try-lock |
-| tsify | 0.5.8 | rust | MIT License | https://github.com/madonoharu/tsify |
-| tsify-macros | 0.5.8 | rust | MIT License | https://github.com/madonoharu/tsify |
-| typed-path | 0.13.0 | rust | MIT License | https://github.com/chipsenkbeil/typed-path |
-| typeid | 1.0.3 | rust | MIT License | https://github.com/dtolnay/typeid |
-| typenum | 1.20.1 | rust | MIT License | https://github.com/paholg/typenum |
-| uds_windows | 1.2.1 | rust | MIT License | https://github.com/haraldh/rust_uds_windows |
-| unicode-ident | 1.0.27 | rust | MIT License | https://github.com/dtolnay/unicode-ident |
-| unicode-segmentation | 1.13.3 | rust | MIT License | https://github.com/unicode-rs/unicode-segmentation |
-| unicode-width | 0.2.3 | rust | MIT License | https://github.com/unicode-rs/unicode-width |
-| untrusted | 0.9.0 | rust | ISC License | https://github.com/briansmith/untrusted |
-| url | 2.5.9 | rust | MIT License | https://github.com/servo/rust-url |
-| urlencoding | 2.1.3 | rust | MIT License | https://github.com/kornelski/rust_urlencoding |
-| urlpattern | 0.6.0 | rust | MIT License | https://github.com/denoland/rust-urlpattern |
-| utf_types | 1.0.0 | rust | MIT License | https://github.com/hsivonen/utf_types |
-| utf8_iter | 1.1.0 | rust | MIT License | https://github.com/hsivonen/utf8_iter |
-| utf8parse | 0.2.2 | rust | MIT License | https://github.com/alacritty/vte |
-| uuid | 1.29.3 | rust | MIT License | https://github.com/uuid-rs/uuid |
-| v_frame | 0.3.9 | rust | BSD 2-Clause "Simplified" License | https://github.com/rust-av/v_frame |
-| version_check | 0.9.5 | rust | MIT License | https://github.com/SergioBenitez/version_check |
-| version-compare | 0.2.1 | rust | MIT License | https://gitlab.com/timvisee/version-compare |
-| vswhom | 0.1.0 | rust | MIT License | https://github.com/nabijaczleweli/vswhom.rs |
-| vswhom-sys | 0.1.3 | rust | MIT License | https://github.com/nabijaczleweli/vswhom-sys.rs |
-| walkdir | 2.5.1 | rust | MIT License | https://github.com/BurntSushi/walkdir |
-| want | 0.3.2 | rust | MIT License | https://github.com/seanmonstar/want |
-| wasi | 0.11.1+wasi-snapshot-preview1 | rust | MIT License | https://github.com/bytecodealliance/wasi |
-| wasip2 | 1.0.4+wasi-0.2.12 | rust | MIT License | https://github.com/bytecodealliance/wasi-rs |
-| wasm-bindgen | 0.2.130 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen |
-| wasm-bindgen-futures | 0.4.80 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures |
-| wasm-bindgen-macro | 0.2.130 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro |
-| wasm-bindgen-macro-support | 0.2.130 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support |
-| wasm-bindgen-shared | 0.2.130 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared |
-| wasm-streams | 0.5.0 | rust | MIT License | https://github.com/MattiasBuelens/wasm-streams/ |
-| wayland-backend | 0.3.17 | rust | MIT License | https://github.com/smithay/wayland-rs |
-| wayland-client | 0.31.15 | rust | MIT License | https://github.com/smithay/wayland-rs |
-| wayland-protocols | 0.32.13 | rust | MIT License | https://github.com/smithay/wayland-rs |
-| wayland-protocols-wlr | 0.3.12 | rust | MIT License | https://github.com/smithay/wayland-rs |
-| wayland-scanner | 0.31.11 | rust | MIT License | https://github.com/smithay/wayland-rs |
-| wayland-sys | 0.31.11 | rust | MIT License | https://github.com/smithay/wayland-rs |
-| web_atoms | 0.3.0 | rust | MIT License | https://github.com/servo/html5ever |
-| web-sys | 0.3.107 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys |
-| web-time | 1.1.0 | rust | MIT License | https://github.com/daxpedda/web-time |
-| webkit2gtk | 3.0.0 | rust | MIT License | https://github.com/tauri-apps/webkit2gtk-rs |
-| webkit2gtk-sys | 3.0.0 | rust | MIT License | https://github.com/tauri-apps/webkit2gtk-rs |
-| webpki-root-certs | 1.0.12 | rust | Community Data License Agreement Permissive 2.0 | https://github.com/rustls/webpki-roots |
-| webview2-com | 0.39.1 | rust | MIT License | https://github.com/wravery/webview2-rs |
-| webview2-com-macros | 0.8.1 | rust | MIT License | https://github.com/wravery/webview2-rs |
-| webview2-com-sys | 0.39.1 | rust | MIT License | https://github.com/wravery/webview2-rs |
-| weezl | 0.1.12 | rust | MIT License | https://github.com/image-rs/weezl |
-| winapi | 0.3.9 | rust | MIT License | https://github.com/retep998/winapi-rs |
-| winapi-i686-pc-windows-gnu | 0.4.0 | rust | MIT License | https://github.com/retep998/winapi-rs |
-| winapi-util | 0.1.11 | rust | MIT License | https://github.com/BurntSushi/winapi-util |
-| winapi-x86_64-pc-windows-gnu | 0.4.0 | rust | MIT License | https://github.com/retep998/winapi-rs |
-| window-vibrancy | 0.8.1 | rust | MIT License | https://github.com/tauri-apps/tauri-plugin-vibrancy |
-| windows | 0.62.2 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows_aarch64_gnullvm | 0.42.2 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows_aarch64_gnullvm | 0.52.6 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows_aarch64_msvc | 0.42.2 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows_aarch64_msvc | 0.52.6 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows_i686_gnu | 0.42.2 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows_i686_gnu | 0.52.6 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows_i686_gnullvm | 0.52.6 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows_i686_msvc | 0.42.2 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows_i686_msvc | 0.52.6 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows_x86_64_gnu | 0.42.2 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows_x86_64_gnu | 0.52.6 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows_x86_64_gnullvm | 0.42.2 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows_x86_64_gnullvm | 0.52.6 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows_x86_64_msvc | 0.42.2 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows_x86_64_msvc | 0.52.6 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-collections | 0.3.2 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-core | 0.62.2 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-future | 0.3.2 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-implement | 0.60.2 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-interface | 0.59.3 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-link | 0.101.0 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-link | 0.2.1 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-numerics | 0.3.1 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-registry | 0.6.1 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-result | 0.4.1 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-strings | 0.5.1 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-sys | 0.101.0 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-sys | 0.45.0 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-sys | 0.52.0 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-sys | 0.61.2 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-targets | 0.42.2 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-targets | 0.52.6 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-threading | 0.2.1 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| windows-version | 0.1.7 | rust | MIT License | https://github.com/microsoft/windows-rs |
-| winnow | 0.7.15 | rust | MIT License | https://github.com/winnow-rs/winnow |
-| winnow | 1.0.5 | rust | MIT License | https://github.com/winnow-rs/winnow |
-| winreg | 0.56.0 | rust | MIT License | https://github.com/gentoo90/winreg-rs |
-| wit-bindgen | 0.57.1 | rust | MIT License | https://github.com/bytecodealliance/wit-bindgen |
-| wl-clipboard-rs | 0.9.5 | rust | MIT License | https://github.com/YaLTeR/wl-clipboard-rs |
-| writeable | 0.6.4 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| wry | 0.58.2 | rust | MIT License | https://github.com/tauri-apps/wry |
-| x11 | 2.21.0 | rust | MIT License | https://github.com/AltF02/x11-rs.git |
-| x11-dl | 2.21.0 | rust | MIT License | https://github.com/AltF02/x11-rs.git |
-| x11rb | 0.13.2 | rust | MIT License | https://github.com/psychon/x11rb |
-| x11rb-protocol | 0.13.2 | rust | MIT License | https://github.com/psychon/x11rb |
-| xattr | 1.7.0 | rust | MIT License | https://github.com/Stebalien/xattr |
-| y4m | 0.8.0 | rust | MIT License | https://github.com/image-rs/y4m.git |
-| yoke | 0.8.4 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| yoke-derive | 0.8.4 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| zbus | 5.19.0 | rust | MIT License | https://github.com/z-galaxy/zbus/ |
-| zbus | 6.6.0 | rust | MIT License | https://github.com/z-galaxy/zbus/ |
-| zbus_macros | 5.19.0 | rust | MIT License | https://github.com/z-galaxy/zbus/ |
-| zbus_macros | 6.6.0 | rust | MIT License | https://github.com/z-galaxy/zbus/ |
-| zbus_names | 4.3.5 | rust | MIT License | https://github.com/z-galaxy/zbus/ |
-| zbus_utils | 6.2.0 | rust | MIT License | https://github.com/z-galaxy/zbus/ |
-| zcheapstr | 1.4.0 | rust | MIT License | https://github.com/z-galaxy/zcheapstr/ |
-| zerocopy | 0.8.66 | rust | MIT License | https://github.com/google/zerocopy |
-| zerocopy-derive | 0.8.66 | rust | MIT License | https://github.com/google/zerocopy |
-| zerofrom | 0.1.8 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| zerofrom-derive | 0.1.8 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| zeroize | 1.9.2 | rust | MIT License | https://github.com/RustCrypto/utils |
-| zeroize_derive | 1.5.0 | rust | MIT License | https://github.com/RustCrypto/utils |
-| zerotrie | 0.2.5 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| zerovec | 0.11.9 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| zerovec-derive | 0.11.7 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| zip | 9.9.0 | rust | MIT License | https://github.com/zip-rs/zip2 |
-| zlib-rs | 0.6.9 | rust | zlib License | https://github.com/trifectatechfoundation/zlib-rs |
-| zmij | 1.0.23 | rust | MIT License | https://github.com/dtolnay/zmij |
-| zopfli | 0.8.4 | rust | Apache License 2.0 | https://github.com/zopfli-rs/zopfli |
-| zruntime | 0.2.4 | rust | MIT License | https://github.com/z-galaxy/zruntime |
-| zune-core | 0.5.4 | rust | MIT License | https://github.com/etemesi254/zune-image |
-| zune-inflate | 0.2.54 | rust | MIT License | https://crates.io/crates/zune-inflate |
-| zune-jpeg | 0.5.15 | rust | MIT License | https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg |
-| zvariant | 5.15.1 | rust | MIT License | https://github.com/z-galaxy/zbus/ |
-| zvariant_derive | 5.15.1 | rust | MIT License | https://github.com/z-galaxy/zbus/ |
-| zvariant_utils | 4.2.0 | rust | MIT License | https://github.com/z-galaxy/zbus/ |
+| Package                              | Version                       | Category | License                                         | Repository                                                                  |
+| :----------------------------------- | :---------------------------- | :------- | :---------------------------------------------- | :-------------------------------------------------------------------------- |
+| @tauri-apps/api                      | 2.13.0                        | frontend | Apache-2.0 OR MIT                               | https://github.com/tauri-apps/tauri                                         |
+| @tauri-apps/plugin-autostart         | 2.7.0                         | frontend | MIT OR Apache-2.0                               | https://github.com/tauri-apps/plugins-workspace                             |
+| @tauri-apps/plugin-cli               | 2.5.0                         | frontend | MIT OR Apache-2.0                               | https://github.com/tauri-apps/plugins-workspace                             |
+| @tauri-apps/plugin-clipboard-manager | 2.5.0                         | frontend | MIT OR Apache-2.0                               | https://github.com/tauri-apps/plugins-workspace                             |
+| @tauri-apps/plugin-deep-link         | 2.6.3                         | frontend | MIT OR Apache-2.0                               | https://github.com/tauri-apps/plugins-workspace                             |
+| @tauri-apps/plugin-dialog            | 2.9.0                         | frontend | MIT OR Apache-2.0                               | https://github.com/tauri-apps/plugins-workspace                             |
+| @tauri-apps/plugin-fs                | 2.8.0                         | frontend | MIT OR Apache-2.0                               | https://github.com/tauri-apps/plugins-workspace                             |
+| @tauri-apps/plugin-log               | 2.10.2                        | frontend | MIT OR Apache-2.0                               | https://github.com/tauri-apps/plugins-workspace                             |
+| @tauri-apps/plugin-notification      | 2.8.1                         | frontend | MIT OR Apache-2.0                               | https://github.com/tauri-apps/plugins-workspace                             |
+| @tauri-apps/plugin-opener            | 2.7.3                         | frontend | MIT OR Apache-2.0                               | https://github.com/tauri-apps/plugins-workspace                             |
+| @tauri-apps/plugin-os                | 2.4.0                         | frontend | MIT OR Apache-2.0                               | https://github.com/tauri-apps/plugins-workspace                             |
+| @tauri-apps/plugin-process           | 2.4.0                         | frontend | MIT OR Apache-2.0                               | https://github.com/tauri-apps/plugins-workspace                             |
+| @tauri-apps/plugin-store             | 2.5.1                         | frontend | MIT OR Apache-2.0                               | https://github.com/tauri-apps/plugins-workspace                             |
+| @tauri-apps/plugin-updater           | 2.14.1                        | frontend | MIT OR Apache-2.0                               | https://github.com/tauri-apps/plugins-workspace                             |
+| @tauri-apps/plugin-websocket         | 2.5.1                         | frontend | MIT OR Apache-2.0                               | https://github.com/tauri-apps/plugins-workspace                             |
+| adler2                               | 2.0.1                         | rust     | MIT License                                     | https://github.com/oyvindln/adler2                                          |
+| aho-corasick                         | 1.1.5                         | rust     | MIT License                                     | https://github.com/BurntSushi/aho-corasick                                  |
+| aligned                              | 0.4.3                         | rust     | MIT License                                     | https://github.com/rust-embedded-community/aligned                          |
+| aligned-vec                          | 0.6.4                         | rust     | MIT License                                     | https://github.com/sarah-ek/aligned-vec/                                    |
+| alloc-no-stdlib                      | 3.0.0                         | rust     | BSD 3-Clause "New" or "Revised" License         | https://github.com/dropbox/rust-alloc-no-stdlib                             |
+| alloc-stdlib                         | 0.3.0                         | rust     | BSD 3-Clause "New" or "Revised" License         | https://github.com/dropbox/rust-alloc-no-stdlib                             |
+| android_log-sys                      | 0.3.2                         | rust     | MIT License                                     | https://github.com/rust-mobile/android_log-sys-rs                           |
+| android_logger                       | 0.15.1                        | rust     | MIT License                                     | https://github.com/rust-mobile/android_logger-rs                            |
+| android_system_properties            | 0.1.6                         | rust     | MIT License                                     | https://github.com/nical/android_system_properties                          |
+| annotate-snippets                    | 0.12.18                       | rust     | MIT License                                     | https://github.com/rust-lang/annotate-snippets-rs                           |
+| anstream                             | 1.0.1                         | rust     | MIT License                                     | https://github.com/rust-cli/anstyle.git                                     |
+| anstyle                              | 1.0.14                        | rust     | MIT License                                     | https://github.com/rust-cli/anstyle.git                                     |
+| anstyle-parse                        | 1.0.1                         | rust     | MIT License                                     | https://github.com/rust-cli/anstyle.git                                     |
+| anstyle-query                        | 1.1.6                         | rust     | MIT License                                     | https://github.com/rust-cli/anstyle.git                                     |
+| anstyle-wincon                       | 3.0.12                        | rust     | MIT License                                     | https://github.com/rust-cli/anstyle.git                                     |
+| anyhow                               | 1.0.105                       | rust     | MIT License                                     | https://github.com/dtolnay/anyhow                                           |
+| arbitrary                            | 1.5.0                         | rust     | MIT License                                     | https://github.com/rust-fuzz/arbitrary/                                     |
+| arboard                              | 3.7.0                         | rust     | MIT License                                     | https://github.com/1Password/arboard                                        |
+| arc-swap                             | 1.9.5                         | rust     | MIT License                                     | https://github.com/vorner/arc-swap                                          |
+| arg_enum_proc_macro                  | 0.3.4                         | rust     | MIT License                                     | https://github.com/lu-zero/arg_enum_proc_macro                              |
+| arraydeque                           | 0.5.1                         | rust     | MIT License                                     | https://github.com/andylokandy/arraydeque                                   |
+| arrayvec                             | 0.7.9                         | rust     | MIT License                                     | https://github.com/bluss/arrayvec                                           |
+| as-slice                             | 0.2.1                         | rust     | MIT License                                     | https://github.com/japaric/as-slice                                         |
+| async-broadcast                      | 0.7.2                         | rust     | MIT License                                     | https://github.com/smol-rs/async-broadcast                                  |
+| async-channel                        | 2.5.0                         | rust     | MIT License                                     | https://github.com/smol-rs/async-channel                                    |
+| async-executor                       | 1.14.1                        | rust     | MIT License                                     | https://github.com/smol-rs/async-executor                                   |
+| async-io                             | 2.6.0                         | rust     | MIT License                                     | https://github.com/smol-rs/async-io                                         |
+| async-lock                           | 3.5.0                         | rust     | MIT License                                     | https://github.com/smol-rs/async-lock                                       |
+| async-process                        | 2.5.0                         | rust     | MIT License                                     | https://github.com/smol-rs/async-process                                    |
+| async-recursion                      | 1.2.0                         | rust     | MIT License                                     | https://github.com/dcchut/async-recursion                                   |
+| async-signal                         | 0.2.14                        | rust     | MIT License                                     | https://github.com/smol-rs/async-signal                                     |
+| async-task                           | 4.7.1                         | rust     | MIT License                                     | https://github.com/smol-rs/async-task                                       |
+| async-trait                          | 0.1.92                        | rust     | MIT License                                     | https://github.com/dtolnay/async-trait                                      |
+| atk                                  | 0.19.0                        | rust     | MIT License                                     | https://github.com/gtk-rs/gtk3-rs                                           |
+| atk-sys                              | 0.19.0                        | rust     | MIT License                                     | https://github.com/gtk-rs/gtk3-rs                                           |
+| atomic-waker                         | 1.1.2                         | rust     | MIT License                                     | https://github.com/smol-rs/atomic-waker                                     |
+| auto-launch                          | 0.6.0                         | rust     | MIT License                                     | https://github.com/zzzgydi/auto-launch.git                                  |
+| autocfg                              | 1.5.1                         | rust     | MIT License                                     | https://github.com/cuviper/autocfg                                          |
+| av-scenechange                       | 0.14.1                        | rust     | MIT License                                     | https://github.com/rust-av/av-scenechange                                   |
+| av1-grain                            | 0.2.5                         | rust     | BSD 2-Clause "Simplified" License               | https://github.com/rust-av/av1-grain                                        |
+| avif-serialize                       | 0.8.9                         | rust     | BSD 3-Clause "New" or "Revised" License         | https://github.com/kornelski/avif-serialize                                 |
+| aws-lc-rs                            | 1.19.0                        | rust     | ISC License                                     | https://github.com/aws/aws-lc-rs                                            |
+| aws-lc-sys                           | 0.47.0                        | rust     | Apache License 2.0                              | https://github.com/aws/aws-lc-rs                                            |
+| base62                               | 2.2.6                         | rust     | MIT License                                     | https://github.com/fbernier/base62                                          |
+| base64                               | 0.21.7                        | rust     | MIT License                                     | https://github.com/marshallpierce/rust-base64                               |
+| base64                               | 0.23.1                        | rust     | MIT License                                     | https://github.com/marshallpierce/rust-base64                               |
+| bincode                              | 1.3.3                         | rust     | MIT License                                     | https://github.com/servo/bincode                                            |
+| bit_field                            | 0.10.4                        | rust     | MIT License                                     | https://github.com/phil-opp/rust-bit-field                                  |
+| bit-set                              | 0.11.1                        | rust     | MIT License                                     | https://github.com/contain-rs/bit-vec                                       |
+| bit-vec                              | 0.10.2                        | rust     | MIT License                                     | https://github.com/contain-rs/bit-vec                                       |
+| bitflags                             | 1.3.2                         | rust     | MIT License                                     | https://github.com/bitflags/bitflags                                        |
+| bitflags                             | 2.13.2                        | rust     | MIT License                                     | https://github.com/bitflags/bitflags                                        |
+| bitstream-io                         | 4.10.0                        | rust     | MIT License                                     | https://github.com/tuffy/bitstream-io                                       |
+| block-buffer                         | 0.12.1                        | rust     | MIT License                                     | https://github.com/RustCrypto/utils                                         |
+| block2                               | 0.6.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| blocking                             | 1.7.0                         | rust     | MIT License                                     | https://github.com/smol-rs/blocking                                         |
+| brotli                               | 9.1.3                         | rust     | BSD 3-Clause "New" or "Revised" License         | https://github.com/dropbox/rust-brotli                                      |
+| brotli-decompressor                  | 6.4.1                         | rust     | MIT License                                     | https://github.com/dropbox/rust-brotli-decompressor                         |
+| bstr                                 | 1.14.0                        | rust     | MIT License                                     | https://github.com/BurntSushi/bstr                                          |
+| built                                | 0.8.1                         | rust     | MIT License                                     | https://github.com/lukaslueg/built                                          |
+| bumpalo                              | 3.20.4                        | rust     | MIT License                                     | https://github.com/fitzgen/bumpalo                                          |
+| bytemuck                             | 1.25.2                        | rust     | MIT License                                     | https://github.com/Lokathor/bytemuck                                        |
+| byteorder                            | 1.5.1                         | rust     | MIT License                                     | https://github.com/BurntSushi/byteorder                                     |
+| byteorder-lite                       | 0.1.0                         | rust     | MIT License                                     | https://github.com/image-rs/byteorder-lite                                  |
+| bytes                                | 1.12.2                        | rust     | MIT License                                     | https://github.com/tokio-rs/bytes                                           |
+| cairo-rs                             | 0.22.11                       | rust     | MIT License                                     | https://github.com/gtk-rs/gtk-rs-core                                       |
+| cairo-sys-rs                         | 0.22.9                        | rust     | MIT License                                     | https://github.com/gtk-rs/gtk-rs-core                                       |
+| camino                               | 1.2.6                         | rust     | MIT License                                     | https://github.com/camino-rs/camino                                         |
+| cargo_metadata                       | 0.23.1                        | rust     | MIT License                                     | https://github.com/oli-obk/cargo_metadata                                   |
+| cargo_toml                           | 1.0.1                         | rust     | MIT License                                     | https://gitlab.com/lib.rs/cargo_toml                                        |
+| cargo-platform                       | 0.3.3                         | rust     | MIT License                                     | https://github.com/rust-lang/cargo                                          |
+| cc                                   | 1.12.0                        | rust     | MIT License                                     | https://github.com/rust-lang/cc-rs                                          |
+| cesu8                                | 1.1.0                         | rust     | MIT License                                     | https://github.com/emk/cesu8-rs                                             |
+| cfb                                  | 0.14.0                        | rust     | MIT License                                     | https://github.com/mdsteele/rust-cfb                                        |
+| cfg_aliases                          | 0.2.2                         | rust     | MIT License                                     | https://github.com/katharostech/cfg_aliases                                 |
+| cfg-expr                             | 0.20.11                       | rust     | MIT License                                     | https://github.com/EmbarkStudios/cfg-expr                                   |
+| cfg-if                               | 1.0.5                         | rust     | MIT License                                     | https://github.com/rust-lang/cfg-if                                         |
+| chacha20                             | 0.10.2                        | rust     | MIT License                                     | https://github.com/RustCrypto/stream-ciphers                                |
+| clap                                 | 4.6.10                        | rust     | MIT License                                     | https://github.com/clap-rs/clap                                             |
+| clap_builder                         | 4.6.10                        | rust     | MIT License                                     | https://github.com/clap-rs/clap                                             |
+| clap_derive                          | 4.6.9                         | rust     | MIT License                                     | https://github.com/clap-rs/clap                                             |
+| clap_lex                             | 1.1.2                         | rust     | MIT License                                     | https://github.com/clap-rs/clap                                             |
+| clipboard-win                        | 5.4.3                         | rust     | Boost Software License 1.0                      | https://github.com/DoumanAsh/clipboard-win                                  |
+| cmake                                | 0.1.58                        | rust     | MIT License                                     | https://github.com/rust-lang/cmake-rs                                       |
+| color_quant                          | 1.1.0                         | rust     | MIT License                                     | https://github.com/image-rs/color_quant.git                                 |
+| colorchoice                          | 1.0.6                         | rust     | MIT License                                     | https://github.com/rust-cli/anstyle.git                                     |
+| combine                              | 4.6.9                         | rust     | MIT License                                     | https://github.com/Marwes/combine                                           |
+| concurrent-queue                     | 2.5.0                         | rust     | MIT License                                     | https://github.com/smol-rs/concurrent-queue                                 |
+| const-oid                            | 0.10.3                        | rust     | MIT License                                     | https://github.com/RustCrypto/formats                                       |
+| const-random                         | 0.1.20                        | rust     | MIT License                                     | https://github.com/tkaitchuck/constrandom                                   |
+| const-random-macro                   | 0.1.18                        | rust     | MIT License                                     | https://github.com/tkaitchuck/constrandom                                   |
+| constant_time_eq                     | 0.6.2                         | rust     | Apache License 2.0                              | https://codeberg.org/cesarb/constant_time_eq                                |
+| cookie                               | 0.18.3                        | rust     | MIT License                                     | https://github.com/SergioBenitez/cookie-rs                                  |
+| core_detect                          | 1.0.0                         | rust     | MIT License                                     | https://github.com/thomcc/core_detect                                       |
+| core-foundation                      | 0.10.1                        | rust     | MIT License                                     | https://github.com/servo/core-foundation-rs                                 |
+| core-foundation                      | 0.9.4                         | rust     | MIT License                                     | https://github.com/servo/core-foundation-rs                                 |
+| core-foundation-sys                  | 0.8.7                         | rust     | MIT License                                     | https://github.com/servo/core-foundation-rs                                 |
+| core-graphics                        | 0.25.0                        | rust     | MIT License                                     | https://github.com/servo/core-foundation-rs                                 |
+| core-graphics-types                  | 0.2.0                         | rust     | MIT License                                     | https://github.com/servo/core-foundation-rs                                 |
+| cpufeatures                          | 0.3.1                         | rust     | MIT License                                     | https://github.com/RustCrypto/utils                                         |
+| crc32fast                            | 1.5.6                         | rust     | MIT License                                     | https://github.com/srijs/rust-crc32fast                                     |
+| crossbeam-channel                    | 0.5.17                        | rust     | MIT License                                     | https://github.com/crossbeam-rs/crossbeam                                   |
+| crossbeam-deque                      | 0.8.8                         | rust     | MIT License                                     | https://github.com/crossbeam-rs/crossbeam                                   |
+| crossbeam-epoch                      | 0.9.21                        | rust     | MIT License                                     | https://github.com/crossbeam-rs/crossbeam                                   |
+| crossbeam-utils                      | 0.8.23                        | rust     | MIT License                                     | https://github.com/crossbeam-rs/crossbeam                                   |
+| crunchy                              | 0.2.4                         | rust     | MIT License                                     | https://github.com/eira-fransham/crunchy                                    |
+| crypto-common                        | 0.2.2                         | rust     | MIT License                                     | https://github.com/RustCrypto/traits                                        |
+| cssparser                            | 0.38.0                        | rust     | Mozilla Public License 2.0                      | https://github.com/servo/rust-cssparser                                     |
+| cssparser-macros                     | 0.7.1                         | rust     | Mozilla Public License 2.0                      | https://github.com/servo/rust-cssparser                                     |
+| ctor                                 | 1.0.14                        | rust     | MIT License                                     | https://github.com/mmastrac/linktime                                        |
+| darling                              | 0.24.1                        | rust     | MIT License                                     | https://github.com/TedDriggs/darling                                        |
+| darling_core                         | 0.24.1                        | rust     | MIT License                                     | https://github.com/TedDriggs/darling                                        |
+| darling_macro                        | 0.24.1                        | rust     | MIT License                                     | https://github.com/TedDriggs/darling                                        |
+| data-encoding                        | 2.11.1                        | rust     | MIT License                                     | https://github.com/ia0/data-encoding                                        |
+| dbus                                 | 0.9.12                        | rust     | MIT License                                     | https://github.com/diwic/dbus-rs                                            |
+| deranged                             | 0.5.9                         | rust     | MIT License                                     | https://github.com/jhpratt/deranged                                         |
+| derive_more                          | 2.1.1                         | rust     | MIT License                                     | https://github.com/JelteF/derive_more                                       |
+| derive_more-impl                     | 2.1.1                         | rust     | MIT License                                     | https://github.com/JelteF/derive_more                                       |
+| digest                               | 0.11.3                        | rust     | MIT License                                     | https://github.com/RustCrypto/traits                                        |
+| dirs                                 | 6.0.0                         | rust     | MIT License                                     | https://github.com/soc/dirs-rs                                              |
+| dirs                                 | 7.0.0                         | rust     | MIT License                                     | https://codeberg.org/dirs/dirs-rs                                           |
+| dirs-sys                             | 0.5.0                         | rust     | MIT License                                     | https://github.com/dirs-dev/dirs-sys-rs                                     |
+| dispatch2                            | 0.3.1                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| displaydoc                           | 0.2.7                         | rust     | MIT License                                     | https://github.com/yaahc/displaydoc                                         |
+| dlopen2                              | 0.8.2                         | rust     | MIT License                                     | https://github.com/OpenByteDev/dlopen2                                      |
+| dlopen2_derive                       | 0.4.3                         | rust     | MIT License                                     | https://github.com/OpenByteDev/dlopen2                                      |
+| dlv-list                             | 0.5.2                         | rust     | MIT License                                     | https://github.com/sgodwincs/dlv-list-rs                                    |
+| dom_query                            | 0.30.0                        | rust     | MIT License                                     | https://github.com/niklak/dom_query                                         |
+| downcast-rs                          | 1.2.1                         | rust     | MIT License                                     | https://github.com/marcianx/downcast-rs                                     |
+| dpi                                  | 0.1.2                         | rust     | Apache License 2.0                              | https://github.com/rust-windowing/winit                                     |
+| dtoa                                 | 1.0.11                        | rust     | MIT License                                     | https://github.com/dtolnay/dtoa                                             |
+| dtoa-short                           | 0.3.5                         | rust     | Mozilla Public License 2.0                      | https://github.com/upsuper/dtoa-short                                       |
+| dunce                                | 1.0.5                         | rust     | Apache License 2.0                              | https://gitlab.com/kornelski/dunce                                          |
+| dyn-clone                            | 1.0.20                        | rust     | MIT License                                     | https://github.com/dtolnay/dyn-clone                                        |
+| either                               | 1.19.0                        | rust     | MIT License                                     | https://github.com/rayon-rs/either                                          |
+| embed_plist                          | 1.2.2                         | rust     | MIT License                                     | https://github.com/nvzqz/embed-plist-rs                                     |
+| embed-resource                       | 3.0.12                        | rust     | MIT License                                     | https://github.com/nabijaczleweli/rust-embed-resource                       |
+| encoding_rs                          | 0.8.44                        | rust     | BSD 3-Clause "New" or "Revised" License         | https://github.com/hsivonen/encoding_rs                                     |
+| encoding_rs_io                       | 0.1.8                         | rust     | MIT License                                     | https://github.com/BurntSushi/encoding_rs_io                                |
+| endi                                 | 1.1.1                         | rust     | MIT License                                     | https://github.com/zeenix/endi                                              |
+| enumflags2                           | 0.7.12                        | rust     | MIT License                                     | https://github.com/meithecatte/enumflags2                                   |
+| enumflags2_derive                    | 0.7.12                        | rust     | MIT License                                     | https://github.com/meithecatte/enumflags2                                   |
+| env_filter                           | 0.1.4                         | rust     | MIT License                                     | https://github.com/rust-cli/env_logger                                      |
+| equator                              | 0.4.2                         | rust     | MIT License                                     | https://github.com/sarah-ek/equator/                                        |
+| equator-macro                        | 0.4.2                         | rust     | MIT License                                     | https://github.com/sarah-ek/equator/                                        |
+| equivalent                           | 1.0.3                         | rust     | MIT License                                     | https://github.com/indexmap-rs/equivalent                                   |
+| erased-serde                         | 0.4.11                        | rust     | MIT License                                     | https://github.com/dtolnay/erased-serde                                     |
+| errno                                | 0.3.15                        | rust     | MIT License                                     | https://github.com/lambda-fairy/rust-errno                                  |
+| error-code                           | 3.4.0                         | rust     | Boost Software License 1.0                      | https://github.com/DoumanAsh/error-code                                     |
+| event-listener                       | 5.4.2                         | rust     | MIT License                                     | https://github.com/smol-rs/event-listener                                   |
+| event-listener-strategy              | 0.5.4                         | rust     | MIT License                                     | https://github.com/smol-rs/event-listener-strategy                          |
+| exr                                  | 1.74.3                        | rust     | BSD 3-Clause "New" or "Revised" License         | https://github.com/johannesvollmer/exrs                                     |
+| fastrand                             | 2.5.0                         | rust     | MIT License                                     | https://github.com/smol-rs/fastrand                                         |
+| fax                                  | 0.2.7                         | rust     | MIT License                                     | https://github.com/pdf-rs/fax                                               |
+| fdeflate                             | 0.3.7                         | rust     | MIT License                                     | https://github.com/image-rs/fdeflate                                        |
+| fern                                 | 0.7.1                         | rust     | MIT License                                     | https://github.com/daboross/fern                                            |
+| field-offset                         | 0.3.6                         | rust     | MIT License                                     | https://github.com/Diggsey/rust-field-offset                                |
+| filetime                             | 0.2.30                        | rust     | MIT License                                     | https://github.com/alexcrichton/filetime                                    |
+| find-msvc-tools                      | 0.1.16                        | rust     | MIT License                                     | https://github.com/rust-lang/cc-rs                                          |
+| fixedbitset                          | 0.5.9                         | rust     | MIT License                                     | https://github.com/petgraph/fixedbitset                                     |
+| flate2                               | 1.1.11                        | rust     | MIT License                                     | https://github.com/rust-lang/flate2-rs                                      |
+| fnv                                  | 1.0.7                         | rust     | MIT License                                     | https://github.com/servo/rust-fnv                                           |
+| foldhash                             | 0.1.5                         | rust     | zlib License                                    | https://github.com/orlp/foldhash                                            |
+| foldhash                             | 0.2.0                         | rust     | zlib License                                    | https://github.com/orlp/foldhash                                            |
+| foreign-types                        | 0.5.0                         | rust     | MIT License                                     | https://github.com/sfackler/foreign-types                                   |
+| foreign-types-macros                 | 0.2.4                         | rust     | MIT License                                     | https://github.com/sfackler/foreign-types                                   |
+| foreign-types-shared                 | 0.3.1                         | rust     | MIT License                                     | https://github.com/sfackler/foreign-types                                   |
+| form_urlencoded                      | 1.2.3                         | rust     | MIT License                                     | https://github.com/servo/rust-url                                           |
+| fs_extra                             | 1.3.0                         | rust     | MIT License                                     | https://github.com/webdesus/fs_extra                                        |
+| futures-channel                      | 0.3.34                        | rust     | MIT License                                     | https://github.com/rust-lang/futures-rs                                     |
+| futures-core                         | 0.3.34                        | rust     | MIT License                                     | https://github.com/rust-lang/futures-rs                                     |
+| futures-executor                     | 0.3.34                        | rust     | MIT License                                     | https://github.com/rust-lang/futures-rs                                     |
+| futures-io                           | 0.3.34                        | rust     | MIT License                                     | https://github.com/rust-lang/futures-rs                                     |
+| futures-lite                         | 2.6.1                         | rust     | MIT License                                     | https://github.com/smol-rs/futures-lite                                     |
+| futures-macro                        | 0.3.34                        | rust     | MIT License                                     | https://github.com/rust-lang/futures-rs                                     |
+| futures-sink                         | 0.3.34                        | rust     | MIT License                                     | https://github.com/rust-lang/futures-rs                                     |
+| futures-task                         | 0.3.34                        | rust     | MIT License                                     | https://github.com/rust-lang/futures-rs                                     |
+| futures-util                         | 0.3.34                        | rust     | MIT License                                     | https://github.com/rust-lang/futures-rs                                     |
+| gdk                                  | 0.19.0                        | rust     | MIT License                                     | https://github.com/gtk-rs/gtk3-rs                                           |
+| gdk-pixbuf                           | 0.22.11                       | rust     | MIT License                                     | https://github.com/gtk-rs/gtk-rs-core                                       |
+| gdk-pixbuf-sys                       | 0.22.9                        | rust     | MIT License                                     | https://github.com/gtk-rs/gtk-rs-core                                       |
+| gdk-sys                              | 0.19.0                        | rust     | MIT License                                     | https://github.com/gtk-rs/gtk3-rs                                           |
+| gdkwayland-sys                       | 0.19.0                        | rust     | MIT License                                     | https://github.com/gtk-rs/gtk3-rs                                           |
+| gdkx11                               | 0.19.0                        | rust     | MIT License                                     | https://github.com/gtk-rs/gtk3-rs                                           |
+| gdkx11-sys                           | 0.19.0                        | rust     | MIT License                                     | https://github.com/gtk-rs/gtk3-rs                                           |
+| gethostname                          | 1.1.0                         | rust     | Apache License 2.0                              | https://codeberg.org/swsnr/gethostname.rs.git                               |
+| getrandom                            | 0.2.17                        | rust     | MIT License                                     | https://github.com/rust-random/getrandom                                    |
+| getrandom                            | 0.3.4                         | rust     | MIT License                                     | https://github.com/rust-random/getrandom                                    |
+| getrandom                            | 0.4.3                         | rust     | MIT License                                     | https://github.com/rust-random/getrandom                                    |
+| gif                                  | 0.14.2                        | rust     | MIT License                                     | https://github.com/image-rs/image-gif                                       |
+| gio                                  | 0.22.11                       | rust     | MIT License                                     | https://github.com/gtk-rs/gtk-rs-core                                       |
+| gio-sys                              | 0.22.11                       | rust     | MIT License                                     | https://github.com/gtk-rs/gtk-rs-core                                       |
+| glib                                 | 0.22.11                       | rust     | MIT License                                     | https://github.com/gtk-rs/gtk-rs-core                                       |
+| glib-macros                          | 0.22.11                       | rust     | MIT License                                     | https://github.com/gtk-rs/gtk-rs-core                                       |
+| glib-sys                             | 0.22.11                       | rust     | MIT License                                     | https://github.com/gtk-rs/gtk-rs-core                                       |
+| glob                                 | 0.3.4                         | rust     | MIT License                                     | https://github.com/rust-lang/glob                                           |
+| globset                              | 0.4.22                        | rust     | MIT License                                     | https://github.com/BurntSushi/ripgrep/tree/master/crates/globset            |
+| globwalk                             | 0.8.1                         | rust     | MIT License                                     | https://github.com/gilnaa/globwalk                                          |
+| gloo-utils                           | 0.2.0                         | rust     | MIT License                                     | https://github.com/rustwasm/gloo/tree/master/crates/utils                   |
+| gobject-sys                          | 0.22.9                        | rust     | MIT License                                     | https://github.com/gtk-rs/gtk-rs-core                                       |
+| granit-parser                        | 1.3.0                         | rust     | MIT License                                     | https://github.com/bourumir-wyngs/granit-parser                             |
+| gtk                                  | 0.19.0                        | rust     | MIT License                                     | https://github.com/gtk-rs/gtk3-rs                                           |
+| gtk-sys                              | 0.19.0                        | rust     | MIT License                                     | https://github.com/gtk-rs/gtk3-rs                                           |
+| gtk3-macros                          | 0.19.0                        | rust     | MIT License                                     | https://github.com/gtk-rs/gtk3-rs                                           |
+| h2                                   | 0.4.21                        | rust     | MIT License                                     | https://github.com/hyperium/h2                                              |
+| half                                 | 2.7.1                         | rust     | MIT License                                     | https://github.com/VoidStarKat/half-rs                                      |
+| hashbrown                            | 0.12.3                        | rust     | MIT License                                     | https://github.com/rust-lang/hashbrown                                      |
+| hashbrown                            | 0.14.5                        | rust     | MIT License                                     | https://github.com/rust-lang/hashbrown                                      |
+| hashbrown                            | 0.15.5                        | rust     | MIT License                                     | https://github.com/rust-lang/hashbrown                                      |
+| hashbrown                            | 0.17.2                        | rust     | MIT License                                     | https://github.com/rust-lang/hashbrown                                      |
+| heck                                 | 0.5.0                         | rust     | MIT License                                     | https://github.com/withoutboats/heck                                        |
+| hermit-abi                           | 0.5.3                         | rust     | MIT License                                     | https://github.com/hermit-os/hermit-rs                                      |
+| hex                                  | 0.4.3                         | rust     | MIT License                                     | https://github.com/KokaKiwi/rust-hex                                        |
+| html5ever                            | 0.40.1                        | rust     | MIT License                                     | https://github.com/servo/html5ever                                          |
+| http                                 | 1.5.0                         | rust     | MIT License                                     | https://github.com/hyperium/http                                            |
+| http-body                            | 1.1.0                         | rust     | MIT License                                     | https://github.com/hyperium/http-body                                       |
+| http-body-util                       | 0.1.5                         | rust     | MIT License                                     | https://github.com/hyperium/http-body                                       |
+| httparse                             | 1.10.1                        | rust     | MIT License                                     | https://github.com/seanmonstar/httparse                                     |
+| hybrid-array                         | 0.4.15                        | rust     | MIT License                                     | https://github.com/RustCrypto/hybrid-array                                  |
+| hyper                                | 1.13.0                        | rust     | MIT License                                     | https://github.com/hyperium/hyper                                           |
+| hyper-rustls                         | 0.27.10                       | rust     | MIT License                                     | https://github.com/rustls/hyper-rustls                                      |
+| hyper-util                           | 0.1.21                        | rust     | MIT License                                     | https://github.com/hyperium/hyper-util                                      |
+| ico                                  | 0.6.0                         | rust     | MIT License                                     | https://github.com/mdsteele/rust-ico                                        |
+| icu_collections                      | 2.4.0                         | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| icu_locale_core                      | 2.4.0                         | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| icu_normalizer                       | 2.4.0                         | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| icu_normalizer_data                  | 2.4.0                         | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| icu_properties                       | 2.4.0                         | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| icu_properties_data                  | 2.4.0                         | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| icu_provider                         | 2.4.0                         | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| ident_case                           | 1.0.1                         | rust     | MIT License                                     | https://github.com/TedDriggs/ident_case                                     |
+| idna                                 | 1.1.0                         | rust     | MIT License                                     | https://github.com/servo/rust-url/                                          |
+| idna_adapter                         | 1.2.2                         | rust     | MIT License                                     | https://github.com/hsivonen/idna_adapter                                    |
+| ignore                               | 0.4.35                        | rust     | MIT License                                     | https://github.com/BurntSushi/ripgrep/tree/master/crates/ignore             |
+| image                                | 0.25.10                       | rust     | MIT License                                     | https://github.com/image-rs/image                                           |
+| image-webp                           | 0.2.4                         | rust     | MIT License                                     | https://github.com/image-rs/image-webp                                      |
+| imgref                               | 1.12.3                        | rust     | Apache License 2.0                              | https://github.com/kornelski/imgref                                         |
+| indexmap                             | 1.9.3                         | rust     | MIT License                                     | https://github.com/bluss/indexmap                                           |
+| indexmap                             | 2.14.2                        | rust     | MIT License                                     | https://github.com/indexmap-rs/indexmap                                     |
+| infer                                | 0.22.0                        | rust     | MIT License                                     | https://github.com/bojand/infer                                             |
+| Inflector                            | 0.11.4                        | rust     | BSD 2-Clause "Simplified" License               | https://github.com/whatisinternet/inflector                                 |
+| interpolate_name                     | 0.2.4                         | rust     | MIT License                                     | https://github.com/lu-zero/interpolate_name                                 |
+| ipnet                                | 2.12.3                        | rust     | MIT License                                     | https://github.com/krisprice/ipnet                                          |
+| is_terminal_polyfill                 | 1.70.2                        | rust     | MIT License                                     | https://github.com/polyfill-rs/is_terminal_polyfill                         |
+| is-docker                            | 0.2.0                         | rust     | MIT License                                     | https://github.com/TheLarkInn/is-docker                                     |
+| is-wsl                               | 0.4.0                         | rust     | MIT License                                     | https://github.com/TheLarkInn/is-wsl                                        |
+| itertools                            | 0.11.0                        | rust     | MIT License                                     | https://github.com/rust-itertools/itertools                                 |
+| itertools                            | 0.14.0                        | rust     | MIT License                                     | https://github.com/rust-itertools/itertools                                 |
+| itoa                                 | 1.0.19                        | rust     | MIT License                                     | https://github.com/dtolnay/itoa                                             |
+| javascriptcore-rs                    | 2.0.0                         | rust     | MIT License                                     | https://github.com/tauri-apps/javascriptcore-rs                             |
+| javascriptcore-rs-sys                | 2.0.0                         | rust     | MIT License                                     | https://github.com/tauri-apps/javascriptcore-rs                             |
+| jiff                                 | 1.1.0                         | rust     | MIT License                                     | https://github.com/BurntSushi/jiff                                          |
+| jiff-core                            | 1.1.0                         | rust     | MIT License                                     | https://github.com/BurntSushi/jiff                                          |
+| jiff-tzdb                            | 1.0.0                         | rust     | MIT License                                     | https://github.com/BurntSushi/jiff                                          |
+| jiff-tzdb-platform                   | 1.0.0                         | rust     | MIT License                                     | https://github.com/BurntSushi/jiff                                          |
+| jni                                  | 0.22.4                        | rust     | MIT License                                     | https://github.com/jni-rs/jni-rs                                            |
+| jni                                  | 0.21.1                        | rust     | MIT License                                     | https://github.com/jni-rs/jni-rs                                            |
+| jni-macros                           | 0.22.4                        | rust     | MIT License                                     | https://github.com/jni-rs/jni-rs                                            |
+| jni-sys                              | 0.3.1                         | rust     | MIT License                                     | https://github.com/jni-rs/jni-sys                                           |
+| jni-sys                              | 0.4.1                         | rust     | MIT License                                     | https://github.com/jni-rs/jni-sys                                           |
+| jni-sys-macros                       | 0.4.1                         | rust     | MIT License                                     | https://github.com/jni-rs/jni-sys                                           |
+| jobserver                            | 0.1.35                        | rust     | MIT License                                     | https://github.com/rust-lang/jobserver-rs                                   |
+| js-sys                               | 0.3.107                       | rust     | MIT License                                     | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys      |
+| json-patch                           | 5.0.0                         | rust     | MIT License                                     | https://github.com/idubrov/json-patch                                       |
+| jsonptr                              | 0.8.2                         | rust     | MIT License                                     | https://github.com/chanced/jsonptr                                          |
+| keyboard-types                       | 0.8.3                         | rust     | MIT License                                     | https://github.com/rust-windowing/keyboard-types                            |
+| lebe                                 | 0.5.3                         | rust     | BSD 3-Clause "New" or "Revised" License         | https://github.com/johannesvollmer/lebe                                     |
+| libappindicator                      | 0.10.0                        | rust     | MIT License                                     | https://crates.io/crates/libappindicator                                    |
+| libappindicator-sys                  | 0.10.0                        | rust     | MIT License                                     | https://crates.io/crates/libappindicator-sys                                |
+| libc                                 | 0.2.191                       | rust     | MIT License                                     | https://github.com/rust-lang/libc                                           |
+| libdbus-sys                          | 0.2.7                         | rust     | MIT License                                     | https://github.com/diwic/dbus-rs                                            |
+| libfuzzer-sys                        | 0.4.13                        | rust     | MIT License                                     | https://github.com/rust-fuzz/libfuzzer                                      |
+| libloading                           | 0.9.1                         | rust     | ISC License                                     | https://github.com/nagisa/rust_libloading/                                  |
+| libredox                             | 0.1.25                        | rust     | MIT License                                     | https://gitlab.redox-os.org/redox-os/libredox.git                           |
+| link-section                         | 0.19.4                        | rust     | MIT License                                     | https://github.com/mmastrac/linktime                                        |
+| linux-raw-sys                        | 0.12.1                        | rust     | MIT License                                     | https://github.com/sunfishcode/linux-raw-sys                                |
+| litemap                              | 0.8.3                         | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| lock_api                             | 0.4.14                        | rust     | MIT License                                     | https://github.com/Amanieu/parking_lot                                      |
+| lock_api                             | 0.5.0                         | rust     | MIT License                                     | https://github.com/Amanieu/parking_lot                                      |
+| log                                  | 0.4.35                        | rust     | MIT License                                     | https://github.com/rust-lang/log                                            |
+| loop9                                | 0.1.5                         | rust     | MIT License                                     | https://gitlab.com/kornelski/loop9.git                                      |
+| mac-notification-sys                 | 0.6.15                        | rust     | MIT License                                     | https://github.com/h4llow3En/mac-notification-sys                           |
+| markup5ever                          | 0.40.0                        | rust     | MIT License                                     | https://github.com/servo/html5ever                                          |
+| maybe-rayon                          | 0.1.1                         | rust     | MIT License                                     | https://github.com/shssoichiro/maybe-rayon                                  |
+| md-5                                 | 0.11.0                        | rust     | MIT License                                     | https://github.com/RustCrypto/hashes                                        |
+| memchr                               | 2.8.3                         | rust     | MIT License                                     | https://github.com/BurntSushi/memchr                                        |
+| memoffset                            | 0.9.1                         | rust     | MIT License                                     | https://github.com/Gilnaa/memoffset                                         |
+| mime                                 | 0.3.18                        | rust     | MIT License                                     | https://github.com/hyperium/mime                                            |
+| minisign-verify                      | 0.3.0                         | rust     | MIT License                                     | https://github.com/jedisct1/rust-minisign-verify                            |
+| miniz_oxide                          | 0.8.9                         | rust     | MIT License                                     | https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide               |
+| miniz_oxide                          | 0.9.1                         | rust     | MIT License                                     | https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide               |
+| mio                                  | 1.2.5                         | rust     | MIT License                                     | https://github.com/tokio-rs/mio                                             |
+| moxcms                               | 0.8.1                         | rust     | Apache License 2.0                              | https://github.com/awxkee/moxcms.git                                        |
+| muda                                 | 0.22.0                        | rust     | MIT License                                     | https://github.com/tauri-apps/muda                                          |
+| multiversion                         | 0.8.1                         | rust     | MIT License                                     | https://github.com/calebzulawski/multiversion                               |
+| multiversion                         | 0.9.2                         | rust     | MIT License                                     | https://github.com/calebzulawski/multiversion                               |
+| multiversion_no_op                   | 1.0.0                         | rust     | MIT License                                     | https://github.com/hsivonen/multiversion_no_op                              |
+| multiversion-macros                  | 0.8.1                         | rust     | MIT License                                     | https://github.com/calebzulawski/multiversion                               |
+| multiversion-macros                  | 0.9.2                         | rust     | MIT License                                     | https://github.com/calebzulawski/multiversion                               |
+| nanai-android-mascot                 | 0.1.0                         | rust     | MIT License                                     | https://crates.io/crates/nanai-android-mascot                               |
+| nanai-android-mascot-ui              | 0.1.0                         | rust     | MIT License                                     | https://crates.io/crates/nanai-android-mascot-ui                            |
+| nanai-core                           | 0.1.0                         | rust     | MIT License                                     | https://github.com/nanaisisi/nanai-android-mascot                           |
+| nanai-shiori-vm                      | 0.1.0                         | rust     | MIT License                                     | https://crates.io/crates/nanai-shiori-vm                                    |
+| nanai-surface                        | 0.1.0                         | rust     | MIT License                                     | https://crates.io/crates/nanai-surface                                      |
+| nanai-vfs                            | 0.1.0                         | rust     | MIT License                                     | https://crates.io/crates/nanai-vfs                                          |
+| ndk                                  | 0.9.0                         | rust     | MIT License                                     | https://github.com/rust-mobile/ndk                                          |
+| ndk-context                          | 0.1.1                         | rust     | MIT License                                     | https://github.com/rust-windowing/android-ndk-rs                            |
+| ndk-sys                              | 0.6.0+11769913                | rust     | MIT License                                     | https://github.com/rust-mobile/ndk                                          |
+| new_debug_unreachable                | 1.0.6                         | rust     | MIT License                                     | https://github.com/mbrubeck/rust-debug-unreachable                          |
+| nix                                  | 0.31.4                        | rust     | MIT License                                     | https://github.com/nix-rust/nix                                             |
+| nix                                  | 0.32.0                        | rust     | MIT License                                     | https://github.com/nix-rust/nix                                             |
+| no_std_io2                           | 0.9.4                         | rust     | MIT License                                     | https://github.com/wcampbell0x2a/no-std-io2                                 |
+| nohash-hasher                        | 0.2.0                         | rust     | MIT License                                     | https://github.com/paritytech/nohash-hasher                                 |
+| nom                                  | 8.0.0                         | rust     | MIT License                                     | https://github.com/rust-bakery/nom                                          |
+| noop_proc_macro                      | 0.3.0                         | rust     | MIT License                                     | https://github.com/lu-zero/noop_proc_macro                                  |
+| normpath                             | 1.5.2                         | rust     | MIT License                                     | https://github.com/dylni/normpath                                           |
+| notify-rust                          | 4.19.0                        | rust     | MIT License                                     | https://github.com/hoodie/notify-rust                                       |
+| num_enum                             | 0.7.6                         | rust     | MIT License                                     | https://github.com/illicitonion/num_enum                                    |
+| num_enum_derive                      | 0.7.6                         | rust     | MIT License                                     | https://github.com/illicitonion/num_enum                                    |
+| num_threads                          | 0.1.8                         | rust     | MIT License                                     | https://github.com/jhpratt/num_threads                                      |
+| num-bigint                           | 0.4.8                         | rust     | MIT License                                     | https://github.com/rust-num/num-bigint                                      |
+| num-conv                             | 0.2.2                         | rust     | MIT License                                     | https://github.com/jhpratt/num-conv                                         |
+| num-derive                           | 0.4.2                         | rust     | MIT License                                     | https://github.com/rust-num/num-derive                                      |
+| num-integer                          | 0.1.47                        | rust     | MIT License                                     | https://github.com/rust-num/num-integer                                     |
+| num-rational                         | 0.4.2                         | rust     | MIT License                                     | https://github.com/rust-num/num-rational                                    |
+| num-traits                           | 0.2.19                        | rust     | MIT License                                     | https://github.com/rust-num/num-traits                                      |
+| objc2                                | 0.6.5                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-app-kit                        | 0.3.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-cloud-kit                      | 0.3.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-core-data                      | 0.3.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-core-foundation                | 0.3.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-core-graphics                  | 0.3.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-core-image                     | 0.3.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-core-location                  | 0.3.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-core-text                      | 0.3.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-encode                         | 4.1.0                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-exception-helper               | 0.1.1                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-foundation                     | 0.3.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-osa-kit                        | 0.3.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-quartz-core                    | 0.3.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-security                       | 0.3.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-service-management             | 0.3.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-ui-kit                         | 0.3.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-uniform-type-identifiers       | 0.3.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-user-notifications             | 0.3.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| objc2-web-kit                        | 0.3.2                         | rust     | MIT License                                     | https://github.com/madsmtm/objc2                                            |
+| once_cell                            | 1.21.4                        | rust     | MIT License                                     | https://github.com/matklad/once_cell                                        |
+| once_cell_polyfill                   | 1.70.2                        | rust     | MIT License                                     | https://github.com/polyfill-rs/once_cell_polyfill                           |
+| open                                 | 5.4.5                         | rust     | MIT License                                     | https://github.com/Byron/open-rs                                            |
+| openssl-probe                        | 0.2.2                         | rust     | MIT License                                     | https://github.com/rustls/openssl-probe                                     |
+| option-ext                           | 0.2.0                         | rust     | Mozilla Public License 2.0                      | https://github.com/soc/option-ext.git                                       |
+| ordered-multimap                     | 0.7.3                         | rust     | MIT License                                     | https://github.com/sgodwincs/ordered-multimap-rs                            |
+| ordered-stream                       | 0.2.0                         | rust     | MIT License                                     | https://github.com/danieldg/ordered-stream                                  |
+| os_info                              | 3.15.0                        | rust     | MIT License                                     | https://github.com/stanislav-tkach/os_info                                  |
+| os_pipe                              | 1.2.3                         | rust     | MIT License                                     | https://github.com/oconnor663/os_pipe.rs                                    |
+| osakit                               | 0.3.1                         | rust     | MIT License                                     | https://github.com/mdevils/rust-osakit                                      |
+| pango                                | 0.22.9                        | rust     | MIT License                                     | https://github.com/gtk-rs/gtk-rs-core                                       |
+| pango-sys                            | 0.22.11                       | rust     | MIT License                                     | https://github.com/gtk-rs/gtk-rs-core                                       |
+| parking                              | 2.2.1                         | rust     | MIT License                                     | https://github.com/smol-rs/parking                                          |
+| parking_lot                          | 0.12.5                        | rust     | MIT License                                     | https://github.com/Amanieu/parking_lot                                      |
+| parking_lot                          | 0.13.0                        | rust     | MIT License                                     | https://github.com/Amanieu/parking_lot                                      |
+| parking_lot_core                     | 0.10.0                        | rust     | MIT License                                     | https://github.com/Amanieu/parking_lot                                      |
+| parking_lot_core                     | 0.9.12                        | rust     | MIT License                                     | https://github.com/Amanieu/parking_lot                                      |
+| paste                                | 1.0.15                        | rust     | MIT License                                     | https://github.com/dtolnay/paste                                            |
+| pastey                               | 0.1.1                         | rust     | MIT License                                     | https://github.com/as1100k/pastey                                           |
+| percent-encoding                     | 2.3.2                         | rust     | MIT License                                     | https://github.com/servo/rust-url/                                          |
+| petgraph                             | 0.8.3                         | rust     | MIT License                                     | https://github.com/petgraph/petgraph                                        |
+| phf                                  | 0.14.0                        | rust     | MIT License                                     | https://github.com/rust-phf/rust-phf                                        |
+| phf_codegen                          | 0.14.0                        | rust     | MIT License                                     | https://github.com/rust-phf/rust-phf                                        |
+| phf_generator                        | 0.14.0                        | rust     | MIT License                                     | https://github.com/rust-phf/rust-phf                                        |
+| phf_macros                           | 0.14.0                        | rust     | MIT License                                     | https://github.com/rust-phf/rust-phf                                        |
+| phf_shared                           | 0.14.0                        | rust     | MIT License                                     | https://github.com/rust-phf/rust-phf                                        |
+| pin-project-lite                     | 0.2.18                        | rust     | MIT License                                     | https://github.com/taiki-e/pin-project-lite                                 |
+| piper                                | 0.2.5                         | rust     | MIT License                                     | https://github.com/smol-rs/piper                                            |
+| pkg-config                           | 0.3.34                        | rust     | MIT License                                     | https://github.com/rust-lang/pkg-config-rs                                  |
+| plist                                | 1.10.5                        | rust     | MIT License                                     | https://github.com/ebarnard/rust-plist/                                     |
+| png                                  | 0.18.1                        | rust     | MIT License                                     | https://github.com/image-rs/image-png                                       |
+| polling                              | 3.11.0                        | rust     | MIT License                                     | https://github.com/smol-rs/polling                                          |
+| portable-atomic                      | 1.15.0                        | rust     | MIT License                                     | https://github.com/taiki-e/portable-atomic                                  |
+| portable-atomic-util                 | 0.2.8                         | rust     | MIT License                                     | https://github.com/taiki-e/portable-atomic-util                             |
+| potential_utf                        | 0.1.6                         | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| powerfmt                             | 0.2.1                         | rust     | MIT License                                     | https://github.com/jhpratt/powerfmt                                         |
+| ppv-lite86                           | 0.2.21                        | rust     | MIT License                                     | https://github.com/cryptocorrosion/cryptocorrosion                          |
+| precomputed-hash                     | 0.1.1                         | rust     | MIT License                                     | https://github.com/emilio/precomputed-hash                                  |
+| proc-macro-crate                     | 3.5.0                         | rust     | MIT License                                     | https://github.com/bkchr/proc-macro-crate                                   |
+| proc-macro2                          | 1.0.107                       | rust     | MIT License                                     | https://github.com/dtolnay/proc-macro2                                      |
+| profiling                            | 1.0.18                        | rust     | MIT License                                     | https://github.com/aclysma/profiling                                        |
+| profiling-procmacros                 | 1.0.18                        | rust     | MIT License                                     | https://github.com/aclysma/profiling                                        |
+| pxfm                                 | 0.1.30                        | rust     | Apache License 2.0                              | https://github.com/awxkee/pxfm                                              |
+| qoi                                  | 0.4.1                         | rust     | MIT License                                     | https://github.com/aldanor/qoi-rust                                         |
+| quick-error                          | 2.0.1                         | rust     | MIT License                                     | http://github.com/tailhook/quick-error                                      |
+| quick-xml                            | 0.42.0                        | rust     | MIT License                                     | https://github.com/tafia/quick-xml                                          |
+| quick-xml                            | 0.41.0                        | rust     | MIT License                                     | https://github.com/tafia/quick-xml                                          |
+| quote                                | 1.0.47                        | rust     | MIT License                                     | https://github.com/dtolnay/quote                                            |
+| r-efi                                | 5.3.0                         | rust     | MIT License                                     | https://github.com/r-efi/r-efi                                              |
+| r-efi                                | 6.0.0                         | rust     | MIT License                                     | https://github.com/r-efi/r-efi                                              |
+| rand                                 | 0.10.4                        | rust     | MIT License                                     | https://github.com/rust-random/rand                                         |
+| rand                                 | 0.9.5                         | rust     | MIT License                                     | https://github.com/rust-random/rand                                         |
+| rand_chacha                          | 0.9.0                         | rust     | MIT License                                     | https://github.com/rust-random/rand                                         |
+| rand_core                            | 0.10.1                        | rust     | MIT License                                     | https://github.com/rust-random/rand_core                                    |
+| rand_core                            | 0.9.5                         | rust     | MIT License                                     | https://github.com/rust-random/rand                                         |
+| rav1e                                | 0.8.1                         | rust     | BSD 2-Clause "Simplified" License               | https://github.com/xiph/rav1e/                                              |
+| ravif                                | 0.13.0                        | rust     | BSD 3-Clause "New" or "Revised" License         | https://github.com/kornelski/cavif-rs                                       |
+| raw-window-handle                    | 0.6.2                         | rust     | MIT License                                     | https://github.com/rust-windowing/raw-window-handle                         |
+| rayon                                | 1.12.0                        | rust     | MIT License                                     | https://github.com/rayon-rs/rayon                                           |
+| rayon-core                           | 1.13.0                        | rust     | MIT License                                     | https://github.com/rayon-rs/rayon                                           |
+| redox_syscall                        | 0.5.18                        | rust     | MIT License                                     | https://gitlab.redox-os.org/redox-os/syscall                                |
+| redox_syscall                        | 0.9.5                         | rust     | MIT License                                     | https://gitlab.redox-os.org/redox-os/kernel                                 |
+| redox_users                          | 0.5.3                         | rust     | MIT License                                     | https://gitlab.redox-os.org/redox-os/users                                  |
+| regex                                | 1.13.2                        | rust     | MIT License                                     | https://github.com/rust-lang/regex                                          |
+| regex-automata                       | 0.4.19                        | rust     | MIT License                                     | https://github.com/rust-lang/regex                                          |
+| regex-syntax                         | 0.8.12                        | rust     | MIT License                                     | https://github.com/rust-lang/regex                                          |
+| reqwest                              | 0.13.5                        | rust     | MIT License                                     | https://github.com/seanmonstar/reqwest                                      |
+| rfd                                  | 0.18.0                        | rust     | MIT License                                     | https://github.com/PolyMeilex/rfd                                           |
+| rgb                                  | 0.8.53                        | rust     | MIT License                                     | https://github.com/kornelski/rust-rgb                                       |
+| ring                                 | 0.17.14                       | rust     | Apache License 2.0                              | https://github.com/briansmith/ring                                          |
+| rust-i18n                            | 4.2.4                         | rust     | MIT License                                     | https://github.com/longbridge/rust-i18n                                     |
+| rust-i18n-macro                      | 4.2.4                         | rust     | MIT License                                     | https://github.com/longbridge/rust-i18n                                     |
+| rust-i18n-support                    | 4.2.4                         | rust     | MIT License                                     | https://github.com/longbridge/rust-i18n                                     |
+| rust-ini                             | 0.21.3                        | rust     | MIT License                                     | https://github.com/zonyitoo/rust-ini                                        |
+| rustc_version                        | 0.4.1                         | rust     | MIT License                                     | https://github.com/djc/rustc-version-rs                                     |
+| rustc-hash                           | 2.1.3                         | rust     | MIT License                                     | https://github.com/rust-lang/rustc-hash                                     |
+| rustix                               | 1.1.6                         | rust     | MIT License                                     | https://github.com/bytecodealliance/rustix                                  |
+| rustls                               | 0.23.46                       | rust     | MIT License                                     | https://github.com/rustls/rustls                                            |
+| rustls-native-certs                  | 0.8.5                         | rust     | MIT License                                     | https://github.com/rustls/rustls-native-certs                               |
+| rustls-pki-types                     | 1.16.0                        | rust     | MIT License                                     | https://github.com/rustls/pki-types                                         |
+| rustls-platform-verifier             | 0.7.1                         | rust     | MIT License                                     | https://github.com/rustls/rustls-platform-verifier                          |
+| rustls-platform-verifier-android     | 0.2.0                         | rust     | MIT License                                     | https://github.com/rustls/rustls-platform-verifier                          |
+| rustls-webpki                        | 0.103.17                      | rust     | ISC License                                     | https://github.com/rustls/webpki                                            |
+| rustversion                          | 1.0.23                        | rust     | MIT License                                     | https://github.com/dtolnay/rustversion                                      |
+| same-file                            | 1.0.6                         | rust     | MIT License                                     | https://github.com/BurntSushi/same-file                                     |
+| schannel                             | 0.1.30                        | rust     | MIT License                                     | https://github.com/steffengy/schannel-rs                                    |
+| schemars                             | 0.8.22                        | rust     | MIT License                                     | https://github.com/GREsau/schemars                                          |
+| schemars_derive                      | 0.8.22                        | rust     | MIT License                                     | https://github.com/GREsau/schemars                                          |
+| scopeguard                           | 1.2.0                         | rust     | MIT License                                     | https://github.com/bluss/scopeguard                                         |
+| security-framework                   | 3.7.0                         | rust     | MIT License                                     | https://github.com/kornelski/rust-security-framework                        |
+| security-framework-sys               | 2.17.0                        | rust     | MIT License                                     | https://github.com/kornelski/rust-security-framework                        |
+| selectors                            | 0.41.0                        | rust     | Mozilla Public License 2.0                      | https://github.com/servo/stylo                                              |
+| semver                               | 1.0.28                        | rust     | MIT License                                     | https://github.com/dtolnay/semver                                           |
+| serde                                | 1.0.229                       | rust     | MIT License                                     | https://github.com/serde-rs/serde                                           |
+| serde_core                           | 1.0.229                       | rust     | MIT License                                     | https://github.com/serde-rs/serde                                           |
+| serde_derive                         | 1.0.229                       | rust     | MIT License                                     | https://github.com/serde-rs/serde                                           |
+| serde_derive_internals               | 0.29.1                        | rust     | MIT License                                     | https://github.com/serde-rs/serde                                           |
+| serde_json                           | 1.0.154                       | rust     | MIT License                                     | https://github.com/serde-rs/json                                            |
+| serde_repr                           | 0.1.21                        | rust     | MIT License                                     | https://github.com/dtolnay/serde-repr                                       |
+| serde_spanned                        | 0.6.9                         | rust     | MIT License                                     | https://github.com/toml-rs/toml                                             |
+| serde_spanned                        | 1.1.3                         | rust     | MIT License                                     | https://github.com/toml-rs/toml                                             |
+| serde_with                           | 3.25.0                        | rust     | MIT License                                     | https://github.com/jonasbb/serde_with/                                      |
+| serde_with_macros                    | 3.25.0                        | rust     | MIT License                                     | https://github.com/jonasbb/serde_with/                                      |
+| serde-saphyr                         | 1.3.0                         | rust     | MIT License                                     | https://github.com/bourumir-wyngs/serde-saphyr                              |
+| serde-untagged                       | 0.1.9                         | rust     | MIT License                                     | https://github.com/dtolnay/serde-untagged                                   |
+| serde-wasm-bindgen                   | 0.6.5                         | rust     | MIT License                                     | https://github.com/RReverser/serde-wasm-bindgen                             |
+| serialize-to-javascript              | 0.1.2                         | rust     | MIT License                                     | https://github.com/chippers/serialize-to-javascript                         |
+| serialize-to-javascript-impl         | 0.1.2                         | rust     | MIT License                                     | https://github.com/chippers/serialize-to-javascript                         |
+| servo_arc                            | 0.5.0                         | rust     | MIT License                                     | https://github.com/servo/stylo                                              |
+| sha1                                 | 0.11.0                        | rust     | MIT License                                     | https://github.com/RustCrypto/hashes                                        |
+| sha2                                 | 0.11.3                        | rust     | MIT License                                     | https://github.com/RustCrypto/hashes                                        |
+| shlex                                | 2.0.1                         | rust     | MIT License                                     | https://github.com/comex/rust-shlex                                         |
+| signal-hook-registry                 | 1.4.8                         | rust     | MIT License                                     | https://github.com/vorner/signal-hook                                       |
+| simd_cesu8                           | 1.2.0                         | rust     | MIT License                                     | https://github.com/seancroach/simd_cesu8                                    |
+| simd_helpers                         | 0.1.1                         | rust     | MIT License                                     | https://github.com/lu-zero/simd_helpers                                     |
+| simd-adler32                         | 0.3.10                        | rust     | MIT License                                     | https://github.com/mcountryman/simd-adler32                                 |
+| simdutf8                             | 0.1.5                         | rust     | MIT License                                     | https://github.com/rusticstuff/simdutf8                                     |
+| siphasher                            | 1.0.4                         | rust     | MIT License                                     | https://github.com/jedisct1/rust-siphash                                    |
+| slab                                 | 0.4.12                        | rust     | MIT License                                     | https://github.com/tokio-rs/slab                                            |
+| smallvec                             | 1.16.6                        | rust     | MIT License                                     | https://github.com/smallvec/smallvec                                        |
+| smappservice-rs                      | 0.1.3                         | rust     | MIT License                                     | https://github.com/gethopp/smappservice-rs                                  |
+| socket2                              | 0.6.5                         | rust     | MIT License                                     | https://github.com/rust-lang/socket2                                        |
+| softbuffer                           | 0.4.8                         | rust     | MIT License                                     | https://github.com/rust-windowing/softbuffer                                |
+| soup3                                | 0.9.0                         | rust     | MIT License                                     | https://gitlab.gnome.org/World/Rust/soup3-rs                                |
+| soup3-sys                            | 0.9.0                         | rust     | MIT License                                     | https://gitlab.gnome.org/World/Rust/soup3-rs                                |
+| specta                               | 2.0.0-rc.28                   | rust     | MIT License                                     | https://github.com/specta-rs/specta                                         |
+| specta-macros                        | 2.0.0-rc.28                   | rust     | MIT License                                     | https://github.com/specta-rs/specta                                         |
+| specta-serde                         | 0.0.15                        | rust     | MIT License                                     | https://github.com/specta-rs/specta                                         |
+| specta-typescript                    | 0.0.15                        | rust     | MIT License                                     | https://github.com/specta-rs/specta                                         |
+| specta-util                          | 0.0.15                        | rust     | MIT License                                     | https://github.com/specta-rs/specta                                         |
+| stable_deref_trait                   | 1.2.1                         | rust     | MIT License                                     | https://github.com/storyyeller/stable_deref_trait                           |
+| static_vcruntime                     | 3.0.0                         | rust     | MIT License                                     | https://github.com/ChrisDenton/static_vcruntime                             |
+| string_cache                         | 0.11.0                        | rust     | MIT License                                     | https://github.com/servo/string-cache                                       |
+| string_cache_codegen                 | 0.11.2                        | rust     | MIT License                                     | https://github.com/servo/string-cache                                       |
+| strsim                               | 0.11.1                        | rust     | MIT License                                     | https://github.com/rapidfuzz/strsim-rs                                      |
+| subtle                               | 2.6.1                         | rust     | BSD 3-Clause "New" or "Revised" License         | https://github.com/dalek-cryptography/subtle                                |
+| swift-rs                             | 1.0.9                         | rust     | MIT License                                     | https://github.com/Brendonovich/swift-rs                                    |
+| syn                                  | 2.0.119                       | rust     | MIT License                                     | https://github.com/dtolnay/syn                                              |
+| syn                                  | 3.0.10                        | rust     | MIT License                                     | https://github.com/dtolnay/syn                                              |
+| sync_wrapper                         | 1.0.2                         | rust     | Apache License 2.0                              | https://github.com/Actyx/sync_wrapper                                       |
+| synstructure                         | 0.14.0                        | rust     | MIT License                                     | https://github.com/mystor/synstructure                                      |
+| sys-locale                           | 0.3.2                         | rust     | MIT License                                     | https://github.com/1Password/sys-locale                                     |
+| system-configuration                 | 0.7.0                         | rust     | MIT License                                     | https://github.com/mullvad/system-configuration-rs                          |
+| system-configuration-sys             | 0.6.0                         | rust     | MIT License                                     | https://github.com/mullvad/system-configuration-rs                          |
+| system-deps                          | 7.0.8                         | rust     | MIT License                                     | https://github.com/gdesmott/system-deps                                     |
+| system-deps                          | 9.0.1                         | rust     | MIT License                                     | https://github.com/gdesmott/system-deps                                     |
+| tao                                  | 0.38.0                        | rust     | Apache License 2.0                              | https://github.com/tauri-apps/tao                                           |
+| tao-macros                           | 0.1.4                         | rust     | MIT License                                     | https://github.com/tauri-apps/tao                                           |
+| tar                                  | 0.4.46                        | rust     | MIT License                                     | https://github.com/composefs/tar-rs                                         |
+| target-features                      | 0.1.6                         | rust     | MIT License                                     | https://github.com/calebzulawski/target-features                            |
+| target-lexicon                       | 0.13.5                        | rust     | Apache License 2.0                              | https://github.com/bytecodealliance/target-lexicon                          |
+| tauri                                | 2.13.0                        | rust     | MIT License                                     | https://github.com/tauri-apps/tauri                                         |
+| tauri-build                          | 2.8.0                         | rust     | MIT License                                     | https://github.com/tauri-apps/tauri                                         |
+| tauri-codegen                        | 2.8.0                         | rust     | MIT License                                     | https://github.com/tauri-apps/tauri                                         |
+| tauri-macros                         | 2.8.0                         | rust     | MIT License                                     | https://github.com/tauri-apps/tauri                                         |
+| tauri-plugin                         | 2.8.0                         | rust     | MIT License                                     | https://github.com/tauri-apps/tauri                                         |
+| tauri-plugin-android-overlay         | 0.1.0                         | rust     | MIT License                                     | https://crates.io/crates/tauri-plugin-android-overlay                       |
+| tauri-plugin-autostart               | 2.7.0                         | rust     | MIT License                                     | https://github.com/tauri-apps/plugins-workspace                             |
+| tauri-plugin-cli                     | 2.5.0                         | rust     | MIT License                                     | https://github.com/tauri-apps/plugins-workspace                             |
+| tauri-plugin-clipboard-manager       | 2.5.0                         | rust     | MIT License                                     | https://github.com/tauri-apps/plugins-workspace                             |
+| tauri-plugin-deep-link               | 2.6.3                         | rust     | MIT License                                     | https://github.com/tauri-apps/plugins-workspace                             |
+| tauri-plugin-dialog                  | 2.9.0                         | rust     | MIT License                                     | https://github.com/tauri-apps/plugins-workspace                             |
+| tauri-plugin-fs                      | 2.8.0                         | rust     | MIT License                                     | https://github.com/tauri-apps/plugins-workspace                             |
+| tauri-plugin-log                     | 2.10.2                        | rust     | MIT License                                     | https://github.com/tauri-apps/plugins-workspace                             |
+| tauri-plugin-notification            | 2.8.1                         | rust     | MIT License                                     | https://github.com/tauri-apps/plugins-workspace                             |
+| tauri-plugin-opener                  | 2.7.3                         | rust     | MIT License                                     | https://github.com/tauri-apps/plugins-workspace                             |
+| tauri-plugin-os                      | 2.4.0                         | rust     | MIT License                                     | https://github.com/tauri-apps/plugins-workspace                             |
+| tauri-plugin-persisted-scope         | 2.5.0                         | rust     | MIT License                                     | https://github.com/tauri-apps/plugins-workspace                             |
+| tauri-plugin-process                 | 2.4.0                         | rust     | MIT License                                     | https://github.com/tauri-apps/plugins-workspace                             |
+| tauri-plugin-single-instance         | 2.5.5                         | rust     | MIT License                                     | https://github.com/tauri-apps/plugins-workspace                             |
+| tauri-plugin-store                   | 2.5.1                         | rust     | MIT License                                     | https://github.com/tauri-apps/plugins-workspace                             |
+| tauri-plugin-updater                 | 2.14.1                        | rust     | MIT License                                     | https://github.com/tauri-apps/plugins-workspace                             |
+| tauri-plugin-websocket               | 2.5.1                         | rust     | MIT License                                     | https://github.com/tauri-apps/plugins-workspace                             |
+| tauri-runtime                        | 2.13.0                        | rust     | MIT License                                     | https://github.com/tauri-apps/tauri                                         |
+| tauri-runtime-wry                    | 2.13.0                        | rust     | MIT License                                     | https://github.com/tauri-apps/tauri                                         |
+| tauri-specta                         | 2.0.0-rc.29                   | rust     | MIT License                                     | https://github.com/specta-rs/tauri-specta                                   |
+| tauri-specta-macros                  | 2.0.0-rc.29                   | rust     | MIT License                                     | https://github.com/specta-rs/tauri-specta                                   |
+| tauri-utils                          | 2.11.0                        | rust     | MIT License                                     | https://github.com/tauri-apps/tauri                                         |
+| tauri-winres                         | 0.3.7                         | rust     | MIT License                                     | https://github.com/tauri-apps/winres                                        |
+| tauri-winrt-notification             | 0.8.1                         | rust     | MIT License                                     | https://github.com/tauri-apps/winrt-notification                            |
+| tempfile                             | 3.27.0                        | rust     | MIT License                                     | https://github.com/Stebalien/tempfile                                       |
+| tendril                              | 0.5.1                         | rust     | MIT License                                     | https://github.com/servo/html5ever                                          |
+| thiserror                            | 1.0.69                        | rust     | MIT License                                     | https://github.com/dtolnay/thiserror                                        |
+| thiserror                            | 2.0.21                        | rust     | MIT License                                     | https://github.com/dtolnay/thiserror                                        |
+| thiserror-impl                       | 1.0.69                        | rust     | MIT License                                     | https://github.com/dtolnay/thiserror                                        |
+| thiserror-impl                       | 2.0.21                        | rust     | MIT License                                     | https://github.com/dtolnay/thiserror                                        |
+| tiff                                 | 0.11.3                        | rust     | MIT License                                     | https://github.com/image-rs/image-tiff                                      |
+| time                                 | 0.3.55                        | rust     | MIT License                                     | https://github.com/time-rs/time                                             |
+| time-core                            | 0.1.9                         | rust     | MIT License                                     | https://github.com/time-rs/time                                             |
+| time-macros                          | 0.2.32                        | rust     | MIT License                                     | https://github.com/time-rs/time                                             |
+| tiny-keccak                          | 2.0.2                         | rust     | Creative Commons Zero v1.0 Universal            | https://crates.io/crates/tiny-keccak                                        |
+| tinystr                              | 0.8.5                         | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| tokio                                | 1.54.1                        | rust     | MIT License                                     | https://github.com/tokio-rs/tokio                                           |
+| tokio-macros                         | 2.7.2                         | rust     | MIT License                                     | https://github.com/tokio-rs/tokio                                           |
+| tokio-rustls                         | 0.26.6                        | rust     | MIT License                                     | https://github.com/rustls/tokio-rustls                                      |
+| tokio-tungstenite                    | 0.30.0                        | rust     | MIT License                                     | https://github.com/snapview/tokio-tungstenite                               |
+| tokio-util                           | 0.7.20                        | rust     | MIT License                                     | https://github.com/tokio-rs/tokio                                           |
+| toml                                 | 0.8.23                        | rust     | MIT License                                     | https://github.com/toml-rs/toml                                             |
+| toml                                 | 1.2.3+spec-1.1.0              | rust     | MIT License                                     | https://github.com/toml-rs/toml                                             |
+| toml_datetime                        | 0.6.11                        | rust     | MIT License                                     | https://github.com/toml-rs/toml                                             |
+| toml_datetime                        | 1.1.3+spec-1.1.0              | rust     | MIT License                                     | https://github.com/toml-rs/toml                                             |
+| toml_edit                            | 0.22.27                       | rust     | MIT License                                     | https://github.com/toml-rs/toml                                             |
+| toml_edit                            | 0.25.21+spec-1.1.0            | rust     | MIT License                                     | https://github.com/toml-rs/toml                                             |
+| toml_parser                          | 1.1.7+spec-1.1.0              | rust     | MIT License                                     | https://github.com/toml-rs/toml                                             |
+| toml_write                           | 0.1.2                         | rust     | MIT License                                     | https://github.com/toml-rs/toml                                             |
+| toml_writer                          | 1.2.0+spec-1.1.0              | rust     | MIT License                                     | https://github.com/toml-rs/toml                                             |
+| tower                                | 0.5.3                         | rust     | MIT License                                     | https://github.com/tower-rs/tower                                           |
+| tower-http                           | 0.6.11                        | rust     | MIT License                                     | https://github.com/tower-rs/tower-http                                      |
+| tower-layer                          | 0.3.3                         | rust     | MIT License                                     | https://github.com/tower-rs/tower                                           |
+| tower-service                        | 0.3.3                         | rust     | MIT License                                     | https://github.com/tower-rs/tower                                           |
+| tracing                              | 0.1.44                        | rust     | MIT License                                     | https://github.com/tokio-rs/tracing                                         |
+| tracing-attributes                   | 0.1.31                        | rust     | MIT License                                     | https://github.com/tokio-rs/tracing                                         |
+| tracing-core                         | 0.1.36                        | rust     | MIT License                                     | https://github.com/tokio-rs/tracing                                         |
+| tray-icon                            | 0.27.0                        | rust     | MIT License                                     | https://github.com/tauri-apps/tray-icon                                     |
+| tree_magic_mini                      | 3.2.2                         | rust     | MIT License                                     | https://github.com/mbrubeck/tree_magic/                                     |
+| triomphe                             | 0.1.17                        | rust     | MIT License                                     | https://github.com/Manishearth/triomphe                                     |
+| try-lock                             | 0.2.5                         | rust     | MIT License                                     | https://github.com/seanmonstar/try-lock                                     |
+| tsify                                | 0.5.8                         | rust     | MIT License                                     | https://github.com/madonoharu/tsify                                         |
+| tsify-macros                         | 0.5.8                         | rust     | MIT License                                     | https://github.com/madonoharu/tsify                                         |
+| tungstenite                          | 0.30.0                        | rust     | MIT License                                     | https://github.com/snapview/tungstenite-rs                                  |
+| typed-path                           | 0.13.0                        | rust     | MIT License                                     | https://github.com/chipsenkbeil/typed-path                                  |
+| typeid                               | 1.0.3                         | rust     | MIT License                                     | https://github.com/dtolnay/typeid                                           |
+| typenum                              | 1.20.1                        | rust     | MIT License                                     | https://github.com/paholg/typenum                                           |
+| uds_windows                          | 1.2.1                         | rust     | MIT License                                     | https://github.com/haraldh/rust_uds_windows                                 |
+| unicode-ident                        | 1.0.27                        | rust     | MIT License                                     | https://github.com/dtolnay/unicode-ident                                    |
+| unicode-segmentation                 | 1.13.3                        | rust     | MIT License                                     | https://github.com/unicode-rs/unicode-segmentation                          |
+| unicode-width                        | 0.2.3                         | rust     | MIT License                                     | https://github.com/unicode-rs/unicode-width                                 |
+| untrusted                            | 0.9.0                         | rust     | ISC License                                     | https://github.com/briansmith/untrusted                                     |
+| url                                  | 2.5.9                         | rust     | MIT License                                     | https://github.com/servo/rust-url                                           |
+| urlencoding                          | 2.1.3                         | rust     | MIT License                                     | https://github.com/kornelski/rust_urlencoding                               |
+| urlpattern                           | 0.6.0                         | rust     | MIT License                                     | https://github.com/denoland/rust-urlpattern                                 |
+| utf_types                            | 1.0.0                         | rust     | MIT License                                     | https://github.com/hsivonen/utf_types                                       |
+| utf8_iter                            | 1.1.0                         | rust     | MIT License                                     | https://github.com/hsivonen/utf8_iter                                       |
+| utf8parse                            | 0.2.2                         | rust     | MIT License                                     | https://github.com/alacritty/vte                                            |
+| uuid                                 | 1.29.3                        | rust     | MIT License                                     | https://github.com/uuid-rs/uuid                                             |
+| v_frame                              | 0.3.9                         | rust     | BSD 2-Clause "Simplified" License               | https://github.com/rust-av/v_frame                                          |
+| version_check                        | 0.9.5                         | rust     | MIT License                                     | https://github.com/SergioBenitez/version_check                              |
+| version-compare                      | 0.2.1                         | rust     | MIT License                                     | https://gitlab.com/timvisee/version-compare                                 |
+| vswhom                               | 0.1.0                         | rust     | MIT License                                     | https://github.com/nabijaczleweli/vswhom.rs                                 |
+| vswhom-sys                           | 0.1.3                         | rust     | MIT License                                     | https://github.com/nabijaczleweli/vswhom-sys.rs                             |
+| walkdir                              | 2.5.1                         | rust     | MIT License                                     | https://github.com/BurntSushi/walkdir                                       |
+| want                                 | 0.3.2                         | rust     | MIT License                                     | https://github.com/seanmonstar/want                                         |
+| wasi                                 | 0.11.1+wasi-snapshot-preview1 | rust     | MIT License                                     | https://github.com/bytecodealliance/wasi                                    |
+| wasip2                               | 1.0.4+wasi-0.2.12             | rust     | MIT License                                     | https://github.com/bytecodealliance/wasi-rs                                 |
+| wasm-bindgen                         | 0.2.130                       | rust     | MIT License                                     | https://github.com/wasm-bindgen/wasm-bindgen                                |
+| wasm-bindgen-futures                 | 0.4.80                        | rust     | MIT License                                     | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures     |
+| wasm-bindgen-macro                   | 0.2.130                       | rust     | MIT License                                     | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro       |
+| wasm-bindgen-macro-support           | 0.2.130                       | rust     | MIT License                                     | https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support |
+| wasm-bindgen-shared                  | 0.2.130                       | rust     | MIT License                                     | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared      |
+| wasm-streams                         | 0.5.0                         | rust     | MIT License                                     | https://github.com/MattiasBuelens/wasm-streams/                             |
+| wayland-backend                      | 0.3.17                        | rust     | MIT License                                     | https://github.com/smithay/wayland-rs                                       |
+| wayland-client                       | 0.31.15                       | rust     | MIT License                                     | https://github.com/smithay/wayland-rs                                       |
+| wayland-protocols                    | 0.32.13                       | rust     | MIT License                                     | https://github.com/smithay/wayland-rs                                       |
+| wayland-protocols-wlr                | 0.3.12                        | rust     | MIT License                                     | https://github.com/smithay/wayland-rs                                       |
+| wayland-scanner                      | 0.31.11                       | rust     | MIT License                                     | https://github.com/smithay/wayland-rs                                       |
+| wayland-sys                          | 0.31.11                       | rust     | MIT License                                     | https://github.com/smithay/wayland-rs                                       |
+| web_atoms                            | 0.3.0                         | rust     | MIT License                                     | https://github.com/servo/html5ever                                          |
+| web-sys                              | 0.3.107                       | rust     | MIT License                                     | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys     |
+| web-time                             | 1.1.0                         | rust     | MIT License                                     | https://github.com/daxpedda/web-time                                        |
+| webkit2gtk                           | 3.0.0                         | rust     | MIT License                                     | https://github.com/tauri-apps/webkit2gtk-rs                                 |
+| webkit2gtk-sys                       | 3.0.0                         | rust     | MIT License                                     | https://github.com/tauri-apps/webkit2gtk-rs                                 |
+| webpki-root-certs                    | 1.0.12                        | rust     | Community Data License Agreement Permissive 2.0 | https://github.com/rustls/webpki-roots                                      |
+| webpki-roots                         | 0.26.11                       | rust     | Community Data License Agreement Permissive 2.0 | https://github.com/rustls/webpki-roots                                      |
+| webpki-roots                         | 1.0.12                        | rust     | Community Data License Agreement Permissive 2.0 | https://github.com/rustls/webpki-roots                                      |
+| webview2-com                         | 0.39.1                        | rust     | MIT License                                     | https://github.com/wravery/webview2-rs                                      |
+| webview2-com-macros                  | 0.8.1                         | rust     | MIT License                                     | https://github.com/wravery/webview2-rs                                      |
+| webview2-com-sys                     | 0.39.1                        | rust     | MIT License                                     | https://github.com/wravery/webview2-rs                                      |
+| weezl                                | 0.1.12                        | rust     | MIT License                                     | https://github.com/image-rs/weezl                                           |
+| winapi                               | 0.3.9                         | rust     | MIT License                                     | https://github.com/retep998/winapi-rs                                       |
+| winapi-i686-pc-windows-gnu           | 0.4.0                         | rust     | MIT License                                     | https://github.com/retep998/winapi-rs                                       |
+| winapi-util                          | 0.1.11                        | rust     | MIT License                                     | https://github.com/BurntSushi/winapi-util                                   |
+| winapi-x86_64-pc-windows-gnu         | 0.4.0                         | rust     | MIT License                                     | https://github.com/retep998/winapi-rs                                       |
+| window-vibrancy                      | 0.8.1                         | rust     | MIT License                                     | https://github.com/tauri-apps/tauri-plugin-vibrancy                         |
+| windows                              | 0.62.2                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows_aarch64_gnullvm              | 0.42.2                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows_aarch64_gnullvm              | 0.52.6                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows_aarch64_msvc                 | 0.42.2                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows_aarch64_msvc                 | 0.52.6                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows_i686_gnu                     | 0.42.2                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows_i686_gnu                     | 0.52.6                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows_i686_gnullvm                 | 0.52.6                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows_i686_msvc                    | 0.42.2                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows_i686_msvc                    | 0.52.6                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows_x86_64_gnu                   | 0.42.2                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows_x86_64_gnu                   | 0.52.6                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows_x86_64_gnullvm               | 0.42.2                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows_x86_64_gnullvm               | 0.52.6                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows_x86_64_msvc                  | 0.42.2                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows_x86_64_msvc                  | 0.52.6                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-collections                  | 0.3.2                         | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-core                         | 0.62.2                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-future                       | 0.3.2                         | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-implement                    | 0.60.2                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-interface                    | 0.59.3                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-link                         | 0.101.0                       | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-link                         | 0.2.1                         | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-numerics                     | 0.3.1                         | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-registry                     | 0.6.1                         | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-result                       | 0.4.1                         | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-strings                      | 0.5.1                         | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-sys                          | 0.101.0                       | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-sys                          | 0.45.0                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-sys                          | 0.52.0                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-sys                          | 0.61.2                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-targets                      | 0.42.2                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-targets                      | 0.52.6                        | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-threading                    | 0.2.1                         | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| windows-version                      | 0.1.7                         | rust     | MIT License                                     | https://github.com/microsoft/windows-rs                                     |
+| winnow                               | 0.7.15                        | rust     | MIT License                                     | https://github.com/winnow-rs/winnow                                         |
+| winnow                               | 1.0.5                         | rust     | MIT License                                     | https://github.com/winnow-rs/winnow                                         |
+| winreg                               | 0.56.0                        | rust     | MIT License                                     | https://github.com/gentoo90/winreg-rs                                       |
+| wit-bindgen                          | 0.57.1                        | rust     | MIT License                                     | https://github.com/bytecodealliance/wit-bindgen                             |
+| wl-clipboard-rs                      | 0.9.5                         | rust     | MIT License                                     | https://github.com/YaLTeR/wl-clipboard-rs                                   |
+| writeable                            | 0.6.4                         | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| wry                                  | 0.58.2                        | rust     | MIT License                                     | https://github.com/tauri-apps/wry                                           |
+| x11                                  | 2.21.0                        | rust     | MIT License                                     | https://github.com/AltF02/x11-rs.git                                        |
+| x11-dl                               | 2.21.0                        | rust     | MIT License                                     | https://github.com/AltF02/x11-rs.git                                        |
+| x11rb                                | 0.13.2                        | rust     | MIT License                                     | https://github.com/psychon/x11rb                                            |
+| x11rb-protocol                       | 0.13.2                        | rust     | MIT License                                     | https://github.com/psychon/x11rb                                            |
+| xattr                                | 1.7.0                         | rust     | MIT License                                     | https://github.com/Stebalien/xattr                                          |
+| y4m                                  | 0.8.0                         | rust     | MIT License                                     | https://github.com/image-rs/y4m.git                                         |
+| yoke                                 | 0.8.4                         | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| yoke-derive                          | 0.8.4                         | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| zbus                                 | 5.19.0                        | rust     | MIT License                                     | https://github.com/z-galaxy/zbus/                                           |
+| zbus                                 | 6.6.0                         | rust     | MIT License                                     | https://github.com/z-galaxy/zbus/                                           |
+| zbus_macros                          | 5.19.0                        | rust     | MIT License                                     | https://github.com/z-galaxy/zbus/                                           |
+| zbus_macros                          | 6.6.0                         | rust     | MIT License                                     | https://github.com/z-galaxy/zbus/                                           |
+| zbus_names                           | 4.3.5                         | rust     | MIT License                                     | https://github.com/z-galaxy/zbus/                                           |
+| zbus_utils                           | 6.2.0                         | rust     | MIT License                                     | https://github.com/z-galaxy/zbus/                                           |
+| zcheapstr                            | 1.4.0                         | rust     | MIT License                                     | https://github.com/z-galaxy/zcheapstr/                                      |
+| zerocopy                             | 0.8.66                        | rust     | MIT License                                     | https://github.com/google/zerocopy                                          |
+| zerocopy-derive                      | 0.8.66                        | rust     | MIT License                                     | https://github.com/google/zerocopy                                          |
+| zerofrom                             | 0.1.8                         | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| zerofrom-derive                      | 0.1.8                         | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| zeroize                              | 1.9.2                         | rust     | MIT License                                     | https://github.com/RustCrypto/utils                                         |
+| zeroize_derive                       | 1.5.0                         | rust     | MIT License                                     | https://github.com/RustCrypto/utils                                         |
+| zerotrie                             | 0.2.5                         | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| zerovec                              | 0.11.9                        | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| zerovec-derive                       | 0.11.7                        | rust     | Unicode License v3                              | https://github.com/unicode-org/icu4x                                        |
+| zip                                  | 9.9.0                         | rust     | MIT License                                     | https://github.com/zip-rs/zip2                                              |
+| zlib-rs                              | 0.6.9                         | rust     | zlib License                                    | https://github.com/trifectatechfoundation/zlib-rs                           |
+| zmij                                 | 1.0.23                        | rust     | MIT License                                     | https://github.com/dtolnay/zmij                                             |
+| zopfli                               | 0.8.4                         | rust     | Apache License 2.0                              | https://github.com/zopfli-rs/zopfli                                         |
+| zruntime                             | 0.2.4                         | rust     | MIT License                                     | https://github.com/z-galaxy/zruntime                                        |
+| zune-core                            | 0.5.4                         | rust     | MIT License                                     | https://github.com/etemesi254/zune-image                                    |
+| zune-inflate                         | 0.2.54                        | rust     | MIT License                                     | https://crates.io/crates/zune-inflate                                       |
+| zune-jpeg                            | 0.5.15                        | rust     | MIT License                                     | https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg          |
+| zvariant                             | 5.15.1                        | rust     | MIT License                                     | https://github.com/z-galaxy/zbus/                                           |
+| zvariant_derive                      | 5.15.1                        | rust     | MIT License                                     | https://github.com/z-galaxy/zbus/                                           |
+| zvariant_utils                       | 4.2.0                         | rust     | MIT License                                     | https://github.com/z-galaxy/zbus/                                           |
 
 ## License Texts
 
@@ -2897,7 +2911,7 @@ express Statement of Purpose.
     this CC0 or use of the Work.
 ```
 
-### [25] webpki-root-certs 1.0.12
+### [25] webpki-root-certs 1.0.12, webpki-roots 0.26.11, webpki-roots 1.0.12
 
 ```text
 # Community Data License Agreement - Permissive - Version 2.0
@@ -5232,7 +5246,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [105] md-5 0.11.0, sha2 0.11.3
+### [105] md-5 0.11.0, sha1 0.11.0, sha2 0.11.3
 
 ```text
 Copyright (c) 2016-2026 The RustCrypto Project Developers
@@ -5265,7 +5279,32 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [106] bitstream-io 4.10.0
+### [106] tungstenite 0.30.0
+
+```text
+Copyright (c) 2017 Alexey Galakhov
+Copyright (c) 2016 Jason Housley
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+### [107] bitstream-io 4.10.0
 
 ```text
 Copyright (c) 2017 Brian Langenberger
@@ -5295,7 +5334,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [107] fnv 1.0.7
+### [108] fnv 1.0.7
 
 ```text
 Copyright (c) 2017 Contributors
@@ -5325,7 +5364,32 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [108] memoffset 0.9.1
+### [109] tokio-tungstenite 0.30.0
+
+```text
+Copyright (c) 2017 Daniel Abramov
+Copyright (c) 2017 Alexey Galakhov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+### [110] memoffset 0.9.1
 
 ```text
 Copyright (c) 2017 Gilad Naaman
@@ -5349,7 +5413,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [109] aligned 0.4.3
+### [111] aligned 0.4.3
 
 ```text
 Copyright (c) 2017 Jorge Aparicio
@@ -5379,7 +5443,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [110] enumflags2_derive 0.7.12
+### [112] enumflags2_derive 0.7.12
 
 ```text
 Copyright (c) 2017 Maik Klein
@@ -5409,7 +5473,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [111] keyboard-types 0.8.3
+### [113] keyboard-types 0.8.3
 
 ```text
 Copyright (c) 2017 Pyfisch
@@ -5433,7 +5497,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [112] redox_syscall 0.5.18, redox_syscall 0.9.5
+### [114] redox_syscall 0.5.18, redox_syscall 0.9.5
 
 ```text
 Copyright (c) 2017 Redox OS Developers
@@ -5460,7 +5524,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [113] stable_deref_trait 1.2.1
+### [115] stable_deref_trait 1.2.1
 
 ```text
 Copyright (c) 2017 Robert Grosse
@@ -5490,7 +5554,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [114] cookie 0.18.3
+### [116] cookie 0.18.3
 
 ```text
 Copyright (c) 2017 Sergio Benitez
@@ -5521,7 +5585,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [115] foreign-types 0.5.0, foreign-types-macros 0.2.4, foreign-types-shared 0.3.1
+### [117] foreign-types 0.5.0, foreign-types-macros 0.2.4, foreign-types-shared 0.3.1
 
 ```text
 Copyright (c) 2017 The foreign-types Developers
@@ -5545,7 +5609,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [116] version-compare 0.2.1
+### [118] version-compare 0.2.1
 
 ```text
 Copyright (c) 2017 Tim Visée
@@ -5569,7 +5633,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [117] arc-swap 1.9.5
+### [119] arc-swap 1.9.5
 
 ```text
 Copyright (c) 2017 arc-swap developers
@@ -5599,7 +5663,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [118] h2 0.4.21
+### [120] h2 0.4.21
 
 ```text
 Copyright (c) 2017 h2 authors
@@ -5629,7 +5693,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [119] http 1.5.0
+### [121] http 1.5.0
 
 ```text
 Copyright (c) 2017 http-rs authors
@@ -5659,7 +5723,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [120] tokio-rustls 0.26.6
+### [122] tokio-rustls 0.26.6
 
 ```text
 Copyright (c) 2017 quininer kel
@@ -5689,7 +5753,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [121] signal-hook-registry 1.4.8
+### [123] signal-hook-registry 1.4.8
 
 ```text
 Copyright (c) 2017 tokio-jsonrpc developers
@@ -5719,7 +5783,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [122] core_detect 1.0.0
+### [124] core_detect 1.0.0
 
 ```text
 Copyright (c) 2017-2020 The Rust Project Developers
@@ -5749,7 +5813,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [123] enumflags2 0.7.12
+### [125] enumflags2 0.7.12
 
 ```text
 Copyright (c) 2017-2023 Maik Klein, Maja Kądziołka
@@ -5779,7 +5843,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [124] digest 0.11.3
+### [126] digest 0.11.3
 
 ```text
 Copyright (c) 2017-2025 RustCrypto Developers
@@ -5810,7 +5874,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [125] bytes 1.12.2
+### [127] bytes 1.12.2
 
 ```text
 Copyright (c) 2018 Carl Lerche
@@ -5840,7 +5904,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [126] as-slice 0.2.1
+### [128] as-slice 0.2.1
 
 ```text
 Copyright (c) 2018 Jorge Aparicio
@@ -5870,7 +5934,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [127] autocfg 1.5.1
+### [129] autocfg 1.5.1
 
 ```text
 Copyright (c) 2018 Josh Stone
@@ -5900,7 +5964,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [128] smallvec 1.16.6
+### [130] smallvec 1.16.6
 
 ```text
 Copyright (c) 2018 The Servo Project Developers
@@ -5930,7 +5994,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [129] want 0.3.2
+### [131] want 0.3.2
 
 ```text
 Copyright (c) 2018-2019 Sean McArthur
@@ -5954,7 +6018,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [130] dirs 6.0.0, dirs 7.0.0, dirs-sys 0.5.0
+### [132] dirs 6.0.0, dirs 7.0.0, dirs-sys 0.5.0
 
 ```text
 Copyright (c) 2018-2019 dirs-rs contributors
@@ -5978,7 +6042,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [131] try-lock 0.2.5
+### [133] try-lock 0.2.5
 
 ```text
 Copyright (c) 2018-2023 Sean McArthur
@@ -6003,7 +6067,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [132] getrandom 0.2.17
+### [134] getrandom 0.2.17
 
 ```text
 Copyright (c) 2018-2024 The rust-random Project Developers
@@ -6034,7 +6098,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [133] block-buffer 0.12.1
+### [135] block-buffer 0.12.1
 
 ```text
 Copyright (c) 2018-2025 The RustCrypto Project Developers
@@ -6064,7 +6128,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [134] getrandom 0.3.4
+### [136] getrandom 0.3.4
 
 ```text
 Copyright (c) 2018-2025 The rust-random Project Developers
@@ -6095,7 +6159,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [135] rand_core 0.10.1
+### [137] rand_core 0.10.1
 
 ```text
 Copyright (c) 2018-2026 The Rand Project Developers
@@ -6125,7 +6189,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [136] zeroize 1.9.2
+### [138] zeroize 1.9.2
 
 ```text
 Copyright (c) 2018-2026 The RustCrypto Project Developers
@@ -6155,7 +6219,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [137] getrandom 0.4.3
+### [139] getrandom 0.4.3
 
 ```text
 Copyright (c) 2018-2026 The rust-random Project Developers
@@ -6186,7 +6250,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [138] slab 0.4.12
+### [140] slab 0.4.12
 
 ```text
 Copyright (c) 2019 Carl Lerche
@@ -6216,7 +6280,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [139] cfg-expr 0.20.11
+### [141] cfg-expr 0.20.11
 
 ```text
 Copyright (c) 2019 Embark Studios
@@ -6246,7 +6310,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [140] wl-clipboard-rs 0.9.5
+### [142] wl-clipboard-rs 0.9.5
 
 ```text
 Copyright (c) 2019 Ivan Molodetskikh
@@ -6276,7 +6340,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [141] bumpalo 3.20.4
+### [143] bumpalo 3.20.4
 
 ```text
 Copyright (c) 2019 Nick Fitzgerald
@@ -6306,7 +6370,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [142] ppv-lite86 0.2.21
+### [144] ppv-lite86 0.2.21
 
 ```text
 Copyright (c) 2019 The CryptoCorrosion Contributors
@@ -6336,7 +6400,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [143] tracing 0.1.44, tracing-attributes 0.1.31, tracing-core 0.1.36
+### [145] tracing 0.1.44, tracing-attributes 0.1.31, tracing-core 0.1.36
 
 ```text
 Copyright (c) 2019 Tokio Contributors
@@ -6366,7 +6430,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [144] tower 0.5.3, tower-layer 0.3.3, tower-service 0.3.3
+### [146] tower 0.5.3, tower-layer 0.3.3, tower-service 0.3.3
 
 ```text
 Copyright (c) 2019 Tower Contributors
@@ -6396,7 +6460,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [145] tower-http 0.6.11
+### [147] tower-http 0.6.11
 
 ```text
 Copyright (c) 2019-2021 Tower Contributors
@@ -6426,7 +6490,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [146] http-body 1.1.0, http-body-util 0.1.5
+### [148] http-body 1.1.0, http-body-util 0.1.5
 
 ```text
 Copyright (c) 2019-2026 Sean McArthur & Hyper Contributors
@@ -6456,7 +6520,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [147] chacha20 0.10.2, zeroize_derive 1.5.0
+### [149] chacha20 0.10.2, zeroize_derive 1.5.0
 
 ```text
 Copyright (c) 2019-2026 The RustCrypto Project Developers
@@ -6486,7 +6550,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [148] downcast-rs 1.2.1
+### [150] downcast-rs 1.2.1
 
 ```text
 Copyright (c) 2020 Ashish Myles and contributors
@@ -6516,7 +6580,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [149] no_std_io2 0.9.4
+### [151] no_std_io2 0.9.4
 
 ```text
 Copyright (c) 2020-2021  Brendan Molloy <brendan@bbqsrc.net>
@@ -6540,7 +6604,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [150] const-oid 0.10.3, cpufeatures 0.3.1
+### [152] const-oid 0.10.3, cpufeatures 0.3.1
 
 ```text
 Copyright (c) 2020-2026 The RustCrypto Project Developers
@@ -6570,7 +6634,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [151] num_threads 0.1.8
+### [153] num_threads 0.1.8
 
 ```text
 Copyright (c) 2021 Jacob Pratt
@@ -6594,7 +6658,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [152] crypto-common 0.2.2
+### [154] crypto-common 0.2.2
 
 ```text
 Copyright (c) 2021-2026 RustCrypto Developers
@@ -6624,7 +6688,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [153] 
+### [155] 
 
 ```text
 Copyright (c) 2022 Ivan Smirnov
@@ -6654,7 +6718,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [154] hybrid-array 0.4.15
+### [156] hybrid-array 0.4.15
 
 ```text
 Copyright (c) 2022-2026 The RustCrypto Project Developers
@@ -6684,7 +6748,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [155] rustls-pki-types 1.16.0
+### [157] rustls-pki-types 1.16.0
 
 ```text
 Copyright (c) 2023 Dirkjan Ochtman <dirkjan@ochtman.nl>
@@ -6714,7 +6778,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [156] powerfmt 0.2.1
+### [158] powerfmt 0.2.1
 
 ```text
 Copyright (c) 2023 Jacob Pratt et al.
@@ -6738,7 +6802,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [157] bit-set 0.11.1, bit-vec 0.10.2
+### [159] bit-set 0.11.1, bit-vec 0.10.2
 
 ```text
 Copyright (c) 2023 The Rust Project Developers
@@ -6768,7 +6832,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [158] swift-rs 1.0.9
+### [160] swift-rs 1.0.9
 
 ```text
 Copyright (c) 2023 The swift-rs Developers
@@ -6792,7 +6856,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [159] hyper-util 0.1.21
+### [161] hyper-util 0.1.21
 
 ```text
 Copyright (c) 2023-2025 Sean McArthur
@@ -6816,7 +6880,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [160] deranged 0.5.9
+### [162] deranged 0.5.9
 
 ```text
 Copyright (c) 2024 Jacob Pratt et al.
@@ -6840,7 +6904,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [161] osakit 0.3.1
+### [163] osakit 0.3.1
 
 ```text
 Copyright (c) 2024 Marat Dulin
@@ -6870,7 +6934,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [162] system-configuration 0.7.0, system-configuration-sys 0.6.0
+### [164] system-configuration 0.7.0, system-configuration-sys 0.6.0
 
 ```text
 Copyright (c) 2024 Mullvad VPN AB
@@ -6900,7 +6964,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [163] zbus 5.19.0, zbus 6.6.0, zbus_macros 5.19.0, zbus_macros 6.6.0, zbus_names 4.3.5, zbus_utils 6.2.0, zvariant 5.15.1, zvariant_derive 5.15.1
+### [165] zbus 5.19.0, zbus 6.6.0, zbus_macros 5.19.0, zbus_macros 6.6.0, zbus_names 4.3.5, zbus_utils 6.2.0, zvariant 5.15.1, zvariant_derive 5.15.1
 
 ```text
 Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
@@ -6930,7 +6994,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [164] zcheapstr 1.4.0
+### [166] zcheapstr 1.4.0
 
 ```text
 Copyright (c) 2026 Zeeshan Ali Khan & zcheapstr contributors
@@ -6960,7 +7024,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [165] zruntime 0.2.4
+### [167] zruntime 0.2.4
 
 ```text
 Copyright (c) 2026 Zeeshan Ali Khan & zruntime contributors
@@ -6996,7 +7060,7 @@ benchmark (`benches/broadcast.rs`) come from the async-broadcast crate
 Copyright (c) 2020 Yoshua Wuyts, Stjepan Glavina & Zeeshan Ali Khan
 ```
 
-### [166] annotate-snippets 0.12.18, anstream 1.0.1, anstyle 1.0.14, anstyle-parse 1.0.1, anstyle-query 1.1.6, anstyle-wincon 3.0.12, clap 4.6.10, clap_builder 4.6.10, clap_derive 4.6.9, clap_lex 1.1.2, colorchoice 1.0.6, env_filter 0.1.4, is_terminal_polyfill 1.70.2, once_cell_polyfill 1.70.2, serde_spanned 0.6.9, serde_spanned 1.1.3, toml 0.8.23, toml 1.2.3+spec-1.1.0, toml_datetime 0.6.11, toml_datetime 1.1.3+spec-1.1.0, toml_edit 0.22.27, toml_edit 0.25.21+spec-1.1.0, toml_parser 1.1.7+spec-1.1.0, toml_write 0.1.2, toml_writer 1.2.0+spec-1.1.0
+### [168] annotate-snippets 0.12.18, anstream 1.0.1, anstyle 1.0.14, anstyle-parse 1.0.1, anstyle-query 1.1.6, anstyle-wincon 3.0.12, clap 4.6.10, clap_builder 4.6.10, clap_derive 4.6.9, clap_lex 1.1.2, colorchoice 1.0.6, env_filter 0.1.4, is_terminal_polyfill 1.70.2, once_cell_polyfill 1.70.2, serde_spanned 0.6.9, serde_spanned 1.1.3, toml 0.8.23, toml 1.2.3+spec-1.1.0, toml_datetime 0.6.11, toml_datetime 1.1.3+spec-1.1.0, toml_edit 0.22.27, toml_edit 0.25.21+spec-1.1.0, toml_parser 1.1.7+spec-1.1.0, toml_write 0.1.2, toml_writer 1.2.0+spec-1.1.0
 
 ```text
 Copyright (c) Individual contributors
@@ -7020,7 +7084,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [167] num-conv 0.2.2
+### [169] num-conv 0.2.2
 
 ```text
 Copyright (c) Jacob Pratt
@@ -7044,7 +7108,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [168] time 0.3.55, time-core 0.1.9, time-macros 0.2.32
+### [170] time 0.3.55, time-core 0.1.9, time-macros 0.2.32
 
 ```text
 Copyright (c) Jacob Pratt et al.
@@ -7068,7 +7132,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [169] libc 0.2.191
+### [171] libc 0.2.191
 
 ```text
 Copyright (c) The Rust Project Developers
@@ -7098,7 +7162,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [170] idna_adapter 1.2.2
+### [172] idna_adapter 1.2.2
 
 ```text
 Copyright (c) The rust-url developers
@@ -7128,7 +7192,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [171] tar 0.4.46
+### [173] tar 0.4.46
 
 ```text
 Copyright (c) The tar-rs Project Contributors
@@ -7158,7 +7222,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [172] arrayvec 0.7.9
+### [174] arrayvec 0.7.9
 
 ```text
 Copyright (c) Ulrik Sverdrup "bluss" 2015-2023
@@ -7188,7 +7252,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [173] synstructure 0.14.0
+### [175] synstructure 0.14.0
 
 ```text
 Copyright 2016 Nika Layzell
@@ -7200,7 +7264,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [174] ipnet 2.12.3
+### [176] ipnet 2.12.3
 
 ```text
 Copyright 2017 Juniper Networks, Inc.
@@ -7212,7 +7276,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [175] rand 0.10.4, rand 0.9.5, rand_chacha 0.9.0, rand_core 0.9.5
+### [177] rand 0.10.4, rand 0.9.5, rand_chacha 0.9.0, rand_core 0.9.5
 
 ```text
 Copyright 2018 Developers of the Rand project
@@ -7243,7 +7307,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [176] nohash-hasher 0.2.0
+### [178] nohash-hasher 0.2.0
 
 ```text
 Copyright 2018 Parity Technologies (UK) Ltd.
@@ -7266,7 +7330,7 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [177] multiversion 0.8.1, multiversion 0.9.2, multiversion-macros 0.8.1, multiversion-macros 0.9.2
+### [179] multiversion 0.8.1, multiversion 0.9.2, multiversion-macros 0.8.1, multiversion-macros 0.9.2
 
 ```text
 Copyright 2019 Caleb Zulawski
@@ -7278,7 +7342,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [178] x11rb 0.13.2, x11rb-protocol 0.13.2
+### [180] x11rb 0.13.2, x11rb-protocol 0.13.2
 
 ```text
 Copyright 2019 x11rb Contributers
@@ -7308,7 +7372,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [179] target-features 0.1.6
+### [181] target-features 0.1.6
 
 ```text
 Copyright 2022 Caleb Zulawski
@@ -7320,7 +7384,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [180] softbuffer 0.4.8
+### [182] softbuffer 0.4.8
 
 ```text
 Copyright 2022 Kirill Chibisov
@@ -7344,7 +7408,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [181] zerocopy 0.8.66, zerocopy-derive 0.8.66
+### [183] zerocopy 0.8.66, zerocopy-derive 0.8.66
 
 ```text
 Copyright 2023 The Fuchsia Authors
@@ -7374,7 +7438,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [182] multiversion_no_op 1.0.0, utf_types 1.0.0, utf8_iter 1.1.0
+### [184] multiversion_no_op 1.0.0, utf_types 1.0.0, utf8_iter 1.1.0
 
 ```text
 Copyright Mozilla Foundation
@@ -7404,7 +7468,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [183] 
+### [185] 
 
 ```text
 Copyright © 2008-2013 Kristian Høgsberg
@@ -7442,7 +7506,7 @@ The above is the version of the MIT "Expat" License used by X.org:
     http://cgit.freedesktop.org/xorg/xserver/tree/COPYING
 ```
 
-### [184] fax 0.2.7
+### [186] fax 0.2.7
 
 ```text
 Copyright © 2021 The pdf-rs contributers.
@@ -7454,7 +7518,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [185] field-offset 0.3.6
+### [187] field-offset 0.3.6
 
 ```text
 MIT License
@@ -7480,7 +7544,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [186] @tauri-apps/api 2.13.0, tauri 2.13.0, tauri-build 2.8.0, tauri-codegen 2.8.0, tauri-macros 2.8.0, tauri-runtime 2.13.0, tauri-runtime-wry 2.13.0, tauri-utils 2.11.0
+### [188] @tauri-apps/api 2.13.0, tauri 2.13.0, tauri-build 2.8.0, tauri-codegen 2.8.0, tauri-macros 2.8.0, tauri-runtime 2.13.0, tauri-runtime-wry 2.13.0, tauri-utils 2.11.0
 
 ```text
 MIT License
@@ -7506,7 +7570,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [187] tree_magic_mini 3.2.2
+### [189] tree_magic_mini 3.2.2
 
 ```text
 MIT License
@@ -7532,7 +7596,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [188] fs_extra 1.3.0
+### [190] fs_extra 1.3.0
 
 ```text
 MIT License
@@ -7558,7 +7622,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [189] precomputed-hash 0.1.1
+### [191] precomputed-hash 0.1.1
 
 ```text
 MIT License
@@ -7584,7 +7648,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [190] notify-rust 4.19.0
+### [192] notify-rust 4.19.0
 
 ```text
 MIT License
@@ -7610,7 +7674,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [191] json-patch 5.0.0
+### [193] json-patch 5.0.0
 
 ```text
 MIT License
@@ -7636,7 +7700,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [192] cfb 0.14.0
+### [194] cfb 0.14.0
 
 ```text
 MIT License
@@ -7662,7 +7726,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [193] darling 0.24.1, darling_core 0.24.1, darling_macro 0.24.1
+### [195] darling 0.24.1, darling_core 0.24.1, darling_macro 0.24.1
 
 ```text
 MIT License
@@ -7688,7 +7752,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [194] libappindicator 0.10.0
+### [196] libappindicator 0.10.0
 
 ```text
 MIT License
@@ -7715,7 +7779,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [195] built 0.8.1
+### [197] built 0.8.1
 
 ```text
 MIT License
@@ -7741,7 +7805,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [196] arg_enum_proc_macro 0.3.4, interpolate_name 0.2.4
+### [198] arg_enum_proc_macro 0.3.4, interpolate_name 0.2.4
 
 ```text
 MIT License
@@ -7767,7 +7831,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [197] ico 0.6.0
+### [199] ico 0.6.0
 
 ```text
 MIT License
@@ -7793,7 +7857,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [198] tiff 0.11.3
+### [200] tiff 0.11.3
 
 ```text
 MIT License
@@ -7819,7 +7883,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [199] crc32fast 1.5.6
+### [201] crc32fast 1.5.6
 
 ```text
 MIT License
@@ -7845,7 +7909,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [200] ordered-multimap 0.7.3
+### [202] ordered-multimap 0.7.3
 
 ```text
 MIT License
@@ -7871,7 +7935,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [201] infer 0.22.0
+### [203] infer 0.22.0
 
 ```text
 MIT License
@@ -7897,7 +7961,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [202] bytemuck 1.25.2
+### [204] bytemuck 1.25.2
 
 ```text
 MIT License
@@ -7911,7 +7975,7 @@ The above copyright notice and this permission notice (including the next paragr
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [203] schemars 0.8.22
+### [205] schemars 0.8.22
 
 ```text
 MIT License
@@ -7937,7 +8001,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [204] rgb 0.8.53
+### [206] rgb 0.8.53
 
 ```text
 MIT License
@@ -7963,7 +8027,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [205] noop_proc_macro 0.3.0
+### [207] noop_proc_macro 0.3.0
 
 ```text
 MIT License
@@ -7989,7 +8053,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [206] arbitrary 1.5.0, triomphe 0.1.17
+### [208] arbitrary 1.5.0, triomphe 0.1.17
 
 ```text
 MIT License
@@ -8021,7 +8085,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [207] av-scenechange 0.14.1
+### [209] av-scenechange 0.14.1
 
 ```text
 MIT License
@@ -8047,7 +8111,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [208] raw-window-handle 0.6.2
+### [210] raw-window-handle 0.6.2
 
 ```text
 MIT License
@@ -8073,7 +8137,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [209] tokio-macros 2.7.2
+### [211] tokio-macros 2.7.2
 
 ```text
 MIT License
@@ -8100,7 +8164,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [210] rfd 0.18.0
+### [212] rfd 0.18.0
 
 ```text
 MIT License
@@ -8126,7 +8190,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [211] 
+### [213] 
 
 ```text
 MIT License
@@ -8140,7 +8204,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [212] embed_plist 1.2.2
+### [214] embed_plist 1.2.2
 
 ```text
 MIT License
@@ -8166,7 +8230,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [213] normpath 1.5.2
+### [215] normpath 1.5.2
 
 ```text
 MIT License
@@ -8192,7 +8256,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [214] window-vibrancy 0.8.1
+### [216] window-vibrancy 0.8.1
 
 ```text
 MIT License
@@ -8218,7 +8282,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [215] wry 0.58.2
+### [217] wry 0.58.2
 
 ```text
 MIT License
@@ -8244,7 +8308,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [216] sys-locale 0.3.2
+### [218] sys-locale 0.3.2
 
 ```text
 MIT License
@@ -8270,7 +8334,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [217] serialize-to-javascript 0.1.2, serialize-to-javascript-impl 0.1.2
+### [219] serialize-to-javascript 0.1.2, serialize-to-javascript-impl 0.1.2
 
 ```text
 MIT License
@@ -8296,7 +8360,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [218] static_vcruntime 3.0.0
+### [220] static_vcruntime 3.0.0
 
 ```text
 MIT License
@@ -8310,7 +8374,7 @@ The above copyright notice and this permission notice (including the next paragr
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [219] maybe-rayon 0.1.1
+### [221] maybe-rayon 0.1.1
 
 ```text
 MIT License
@@ -8336,7 +8400,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [220] rust-i18n 4.2.4
+### [222] rust-i18n 4.2.4
 
 ```text
 MIT License
@@ -8362,7 +8426,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [221] urlpattern 0.6.0
+### [223] urlpattern 0.6.0
 
 ```text
 MIT License
@@ -8388,7 +8452,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [222] tao-macros 0.1.4
+### [224] tao-macros 0.1.4
 
 ```text
 MIT License
@@ -8414,7 +8478,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [223] rustls-platform-verifier 0.7.1
+### [225] rustls-platform-verifier 0.7.1
 
 ```text
 MIT License
@@ -8440,7 +8504,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [224] 
+### [226] 
 
 ```text
 MIT License
@@ -8466,7 +8530,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [225] jsonptr 0.8.2
+### [227] jsonptr 0.8.2
 
 ```text
 MIT License
@@ -8492,7 +8556,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [226] tauri-specta 2.0.0-rc.29
+### [228] tauri-specta 2.0.0-rc.29
 
 ```text
 MIT License
@@ -8518,7 +8582,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [227] dlv-list 0.5.2
+### [229] dlv-list 0.5.2
 
 ```text
 MIT License
@@ -8544,7 +8608,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [228] arboard 3.7.0
+### [230] arboard 3.7.0
 
 ```text
 MIT License
@@ -8570,7 +8634,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [229] aligned-vec 0.6.4
+### [231] aligned-vec 0.6.4
 
 ```text
 MIT License
@@ -8596,7 +8660,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [230] auto-launch 0.6.0
+### [232] auto-launch 0.6.0
 
 ```text
 MIT License
@@ -8622,7 +8686,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [231] muda 0.22.0, tray-icon 0.27.0
+### [233] muda 0.22.0, tray-icon 0.27.0
 
 ```text
 MIT License
@@ -8648,7 +8712,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [232] libredox 0.1.25
+### [234] libredox 0.1.25
 
 ```text
 MIT License
@@ -8674,7 +8738,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [233] dom_query 0.30.0
+### [235] dom_query 0.30.0
 
 ```text
 MIT License
@@ -8706,7 +8770,7 @@ derived from the "nipper" project (https://github.com/importcjj/nipper),
 developed by Chen Jiaju, licensed under the MIT License and the Apache License 2.0 (dual licensed).
 ```
 
-### [234] is-docker 0.2.0, is-wsl 0.4.0
+### [236] is-docker 0.2.0, is-wsl 0.4.0
 
 ```text
 MIT License
@@ -8732,7 +8796,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [235] web-time 1.1.0
+### [237] web-time 1.1.0
 
 ```text
 MIT License
@@ -8758,7 +8822,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [236] equator 0.4.2, equator-macro 0.4.2
+### [238] equator 0.4.2, equator-macro 0.4.2
 
 ```text
 MIT License
@@ -8784,7 +8848,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [237] smappservice-rs 0.1.3
+### [239] smappservice-rs 0.1.3
 
 ```text
 MIT License
@@ -8810,7 +8874,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [238] block2 0.6.2, brotli-decompressor 6.4.1, cargo_toml 1.0.1, cesu8 1.1.0, dispatch2 0.3.1, dlopen2 0.8.2, dlopen2_derive 0.4.3, gloo-utils 0.2.0, granit-parser 1.3.0, jni 0.22.4, jni-macros 0.22.4, jni-sys-macros 0.4.1, libappindicator-sys 0.10.0, mac-notification-sys 0.6.15, minisign-verify 0.3.0, nanai-android-mascot 0.1.0, nanai-android-mascot-ui 0.1.0, nanai-shiori-vm 0.1.0, nanai-surface 0.1.0, nanai-vfs 0.1.0, ndk 0.9.0, ndk-context 0.1.1, ndk-sys 0.6.0+11769913, objc2 0.6.5, objc2-app-kit 0.3.2, objc2-cloud-kit 0.3.2, objc2-core-data 0.3.2, objc2-core-foundation 0.3.2, objc2-core-graphics 0.3.2, objc2-core-image 0.3.2, objc2-core-location 0.3.2, objc2-core-text 0.3.2, objc2-encode 4.1.0, objc2-exception-helper 0.1.1, objc2-foundation 0.3.2, objc2-osa-kit 0.3.2, objc2-quartz-core 0.3.2, objc2-security 0.3.2, objc2-service-management 0.3.2, objc2-ui-kit 0.3.2, objc2-uniform-type-identifiers 0.3.2, objc2-user-notifications 0.3.2, objc2-web-kit 0.3.2, profiling 1.0.18, profiling-procmacros 1.0.18, r-efi 5.3.0, r-efi 6.0.0, rust-i18n-macro 4.2.4, rust-i18n-support 4.2.4, rustls-platform-verifier-android 0.2.0, simd_helpers 0.1.1, specta 2.0.0-rc.28, specta-macros 2.0.0-rc.28, specta-serde 0.0.15, specta-typescript 0.0.15, specta-util 0.0.15, tauri-plugin 2.8.0, tauri-plugin-android-overlay 0.1.0, tauri-plugin-autostart 2.7.0, tauri-plugin-cli 2.5.0, tauri-plugin-clipboard-manager 2.5.0, tauri-plugin-deep-link 2.6.3, tauri-plugin-dialog 2.9.0, tauri-plugin-fs 2.8.0, tauri-plugin-haptics 2.4.2, tauri-plugin-log 2.10.2, tauri-plugin-notification 2.8.1, tauri-plugin-opener 2.7.3, tauri-plugin-single-instance 2.5.5, tauri-plugin-updater 2.14.1, tauri-specta-macros 2.0.0-rc.29, tauri-winrt-notification 0.8.1, tsify 0.5.8, tsify-macros 0.5.8, webview2-com 0.39.1, webview2-com-macros 0.8.1, webview2-com-sys 0.39.1, winapi-i686-pc-windows-gnu 0.4.0, winapi-x86_64-pc-windows-gnu 0.4.0, windows 0.62.2, windows_aarch64_gnullvm 0.42.2, windows_aarch64_gnullvm 0.52.6, windows_aarch64_msvc 0.42.2, windows_aarch64_msvc 0.52.6, windows_i686_gnu 0.42.2, windows_i686_gnu 0.52.6, windows_i686_gnullvm 0.52.6, windows_i686_msvc 0.42.2, windows_i686_msvc 0.52.6, windows_x86_64_gnu 0.42.2, windows_x86_64_gnu 0.52.6, windows_x86_64_gnullvm 0.42.2, windows_x86_64_gnullvm 0.52.6, windows_x86_64_msvc 0.42.2, windows_x86_64_msvc 0.52.6, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.101.0, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.6.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.101.0, windows-sys 0.45.0, windows-sys 0.52.0, windows-sys 0.61.2, windows-targets 0.42.2, windows-targets 0.52.6, windows-threading 0.2.1, windows-version 0.1.7, zune-inflate 0.2.54
+### [240] block2 0.6.2, brotli-decompressor 6.4.1, cargo_toml 1.0.1, cesu8 1.1.0, dispatch2 0.3.1, dlopen2 0.8.2, dlopen2_derive 0.4.3, gloo-utils 0.2.0, granit-parser 1.3.0, jni 0.22.4, jni-macros 0.22.4, jni-sys-macros 0.4.1, libappindicator-sys 0.10.0, mac-notification-sys 0.6.15, minisign-verify 0.3.0, nanai-android-mascot 0.1.0, nanai-android-mascot-ui 0.1.0, nanai-shiori-vm 0.1.0, nanai-surface 0.1.0, nanai-vfs 0.1.0, ndk 0.9.0, ndk-context 0.1.1, ndk-sys 0.6.0+11769913, objc2 0.6.5, objc2-app-kit 0.3.2, objc2-cloud-kit 0.3.2, objc2-core-data 0.3.2, objc2-core-foundation 0.3.2, objc2-core-graphics 0.3.2, objc2-core-image 0.3.2, objc2-core-location 0.3.2, objc2-core-text 0.3.2, objc2-encode 4.1.0, objc2-exception-helper 0.1.1, objc2-foundation 0.3.2, objc2-osa-kit 0.3.2, objc2-quartz-core 0.3.2, objc2-security 0.3.2, objc2-service-management 0.3.2, objc2-ui-kit 0.3.2, objc2-uniform-type-identifiers 0.3.2, objc2-user-notifications 0.3.2, objc2-web-kit 0.3.2, profiling 1.0.18, profiling-procmacros 1.0.18, r-efi 5.3.0, r-efi 6.0.0, rust-i18n-macro 4.2.4, rust-i18n-support 4.2.4, rustls-platform-verifier-android 0.2.0, simd_helpers 0.1.1, specta 2.0.0-rc.28, specta-macros 2.0.0-rc.28, specta-serde 0.0.15, specta-typescript 0.0.15, specta-util 0.0.15, tauri-plugin 2.8.0, tauri-plugin-android-overlay 0.1.0, tauri-plugin-autostart 2.7.0, tauri-plugin-cli 2.5.0, tauri-plugin-clipboard-manager 2.5.0, tauri-plugin-deep-link 2.6.3, tauri-plugin-dialog 2.9.0, tauri-plugin-fs 2.8.0, tauri-plugin-log 2.10.2, tauri-plugin-notification 2.8.1, tauri-plugin-opener 2.7.3, tauri-plugin-os 2.4.0, tauri-plugin-persisted-scope 2.5.0, tauri-plugin-process 2.4.0, tauri-plugin-single-instance 2.5.5, tauri-plugin-store 2.5.1, tauri-plugin-updater 2.14.1, tauri-plugin-websocket 2.5.1, tauri-specta-macros 2.0.0-rc.29, tauri-winrt-notification 0.8.1, tsify 0.5.8, tsify-macros 0.5.8, webview2-com 0.39.1, webview2-com-macros 0.8.1, webview2-com-sys 0.39.1, winapi-i686-pc-windows-gnu 0.4.0, winapi-x86_64-pc-windows-gnu 0.4.0, windows 0.62.2, windows_aarch64_gnullvm 0.42.2, windows_aarch64_gnullvm 0.52.6, windows_aarch64_msvc 0.42.2, windows_aarch64_msvc 0.52.6, windows_i686_gnu 0.42.2, windows_i686_gnu 0.52.6, windows_i686_gnullvm 0.52.6, windows_i686_msvc 0.42.2, windows_i686_msvc 0.52.6, windows_x86_64_gnu 0.42.2, windows_x86_64_gnu 0.52.6, windows_x86_64_gnullvm 0.42.2, windows_x86_64_gnullvm 0.52.6, windows_x86_64_msvc 0.42.2, windows_x86_64_msvc 0.52.6, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.101.0, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.6.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.101.0, windows-sys 0.45.0, windows-sys 0.52.0, windows-sys 0.61.2, windows-targets 0.42.2, windows-targets 0.52.6, windows-threading 0.2.1, windows-version 0.1.7, zune-inflate 0.2.54
 
 ```text
 MIT License
@@ -8833,7 +8897,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTI
 USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [239] tokio 1.54.1, tokio-util 0.7.20
+### [241] tokio 1.54.1, tokio-util 0.7.20
 
 ```text
 MIT License
@@ -8859,7 +8923,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [240] simd-adler32 0.3.10
+### [242] simd-adler32 0.3.10
 
 ```text
 MIT License
@@ -8885,7 +8949,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [241] zune-core 0.5.4, zune-jpeg 0.5.15
+### [243] zune-core 0.5.4, zune-jpeg 0.5.15
 
 ```text
 MIT License
@@ -8911,7 +8975,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [242] miniz_oxide 0.8.9, miniz_oxide 0.9.1
+### [244] miniz_oxide 0.8.9, miniz_oxide 0.9.1
 
 ```text
 MIT License
@@ -8941,7 +9005,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [243] 
+### [245] 
 
 ```text
 MIT License
@@ -8970,7 +9034,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [244] fdeflate 0.3.7, image 0.25.10, image-webp 0.2.4
+### [246] fdeflate 0.3.7, image 0.25.10, image-webp 0.2.4
 
 ```text
 MIT License
@@ -9000,7 +9064,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [245] half 2.7.1, ident_case 1.0.1, simdutf8 0.1.5
+### [247] half 2.7.1, ident_case 1.0.1, simdutf8 0.1.5
 
 ```text
 MIT License
@@ -9024,7 +9088,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [246] serde-wasm-bindgen 0.6.5
+### [248] serde-wasm-bindgen 0.6.5
 
 ```text
 MIT License
@@ -9050,7 +9114,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [247] nanai-core 0.1.0
+### [249] nanai-core 0.1.0
 
 ```text
 MIT License
@@ -9076,7 +9140,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [248] adler2 2.0.1, anyhow 1.0.105, async-channel 2.5.0, async-executor 1.14.1, async-io 2.6.0, async-lock 3.5.0, async-process 2.5.0, async-recursion 1.2.0, async-signal 0.2.14, async-task 4.7.1, async-trait 0.1.92, blocking 1.7.0, camino 1.2.6, cargo_metadata 0.23.1, cargo-platform 0.3.3, concurrent-queue 2.5.0, displaydoc 0.2.7, dtoa 1.0.11, dyn-clone 1.0.20, endi 1.1.1, erased-serde 0.4.11, event-listener 5.4.2, event-listener-strategy 0.5.4, fastrand 2.5.0, hermit-abi 0.5.3, itoa 1.0.19, linux-raw-sys 0.12.1, num_enum 0.7.6, num_enum_derive 0.7.6, once_cell 1.21.4, ordered-stream 0.2.0, parking 2.2.1, paste 1.0.15, pastey 0.1.1, pin-project-lite 0.2.18, piper 0.2.5, polling 3.11.0, portable-atomic 1.15.0, portable-atomic-util 0.2.8, proc-macro-crate 3.5.0, proc-macro2 1.0.107, quote 1.0.47, rustc-hash 2.1.3, rustix 1.1.6, rustversion 1.0.23, semver 1.0.28, serde 1.0.229, serde_core 1.0.229, serde_derive 1.0.229, serde_derive_internals 0.29.1, serde_json 1.0.154, serde_repr 0.1.21, serde-saphyr 1.3.0, serde-untagged 0.1.9, servo_arc 0.5.0, simd_cesu8 1.2.0, syn 2.0.119, syn 3.0.10, system-deps 7.0.8, system-deps 9.0.1, thiserror 1.0.69, thiserror 2.0.21, thiserror-impl 1.0.69, thiserror-impl 2.0.21, typed-path 0.13.0, typeid 1.0.3, unicode-ident 1.0.27, wasi 0.11.1+wasi-snapshot-preview1, wasip2 1.0.4+wasi-0.2.12, wasm-streams 0.5.0, wit-bindgen 0.57.1, x11 2.21.0, x11-dl 2.21.0, zmij 1.0.23, zvariant_utils 4.2.0
+### [250] adler2 2.0.1, anyhow 1.0.105, async-channel 2.5.0, async-executor 1.14.1, async-io 2.6.0, async-lock 3.5.0, async-process 2.5.0, async-recursion 1.2.0, async-signal 0.2.14, async-task 4.7.1, async-trait 0.1.92, blocking 1.7.0, camino 1.2.6, cargo_metadata 0.23.1, cargo-platform 0.3.3, concurrent-queue 2.5.0, displaydoc 0.2.7, dtoa 1.0.11, dyn-clone 1.0.20, endi 1.1.1, erased-serde 0.4.11, event-listener 5.4.2, event-listener-strategy 0.5.4, fastrand 2.5.0, hermit-abi 0.5.3, itoa 1.0.19, linux-raw-sys 0.12.1, num_enum 0.7.6, num_enum_derive 0.7.6, once_cell 1.21.4, ordered-stream 0.2.0, parking 2.2.1, paste 1.0.15, pastey 0.1.1, pin-project-lite 0.2.18, piper 0.2.5, polling 3.11.0, portable-atomic 1.15.0, portable-atomic-util 0.2.8, proc-macro-crate 3.5.0, proc-macro2 1.0.107, quote 1.0.47, rustc-hash 2.1.3, rustix 1.1.6, rustversion 1.0.23, semver 1.0.28, serde 1.0.229, serde_core 1.0.229, serde_derive 1.0.229, serde_derive_internals 0.29.1, serde_json 1.0.154, serde_repr 0.1.21, serde-saphyr 1.3.0, serde-untagged 0.1.9, servo_arc 0.5.0, simd_cesu8 1.2.0, syn 2.0.119, syn 3.0.10, system-deps 7.0.8, system-deps 9.0.1, thiserror 1.0.69, thiserror 2.0.21, thiserror-impl 1.0.69, thiserror-impl 2.0.21, typed-path 0.13.0, typeid 1.0.3, unicode-ident 1.0.27, wasi 0.11.1+wasi-snapshot-preview1, wasip2 1.0.4+wasi-0.2.12, wasm-streams 0.5.0, wit-bindgen 0.57.1, x11 2.21.0, x11-dl 2.21.0, zmij 1.0.23, zvariant_utils 4.2.0
 
 ```text
 Permission is hereby granted, free of charge, to any
@@ -9104,7 +9168,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [249] winnow 0.7.15, winnow 1.0.5
+### [251] winnow 0.7.15, winnow 1.0.5
 
 ```text
 Permission is hereby granted, free of charge, to any person obtaining
@@ -9127,7 +9191,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [250] atk 0.19.0, atk-sys 0.19.0, cairo-rs 0.22.11, cairo-sys-rs 0.22.9, gdk 0.19.0, gdk-pixbuf 0.22.11, gdk-pixbuf-sys 0.22.9, gdk-sys 0.19.0, gdkwayland-sys 0.19.0, gdkx11 0.19.0, gdkx11-sys 0.19.0, gio 0.22.11, gio-sys 0.22.11, glib 0.22.11, glib-macros 0.22.11, glib-sys 0.22.11, gobject-sys 0.22.9, gtk 0.19.0, gtk-sys 0.19.0, gtk3-macros 0.19.0, pango 0.22.9, pango-sys 0.22.11, siphasher 1.0.4
+### [252] atk 0.19.0, atk-sys 0.19.0, cairo-rs 0.22.11, cairo-sys-rs 0.22.9, gdk 0.19.0, gdk-pixbuf 0.22.11, gdk-pixbuf-sys 0.22.9, gdk-sys 0.19.0, gdkwayland-sys 0.19.0, gdkx11 0.19.0, gdkx11-sys 0.19.0, gio 0.22.11, gio-sys 0.22.11, glib 0.22.11, glib-macros 0.22.11, glib-sys 0.22.11, gobject-sys 0.22.9, gtk 0.19.0, gtk-sys 0.19.0, gtk3-macros 0.19.0, pango 0.22.9, pango-sys 0.22.11, siphasher 1.0.4
 
 ```text
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -9149,7 +9213,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [251] ctor 1.0.14, link-section 0.19.4
+### [253] ctor 1.0.14, link-section 0.19.4
 
 ```text
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -9159,7 +9223,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [252] android_system_properties 0.1.6
+### [254] android_system_properties 0.1.6
 
 ```text
 The MIT License (MIT)
@@ -9184,7 +9248,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [253] javascriptcore-rs-sys 2.0.0, soup3 0.9.0, soup3-sys 0.9.0
+### [255] javascriptcore-rs-sys 2.0.0, soup3 0.9.0, soup3-sys 0.9.0
 
 ```text
 The MIT License (MIT)
@@ -9210,7 +9274,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [254] javascriptcore-rs 2.0.0
+### [256] javascriptcore-rs 2.0.0
 
 ```text
 The MIT License (MIT)
@@ -9237,7 +9301,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [255] zip 9.9.0
+### [257] zip 9.9.0
 
 ```text
 The MIT License (MIT)
@@ -9263,7 +9327,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [256] typenum 1.20.1
+### [258] typenum 1.20.1
 
 ```text
 The MIT License (MIT)
@@ -9289,7 +9353,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [257] rust-ini 0.21.3
+### [259] rust-ini 0.21.3
 
 ```text
 The MIT License (MIT)
@@ -9303,7 +9367,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [258] phf 0.14.0, phf_codegen 0.14.0, phf_generator 0.14.0, phf_macros 0.14.0, phf_shared 0.14.0
+### [260] phf 0.14.0, phf_codegen 0.14.0, phf_generator 0.14.0, phf_macros 0.14.0, phf_shared 0.14.0
 
 ```text
 The MIT License (MIT)
@@ -9328,7 +9392,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [259] base64 0.21.7
+### [261] base64 0.21.7
 
 ```text
 The MIT License (MIT)
@@ -9354,7 +9418,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [260] aho-corasick 1.1.5, byteorder 1.5.1, byteorder-lite 0.1.0, encoding_rs_io 0.1.8, globset 0.4.22, ignore 0.4.35, jiff 1.1.0, jiff-core 1.1.0, jiff-tzdb 1.0.0, jiff-tzdb-platform 1.0.0, memchr 2.8.3, walkdir 2.5.1
+### [262] aho-corasick 1.1.5, byteorder 1.5.1, byteorder-lite 0.1.0, encoding_rs_io 0.1.8, globset 0.4.22, ignore 0.4.35, jiff 1.1.0, jiff-core 1.1.0, jiff-tzdb 1.0.0, jiff-tzdb-platform 1.0.0, memchr 2.8.3, walkdir 2.5.1
 
 ```text
 The MIT License (MIT)
@@ -9380,7 +9444,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [261] nix 0.31.4, nix 0.32.0
+### [263] nix 0.31.4, nix 0.32.0
 
 ```text
 The MIT License (MIT)
@@ -9406,7 +9470,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [262] strsim 0.11.1
+### [264] strsim 0.11.1
 
 ```text
 The MIT License (MIT)
@@ -9434,7 +9498,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [263] combine 4.6.9
+### [265] combine 4.6.9
 
 ```text
 The MIT License (MIT)
@@ -9460,7 +9524,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [264] shlex 2.0.1
+### [266] shlex 2.0.1
 
 ```text
 The MIT License (MIT)
@@ -9486,7 +9550,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [265] security-framework 3.7.0, security-framework-sys 2.17.0
+### [267] security-framework 3.7.0, security-framework-sys 2.17.0
 
 ```text
 The MIT License (MIT)
@@ -9511,7 +9575,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [266] gif 0.14.2
+### [268] gif 0.14.2
 
 ```text
 The MIT License (MIT)
@@ -9537,7 +9601,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [267] y4m 0.8.0
+### [269] y4m 0.8.0
 
 ```text
 The MIT License (MIT)
@@ -9564,7 +9628,34 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [268] 
+### [270] data-encoding 2.11.1
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2015-2020 Julien Cretin
+Copyright (c) 2017-2020 Google Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### [271] 
 
 ```text
 The MIT License (MIT)
@@ -9591,7 +9682,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [269] derive_more 2.1.1, derive_more-impl 2.1.1
+### [272] derive_more 2.1.1, derive_more-impl 2.1.1
 
 ```text
 The MIT License (MIT)
@@ -9617,7 +9708,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [270] quick-xml 0.42.0, quick-xml 0.41.0
+### [273] quick-xml 0.42.0, quick-xml 0.41.0
 
 ```text
 The MIT License (MIT)
@@ -9645,7 +9736,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [271] bit_field 0.10.4
+### [274] bit_field 0.10.4
 
 ```text
 The MIT License (MIT)
@@ -9671,7 +9762,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [272] color_quant 1.1.0
+### [275] color_quant 1.1.0
 
 ```text
 The MIT License (MIT)
@@ -9697,7 +9788,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [273] jni 0.21.1
+### [276] jni 0.21.1
 
 ```text
 The MIT License (MIT)
@@ -9723,7 +9814,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [274] same-file 1.0.6, winapi-util 0.1.11
+### [277] same-file 1.0.6, winapi-util 0.1.11
 
 ```text
 The MIT License (MIT)
@@ -9749,7 +9840,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [275] redox_users 0.5.3
+### [278] redox_users 0.5.3
 
 ```text
 The MIT License (MIT)
@@ -9775,7 +9866,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [276] os_info 3.15.0
+### [279] os_info 3.15.0
 
 ```text
 The MIT License (MIT)
@@ -9801,7 +9892,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [277] embed-resource 3.0.12
+### [280] embed-resource 3.0.12
 
 ```text
 The MIT License (MIT)
@@ -9827,7 +9918,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [278] arraydeque 0.5.1
+### [281] arraydeque 0.5.1
 
 ```text
 The MIT License (MIT)
@@ -9853,7 +9944,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [279] bstr 1.14.0
+### [282] bstr 1.14.0
 
 ```text
 The MIT License (MIT)
@@ -9879,7 +9970,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [280] crossbeam-channel 0.5.17, crossbeam-deque 0.8.8, crossbeam-epoch 0.9.21, crossbeam-utils 0.8.23
+### [283] crossbeam-channel 0.5.17, crossbeam-deque 0.8.8, crossbeam-epoch 0.9.21, crossbeam-utils 0.8.23
 
 ```text
 The MIT License (MIT)
@@ -9911,7 +10002,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [281] vswhom 0.1.0, vswhom-sys 0.1.3
+### [284] vswhom 0.1.0, vswhom-sys 0.1.3
 
 ```text
 The MIT License (MIT)
@@ -9937,7 +10028,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [282] async-broadcast 0.7.2
+### [285] async-broadcast 0.7.2
 
 ```text
 The MIT License (MIT)
@@ -9963,7 +10054,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [283] tauri-winres 0.3.7
+### [286] tauri-winres 0.3.7
 
 ```text
 The MIT License (MIT)
@@ -9996,7 +10087,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [284] base64 0.23.1
+### [287] base64 0.23.1
 
 ```text
 The MIT License (MIT)
@@ -10022,7 +10113,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [285] weezl 0.1.12
+### [288] weezl 0.1.12
 
 ```text
 The MIT License (MIT)
@@ -10048,7 +10139,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [286] crunchy 0.2.4
+### [289] crunchy 0.2.4
 
 ```text
 The MIT License (MIT)
@@ -10074,7 +10165,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [287] os_pipe 1.2.3
+### [290] os_pipe 1.2.3
 
 ```text
 The MIT License (MIT)
@@ -10098,7 +10189,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [288] open 5.4.5
+### [291] open 5.4.5
 
 ```text
 The MIT License (MIT)
@@ -10128,7 +10219,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [289] version_check 0.9.5
+### [292] version_check 0.9.5
 
 ```text
 The MIT License (MIT)
@@ -10152,7 +10243,33 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [290] urlencoding 2.1.3
+### [293] bincode 1.3.3
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2014 Ty Overby
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### [294] urlencoding 2.1.3
 
 ```text
 © 2016 Bertram Truong
@@ -10177,7 +10294,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [291] loop9 0.1.5
+### [295] loop9 0.1.5
 
 ```text
 © Kornel Lesiński
@@ -10189,7 +10306,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [292] dtoa-short 0.3.5
+### [296] dtoa-short 0.3.5
 
 ```text
 Mozilla Public License Version 2.0
@@ -10567,7 +10684,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 ```
 
-### [293] cssparser 0.38.0, cssparser-macros 0.7.1
+### [297] cssparser 0.38.0, cssparser-macros 0.7.1
 
 ```text
 Mozilla Public License Version 2.0
@@ -10945,7 +11062,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 ```
 
-### [294] option-ext 0.2.0, selectors 0.41.0
+### [298] option-ext 0.2.0, selectors 0.41.0
 
 ```text
 Mozilla Public License Version 2.0
@@ -11323,7 +11440,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 ```
 
-### [295] 
+### [299] 
 
 ```text
 University of Illinois/NCSA Open Source License
@@ -11343,7 +11460,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE CONTRIBUTORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS WITH THE SOFTWARE.
 ```
 
-### [296] 
+### [300] 
 
 ```text
 UNICODE LICENSE V3
@@ -11387,7 +11504,7 @@ dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 ```
 
-### [297] icu_collections 2.4.0, icu_locale_core 2.4.0, icu_normalizer 2.4.0, icu_normalizer_data 2.4.0, icu_properties 2.4.0, icu_properties_data 2.4.0, icu_provider 2.4.0, litemap 0.8.3, potential_utf 0.1.6, tinystr 0.8.5, writeable 0.6.4, yoke 0.8.4, yoke-derive 0.8.4, zerofrom 0.1.8, zerofrom-derive 0.1.8, zerotrie 0.2.5, zerovec 0.11.9, zerovec-derive 0.11.7
+### [301] icu_collections 2.4.0, icu_locale_core 2.4.0, icu_normalizer 2.4.0, icu_normalizer_data 2.4.0, icu_properties 2.4.0, icu_properties_data 2.4.0, icu_provider 2.4.0, litemap 0.8.3, potential_utf 0.1.6, tinystr 0.8.5, writeable 0.6.4, yoke 0.8.4, yoke-derive 0.8.4, zerofrom 0.1.8, zerofrom-derive 0.1.8, zerotrie 0.2.5, zerovec 0.11.9, zerovec-derive 0.11.7
 
 ```text
 UNICODE LICENSE V3
@@ -11438,7 +11555,7 @@ Portions of ICU4X may have been adapted from ICU4C and/or ICU4J.
 ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 ```
 
-### [298] zlib-rs 0.6.9
+### [302] zlib-rs 0.6.9
 
 ```text
 (C) 2024 Trifecta Tech Foundation 
@@ -11462,7 +11579,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 ```
 
-### [299] foldhash 0.1.5, foldhash 0.2.0
+### [303] foldhash 0.1.5, foldhash 0.2.0
 
 ```text
 Copyright (c) 2024 Orson Peters
@@ -11486,68 +11603,86 @@ the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 ```
 
-### [300] @tauri-apps/plugin-autostart 2.7.0
+### [304] @tauri-apps/plugin-autostart 2.7.0
 
 ```text
 @tauri-apps/plugin-autostart (2.7.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [301] @tauri-apps/plugin-cli 2.5.0
+### [305] @tauri-apps/plugin-cli 2.5.0
 
 ```text
 @tauri-apps/plugin-cli (2.5.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [302] @tauri-apps/plugin-clipboard-manager 2.5.0
+### [306] @tauri-apps/plugin-clipboard-manager 2.5.0
 
 ```text
 @tauri-apps/plugin-clipboard-manager (2.5.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [303] @tauri-apps/plugin-deep-link 2.6.3
+### [307] @tauri-apps/plugin-deep-link 2.6.3
 
 ```text
 @tauri-apps/plugin-deep-link (2.6.3) is licensed under MIT OR Apache-2.0.
 ```
 
-### [304] @tauri-apps/plugin-dialog 2.9.0
+### [308] @tauri-apps/plugin-dialog 2.9.0
 
 ```text
 @tauri-apps/plugin-dialog (2.9.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [305] @tauri-apps/plugin-fs 2.8.0
+### [309] @tauri-apps/plugin-fs 2.8.0
 
 ```text
 @tauri-apps/plugin-fs (2.8.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [306] @tauri-apps/plugin-haptics 2.4.2
-
-```text
-@tauri-apps/plugin-haptics (2.4.2) is licensed under MIT OR Apache-2.0.
-```
-
-### [307] @tauri-apps/plugin-log 2.10.2
+### [310] @tauri-apps/plugin-log 2.10.2
 
 ```text
 @tauri-apps/plugin-log (2.10.2) is licensed under MIT OR Apache-2.0.
 ```
 
-### [308] @tauri-apps/plugin-notification 2.8.1
+### [311] @tauri-apps/plugin-notification 2.8.1
 
 ```text
 @tauri-apps/plugin-notification (2.8.1) is licensed under MIT OR Apache-2.0.
 ```
 
-### [309] @tauri-apps/plugin-opener 2.7.3
+### [312] @tauri-apps/plugin-opener 2.7.3
 
 ```text
 @tauri-apps/plugin-opener (2.7.3) is licensed under MIT OR Apache-2.0.
 ```
 
-### [310] @tauri-apps/plugin-updater 2.14.1
+### [313] @tauri-apps/plugin-os 2.4.0
+
+```text
+@tauri-apps/plugin-os (2.4.0) is licensed under MIT OR Apache-2.0.
+```
+
+### [314] @tauri-apps/plugin-process 2.4.0
+
+```text
+@tauri-apps/plugin-process (2.4.0) is licensed under MIT OR Apache-2.0.
+```
+
+### [315] @tauri-apps/plugin-store 2.5.1
+
+```text
+@tauri-apps/plugin-store (2.5.1) is licensed under MIT OR Apache-2.0.
+```
+
+### [316] @tauri-apps/plugin-updater 2.14.1
 
 ```text
 @tauri-apps/plugin-updater (2.14.1) is licensed under MIT OR Apache-2.0.
+```
+
+### [317] @tauri-apps/plugin-websocket 2.5.1
+
+```text
+@tauri-apps/plugin-websocket (2.5.1) is licensed under MIT OR Apache-2.0.
 ```

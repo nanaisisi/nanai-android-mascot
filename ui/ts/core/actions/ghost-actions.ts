@@ -5,6 +5,7 @@
 import { applyCharacterScaleToDom } from "../app-settings.js";
 import { AppConfig } from "../config.js";
 import {
+	confirmAppDialog,
 	frontendLog,
 	invoke,
 	isOverlayWindow,
@@ -64,12 +65,7 @@ export const ghostActions = {
 		if (!name) return;
 		if (!isTauriAvailable()) {
 			const message = `ゴースト「${name}」をアンインストールしますか？\nゴーストのファイルはすべて削除されます（復元できません）。`;
-			if (
-				typeof globalThis.confirm === "function" &&
-				!globalThis.confirm(message)
-			) {
-				return;
-			}
+			await confirmAppDialog(message, "ゴーストのアンインストール");
 			return;
 		}
 		try {

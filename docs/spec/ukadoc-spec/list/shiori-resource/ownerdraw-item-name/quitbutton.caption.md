@@ -8,7 +8,6 @@
 
 実装コードに「quitbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-general-part2.ts:100` `resource: "quitbutton.caption",`

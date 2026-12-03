@@ -6,7 +6,6 @@
 
 実装コード内に「menu.font.height」は検出されませんでした。
 
-
 ## 実装箇所
 
 - `src-tauri/src/ghost/scan/shell/theme.rs:40` `let font_height = merged.get("menu.font.height").cloned();`

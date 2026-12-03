@@ -8,7 +8,6 @@
 
 実装コードに「OnMouseDown」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/core/app-events.js:194` `this.ghostController.sendShioriEvent("OnMouseDown", [`

@@ -8,7 +8,6 @@
 
 実装コードに「OnVoiceRecognitionWord」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:218` `VOICE_RECOGNITION_WORD: "OnVoiceRecognitionWord",`

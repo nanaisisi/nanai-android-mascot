@@ -8,7 +8,6 @@
 
 実装コードに「OnRecycleBinStatusUpdate」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:133` `RECYCLE_BIN_STATUS_UPDATE: "OnRecycleBinStatusUpdate",`

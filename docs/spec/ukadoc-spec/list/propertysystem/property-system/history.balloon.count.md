@@ -8,7 +8,6 @@
 
 実装コードに「history.balloon.count」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:94` `assert_eq!(evaluate_property_query("history.balloon.count"), "1");`

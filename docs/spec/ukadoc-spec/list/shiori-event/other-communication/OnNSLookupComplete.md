@@ -8,7 +8,6 @@
 
 実装コードに「OnNSLookupComplete」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:244` `NS_LOOKUP_COMPLETE: "OnNSLookupComplete",`

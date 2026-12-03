@@ -8,7 +8,6 @@
 
 実装コードに「OnSNTPCompare」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/command-handler/system.js:95` `await handler.app.ghostController?.sendShioriEvent?.("OnSNTPCompare", [`

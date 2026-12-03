@@ -8,7 +8,6 @@
 
 実装コードに「icon.rect」が見つからない。
 
-
 ## 実装箇所
 
 - `crates/nanai-surface/src/parser/helpers/lines.rs:147` `} else if key_lower == "icon.rect" {`

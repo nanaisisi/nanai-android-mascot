@@ -4,7 +4,6 @@
 - **検索語**: blend-add
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `ui/ts/surface/surface-compositor.ts:40` `"blend-add": "lighter",`

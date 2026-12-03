@@ -1,9 +1,9 @@
 use super::params::HideBalloonWindowParams;
-#[cfg(desktop)]
+#[cfg(any(desktop, target_os = "android"))]
 use super::params::resolve_hide_balloon_scope;
 
 #[allow(non_snake_case)]
-#[cfg_attr(not(desktop), allow(unused_variables))]
+#[cfg_attr(not(any(desktop, target_os = "android")), allow(unused_variables))]
 pub async fn execute_hide_balloon_window(
     app_handle: tauri::AppHandle,
     params: Option<HideBalloonWindowParams>,
@@ -19,6 +19,12 @@ pub async fn execute_hide_balloon_window(
         if let Some(balloon_win) = app_handle.get_webview_window(&label) {
             let _ = balloon_win.hide();
         }
+    }
+    #[cfg(target_os = "android")]
+    {
+        use tauri_plugin_android_overlay::AndroidOverlayExt;
+        let target_scope = resolve_hide_balloon_scope(params, scope_id, scopeId, _scope_id);
+        let _ = app_handle.android_overlay().hide_balloon(target_scope);
     }
     Ok(())
 }

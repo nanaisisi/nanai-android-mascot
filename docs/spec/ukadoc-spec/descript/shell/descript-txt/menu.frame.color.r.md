@@ -6,7 +6,6 @@
 
 実装コード内に「menu.frame.color.r」は検出されませんでした。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:127` `assert_eq!(evaluate_property_query("menu.frame.color.r"), "0");`

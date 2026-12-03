@@ -4,7 +4,6 @@
 - **検索語**: blend-color-burn-fast
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `ui/ts/surface/surface-compositor.ts:57` `"blend-color-burn-fast": "color-burn",`

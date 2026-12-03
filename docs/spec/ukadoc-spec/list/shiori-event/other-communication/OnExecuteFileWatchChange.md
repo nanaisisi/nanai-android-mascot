@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteFileWatchChange」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:221` `EXECUTE_FILE_WATCH_CHANGE: "OnExecuteFileWatchChange",`

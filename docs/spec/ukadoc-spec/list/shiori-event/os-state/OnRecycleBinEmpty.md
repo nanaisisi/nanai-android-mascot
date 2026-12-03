@@ -8,7 +8,6 @@
 
 実装コードに「OnRecycleBinEmpty」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:131` `RECYCLE_BIN_EMPTY: "OnRecycleBinEmpty",`

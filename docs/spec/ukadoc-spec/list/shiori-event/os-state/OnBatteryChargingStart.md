@@ -8,7 +8,6 @@
 
 実装コードに「OnBatteryChargingStart」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify/environment.ts:129` `charging_start: "OnBatteryChargingStart",`

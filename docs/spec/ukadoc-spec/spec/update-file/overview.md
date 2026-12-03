@@ -7,7 +7,6 @@
 
 `update/dau.rs` および `update/network.rs` によるネットワーク更新定義の取得・解析・ダウンロード処理を実装。
 
-
 ## 実装箇所
 
 - `ui/assets/LICENSE-3RD-PARTY.html:37` `.licenses-overview {`

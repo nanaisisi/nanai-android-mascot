@@ -8,7 +8,6 @@
 
 実装コードに「switchlocalsstpbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:113` `evaluate_property_query("switchlocalsstpbutton.caption"),`

@@ -4,7 +4,6 @@
 - **検索語**: talk
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `crates/nanai-surface/src/types/draw/interval.rs:80` `"talk" => return Self::Talk,`

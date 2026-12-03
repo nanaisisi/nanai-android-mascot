@@ -8,7 +8,6 @@
 
 実装コードに「OnNSLookupFailure」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:245` `NS_LOOKUP_FAILURE: "OnNSLookupFailure",`

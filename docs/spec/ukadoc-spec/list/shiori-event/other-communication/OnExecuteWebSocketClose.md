@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteWebSocketClose」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:238` `EXECUTE_WEBSOCKET_CLOSE: "OnExecuteWebSocketClose",`

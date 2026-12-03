@@ -8,7 +8,6 @@
 
 実装コードに「firststaffbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-general.ts:175` `resource: "firststaffbutton.caption",`

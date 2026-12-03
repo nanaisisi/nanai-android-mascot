@@ -3,7 +3,12 @@
  * @brief メールチェック・時刻同期・エクスプローラー/ファイルオープンハンドラ
  */
 
-import { invoke, isTauriAvailable } from "../../../core/tauri-helper.js";
+import {
+	invoke,
+	isTauriAvailable,
+	openExternalUrl,
+	openLocalPath,
+} from "../../../core/tauri-helper.js";
 
 export async function handleBiffCommand(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
@@ -81,11 +86,7 @@ export async function handleOpenSystemTarget(
 		case "file": {
 			console.log(`📄 Open file requested: path=${pathOrParam}`);
 			if (isTauriAvailable() && pathOrParam) {
-				try {
-					await invoke("open_path", { path: pathOrParam });
-				} catch (err) {
-					console.warn("Failed to open file path:", err);
-				}
+				await openLocalPath(pathOrParam);
 			}
 			break;
 		}
@@ -111,9 +112,7 @@ export async function handleOpenSystemTarget(
 
 		case "browser": {
 			if (pathOrParam && /^https?:\/\//i.test(pathOrParam)) {
-				if (typeof globalThis !== "undefined" && globalThis.open) {
-					globalThis.open(pathOrParam, "_blank", "noopener,noreferrer");
-				}
+				await openExternalUrl(pathOrParam);
 			}
 			break;
 		}
@@ -149,9 +148,7 @@ export async function handleOpenSystemTarget(
 			const helpUrl = pathOrParam
 				? `https://ukatech.shillest.net/ukadoc-ssp/${encodeURIComponent(pathOrParam)}`
 				: "https://ukatech.shillest.net/ukadoc-ssp/";
-			if (typeof globalThis !== "undefined" && globalThis.open) {
-				globalThis.open(helpUrl, "_blank", "noopener,noreferrer");
-			}
+			await openExternalUrl(helpUrl);
 			break;
 		}
 
@@ -170,11 +167,7 @@ export async function handleOpenSystemTarget(
 					? `${currentGhost.path}/${target}.txt`
 					: `${target}.txt`;
 				if (isTauriAvailable()) {
-					try {
-						await invoke("open_path", { path: docPath });
-					} catch (err) {
-						console.warn(`Failed to open ${target}:`, err);
-					}
+					await openLocalPath(docPath);
 				}
 			}
 			break;

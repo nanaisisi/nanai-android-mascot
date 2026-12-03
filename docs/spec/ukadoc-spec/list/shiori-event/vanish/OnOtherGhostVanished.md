@@ -8,7 +8,6 @@
 
 実装コードに「OnOtherGhostVanished」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:88` `OTHER_GHOST_VANISHED: "OnOtherGhostVanished",`

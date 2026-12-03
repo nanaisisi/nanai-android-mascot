@@ -8,7 +8,6 @@
 
 実装コードに「OnMusicPlay」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:190` `MUSIC_PLAY: "OnMusicPlay",`

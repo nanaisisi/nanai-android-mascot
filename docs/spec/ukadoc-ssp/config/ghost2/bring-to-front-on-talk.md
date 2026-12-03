@@ -8,7 +8,6 @@
 
 喋る時に手前に出てくる切り替えを実装済み。
 
-
 ## 実装箇所
 
 - `ui/ts/ui/renderers/menu-caption-switches.ts:8` `id: "switch-activate-when-talk-btn",`

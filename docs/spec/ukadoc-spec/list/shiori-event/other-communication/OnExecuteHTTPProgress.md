@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteHTTPProgress」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:225` `EXECUTE_HTTP_PROGRESS: "OnExecuteHTTPProgress",`

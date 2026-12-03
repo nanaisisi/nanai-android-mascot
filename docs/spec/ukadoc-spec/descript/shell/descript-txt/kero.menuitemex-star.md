@@ -6,7 +6,6 @@
 
 実装コード内に「kero.menuitemex」は検出されませんでした。
 
-
 ## 実装箇所
 
 実装コード内に「kero.menuitemex」は検出されませんでした。

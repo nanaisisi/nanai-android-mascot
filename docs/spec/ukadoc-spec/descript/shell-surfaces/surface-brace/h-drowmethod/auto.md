@@ -4,7 +4,6 @@
 - **検索語**: auto
 - **対応状況**: ✅ 実装済
 
-
 ## 実装箇所
 
 - `crates/nanai-core/src/update_protocol.rs:13` `pub const UPDATE_REASONS: &[&str] = &["manual", "auto", "script"];`

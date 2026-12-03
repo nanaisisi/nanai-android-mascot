@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteFileWatchFailure」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:222` `EXECUTE_FILE_WATCH_FAILURE: "OnExecuteFileWatchFailure",`

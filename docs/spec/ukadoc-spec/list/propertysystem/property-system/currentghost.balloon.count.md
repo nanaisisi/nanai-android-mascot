@@ -8,7 +8,6 @@
 
 実装コードに「currentghost.balloon.count」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property/tests.rs:65` `assert_eq!(evaluate_property_query("currentghost.balloon.count"), "1");`

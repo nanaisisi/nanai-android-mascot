@@ -16,20 +16,20 @@
 
 [SUMMARY.md](../../../spec/SUMMARY.md) 時点の適合状況（全 **2,504** 項目）は以下の通りである。
 
-| 規格カテゴリ | ✅ 実装済 | ⚠️ 一部対応 | ❌ 未実装 | ❓ 未確認 | 合計 |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| `ukadoc-spec/descript` | 358 | 195 | 55 | 0 | 608 |
-| `ukadoc-spec/dev` | 16 | 19 | 15 | 0 | 50 |
-| `ukadoc-spec/list` | 468 | 531 | 265 | 1 | 1,265 |
-| `ukadoc-spec/manual` | 69 | 17 | 0 | 0 | 86 |
-| `ukadoc-spec/memo` | 8 | 1 | 1 | 0 | 10 |
-| `ukadoc-spec/spec` | 30 | 30 | 59 | 0 | 119 |
-| `ukadoc-ssp/about` | 3 | 0 | 2 | 0 | 5 |
-| `ukadoc-ssp/config` | 59 | 11 | 19 | 0 | 89 |
-| `ukadoc-ssp/dev` | 34 | 0 | 33 | 0 | 67 |
-| `ukadoc-ssp/functions` | 10 | 5 | 124 | 0 | 139 |
-| `ukadoc-ssp/howto` | 7 | 28 | 31 | 0 | 66 |
-| **合計** | **1,062** | **837** | **604** | **1** | **2,504** |
+| 規格カテゴリ           | ✅ 実装済 | ⚠️ 一部対応 | ❌ 未実装 | ❓ 未確認 |      合計 |
+| :--------------------- | --------: | ----------: | --------: | --------: | --------: |
+| `ukadoc-spec/descript` |       358 |         195 |        55 |         0 |       608 |
+| `ukadoc-spec/dev`      |        16 |          19 |        15 |         0 |        50 |
+| `ukadoc-spec/list`     |       468 |         531 |       265 |         1 |     1,265 |
+| `ukadoc-spec/manual`   |        69 |          17 |         0 |         0 |        86 |
+| `ukadoc-spec/memo`     |         8 |           1 |         1 |         0 |        10 |
+| `ukadoc-spec/spec`     |        30 |          30 |        59 |         0 |       119 |
+| `ukadoc-ssp/about`     |         3 |           0 |         2 |         0 |         5 |
+| `ukadoc-ssp/config`    |        59 |          11 |        19 |         0 |        89 |
+| `ukadoc-ssp/dev`       |        34 |           0 |        33 |         0 |        67 |
+| `ukadoc-ssp/functions` |        10 |           5 |       124 |         0 |       139 |
+| `ukadoc-ssp/howto`     |         7 |          28 |        31 |         0 |        66 |
+| **合計**               | **1,062** |     **837** |   **604** |     **1** | **2,504** |
 
 現状では「✅ 実装済（1,062 件）」であっても動作が保証されていない構造的要因が 4 点存在する。
 
@@ -44,13 +44,13 @@
 
 従来の「実装済 / 一部対応 / 未実装」に加え、以下の 5 段階の保証レベルを導入する。
 
-| レベル | 状態 | 認定条件 |
-| :--- | :--- | :--- |
-| **L0** | 未実装 | 実装が存在しない |
-| **L1** | 読込・構文・Write-only のみ | パース、値保持、CSS 変数代入、スタブ分岐のみで消費側が未接続 |
-| **L2** | 単体保証 | 実ロジックに対する Rust / WASM / TS 単体テストが実実行で PASS |
-| **L3** | 通貫動作保証 | 入力（`descript` / `surfaces` / SHIORI 応答 / 操作）→ Rust/WASM → IPC → 実 DOM / Canvas / Window の結果を自動検証で PASS |
-| **L4** | 実ゴースト・実機保証 | 同梱基準ゴーストおよび実アプリ（Windows / Android 実機）で一連のシナリオを通過 |
+| レベル | 状態                        | 認定条件                                                                                                                 |
+| :----- | :-------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| **L0** | 未実装                      | 実装が存在しない                                                                                                         |
+| **L1** | 読込・構文・Write-only のみ | パース、値保持、CSS 変数代入、スタブ分岐のみで消費側が未接続                                                             |
+| **L2** | 単体保証                    | 実ロジックに対する Rust / WASM / TS 単体テストが実実行で PASS                                                            |
+| **L3** | 通貫動作保証                | 入力（`descript` / `surfaces` / SHIORI 応答 / 操作）→ Rust/WASM → IPC → 実 DOM / Canvas / Window の結果を自動検証で PASS |
+| **L4** | 実ゴースト・実機保証        | 同梱基準ゴーストおよび実アプリ（Windows / Android 実機）で一連のシナリオを通過                                           |
 
 既存の `✅ 実装済 (1,062 件)` は一旦「未格付け（L1〜L2 混在）」として扱い、新規実装を広げる前に L1 降格を含む棚卸しと L3 引き上げを実施する。
 
@@ -149,11 +149,11 @@ flowchart TD
 
 本リポジトリは公式仕様・独自仕様・SHIORI C++ エンジンの計 7 つの Git サブモジュールを参照している。サブモジュール更新時は以下の種別別ゲートを通して整合性を維持する。
 
-| サブモジュール | 種別 | 更新時の確認ゲート |
-| :--- | :--- | :--- |
-| `docs/ukadoc-spec` / `docs/ukadoc-ssp` | 公式仕様正本 | `npm run verify:spec` で `ukadoc-spec Diff` / `ukadoc-ssp Diff` / `Heading Diff` を検出し、新規・変更ページを `docs/spec/` と `index.md` / `SUMMARY.md` へ反映 |
-| `docs/doc-nam-spec` / `docs/doc-ssp-spec` | 独自・SSP 仕様群 | 参照リンク整合と `npm run verify:spec` を確認 |
-| `cpp/yaya-shiori` / `cpp/satoriya-shiori` / `cpp/kawari` | SHIORI C++ エンジン | `npm run test:rust` および `cargo check --tests --manifest-path src-tauri/Cargo.toml` で `cc` 静的リンク・FFI 互換を検証 |
+| サブモジュール                                           | 種別                | 更新時の確認ゲート                                                                                                                                             |
+| :------------------------------------------------------- | :------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/ukadoc-spec` / `docs/ukadoc-ssp`                   | 公式仕様正本        | `npm run verify:spec` で `ukadoc-spec Diff` / `ukadoc-ssp Diff` / `Heading Diff` を検出し、新規・変更ページを `docs/spec/` と `index.md` / `SUMMARY.md` へ反映 |
+| `docs/doc-nam-spec` / `docs/doc-ssp-spec`                | 独自・SSP 仕様群    | 参照リンク整合と `npm run verify:spec` を確認                                                                                                                  |
+| `cpp/yaya-shiori` / `cpp/satoriya-shiori` / `cpp/kawari` | SHIORI C++ エンジン | `npm run test:rust` および `cargo check --tests --manifest-path src-tauri/Cargo.toml` で `cc` 静的リンク・FFI 互換を検証                                       |
 
 ### 標準更新手順
 

@@ -8,7 +8,6 @@
 
 実装コードに「biffbutton.caption」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ui/renderers/menu-caption-renderer.js:12` `resource: "biffbutton.caption",`

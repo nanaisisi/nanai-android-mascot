@@ -8,7 +8,6 @@
 
 実装コードに「OnKeyPress」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/command-handler/system/surface.js:94` `* キー押下イベントハンドラ (\![raise,OnKeyPress,...])`

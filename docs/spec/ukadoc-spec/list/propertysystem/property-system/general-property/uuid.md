@@ -8,7 +8,6 @@
 
 未確認・未実装。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/saori.rs:114` `"uuid" => Some("550e8400-e29b-41d4-a716-446655440000".to_string()),`

@@ -8,7 +8,6 @@
 
 実装コードに「OnBatteryChargingStop」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-notify/environment.ts:130` `charging_stop: "OnBatteryChargingStop",`

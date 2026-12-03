@@ -6,10 +6,10 @@
 
 ## サブディレクトリ一覧
 
-| ディレクトリ | 役割・対象範囲 | 目次 |
-| :--- | :--- | :--- |
-| `protocols/` | SHIORI / SHIORI3 / さくらスクリプト / SSTP / FMO / SAORI / PLUGIN / Headline / DLL / Web 準拠記録 | [protocols/index.md](./protocols/index.md) |
-| `surface-balloon-vfs/` | `surfaces.txt` / バルーン / オーナードローメニュー画像 / VFS / 単語辞書の準拠記録 | [surface-balloon-vfs/index.md](./surface-balloon-vfs/index.md) |
-| `ssp-platform/` | プラットフォーム固有挙動、SSP 標準仕様・メニュー・ヘルプ・Windows 互換性拡張の準拠記録 | [ssp-platform/index.md](./ssp-platform/index.md) |
-| `ukadoc-audit/` | UKADOC 各セクション別の詳細突合・ディレクトリ索引・監査レコード | [ukadoc-audit/index.md](./ukadoc-audit/index.md) |
-| `ukadoc-spec/` | `dev/`・`memo/` カテゴリの個別突合記録 | [ukadoc-spec/index.md](./ukadoc-spec/index.md) |
+| ディレクトリ           | 役割・対象範囲                                                                                    | 目次                                                           |
+| :--------------------- | :------------------------------------------------------------------------------------------------ | :------------------------------------------------------------- |
+| `protocols/`           | SHIORI / SHIORI3 / さくらスクリプト / SSTP / FMO / SAORI / PLUGIN / Headline / DLL / Web 準拠記録 | [protocols/index.md](./protocols/index.md)                     |
+| `surface-balloon-vfs/` | `surfaces.txt` / バルーン / オーナードローメニュー画像 / VFS / 単語辞書の準拠記録                 | [surface-balloon-vfs/index.md](./surface-balloon-vfs/index.md) |
+| `ssp-platform/`        | プラットフォーム固有挙動、SSP 標準仕様・メニュー・ヘルプ・Windows 互換性拡張の準拠記録            | [ssp-platform/index.md](./ssp-platform/index.md)               |
+| `ukadoc-audit/`        | UKADOC 各セクション別の詳細突合・ディレクトリ索引・監査レコード                                   | [ukadoc-audit/index.md](./ukadoc-audit/index.md)               |
+| `ukadoc-spec/`         | `dev/`・`memo/` カテゴリの個別突合記録                                                            | [ukadoc-spec/index.md](./ukadoc-spec/index.md)                 |

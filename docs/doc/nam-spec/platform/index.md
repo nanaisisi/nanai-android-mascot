@@ -4,8 +4,8 @@
 
 ## 仕様一覧
 
-| 仕様 | タイトル / 概要 |
-| :--- | :--- |
-| [android-overlay-and-service-spec/index.md](./android-overlay-and-service-spec/index.md) | Android オーバーレイ & 常駐生存仕様 |
-| [encoding-and-vfs-spec/index.md](./encoding-and-vfs-spec/index.md) | 文字コード変換 & 仮想ファイルシステム (VFS) 仕様 |
-| [wasm-and-plugin-extensibility/index.md](./wasm-and-plugin-extensibility/index.md) | WASM 化指針 & JavaScript 拡張システム仕様 |
+| 仕様                                                                                     | タイトル / 概要                                  |
+| :--------------------------------------------------------------------------------------- | :----------------------------------------------- |
+| [android-overlay-and-service-spec/index.md](./android-overlay-and-service-spec/index.md) | Android オーバーレイ & 常駐生存仕様              |
+| [encoding-and-vfs-spec/index.md](./encoding-and-vfs-spec/index.md)                       | 文字コード変換 & 仮想ファイルシステム (VFS) 仕様 |
+| [wasm-and-plugin-extensibility/index.md](./wasm-and-plugin-extensibility/index.md)       | WASM 化指針 & JavaScript 拡張システム仕様        |

@@ -8,7 +8,6 @@
 
 実装コードに「OnMouseWheel」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/surface/interaction.js:344` `// マウスホイール (OnMouseWheel)`

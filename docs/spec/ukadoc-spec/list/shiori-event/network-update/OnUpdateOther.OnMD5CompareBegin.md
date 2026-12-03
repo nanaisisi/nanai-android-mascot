@@ -8,7 +8,6 @@
 
 実装コードに「OnUpdateOther.OnMD5CompareBegin」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/core/actions/update-protocol.ts:9` `* - OnUpdateOther.OnDownloadBegin / OnUpdateOther.OnMD5CompareBegin / OnUpdateOt`

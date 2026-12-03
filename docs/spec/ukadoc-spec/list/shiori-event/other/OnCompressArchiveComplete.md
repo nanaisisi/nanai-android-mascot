@@ -8,7 +8,6 @@
 
 実装コードに「OnCompressArchiveComplete」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:180` `COMPRESS_ARCHIVE_COMPLETE: "OnCompressArchiveComplete",`

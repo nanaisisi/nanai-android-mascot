@@ -8,7 +8,6 @@
 
 配信機能の使用上の注意に対応する機能は未実装。
 
-
 ## 実装箇所
 
 - `crates/nanai-vfs/src/tests/traits_and_overlay/vfs_traits.rs:40` `mock.write_text_file("notes/todo.txt", "line1\n");`

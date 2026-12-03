@@ -6,7 +6,6 @@
 
 実装コード内に「sakura.balloon.syncscale」は検出されませんでした。
 
-
 ## 実装箇所
 
 - `ui/js/core/actions/balloon-descript/layout.js:205` `// [balloon.syncscale,true], [sakura.balloon.syncscale,true], [kero.balloon.sync`

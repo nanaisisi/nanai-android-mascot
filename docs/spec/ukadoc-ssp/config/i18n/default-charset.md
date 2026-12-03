@@ -8,7 +8,6 @@
 
 言語切替（`rust_i18n::i18n!`）および Shift_JIS 自動判別を実装済み。
 
-
 ## 実装箇所
 
 - `crates/ui/src/main.rs:5` `rust_i18n::i18n!("locales");`

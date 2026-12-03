@@ -8,7 +8,6 @@
 
 実装コードに「OnExecuteWebSocketReceive」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:241` `EXECUTE_WEBSOCKET_RECEIVE: "OnExecuteWebSocketReceive",`

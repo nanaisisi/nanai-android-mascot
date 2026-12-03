@@ -8,7 +8,6 @@
 
 実装コードに「system.second」が見つからない。
 
-
 ## 実装箇所
 
 - `src-tauri/src/shiori/property.rs:75` `"system.second" => "0".to_string(),`

@@ -8,7 +8,6 @@
 
 実装コードに「OnVanishSelected」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/js/ghost/shiori-notify.js:28` `* - OnVanished, OnVanishSelecting, OnVanishSelected, OnVanishCancel, OnVanishBut`

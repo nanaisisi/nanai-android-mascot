@@ -8,7 +8,6 @@
 
 実装コードに「OnMemoryLoadLow」が見つからない。
 
-
 ## 実装箇所
 
 - `ui/ts/ghost/shiori-protocol.ts:130` `MEMORY_LOAD_LOW: "OnMemoryLoadLow",`

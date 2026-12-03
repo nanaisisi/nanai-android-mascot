@@ -42,10 +42,11 @@
 
 ---
 
-## Phase 6: 規格対応の推進（長期・数か月単位）
+## Phase 6: 規格対応・多言語化の推進（長期・数か月単位）
 
-- **目的**: 課題がなくなるまで時間をかけて継続的に取り組む長期トラックとして、UKADOC / SSP 互換仕様の未実装・部分実装・互換不具合を段階的に解消する。
+- **目的**: 課題がなくなるまで時間をかけて継続的に取り組む長期トラックとして、UKADOC / SSP 互換仕様の未実装・部分実装・互換不具合を段階的に解消するとともに、アプリ全体の多言語対応（i18n）を進める。
 - **主な作業（代表的な関連 Issue）**:
+  - [ ] **【優先実装】Add input boxes**: 各種インプットボックス（`inputbox` / `passwordinput` / `textareabox` / `sliderinput` / `dateinput` / `timeinput` / `ipinput` / `teachbox` / `communicatebox` 等）の未対応仕様・オプション・ウィンドウ／Android 経路・イベント通知の仕上げと互換性検証を、後回し（Phase 6）内の最優先項目として先行実装する
   - [ ] `#284` Improve any ghost and shiori（多様なゴースト・SHIORI の動作安定化と互換性向上）
   - [ ] `#250` Broken spec support（規格サポートの破損箇所・未対応仕様の継続的な修正）
   - [ ] `#248` Add collision detection event（当たり判定イベントの網羅・整合性向上）
@@ -53,6 +54,7 @@
   - [ ] [spec-implementation-and-assurance-plan.md](../planning/spec-implementation-and-assurance-plan.md) に沿い、未実装または Core/Backend Only に留まっている仕様項目の UI 接続・テスト紐付けを進める
   - [ ] `npm run verify:spec` で検出される未作成スペックや未マッピング見出しの整理を進め、保証レベル（L2 → L3 / L4）を引き上げる
   - [ ] ネットワーク更新（`updates2.dau` / `updates.txt`）や外部プロトコル（SAORI / SSTP / FMO / PLUGIN）のエッジケース互換検証を拡充する
+  - [ ] **長期の多言語対応（i18n）**: UI 文字列・設定画面・エラーメッセージの言語リソース外部化、OS 言語の自動追従、日本語・英語を含む多言語ロケール拡充（`config/i18n.md` 準拠）を段階的に整備する
 
 ---
 
@@ -60,11 +62,11 @@
 
 以下の 5 領域は **既存挙動・互換性・ネイティブ/UI 境界への影響が大きくセンシティブ** なため、通常のリファクタリングや規格実装とは切り離し、**事前の方針合意・PoC・段階的ロールバック可能な設計** を前提として個別に扱う。
 
-| 対象領域 | 参照ドキュメント | センシティブな理由・留意点 |
-| :--- | :--- | :--- |
-| キャッシュシステムの棚卸し・統合・廃止 | [cache-system-reassessment.md](../../proposals/sensitive/cache-system-reassessment.md) | 描画・SHIORI 応答・メモリ使用量・競合状態に直結し、誤った統合や廃止でリグレッションを起こしやすい |
-| TS / WASM / Rust 境界の整理 | [native-architecture-study.md](../../proposals/sensitive/native-architecture-study.md), [ts-to-wasm-migration-plan.md](../../proposals/sensitive/ts-to-wasm-migration-plan.md) | 破壊的変更やデータ受け渡し契約の変更を伴うため、局所対応と全面刷新の線引きが必須 |
-| 他ベースウェアとの共通化・外部クレート化 | [external-crate-sharing-study.md](../../proposals/sensitive/external-crate-sharing-study.md) | **仕様・UI 変更はない（互換影響は軽微）** が、作業量が膨大かつコードの別リポジトリ化は同時開発・追従が扱いづらいため、当面はワークスペース内整理を優先 |
-| SSP 独自拡張の仕分け実装 | [ssp-extension-triage.md](../../proposals/sensitive/ssp-extension-triage.md) | **仕様・互換性への判断**（何を維持し何を切り捨てるか）に直結し、実装すると保守負債も増えるため慎重検討 |
-| NAM 独自操作システム | [custom-operation-system-study.md](../../proposals/sensitive/custom-operation-system-study.md) | **UI 仕様・SSP メニュー互換の独自改変**（すでに `LICENSE` 表示追加等でも影響が生じる領域）に関わるため慎重検討 |
-| Android オーバーレイのネイティブ化・アプリ復帰導線 | [android-window-architecture.md](../../proposals/sensitive/android-window-architecture.md), [android-native-overlay-study.md](../../proposals/sensitive/android-native-overlay-study.md), [android-overlay-return-to-app-study.md](../../proposals/sensitive/android-overlay-return-to-app-study.md) | Android OS 制約（BAL・`SYSTEM_ALERT_WINDOW`・JNI スレッド安全性）が絡み、端末依存の不具合リスクが高い |
+| 対象領域                                           | 参照ドキュメント                                                                                                                                                                                                                                                                                     | センシティブな理由・留意点                                                                                                                             |
+| :------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| キャッシュシステムの棚卸し・統合・廃止             | [cache-system-reassessment.md](../../proposals/sensitive/cache-system-reassessment.md)                                                                                                                                                                                                               | 描画・SHIORI 応答・メモリ使用量・競合状態に直結し、誤った統合や廃止でリグレッションを起こしやすい                                                      |
+| TS / WASM / Rust 境界の整理                        | [native-architecture-study.md](../../proposals/sensitive/native-architecture-study.md), [ts-to-wasm-migration-plan.md](../../proposals/sensitive/ts-to-wasm-migration-plan.md)                                                                                                                       | 破壊的変更やデータ受け渡し契約の変更を伴うため、局所対応と全面刷新の線引きが必須                                                                       |
+| 他ベースウェアとの共通化・外部クレート化           | [external-crate-sharing-study.md](../../proposals/sensitive/external-crate-sharing-study.md)                                                                                                                                                                                                         | **仕様・UI 変更はない（互換影響は軽微）** が、作業量が膨大かつコードの別リポジトリ化は同時開発・追従が扱いづらいため、当面はワークスペース内整理を優先 |
+| SSP 独自拡張の仕分け実装                           | [ssp-extension-triage.md](../../proposals/sensitive/ssp-extension-triage.md)                                                                                                                                                                                                                         | **仕様・互換性への判断**（何を維持し何を切り捨てるか）に直結し、実装すると保守負債も増えるため慎重検討                                                 |
+| NAM 独自操作システム                               | [custom-operation-system-study.md](../../proposals/sensitive/custom-operation-system-study.md)                                                                                                                                                                                                       | **UI 仕様・SSP メニュー互換の独自改変**（すでに `LICENSE` 表示追加等でも影響が生じる領域）に関わるため慎重検討                                         |
+| Android オーバーレイのネイティブ化・アプリ復帰導線 | [android-window-architecture.md](../../proposals/sensitive/android-window-architecture.md), [android-native-overlay-study.md](../../proposals/sensitive/android-native-overlay-study.md), [android-overlay-return-to-app-study.md](../../proposals/sensitive/android-overlay-return-to-app-study.md) | Android OS 制約（BAL・`SYSTEM_ALERT_WINDOW`・JNI スレッド安全性）が絡み、端末依存の不具合リスクが高い                                                  |

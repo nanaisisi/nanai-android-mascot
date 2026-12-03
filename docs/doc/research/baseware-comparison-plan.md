@@ -89,7 +89,7 @@
 - **5.1 本作の差別化ポイントと立ち位置の再定義**
   - Windows First 実証から Android 展開へ進む Tauri + WebView + Rust + WASM 構成の優位性と課題
 - **5.2 採用・参考にする設計パターン**
-  - Android オーバーレイ（[android-window-architecture.md](../nam-spec/android-window-architecture.md) との突合）
+  - Android オーバーレイ（[android-window-architecture.md](../sensitive/android-window-architecture.md) との突合）
   - Web 描画・バルーン表現・JS 互換ライブラリ知見（`Engawa` / `Ikagaka` 等の知見）
   - 非 Windows SHIORI 実行・フォールバック（`ninix-kagari` / `ninixw` / `Utatane` / `Ourin` 等の知見）
   - 新規ベースウェア設計思想（`areka` 等の知見）
@@ -101,4 +101,4 @@
 
 1. **Phase 1（基本情報収集）**: 各リポジトリの README・ディレクトリ構成・使用技術・SHIORI 実行方式・ウィンドウ方式を一次ソースから整理し、2章の一覧表を埋める。
 2. **Phase 2（技術軸の深掘り）**: 3章の6軸についてコードベースおよびドキュメントを確認し、比較マトリクスと4章の個別調査メモを作成する。
-3. **Phase 3（本作への還元）**: 既存の [android-window-architecture.md](../nam-spec/android-window-architecture.md) や [shiori-runtime-and-dynamic-module-policy.md](../architecture/shiori-runtime-and-dynamic-module-policy.md) と突合し、5章の設計フィードバックを確定する。
+3. **Phase 3（本作への還元）**: 既存の [android-window-architecture.md](../sensitive/android-window-architecture.md) や [shiori-runtime-and-dynamic-module-policy.md](../architecture/shiori-runtime-and-dynamic-module-policy.md) と突合し、5章の設計フィードバックを確定する。

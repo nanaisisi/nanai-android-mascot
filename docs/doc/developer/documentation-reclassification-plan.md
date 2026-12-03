@@ -53,12 +53,12 @@
 以下の文書群は、**実装時に既存機能への破壊的変更、仕様切り捨て判断、または OS 固有の重大リスクを伴うため「センシティブ区分」として独立管理** する。
 
 - **対象文書**:
-  - キャッシュ統廃合: [cache-system-reassessment.md](../design/cache-and-async/cache-system-reassessment.md)
-  - ネイティブ/WASM 境界刷新: [native-architecture-study.md](../architecture/native-architecture-study.md), [ts-to-wasm-migration-plan.md](../architecture/ts-to-wasm-migration-plan.md)
-  - 外部クレート化・ABI 分離: [external-crate-sharing-study.md](../architecture/external-crate-sharing-study.md)
-  - SSP 拡張の取捨選択: [ssp-extension-triage.md](../nam-spec/ssp-extension-triage.md)
-  - NAM 独自操作システム: [custom-operation-system-study.md](../nam-spec/custom-operation-system-study.md)
-  - Android オーバーレイ全面刷新・復帰導線: [android-window-architecture.md](../nam-spec/android-window-architecture.md), [android-native-overlay-study.md](../nam-spec/android-native-overlay-study.md), [android-overlay-return-to-app-study.md](../nam-spec/android-overlay-return-to-app-study.md)
+  - キャッシュ統廃合: [cache-system-reassessment.md](../sensitive/cache-system-reassessment.md)
+  - ネイティブ/WASM 境界刷新: [native-architecture-study.md](../sensitive/native-architecture-study.md), [ts-to-wasm-migration-plan.md](../sensitive/ts-to-wasm-migration-plan.md)
+  - 外部クレート化・ABI 分離: [external-crate-sharing-study.md](../sensitive/external-crate-sharing-study.md)
+  - SSP 拡張の取捨選択: [ssp-extension-triage.md](../sensitive/ssp-extension-triage.md)
+  - NAM 独自操作システム: [custom-operation-system-study.md](../sensitive/custom-operation-system-study.md)
+  - Android オーバーレイ全面刷新・復帰導線: [android-window-architecture.md](../sensitive/android-window-architecture.md), [android-native-overlay-study.md](../sensitive/android-native-overlay-study.md), [android-overlay-return-to-app-study.md](../sensitive/android-overlay-return-to-app-study.md)
 - **分離ルール**:
   1. [docs/README.md](../../README.md) やトピックハブ上では **「要慎重検討（センシティブ・未確定）」セクションとして通常仕様と別枠に配置** する。
   2. 各ファイルの冒頭に共通の注意バナー（「要事前合意・破壊的変更リスクあり・実装着手前に PoC 必須」）を記載する。
@@ -74,8 +74,8 @@
    - 要慎重検討の論調を含む 9 文書への共通注意バナー、および旧計画アーカイブ 3 文書への現行ロードマップ誘導バナーを付与した。
 3. **Step 3: テーマ別トピックハブ・`index.md` 目次の作成と `docs/README.md` 刷新** *(段階 A 完了)*
    - [topics/index.md](../topics/index.md)、[developer/index.md](./index.md)、[design/index.md](../design/index.md) を作成し、[docs/README.md](../../README.md) の入口刷新・リンク切れ修正を実施した。
-4. **Step 4: 段階的な物理整理（必要な場合のみ・段階 B）**
-   - `AGENTS.md` や `scripts/verify_spec_compliance.py` が参照しているパスを事前に調査した上で、物理移動が必要なファイルのみ移動し、全相対リンクを一括更新する。
-5. **Step 5: 自動検証と完了確認** *(段階 A 確認済み)*
+4. **Step 4: 物理整理（段階 B — 完了）**
+   - 要慎重検討文書 9 件を `doc/sensitive/` へ、旧計画・履歴・旧 Rust/WASM 移行シリーズ 20 件を `doc/archive/` へ物理移動し、全相対リンクを更新した。
+5. **Step 5: 自動検証と完了確認** *(完了)*
    - `npm run verify:spec` を実行し、`Broken .md Links: 0`・`Corrupted Table Rows: 0`・`Unlisted Leaf Specs: 0` を確認する。
    - リポジトリ内 Markdown ルール（相対パスのみ使用、テーブル内 `<br>` 禁止、インライン HTML 禁止）への準拠を確認する。

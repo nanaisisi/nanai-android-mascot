@@ -5,13 +5,13 @@
 Nanai Android Mascot における SHIORI（および SAORI / MAKOTO）の実行方式・互換戦略・段階的実装ロードマップを定義します。
 
 関連ドキュメント:
-- [shiori-runtime-and-dynamic-module-policy.md](shiori-runtime-and-dynamic-module-policy.md)
+- [shiori-runtime-and-dynamic-module-policy.md](./shiori-runtime-and-dynamic-module-policy.md)
 - [ゴースト-shiori-の読込み・代替戦略.md](../nam-spec/shiori-script/plugin-and-shiori-fallback-spec/ゴースト-shiori-の読込み・代替戦略.md)
 - [baseware-comparison-plan.md](../research/baseware-comparison-plan.md)
-- [android-window-architecture.md](../nam-spec/android-window-architecture.md)
+- [android-window-architecture.md](../sensitive/android-window-architecture.md)
 - [android-unified-overlay.md](../nam-spec/android-unified-overlay.md)
-- [android-native-overlay-study.md](../nam-spec/android-native-overlay-study.md)
-- [native-architecture-study.md](native-architecture-study.md)
+- [android-native-overlay-study.md](../sensitive/android-native-overlay-study.md)
+- [native-architecture-study.md](../sensitive/native-architecture-study.md)
 
 ---
 
@@ -22,7 +22,7 @@ Nanai Android Mascot における SHIORI（および SAORI / MAKOTO）の実行�
 本設計では、同時アクティブなゴースト（SHIORI インスタンス）を **単一ゴースト（1 インスタンス）** に限定し、1 つのゴーストが持つ **複数キャラクタースコープ（`\0` / `\1` / `\p[N]`）** を駆動するモデルを採用します。
 
 - **SHIORI 層**: 同時にロード・稼働する SHIORI エンジンは常に 1 つとする。
-- **キャラクター表現層**: SHIORI が返却するさくらスクリプト内の `\0`（さくら側）・`\1`（うにゅう側）・`\p[N]`（追加キャラクター）をパースし、Windows ではマルチウィンドウ、Android では統合オーバーレイ／キャラクタービュー（[android-window-architecture.md](../nam-spec/android-window-architecture.md) / [android-unified-overlay.md](../nam-spec/android-unified-overlay.md)）へディスパッチする。
+- **キャラクター表現層**: SHIORI が返却するさくらスクリプト内の `\0`（さくら側）・`\1`（うにゅう側）・`\p[N]`（追加キャラクター）をパースし、Windows ではマルチウィンドウ、Android では統合オーバーレイ／キャラクタービュー（[android-window-architecture.md](../sensitive/android-window-architecture.md) / [android-unified-overlay.md](../nam-spec/android-unified-overlay.md)）へディスパッチする。
 
 ### 1.2 単一ゴースト前提による設計上の利点
 
@@ -37,7 +37,7 @@ Nanai Android Mascot における SHIORI（および SAORI / MAKOTO）の実行�
 
 ## 2. 現状の実装実態と既存方針とのギャップ
 
-[shiori-runtime-and-dynamic-module-policy.md](shiori-runtime-and-dynamic-module-policy.md) で規定されている方針に対し、現在のコードベースは以下の状態です。
+[shiori-runtime-and-dynamic-module-policy.md](./shiori-runtime-and-dynamic-module-policy.md) で規定されている方針に対し、現在のコードベースは以下の状態です。
 
 | 層 | 主な実装ファイル | 現状 |
 | :--- | :--- | :--- |
@@ -75,7 +75,7 @@ Nanai Android Mascot における SHIORI（および SAORI / MAKOTO）の実行�
 
 ### 4.2 Android で「エンジン別同梱 `.so`（`dlopen` / `dlclose`）」を推す理由
 
-[shiori-runtime-and-dynamic-module-policy.md](shiori-runtime-and-dynamic-module-policy.md) では「静的リンク」と「同梱 `.so`」の 2 案を比較していますが、**単一ゴースト前提**においては **エンジン別同梱 `.so`（`libsatori.so`, `libyaya.so`, `libkawari.so` 等）＋ `dlopen` / `dlclose`** の相性が特に優れます。
+[shiori-runtime-and-dynamic-module-policy.md](./shiori-runtime-and-dynamic-module-policy.md) では「静的リンク」と「同梱 `.so`」の 2 案を比較していますが、**単一ゴースト前提**においては **エンジン別同梱 `.so`（`libsatori.so`, `libyaya.so`, `libkawari.so` 等）＋ `dlopen` / `dlclose`** の相性が特に優れます。
 
 1. **エンジン間シンボル衝突の完全回避**: YAYA・里々・華和梨は共通の SHIORI エントリポイント（`load` / `unload` / `request`）を持つため、同一バイナリへ静的リンクするより `.so` を分離する方がラッパー保守が容易。
 2. **ゴースト切替時の完全な状態リセット**: ゴースト切替時に `unload` 後 `dlclose()` を呼ぶことで、C++ 側のグローバル変数・静的キャッシュ・ヒープを確実に解放できる。

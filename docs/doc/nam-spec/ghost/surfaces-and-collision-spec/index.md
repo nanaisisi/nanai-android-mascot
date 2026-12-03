@@ -1,6 +1,6 @@
 # surfaces.txt アニメーション合成 & 当たり判定（Collision）仕様書
 
-- **規格**: `surfaces-and-collision-spec` ([index.md](index.md))
+- **規格**: `surfaces-and-collision-spec` ([index.md](./index.md))
 - **検索語**: CollisionArea
 - **対応状況**: ✅ 実装済
 

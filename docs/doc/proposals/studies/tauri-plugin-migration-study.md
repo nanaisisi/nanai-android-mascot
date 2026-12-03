@@ -62,7 +62,7 @@
 | プラグイン | 対象プラットフォーム | 現状・代替手段 | 移行・採用方針 | 技術的制約・注意点 |
 | :--- | :--- | :--- | :--- | :--- |
 | `clipboard-manager` | Desktop / Mobile | 共通ヘルパー化済み (`copyTextToClipboard`) | **導入済み**: スクリプトログコピー等から優先利用し、非 Tauri 環境のみ Web API へフォールバック。 | Capabilities (`clipboard-manager:allow-write-text`) 設定済み。 |
-| `process` | Desktop / Mobile | `app_handle.exit()` / `restart()` / `lifecycle.rs` | **部分活用検討**: フロントエンドから直接終了/再起動したい場合のみ。 | `lifecycle.rs` の `shutdown_application`（`shiori-host32.exe` 終了やオーバーレイ停止）を必ず経由させるため、Rust コマンド維持が安全。 |
+| `process` | Desktop / Mobile | **部分導入済み**: `restartApplication()`（`relaunch()` 優先、`restart_app` フォールバック）を更新・データフォルダ変更時の再起動に利用。 | `shutdown_application`（`shiori-host32.exe` 終了やオーバーレイ停止）が必要な終了処理は Rust `lifecycle.rs` を維持。 |
 | `autostart` | Desktop | 設定モーダル & `desktop-features.html` 接続済み | **導入済み**: `enable()` / `disable()` / `isEnabled()` を UI トグルと双方向同期。 | 起動時オプション（最小化起動や前回ゴースト復元）との連携設計は必要に応じて拡張。 |
 | `notification` | Desktop / Mobile | `sendAppNotification` 共通ヘルパー導入済み | **導入済み**: `\![set,trayballoon,...]` およびサイレント更新検知時の OS 通知に利用。 | Android 常駐サービスの継続通知チャネルは Kotlin 側が必須。 |
 | `global-shortcut` | Desktop | WebView 内 `keydown` (`Ctrl+Shift+F10` / `F12`) | **要件次第**: 非フォーカス時にも座標リセットを受けたい場合のみ導入。 | 他アプリとのキー競合リスクがあるため、フォーカス時限定仕様なら現行維持が安全。 |

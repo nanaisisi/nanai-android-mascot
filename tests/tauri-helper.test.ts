@@ -20,6 +20,7 @@ import {
 	moveCurrentWindowBy,
 	openExternalUrl,
 	openLocalPath,
+	restartApplication,
 	sendAppNotification,
 	setAppCacheValue,
 	showAppMessageDialog,
@@ -273,6 +274,7 @@ test("plugin wrapper helpers fallback safely in non-Tauri environments", async (
 		assert.ok(osInfo.platform.length > 0);
 		await setAppCacheValue("test_cache_key", { ok: true });
 		assert.equal(await getAppCacheValue(""), null);
+		await restartApplication();
 	} finally {
 		globalThis.confirm = origConfirm;
 		globalThis.alert = origAlert;

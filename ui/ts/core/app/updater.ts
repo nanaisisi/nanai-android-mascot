@@ -2,6 +2,7 @@ import {
 	invoke,
 	isTauriAvailable,
 	listen,
+	restartApplication,
 	sendAppNotification,
 } from "../tauri-helper.js";
 
@@ -205,7 +206,7 @@ function showUpdateAvailableDialog(
 				document
 					.getElementById("app-updater-restart-btn")
 					?.addEventListener("click", () => {
-						void invoke("restart_app");
+						void restartApplication();
 					});
 			}
 		} catch (error) {

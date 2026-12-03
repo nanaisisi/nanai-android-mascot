@@ -17,8 +17,7 @@ pub fn handle_pre_gui_cli(opts: &StartupOptions) -> Option<i32> {
         return Some(super::offline_dump::run_offline_dump(&opts.offline_dump));
     }
     if let Some(ref help) = opts.help {
-        open_help_page(help.file.as_deref());
-        return Some(0);
+        return Some(super::help::handle_help_request(help));
     }
     None
 }
@@ -40,30 +39,6 @@ pub fn apply_dpiaware_if_requested(opts: &StartupOptions) {
 
 #[cfg(not(target_os = "windows"))]
 pub fn apply_dpiaware_if_requested(_opts: &StartupOptions) {}
-
-fn open_help_page(file: Option<&str>) {
-    let url = match file {
-        Some(f) if !f.trim().is_empty() => {
-            let trimmed = f.trim().trim_start_matches('/');
-            format!("https://ukatech.shillest.net/ukadoc-ssp/{trimmed}")
-        }
-        _ => "https://ukatech.shillest.net/ukadoc-ssp/functions/option/".to_string(),
-    };
-    #[cfg(target_os = "windows")]
-    {
-        let _ = std::process::Command::new("cmd")
-            .args(["/C", "start", "", &url])
-            .spawn();
-    }
-    #[cfg(target_os = "macos")]
-    {
-        let _ = std::process::Command::new("open").arg(&url).spawn();
-    }
-    #[cfg(all(unix, not(target_os = "macos")))]
-    {
-        let _ = std::process::Command::new("xdg-open").arg(&url).spawn();
-    }
-}
 
 /// Apply parsed startup options into `AppState` before window setup.
 pub fn apply_startup_options_to_state(opts: &StartupOptions, state: &AppState) {

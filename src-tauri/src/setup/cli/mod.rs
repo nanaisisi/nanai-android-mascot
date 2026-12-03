@@ -1,5 +1,6 @@
 //! CLI & startup options module (`nam` / `option.md` compatible).
 
+pub mod help;
 pub mod offline_dump;
 pub mod offline_tool;
 pub mod parser;

@@ -495,7 +495,11 @@ export class SakuraScriptPlayer {
 									: null;
 							inner?.style?.setProperty?.("--balloon-bg-image", cssUrl);
 						}
-						if (typeof document !== "undefined" && document.documentElement) {
+						if (
+							scope === 0 &&
+							typeof document !== "undefined" &&
+							document.documentElement
+						) {
 							document.documentElement.style?.setProperty?.(
 								"--balloon-bg-image",
 								cssUrl,

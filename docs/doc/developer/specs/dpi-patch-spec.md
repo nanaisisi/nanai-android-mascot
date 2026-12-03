@@ -4,9 +4,28 @@
 > **AI 関与について**: このドキュメントは AI アシスタントの支援により作成されました。
 > 関連コミット: `0c34f2d` (ローカルパッチ導入), `96f769a` (Rust 2024 / 最新依存対応)
 
-# dpi クレート改変仕様・記録書 (patches/dpi)
+# dpi クレート改変仕様・記録書 (patches/dpi / `#251` 解消済み)
 
-## 1. 核心的背景：なぜパッチが必要だったのか（本題）
+> **ステータス（解消済み）**: 本パッチ（`Cargo.toml` の `[patch.crates-io]`）は撤去済みです。詳細な実機検証により、本件の真因は `dpi` クレートや Win32 DWM の挙動ではなく、**ローカル `.cargo/config.toml` の `[profile.dev]` における `codegen-backend = "cranelift"` と依存クレート側 `codegen-backend = "llvm"` の混在（Windows x64 Rust ABI 不整合）**であったことが判明しました。
+
+## 0. 真因特定と撤去の記録（最終結論）
+
+実機検証（Windows 11 / `tauri 2.13.0` / `tao 0.38.0` / `dpi 0.1.2` / `rustc 1.101.0-nightly`）により、以下を確認しました：
+
+1. **実測された真因（Cranelift × LLVM 混在による Windows x64 ABI 破損）**:
+   - `.cargo/config.toml` で `[profile.dev]`（自クレート）のみ `codegen-backend = "cranelift"`、`[profile.dev.package."*"]`（依存クレート）を `codegen-backend = "llvm"`、さらに `-Zshare-generics=y` を有効にしていた。
+   - 起動時に全ウィンドウの `window.scale_factor()` は `Ok(1.0)` を返していたにもかかわらず、`tauri-runtime-wry` の `TaoWindowEvent::Resized` から `dpi::PhysicalSize<u32>::to_logical<u32, f32>` を呼び出す境界で Cranelift / LLVM 間の戻り値・引数レジスタ規約（`LogicalSize<f32>` 返却と `f64` 引数）が食い違い、被呼び出し側で `scale_factor = 0.0`（`0x0000000000000000`）および `self = {0, 0}` が読まれていた。
+   - 20 行の独立再現テストでも、Cranelift 単体では `scale_factor = 1.0` で正常動作し、LLVM ライブラリ × Cranelift バイナリ混在でのみ `scale_factor = 0.0` による `assertion failed: validate_scale_factor(scale_factor)` が 100% 再現した。
+2. **なぜ Windows `dev` ビルドでのみ発生していたのか**:
+   - `profile.wasm-dev`・`profile.android-dev`・`profile.release` はすべて `llvm` 統一だったため、ABI 混在が発生していたのは Windows ローカル開発用 `profile.dev` のみだった。
+3. **撤去と再発防止**:
+   - `.cargo/config.toml` の `[profile.dev]` を `codegen-backend = "llvm"` に統一した結果、公式 crates.io 版 `dpi 0.1.2` のまま起動時パニックなしで正常動作することを確認した。
+   - [Cargo.toml](../../../../Cargo.toml) の `[patch.crates-io]`（`nanaisisi/winit` フォーク参照）を削除し、公式 `dpi 0.1.2` へ復帰した。
+   - なお、Windows 環境で `cranelift` を使用する場合、依存クレートだけ `llvm` にする混在構成は禁止する（全クレートを同一バックエンドに統一する）。
+
+---
+
+## 1. 導入時の経緯記録（参考：当時の仮説と暫定パッチ）
 
 Windows 環境において、Tauri v2 (`tao` / `wry`) がウィンドウサイズやマウスクリック座標を物理ピクセル・論理ピクセル間で変換する際、アップストリーム（crates.io 版 `dpi 0.1.2`）では以下の**致命的なパニック（クラッシュ）**が発生していました：
 

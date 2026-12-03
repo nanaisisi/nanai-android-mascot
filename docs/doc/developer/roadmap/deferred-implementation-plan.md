@@ -13,7 +13,7 @@
   - [x] `.deslop-please.allow` を `deslop-please --update-allow` で段階的に縮小する（36 件 → 20 件）
   - [x] `cargo check --tests` で出ている既存デッドコード警告（`shiori/cpp.rs` 等）の使用箇所整理または整理削除を行う
   - [x] `npm run lint:rust`（`cargo-coupling` Grade B+ 以上、Critical/High/Cycle 0）を維持する
-  - [ ] `#251` 外部クレート `dpi` パッチ（`Cargo.toml` の `[patch.crates-io]`、[dpi-patch-spec.md](../specs/dpi-patch-spec.md)）の解消：上流 `dpi` が `0.1.2` のまま・`rust-windowing/winit#2161` も未解消のため現時点では維持が必要（上流修正取り込み後に撤去）
+  - [x] `#251` 外部クレート `dpi` パッチ（`Cargo.toml` の `[patch.crates-io]`、[dpi-patch-spec.md](../specs/dpi-patch-spec.md)）の解消：真因が `.cargo/config.toml` の `[profile.dev]` における Cranelift × LLVM コード生成バックエンド混在（Windows x64 ABI 不整合）であることを特定し、`llvm` 統一により公式 `dpi 0.1.2` で正常起動することを確認・撤去完了
 
 ---
 

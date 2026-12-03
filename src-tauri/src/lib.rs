@@ -64,6 +64,7 @@ pub fn run() {
     cli::apply_startup_options_to_state(&startup_opts, &app_state);
 
     let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_cli::init())
         .manage(app_state)
         .setup(|app| setup::setup_app(app));
 

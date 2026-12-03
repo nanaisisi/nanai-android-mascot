@@ -128,6 +128,7 @@ pub struct StartupOptions {
     pub boot_background: Option<bool>,
     pub ghosts: Vec<String>,
     pub help: Option<HelpRequest>,
+    pub version: bool,
     pub ukagaka_links: Vec<String>,
     pub install_nars: Vec<String>,
     pub ssf_files: Vec<String>,
@@ -138,4 +139,18 @@ pub struct StartupOptions {
     pub allow_timemachine_control: bool,
     pub offline_dump: OfflineDumpOptions,
     pub offline_tool: OfflineToolOptions,
+}
+
+impl StartupOptions {
+    /// Release one-shot startup action inputs after initial boot setup completes,
+    /// while keeping runtime-persistent settings (`readonly`, `kiosk`, `fmo_name`, etc.).
+    pub fn clear_oneshot_actions(&mut self) {
+        self.random_ghost = false;
+        self.ghosts.clear();
+        self.help = None;
+        self.version = false;
+        self.ukagaka_links.clear();
+        self.install_nars.clear();
+        self.ssf_files.clear();
+    }
 }

@@ -7,9 +7,21 @@ use tauri::Manager;
 use super::types::{StartupOptions, TimeShiftSpec, WindowModeOption};
 use crate::common::state::AppState;
 
-/// Run pre-GUI CLI modes (`--offline-tool`, `--offline-dump`, `--help`).
+/// Run pre-GUI CLI modes (`--offline-tool`, `--offline-dump`, `--help`, `--version`).
 /// Returns `Some(exit_code)` when the process should exit immediately without starting Tauri GUI.
 pub fn handle_pre_gui_cli(opts: &StartupOptions) -> Option<i32> {
+    let will_exit = opts.offline_tool.kind.is_some()
+        || opts.offline_dump.ghost_dir.is_some()
+        || opts.help.is_some()
+        || opts.version;
+    if will_exit {
+        attach_parent_console_if_windows();
+    }
+
+    if opts.version {
+        std::println!("nam {}", env!("CARGO_PKG_VERSION"));
+        return Some(0);
+    }
     if opts.offline_tool.kind.is_some() {
         return Some(super::offline_tool::run_offline_tool(&opts.offline_tool));
     }
@@ -21,6 +33,20 @@ pub fn handle_pre_gui_cli(opts: &StartupOptions) -> Option<i32> {
     }
     None
 }
+
+#[cfg(target_os = "windows")]
+fn attach_parent_console_if_windows() {
+    unsafe extern "system" {
+        fn AttachConsole(dwProcessId: u32) -> i32;
+    }
+    const ATTACH_PARENT_PROCESS: u32 = u32::MAX;
+    unsafe {
+        let _ = AttachConsole(ATTACH_PARENT_PROCESS);
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn attach_parent_console_if_windows() {}
 
 /// Apply Per-Monitor V2 DPI awareness on Windows when `--option dpiaware` is passed.
 #[cfg(target_os = "windows")]
@@ -163,4 +189,6 @@ pub async fn run_post_setup_startup_actions(app_handle: tauri::AppHandle, opts: 
         let idx = nanos % ghosts.len();
         *state.current_ghost_name.lock() = Some(ghosts[idx].name().to_string());
     }
+
+    state.startup_options.lock().clear_oneshot_actions();
 }

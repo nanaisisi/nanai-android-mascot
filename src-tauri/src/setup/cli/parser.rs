@@ -18,6 +18,7 @@ use super::types::{
     about = "Nanai Android Mascot (SSP-compatible desktop/mobile mascot)",
     version,
     disable_help_flag = true,
+    disable_version_flag = true,
     ignore_errors = true
 )]
 pub struct CliArgs {
@@ -55,6 +56,10 @@ pub struct CliArgs {
         default_missing_value = ""
     )]
     pub help: Option<String>,
+
+    /// Print version information and exit
+    #[arg(long = "version", short = 'V')]
+    pub version: bool,
 
     /// Execute x-ukagaka-link: URL
     #[arg(long = "ukagaka-link", short = 'm', value_name = "URL")]
@@ -244,6 +249,7 @@ fn convert_cli_args(cli: CliArgs) -> StartupOptions {
         boot_background,
         ghosts: cli.ghost,
         help,
+        version: cli.version,
         ukagaka_links: cli.ukagaka_link,
         install_nars: cli.install,
         ssf_files: cli.ssf,

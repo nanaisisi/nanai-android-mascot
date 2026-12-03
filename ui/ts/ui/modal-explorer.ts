@@ -3,7 +3,10 @@
  * @brief ゴーストエクスプローラモーダルのリスナーおよびテーブル描画・操作ロジック
  */
 
-import type { AppModalTarget, ModalManager } from "./modal.js";
+import type {
+	AppModalTarget,
+	ModalManagerHost,
+} from "./templates/modal-types.js";
 
 export interface ExplorerGhostInfo {
 	name: string;
@@ -19,7 +22,7 @@ export interface ExplorerGhostInfo {
 }
 
 export function setupExplorerListeners(
-	modalManager: ModalManager,
+	modalManager: ModalManagerHost,
 	app: AppModalTarget | null,
 ) {
 	const rows = modalManager.content?.querySelector("#explorer-rows");

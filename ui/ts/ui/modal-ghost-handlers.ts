@@ -15,8 +15,11 @@ import {
 	isTauriAvailable,
 } from "../core/tauri-helper.js";
 import type { GhostAssets } from "../ghost/ghost.js";
-import type { AppModalTarget, ModalManager } from "./modal.js";
 import { setupExplorerListeners } from "./modal-explorer.js";
+import type {
+	AppModalTarget,
+	ModalManagerHost,
+} from "./templates/modal-types.js";
 
 interface InstalledGhostInfo {
 	name?: string;
@@ -33,9 +36,9 @@ interface BalloonInfo {
 
 export class ModalGhostHandlers {
 	app: AppModalTarget | null;
-	manager: ModalManager;
+	manager: ModalManagerHost;
 
-	constructor(manager: ModalManager) {
+	constructor(manager: ModalManagerHost) {
 		this.manager = manager;
 		this.app = manager.app;
 	}

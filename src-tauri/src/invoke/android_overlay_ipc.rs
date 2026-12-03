@@ -541,6 +541,26 @@ pub(crate) async fn dispatch_overlay_command(
                 .await,
             )
         }
+        "set_balloon_scale" => {
+            let user_scale: Option<f64> =
+                parse_opt_arg(&args, "userScale").or_else(|| parse_opt_arg(&args, "user_scale"));
+            let dpi_scale: Option<f64> =
+                parse_opt_arg(&args, "dpiScale").or_else(|| parse_opt_arg(&args, "dpi_scale"));
+            let final_scale: Option<f64> =
+                parse_opt_arg(&args, "finalScale").or_else(|| parse_opt_arg(&args, "final_scale"));
+            to_json(
+                commands::window::character_scale::set_balloon_scale(
+                    app_handle.clone(),
+                    user_scale,
+                    user_scale,
+                    dpi_scale,
+                    dpi_scale,
+                    final_scale,
+                    final_scale,
+                )
+                .await,
+            )
+        }
         "reset_character_positions" | "reset_balloon_positions" | "set_balloon_offset" => {
             Ok(Value::Null)
         }

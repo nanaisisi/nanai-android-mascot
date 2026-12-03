@@ -3,7 +3,11 @@
  * @brief デスクトップ整列・タスクトレイ・ウィンドウ位置操作コマンドハンドラ
  */
 
-import { invoke, isTauriAvailable } from "../../../core/tauri-helper.js";
+import {
+	invoke,
+	isTauriAvailable,
+	sendAppNotification,
+} from "../../../core/tauri-helper.js";
 
 export async function handleSetAlignmentOnDesktop(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
@@ -75,11 +79,7 @@ export async function handleSetTrayBalloon(
 	const iconOrTimeout = args[4];
 	console.log(`💬 Tray balloon notification: title=${title}, text=${text}`);
 	if (isTauriAvailable()) {
-		try {
-			await invoke("show_tray_notification", { title, text });
-		} catch (err) {
-			console.warn("show_tray_notification failed:", err);
-		}
+		await sendAppNotification(title || "Nanai Mascot", text);
 	}
 	if (handler?.app?.ghostController?.sendShioriEvent) {
 		const timeoutMs = Number.parseInt(iconOrTimeout ?? "10000", 10) || 10000;

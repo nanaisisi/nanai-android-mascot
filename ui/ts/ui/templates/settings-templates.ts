@@ -42,6 +42,7 @@ export const settingsTemplates = {
             <label><input type="checkbox" id="show-transparent-status-window" /> 透明ステータス表示ウィンドウを表示する</label>
             <label><input type="checkbox" id="virus-check-enabled" checked /> ウイルスチェックを行う [Win10以降]</label>
             <label><input type="checkbox" id="developer-mode-enabled" /> 開発者用機能を有効にする [使用注意!]</label>
+            <label id="autostart-enabled-row" style="display: none;"><input type="checkbox" id="autostart-enabled" /> OS起動時に自動起動する</label>
           </div>
           <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
             <button type="button" id="check-app-update-btn" style="padding: 3px 10px; font-size: 11px; cursor: pointer;">今すぐNAMの更新を確認...</button>

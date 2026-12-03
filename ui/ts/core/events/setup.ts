@@ -16,7 +16,6 @@ import {
 	isOverlayWindow,
 	isTauriAvailable,
 	listen,
-	triggerHapticFeedback,
 } from "../tauri-helper.js";
 import {
 	clearPartTracking,
@@ -287,11 +286,8 @@ export const setupMethods = {
 						button: string | number,
 						device: string,
 						isDouble: boolean,
-					) => {
-						if (isDouble) {
-							void triggerHapticFeedback("light");
-						}
-						return app.onGhostMouseClickEx?.(
+					) =>
+						app.onGhostMouseClickEx?.(
 							x,
 							y,
 							rect,
@@ -299,8 +295,7 @@ export const setupMethods = {
 							device,
 							scopeId,
 							isDouble,
-						);
-					},
+						),
 					onGhostMultipleClick: (
 						x: number,
 						y: number,
@@ -373,7 +368,6 @@ export const setupMethods = {
 			el.addEventListener("contextmenu", (e: MouseEvent) => {
 				e.preventDefault();
 				e.stopPropagation();
-				void triggerHapticFeedback("light");
 				app.toggleMenu(e.screenX, e.screenY, scopeId);
 			});
 		};

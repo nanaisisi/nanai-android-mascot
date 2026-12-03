@@ -87,7 +87,7 @@
 
 | プラグイン | 機能概要 | 現状の評価 |
 | :--- | :--- | :--- |
-| `haptics` | バイブレーション・触覚フィードバック（Android/iOS） | **導入済み**: キャラ/バルーンのコンテキストメニュー表示時（`triggerHapticFeedback`）およびコピー成功時（`triggerNotificationHaptic`）等に接続済み。 |
+| `haptics` | バイブレーション・触覚フィードバック（Android/iOS） | **採用見送り（削除済み）**: マスコット操作での振動は不要と判断し、依存および実装から撤去済み。 |
 | `biometric` | 生体認証（FaceID / 指紋） | 本アプリの用途に不要。 |
 | `barcode-scanner` | カメラによる QR / バーコード読み取り | 本アプリの用途に不要。 |
 | `geolocation` | 位置情報取得 | 本アプリの用途に不要（将来的な天気・地域トーク拡張時のみ検討）。 |
@@ -154,5 +154,5 @@
    - [ ] Android 実機 / エミュレータで `tauri-plugin-android-overlay` の全コマンド動作を検証する。
 4. **フェーズ 4（第 2 陣・機能拡張時）**: UX 向上プラグインの段階導入（**実装済み**）
    - [x] `tauri-plugin-clipboard-manager` を導入し、スクリプトログコピー等を `copyTextToClipboard` へ統一する。
-   - [x] `tauri-plugin-autostart` / `tauri-plugin-notification` / `tauri-plugin-haptics` のプラグイン基盤・Capabilities と UI/コマンド接続（自動起動設定、トレイバルーン・更新通知、触覚フィードバック）を実装する。
+   - [x] `tauri-plugin-autostart` / `tauri-plugin-notification` のプラグイン基盤・Capabilities と UI/コマンド接続（自動起動設定、トレイバルーン・更新通知）を実装する（`haptics` は不要と判断し削除済み）。
    - [x] `npm run generate:licenses` を実行し、新規追加プラグインのサードパーティライセンス表示を最新化する。

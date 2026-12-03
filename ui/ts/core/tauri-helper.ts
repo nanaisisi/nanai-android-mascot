@@ -732,7 +732,7 @@ export async function restartApplication(): Promise<void> {
 if (
 	isTauriAvailable() &&
 	!isOverlayIpcAvailable() &&
-	Boolean((globalThis as { __TAURI__?: unknown }).__TAURI__)
+	(globalThis as { __TAURI__?: unknown }).__TAURI__
 ) {
 	void import("@tauri-apps/plugin-log")
 		.then(({ attachConsole }) => attachConsole())

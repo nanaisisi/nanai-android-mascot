@@ -155,12 +155,25 @@ export function isTauriAvailable(): boolean {
 	);
 }
 
+let cachedTauriOsPlatform: string | null = null;
+let cachedOsInfo: AppOsInfo | null = null;
+
+/**
+ * キャッシュ済みの OS 情報（tauri-plugin-os 取得結果）を同期的に返す
+ */
+export function getCachedOsInfo(): AppOsInfo | null {
+	return cachedOsInfo;
+}
+
 /**
  * 静的コンパイル時確定: Windows / デスクトップ環境かどうかを判定
  */
 export function isWindowsDesktop(): boolean {
 	if (typeof __IS_WINDOWS__ !== "undefined") {
 		return __IS_WINDOWS__;
+	}
+	if (cachedTauriOsPlatform !== null) {
+		return cachedTauriOsPlatform === "windows";
 	}
 	if (typeof navigator !== "undefined" && navigator.userAgent) {
 		return /Windows|Win32|Win64|x86_64|WOW64/i.test(navigator.userAgent);
@@ -175,9 +188,69 @@ export function isAndroidMobile(): boolean {
 	if (typeof __IS_ANDROID__ !== "undefined") {
 		return __IS_ANDROID__;
 	}
+	if (cachedTauriOsPlatform !== null) {
+		return cachedTauriOsPlatform === "android";
+	}
 	if (isWindowsDesktop()) return false;
 	if (typeof navigator === "undefined" || !navigator.userAgent) return false;
 	return /Android/i.test(navigator.userAgent);
+}
+
+export interface AppOsInfo {
+	platform: string;
+	osType: string;
+	version: string;
+	arch: string;
+	locale: string | null;
+}
+
+/**
+ * OS 情報（tauri-plugin-os 優先、非 Tauri 環境では navigator/process フォールバック）を取得する
+ */
+export async function getOsInfo(): Promise<AppOsInfo> {
+	if (isTauriAvailable()) {
+		try {
+			const osPlugin = await import("@tauri-apps/plugin-os");
+			const [osPlatform, osType, osVersion, osArch, osLocale] =
+				await Promise.all([
+					Promise.resolve(osPlugin.platform()),
+					Promise.resolve(osPlugin.type()),
+					Promise.resolve(osPlugin.version()),
+					Promise.resolve(osPlugin.arch()),
+					osPlugin.locale().catch(() => null),
+				]);
+			cachedTauriOsPlatform = osPlatform;
+			cachedOsInfo = {
+				platform: osPlatform,
+				osType,
+				version: osVersion,
+				arch: osArch,
+				locale: osLocale,
+			};
+			return cachedOsInfo;
+		} catch (_err) {}
+	}
+	const fallbackPlatform = isAndroidMobile()
+		? "android"
+		: isWindowsDesktop()
+			? "windows"
+			: typeof process !== "undefined"
+				? process.platform
+				: "web";
+	return {
+		platform: fallbackPlatform,
+		osType: fallbackPlatform,
+		version: "",
+		arch: typeof process !== "undefined" ? process.arch : "",
+		locale:
+			typeof navigator !== "undefined" && navigator.language
+				? navigator.language
+				: null,
+	};
+}
+
+if (isTauriAvailable()) {
+	void getOsInfo().catch(() => {});
 }
 
 export function getOverlayWindowOrigin(): { x: number; y: number } {

@@ -16,9 +16,9 @@
 		"lint:coupling:report": "cargo coupling --summary --exclude-tests .",
 		"verify": "node --experimental-strip-types scripts/verify-implementation.ts",
 		"verify:spec": "python scripts/verify_spec_compliance.py --dry-run --check-layers --check-lists --strict-lists",
-		"verify:conformance": "vitest run tests/conformance-ghost.test.ts",
+		"verify:conformance": "vitest run tests/ghost/conformance-ghost.test.ts",
 		"verify:submodules": "node scripts/check-submodules.mjs",
-		"verify:ui": "vitest run tests/verification-suite.test.ts tests/test-menu.test.ts",
+		"verify:ui": "vitest run tests/ui/verification-suite.test.ts tests/ui/menu/test-menu.test.ts",
 		"generate:licenses": "node scripts/generate-licenses.mjs",
 		"tauri": "tauri"
 	},

@@ -150,16 +150,31 @@ export const settingsMethods = {
 		const balloonScaleVal =
 			(app.settings?.balloonScale as string | number) ?? "100";
 		const balloonPercent = parseInt(String(balloonScaleVal), 10) || 100;
-		const balloonDisplay = app.elements?.balloonDisplay;
-		if (balloonDisplay) {
-			const hasCenterTranslate = balloonDisplay.style.transform?.includes(
+		const applyBalloonScale = (el: HTMLElement | null | undefined) => {
+			if (!el?.style) return;
+			const hasCenterTranslate = el.style.transform?.includes(
 				"translate(-50%, -50%)",
 			);
 			const parts: string[] = [];
 			if (hasCenterTranslate) parts.push("translate(-50%, -50%)");
 			if (balloonPercent !== 100) parts.push(`scale(${balloonPercent / 100})`);
-			balloonDisplay.style.transform = parts.join(" ");
-			balloonDisplay.style.transformOrigin = "center center";
+			el.style.transform = parts.join(" ");
+			el.style.transformOrigin = "center center";
+		};
+		const balloonTargets = new Set<HTMLElement>();
+		if (app.elements?.balloonDisplay) {
+			balloonTargets.add(app.elements.balloonDisplay);
+		}
+		if (app.elements?.keroBalloonDisplay) {
+			balloonTargets.add(app.elements.keroBalloonDisplay);
+		}
+		if (typeof document !== "undefined") {
+			document.querySelectorAll?.(".balloon-display")?.forEach?.((el) => {
+				balloonTargets.add(el as HTMLElement);
+			});
+		}
+		for (const el of balloonTargets) {
+			applyBalloonScale(el);
 		}
 
 		app.applyBalloonTheme?.();

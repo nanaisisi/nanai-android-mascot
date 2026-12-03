@@ -60,13 +60,40 @@ pub fn run() {
 
     bindings::export_typescript_bindings();
 
+    let boot_unlock = startup_opts.options.is_bootunlock_effective();
     let app_state = AppState::new();
     cli::apply_startup_options_to_state(&startup_opts, &app_state);
 
-    let builder = tauri::Builder::default()
-        .plugin(tauri_plugin_cli::init())
+    #[allow(unused_mut)]
+    let mut builder = tauri::Builder::default()
+        .plugin(common::logging::build_tauri_log_plugin())
+        .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_deep_link::init())
         .manage(app_state)
         .setup(|app| setup::setup_app(app));
+
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        builder = builder.plugin(tauri_plugin_cli::init());
+        if !boot_unlock {
+            builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+                for arg in args.iter().skip(1) {
+                    let lower = arg.to_ascii_lowercase();
+                    if lower.starts_with("ukagaka://")
+                        || lower.starts_with("ghost://")
+                        || lower.starts_with("sstp://")
+                    {
+                        let _ = commands::web::process_ukagaka_uri(app, arg);
+                    }
+                }
+                if let Some(win) = app.get_webview_window("subchar_window_0") {
+                    let _ = win.set_focus();
+                }
+            }));
+        }
+    }
 
     #[cfg(desktop)]
     let builder = builder
@@ -79,8 +106,6 @@ pub fn run() {
         .on_window_event(|window, event| {
             events::handle_window_event(window, event);
         })
-        .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(invoke::get_invoke_handler())
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

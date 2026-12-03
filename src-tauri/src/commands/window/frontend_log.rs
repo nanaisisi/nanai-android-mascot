@@ -5,13 +5,19 @@ pub async fn log_from_frontend(message: String, level: Option<String>) -> Result
     let lvl = level.unwrap_or_else(|| "info".to_string());
     match lvl.to_lowercase().as_str() {
         "error" => {
-            eprintln!("🌐 [Frontend Error]: {message}");
+            log::error!("🌐 [Frontend Error]: {message}");
         }
         "warn" => {
-            eprintln!("🌐 [Frontend Warn]: {message}");
+            log::warn!("🌐 [Frontend Warn]: {message}");
+        }
+        "debug" => {
+            log::debug!("🌐 [Frontend Debug]: {message}");
+        }
+        "trace" => {
+            log::trace!("🌐 [Frontend Trace]: {message}");
         }
         _ => {
-            println!("🌐 [Frontend]: {message}");
+            log::info!("🌐 [Frontend]: {message}");
         }
     }
     Ok(())

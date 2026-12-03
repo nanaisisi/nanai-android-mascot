@@ -115,12 +115,12 @@
 
 ## 5. 推奨される段階的アクションプラン
 
-1. **フェーズ 1（即時・安全）**: 導入済みプラグインの配線整合
-   - `lib.rs` の `tauri_plugin_cli::init()` にデスクトップ限定 `#[cfg]` を付与する。
-   - `tauri-plugin-fs` / `tauri-plugin-os` について、実利用（`lib.rs` 初期化 + `capabilities` 設定）するか、不要分を依存から削除するか決定する。
-2. **フェーズ 2（短期）**: 保守コスト削減に直結する公式プラグイン移行
-   - `tauri-plugin-log` を導入し、`common/logging.rs` と `frontend_log.rs` を統合する。
-   - `tauri-plugin-deep-link` を導入し、`commands/web.rs` の URI 処理を統合する。
-   - `tauri-plugin-single-instance` の導入（`fmo.rs` の SSP 互換 Mutex との共存設計を含む）を検討する。
+1. **フェーズ 1（即時・安全）**: 導入済みプラグインの配線整合（**実施済み**）
+   - [x] `lib.rs` の `tauri_plugin_cli::init()` にデスクトップ限定 `#[cfg]` を付与する。
+   - [x] `tauri-plugin-fs` を `lib.rs` で初期化・`capabilities/default.json` へ登録し、未利用の `tauri-plugin-os` を依存から削除する。
+2. **フェーズ 2（短期）**: 保守コスト削減に直結する公式プラグイン移行（**実施済み**）
+   - [x] `tauri-plugin-log` を導入し、`common/logging.rs` と `frontend_log.rs` を統合する。
+   - [x] `tauri-plugin-deep-link` を導入し、`commands/web.rs` の URI 処理を統合する。
+   - [x] `tauri-plugin-single-instance` を導入する（`--bootunlock` 無効時のみ登録し、`fmo.rs` の SSP 互換 Mutex は維持）。
 3. **フェーズ 3（中期・Android 強化時）**: ネイティブ境界のプラグイン化
-   - `commands/android.rs` と `invoke/android_overlay_ipc.rs` を `tauri-plugin-android-overlay`（仮）等の Tauri Mobile Plugin 構造へ段階的にリファクタリングする。
+   - [ ] `commands/android.rs` と `invoke/android_overlay_ipc.rs` を `tauri-plugin-android-overlay`（仮）等の Tauri Mobile Plugin 構造へ段階的にリファクタリングする。

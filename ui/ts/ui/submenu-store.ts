@@ -23,6 +23,8 @@ export interface SubmenuStoreState {
 	plugins: PluginMenuItem[];
 	hasSyncedBalloons: boolean;
 	hasSyncedShells: boolean;
+	shellScale?: number;
+	balloonScale?: number;
 }
 
 export type SubmenuStoreListener = (state: SubmenuStoreState) => void;
@@ -43,6 +45,8 @@ function createInitialState(
 		plugins: initial?.plugins ?? [],
 		hasSyncedBalloons: initial?.hasSyncedBalloons ?? false,
 		hasSyncedShells: initial?.hasSyncedShells ?? false,
+		shellScale: initial?.shellScale,
+		balloonScale: initial?.balloonScale,
 	};
 }
 
@@ -98,6 +102,12 @@ export class SubmenuStore {
 		}
 		if (patch.plugins !== undefined) {
 			this.state.plugins = patch.plugins;
+		}
+		if (patch.shellScale !== undefined) {
+			this.state.shellScale = patch.shellScale;
+		}
+		if (patch.balloonScale !== undefined) {
+			this.state.balloonScale = patch.balloonScale;
 		}
 
 		for (const listener of this.listeners) {

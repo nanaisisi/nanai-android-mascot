@@ -201,6 +201,9 @@ export const ghostActions = {
 				String(scalePercent);
 			(app as { saveSettings?: () => void }).saveSettings?.();
 		}
+		try {
+			localStorage.setItem("nanai_shell_scale", String(scalePercent));
+		} catch (_e) {}
 		applyCharacterScaleToDom(app, scalePercent);
 		if (isOverlayWindow() && app.elements?.ghostDisplay) {
 			const fitW = Math.round(
@@ -217,8 +220,13 @@ export const ghostActions = {
 			}
 		}
 		if (isTauriAvailable()) {
-			invoke("set_character_scale", { scalePercent }).catch(() => {});
+			invoke("set_character_scale", {
+				scale_percent: scalePercent,
+				scalePercent,
+				scale: scalePercent / 100,
+			}).catch(() => {});
 		}
+		(app as { syncMenuGhosts?: () => void }).syncMenuGhosts?.();
 		app.showBalloon(`シェル倍率を ${scalePercent}% に変更しました`);
 		setTimeout(() => app.hideBalloon(), 1500);
 	},

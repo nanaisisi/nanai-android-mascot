@@ -533,6 +533,12 @@ export const setupMethods = {
 					] = String(next);
 					(app as { saveSettings?: () => void }).saveSettings?.();
 				}
+				try {
+					localStorage.setItem(
+						isBalloon ? "nanai_balloon_scale" : "nanai_shell_scale",
+						String(next),
+					);
+				} catch (_e) {}
 				void app.handleMenuAction(
 					isBalloon ? `balloon-scale-${next}` : `scale-${next}`,
 				);

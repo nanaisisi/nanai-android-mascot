@@ -159,7 +159,7 @@ mockTauriInternals.invoke = async (cmd: string, args?: TauriInvokeArgs) => {
 };
 
 // Import submenu to initialize listeners
-await import("../ui/ts/ui/submenu.js");
+await import("../ui/ts/ui/menu/submenu.js");
 
 test("submenu event handlers, Tauri sync listeners, and DOMContentLoaded init", async () => {
 	// 1. Test document mousedown
@@ -268,7 +268,7 @@ test("submenu event handlers, Tauri sync listeners, and DOMContentLoaded init", 
 
 test("computeSubmenuWindowSize and adjustSubmenuWindowSize fit content and clamp bounds", async () => {
 	const { adjustSubmenuWindowSize, computeSubmenuWindowSize } = await import(
-		"../ui/ts/ui/submenu.js"
+		"../ui/ts/ui/menu/submenu.js"
 	);
 	const origGetElementById = globalThis.document.getElementById;
 	const origInvoke = mockTauriInternals.invoke;

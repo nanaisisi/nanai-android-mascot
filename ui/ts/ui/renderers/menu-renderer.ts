@@ -3,7 +3,7 @@
  * @brief 右クリックSSP標準メニューおよび動的サブメニューの統合描画・管理を行うレンダラークラス
  */
 
-import type { MenuDispatcher } from "../menu-dispatcher.js";
+import type { MenuDispatcher } from "../menu/menu-dispatcher.js";
 import {
 	type BalloonMenuItem,
 	type DressupMenuPayload,

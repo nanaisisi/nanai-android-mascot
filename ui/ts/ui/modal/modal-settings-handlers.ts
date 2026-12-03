@@ -1,10 +1,10 @@
-import { checkAppUpdate } from "../core/app/updater.js";
+import { checkAppUpdate } from "../../core/app/updater.js";
 import {
 	clearScriptLogs,
 	getScriptLogs,
 	type ScriptLogKind,
 	subscribeScriptLogs,
-} from "../core/diagnostics/script-log.js";
+} from "../../core/diagnostics/script-log.js";
 import {
 	confirmAppDialog,
 	copyTextToClipboard,
@@ -13,24 +13,24 @@ import {
 	isTauriAvailable,
 	restartApplication,
 	saveTextFileWithDialog,
-} from "../core/tauri-helper.js";
+} from "../../core/tauri-helper.js";
 import {
 	getSurfaceDisplayName,
 	getVisibleSurfaceTableGroups,
 	isPartsSurfaceName,
 	isSurfaceAllowedByTable,
 	type RawShellManifest,
-} from "../surface/shell-manifest.js";
+} from "../../surface/shell-manifest.js";
+import type {
+	AppModalTarget,
+	ModalManagerHost,
+} from "../templates/modal-types.js";
 import {
 	escapeHtml,
 	renderComplianceReportHtml,
 	runAllUiComplianceProbes,
 	wireManualCheckProgress,
 } from "./spec-compliance-runner.js";
-import type {
-	AppModalTarget,
-	ModalManagerHost,
-} from "./templates/modal-types.js";
 
 /**
  * 設定・プラグイン・デバッグ用のモーダルハンドラ

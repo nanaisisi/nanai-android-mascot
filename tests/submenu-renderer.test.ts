@@ -47,7 +47,7 @@ globalThis.document = {
 } as unknown as Document;
 
 const { renderSubmenuContent } = await import(
-	"../ui/ts/ui/submenu-renderer.js"
+	"../ui/ts/ui/menu/submenu-renderer.js"
 );
 
 test("renderSubmenuContent covers all submenu types (ghost, shell, dressup, balloon, recent)", () => {

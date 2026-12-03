@@ -4,7 +4,7 @@ import {
 	filterThirdPartyPackages,
 	getThirdPartyLicenseText,
 	getThirdPartyPackageCount,
-} from "../ui/ts/ui/modal-license.js";
+} from "../ui/ts/ui/modal/modal-license.js";
 import { docTemplates } from "../ui/ts/ui/templates/doc-templates.js";
 
 describe("License display UI", () => {

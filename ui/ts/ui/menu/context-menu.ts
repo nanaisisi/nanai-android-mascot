@@ -4,7 +4,7 @@ import {
 	isNativeMultiWindow,
 	isOverlayIpcAvailable,
 	isTauriAvailable,
-} from "../core/tauri-helper.js";
+} from "../../core/tauri-helper.js";
 import { InlineSubmenuController } from "./context-menu-inline-submenu.js";
 import { handleMenuKeydown } from "./context-menu-keyboard.js";
 import { setupContextMenuSync } from "./context-menu-sync.js";

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { handleMenuActionImpl } from "../ui/ts/core/actions/menu-action-dispatcher.js";
-import { ModalManager } from "../ui/ts/ui/modal.js";
+import { ModalManager } from "../ui/ts/ui/modal/modal.js";
 
 function createMockDom() {
 	const elements = new Map<string, Record<string, unknown>>();

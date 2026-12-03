@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import type { ModalManager } from "../ui/ts/ui/modal.js";
+import type { ModalManager } from "../ui/ts/ui/modal/modal.js";
 
 interface MockSettingsElement {
 	value: string;
@@ -88,7 +88,7 @@ globalThis.document = {
 } as unknown as Document;
 
 const { ModalSettingsHandlers } = await import(
-	"../ui/ts/ui/modal-settings-handlers.js"
+	"../ui/ts/ui/modal/modal-settings-handlers.js"
 );
 
 test("ModalSettingsHandlers covers settings, plugins, and debug listeners", async () => {

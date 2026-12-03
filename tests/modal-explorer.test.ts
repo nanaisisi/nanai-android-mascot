@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import type { AppModalTarget, ModalManager } from "../ui/ts/ui/modal.js";
+import type { AppModalTarget, ModalManager } from "../ui/ts/ui/modal/modal.js";
 
 interface MockExplorerRow {
 	className: string;
@@ -52,7 +52,7 @@ globalThis.document = {
 } as unknown as Document;
 
 const { setupExplorerListeners } = await import(
-	"../ui/ts/ui/modal-explorer.js"
+	"../ui/ts/ui/modal/modal-explorer.js"
 );
 
 test("setupExplorerListeners covers load, render, filtering, sorting, and user actions", async () => {

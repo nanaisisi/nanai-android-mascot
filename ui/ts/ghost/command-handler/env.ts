@@ -198,28 +198,96 @@ export function expandSakuraScriptEnv(
 					if (key.startsWith("system.os.")) {
 						const osInfo = getCachedOsInfo();
 						const sub = key.slice("system.os.".length);
-						const defaultType = isAndroidMobile()
-							? "Android"
-							: isWindowsDesktop()
-								? "Windows"
-								: "Linux";
-						if (sub === "type") {
-							if (osInfo?.platform === "android") return "Android";
-							if (osInfo?.platform === "windows") return "Windows";
-							if (osInfo?.platform === "macos") return "MacOS";
-							if (osInfo?.osType) return osInfo.osType;
-							return defaultType;
+						const resolveType = () => {
+							switch (osInfo?.platform) {
+								case "windows":
+									return "Windows";
+								case "android":
+									return "Android";
+								case "macos":
+									return "MacOS";
+								case "ios":
+									return "iOS";
+								case "freebsd":
+									return "FreeBSD";
+								case "openbsd":
+									return "OpenBSD";
+								case "netbsd":
+									return "NetBSD";
+								case "dragonfly":
+									return "DragonFly";
+								case "solaris":
+									return "Solaris";
+								case "illumos":
+									return "illumos";
+								case "haiku":
+									return "Haiku";
+								case "linux":
+									return "Linux";
+								default:
+									if (osInfo?.osType) return osInfo.osType;
+									if (isAndroidMobile()) return "Android";
+									if (isWindowsDesktop()) return "Windows";
+									if (typeof navigator !== "undefined" && navigator.userAgent) {
+										if (/FreeBSD/i.test(navigator.userAgent)) return "FreeBSD";
+										if (/OpenBSD/i.test(navigator.userAgent)) return "OpenBSD";
+										if (/NetBSD/i.test(navigator.userAgent)) return "NetBSD";
+										if (/Mac OS X|Macintosh/i.test(navigator.userAgent))
+											return "MacOS";
+										if (/iPhone|iPad|iPod/i.test(navigator.userAgent))
+											return "iOS";
+									}
+									return "Linux";
+							}
+						};
+						const osTypeName = resolveType();
+						const loc =
+							osInfo?.locale ||
+							(typeof navigator !== "undefined" && navigator.language) ||
+							"ja-JP";
+						switch (sub) {
+							case "type":
+								return osTypeName;
+							case "name":
+								return osInfo?.version
+									? `${osTypeName} ${osInfo.version}`
+									: osTypeName;
+							case "version":
+								return osInfo?.version ?? "";
+							case "build": {
+								const parts = (osInfo?.version ?? "").split(".");
+								return parts.length >= 3 ? parts[2] : "";
+							}
+							case "arch": {
+								const arch = osInfo?.arch ?? "";
+								if (arch === "x86_64") return "x64";
+								if (arch === "aarch64") return "arm64";
+								return arch || "x64";
+							}
+							case "locale":
+								return loc;
+							case "locale.language":
+								return loc.split(/[-_]/)[0] || "ja";
+							case "locale.country":
+								return loc.split(/[-_]/)[1] || "JP";
+							case "parenttype":
+							case "parentname":
+								return "";
+							case "timezone.offset":
+								return String(new Date().getTimezoneOffset());
+							case "dst":
+								return "0";
+							case "unixtime":
+								return String(Math.floor(Date.now() / 1000));
+							case "timeshift":
+							case "uptime":
+							case "idletime":
+								return "0";
+							case "dnd.mode":
+								return "none";
+							default:
+								return osInfo?.platform || osTypeName;
 						}
-						if (sub === "version") return osInfo?.version ?? "";
-						if (sub === "arch") {
-							const arch = osInfo?.arch ?? "";
-							if (arch === "x86_64") return "x64";
-							if (arch === "aarch64") return "arm64";
-							return arch || "x64";
-						}
-						return osInfo?.version
-							? `${osInfo.platform === "android" ? "Android" : osInfo.platform === "windows" ? "Windows" : osInfo.osType || defaultType} ${osInfo.version}`
-							: defaultType;
 					}
 					if (key.startsWith("system.cpu.")) return "x86_64";
 					if (key.startsWith("system.memory.")) return "1024";

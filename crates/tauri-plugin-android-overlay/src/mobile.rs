@@ -79,4 +79,137 @@ impl<R: Runtime> AndroidOverlay<R> {
         )?;
         Ok((width, height))
     }
+
+    pub fn show_menu(&self, x: f64, y: f64, scope: i32) -> Result<()> {
+        self.0
+            .run_mobile_plugin::<serde_json::Value>("showMenu", ShowMenuRequest { x, y, scope })?;
+        Ok(())
+    }
+
+    pub fn hide_menu(&self) -> Result<()> {
+        self.0
+            .run_mobile_plugin::<serde_json::Value>("hideMenu", ())?;
+        Ok(())
+    }
+
+    pub fn resize_menu(&self, width: f64, height: f64) -> Result<()> {
+        self.0.run_mobile_plugin::<serde_json::Value>(
+            "resizeMenu",
+            ResizePopupRequest { width, height },
+        )?;
+        Ok(())
+    }
+
+    pub fn show_submenu(
+        &self,
+        menu_type: &str,
+        x: f64,
+        y: f64,
+        width: f64,
+        height: f64,
+    ) -> Result<()> {
+        self.0.run_mobile_plugin::<serde_json::Value>(
+            "showSubmenu",
+            ShowSubmenuRequest {
+                menu_type: menu_type.to_string(),
+                x,
+                y,
+                width,
+                height,
+            },
+        )?;
+        Ok(())
+    }
+
+    pub fn hide_submenu(&self) -> Result<()> {
+        self.0
+            .run_mobile_plugin::<serde_json::Value>("hideSubmenu", ())?;
+        Ok(())
+    }
+
+    pub fn resize_submenu(&self, width: f64, height: f64) -> Result<()> {
+        self.0.run_mobile_plugin::<serde_json::Value>(
+            "resizeSubmenu",
+            ResizePopupRequest { width, height },
+        )?;
+        Ok(())
+    }
+
+    pub fn hide_overlay(&self) -> Result<()> {
+        self.0
+            .run_mobile_plugin::<serde_json::Value>("hideOverlay", ())?;
+        Ok(())
+    }
+
+    pub fn stop_and_exit(&self) -> Result<()> {
+        self.0
+            .run_mobile_plugin::<serde_json::Value>("stopAndExit", ())?;
+        Ok(())
+    }
+
+    pub fn show_balloon(
+        &self,
+        scope_id: i32,
+        payload_json: &str,
+        width: f64,
+        height: f64,
+    ) -> Result<()> {
+        self.0.run_mobile_plugin::<serde_json::Value>(
+            "showBalloon",
+            ShowBalloonRequest {
+                scope_id,
+                payload_json: payload_json.to_string(),
+                width,
+                height,
+            },
+        )?;
+        Ok(())
+    }
+
+    pub fn hide_balloon(&self, scope_id: i32) -> Result<()> {
+        self.0
+            .run_mobile_plugin::<serde_json::Value>("hideBalloon", ScopeRequest { scope_id })?;
+        Ok(())
+    }
+
+    pub fn resize_balloon(&self, scope_id: i32, width: f64, height: f64) -> Result<()> {
+        self.0.run_mobile_plugin::<serde_json::Value>(
+            "resizeBalloon",
+            ScopeSizeRequest {
+                scope_id,
+                width,
+                height,
+            },
+        )?;
+        Ok(())
+    }
+
+    pub fn show_subchar(&self, scope_id: i32, width: f64, height: f64) -> Result<()> {
+        self.0.run_mobile_plugin::<serde_json::Value>(
+            "showSubchar",
+            ScopeSizeRequest {
+                scope_id,
+                width,
+                height,
+            },
+        )?;
+        Ok(())
+    }
+
+    pub fn hide_subchar(&self, scope_id: i32) -> Result<()> {
+        self.0
+            .run_mobile_plugin::<serde_json::Value>("hideSubchar", ScopeRequest { scope_id })?;
+        Ok(())
+    }
+
+    pub fn dispatch_overlay_event(&self, event_name: &str, payload_json: &str) -> Result<()> {
+        self.0.run_mobile_plugin::<serde_json::Value>(
+            "dispatchOverlayEvent",
+            DispatchOverlayEventRequest {
+                event_name: event_name.to_string(),
+                payload_json: payload_json.to_string(),
+            },
+        )?;
+        Ok(())
+    }
 }

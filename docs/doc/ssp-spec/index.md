@@ -20,6 +20,7 @@
 | [explorer](./external-specs/explorer/index.md) | エクスプローラ機能仕様 |
 | [local-reference-and-test-spec](./external-specs/local-reference-and-test-spec/index.md) | ローカル外部仕様・試験環境（`local/`）連携仕様 |
 | [menu-bitmap](./external-specs/menu-bitmap/index.md) | オーナードローメニュー・背景画像仕様 |
+| [startup-options](./external-specs/startup-options/index.md) | `nam` 起動オプション仕様 (`option.md` 互換) |
 | [window-snap](./external-specs/window-snap/index.md) | ウィンドウ・スナップ機能および位置リセット仕様 |
 
 ---

@@ -854,6 +854,10 @@ export const setupMethods = {
 				scaleApp as unknown as import("../../../main.js").NanaiAndroidMascotApp,
 				scalePercent,
 			);
+			const shellValEl = document.getElementById?.("android-shell-scale-value");
+			if (shellValEl) {
+				shellValEl.textContent = `${scalePercent}%`;
+			}
 			if (isOverlayWindow() && scaleApp.elements?.ghostDisplay) {
 				const fitW = Math.round(
 					Number.parseFloat(scaleApp.elements.ghostDisplay.style.width) || 180,
@@ -873,7 +877,14 @@ export const setupMethods = {
 		await listen("balloon-scale-changed", (event: unknown) => {
 			const payload = (
 				event as {
-					payload?: { userScale?: unknown; scale?: unknown } | number;
+					payload?:
+						| {
+								userScale?: unknown;
+								scale?: unknown;
+								dpiScale?: unknown;
+								finalScale?: unknown;
+						  }
+						| number;
 				}
 			)?.payload;
 			const raw =
@@ -882,9 +893,12 @@ export const setupMethods = {
 					: payload;
 			if (typeof raw !== "number" || !Number.isFinite(raw) || raw <= 0) return;
 			const pct = Math.round(raw > 10 ? raw : raw * 100);
+			const scaleFactor = pct / 100;
 			const scaleApp = app as SetupAppContext & {
 				settings?: Record<string, unknown>;
 				saveSettings?: () => void;
+				balloonUserScale?: number;
+				balloonThemeManager?: { userScale?: number; dpiScale?: number };
 			};
 			if (
 				scaleApp.settings &&
@@ -896,6 +910,36 @@ export const setupMethods = {
 			try {
 				localStorage.setItem("nanai_balloon_scale", String(pct));
 			} catch (_e) {}
+			if (scaleApp.balloonThemeManager) {
+				scaleApp.balloonThemeManager.userScale = scaleFactor;
+			}
+			scaleApp.balloonUserScale = scaleFactor;
+			const finalScale =
+				typeof payload === "object" &&
+				payload !== null &&
+				typeof payload.finalScale === "number" &&
+				Number.isFinite(payload.finalScale)
+					? payload.finalScale
+					: +(
+							scaleFactor * (scaleApp.balloonThemeManager?.dpiScale || 1)
+						).toFixed(4);
+			if (typeof document !== "undefined") {
+				document.documentElement?.style?.setProperty?.(
+					"--balloon-user-scale",
+					String(scaleFactor),
+				);
+				document.querySelectorAll?.(".balloon")?.forEach?.((el) => {
+					const bEl = el as HTMLElement;
+					bEl.style.transform = finalScale !== 1 ? `scale(${finalScale})` : "";
+					bEl.style.transformOrigin = "top left";
+				});
+				const balloonValEl = document.getElementById?.(
+					"android-balloon-scale-value",
+				);
+				if (balloonValEl) {
+					balloonValEl.textContent = `${pct}%`;
+				}
+			}
 		});
 
 		await listen("balloon-clicked", (event: unknown) => {

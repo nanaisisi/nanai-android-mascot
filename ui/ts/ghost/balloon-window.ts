@@ -31,7 +31,7 @@ let appliedSide: BalloonSide = "auto";
 let currentSide: BalloonSide = "auto";
 let applyingKey: string | null = null;
 let currentDpiScale = 1;
-let currentUserScale = (() => {
+function readSavedBalloonScale(): number {
 	try {
 		const rawScale = localStorage.getItem("nanai_balloon_scale");
 		if (rawScale) {
@@ -52,7 +52,8 @@ let currentUserScale = (() => {
 		}
 	} catch (_e) {}
 	return 1;
-})();
+}
+let currentUserScale = readSavedBalloonScale();
 let _isBalloonDontMove = false;
 
 function isValidBalloonSide(side: unknown): side is BalloonSide {
@@ -710,6 +711,19 @@ export function initBalloonWindow() {
 					currentDpiScale,
 				);
 			}
+		}
+	});
+
+	void listen("overlay-sync-scale", () => {
+		currentUserScale = readSavedBalloonScale();
+		if (balloonBox) {
+			applyFittedOverlayBalloonScale(balloonBox);
+			resizeBalloonWindowForScale(
+				balloonBox,
+				scopeId,
+				currentUserScale,
+				currentDpiScale,
+			);
 		}
 	});
 

@@ -125,6 +125,14 @@ export function applyBalloonScale(
 			dpiScale,
 			finalScale,
 		});
+		void invoke("set_balloon_scale", {
+			user_scale: scale,
+			userScale: scale,
+			dpi_scale: dpiScale,
+			dpiScale,
+			final_scale: finalScale,
+			finalScale,
+		}).catch(() => {});
 	}
 
 	// UKADOC準拠: OnBalloonScaling SHIORIイベント送信

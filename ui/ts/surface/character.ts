@@ -306,7 +306,7 @@ function initCharacterWindow() {
 	let pollTimer: unknown = null;
 
 	let currentImageToken = 0;
-	let currentScale = (() => {
+	const readSavedCharacterScale = (): number => {
 		try {
 			const raw = localStorage.getItem("nanai-android-mascot-settings");
 			if (raw) {
@@ -325,7 +325,8 @@ function initCharacterWindow() {
 			}
 		} catch (_e) {}
 		return 1.0;
-	})();
+	};
+	let currentScale = readSavedCharacterScale();
 	let lastNaturalWidth = 0;
 	let lastNaturalHeight = 0;
 	let lastSyncedWidth = 0;
@@ -592,6 +593,15 @@ function initCharacterWindow() {
 			}
 			if (nextScale === null || nextScale <= 0) return;
 			currentScale = Math.min(5.0, Math.max(0.2, nextScale));
+			if (lastNaturalWidth > 0 && lastNaturalHeight > 0) {
+				syncCharacterWindowSize(lastNaturalWidth, lastNaturalHeight);
+			} else {
+				renderSubcharCollisionCanvas();
+			}
+		});
+
+		void listen("overlay-sync-scale", () => {
+			currentScale = readSavedCharacterScale();
 			if (lastNaturalWidth > 0 && lastNaturalHeight > 0) {
 				syncCharacterWindowSize(lastNaturalWidth, lastNaturalHeight);
 			} else {

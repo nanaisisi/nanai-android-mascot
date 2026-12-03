@@ -246,31 +246,54 @@ export const settingsMethods = {
 		const balloonScaleVal =
 			(app.settings?.balloonScale as string | number) ?? "100";
 		const balloonPercent = parseInt(String(balloonScaleVal), 10) || 100;
-		const applyBalloonScale = (el: HTMLElement | null | undefined) => {
-			if (!el?.style) return;
-			const hasCenterTranslate = el.style.transform?.includes(
-				"translate(-50%, -50%)",
-			);
-			const parts: string[] = [];
-			if (hasCenterTranslate) parts.push("translate(-50%, -50%)");
-			if (balloonPercent !== 100) parts.push(`scale(${balloonPercent / 100})`);
-			el.style.transform = parts.join(" ");
-			el.style.transformOrigin = "center center";
-		};
-		const balloonTargets = new Set<HTMLElement>();
-		if (app.elements?.balloonDisplay) {
-			balloonTargets.add(app.elements.balloonDisplay);
+		const balloonUserScale = Math.max(0.1, Math.min(5.0, balloonPercent / 100));
+		const btm = (
+			app as unknown as {
+				balloonThemeManager?: { userScale?: number; dpiScale?: number };
+			}
+		).balloonThemeManager;
+		if (btm) {
+			btm.userScale = balloonUserScale;
 		}
-		if (app.elements?.keroBalloonDisplay) {
-			balloonTargets.add(app.elements.keroBalloonDisplay);
-		}
+		app.balloonUserScale = balloonUserScale;
+		const balloonDpiScale = btm?.dpiScale || app.balloonDpiScale || 1;
+		const finalBalloonScale = +(balloonUserScale * balloonDpiScale).toFixed(4);
 		if (typeof document !== "undefined") {
+			document.documentElement?.style?.setProperty?.(
+				"--balloon-user-scale",
+				String(balloonUserScale),
+			);
+			const clearOuterScale = (el: HTMLElement | null | undefined) => {
+				if (!el?.style?.transform) return;
+				if (el.style.transform.includes("scale(")) {
+					el.style.transform = el.style.transform.includes(
+						"translate(-50%, -50%)",
+					)
+						? "translate(-50%, -50%)"
+						: "";
+				}
+			};
+			clearOuterScale(app.elements?.balloonDisplay);
+			clearOuterScale(app.elements?.keroBalloonDisplay);
 			document.querySelectorAll?.(".balloon-display")?.forEach?.((el) => {
-				balloonTargets.add(el as HTMLElement);
+				clearOuterScale(el as HTMLElement);
 			});
-		}
-		for (const el of balloonTargets) {
-			applyBalloonScale(el);
+			document.querySelectorAll?.(".balloon")?.forEach?.((el) => {
+				const bEl = el as HTMLElement;
+				bEl.style.transform =
+					finalBalloonScale !== 1 ? `scale(${finalBalloonScale})` : "";
+				bEl.style.transformOrigin = "top left";
+			});
+			const shellValEl = document.getElementById?.("android-shell-scale-value");
+			if (shellValEl) {
+				shellValEl.textContent = `${scalePercent}%`;
+			}
+			const balloonValEl = document.getElementById?.(
+				"android-balloon-scale-value",
+			);
+			if (balloonValEl) {
+				balloonValEl.textContent = `${balloonPercent}%`;
+			}
 		}
 
 		app.applyBalloonTheme?.();

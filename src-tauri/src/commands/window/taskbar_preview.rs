@@ -76,9 +76,14 @@ pub(crate) fn compact_rects_for_thumbnail(
         }
         if !r.visible && r.x == 0 && r.y == 0 {
             let mut adjusted = r;
-            adjusted.x = fallback_anchor.x - r.width - max_gap;
+            adjusted.width = r.width.min(64);
+            adjusted.x = fallback_anchor.x - adjusted.width - max_gap;
             adjusted.y = fallback_anchor.y;
             fallback_anchor = adjusted;
+            placed.push(adjusted);
+        } else if !r.visible {
+            let mut adjusted = r;
+            adjusted.width = r.width.min(64);
             placed.push(adjusted);
         } else {
             placed.push(r);
@@ -137,11 +142,13 @@ mod win32 {
     use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
     type BOOL = i32;
     use windows_sys::Win32::Graphics::Gdi::{
-        BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CreateCompatibleBitmap, CreateCompatibleDC,
-        CreateDIBSection, DIB_RGB_COLORS, DeleteDC, DeleteObject, GetDC, HBITMAP, HDC, ReleaseDC,
-        SRCCOPY, SelectObject, SetStretchBltMode, StretchBlt,
+        BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CreateCompatibleDC, CreateDIBSection, DIB_RGB_COLORS,
+        DeleteDC, DeleteObject, GetDC, HBITMAP, HDC, ReleaseDC, SelectObject,
     };
     use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
+    use windows_sys::Win32::System::Registry::{
+        HKEY, HKEY_CURRENT_USER, KEY_READ, REG_DWORD, RegCloseKey, RegOpenKeyExW, RegQueryValueExW,
+    };
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         CallWindowProcW, GWLP_WNDPROC, SetWindowLongPtrW, WNDPROC,
     };
@@ -152,7 +159,6 @@ mod win32 {
     const WM_DWMSENDICONICTHUMBNAIL: u32 = 0x0323;
     const WM_DWMSENDICONICLIVEPREVIEWBITMAP: u32 = 0x0326;
     const PW_RENDERFULLCONTENT: u32 = 0x00000002;
-    const HALFTONE: i32 = 4;
 
     type FnDwmSetWindowAttribute = unsafe extern "system" fn(HWND, u32, *const c_void, u32) -> i32;
     type FnDwmSetIconicThumbnail = unsafe extern "system" fn(HWND, HBITMAP, u32) -> i32;
@@ -163,6 +169,118 @@ mod win32 {
     #[link(name = "user32")]
     unsafe extern "system" {
         fn PrintWindow(hwnd: HWND, hdc_blt: HDC, n_flags: u32) -> BOOL;
+    }
+
+    /// Windows タスクバーのテーマ（ライト / ダーク）を判定し、背景と反対になる区切り線色 (Premultiplied ARGB) を返す。
+    fn separator_line_premultiplied_argb() -> u32 {
+        let mut is_light = false;
+        let subkey: Vec<u16> =
+            "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\0"
+                .encode_utf16()
+                .collect();
+        let val_name: Vec<u16> = "SystemUsesLightTheme\0".encode_utf16().collect();
+        let mut hkey: HKEY = std::ptr::null_mut();
+        if unsafe { RegOpenKeyExW(HKEY_CURRENT_USER, subkey.as_ptr(), 0, KEY_READ, &mut hkey) } == 0
+        {
+            let mut val: u32 = 0;
+            let mut val_type: u32 = 0;
+            let mut val_size: u32 = std::mem::size_of::<u32>() as u32;
+            let status = unsafe {
+                RegQueryValueExW(
+                    hkey,
+                    val_name.as_ptr(),
+                    std::ptr::null(),
+                    &mut val_type,
+                    (&raw mut val).cast(),
+                    &mut val_size,
+                )
+            };
+            unsafe { RegCloseKey(hkey) };
+            if status == 0 && val_type == REG_DWORD {
+                is_light = val != 0;
+            }
+        }
+        if is_light {
+            // ライト背景に対して半透明の黒系
+            0x6E00_0000
+        } else {
+            // ダーク背景に対して半透明の白系 (alpha=0x6E, R=G=B=0x6E)
+            0x6E6E_6E6E
+        }
+    }
+
+    /// WebView2 の `PrintWindow` が透明領域を不透明な黒 (`RGB ≈ 0`) で埋めた場合、
+    /// 外周から連結する黒背景ピクセルのみを透明 (`0`) へ戻す（キャラ内部の黒線画は保護）。
+    fn strip_outer_black_background(pixels: &mut [u32], w: i32, h: i32) {
+        let is_bg_black = |px: u32| -> bool {
+            let a = (px >> 24) & 0xFF;
+            if a == 0 {
+                return true;
+            }
+            let r = (px >> 16) & 0xFF;
+            let g = (px >> 8) & 0xFF;
+            let b = px & 0xFF;
+            r <= 12 && g <= 12 && b <= 12
+        };
+
+        let w_us = w as usize;
+        let h_us = h as usize;
+        if w_us == 0 || h_us == 0 {
+            return;
+        }
+        let mut visited = vec![false; w_us * h_us];
+        let mut stack = Vec::with_capacity(w_us * 2 + h_us * 2);
+
+        for x in 0..w_us {
+            for y in [0, h_us - 1] {
+                let idx = y * w_us + x;
+                if !visited[idx] && is_bg_black(pixels[idx]) {
+                    visited[idx] = true;
+                    stack.push((x, y));
+                }
+            }
+        }
+        for y in 0..h_us {
+            for x in [0, w_us - 1] {
+                let idx = y * w_us + x;
+                if !visited[idx] && is_bg_black(pixels[idx]) {
+                    visited[idx] = true;
+                    stack.push((x, y));
+                }
+            }
+        }
+
+        while let Some((cx, cy)) = stack.pop() {
+            pixels[cy * w_us + cx] = 0;
+            if cx > 0 {
+                let ni = cy * w_us + (cx - 1);
+                if !visited[ni] && is_bg_black(pixels[ni]) {
+                    visited[ni] = true;
+                    stack.push((cx - 1, cy));
+                }
+            }
+            if cx + 1 < w_us {
+                let ni = cy * w_us + (cx + 1);
+                if !visited[ni] && is_bg_black(pixels[ni]) {
+                    visited[ni] = true;
+                    stack.push((cx + 1, cy));
+                }
+            }
+            if cy > 0 {
+                let ni = (cy - 1) * w_us + cx;
+                if !visited[ni] && is_bg_black(pixels[ni]) {
+                    visited[ni] = true;
+                    stack.push((cx, cy - 1));
+                }
+            }
+            if cy + 1 < h_us {
+                let ni = (cy + 1) * w_us + cx;
+                if !visited[ni] && is_bg_black(pixels[ni]) {
+                    visited[ni] = true;
+                    stack.push((cx, cy + 1));
+                }
+            }
+        }
     }
 
     struct DwmApi {
@@ -242,23 +360,177 @@ mod win32 {
         list
     }
 
+    struct CapturedScope {
+        rect: ScopePreviewRect,
+        src_dc: HDC,
+        src_bmp: HBITMAP,
+        old_bmp: *mut c_void,
+        bits: *mut u32,
+        src_w: i32,
+        crop_x: i32,
+        crop_y: i32,
+        crop_w: i32,
+        crop_h: i32,
+    }
+
+    unsafe fn capture_scope_cropped(
+        screen_dc: HDC,
+        rect: ScopePreviewRect,
+        hwnd: HWND,
+    ) -> Option<CapturedScope> {
+        let w = rect.width.max(1);
+        let h = rect.height.max(1);
+        let src_dc = unsafe { CreateCompatibleDC(screen_dc) };
+        if src_dc.is_null() {
+            return None;
+        }
+        let bmi = BITMAPINFO {
+            bmiHeader: BITMAPINFOHEADER {
+                biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+                biWidth: w,
+                biHeight: -h,
+                biPlanes: 1,
+                biBitCount: 32,
+                biCompression: BI_RGB,
+                biSizeImage: 0,
+                biXPelsPerMeter: 0,
+                biYPelsPerMeter: 0,
+                biClrUsed: 0,
+                biClrImportant: 0,
+            },
+            bmiColors: [Default::default(); 1],
+        };
+        let mut bits: *mut c_void = std::ptr::null_mut();
+        let src_bmp = unsafe {
+            CreateDIBSection(
+                src_dc,
+                &bmi,
+                DIB_RGB_COLORS,
+                &mut bits,
+                std::ptr::null_mut(),
+                0,
+            )
+        };
+        if src_bmp.is_null() || bits.is_null() {
+            if !src_bmp.is_null() {
+                unsafe { DeleteObject(src_bmp) };
+            }
+            unsafe { DeleteDC(src_dc) };
+            return None;
+        }
+        let old_bmp = unsafe { SelectObject(src_dc, src_bmp) };
+        let ok = unsafe { PrintWindow(hwnd, src_dc, PW_RENDERFULLCONTENT) };
+        if ok == 0 {
+            unsafe {
+                SelectObject(src_dc, old_bmp);
+                DeleteObject(src_bmp);
+                DeleteDC(src_dc);
+            }
+            return None;
+        }
+
+        // WebView2 の透明領域が黒で埋まった場合の外周黒背景を除去してからバウンディングボックスを検出
+        let pixel_count = (w as usize) * (h as usize);
+        let pixels = unsafe { std::slice::from_raw_parts_mut(bits.cast::<u32>(), pixel_count) };
+        strip_outer_black_background(pixels, w, h);
+        let mut min_x = w;
+        let mut min_y = h;
+        let mut max_x = -1_i32;
+        let mut max_y = -1_i32;
+        for y in 0..h {
+            let row = (y as usize) * (w as usize);
+            for x in 0..w {
+                if pixels[row + (x as usize)] != 0 {
+                    min_x = min_x.min(x);
+                    min_y = min_y.min(y);
+                    max_x = max_x.max(x);
+                    max_y = max_y.max(y);
+                }
+            }
+        }
+
+        let (crop_x, crop_y, crop_w, crop_h) = if max_x >= min_x && max_y >= min_y {
+            (
+                min_x,
+                min_y,
+                (max_x - min_x + 1).max(1),
+                (max_y - min_y + 1).max(1),
+            )
+        } else {
+            (0, 0, w, h)
+        };
+
+        let mut cropped_rect = rect;
+        cropped_rect.x = rect.x + crop_x;
+        cropped_rect.y = rect.y + crop_y;
+        cropped_rect.width = crop_w;
+        cropped_rect.height = crop_h;
+
+        Some(CapturedScope {
+            rect: cropped_rect,
+            src_dc,
+            src_bmp,
+            old_bmp,
+            bits: bits.cast::<u32>(),
+            src_w: w,
+            crop_x,
+            crop_y,
+            crop_w,
+            crop_h,
+        })
+    }
+
     unsafe fn render_combined_bitmap(
         app_handle: &tauri::AppHandle,
         max_w: i32,
         max_h: i32,
     ) -> Option<HBITMAP> {
         let items = collect_scope_rects(app_handle);
-        let raw_rects: Vec<ScopePreviewRect> = items.iter().map(|(r, _)| *r).collect();
-        let compacted = compact_rects_for_thumbnail(&raw_rects, 16);
-        let bounds = compute_combined_preview_bounds(&compacted)?;
-        let (out_w, out_h, scale) = fit_bounds_to_thumbnail(bounds, max_w, max_h);
-
         let screen_dc = unsafe { GetDC(std::ptr::null_mut()) };
         if screen_dc.is_null() {
             return None;
         }
+
+        let mut captured: HashMap<i32, CapturedScope> = HashMap::new();
+        let mut raw_rects: Vec<ScopePreviewRect> = Vec::with_capacity(items.len());
+        for (rect, maybe_hwnd) in items {
+            if rect.visible
+                && let Some(child_hwnd) = maybe_hwnd
+                && let Some(cap) = unsafe { capture_scope_cropped(screen_dc, rect, child_hwnd) }
+            {
+                raw_rects.push(cap.rect);
+                captured.insert(rect.scope_id, cap);
+            } else {
+                raw_rects.push(rect);
+            }
+        }
+
+        let compacted = compact_rects_for_thumbnail(&raw_rects, 16);
+        let Some(bounds) = compute_combined_preview_bounds(&compacted) else {
+            for (_, cap) in captured {
+                unsafe {
+                    SelectObject(cap.src_dc, cap.old_bmp);
+                    DeleteObject(cap.src_bmp);
+                    DeleteDC(cap.src_dc);
+                }
+            }
+            unsafe { ReleaseDC(std::ptr::null_mut(), screen_dc) };
+            return None;
+        };
+        let (out_w, out_h, scale) = fit_bounds_to_thumbnail(bounds, max_w, max_h);
+        let canvas_w = max_w.max(out_w).max(1);
+        let canvas_h = max_h.max(out_h).max(1);
+        let offset_x = (canvas_w - out_w) / 2;
+
         let dst_dc = unsafe { CreateCompatibleDC(screen_dc) };
         if dst_dc.is_null() {
+            for (_, cap) in captured {
+                unsafe {
+                    SelectObject(cap.src_dc, cap.old_bmp);
+                    DeleteObject(cap.src_bmp);
+                    DeleteDC(cap.src_dc);
+                }
+            }
             unsafe { ReleaseDC(std::ptr::null_mut(), screen_dc) };
             return None;
         }
@@ -266,8 +538,8 @@ mod win32 {
         let bmi = BITMAPINFO {
             bmiHeader: BITMAPINFOHEADER {
                 biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
-                biWidth: out_w,
-                biHeight: -out_h,
+                biWidth: canvas_w,
+                biHeight: -canvas_h,
                 biPlanes: 1,
                 biBitCount: 32,
                 biCompression: BI_RGB,
@@ -291,7 +563,17 @@ mod win32 {
                 0,
             )
         };
-        if hbitmap.is_null() {
+        if hbitmap.is_null() || bits.is_null() {
+            if !hbitmap.is_null() {
+                unsafe { DeleteObject(hbitmap) };
+            }
+            for (_, cap) in captured {
+                unsafe {
+                    SelectObject(cap.src_dc, cap.old_bmp);
+                    DeleteObject(cap.src_bmp);
+                    DeleteDC(cap.src_dc);
+                }
+            }
             unsafe {
                 DeleteDC(dst_dc);
                 ReleaseDC(std::ptr::null_mut(), screen_dc);
@@ -299,59 +581,139 @@ mod win32 {
             return None;
         }
 
-        let old_dst_bmp = unsafe { SelectObject(dst_dc, hbitmap) };
-        unsafe { SetStretchBltMode(dst_dc, HALFTONE) };
+        let dst_count = (canvas_w as usize) * (canvas_h as usize);
+        let dst_pixels = unsafe { std::slice::from_raw_parts_mut(bits.cast::<u32>(), dst_count) };
+        // 透明 (0) のまま DWM へ渡すことで OS 標準のタスクバーカード背景（ライト/ダーク）が透過適用される
+        dst_pixels.fill(0);
 
-        for rect in compacted {
+        for rect in &compacted {
             if !rect.visible {
                 continue;
             }
-            let Some(child_hwnd) = items
-                .iter()
-                .find(|(orig, _)| orig.scope_id == rect.scope_id)
-                .and_then(|(_, hwnd)| *hwnd)
-            else {
-                continue;
-            };
-            let src_dc = unsafe { CreateCompatibleDC(screen_dc) };
-            let src_bmp =
-                unsafe { CreateCompatibleBitmap(screen_dc, rect.width.max(1), rect.height.max(1)) };
-            if !src_dc.is_null() && !src_bmp.is_null() {
-                let old_src_bmp = unsafe { SelectObject(src_dc, src_bmp) };
-                let ok = unsafe { PrintWindow(child_hwnd, src_dc, PW_RENDERFULLCONTENT) };
-                if ok != 0 {
-                    let dx = ((rect.x - bounds.x) as f64 * scale).round() as i32;
-                    let dy = ((rect.y - bounds.y) as f64 * scale).round() as i32;
-                    let dw = ((rect.width as f64) * scale).round().max(1.0) as i32;
-                    let dh = ((rect.height as f64) * scale).round().max(1.0) as i32;
-                    unsafe {
-                        StretchBlt(
-                            dst_dc,
-                            dx,
-                            dy,
-                            dw,
-                            dh,
-                            src_dc,
-                            0,
-                            0,
-                            rect.width.max(1),
-                            rect.height.max(1),
-                            SRCCOPY,
-                        );
+            if let Some(cap) = captured.get(&rect.scope_id) {
+                let dx = offset_x + ((rect.x - bounds.x) as f64 * scale).round() as i32;
+                let dw = ((rect.width as f64) * scale).round().max(1.0) as i32;
+                let dh = ((rect.height as f64) * scale).round().max(1.0) as i32;
+                // キャラクターは常にサムネイル下側に固定
+                let dy = canvas_h - dh;
+
+                let src_slice = unsafe {
+                    std::slice::from_raw_parts(
+                        cap.bits,
+                        (cap.src_w as usize) * ((cap.crop_y + cap.crop_h) as usize),
+                    )
+                };
+
+                for py in 0..dh {
+                    let out_y = dy + py;
+                    if out_y < 0 || out_y >= canvas_h {
+                        continue;
+                    }
+                    let fy = cap.crop_y as f64
+                        + ((py as f64 + 0.5) * cap.crop_h as f64 / dh as f64)
+                        - 0.5;
+                    let y0 = (fy.floor() as i32).clamp(cap.crop_y, cap.crop_y + cap.crop_h - 1);
+                    let y1 = (y0 + 1).min(cap.crop_y + cap.crop_h - 1);
+                    let wy1 = (fy - y0 as f64).clamp(0.0, 1.0);
+                    let wy0 = 1.0 - wy1;
+
+                    for px in 0..dw {
+                        let out_x = dx + px;
+                        if out_x < 0 || out_x >= canvas_w {
+                            continue;
+                        }
+                        let fx = cap.crop_x as f64
+                            + ((px as f64 + 0.5) * cap.crop_w as f64 / dw as f64)
+                            - 0.5;
+                        let x0 = (fx.floor() as i32).clamp(cap.crop_x, cap.crop_x + cap.crop_w - 1);
+                        let x1 = (x0 + 1).min(cap.crop_x + cap.crop_w - 1);
+                        let wx1 = (fx - x0 as f64).clamp(0.0, 1.0);
+                        let wx0 = 1.0 - wx1;
+
+                        let p00 = src_slice[(y0 * cap.src_w + x0) as usize];
+                        let p10 = src_slice[(y0 * cap.src_w + x1) as usize];
+                        let p01 = src_slice[(y1 * cap.src_w + x0) as usize];
+                        let p11 = src_slice[(y1 * cap.src_w + x1) as usize];
+
+                        let w00 = wx0 * wy0;
+                        let w10 = wx1 * wy0;
+                        let w01 = wx0 * wy1;
+                        let w11 = wx1 * wy1;
+
+                        let ch = |shift: u32| -> u32 {
+                            let v = ((p00 >> shift) & 0xFF) as f64 * w00
+                                + ((p10 >> shift) & 0xFF) as f64 * w10
+                                + ((p01 >> shift) & 0xFF) as f64 * w01
+                                + ((p11 >> shift) & 0xFF) as f64 * w11;
+                            (v.round() as u32).min(255)
+                        };
+
+                        let a = ch(24);
+                        let r = ch(16);
+                        let g = ch(8);
+                        let b = ch(0);
+                        if a == 0 && r == 0 && g == 0 && b == 0 {
+                            continue;
+                        }
+                        let eff_a = if a == 0 { 255 } else { a };
+                        let dst_idx = (out_y * canvas_w + out_x) as usize;
+                        dst_pixels[dst_idx] = (eff_a << 24)
+                            | (r.min(eff_a) << 16)
+                            | (g.min(eff_a) << 8)
+                            | b.min(eff_a);
                     }
                 }
-                unsafe { SelectObject(src_dc, old_src_bmp) };
             }
-            if !src_bmp.is_null() {
-                unsafe { DeleteObject(src_bmp) };
+        }
+
+        // キャラクター間のセパレート線（OS 背景の反対色）を描画
+        if compacted.len() >= 2 && canvas_h > 8 {
+            let sep_color = separator_line_premultiplied_argb();
+            let pad_y = (canvas_h / 12).clamp(4, 12);
+            for pair in compacted.windows(2) {
+                let left_end = offset_x
+                    + ((pair[0].x + pair[0].width - bounds.x) as f64 * scale).round() as i32;
+                let right_start = offset_x + ((pair[1].x - bounds.x) as f64 * scale).round() as i32;
+                let sep_x = (left_end + right_start) / 2;
+                if sep_x > 0 && sep_x < canvas_w {
+                    for py in pad_y..(canvas_h - pad_y) {
+                        let idx = (py * canvas_w + sep_x) as usize;
+                        if dst_pixels[idx] == 0 {
+                            dst_pixels[idx] = sep_color;
+                        }
+                    }
+                }
             }
-            if !src_dc.is_null() {
-                unsafe { DeleteDC(src_dc) };
+        }
+
+        // キャラクター間のセパレート線（OS 背景の反対色）を描画
+        if compacted.len() >= 2 && canvas_h > 8 {
+            let sep_color = separator_line_premultiplied_argb();
+            let pad_y = (canvas_h / 12).clamp(4, 12);
+            for pair in compacted.windows(2) {
+                let left_end = offset_x + ((pair[0].x + pair[0].width - bounds.x) as f64 * scale).round() as i32;
+                let right_start = offset_x + ((pair[1].x - bounds.x) as f64 * scale).round() as i32;
+                let sep_x = (left_end + right_start) / 2;
+                if sep_x > 0 && sep_x < canvas_w {
+                    for py in pad_y..(canvas_h - pad_y) {
+                        let idx = (py * canvas_w + sep_x) as usize;
+                        if dst_pixels[idx] == 0 {
+                            dst_pixels[idx] = sep_color;
+                        }
+                    }
+                }
+            }
+        }
+
+        for (_, cap) in captured {
+            unsafe {
+                SelectObject(cap.src_dc, cap.old_bmp);
+                DeleteObject(cap.src_bmp);
+                DeleteDC(cap.src_dc);
             }
         }
 
         unsafe {
-            SelectObject(dst_dc, old_dst_bmp);
             DeleteDC(dst_dc);
             ReleaseDC(std::ptr::null_mut(), screen_dc);
         }
@@ -377,10 +739,14 @@ mod win32 {
             && let Some(app) = app_handle.as_ref()
             && let Some(api) = dwm_api()
         {
-            let max_w = ((lparam as usize) & 0xFFFF) as i32;
-            let max_h = (((lparam as usize) >> 16) & 0xFFFF) as i32;
+            // Microsoft Docs: HIWORD(lParam) = maxWidth, LOWORD(lParam) = maxHeight
+            let max_w = (((lparam as usize) >> 16) & 0xFFFF) as i32;
+            let max_h = ((lparam as usize) & 0xFFFF) as i32;
             if let Some(hbmp) = unsafe { render_combined_bitmap(app, max_w, max_h) } {
-                unsafe { (api.set_iconic_thumbnail)(hwnd, hbmp, 0) };
+                let hr = unsafe { (api.set_iconic_thumbnail)(hwnd, hbmp, 0) };
+                if hr != 0 {
+                    eprintln!("⚠️ DwmSetIconicThumbnail failed: 0x{hr:08x} ({max_w}x{max_h})");
+                }
                 unsafe { DeleteObject(hbmp) };
                 return 0;
             }

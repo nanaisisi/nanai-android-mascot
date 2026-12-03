@@ -7,8 +7,8 @@
  * - `surfaceManager.chromaKeyCache`: クロマキー処理済み Data URL（上限 64）
  * - `surfaceManager.baseCanvasCache`: 合成ベース `HTMLCanvasElement`（上限 32、退避/クリア時にサイズ 0 解放）
  */
-import { assetCache, attachLruToMap, LruMap } from "../core/asset-cache.js";
-import { invoke } from "../core/tauri-helper.js";
+import { assetCache, attachLruToMap, LruMap } from "../../core/asset-cache.js";
+import { invoke } from "../../core/tauri-helper.js";
 
 export const SURFACE_ASSET_CACHE_LIMIT = 64;
 export const CHROMA_KEY_CACHE_LIMIT = 64;

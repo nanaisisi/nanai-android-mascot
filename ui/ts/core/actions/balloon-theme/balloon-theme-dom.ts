@@ -1,4 +1,4 @@
-import { wasmBridge } from "../wasm-bridge.js";
+import { wasmBridge } from "../../wasm-bridge.js";
 import { BALLOON_CSS_VARS } from "./balloon-theme-constants.js";
 
 export interface ValidRectLayoutResult {

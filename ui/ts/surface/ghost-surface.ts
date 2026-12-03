@@ -3,7 +3,7 @@
  * @file ghost-surface.js
  * @brief サーフィスおよびキャラクター表示メソッド (GhostController mixin)
  */
-import { applyBalloonImageDimensions } from "../core/actions/balloon-theme-apply.js";
+import { applyBalloonImageDimensions } from "../core/actions/balloon-theme/balloon-theme-apply.js";
 import { applyCharacterScaleToDom } from "../core/app-settings.js";
 import { AppConfig } from "../core/config.js";
 import {
@@ -23,9 +23,9 @@ import {
 	updateCurrentGhostDisplay,
 	updateGhostCharacter,
 } from "./ghost-surface/ghost-surface-char.js";
+import { ghostSurfaceLoaderMethods } from "./ghost-surface/ghost-surface-loader.js";
 import { notifySurfaceChangeEvents } from "./ghost-surface/ghost-surface-notify.js";
 import { applySurfaceImageToDom } from "./ghost-surface-dom.js";
-import { ghostSurfaceLoaderMethods } from "./ghost-surface-loader.js";
 import { defaultSurfaceIdFallback } from "./shell-manifest.js";
 
 export {

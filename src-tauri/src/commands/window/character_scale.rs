@@ -26,7 +26,7 @@ fn resolve_character_scale_factor(
         1.0
     };
     if raw_factor.is_finite() {
-        raw_factor.clamp(0.25, 3.0)
+        raw_factor.clamp(0.2, 5.0)
     } else {
         1.0
     }
@@ -75,6 +75,47 @@ pub(crate) async fn set_character_scale(
             &payload,
         );
     }
+    Ok(())
+}
+
+/// バルーン倍率変更のアプリ画面・オーバーレイ全ウィンドウ同期コマンド
+#[tauri::command(rename_all = "snake_case")]
+#[allow(non_snake_case)]
+pub(crate) async fn set_balloon_scale(
+    app_handle: tauri::AppHandle,
+    user_scale: Option<f64>,
+    userScale: Option<f64>,
+    dpi_scale: Option<f64>,
+    dpiScale: Option<f64>,
+    final_scale: Option<f64>,
+    finalScale: Option<f64>,
+) -> Result<(), String> {
+    use tauri::Emitter;
+    let resolved_user = user_scale
+        .or(userScale)
+        .filter(|v| v.is_finite() && *v > 0.0)
+        .unwrap_or(1.0)
+        .clamp(0.1, 5.0);
+    let resolved_dpi = dpi_scale
+        .or(dpiScale)
+        .filter(|v| v.is_finite() && *v > 0.0)
+        .unwrap_or(1.0);
+    let resolved_final = final_scale
+        .or(finalScale)
+        .filter(|v| v.is_finite() && *v > 0.0)
+        .unwrap_or(resolved_user * resolved_dpi);
+    let payload = serde_json::json!({
+        "userScale": resolved_user,
+        "dpiScale": resolved_dpi,
+        "finalScale": resolved_final,
+    });
+    let _ = app_handle.emit("balloon-scale-changed", payload.clone());
+    #[cfg(target_os = "android")]
+    crate::invoke::android_overlay_ipc::emit_overlay_event(
+        &app_handle,
+        "balloon-scale-changed",
+        &payload,
+    );
     Ok(())
 }
 

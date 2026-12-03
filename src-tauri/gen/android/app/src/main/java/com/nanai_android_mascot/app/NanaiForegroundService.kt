@@ -152,6 +152,10 @@ class NanaiForegroundService : Service() {
             slot.wasVisibleBeforeHide = false
             slot.webView?.visibility = View.VISIBLE
           }
+          slot.webView?.let { evalOverlayEvent(it, "overlay-sync-scale", "{}") }
+        }
+        balloonSlots.values.forEach { slot ->
+          slot.webView?.let { evalOverlayEvent(it, "overlay-sync-scale", "{}") }
         }
       } else {
         overlayWebView?.visibility = View.GONE

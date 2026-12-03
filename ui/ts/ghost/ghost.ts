@@ -324,6 +324,7 @@ export class GhostController {
 		console.log("👻 [selectGhost] currentShell selected:", this.currentShell);
 
 		// 【フェーズ 2: シェル表示 & SHIORI 初期化のパラレル実行 (Atomic Reveal)】
+		await this.clearExtraCharacterScopes();
 		const loadId = {};
 		this._currentLoadToken = loadId;
 		const isCurrentLoad = () => this._currentLoadToken === loadId;
@@ -389,6 +390,46 @@ export class GhostController {
 			const target = history ?? policy?.effective;
 			if (target && target !== current) await this.app.setBalloonTheme(target);
 		} catch (_e) {}
+	}
+
+	async clearExtraCharacterScopes() {
+		const extraScopes = new Set<number>();
+		if (this.currentSurfaces instanceof Map) {
+			for (const scopeId of this.currentSurfaces.keys()) {
+				if (scopeId >= 2) {
+					extraScopes.add(scopeId);
+				}
+			}
+		}
+		if (
+			typeof document !== "undefined" &&
+			typeof document.querySelectorAll === "function"
+		) {
+			const slotEls = document.querySelectorAll<HTMLElement>(
+				'.character-slot[id^="char-slot-"]',
+			);
+			for (const slotEl of slotEls) {
+				const parsed = Number.parseInt(slotEl.id.replace("char-slot-", ""), 10);
+				if (Number.isFinite(parsed) && parsed >= 2) {
+					extraScopes.add(parsed);
+					slotEl.remove();
+				}
+			}
+		}
+		for (const scopeId of extraScopes) {
+			if (this.currentSurfaces instanceof Map) {
+				this.currentSurfaces.delete(scopeId);
+			}
+			this.app?.surfaceManager?.setSurfaceId?.(-1, scopeId);
+			try {
+				(
+					this.app as { hideBalloon?: (scope?: number) => unknown }
+				)?.hideBalloon?.(scopeId);
+			} catch (_e) {}
+		}
+		if (isTauriAvailable()) {
+			await invoke("hide_extra_character_windows").catch(() => {});
+		}
 	}
 
 	async selectShell(shellName: string) {

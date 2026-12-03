@@ -9,6 +9,9 @@
 		"fs:default",
 		"log:default",
 		"deep-link:default",
+		"clipboard-manager:allow-write-text",
+		"notification:default",
+		"haptics:default",
 		"core:window:default",
 		"core:window:allow-start-dragging"
 	]

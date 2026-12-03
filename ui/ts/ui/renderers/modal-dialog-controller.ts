@@ -3,6 +3,7 @@
  * @brief さくらスクリプトおよびUIからの各種ダイアログ（inputbox, passwordinput, textareabox, sliderinput, teachbox, communicatebox, 選択肢リスト）を統括管理するコントローラー
  */
 
+import { registerModalDialogControllerFactory } from "../../core/events/ui-bridge.js";
 import {
 	closeAll,
 	closeDialog,
@@ -127,3 +128,8 @@ ModalDialogController.prototype.closeDialog = closeDialog;
 ModalDialogController.prototype.createChoiceButton = createChoiceButton;
 ModalDialogController.prototype.setChoiceTimeout = setChoiceTimeout;
 ModalDialogController.prototype.closeAll = closeAll;
+
+registerModalDialogControllerFactory(
+	(options) =>
+		new ModalDialogController(options as ModalDialogControllerOptions),
+);

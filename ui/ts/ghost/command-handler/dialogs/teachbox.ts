@@ -3,12 +3,28 @@
  * @brief \![open,teachbox] および \![close,teachbox] ハンドラ
  */
 
+import { dispatchBalloonDialogCommand } from "./bridge.js";
+
 export function openTeachBox(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	params: string[] = [],
 	options: { notifyStart?: boolean } = {},
 ) {
 	const { notifyStart = true } = options;
+	if (
+		dispatchBalloonDialogCommand(handler, "openTeachBox", [
+			params,
+			handler.player?.currentScope,
+			{ notifyStart: false },
+		])
+	) {
+		if (notifyStart) {
+			handler.app.ghostController
+				?.sendShioriEvent("OnTeachStart")
+				.catch(() => {});
+		}
+		return;
+	}
 	handler.closeTeachBox();
 	if (handler.teachForm) return;
 
@@ -112,6 +128,13 @@ export function openTeachBox(
 export function closeTeachBox(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 ) {
+	if (
+		dispatchBalloonDialogCommand(handler, "closeTeachBox", [], {
+			ensureVisible: false,
+		})
+	) {
+		return;
+	}
 	if (handler.teachForm) {
 		handler.teachForm.remove();
 		handler.teachForm = null;

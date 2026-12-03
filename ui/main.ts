@@ -16,6 +16,7 @@ import "./ts/ui/balloon-context-menu.js";
 import "./ts/ui/command-palette.js";
 import "./ts/ui/dev-palette.js";
 import { ModalManager } from "./ts/ui/modal/modal.js";
+import { ModalDialogController } from "./ts/ui/renderers/modal-dialog-controller.js";
 
 registerAppFactories({
 	createGhostController: (app) =>
@@ -44,6 +45,23 @@ registerAppFactories({
 		) as unknown as ReturnType<
 			Parameters<typeof registerAppFactories>[0]["createModalManager"]
 		>,
+	createModalDialogController: (app, player) =>
+		new ModalDialogController({
+			app: app as ConstructorParameters<
+				typeof ModalDialogController
+			>[0] extends {
+				app?: infer A;
+			}
+				? A
+				: never,
+			player: player as ConstructorParameters<
+				typeof ModalDialogController
+			>[0] extends {
+				player?: infer P;
+			}
+				? P
+				: never,
+		}),
 });
 
 Object.assign(NanaiAndroidMascotApp.prototype, menuMethods);

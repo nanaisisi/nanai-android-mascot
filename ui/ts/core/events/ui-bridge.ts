@@ -56,11 +56,17 @@ type HideLoadingBannerHandler = () => Promise<void> | void;
 type CommandPaletteHandler = (req: CommandPaletteRequest) => void;
 type DevPaletteHandler = (req: DevPaletteRequest) => void;
 
+export type ModalDialogControllerFactory = (options: {
+	app?: unknown;
+	player?: unknown;
+}) => unknown;
+
 let balloonContextMenuHandler: BalloonContextMenuHandler | null = null;
 let showLoadingBannerHandler: ShowLoadingBannerHandler | null = null;
 let hideLoadingBannerHandler: HideLoadingBannerHandler | null = null;
 let commandPaletteHandler: CommandPaletteHandler | null = null;
 let devPaletteHandler: DevPaletteHandler | null = null;
+let modalDialogControllerFactory: ModalDialogControllerFactory | null = null;
 
 export function registerBalloonContextMenuHandler(
 	handler: BalloonContextMenuHandler,
@@ -92,6 +98,19 @@ export function requestCommandPalette(req: CommandPaletteRequest): void {
 
 export function requestDevPalette(req: DevPaletteRequest): void {
 	devPaletteHandler?.(req);
+}
+
+export function registerModalDialogControllerFactory(
+	factory: ModalDialogControllerFactory,
+): void {
+	modalDialogControllerFactory = factory;
+}
+
+export function createModalDialogControllerInstance(options: {
+	app?: unknown;
+	player?: unknown;
+}): unknown {
+	return modalDialogControllerFactory?.(options) ?? null;
 }
 
 export async function requestBalloonContextMenu(

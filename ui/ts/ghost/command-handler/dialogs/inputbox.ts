@@ -3,11 +3,24 @@
  * @brief \![open,inputbox] 等ハンドラ
  */
 
+import { dispatchBalloonDialogCommand } from "./bridge.js";
+
 export function openInputBox(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	params: string[],
 	isPassword: boolean = false,
 ) {
+	if (
+		dispatchBalloonDialogCommand(
+			handler,
+			isPassword ? "openPasswordInput" : "openInputBox",
+			isPassword
+				? [params, handler.player?.currentScope]
+				: [params, handler.player?.currentScope, false],
+		)
+	) {
+		return;
+	}
 	if (isPassword && handler.app?.modalDialogController?.openPasswordInput) {
 		return handler.app.modalDialogController.openPasswordInput(
 			params,
@@ -136,6 +149,14 @@ export function openTextAreaBox(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	params: string[],
 ) {
+	if (
+		dispatchBalloonDialogCommand(handler, "openTextAreaBox", [
+			params,
+			handler.player?.currentScope,
+		])
+	) {
+		return;
+	}
 	if (handler.app?.modalDialogController?.openTextAreaBox) {
 		return handler.app.modalDialogController.openTextAreaBox(
 			params,
@@ -149,6 +170,14 @@ export function openSliderInput(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	params: string[],
 ) {
+	if (
+		dispatchBalloonDialogCommand(handler, "openSliderInput", [
+			params,
+			handler.player?.currentScope,
+		])
+	) {
+		return;
+	}
 	if (handler.app?.modalDialogController?.openSliderInput) {
 		return handler.app.modalDialogController.openSliderInput(
 			params,
@@ -162,6 +191,14 @@ export function openIpInput(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	params: string[],
 ) {
+	if (
+		dispatchBalloonDialogCommand(handler, "openIpInput", [
+			params,
+			handler.player?.currentScope,
+		])
+	) {
+		return;
+	}
 	if (handler.app?.modalDialogController?.openIpInput) {
 		return handler.app.modalDialogController.openIpInput(
 			params,
@@ -175,6 +212,14 @@ export function openDateInput(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	params: string[],
 ) {
+	if (
+		dispatchBalloonDialogCommand(handler, "openDateInput", [
+			params,
+			handler.player?.currentScope,
+		])
+	) {
+		return;
+	}
 	if (handler.app?.modalDialogController?.openDateInput) {
 		return handler.app.modalDialogController.openDateInput(
 			params,
@@ -188,6 +233,14 @@ export function openTimeInput(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	params: string[],
 ) {
+	if (
+		dispatchBalloonDialogCommand(handler, "openTimeInput", [
+			params,
+			handler.player?.currentScope,
+		])
+	) {
+		return;
+	}
 	if (handler.app?.modalDialogController?.openTimeInput) {
 		return handler.app.modalDialogController.openTimeInput(
 			params,
@@ -208,6 +261,16 @@ export function closeInputBox(
 	} else {
 		notifyCancel = Boolean(paramsOrNotify);
 	}
+	if (
+		dispatchBalloonDialogCommand(
+			handler,
+			"closeInputBox",
+			[id, handler.player?.currentScope, notifyCancel],
+			{ ensureVisible: false },
+		)
+	) {
+		return;
+	}
 	if (handler.app?.modalDialogController?.closeInputBox) {
 		return handler.app.modalDialogController.closeInputBox(
 			id,
@@ -225,8 +288,18 @@ export function closeTextAreaBox(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	paramsOrNotify: unknown = false,
 ) {
+	const id = Array.isArray(paramsOrNotify) ? paramsOrNotify[0] : undefined;
+	if (
+		dispatchBalloonDialogCommand(
+			handler,
+			"closeTextAreaBox",
+			[id, handler.player?.currentScope],
+			{ ensureVisible: false },
+		)
+	) {
+		return;
+	}
 	if (handler.app?.modalDialogController?.closeTextAreaBox) {
-		const id = Array.isArray(paramsOrNotify) ? paramsOrNotify[0] : undefined;
 		return handler.app.modalDialogController.closeTextAreaBox(
 			id,
 			handler.player?.currentScope,
@@ -239,8 +312,18 @@ export function closeDialog(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	paramsOrNotify: unknown = false,
 ) {
+	const id = Array.isArray(paramsOrNotify) ? paramsOrNotify[0] : undefined;
+	if (
+		dispatchBalloonDialogCommand(
+			handler,
+			"closeDialog",
+			[id, Boolean(paramsOrNotify)],
+			{ ensureVisible: false },
+		)
+	) {
+		return;
+	}
 	if (handler.app?.modalDialogController?.closeDialog) {
-		const id = Array.isArray(paramsOrNotify) ? paramsOrNotify[0] : undefined;
 		return handler.app.modalDialogController.closeDialog(
 			id,
 			Boolean(paramsOrNotify),

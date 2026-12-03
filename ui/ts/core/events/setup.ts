@@ -988,6 +988,25 @@ export const setupMethods = {
 			);
 		});
 
+		await listen("balloon-dialog-shiori-event", (event: unknown) => {
+			const payload = (
+				event as {
+					payload?: {
+						scopeId?: number;
+						event?: string;
+						refs?: unknown[];
+					};
+				}
+			)?.payload;
+			if (!payload?.event) return;
+			void app.ghostController
+				?.sendShioriEvent?.(
+					payload.event,
+					Array.isArray(payload.refs) ? payload.refs : [],
+				)
+				?.catch(() => {});
+		});
+
 		await listen("balloon-ready", (event: unknown) => {
 			const rawScope = (event as { payload?: { scopeId?: number } })?.payload
 				?.scopeId;

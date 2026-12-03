@@ -3,10 +3,20 @@
  * @brief \![open,communicatebox] および \![close,communicatebox] ハンドラ
  */
 
+import { dispatchBalloonDialogCommand } from "./bridge.js";
+
 export function openCommunicateBox(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	params: string[] = [],
 ) {
+	if (
+		dispatchBalloonDialogCommand(handler, "openCommunicateBox", [
+			params,
+			handler.player?.currentScope,
+		])
+	) {
+		return;
+	}
 	closeCommunicateBox(handler, false);
 
 	let defaultText = "";
@@ -150,6 +160,16 @@ export function closeCommunicateBox(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	notifyCancel: boolean = false,
 ) {
+	if (
+		dispatchBalloonDialogCommand(
+			handler,
+			"closeCommunicateBox",
+			[notifyCancel],
+			{ ensureVisible: false },
+		)
+	) {
+		return;
+	}
 	if (handler.communicateForm) {
 		handler.communicateForm.remove();
 		handler.communicateForm = null;

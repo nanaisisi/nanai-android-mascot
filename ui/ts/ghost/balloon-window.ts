@@ -359,6 +359,16 @@ export async function applyBalloonDescript(
 		appliedBalloonId === balloonId &&
 		appliedSide === side
 	) {
+		if (typeof document !== "undefined") {
+			const boxEl = document.getElementById("balloon-box");
+			applyFittedOverlayBalloonScale(boxEl);
+			resizeBalloonWindowForScale(
+				boxEl,
+				scopeId,
+				currentUserScale,
+				currentDpiScale,
+			);
+		}
 		return;
 	}
 	if (applyingKey === stateKey) return;
@@ -519,6 +529,8 @@ export function initBalloonWindow() {
 		const targetText = document.getElementById("balloon-text");
 		if (targetText && html !== undefined) {
 			if (isBalloonHtmlBlank(html)) {
+				currentBalloonId = null;
+				appliedBalloonId = null;
 				setBalloonMarkerVisible(balloonBox, "sstp-marker", false);
 				targetText.innerHTML = "";
 				targetText.scrollTop = 0;

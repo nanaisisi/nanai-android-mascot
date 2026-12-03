@@ -150,6 +150,19 @@ fn test_parse_sakura_script_marker() {
 }
 
 #[test]
+fn test_parse_sakura_script_unknown_and_inline_image_tags_do_not_leak() {
+    let script = "\\_b[images\\long.png,inline]テスト\\_x[arg]終了";
+    let tokens = parse_sakura_script(script);
+    assert_eq!(
+        tokens,
+        vec![
+            SakuraToken::Text("テスト".to_string()),
+            SakuraToken::Text("終了".to_string()),
+        ]
+    );
+}
+
+#[test]
 fn test_parse_sakura_script_clear_arg() {
     let script = "\\c[line,1]\\c[char,5]\\C[line,2]";
     let tokens = parse_sakura_script(script);

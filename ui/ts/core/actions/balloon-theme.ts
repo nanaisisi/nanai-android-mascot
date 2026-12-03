@@ -173,15 +173,20 @@ export class BalloonThemeManager implements BalloonThemeManagerInterface {
 			.then((dataUrl) => {
 				if (!dataUrl || typeof document === "undefined") return;
 				const cssUrl = `url("${dataUrl}")`;
-				document.documentElement?.style?.setProperty?.(
-					"--balloon-bg-image",
-					cssUrl,
-				);
-				const balloonDisplays = document.querySelectorAll(".balloon-display");
-				balloonDisplays.forEach((el) => {
-					const bEl = el as HTMLElement;
-					bEl.style?.setProperty?.("--balloon-bg-image", cssUrl);
-				});
+				const targetSelector =
+					scopeId === 0
+						? "#balloon-display"
+						: scopeId === 1
+							? "#kero-balloon-display"
+							: `#char-balloon-display-${scopeId}`;
+				const targetEl = document.querySelector(
+					targetSelector,
+				) as HTMLElement | null;
+				targetEl?.style?.setProperty?.("--balloon-bg-image", cssUrl);
+				const inner = targetEl?.querySelector?.(
+					".balloon",
+				) as HTMLElement | null;
+				inner?.style?.setProperty?.("--balloon-bg-image", cssUrl);
 			})
 			.catch(() => {});
 	}

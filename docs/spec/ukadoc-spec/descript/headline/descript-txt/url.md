@@ -14,5 +14,4 @@
 - `src-tauri/src/commands/ext.rs:111` `let url = map`
 - `ui/assets/LICENSE-3RD-PARTY.html:2575` `<li><a href="https://github.com/servo/rust-url" target="_blank" rel="noopener">f`
 - `ui/styles.css:5` `@import url("./css/base.css");`
-- `tests/balloon-theme-manager.test.ts:115` `assert.ok(nineSlice.cssBorderImage.includes("url("));`
 - `crates/nanai-core/ui/ts/core/wasm/pkg/nanai_core.js:917` `module_or_path = new URL('nanai_core_bg.wasm', import.meta.url);`

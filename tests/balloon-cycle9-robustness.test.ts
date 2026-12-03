@@ -183,7 +183,7 @@ describe("Balloon Skin & Typography Cycle 9 Robustness (Slot-10)", () => {
 		});
 	});
 
-	describe("Scale clamping & 9-slice cache telemetry (balloon-theme.ts)", () => {
+	describe("Scale clamping & validRect cache telemetry (balloon-theme.ts)", () => {
 		it("clamps scales exceeding MIN or MAX bounds", () => {
 			const mgr = new BalloonThemeManager();
 

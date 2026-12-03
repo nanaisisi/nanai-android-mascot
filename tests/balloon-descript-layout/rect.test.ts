@@ -4,7 +4,7 @@ import { applyValidRectProperties as directValidRect } from "../../ui/ts/core/ac
 import { createMockRoot } from "./helpers.js";
 
 describe("balloon-descript-layout rect submodule", () => {
-	it("rect module applies validrect, 9-slice variables, and wordwrappoint", () => {
+	it("rect module applies validrect and wordwrappoint", () => {
 		const root = createMockRoot();
 		let padding = "";
 		let maxWidth = "";

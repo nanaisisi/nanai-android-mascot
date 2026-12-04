@@ -25,19 +25,19 @@ export class InteractionManager {
 	}
 
 	get balloonOffsetX(): number {
-		return this.balloonDragManager.balloonOffsetX ?? 0;
+		return this.balloonDragManager.getOffsetX() ?? 0;
 	}
 
 	set balloonOffsetX(val: number) {
-		this.balloonDragManager.balloonOffsetX = val;
+		this.balloonDragManager.setOffsetX(val);
 	}
 
 	get balloonOffsetY(): number {
-		return this.balloonDragManager.balloonOffsetY ?? 0;
+		return this.balloonDragManager.getOffsetY() ?? 0;
 	}
 
 	set balloonOffsetY(val: number) {
-		this.balloonDragManager.balloonOffsetY = val;
+		this.balloonDragManager.setOffsetY(val);
 	}
 
 	resetBalloonPositions() {

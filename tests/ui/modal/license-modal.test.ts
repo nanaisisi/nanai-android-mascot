@@ -46,5 +46,9 @@ describe("License display UI", () => {
 		const rustMatches = filterThirdPartyPackages("rust", "serde");
 		expect(rustMatches.length).toBeGreaterThan(0);
 		expect(rustMatches.every((p) => p.category === "rust")).toBe(true);
+
+		const androidMatches = filterThirdPartyPackages("android", "androidx");
+		expect(androidMatches.length).toBeGreaterThan(0);
+		expect(androidMatches.every((p) => p.category === "android")).toBe(true);
 	});
 });

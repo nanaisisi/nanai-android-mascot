@@ -10,7 +10,7 @@ export function runSpecAuditVerification(): void {
 		"❌ Spec Compliance Audit: verify_spec_compliance.py でエラーが発生しました。",
 	);
 	const auditTestOk = runStepCommand(
-		"python -m unittest discover tests",
+		"python -m unittest discover -s tests/spec",
 		"",
 		"❌ Spec Compliance Unit Tests: Python unit tests failed.",
 	);

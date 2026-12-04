@@ -12,7 +12,15 @@ mod protocol;
 #[cfg(not(test))]
 use host::load_and_run;
 
+fn is_debug_enabled() -> bool {
+    static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ENABLED.get_or_init(|| std::env::var_os("NANAI_SHIORI_HOST_DEBUG").is_some())
+}
+
 pub fn log_debug(msg: &str) {
+    if !is_debug_enabled() {
+        return;
+    }
     use std::io::Write;
     eprintln!("🔍 [shiori-host32]: {msg}");
     if let Ok(mut file) = std::fs::OpenOptions::new()

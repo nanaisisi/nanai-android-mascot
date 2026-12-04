@@ -46,6 +46,9 @@ globalThis.document = {
 	},
 } as unknown as Document;
 
+const { setProfileSetting } = await import(
+	"../../../ui/ts/core/app-settings.js"
+);
 const { renderSubmenuContent } = await import(
 	"../../../ui/ts/ui/menu/submenu-renderer.js"
 );
@@ -344,6 +347,7 @@ test("utility submenu places developer items immediately below open-folder and h
 
 	try {
 		// 1. Developer mode enabled
+		setProfileSetting("developerModeEnabled", true);
 		g.localStorage = {
 			length: 1,
 			clear: () => {},
@@ -402,6 +406,7 @@ test("utility submenu places developer items immediately below open-folder and h
 		);
 
 		// 2. Developer mode disabled
+		setProfileSetting("developerModeEnabled", false);
 		g.localStorage = {
 			length: 1,
 			clear: () => {},
@@ -445,6 +450,114 @@ test("utility submenu places developer items immediately below open-folder and h
 			false,
 		);
 		assert.equal(nonDevClearCacheIdx, nonDevFolderIdx + 2);
+	} finally {
+		if (origLocalStorage === undefined) {
+			delete g.localStorage;
+		} else {
+			g.localStorage = origLocalStorage;
+		}
+	}
+});
+
+test("renderSubmenuContent renders biff, inquire, and language submenus and dispatches actions", () => {
+	const g = globalThis as unknown as { localStorage?: Storage };
+	const origLocalStorage = g.localStorage;
+	g.localStorage = {
+		length: 0,
+		key: () => null,
+		clear: () => {},
+		removeItem: () => {},
+		setItem: () => {},
+		getItem: (key: string) =>
+			key === "nanai-android-mascot-settings"
+				? JSON.stringify({ autoBiffEnabled: true, uiLanguage: "en" })
+				: null,
+	} satisfies Storage;
+
+	try {
+		const dispatched: Array<{ action: string; payload?: unknown }> = [];
+		const dispatchSubmenuAction = (action: string, payload?: unknown) => {
+			dispatched.push({ action, payload });
+		};
+
+		children.length = 0;
+		renderSubmenuContent({
+			currentSubmenuType: "biff",
+			cachedGhosts: [],
+			currentGhostName: "",
+			cachedShells: [],
+			currentShellName: "",
+			cachedDressup: null,
+			dressupScope: 0,
+			cachedBalloons: [],
+			currentBalloonTheme: "",
+			cachedRecentGhosts: [],
+			dispatchSubmenuAction,
+		});
+		assert.ok(
+			children.some((el) => el.innerHTML.includes("メールチェック (M)")),
+		);
+		assert.ok(
+			children.some(
+				(el) =>
+					el.innerHTML.includes("自動メールチェック") &&
+					el.className.includes("is-current"),
+			),
+		);
+		children[0].click();
+		assert.deepEqual(dispatched[0], { action: "biff", payload: undefined });
+
+		children.length = 0;
+		renderSubmenuContent({
+			currentSubmenuType: "inquire",
+			cachedGhosts: [],
+			currentGhostName: "",
+			cachedShells: [],
+			currentShellName: "",
+			cachedDressup: null,
+			dressupScope: 0,
+			cachedBalloons: [],
+			currentBalloonTheme: "",
+			cachedRecentGhosts: [],
+			dispatchSubmenuAction,
+		});
+		assert.ok(
+			children.some((el) =>
+				el.innerHTML.includes("バージョン情報 / ヘルプ (A)"),
+			),
+		);
+		assert.ok(
+			children.some((el) => el.innerHTML.includes("著作権・ライセンス")),
+		);
+		children[1].click();
+		assert.deepEqual(dispatched[1], { action: "license", payload: undefined });
+
+		children.length = 0;
+		renderSubmenuContent({
+			currentSubmenuType: "language",
+			cachedGhosts: [],
+			currentGhostName: "",
+			cachedShells: [],
+			currentShellName: "",
+			cachedDressup: null,
+			dressupScope: 0,
+			cachedBalloons: [],
+			currentBalloonTheme: "",
+			cachedRecentGhosts: [],
+			dispatchSubmenuAction,
+		});
+		assert.ok(
+			children.some(
+				(el) =>
+					el.innerHTML.includes("English (英語)") &&
+					el.className.includes("is-current"),
+			),
+		);
+		children[1].click();
+		assert.deepEqual(dispatched[2], {
+			action: "set-ui-language",
+			payload: "ja",
+		});
 	} finally {
 		if (origLocalStorage === undefined) {
 			delete g.localStorage;

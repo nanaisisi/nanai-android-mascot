@@ -20,6 +20,12 @@ describe("SakuraCommandHandler methods & lifecycle", () => {
 			[];
 		const mockPlayer = {
 			currentScope: 0,
+			getGhostEnvMetadata: () => ({
+				username: "Alice",
+				selfname: "Nanai",
+				lastGhostName: "OldNanai",
+				lastObjectName: "Obj1",
+			}),
 			app: {
 				elements: {
 					balloonText: { appendChild: () => {}, innerHTML: "" },

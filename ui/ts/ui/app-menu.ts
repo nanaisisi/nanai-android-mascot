@@ -1,4 +1,5 @@
 import type { NanaiAndroidMascotApp } from "../../main.js";
+import { getProfileSetting, getProfileState } from "../core/app-settings.js";
 import { AppConfig } from "../core/config.js";
 import {
 	emit,
@@ -229,9 +230,7 @@ export const menuMethods = {
 
 		let recentGhosts: string[] = [];
 		try {
-			recentGhosts = JSON.parse(
-				localStorage.getItem("nanai_recent_ghosts") || "[]",
-			);
+			recentGhosts = JSON.parse(getProfileState("nanai_recent_ghosts") || "[]");
 		} catch (_err) {}
 
 		if (!app.availableBalloons || app.availableBalloons.length === 0) {
@@ -253,7 +252,8 @@ export const menuMethods = {
 				String(
 					(app as unknown as { settings?: Record<string, unknown> }).settings
 						?.shellScale ??
-						localStorage.getItem("nanai_shell_scale") ??
+						getProfileSetting<string | number>("shellScale") ??
+						getProfileState("nanai_shell_scale") ??
 						"100",
 				),
 				10,
@@ -263,7 +263,8 @@ export const menuMethods = {
 				String(
 					(app as unknown as { settings?: Record<string, unknown> }).settings
 						?.balloonScale ??
-						localStorage.getItem("nanai_balloon_scale") ??
+						getProfileSetting<string | number>("balloonScale") ??
+						getProfileState("nanai_balloon_scale") ??
 						"100",
 				),
 				10,

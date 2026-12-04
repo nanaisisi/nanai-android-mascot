@@ -35,7 +35,7 @@ SSP の Windows タスクバー右クリックジャンプリストにおいて�
 2. **フロントエンド連携 (`ui/ts/core/app-actions.ts`)**:
    - アクション `explorer`（内部エクスプローラー起動）および `calendar`（カレンダーダイアログ表示）のハンドリング。
 3. **AppUserModelID 同期 (`src-tauri/src/jumplist.rs`)**:
-   - `SetCurrentProcessExplicitAppUserModelID` (`com.nanai-android-mascot.app`) により、OS タスクバーにアプリケーション固有識別子を登録。
+   - `SetCurrentProcessExplicitAppUserModelID` (`com.nanai-android-mascot.mascot`) により、OS タスクバーにアプリケーション固有識別子を登録。
 
 ---
 

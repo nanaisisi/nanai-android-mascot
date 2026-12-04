@@ -1,7 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { assetCache, LruMap } from "../../core/asset-cache.js";
 import { isTauriAvailable } from "../../core/tauri-helper.js";
-import type { MenuDispatcher } from "../menu/menu-dispatcher.js";
 import type { MenuShellItem } from "./menu-theme-renderer.js";
 
 export const SHELL_THUMBNAIL_CACHE_LIMIT = 64;
@@ -59,8 +58,12 @@ export interface MenuGhostItem {
 export type MenuGhostInput = string | MenuGhostItem;
 export type MenuShellInput = string | MenuShellItem;
 
+export interface MenuActionDispatcher {
+	dispatchAction(action: string, payload?: unknown): Promise<unknown> | unknown;
+}
+
 export interface MenuRendererContext {
-	dispatcher: Pick<MenuDispatcher, "dispatchAction">;
+	dispatcher: MenuActionDispatcher;
 }
 
 /**

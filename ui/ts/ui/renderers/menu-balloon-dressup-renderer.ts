@@ -1,3 +1,4 @@
+import { getProfileState } from "../../core/app-settings.js";
 import type { MenuRendererContext } from "./menu-ghost-shell-renderer.js";
 
 export interface BalloonMenuItem {
@@ -66,9 +67,7 @@ export const menuBalloonDressupRenderer = {
 			(typeof document !== "undefined"
 				? document.documentElement.getAttribute("data-balloon-theme")
 				: null) ||
-			(typeof localStorage !== "undefined"
-				? localStorage.getItem("nanai_balloon_theme")
-				: null) ||
+			getProfileState("nanai_balloon_theme") ||
 			"nam";
 
 		container.innerHTML = `

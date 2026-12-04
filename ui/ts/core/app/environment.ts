@@ -1,5 +1,10 @@
 import { actionMethods } from "../app-actions.js";
 import {
+	getProfileState,
+	removeProfileState,
+	setProfileState,
+} from "../app-settings.js";
+import {
 	invoke,
 	isOverlayWindow,
 	isSinglePageUi,
@@ -35,8 +40,7 @@ const BG_STORAGE_KEY = "nanai_android_bg_image";
 
 export function applyAndroidBackgroundImage(dataUrl?: string | null): void {
 	if (typeof document === "undefined" || !document.body?.style) return;
-	const url =
-		dataUrl !== undefined ? dataUrl : localStorage.getItem(BG_STORAGE_KEY);
+	const url = dataUrl !== undefined ? dataUrl : getProfileState(BG_STORAGE_KEY);
 	if (url) {
 		document.body.style.backgroundImage = `url("${url}")`;
 		document.body.style.backgroundSize = "cover";
@@ -49,9 +53,9 @@ export function applyAndroidBackgroundImage(dataUrl?: string | null): void {
 
 export function saveAndroidBackgroundImage(dataUrl: string | null): void {
 	if (dataUrl) {
-		localStorage.setItem(BG_STORAGE_KEY, dataUrl);
+		setProfileState(BG_STORAGE_KEY, dataUrl);
 	} else {
-		localStorage.removeItem(BG_STORAGE_KEY);
+		removeProfileState(BG_STORAGE_KEY);
 	}
 	applyAndroidBackgroundImage(dataUrl);
 }

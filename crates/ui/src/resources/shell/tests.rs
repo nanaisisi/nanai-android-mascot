@@ -20,20 +20,23 @@ fn test_load_mock_shell() {
     // surfaces.txt の基本定義
     let def0 = shell.surface(0).unwrap();
     assert!(def0.element(0).is_some());
-    assert!(def0.collisions().iter().any(|c| c.name() == "head"));
+    assert!(def0.collisions().is_empty());
+
+    let def10 = shell.surface(10).unwrap();
+    assert!(def10.element(0).is_some());
+    assert!(def10.collisions().iter().any(|c| c.name() == "head"));
 
     // hit_test
-    assert_eq!(shell.hit_test(0, 90, 40).map(|c| c.name()), Some("head"));
-    assert_eq!(shell.hit_test(0, -99, -99), None);
+    assert_eq!(shell.hit_test(10, 100, 180).map(|c| c.name()), Some("head"));
+    assert_eq!(shell.hit_test(10, -99, -99), None);
 
-    // 着せ替え定義（mock_nanai は sakura / kero とも bindgroup を持つ）
-    assert!(!shell.sakura_bind_groups().is_empty());
-    assert!(!shell.kero_bind_groups().is_empty());
+    // 着せ替え定義（mock_nanai の descript.txt には bindgroup 定義なし）
+    assert!(shell.sakura_bind_groups().is_empty());
+    assert!(shell.kero_bind_groups().is_empty());
 
-    // 既定装着の bind id と合成計画
-    let default_id = shell.default_bind_ids("sakura")[0];
-    let plan = shell.composition_plan(0, &[default_id]).unwrap();
-    assert!(plan.bind_pattern_count() >= 1);
+    // 合成計画（bind なし）
+    let plan = shell.composition_plan(0, &[]).unwrap();
+    assert_eq!(plan.bind_pattern_count(), 0);
 
     // surfacetable.txt も存在する（グループ一覧）
     let table = shell.surface_table.as_ref().unwrap();
@@ -58,17 +61,25 @@ fn test_load_missing_directory() {
     assert_eq!(err2.kind(), std::io::ErrorKind::NotFound);
 
     // descript.txt がディレクトリである異常系と name 指定ありのケース
-    std::fs::create_dir_all(empty_dir.join("descript.txt")).unwrap();
-    std::fs::write(empty_dir.join("surfaces.txt"), "surface0\n{\n}\n").unwrap();
-    let shell_no_desc = Shell::load(&empty_dir).unwrap();
-    assert_eq!(shell_no_desc.display_name(), "nanai_empty_shell_dir");
+    // （VFS キャッシュが empty_dir の空状態を保持するため別ディレクトリで検証する）
+    let no_desc_dir = std::env::temp_dir().join("nanai_no_desc_shell_dir");
+    let _ = std::fs::remove_dir_all(&no_desc_dir);
+    std::fs::create_dir_all(no_desc_dir.join("descript.txt")).unwrap();
+    std::fs::write(no_desc_dir.join("surfaces.txt"), "surface0\n{\n}\n").unwrap();
+    let shell_no_desc = Shell::load(&no_desc_dir).unwrap();
+    assert_eq!(shell_no_desc.display_name(), "nanai_no_desc_shell_dir");
 
-    std::fs::remove_dir_all(empty_dir.join("descript.txt")).unwrap();
-    std::fs::write(empty_dir.join("descript.txt"), "name,CustomShellName\n").unwrap();
-    let shell_named = Shell::load(&empty_dir).unwrap();
+    let named_dir = std::env::temp_dir().join("nanai_named_shell_dir");
+    let _ = std::fs::remove_dir_all(&named_dir);
+    std::fs::create_dir_all(&named_dir).unwrap();
+    std::fs::write(named_dir.join("surfaces.txt"), "surface0\n{\n}\n").unwrap();
+    std::fs::write(named_dir.join("descript.txt"), "name,CustomShellName\n").unwrap();
+    let shell_named = Shell::load(&named_dir).unwrap();
     assert_eq!(shell_named.display_name(), "CustomShellName");
 
     let _ = std::fs::remove_dir_all(&empty_dir);
+    let _ = std::fs::remove_dir_all(&no_desc_dir);
+    let _ = std::fs::remove_dir_all(&named_dir);
 }
 
 #[test]

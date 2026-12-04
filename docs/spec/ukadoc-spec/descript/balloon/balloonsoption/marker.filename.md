@@ -2,7 +2,7 @@
 
 - **規格**: [marker.filename.md](https://ukatech.shillest.net/ukadoc-spec/descript/balloon/) (ukadoc-spec/descript/balloon/balloonsoption/marker.filename.md)
 - **検索語**: marker.filename
-- **対応状況**: ✅ 実装済
+- **対応状況**: ⚠️ 一部対応
 
 ## 突合結果
 
@@ -10,8 +10,9 @@
 
 ## 実装箇所
 
-- `crates/nanai-core/src/balloon_descript.rs:115` `/// クリック待ちマーカー画像ファイル名 (`marker.filename`)`
-- `ui/ts/core/actions/balloon-descript/assets.ts:331` `const applyTopLeftKey = (dataUrl: string): Promise<string> =>`
-- `ui/ts/core/actions/balloon-descript/assets.ts:368` `const resolveAssetChain = (candidates: string[], cssVar: string) => {`
-- `ui/css/balloon-window.css:361` `.balloon-marker {`
-- `ui/css/mascot.css:727` `.balloon-marker {`
+- `crates/nanai-core/src/balloon/balloon_descript.rs:115` `/// クリック待ちマーカー画像ファイル名 (`marker.filename`)`
+- `ui/ts/core/actions/balloon-descript/assets.ts:320` `// [marker.filename,ファイル名] または UKADOC 標準マーカー (`markers.png`, `markerk.png`, `mar`
+- `ui/css/balloon-window.css:367` `/* バルーンマーカー (marker.filename) */`
+- `crates/nanai-core/src/balloon/balloon_descript.rs:117` `self.get("marker.filename")`
+- `ui/ts/core/actions/balloon-descript/assets.ts:321` `const defaultMarkerFile = p["marker.filename"]`
+- `ui/ts/core/actions/balloon-descript/assets.ts:322` `? p["marker.filename"]`

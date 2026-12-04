@@ -3,9 +3,9 @@
  */
 export const ghostTemplates = {
 	"explorer-modal-content": `
-    <h2>🗂 エクスプローラ</h2>
+    <h2 data-i18n="modal.explorer.title">🗂 エクスプローラ</h2>
     <div class="explorer-toolbar">
-      <button type="button" id="explorer-refresh-btn">再読み込み</button>
+      <button type="button" id="explorer-refresh-btn" data-i18n="modal.explorer.refresh">再読み込み</button>
       <input type="search" id="explorer-search" placeholder="名前・作者名を検索" />
       <button type="button" id="explorer-search-next-btn">次を検索</button>
     </div>
@@ -22,13 +22,13 @@ export const ghostTemplates = {
     </div>
     <div class="explorer-footer">
       <span id="explorer-status"></span>
-      <button type="button" id="explorer-close-btn">閉じる</button>
-      <button type="button" class="primary" id="explorer-switch-btn">切り替え</button>
+      <button type="button" id="explorer-close-btn" data-i18n="modal.explorer.close">閉じる</button>
+      <button type="button" class="primary" id="explorer-switch-btn" data-i18n="modal.explorer.switch">切り替え</button>
     </div>
   `,
 
 	"ghost-modal-content": `
-    <h2>👻 ゴースト管理</h2>
+    <h2 data-i18n="modal.ghost.title">👻 ゴースト管理</h2>
     <div class="form-section">
       <span class="form-label">現在のゴースト:</span>
       <div class="current-ghost" id="current-ghost">未選択</div>

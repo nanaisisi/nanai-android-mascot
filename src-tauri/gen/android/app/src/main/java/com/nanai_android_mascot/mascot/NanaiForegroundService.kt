@@ -1,4 +1,4 @@
-package com.nanai_android_mascot.app
+package com.nanai_android_mascot.mascot
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -960,12 +960,12 @@ class NanaiForegroundService : Service() {
       }
     }
 
-    const val ACTION_HIDE = "com.nanai_android_mascot.app.HIDE"
-    const val ACTION_SHOW = "com.nanai_android_mascot.app.SHOW"
-    const val ACTION_SHOW_OVERLAY = "com.nanai_android_mascot.app.SHOW_OVERLAY"
-    private const val ACTION_TOGGLE_CLICK_THROUGH = "com.nanai_android_mascot.app.TOGGLE_CLICK_THROUGH"
+    const val ACTION_HIDE = "com.nanai_android_mascot.mascot.HIDE"
+    const val ACTION_SHOW = "com.nanai_android_mascot.mascot.SHOW"
+    const val ACTION_SHOW_OVERLAY = "com.nanai_android_mascot.mascot.SHOW_OVERLAY"
+    private const val ACTION_TOGGLE_CLICK_THROUGH = "com.nanai_android_mascot.mascot.TOGGLE_CLICK_THROUGH"
     private const val CHANNEL_ID = "nanai_mascot_service"
     private const val NOTIFICATION_ID = 1001
-    private const val ACTION_STOP = "com.nanai_android_mascot.app.STOP_SERVICE"
+    private const val ACTION_STOP = "com.nanai_android_mascot.mascot.STOP_SERVICE"
   }
 }

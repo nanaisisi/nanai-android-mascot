@@ -2,7 +2,7 @@
 
 - **規格**: [char-star-.seriko.alignmenttodesktop.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/char-star-.seriko.alignmenttodesktop.md)
 - **検索語**: char*.seriko.alignmenttodesktop
-- **対応状況**: ⚠️ 一部対応
+- **対応状況**: ✅ 実装済
 
 ## 突合結果
 
@@ -10,4 +10,5 @@
 
 ## 実装箇所
 
-- `src-tauri/src/ghost/scan/directory/manifest/parser.rs:99` `// char0.defaultx char0.defaulty char0.defaultleft char0.defaulttop char0.balloo`
+- `src-tauri/src/ghost/scan/directory/manifest/parser.rs:95` `// char0.defaultx char0.defaulty char0.defaultleft char0.defaulttop char0.balloo`
+- `tests/surface/seriko-shell-descript.test.ts:107` `"char2.seriko.alignmenttodesktop": "free",`

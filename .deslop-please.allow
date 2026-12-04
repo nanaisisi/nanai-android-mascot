@@ -1,18 +1,7 @@
 # Existing architectural debt suppressed by `deslop-please --allow`.
 # Fixing an entry here never fails CI; new issues not listed here fail.
-module-cycle nanai-android-mascot/ui/ts/core/actions,nanai-android-mascot/ui/ts/core/app,nanai-android-mascot/ui/ts/core/app-actions
-module-cycle nanai-android-mascot/ui/ts/ui/menu,nanai-android-mascot/ui/ts/ui/renderers
-field-leak nanai-android-mascot/ui/ts/ghost/sakura-script/SakuraScriptPlayer::app
-field-leak nanai-android-mascot/ui/ts/surface/balloon-drag/BalloonDragManager::balloonOffsetX
-field-leak nanai-android-mascot/ui/ts/surface/balloon-drag/BalloonDragManager::balloonOffsetY
-field-leak nanai-android-mascot/ui/ts/ui/menu/submenu-store/SubmenuStore::state
-field-leak nanai-android-mascot/ui/ts/ui/touch/bridge/back-button/BackButtonManager::_backHandlers
 field-leak nanai-android-mascot/ui/ts/ui/touch/bridge/dock/DockManager::_attachedElement
 field-leak nanai-android-mascot/ui/ts/ui/touch/bridge/dock/DockManager::_gestureRecognizer
-field-leak nanai-android-mascot/ui/ts/ui/touch/bridge/overlay/OverlayManager::_isClickThrough
-field-leak nanai-android-mascot/ui/ts/ui/touch/bridge/overlay/OverlayManager::_isForegroundServiceActive
-field-leak nanai-android-mascot/ui/ts/ui/touch/bridge/overlay/OverlayManager::_isOverlayEnabled
-field-leak nanai-android-mascot/ui/ts/ui/touch/bridge/overlay/OverlayManager::_overlayTransparency
 shallow-module nanai-android-mascot/scripts/verification
 shallow-module nanai-android-mascot/ui/ts/ghost/command-handler/dialogs
 shallow-module nanai-android-mascot/ui/ts/ghost/command-handler/system

@@ -316,16 +316,21 @@ mod tests {
     fn check_dir_update_reports_missing_homeurl() {
         let dir = make_temp_dir("update_missing_homeurl");
         let rt = tokio::runtime::Runtime::new().unwrap();
-        let err = rt
+        let result = rt
             .block_on(check_dir_update(
                 &dir,
                 "my_plugin",
                 None,
                 "プラグイン「my_plugin」に homeurl が設定されていません".to_string(),
             ))
-            .unwrap_err();
-        assert!(err.contains("my_plugin"));
-        assert!(err.contains("homeurl"));
+            .unwrap();
+        assert!(!result.has_update());
+        assert_eq!(result.homeurl(), "");
+        assert_eq!(result.ghost_name(), "my_plugin");
+        assert!(result.update_files().is_empty());
+        assert_eq!(result.total_count(), 0);
+        assert!(result.message().contains("my_plugin"));
+        assert!(result.message().contains("homeurl"));
         let _ = fs::remove_dir_all(&dir);
     }
 }

@@ -20,7 +20,9 @@ globalThis.document = {
 } as unknown as Document;
 globalThis.parent = globalThis as unknown as Window;
 
-const { MenuDispatcher } = await import("../../../ui/ts/ui/menu/menu-dispatcher.js");
+const { MenuDispatcher } = await import(
+	"../../../ui/ts/ui/menu/menu-dispatcher.js"
+);
 
 test("MenuDispatcher covers constructor, setScope, and dispatchAction", async () => {
 	const dispatcher = new MenuDispatcher();

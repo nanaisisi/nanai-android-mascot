@@ -54,14 +54,12 @@ export class ModalSettingsHandlers {
 		tabBtns.forEach((btn) => {
 			btn.addEventListener("click", (e) => {
 				tabBtns.forEach((b) => {
-					(b as HTMLElement).style.background = "#eee";
 					b.classList.remove("active");
 				});
 				tabContents.forEach((c) => {
 					(c as HTMLElement).style.display = "none";
 				});
 				const targetBtn = e.currentTarget as HTMLElement;
-				targetBtn.style.background = "#fff";
 				targetBtn.classList.add("active");
 				const tabId = targetBtn.getAttribute("data-tab");
 				const activeContent =

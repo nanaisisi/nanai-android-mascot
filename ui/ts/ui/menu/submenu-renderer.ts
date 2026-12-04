@@ -35,19 +35,26 @@ export interface SubmenuRenderOptions {
 /**
  * サブメニューの内容を描画するレンダラ
  */
+function readSavedSettingValue(key: string): unknown {
+	try {
+		const rawSettings = localStorage.getItem("nanai-android-mascot-settings");
+		if (rawSettings) {
+			const parsed = JSON.parse(rawSettings) as Record<string, unknown>;
+			return parsed?.[key];
+		}
+	} catch (_e) {}
+	return undefined;
+}
+
 function readSavedScalePercent(
 	settingKey: "shellScale" | "balloonScale",
 	legacyKey: string,
 ): number {
 	try {
-		const rawSettings = localStorage.getItem("nanai-android-mascot-settings");
-		if (rawSettings) {
-			const parsed = JSON.parse(rawSettings) as Record<string, unknown>;
-			const val = parsed?.[settingKey];
-			if (val !== undefined && val !== null && val !== "") {
-				const n = parseInt(String(val), 10);
-				if (Number.isFinite(n) && n > 0) return n;
-			}
+		const val = readSavedSettingValue(settingKey);
+		if (val !== undefined && val !== null && val !== "") {
+			const n = parseInt(String(val), 10);
+			if (Number.isFinite(n) && n > 0) return n;
 		}
 		const saved =
 			localStorage.getItem(legacyKey) || localStorage.getItem(settingKey);
@@ -57,6 +64,58 @@ function readSavedScalePercent(
 		}
 	} catch (_e) {}
 	return 100;
+}
+
+interface ActionMenuItemSpec {
+	action?: string;
+	payload?: unknown;
+	label?: string;
+	checked?: boolean;
+	disabled?: boolean;
+	isHeader?: boolean;
+	type?: string;
+}
+
+function renderActionMenuItems(
+	container: HTMLElement,
+	items: ActionMenuItemSpec[],
+	dispatchSubmenuAction: (action: string, payload?: unknown) => void,
+) {
+	items.forEach((item) => {
+		if (item.type === "separator") {
+			const separator = document.createElement("hr");
+			separator.className = "menu-separator";
+			container.appendChild(separator);
+			return;
+		}
+		if (item.isHeader) {
+			const header = document.createElement("div");
+			header.className = "menu-item is-disabled";
+			header.style.cssText =
+				"font-weight: bold; opacity: 0.5; color: #888888; font-size: 11px; padding: 2px 8px; cursor: not-allowed; user-select: none;";
+			header.textContent = item.label || "";
+			container.appendChild(header);
+			return;
+		}
+
+		const btn = document.createElement("button");
+		btn.type = "button";
+		const isDisabled = Boolean(item.disabled);
+		btn.disabled = isDisabled;
+		btn.className = `menu-item${item.checked ? " is-current" : ""}${isDisabled ? " is-disabled" : ""}`;
+		if (isDisabled) {
+			btn.style.cssText = "opacity: 0.5; color: #888888; cursor: not-allowed;";
+		}
+		btn.innerHTML = `<span class="menu-item-indicator">${item.checked ? "✓" : ""}</span><span class="menu-item-label">${item.label || ""}</span>`;
+		if (!isDisabled) {
+			btn.addEventListener("click", () => {
+				if (item.action) {
+					dispatchSubmenuAction(item.action, item.payload);
+				}
+			});
+		}
+		container.appendChild(btn);
+	});
 }
 
 export function renderSubmenuContent({
@@ -514,42 +573,65 @@ export function renderSubmenuContent({
 			},
 		];
 
-		settingsItems.forEach((item) => {
-			if (item.type === "separator") {
-				const separator = document.createElement("hr");
-				separator.className = "menu-separator";
-				container.appendChild(separator);
-				return;
-			}
-			if (item.isHeader) {
-				const header = document.createElement("div");
-				header.className = "menu-item is-disabled";
-				header.style.cssText =
-					"font-weight: bold; opacity: 0.5; color: #888888; font-size: 11px; padding: 2px 8px; cursor: not-allowed; user-select: none;";
-				header.textContent = item.label;
-				container.appendChild(header);
-				return;
-			}
-
-			const btn = document.createElement("button");
-			btn.type = "button";
-			const isDisabled = Boolean(item.disabled);
-			btn.disabled = isDisabled;
-			btn.className = `menu-item${item.checked ? " is-current" : ""}${isDisabled ? " is-disabled" : ""}`;
-			if (isDisabled) {
-				btn.style.cssText =
-					"opacity: 0.5; color: #888888; cursor: not-allowed;";
-			}
-			btn.innerHTML = `<span class="menu-item-indicator">${item.checked ? "✓" : ""}</span><span class="menu-item-label">${item.label}</span>`;
-			if (!isDisabled) {
-				btn.addEventListener("click", () => {
-					if (item.action) {
-						dispatchSubmenuAction(item.action);
-					}
-				});
-			}
-			container.appendChild(btn);
-		});
+		renderActionMenuItems(container, settingsItems, dispatchSubmenuAction);
+	} else if (currentSubmenuType === "biff") {
+		const autoBiff = Boolean(readSavedSettingValue("autoBiffEnabled"));
+		renderActionMenuItems(
+			container,
+			[
+				{ action: "biff", label: "メールチェック (M)" },
+				{ action: "biff-all", label: "全ゴーストメールチェック" },
+				{ type: "separator" },
+				{
+					action: "toggle-auto-biff",
+					label: "自動メールチェック",
+					checked: autoBiff,
+				},
+				{ action: "settings-mail", label: "メール設定..." },
+			],
+			dispatchSubmenuAction,
+		);
+	} else if (
+		currentSubmenuType === "inquire" ||
+		currentSubmenuType === "info"
+	) {
+		renderActionMenuItems(
+			container,
+			[
+				{ action: "inquire", label: "バージョン情報 / ヘルプ (A)" },
+				{ action: "license", label: "著作権・ライセンス" },
+				{ type: "separator" },
+				{ action: "ghost-info", label: "ゴースト情報" },
+				{ action: "reload-info", label: "動作情報再読み込み (R)" },
+			],
+			dispatchSubmenuAction,
+		);
+	} else if (currentSubmenuType === "language") {
+		const currentLang = String(readSavedSettingValue("uiLanguage") || "auto");
+		renderActionMenuItems(
+			container,
+			[
+				{
+					action: "set-ui-language",
+					payload: "auto",
+					label: "OSの言語に合わせる (Auto)",
+					checked: currentLang === "auto",
+				},
+				{
+					action: "set-ui-language",
+					payload: "ja",
+					label: "日本語 (Japanese)",
+					checked: currentLang === "ja",
+				},
+				{
+					action: "set-ui-language",
+					payload: "en",
+					label: "English (英語)",
+					checked: currentLang === "en",
+				},
+			],
+			dispatchSubmenuAction,
+		);
 	} else if (
 		currentSubmenuType === "plugin" ||
 		currentSubmenuType === "plugins"

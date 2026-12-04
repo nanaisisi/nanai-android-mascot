@@ -576,6 +576,11 @@ body.dark-mode {
 	color: #e0e0e0;
 }
 
+.ssp-tab-bar {
+	background: #e1e1e1;
+	border-bottom: 1px solid #ccc;
+}
+
 .ssp-tab-content {
 	background: #fff;
 	color: #333;
@@ -584,16 +589,34 @@ body.dark-mode {
 .ssp-tab-btn {
 	background: #eee;
 	color: #333;
+	border: 1px solid #ccc;
+	border-bottom: none;
 }
 
 .ssp-tab-btn.active {
 	background: #fff;
+	color: #111;
+}
+
+.ssp-settings-footer {
+	background: #f0f0f0;
+	border-top: 1px solid #ccc;
+	color: #333;
+}
+
+.ssp-settings-footer-note {
+	color: #666;
 }
 
 body.dark-mode .modal {
 	background: rgba(43, 43, 43, 0.98);
 	border-color: #555;
 	color: #f0f0f0;
+}
+
+body.dark-mode .ssp-tab-bar {
+	background: #232323;
+	border-bottom-color: #555;
 }
 
 body.dark-mode .ssp-tab-content {
@@ -610,6 +633,16 @@ body.dark-mode .ssp-tab-btn {
 body.dark-mode .ssp-tab-btn.active {
 	background: #2b2b2b;
 	color: #ffffff;
+}
+
+body.dark-mode .ssp-settings-footer {
+	background: #232323;
+	border-top-color: #555;
+	color: #e0e0e0;
+}
+
+body.dark-mode .ssp-settings-footer-note {
+	color: #b0b0b0;
 }
 
 body.dark-mode .ssp-tab-content fieldset {

@@ -66,6 +66,8 @@ export interface MenuActionContext {
 	toggleBalloonSide?: (scopeId: number) => void;
 	app?: {
 		settings?: Record<string, unknown>;
+		saveSettings?: () => unknown;
+		applySettings?: () => unknown;
 		sakuraPlayer?: unknown;
 		balloonThemeManager?: unknown;
 		renderCollisionOverlay?: () => void;
@@ -462,8 +464,43 @@ export function handleMenuActionImpl(
 		return;
 	}
 
-	if (action === "biff" || action === "mail") {
+	if (action === "biff" || action === "mail" || action === "biff-all") {
 		return context.checkEmail?.();
+	}
+	if (action === "toggle-auto-biff") {
+		if (context.app?.settings) {
+			const s = context.app.settings as Record<string, unknown>;
+			s.autoBiffEnabled = !s.autoBiffEnabled;
+			context.app.saveSettings?.();
+			context.app.applySettings?.();
+			context.showBalloon?.(
+				s.autoBiffEnabled
+					? "📬 自動メールチェックを有効にしました"
+					: "📭 自動メールチェックを無効にしました",
+			);
+			setTimeout(() => context.hideBalloon?.(), 2000);
+		}
+		return;
+	}
+	if (action === "settings-mail") {
+		context.modalManager?.show?.("settings-modal-content");
+		return;
+	}
+	if (action === "set-ui-language") {
+		const lang =
+			payload === "ja" || payload === "en" || payload === "auto"
+				? payload
+				: "auto";
+		if (context.app?.settings) {
+			(context.app.settings as Record<string, unknown>).uiLanguage = lang;
+			context.app.saveSettings?.();
+			context.app.applySettings?.();
+		}
+		const label =
+			lang === "ja" ? "日本語" : lang === "en" ? "English" : "OS自動 (Auto)";
+		context.showBalloon?.(`🌐 表示言語: ${label}`);
+		setTimeout(() => context.hideBalloon?.(), 2000);
+		return;
 	}
 
 	if (SHIORI_ACTIONS[action]) {

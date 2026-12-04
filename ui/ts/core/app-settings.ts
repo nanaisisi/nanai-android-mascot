@@ -278,6 +278,7 @@ export const settingsMethods = {
 			}
 			if (isTauriAvailable()) {
 				void this.syncSettingsFromProfileBackend();
+				this.setupProfileAutoFlush?.();
 			}
 		} catch (_error) {
 			// 設定未保存またはパース失敗時はデフォルト維持
@@ -379,6 +380,48 @@ export const settingsMethods = {
 			}
 		} catch (_error) {
 			// バックエンド未準備時はローカルキャッシュを維持
+		}
+	},
+
+	setupProfileAutoFlush() {
+		if (typeof document === "undefined" && typeof window === "undefined") {
+			return;
+		}
+		const app =
+			this as unknown as import("../../main.js").NanaiAndroidMascotApp & {
+				_profileAutoFlushBound?: boolean;
+			};
+		if (app._profileAutoFlushBound) return;
+		app._profileAutoFlushBound = true;
+
+		const flush = () => {
+			if (!isTauriAvailable() || !app.settings) return;
+			const { common, osSpecific } = splitCommonAndOsSettings(
+				app.settings as Record<string, unknown>,
+			);
+			const state = collectLocalStorageProfileState();
+			void invoke("save_active_config_profile", {
+				settings: common,
+				state,
+				osSpecific,
+			}).catch(() => {});
+		};
+
+		if (
+			typeof document !== "undefined" &&
+			typeof document.addEventListener === "function"
+		) {
+			document.addEventListener("visibilitychange", () => {
+				if (document.visibilityState === "hidden") {
+					flush();
+				}
+			});
+		}
+		if (
+			typeof window !== "undefined" &&
+			typeof window.addEventListener === "function"
+		) {
+			window.addEventListener("pagehide", flush);
 		}
 	},
 

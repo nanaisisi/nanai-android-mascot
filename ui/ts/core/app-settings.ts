@@ -162,6 +162,9 @@ export const settingsMethods = {
 					};
 				}
 			}
+			if (isTauriAvailable()) {
+				void this.syncSettingsFromProfileBackend();
+			}
 		} catch (_error) {
 			// 設定未保存またはパース失敗時はデフォルト維持
 		}
@@ -199,6 +202,43 @@ export const settingsMethods = {
 			}
 		} catch (_error) {
 			// ストレージ保存失敗時は無視
+		}
+		if (isTauriAvailable() && app.settings) {
+			void invoke("save_active_config_profile", {
+				settings: app.settings,
+			}).catch(() => {});
+		}
+	},
+
+	async syncSettingsFromProfileBackend() {
+		if (!isTauriAvailable()) return;
+		const app =
+			this as unknown as import("../../main.js").NanaiAndroidMascotApp;
+		try {
+			const profile = await invoke<{
+				slot_name: string;
+				settings: Record<string, unknown>;
+			}>("get_active_config_profile");
+			const backendSettings = profile?.settings || {};
+			if (Object.keys(backendSettings).length > 0) {
+				app.settings = {
+					...app.settings,
+					...backendSettings,
+				};
+				if (typeof localStorage !== "undefined") {
+					localStorage.setItem(
+						"nanai-android-mascot-settings",
+						JSON.stringify(app.settings),
+					);
+				}
+				this.applySettings();
+			} else if (app.settings && Object.keys(app.settings).length > 0) {
+				await invoke("save_active_config_profile", {
+					settings: app.settings,
+				});
+			}
+		} catch (_error) {
+			// バックエンド未準備時はローカルキャッシュを維持
 		}
 	},
 

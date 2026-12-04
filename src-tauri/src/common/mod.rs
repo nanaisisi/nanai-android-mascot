@@ -1,3 +1,4 @@
+pub mod config_profiles;
 pub mod logging;
 pub mod models;
 pub mod paths;

@@ -199,6 +199,8 @@ pub async fn set_user_data_root(
             "userData",
             "schedules.json",
             "config.local.toml",
+            "profiles",
+            "active_profile.txt",
         ];
         let mut newly_moved: Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
         for name in entries {

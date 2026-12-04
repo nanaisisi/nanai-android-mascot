@@ -2,7 +2,7 @@
 
 # 実行ファイル名・ディレクトリ名・CLI エイリアス 命名検討書
 
-> **ステータス**: 決定済み（`v0.2.0` で破壊的変更として適用予定）  
+> **ステータス**: 適用済み（`v0.2.0` 破壊的変更として反映）  
 > **対象スコープ**: Windows / デスクトップ版における `mainBinaryName`（`nam.exe` vs `nanai-android-mascot.exe`）、`productName`、インストール先フォルダ名、および CLI エイリアス（Scoop `bin` / NSIS `App Paths`）の整理。
 
 関連ドキュメント:

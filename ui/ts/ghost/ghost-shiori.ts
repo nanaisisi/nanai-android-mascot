@@ -263,17 +263,27 @@ export const ghostShioriMethods = {
 				}
 			}
 			const parsed = fromRustResponse(rawRes as Record<string, unknown>);
+			const statusNum = parsed?.status ?? 0;
 			const statusText = parsed?.status ?? "unknown";
 			const valueText = typeof parsed?.value === "string" ? parsed.value : "";
-			recordScriptLog(
-				"shiori",
-				`${eventId} [${statusText}]`,
-				valueText ||
-					(references.length > 0
-						? `refs=${references.map(String).join(", ")}`
-						: ""),
-				ghostName,
-			);
+			if (statusNum >= 400) {
+				recordScriptLog(
+					"error",
+					`${eventId} [${statusText}]`,
+					valueText ||
+						(references.length > 0
+							? `refs=${references.map(String).join(", ")}`
+							: ""),
+					ghostName,
+				);
+			} else if (valueText.trim().length > 0) {
+				recordScriptLog(
+					"shiori",
+					`${eventId} [${statusText}]`,
+					valueText,
+					ghostName,
+				);
+			}
 			return parsed;
 		} catch (err) {
 			console.warn(`⚠️ SHIORIイベント送信失敗 (${eventId}):`, err);

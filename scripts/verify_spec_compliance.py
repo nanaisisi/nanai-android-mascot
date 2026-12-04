@@ -6,6 +6,7 @@ Verifies specification implementation against audit markdown files.
 
 import datetime
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -199,30 +200,67 @@ def main():
                     print(f"    - {item}")
 
             # 分割ディレクトリ内の見出しレベル差分検出 (## / ### vs 小ファイル # タイトル)
+            non_spec_headings = {
+                "一覧", "補足", "目次", "このページについて", "各項目の解説", "ゴーストとシェル"
+            }
+
+            def _norm_heading(text: str) -> str:
+                s = re.sub(r"\\([\[\]\*`])", r"\1", text.strip())
+                s = re.sub(r"\s*-\s*", "-", s)
+                return s.lower()
+
             heading_diffs = []
             for p in src_pages:
                 rel_no_ext = p.relative_to(src_root).with_suffix("")
                 split_dir = dst_root / rel_no_ext
                 if not split_dir.is_dir():
                     continue
-                src_headings = []
-                for line in p.read_text(encoding="utf-8", errors="ignore").splitlines():
-                    if line.startswith("## ") or line.startswith("### "):
-                        h = line.lstrip("# ").strip()
-                        if h and h not in {"一覧", "補足"}:
-                            src_headings.append(h)
-                if not src_headings:
+                md_files = list(split_dir.glob("*.md"))
+                if len(md_files) <= 1:
                     continue
+
+                h1_norm = None
+                sections = []  # list of (h2_raw_or_None, [h3_raw, ...])
+                for line in p.read_text(encoding="utf-8", errors="ignore").splitlines():
+                    if line.startswith("# ") and h1_norm is None:
+                        h1_norm = _norm_heading(line[2:])
+                    elif line.startswith("## "):
+                        h = line[3:].strip()
+                        sections.append((h, []))
+                    elif line.startswith("### "):
+                        h = line[4:].strip()
+                        if not sections:
+                            sections.append((None, [h]))
+                        else:
+                            sections[-1][1].append(h)
+
                 dst_titles = set()
-                for sp in split_dir.glob("*.md"):
+                for sp in md_files:
                     if sp.name.lower() in {"readme.md", "index.md"}:
                         continue
                     for line in sp.read_text(encoding="utf-8", errors="ignore").splitlines():
                         if line.startswith("# "):
-                            dst_titles.add(line[2:].strip().lower())
+                            dst_titles.add(_norm_heading(line[2:]))
                             break
-                missing_h = [h for h in src_headings if not any(h.lower() in dt for dt in dst_titles)]
-                if missing_h and len(list(split_dir.glob("*.md"))) > 1:
+
+                def _is_mapped(raw_h: str) -> bool:
+                    nh = _norm_heading(raw_h)
+                    return any(nh in dt for dt in dst_titles)
+
+                missing_h = []
+                for h2, h3_list in sections:
+                    h2_direct = False
+                    if h2 and h2 not in non_spec_headings and _norm_heading(h2) != h1_norm:
+                        h2_direct = _is_mapped(h2)
+                        h2_has_mapped_child = any(_is_mapped(c) for c in h3_list)
+                        if not h2_direct and not h2_has_mapped_child:
+                            missing_h.append(h2)
+                    if not h2_direct:
+                        for h3 in h3_list:
+                            if h3 and h3 not in non_spec_headings and not _is_mapped(h3):
+                                missing_h.append(h3)
+
+                if missing_h:
                     heading_diffs.append((rel_no_ext.as_posix(), missing_h))
             if heading_diffs:
                 print(f"{src_name} Heading Diff : {len(heading_diffs)} split dir(s) with unmapped headings")

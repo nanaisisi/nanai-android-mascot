@@ -437,6 +437,88 @@ body.dark-mode .android-menu-separator {
 	box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.25);
 }
 
+/* スクリプトログ (ログ表示) */
+.script-log-list {
+	max-height: 260px;
+	overflow: auto;
+	border: 1px solid #ccc;
+	background: #fff;
+	color: #222;
+	font-family: Consolas, monospace;
+	font-size: 11px;
+	margin-bottom: 6px;
+}
+
+.script-log-table {
+	width: 100%;
+	border-collapse: collapse;
+	table-layout: fixed;
+}
+
+.script-log-table th,
+.script-log-table td {
+	padding: 3px 6px;
+	border-bottom: 1px solid #e5e7eb;
+	text-align: left;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.script-log-table th {
+	position: sticky;
+	top: 0;
+	background: #f3f4f6;
+	font-weight: bold;
+}
+
+.script-log-table .col-time {
+	width: 78px;
+}
+
+.script-log-table .col-ghost {
+	width: 100px;
+}
+
+.script-log-table .col-title {
+	width: 120px;
+}
+
+.script-log-table .col-kind {
+	width: 64px;
+}
+
+.script-log-row {
+	cursor: pointer;
+}
+
+.script-log-row:hover {
+	background: rgba(33, 150, 243, 0.08);
+}
+
+.script-log-row.is-selected {
+	background: rgba(0, 120, 215, 0.18);
+}
+
+.script-log-detail {
+	width: 100%;
+	box-sizing: border-box;
+	font-family: Consolas, monospace;
+	font-size: 11px;
+	padding: 4px 6px;
+	margin-bottom: 6px;
+	resize: vertical;
+}
+
+.script-log-controls,
+.script-log-categories {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+	margin-bottom: 6px;
+}
+
 .explorer-table-wrap {
 	max-height: 380px;
 	overflow: auto;
@@ -1019,4 +1101,24 @@ body.dark-mode .license-spdx {
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
+}
+
+body.dark-mode .script-log-list {
+	background: #1e1e1e;
+	color: #e0e0e0;
+	border-color: #555;
+}
+
+body.dark-mode .script-log-table th {
+	background: #2b2b2b;
+	color: #f0f0f0;
+	border-bottom-color: #444;
+}
+
+body.dark-mode .script-log-table td {
+	border-bottom-color: #333;
+}
+
+body.dark-mode .script-log-row.is-selected {
+	background: rgba(56, 189, 248, 0.24);
 }

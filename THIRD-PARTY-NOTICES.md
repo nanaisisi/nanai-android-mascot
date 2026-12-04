@@ -9,7 +9,7 @@ The following notices and license texts are provided for the included dependenci
 - **里々 (`satoriya-shiori`)**: BSD 2-Clause License — Copyright (c) 2001-2005, Kusigahama Yagi / Copyright (c) 2006-, SEIBIHAN
 - **華和梨 (`kawari`)**: BSD 2-Clause License — Copyright (c) 2001-2015, KAWARI Development Team
 
-## Rust & Frontend Dependencies
+## Rust, Frontend & Android Dependencies
 
 | Package | Version | Category | License | Repository |
 | :--- | :--- | :--- | :--- | :--- |
@@ -37,6 +37,13 @@ The following notices and license texts are provided for the included dependenci
 | android_log-sys | 0.3.2 | rust | MIT License | https://github.com/rust-mobile/android_log-sys-rs |
 | android_logger | 0.15.1 | rust | MIT License | https://github.com/rust-mobile/android_logger-rs |
 | android_system_properties | 0.1.7 | rust | MIT License | https://github.com/nical/android_system_properties |
+| androidx.activity:activity-ktx | 1.10.1 | android | Apache-2.0 | https://developer.android.com/jetpack/androidx/releases/activity |
+| androidx.appcompat:appcompat | 1.7.1 | android | Apache-2.0 | https://developer.android.com/jetpack/androidx/releases/appcompat |
+| androidx.core:core-ktx | 1.9.0 | android | Apache-2.0 | https://developer.android.com/jetpack/androidx/releases/core |
+| androidx.lifecycle:lifecycle-process | 2.10.0 | android | Apache-2.0 | https://developer.android.com/jetpack/androidx/releases/lifecycle |
+| androidx.startup:startup-runtime | 1.2.0 | android | Apache-2.0 | https://developer.android.com/jetpack/androidx/releases/startup |
+| androidx.webkit:webkit | 1.14.0 | android | Apache-2.0 | https://developer.android.com/jetpack/androidx/releases/webkit |
+| androidx.window:window | 1.5.0 | android | Apache-2.0 | https://developer.android.com/jetpack/androidx/releases/window |
 | annotate-snippets | 0.12.18 | rust | MIT License | https://github.com/rust-lang/annotate-snippets-rs |
 | anstream | 1.0.1 | rust | MIT License | https://github.com/rust-cli/anstyle.git |
 | anstyle | 1.0.15 | rust | MIT License | https://github.com/rust-cli/anstyle.git |
@@ -114,6 +121,8 @@ The following notices and license texts are provided for the included dependenci
 | cmake | 0.1.58 | rust | MIT License | https://github.com/rust-lang/cmake-rs |
 | color_quant | 1.1.0 | rust | MIT License | https://github.com/image-rs/color_quant.git |
 | colorchoice | 1.0.6 | rust | MIT License | https://github.com/rust-cli/anstyle.git |
+| com.fasterxml.jackson.core:jackson-databind | 2.15.3 | android | Apache-2.0 | https://mvnrepository.com/artifact/com.fasterxml.jackson.core/jackson-databind |
+| com.google.android.material:material | 1.12.0 | android | Apache-2.0 | https://github.com/material-components/material-components-android |
 | combine | 4.6.9 | rust | MIT License | https://github.com/Marwes/combine |
 | concurrent-queue | 2.5.0 | rust | MIT License | https://github.com/smol-rs/concurrent-queue |
 | const-oid | 0.10.3 | rust | MIT License | https://github.com/RustCrypto/formats |
@@ -1638,7 +1647,7 @@ Apache License
    limitations under the License.
 ```
 
-### [5] imgref 1.12.3
+### [5] androidx.activity:activity-ktx 1.10.1, androidx.appcompat:appcompat 1.7.1, androidx.core:core-ktx 1.9.0, androidx.lifecycle:lifecycle-process 2.10.0, androidx.startup:startup-runtime 1.2.0, androidx.webkit:webkit 1.14.0, androidx.window:window 1.5.0, com.fasterxml.jackson.core:jackson-databind 2.15.3, com.google.android.material:material 1.12.0, imgref 1.12.3
 
 ```text
 Apache License

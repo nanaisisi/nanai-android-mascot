@@ -60,6 +60,12 @@
 
 ---
 
+## v0.2.0 破壊的変更（予定）
+
+- [ ] **実行ファイル名・インストール先ディレクトリ名の `nanai-android-mascot` 統一**（[binary-and-directory-naming-study.md](../../proposals/studies/binary-and-directory-naming-study.md)）: `productName` / `mainBinaryName` / `[[bin]] name` を `nanai-android-mascot` へ、`install.ps1` の既定展開先を `%LOCALAPPDATA%\Programs\nanai-android-mascot` へ変更し、`hooks.nsh`・`release.yml`・Scoop マニフェストを連動更新する（`nam` / `nanai` の CLI エイリアスは維持）
+
+---
+
 ## 別枠（要慎重検討・段階導入）: アーキテクチャ刷新・独自拡張トラック
 
 以下の 5 領域は **既存挙動・互換性・ネイティブ/UI 境界への影響が大きくセンシティブ** なため、通常のリファクタリングや規格実装とは切り離し、**事前の方針合意・PoC・段階的ロールバック可能な設計** を前提として個別に扱う。

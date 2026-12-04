@@ -14,7 +14,11 @@
 
 ## 注意事項
 
-本ソフトウェアは開発段階であり、あまり動作しません。
+本ソフトウェアは現在も開発段階（`v0.2.0`）であり、Windows デスクトップ版を中心に基盤機能の実装を進めつつ、Android 実機 QA および UKADOC / SSP 互換仕様の拡充を継続しています。
+
+> [!IMPORTANT]
+> **ご意見・ご指摘の募集（特に著作権・ライセンス回り、管理体制について）**:  
+> 著作権表記・ライセンス遵守・権利関係（本体ライセンス、組み込み SHIORI・各種仕様リファレンス・サードパーティ依存のクレジットや同梱方法）や、プロジェクト・リポジトリ・ドキュメント等の **管理体制** についてのご意見・ご指摘を投げていただけると楽しく読めるので大歓迎です。ただし、個人開発のため **内容を確認できるか・対応できるかはお約束できません**（見れるか／対応できるかすら分からないスタンスで気楽に [GitHub Issues](https://github.com/nanaisisi/nanai-android-mascot/issues) や [Discussions](https://github.com/nanaisisi/nanai-android-mascot/discussions) へ投げていただければ幸いです）。
 
 ## 🌟 主な特徴(目標と現実)
 
@@ -24,7 +28,8 @@
 - 🛡️ **SHIORI 実行環境 & 動的モジュール戦略**:
   - **同梱版（標準方針: 静的同梱 Static Linking）**: 定番 SHIORI（`cpp/satoriya-shiori`, `cpp/yaya-shiori`, `cpp/kawari`）の C++ ソースを Cargo `cc` / NDK で直接バイナリへ静的リンク（`dlopen()` 不要で確実・LTO により最速）。Windows 環境では既存 DLL 互換検証用の動的ロード（`libloading` / 32bit ホスト `shiori-host32`）も提供。
   - **配信ルート別の動的拡張 & WebView (V8) WASM**: Google Play 版の **Dynamic Feature Modules (DFM)** オンデマンド配信や、GitHub / 野良 APK 版の外部 `.so` サイドローディングに対応。WASM 実行は WebView (Chromium V8) の JIT 付き標準 `WebAssembly.instantiate`を採用。
-- 👻 **SSP風ゴースト情報**: メニューの「情報」から、現在のゴーストの名前・バージョン・作者・SHIORI・キャラクター名・インストール先を確認できます。処理中バナーにも対象ゴーストの `descript.txt` に記載された `version` を表示します。ゴースト一覧からは各ゴーストの `readme.txt` / `terms.txt` およびシェルの `readme.txt` をモーダルビューアで閲覧できます。
+- 👻 **SSP風ゴースト情報 & ライセンス表示**: メニューの「情報」から現在のゴーストの名前・バージョン・作者・SHIORI・インストール先を確認でき、ゴースト・シェルの `readme.txt` / `terms.txt` もモーダルビューアで閲覧できます。また、アプリ本体および Rust / フロントエンド依存のライセンス一覧（検索・カテゴリフィルタ付き）もアプリ内モーダルで確認できます。
+- 🌐 **多言語対応（i18n） & 設定スロット / SSP 相互変換**: 日本語・英語（`auto` / `ja` / `en`）の UI 切り替えに対応しています。さらに、thilmera 式の設定スロット（`profiles/<slot>/profile.toml` および `setting/{general,ghost,ssp}.txt`）によるプロファイル管理、ZIP エクスポート／インポート、SSP 設定フォルダとの相互変換、`.nar` ファイル関連付け（SSP 優先）を備えています。
 
 ---
 
@@ -38,6 +43,10 @@
 
 ## 🚀 クイックスタート
 
+### アプリの導入（ユーザー向け）
+
+Windows 向けインストーラー（`.exe` / `.msi`）・ポータブル ZIP・PowerShell インストーラー（`install.ps1`）・Scoop バケット、および Android 向け APK による導入手順は [インストール手順](docs/doc/user/installation.md) を参照してください。
+
 ### 開発環境のセットアップ
 
 - [Rust](https://www.rust-lang.org/) (最新 stable) / ターゲット: `wasm32-unknown-unknown`（Windows 32bit SHIORI DLL 対応時は `i686-pc-windows-msvc` も追加）
@@ -48,23 +57,26 @@
 
 ### ビルド & 実行 (Windows)
 
-初回のみ `npm install` を実行してください。`cargo tauri dev` / `cargo tauri build` は `npm run build:wasm`（`wasm-pack build crates/nanai-core --target web --out-dir ui/ts/core/wasm/pkg --dev`）と Vite ビルドを自動実行します。`cargo run` から実行ファイルに引数を渡すために、`--` が2個必要です。
+初回のみ `npm install` を実行してください。`cargo tauri dev` / `cargo tauri build` は `npm run dev` / `npm run build` 経由で `wasm-pack` と Vite ビルドを自動実行します。`cargo run` から実行ファイルに引数を渡すために、`--` が2個必要です。
 
 ```bash
-# アプリのログを警告・エラーだけに制限 / 完全に抑制
-cargo tauri dev -- -- --log-level=warn
-cargo tauri dev -- -- --quiet
-
 # 開発モード起動 / リリースビルド
 cargo tauri dev
 cargo tauri build
 
-# WASM 単体ビルド / フロントエンドテスト
+# アプリのログを警告・エラーだけに制限 / 完全に抑制
+cargo tauri dev -- -- --log-level=warn
+cargo tauri dev -- -- --quiet
+
+# WASM 単体ビルド / 型チェック / フロントエンドテスト
 npm run build:wasm
+npm run typecheck
 npm test
 
-# カバレッジテスト
-with-env { RUSTC_WRAPPER: "", CARGO_UNSTABLE_CODEGEN_BACKEND: "true", CARGO_PROFILE_DEV_CODEGEN_BACKEND: "llvm" } { cargo llvm-cov --summary-only }
+# 仕様準拠チェック / Rust 構造リンター / Rust カバレッジ
+npm run verify:spec
+npm run lint:rust
+npm run coverage:rust
 ```
 
 ログレベルには `off`、`error`、`warn`、`info`、`debug`、`trace` を指定できます。
@@ -87,10 +99,11 @@ SHIORI イベントも通知されます。
 ### ビルド & 実行 (Android)
 
 ```bash
-# デバッグビルド (aarch64)
-cargo tauri android build -d -t aarch64
+# リリースビルド（環境変数・ラッパー自動設定）
+npm run android:build
 
-# 実機実行
+# デバッグビルド (aarch64) / 実機実行
+cargo tauri android build -d -t aarch64
 cargo tauri android run
 ```
 
@@ -103,10 +116,11 @@ cargo tauri android run
 - **[ドキュメント総合案内](docs/README.md)**
 - **[ユーザーガイド](docs/doc/user/user-guide.md)**
 - **[インストール手順](docs/doc/user/installation.md)**
-- **[システムアーキテクチャ](docs/doc/developer/architecture.md)**
-- **[WASM モジュール設計](docs/doc/architecture/wasm-module-architecture.md)**
-- **[SHIORI 実行環境・動的モジュール配信方針](docs/doc/architecture/shiori-runtime-and-dynamic-module-policy.md)**
-- **[開発アプローチ](docs/doc/process/development-approach.md)**
+- **[システムアーキテクチャ](docs/doc/developer/core/architecture.md)**
+- **[WASM / Rust 統合仕様](docs/doc/developer/design-cache-and-async/web-wasm-rust-integration-spec.md)**
+- **[SHIORI 実行環境・動的モジュール配信方針](docs/doc/developer/architecture/shiori-runtime-and-dynamic-module-policy.md)**
+- **[開発アプローチ](docs/doc/developer/process/development-approach.md)**
+- **[全体実装ロードマップ](docs/doc/developer/roadmap/implementation-roadmap.md)**
 - **[技術仕様書一覧](docs/spec/)**
 
 ---
@@ -130,6 +144,9 @@ cargo tauri android run
 ---
 
 ## 📄 ライセンス & クレジット
+
+> [!NOTE]
+> 著作権表記・ライセンス表示（アプリ内表示および配布物同梱ファイル [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) / [credits-and-license.md](docs/credits-and-license.md) 等）に関して不備・不足・改善提案などがあれば、Issues / Discussions へ投げていただけると楽しく読めるので歓迎します（確認・対応できるかは未定です）。
 
 ### 1. 本ソフトウェア本体 (Nanai Android Mascot)
 

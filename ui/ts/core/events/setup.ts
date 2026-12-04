@@ -1,4 +1,10 @@
-import { applyCharacterScaleToDom } from "../app-settings.js";
+import {
+	applyCharacterScaleToDom,
+	getProfileSetting,
+	getProfileState,
+	setProfileSetting,
+	setProfileState,
+} from "../app-settings.js";
 import {
 	emit,
 	frontendLog,
@@ -473,12 +479,17 @@ export const setupMethods = {
 			if (Number.isFinite(parsedSettings) && parsedSettings > 0) {
 				return parsedSettings;
 			}
-			try {
-				const raw =
-					localStorage.getItem(legacyKey) || localStorage.getItem(settingKey);
-				const parsed = raw ? Number.parseInt(raw, 10) : Number.NaN;
-				if (Number.isFinite(parsed) && parsed > 0) return parsed;
-			} catch (_e) {}
+			const fromProfile = getProfileSetting<string | number>(settingKey);
+			const parsedProfile =
+				fromProfile !== undefined && fromProfile !== null
+					? Number.parseInt(String(fromProfile), 10)
+					: Number.NaN;
+			if (Number.isFinite(parsedProfile) && parsedProfile > 0) {
+				return parsedProfile;
+			}
+			const raw = getProfileState(legacyKey) || getProfileState(settingKey);
+			const parsed = raw ? Number.parseInt(raw, 10) : Number.NaN;
+			if (Number.isFinite(parsed) && parsed > 0) return parsed;
 			return 100;
 		};
 		const syncAndroidScaleLabels = () => {
@@ -534,12 +545,14 @@ export const setupMethods = {
 					] = String(next);
 					(app as { saveSettings?: () => void }).saveSettings?.();
 				}
-				try {
-					localStorage.setItem(
-						isBalloon ? "nanai_balloon_scale" : "nanai_shell_scale",
-						String(next),
-					);
-				} catch (_e) {}
+				setProfileSetting(
+					isBalloon ? "balloonScale" : "shellScale",
+					String(next),
+				);
+				setProfileState(
+					isBalloon ? "nanai_balloon_scale" : "nanai_shell_scale",
+					String(next),
+				);
 				void app.handleMenuAction(
 					isBalloon ? `balloon-scale-${next}` : `scale-${next}`,
 				);
@@ -846,9 +859,8 @@ export const setupMethods = {
 				scaleApp.settings.shellScale = String(scalePercent);
 				scaleApp.saveSettings?.();
 			}
-			try {
-				localStorage.setItem("nanai_shell_scale", String(scalePercent));
-			} catch (_e) {}
+			setProfileSetting("shellScale", String(scalePercent));
+			setProfileState("nanai_shell_scale", String(scalePercent));
 			applyCharacterScaleToDom(
 				scaleApp as unknown as import("../../../main.js").NanaiAndroidMascotApp,
 				scalePercent,
@@ -906,9 +918,8 @@ export const setupMethods = {
 				scaleApp.settings.balloonScale = String(pct);
 				scaleApp.saveSettings?.();
 			}
-			try {
-				localStorage.setItem("nanai_balloon_scale", String(pct));
-			} catch (_e) {}
+			setProfileSetting("balloonScale", String(pct));
+			setProfileState("nanai_balloon_scale", String(pct));
 			if (scaleApp.balloonThemeManager) {
 				scaleApp.balloonThemeManager.userScale = scaleFactor;
 			}

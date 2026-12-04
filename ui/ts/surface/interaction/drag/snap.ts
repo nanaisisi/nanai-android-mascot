@@ -2,6 +2,12 @@
  * SSP 仕様準拠: ウィンドウドラッグ時のスナップ機能 (Snap X/Y) およびツールチップ表示
  */
 
+import {
+	getProfileState,
+	removeProfileState,
+	setProfileState,
+} from "../../../core/app-settings.js";
+
 export type SnapTargetType = "Character" | "Monitor" | "Initial" | "None";
 
 export interface SnapResult {
@@ -274,15 +280,15 @@ export function saveCharacterBoundsForSnap(
 	windowLabel: string,
 	bounds: CharacterSnapBounds | null,
 ): void {
-	if (typeof localStorage === "undefined" || !windowLabel) return;
+	if (!windowLabel) return;
 	try {
 		if (bounds && bounds.width > 0 && bounds.height > 0) {
-			localStorage.setItem(
+			setProfileState(
 				`${CHAR_BOUNDS_STORAGE_PREFIX}${windowLabel}`,
 				JSON.stringify(bounds),
 			);
 		} else {
-			localStorage.removeItem(`${CHAR_BOUNDS_STORAGE_PREFIX}${windowLabel}`);
+			removeProfileState(`${CHAR_BOUNDS_STORAGE_PREFIX}${windowLabel}`);
 		}
 	} catch {}
 }
@@ -294,9 +300,9 @@ export function resolveOtherCharacterSnapRect(
 	winWidth: number,
 	winHeight: number,
 ): SnapWindowRect {
-	if (typeof localStorage !== "undefined" && windowLabel) {
+	if (windowLabel) {
 		try {
-			const raw = localStorage.getItem(
+			const raw = getProfileState(
 				`${CHAR_BOUNDS_STORAGE_PREFIX}${windowLabel}`,
 			);
 			if (raw) {

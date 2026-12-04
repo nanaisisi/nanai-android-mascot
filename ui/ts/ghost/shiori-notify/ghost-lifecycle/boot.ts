@@ -3,6 +3,7 @@
  * @brief 起動時の Capability / Boot 通知
  */
 
+import { getProfileState } from "../../../core/app-settings.js";
 import { invoke, isTauriAvailable } from "../../../core/tauri-helper.js";
 
 export interface BootContext {
@@ -82,9 +83,7 @@ export const shioriNotifyBoot = {
 		const theme =
 			((this.app as { currentBalloonTheme?: string } | undefined)
 				?.currentBalloonTheme as string | undefined) ||
-			(typeof localStorage !== "undefined"
-				? localStorage.getItem("nanai_balloon_theme")
-				: null) ||
+			getProfileState("nanai_balloon_theme") ||
 			"";
 		if (theme) {
 			try {

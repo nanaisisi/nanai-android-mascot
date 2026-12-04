@@ -49,20 +49,13 @@ export function applyCharacterScaleToDom(
 	explicitScalePercent?: number,
 ): void {
 	if (typeof document === "undefined") return;
-	const readFallbackScale = (key: string): string | null => {
-		try {
-			const val = localStorage.getItem(key);
-			return val && val.trim().length > 0 ? val.trim() : null;
-		} catch (_e) {
-			return null;
-		}
-	};
 	const scalePercent =
 		explicitScalePercent ??
 		(parseInt(
 			String(
 				(app.settings?.shellScale as string | number | undefined) ??
-					readFallbackScale("nanai_shell_scale") ??
+					getProfileSetting<string | number>("shellScale") ??
+					getProfileState("nanai_shell_scale") ??
 					"100",
 			),
 			10,
@@ -80,12 +73,7 @@ export function applyCharacterScaleToDom(
 			: null;
 	const sakuraNaturalH = sakuraImg?.naturalHeight ?? 0;
 	if (sakuraNaturalH > 0) {
-		try {
-			localStorage.setItem(
-				"nanai_sakura_natural_height",
-				String(sakuraNaturalH),
-			);
-		} catch (_e) {}
+		setProfileState("nanai_sakura_natural_height", String(sakuraNaturalH));
 	}
 
 	const containers: HTMLElement[] = [];
@@ -168,118 +156,300 @@ function splitCommonAndOsSettings(settings: Record<string, unknown>): {
 	};
 }
 
-function collectLocalStorageProfileState(): Record<string, unknown> {
+const PROFILE_SETTINGS_FALLBACK_KEY = "nanai-android-mascot-settings";
+const PROFILE_FLUSH_DEBOUNCE_MS = 150;
+
+const profileSettingsStore: Record<string, unknown> = {};
+const profileStateStore = new Map<string, string>();
+let activeAppRef: import("../../main.js").NanaiAndroidMascotApp | null = null;
+let profileFlushTimer: ReturnType<typeof setTimeout> | null = null;
+
+function buildProfileStatePayload(): Record<string, unknown> {
 	const state: Record<string, unknown> = {};
-	if (typeof localStorage === "undefined") return state;
-	try {
-		const theme = localStorage.getItem("nanai_balloon_theme");
-		if (theme) state.balloonTheme = theme;
-		const recent = localStorage.getItem("nanai_recent_ghosts");
-		if (recent) state.recentGhosts = JSON.parse(recent);
-		const offsets: Record<string, unknown> = {};
-		const bounds: Record<string, unknown> = {};
-		for (let i = 0; i < localStorage.length; i++) {
-			const key = localStorage.key(i);
-			if (!key) continue;
-			if (
-				key === "nanai_balloon_offset" ||
-				key.startsWith("nanai_balloon_offset_")
-			) {
-				const raw = localStorage.getItem(key);
-				if (raw) offsets[key] = JSON.parse(raw);
-			} else if (key.startsWith("char_bounds_")) {
-				const raw = localStorage.getItem(key);
-				if (raw) bounds[key] = JSON.parse(raw);
+	const offsets: Record<string, unknown> = {};
+	const bounds: Record<string, unknown> = {};
+
+	const entries = new Map<string, string>(profileStateStore);
+	if (!isTauriAvailable() && typeof localStorage !== "undefined") {
+		try {
+			for (let i = 0; i < localStorage.length; i++) {
+				const k = localStorage.key(i);
+				if (!k || entries.has(k)) continue;
+				const v = localStorage.getItem(k);
+				if (v !== null) entries.set(k, v);
 			}
-		}
-		if (Object.keys(offsets).length > 0) state.balloonOffsets = offsets;
-		if (Object.keys(bounds).length > 0) state.charBounds = bounds;
-	} catch (_e) {
-		// localStorage アクセス不可時は空のまま返す
+		} catch (_e) {}
 	}
+
+	for (const [key, raw] of entries) {
+		if (!raw) continue;
+		if (key === "nanai_shell_scale" || key === "nanai_balloon_scale") {
+			continue;
+		}
+		if (key === "nanai_balloon_theme") {
+			state.balloonTheme = raw;
+		} else if (key === "nanai_android_bg_image") {
+			state.androidBgImage = raw;
+		} else if (key === "nanai_sakura_natural_height") {
+			state.sakuraNaturalHeight = raw;
+		} else if (key === "nanai_recent_ghosts") {
+			try {
+				state.recentGhosts = JSON.parse(raw);
+			} catch (_e) {}
+		} else if (
+			key === "nanai_balloon_offset" ||
+			key.startsWith("nanai_balloon_offset_")
+		) {
+			try {
+				offsets[key] = JSON.parse(raw);
+			} catch (_e) {}
+		} else if (key.startsWith("char_bounds_")) {
+			try {
+				bounds[key] = JSON.parse(raw);
+			} catch (_e) {}
+		} else {
+			state[key] = raw;
+		}
+	}
+
+	if (Object.keys(offsets).length > 0) state.balloonOffsets = offsets;
+	if (Object.keys(bounds).length > 0) state.charBounds = bounds;
 	return state;
 }
 
-function hydrateLocalStorageFromProfileState(
+function hydrateProfileStoreFromBackend(
 	state: Record<string, unknown>,
 	settings: Record<string, unknown>,
 ): void {
-	if (typeof localStorage === "undefined") return;
-	try {
-		if (typeof state.balloonTheme === "string" && state.balloonTheme) {
-			localStorage.setItem("nanai_balloon_theme", state.balloonTheme);
-		}
-		if (settings.shellScale !== undefined) {
-			localStorage.setItem("nanai_shell_scale", String(settings.shellScale));
-		}
-		if (settings.balloonScale !== undefined) {
-			localStorage.setItem(
-				"nanai_balloon_scale",
-				String(settings.balloonScale),
-			);
-		}
-		if (Array.isArray(state.recentGhosts)) {
-			localStorage.setItem(
-				"nanai_recent_ghosts",
-				JSON.stringify(state.recentGhosts),
-			);
-		}
-		if (state.balloonOffsets && typeof state.balloonOffsets === "object") {
-			for (const [k, v] of Object.entries(
-				state.balloonOffsets as Record<string, unknown>,
-			)) {
-				localStorage.setItem(k, JSON.stringify(v));
-			}
-		}
-		if (state.charBounds && typeof state.charBounds === "object") {
-			for (const [k, v] of Object.entries(
-				state.charBounds as Record<string, unknown>,
-			)) {
-				localStorage.setItem(k, JSON.stringify(v));
-			}
-		}
-	} catch (_e) {
-		// 書き込み失敗時は無視
+	profileStateStore.clear();
+	const setKnown = (key: string, value: unknown, json = false) => {
+		if (value === undefined || value === null) return;
+		profileStateStore.set(key, json ? JSON.stringify(value) : String(value));
+	};
+	if (typeof state.balloonTheme === "string" && state.balloonTheme) {
+		setKnown("nanai_balloon_theme", state.balloonTheme);
 	}
+	if (typeof state.androidBgImage === "string" && state.androidBgImage) {
+		setKnown("nanai_android_bg_image", state.androidBgImage);
+	}
+	if (state.sakuraNaturalHeight !== undefined) {
+		setKnown("nanai_sakura_natural_height", state.sakuraNaturalHeight);
+	}
+	setKnown("nanai_shell_scale", settings.shellScale);
+	setKnown("nanai_balloon_scale", settings.balloonScale);
+	if (Array.isArray(state.recentGhosts)) {
+		setKnown("nanai_recent_ghosts", state.recentGhosts, true);
+	}
+	for (const group of [state.balloonOffsets, state.charBounds]) {
+		if (group && typeof group === "object") {
+			for (const [k, v] of Object.entries(group as Record<string, unknown>)) {
+				setKnown(k, v, true);
+			}
+		}
+	}
+	const reserved = new Set([
+		"balloonTheme",
+		"androidBgImage",
+		"sakuraNaturalHeight",
+		"recentGhosts",
+		"balloonOffsets",
+		"charBounds",
+	]);
+	for (const [k, v] of Object.entries(state)) {
+		if (!reserved.has(k) && v !== undefined && v !== null) {
+			profileStateStore.set(k, typeof v === "string" ? v : JSON.stringify(v));
+		}
+	}
+}
+
+function flushProfileToBackend(
+	appOverride?: import("../../main.js").NanaiAndroidMascotApp | null,
+): void {
+	if (profileFlushTimer !== null) {
+		clearTimeout(profileFlushTimer);
+		profileFlushTimer = null;
+	}
+	if (!isTauriAvailable()) return;
+	const targetApp = appOverride ?? activeAppRef;
+	const mergedSettings: Record<string, unknown> =
+		(targetApp?.settings as Record<string, unknown> | undefined) ??
+		profileSettingsStore;
+	const { common, osSpecific } = splitCommonAndOsSettings(mergedSettings);
+	const state = buildProfileStatePayload();
+	void invoke("save_active_config_profile", {
+		settings: common,
+		state,
+		osSpecific,
+	}).catch(() => {});
+}
+
+function scheduleProfileFlush(): void {
+	if (!isTauriAvailable()) return;
+	if (profileFlushTimer !== null) {
+		clearTimeout(profileFlushTimer);
+	}
+	profileFlushTimer = setTimeout(() => {
+		profileFlushTimer = null;
+		flushProfileToBackend();
+	}, PROFILE_FLUSH_DEBOUNCE_MS);
+}
+
+/** プロファイル設定値を取得する（Tauri時はメモリ/バックエンド優先、非Tauri時はlocalStorageフォールバック） */
+export function getProfileSetting<T = unknown>(key: string): T | undefined {
+	if (activeAppRef?.settings && key in activeAppRef.settings) {
+		return (activeAppRef.settings as Record<string, unknown>)[key] as T;
+	}
+	if (key in profileSettingsStore) {
+		return profileSettingsStore[key] as T;
+	}
+	if (!isTauriAvailable() && typeof localStorage !== "undefined") {
+		try {
+			const raw = localStorage.getItem(PROFILE_SETTINGS_FALLBACK_KEY);
+			if (raw) {
+				const parsed = JSON.parse(raw) as Record<string, unknown>;
+				if (parsed && key in parsed) {
+					profileSettingsStore[key] = parsed[key];
+					return parsed[key] as T;
+				}
+			}
+		} catch (_e) {}
+	}
+	return undefined;
+}
+
+/** プロファイル設定値を保存する（Tauri時はデバウンス付きバックエンド同期、非Tauri時はlocalStorageフォールバック） */
+export function setProfileSetting(key: string, value: unknown): void {
+	profileSettingsStore[key] = value;
+	if (activeAppRef?.settings) {
+		(activeAppRef.settings as Record<string, unknown>)[key] = value;
+	}
+	if (isTauriAvailable()) {
+		scheduleProfileFlush();
+		return;
+	}
+	if (typeof localStorage !== "undefined") {
+		try {
+			const raw = localStorage.getItem(PROFILE_SETTINGS_FALLBACK_KEY);
+			const parsed = raw
+				? (JSON.parse(raw) as Record<string, unknown>)
+				: ({} as Record<string, unknown>);
+			parsed[key] = value;
+			localStorage.setItem(
+				PROFILE_SETTINGS_FALLBACK_KEY,
+				JSON.stringify(parsed),
+			);
+		} catch (_e) {}
+	}
+}
+
+/** プロファイル状態値を取得する（Tauri時はメモリ/バックエンド優先、非Tauri時はlocalStorageフォールバック） */
+export function getProfileState(key: string): string | null {
+	if (!isTauriAvailable() && typeof localStorage !== "undefined") {
+		try {
+			const val = localStorage.getItem(key);
+			if (val !== null) {
+				profileStateStore.set(key, val);
+				return val;
+			}
+			profileStateStore.delete(key);
+			return null;
+		} catch (_e) {
+			return profileStateStore.get(key) ?? null;
+		}
+	}
+	return profileStateStore.get(key) ?? null;
+}
+
+/** プロファイル状態値を保存する（Tauri時はデバウンス付きバックエンド同期、非Tauri時はlocalStorageフォールバック） */
+export function setProfileState(key: string, value: string): void {
+	profileStateStore.set(key, value);
+	if (isTauriAvailable()) {
+		scheduleProfileFlush();
+		return;
+	}
+	if (typeof localStorage !== "undefined") {
+		try {
+			localStorage.setItem(key, value);
+		} catch (_e) {}
+	}
+}
+
+/** プロファイル状態値を削除する（Tauri時はデバウンス付きバックエンド同期、非Tauri時はlocalStorageフォールバック） */
+export function removeProfileState(key: string): void {
+	profileStateStore.delete(key);
+	if (isTauriAvailable()) {
+		scheduleProfileFlush();
+		return;
+	}
+	if (typeof localStorage !== "undefined") {
+		try {
+			localStorage.removeItem(key);
+		} catch (_e) {}
+	}
+}
+
+/** 保持されているプロファイル状態キーの一覧を返す */
+export function getAllProfileStateKeys(): string[] {
+	if (isTauriAvailable()) {
+		return Array.from(profileStateStore.keys());
+	}
+	const keys = new Set<string>(profileStateStore.keys());
+	if (typeof localStorage !== "undefined") {
+		try {
+			for (let i = 0; i < localStorage.length; i++) {
+				const k = localStorage.key(i);
+				if (k) keys.add(k);
+			}
+		} catch (_e) {}
+	}
+	return Array.from(keys);
 }
 
 export const settingsMethods = {
 	loadSettings() {
 		const app =
 			this as unknown as import("../../main.js").NanaiAndroidMascotApp;
+		activeAppRef = app;
 		try {
-			const saved = localStorage.getItem("nanai-android-mascot-settings");
-			let parsed: Record<string, unknown> | null = null;
-			if (saved) {
-				parsed = JSON.parse(saved) as Record<string, unknown>;
-				app.settings = {
-					...app.settings,
-					...parsed,
-				};
-			}
-			if (parsed?.shellScale === undefined) {
-				const fallbackShellScale = localStorage.getItem("nanai_shell_scale");
-				if (fallbackShellScale) {
-					app.settings = {
-						...app.settings,
-						shellScale: fallbackShellScale,
-					};
-				}
-			}
-			if (parsed?.balloonScale === undefined) {
-				const fallbackBalloonScale = localStorage.getItem(
-					"nanai_balloon_scale",
-				);
-				if (fallbackBalloonScale) {
-					app.settings = {
-						...app.settings,
-						balloonScale: fallbackBalloonScale,
-					};
-				}
-			}
 			if (isTauriAvailable()) {
+				if (app.settings) {
+					Object.assign(profileSettingsStore, app.settings);
+				}
 				void this.syncSettingsFromProfileBackend();
 				this.setupProfileAutoFlush?.();
+			} else if (typeof localStorage !== "undefined") {
+				const saved = localStorage.getItem(PROFILE_SETTINGS_FALLBACK_KEY);
+				let parsed: Record<string, unknown> | null = null;
+				if (saved) {
+					parsed = JSON.parse(saved) as Record<string, unknown>;
+					app.settings = {
+						...app.settings,
+						...parsed,
+					};
+				}
+				if (parsed?.shellScale === undefined) {
+					const fallbackShellScale = localStorage.getItem("nanai_shell_scale");
+					if (fallbackShellScale) {
+						app.settings = {
+							...app.settings,
+							shellScale: fallbackShellScale,
+						};
+					}
+				}
+				if (parsed?.balloonScale === undefined) {
+					const fallbackBalloonScale = localStorage.getItem(
+						"nanai_balloon_scale",
+					);
+					if (fallbackBalloonScale) {
+						app.settings = {
+							...app.settings,
+							balloonScale: fallbackBalloonScale,
+						};
+					}
+				}
+				if (app.settings) {
+					Object.assign(profileSettingsStore, app.settings);
+				}
 			}
 		} catch (_error) {
 			// 設定未保存またはパース失敗時はデフォルト維持
@@ -309,26 +479,23 @@ export const settingsMethods = {
 	saveSettings() {
 		const app =
 			this as unknown as import("../../main.js").NanaiAndroidMascotApp;
+		activeAppRef = app;
+		if (app.settings) {
+			Object.assign(profileSettingsStore, app.settings);
+		}
+		if (isTauriAvailable()) {
+			flushProfileToBackend(app);
+			return;
+		}
 		try {
 			if (typeof localStorage !== "undefined" && app.settings) {
 				localStorage.setItem(
-					"nanai-android-mascot-settings",
+					PROFILE_SETTINGS_FALLBACK_KEY,
 					JSON.stringify(app.settings),
 				);
 			}
 		} catch (_error) {
 			// ストレージ保存失敗時は無視
-		}
-		if (isTauriAvailable() && app.settings) {
-			const { common, osSpecific } = splitCommonAndOsSettings(
-				app.settings as Record<string, unknown>,
-			);
-			const state = collectLocalStorageProfileState();
-			void invoke("save_active_config_profile", {
-				settings: common,
-				state,
-				osSpecific,
-			}).catch(() => {});
 		}
 	},
 
@@ -336,6 +503,7 @@ export const settingsMethods = {
 		if (!isTauriAvailable()) return;
 		const app =
 			this as unknown as import("../../main.js").NanaiAndroidMascotApp;
+		activeAppRef = app;
 		try {
 			const profile = await invoke<{
 				slot_name: string;
@@ -351,36 +519,36 @@ export const settingsMethods = {
 					| undefined) || {};
 			if (
 				Object.keys(backendSettings).length > 0 ||
-				Object.keys(platformOverrides).length > 0
+				Object.keys(platformOverrides).length > 0 ||
+				Object.keys(backendState).length > 0
 			) {
+				for (const k of Object.keys(profileSettingsStore)) {
+					delete profileSettingsStore[k];
+				}
+				Object.assign(profileSettingsStore, backendSettings, platformOverrides);
 				app.settings = {
 					...app.settings,
 					...backendSettings,
 					...platformOverrides,
 				};
-				if (typeof localStorage !== "undefined") {
-					localStorage.setItem(
-						"nanai-android-mascot-settings",
-						JSON.stringify(app.settings),
-					);
-				}
-				hydrateLocalStorageFromProfileState(
+				hydrateProfileStoreFromBackend(
 					backendState,
 					app.settings as Record<string, unknown>,
 				);
 				this.applySettings();
 			} else if (app.settings && Object.keys(app.settings).length > 0) {
+				Object.assign(profileSettingsStore, app.settings);
 				const { common, osSpecific } = splitCommonAndOsSettings(
 					app.settings as Record<string, unknown>,
 				);
 				await invoke("save_active_config_profile", {
 					settings: common,
-					state: collectLocalStorageProfileState(),
+					state: buildProfileStatePayload(),
 					osSpecific,
 				});
 			}
 		} catch (_error) {
-			// バックエンド未準備時はローカルキャッシュを維持
+			// バックエンド未準備時はインメモリキャッシュを維持
 		}
 	},
 
@@ -392,20 +560,13 @@ export const settingsMethods = {
 			this as unknown as import("../../main.js").NanaiAndroidMascotApp & {
 				_profileAutoFlushBound?: boolean;
 			};
+		activeAppRef = app;
 		if (app._profileAutoFlushBound) return;
 		app._profileAutoFlushBound = true;
 
 		const flush = () => {
 			if (!isTauriAvailable() || !app.settings) return;
-			const { common, osSpecific } = splitCommonAndOsSettings(
-				app.settings as Record<string, unknown>,
-			);
-			const state = collectLocalStorageProfileState();
-			void invoke("save_active_config_profile", {
-				settings: common,
-				state,
-				osSpecific,
-			}).catch(() => {});
+			flushProfileToBackend(app);
 		};
 
 		if (
@@ -530,15 +691,10 @@ export const settingsMethods = {
 		const app =
 			this as unknown as import("../../main.js").NanaiAndroidMascotApp;
 		let savedBalloonTheme: string | null = null;
-		try {
-			const raw =
-				typeof localStorage !== "undefined"
-					? localStorage.getItem("nanai_balloon_theme")
-					: null;
-			if (raw && !raw.trim().startsWith("{")) {
-				savedBalloonTheme = raw.trim();
-			}
-		} catch (_e) {}
+		const raw = getProfileState("nanai_balloon_theme");
+		if (raw && !raw.trim().startsWith("{")) {
+			savedBalloonTheme = raw.trim();
+		}
 		app.setBalloonTheme?.(
 			(app.settings?.balloonTheme as string) ||
 				savedBalloonTheme ||

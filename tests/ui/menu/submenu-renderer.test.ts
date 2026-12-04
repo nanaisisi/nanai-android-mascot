@@ -46,6 +46,9 @@ globalThis.document = {
 	},
 } as unknown as Document;
 
+const { setProfileSetting } = await import(
+	"../../../ui/ts/core/app-settings.js"
+);
 const { renderSubmenuContent } = await import(
 	"../../../ui/ts/ui/menu/submenu-renderer.js"
 );
@@ -344,6 +347,7 @@ test("utility submenu places developer items immediately below open-folder and h
 
 	try {
 		// 1. Developer mode enabled
+		setProfileSetting("developerModeEnabled", true);
 		g.localStorage = {
 			length: 1,
 			clear: () => {},
@@ -402,6 +406,7 @@ test("utility submenu places developer items immediately below open-folder and h
 		);
 
 		// 2. Developer mode disabled
+		setProfileSetting("developerModeEnabled", false);
 		g.localStorage = {
 			length: 1,
 			clear: () => {},

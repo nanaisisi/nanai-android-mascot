@@ -1,3 +1,4 @@
+import { getProfileSetting, getProfileState } from "../../core/app-settings.js";
 import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
 import type {
 	BalloonMenuItem,
@@ -35,29 +36,17 @@ export interface SubmenuRenderOptions {
 /**
  * サブメニューの内容を描画するレンダラ
  */
-function readSavedSettingValue(key: string): unknown {
-	try {
-		const rawSettings = localStorage.getItem("nanai-android-mascot-settings");
-		if (rawSettings) {
-			const parsed = JSON.parse(rawSettings) as Record<string, unknown>;
-			return parsed?.[key];
-		}
-	} catch (_e) {}
-	return undefined;
-}
-
 function readSavedScalePercent(
 	settingKey: "shellScale" | "balloonScale",
 	legacyKey: string,
 ): number {
 	try {
-		const val = readSavedSettingValue(settingKey);
+		const val = getProfileSetting(settingKey);
 		if (val !== undefined && val !== null && val !== "") {
 			const n = parseInt(String(val), 10);
 			if (Number.isFinite(n) && n > 0) return n;
 		}
-		const saved =
-			localStorage.getItem(legacyKey) || localStorage.getItem(settingKey);
+		const saved = getProfileState(legacyKey) || getProfileState(settingKey);
 		if (saved) {
 			const n = parseInt(saved, 10);
 			if (Number.isFinite(n) && n > 0) return n;
@@ -234,9 +223,7 @@ export function renderSubmenuContent({
 				(typeof document !== "undefined"
 					? document.documentElement.getAttribute("data-balloon-theme")
 					: null) ||
-				(typeof localStorage !== "undefined"
-					? localStorage.getItem("nanai_balloon_theme")
-					: null) ||
+				getProfileState("nanai_balloon_theme") ||
 				"nam";
 
 			const currentNorm = String(activeTheme || "")
@@ -418,18 +405,11 @@ export function renderSubmenuContent({
 			},
 		];
 
-		let isDevMode = isTauriAvailable();
-		try {
-			const saved = localStorage.getItem("nanai-android-mascot-settings");
-			if (saved) {
-				const s = JSON.parse(saved);
-				if (s.developerModeEnabled !== undefined) {
-					isDevMode = Boolean(s.developerModeEnabled);
-				} else if (s.devModeEnabled !== undefined) {
-					isDevMode = Boolean(s.devModeEnabled);
-				}
-			}
-		} catch (_) {}
+		const savedDev =
+			getProfileSetting<unknown>("developerModeEnabled") ??
+			getProfileSetting<unknown>("devModeEnabled");
+		const isDevMode =
+			savedDev !== undefined ? Boolean(savedDev) : isTauriAvailable();
 
 		let lastWasSeparator = true;
 		utilityItems.forEach((item) => {
@@ -575,7 +555,7 @@ export function renderSubmenuContent({
 
 		renderActionMenuItems(container, settingsItems, dispatchSubmenuAction);
 	} else if (currentSubmenuType === "biff") {
-		const autoBiff = Boolean(readSavedSettingValue("autoBiffEnabled"));
+		const autoBiff = Boolean(getProfileSetting("autoBiffEnabled"));
 		renderActionMenuItems(
 			container,
 			[
@@ -607,7 +587,7 @@ export function renderSubmenuContent({
 			dispatchSubmenuAction,
 		);
 	} else if (currentSubmenuType === "language") {
-		const currentLang = String(readSavedSettingValue("uiLanguage") || "auto");
+		const currentLang = String(getProfileSetting("uiLanguage") || "auto");
 		renderActionMenuItems(
 			container,
 			[

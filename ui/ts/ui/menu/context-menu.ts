@@ -1,3 +1,4 @@
+import { getProfileState } from "../../core/app-settings.js";
 import {
 	getOverlayWindowOrigin,
 	invoke,
@@ -315,13 +316,9 @@ document.querySelectorAll(".menu-item-wrapper").forEach((wrapper) => {
 // 初期化時に親ウィンドウへ同期リクエスト & 保存済みテーマの即時適用
 function initContextMenu() {
 	syncInlineSubmenuModeClass();
-	try {
-		const savedTheme = localStorage.getItem("nanai_balloon_theme");
-		if (savedTheme) {
-			renderer.applyTheme(savedTheme);
-		}
-	} catch (_err) {
-		// LocalStorage access restricted or unavailable
+	const savedTheme = getProfileState("nanai_balloon_theme");
+	if (savedTheme) {
+		renderer.applyTheme(savedTheme);
 	}
 	if (!isOverlayIpcAvailable()) {
 		dispatcher.dispatchAction("request-sync");

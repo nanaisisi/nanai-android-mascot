@@ -1,4 +1,5 @@
 import { checkAppUpdate } from "../../core/app/updater.js";
+import { removeProfileState } from "../../core/app-settings.js";
 import {
 	clearScriptLogs,
 	getScriptLogCategory,
@@ -460,7 +461,7 @@ export class ModalSettingsHandlers {
 		const resetBtn = document.getElementById("reset-settings-btn");
 		resetBtn?.addEventListener("click", () => {
 			const applyReset = () => {
-				localStorage.removeItem("nanai-android-mascot-settings");
+				removeProfileState("nanai-android-mascot-settings");
 				if (this.app) {
 					this.app.settings = {
 						autoLoadGhost: true,

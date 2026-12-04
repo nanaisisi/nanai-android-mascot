@@ -3,6 +3,7 @@
  * @brief GhostController 向け SHIORI 初期化・イベント送受信・タイマー管理ロジック
  */
 
+import { getProfileState, setProfileState } from "../core/app-settings.js";
 import { recordScriptLog } from "../core/diagnostics/script-log.js";
 import { requestHideLoadingBanner } from "../core/events/ui-bridge.js";
 import { frontendLog, invoke, isTauriAvailable } from "../core/tauri-helper.js";
@@ -73,7 +74,7 @@ export const ghostShioriMethods = {
 				const ghostKey = `ghost_first_boot_${ghost?.name || "default"}`;
 				let isFirstBoot = false;
 				try {
-					isFirstBoot = !localStorage.getItem(ghostKey);
+					isFirstBoot = !getProfileState(ghostKey);
 				} catch (_) {}
 
 				if (prevGhost && prevGhost !== ghost?.name) {
@@ -92,7 +93,7 @@ export const ghostShioriMethods = {
 					const res = await this.sendShioriEvent("OnFirstBoot", [vanishCount]);
 					bootRes = res as ShioriResponse;
 					try {
-						localStorage.setItem(ghostKey, "done");
+						setProfileState(ghostKey, "done");
 					} catch (_) {}
 				}
 

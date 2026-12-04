@@ -6,7 +6,7 @@
 
 - **伺か（ukagaka）標準フォーマットの遵守**: ゴースト・シェル・バルーン・プラグイン側の定義ファイル（`descript.txt`、`surfaces.txt`、`install.txt`、`updates2.dau`、SHIORI 辞書等）は **UKADOC / SSP 準拠の伺か標準形式をそのまま使用** し、独自に TOML へ置き換えたり非互換な拡張を行わない。
 - **TOML の適用範囲限定**: `config.initial.toml` / `config.local.toml` の TOML 採用は、あくまでベースウェア（NAM）自身の内部設定・状態管理に限定し、コンテンツ互換性・他ベースウェアとの相互運用性を損なわない範囲で運用する。
-- **SSP 互換性・相互移植性・拡張子統一の方向性**: 将来的には `localStorage` 等の分散を解消し、相対識別子・テキストベース設定によるプラットフォーム間（Windows ↔ Android）および SSP との相互移植性を高め、設定・永続化ファイルの拡張子・形式も可能な限り SSP 側（`.txt` 等）へ揃える・寄せる方向で検討する（詳細検討は [ssp-config-compatibility-and-portability-study.md](../../proposals/studies/ssp-config-compatibility-and-portability-study.md) を参照）。
+- **SSP 互換性・相互移植性・ファイル統合**: WebView `localStorage` 依存を排除し、`UserDataRoot/profiles/<slot>/profile.toml`（NAM 固有設定含む）および `profiles/<slot>/setting/{general,ghost,ssp}.txt`（SSP 互換テキスト設定）の直接読み書きと、`ssp_port.rs` による相互インポート／エクスポートを実装済みです（詳細は [ssp-config-compatibility-and-portability-study.md](../../proposals/studies/ssp-config-compatibility-and-portability-study.md) を参照）。
 
 ---
 
@@ -106,9 +106,10 @@
 | `config.initial.toml` / `config.local.toml` | TOML（`resolve_asset_path` 解決先、通常は `UserDataRoot` または開発ルート） | ベースウェア基本定数・SHIORI 優先順・直近ゴースト履歴                   |
 | `data_root.txt`                             | テキスト（`app_data_dir()` 直下）                                           | カスタム `UserDataRoot`（別ドライブ等）のブートストラップ参照先         |
 | `schedules.json`                            | JSON（`UserDataRoot` 配下）                                                 | カレンダー・スケジュール情報                                            |
-| WebView `localStorage`                      | JSON（`nanai-android-mascot-settings` 等）                                  | 設定モーダル上の UI 設定（ダークモード、`autoUpdateCheck`、各種トグル） |
+| `profiles/<slot>/profile.toml`              | TOML（`UserDataRoot/profiles/<slot>/`）                                     | 統合プロファイル設定・状態・`os_specific` 分離（`localStorage` 依存排除済み） |
+| `profiles/<slot>/setting/*.txt`             | テキスト（`general.txt` / `ghost.txt` / `ssp.txt`）                         | SSP 互換項目の直接読み書き・`ssp_port.rs` 相互変換用設定                |
 
-### 今後の整理課題
+### 補足・今後の整理事項
 
-- 現状はバックエンド側の設定（`config.local.toml`）とフロントエンド設定モーダル側の保存先（WebView `localStorage`）が分かれているため、ポータブル運用や別環境への設定移行を容易にするにはファイルベースの統合設定への集約が望ましい（SSP 互換性・相互移植性・拡張子統一の詳細検討は [ssp-config-compatibility-and-portability-study.md](../../proposals/studies/ssp-config-compatibility-and-portability-study.md) を参照）。
+- Tauri 実行時は `app-settings.ts` を通じて Rust バックエンド（`profiles/<slot>/`）が単一ソースとなり、WebView `localStorage` は非 Tauri／単体テスト時のフォールバックに限定されています。
 - `resolve_asset_path("config.initial.toml", ...)` について、本番ビルドで `bundle.resources` に `config.initial.toml` を含めるか、デフォルト値をコード側でもフォールバック保証するかの整理が引き続き必要。

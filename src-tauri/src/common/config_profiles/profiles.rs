@@ -1,3 +1,6 @@
+use crate::common::config_profiles::setting_txt::{
+    overlay_profile_setting_dir, write_profile_setting_dir,
+};
 use crate::common::paths::{clean_verbatim_path, resolve_user_data_root};
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -9,6 +12,7 @@ const ACTIVE_PROFILE_FILE: &str = "active_profile.txt";
 const PROFILES_DIR: &str = "profiles";
 const PROFILE_FILE: &str = "profile.toml";
 const PROFILE_BACKUP_FILE: &str = "profile.toml.bak";
+const SETTING_DIR: &str = "setting";
 const DEFAULT_SLOT_NAME: &str = "default";
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -142,6 +146,7 @@ pub fn save_profile_to_dir(
         .map_err(|e| format!("Failed to serialize profile.toml: {e}"))?;
     fs::write(&profile_path, serialized)
         .map_err(|e| format!("Failed to write profile.toml: {e}"))?;
+    write_profile_setting_dir(&profile_dir.join(SETTING_DIR), &data.settings, &data.state)?;
     Ok(())
 }
 
@@ -193,7 +198,12 @@ pub fn load_or_init_profile(
     if profile_path.exists() {
         let raw = fs::read_to_string(&profile_path)
             .map_err(|e| format!("Failed to read profile.toml: {e}"))?;
-        let parsed = parse_profile_toml(&raw)?;
+        let mut parsed = parse_profile_toml(&raw)?;
+        overlay_profile_setting_dir(
+            &profile_dir.join(SETTING_DIR),
+            &mut parsed.settings,
+            &mut parsed.state,
+        )?;
         return Ok((parsed, false));
     }
     let fresh = ConfigProfileData::default();
@@ -638,6 +648,103 @@ mod tests {
             loaded.os_specific.get("desktop").unwrap()["alwaysOnTop"],
             true
         );
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn save_profile_to_dir_writes_and_updates_setting_txt_files() {
+        let root = temp_dir("save_setting_txt");
+        let dir = profile_dir_for(&root, "default");
+
+        let mut data = ConfigProfileData::default();
+        data.settings
+            .insert("userName".to_string(), serde_json::json!("Alice"));
+        data.settings
+            .insert("shellScale".to_string(), serde_json::json!(120));
+        data.settings.insert(
+            "proxyUrl".to_string(),
+            serde_json::json!("http://localhost:8888"),
+        );
+        data.state
+            .insert("last_ghost".to_string(), serde_json::json!("nanai"));
+
+        save_profile_to_dir(&dir, &data, false).unwrap();
+
+        let setting_dir = dir.join(SETTING_DIR);
+        let general = fs::read_to_string(setting_dir.join("general.txt")).unwrap();
+        let ghost = fs::read_to_string(setting_dir.join("ghost.txt")).unwrap();
+        let ssp = fs::read_to_string(setting_dir.join("ssp.txt")).unwrap();
+
+        assert!(general.contains("user_name,Alice"));
+        assert!(ghost.contains("last_ghost,nanai"));
+        assert!(ghost.contains("shell_scale,120"));
+        assert!(ssp.contains("proxy,http://localhost:8888"));
+        assert!(!setting_dir.join("general.txt.bak").exists());
+
+        data.settings.remove("userName");
+        data.settings
+            .insert("shellScale".to_string(), serde_json::json!(150));
+        save_profile_to_dir(&dir, &data, false).unwrap();
+
+        let general_after = fs::read_to_string(setting_dir.join("general.txt")).unwrap();
+        let ghost_after = fs::read_to_string(setting_dir.join("ghost.txt")).unwrap();
+        assert!(!general_after.contains("user_name,"));
+        assert!(ghost_after.contains("shell_scale,150"));
+        assert!(!ghost_after.contains("shell_scale,120"));
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn load_or_init_profile_overlays_direct_setting_txt_edits() {
+        let root = temp_dir("load_overlay_setting_txt");
+        let dir = profile_dir_for(&root, "default");
+
+        let mut initial = ConfigProfileData::default();
+        initial
+            .settings
+            .insert("userName".to_string(), serde_json::json!("InitialUser"));
+        initial
+            .settings
+            .insert("shellScale".to_string(), serde_json::json!(100));
+        initial
+            .settings
+            .insert("customUnmapped".to_string(), serde_json::json!("keep_me"));
+        initial
+            .state
+            .insert("last_ghost".to_string(), serde_json::json!("initial_ghost"));
+        save_profile_to_dir(&dir, &initial, false).unwrap();
+
+        let setting_dir = dir.join(SETTING_DIR);
+        fs::write(
+            setting_dir.join("general.txt"),
+            "user_name,EditedOnDisk\nalways_utf8_charset,1\n",
+        )
+        .unwrap();
+        fs::write(
+            setting_dir.join("ghost.txt"),
+            "last_ghost,edited_ghost\nshell_scale,175\n",
+        )
+        .unwrap();
+        fs::write(
+            setting_dir.join("ssp.txt"),
+            "proxy,http://127.0.0.1:9999\nfake_materia_mutex,1\n",
+        )
+        .unwrap();
+
+        let (loaded, migrated) = load_or_init_profile(&root, "default").unwrap();
+        assert!(!migrated);
+        assert_eq!(loaded.settings.get("userName").unwrap(), "EditedOnDisk");
+        assert_eq!(loaded.settings.get("alwaysUtf8Charset").unwrap(), true);
+        assert_eq!(loaded.settings.get("shellScale").unwrap(), 175);
+        assert_eq!(
+            loaded.settings.get("proxyUrl").unwrap(),
+            "http://127.0.0.1:9999"
+        );
+        assert_eq!(loaded.settings.get("fakeMateriaMutex").unwrap(), true);
+        assert_eq!(loaded.settings.get("customUnmapped").unwrap(), "keep_me");
+        assert_eq!(loaded.state.get("last_ghost").unwrap(), "edited_ghost");
 
         let _ = fs::remove_dir_all(&root);
     }

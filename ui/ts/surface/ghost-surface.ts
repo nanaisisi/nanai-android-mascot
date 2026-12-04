@@ -10,7 +10,10 @@ import {
 	stopAnimatedCursor,
 } from "../core/actions/balloon-descript/cursor-animator.js";
 import { applyBalloonImageDimensions } from "../core/actions/balloon-theme/balloon-theme-apply.js";
-import { applyCharacterScaleToDom } from "../core/app-settings.js";
+import {
+	applyCharacterScaleToDom,
+	setProfileState,
+} from "../core/app-settings.js";
 import { AppConfig } from "../core/config.js";
 import { requestBalloonContextMenu } from "../core/events/ui-bridge.js";
 import {
@@ -337,7 +340,7 @@ export const ghostSurfaceMethods = {
 			if (!isAnimationFrame && this.app) {
 				if (scopeId === 0 && img && img.naturalHeight > 0) {
 					try {
-						localStorage.setItem(
+						setProfileState(
 							"nanai_sakura_natural_height",
 							String(img.naturalHeight),
 						);

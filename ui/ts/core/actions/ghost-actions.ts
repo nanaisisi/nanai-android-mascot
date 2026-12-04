@@ -2,7 +2,12 @@
  * @file ghost-actions.ts
  * @brief ゴースト管理・インストール・アンインストール・着せ替え・倍率設定モジュール (UKADOC準拠)
  */
-import { applyCharacterScaleToDom } from "../app-settings.js";
+import {
+	applyCharacterScaleToDom,
+	getProfileState,
+	setProfileSetting,
+	setProfileState,
+} from "../app-settings.js";
 import { AppConfig } from "../config.js";
 import { bindMenuData } from "../events/bind-menu.js";
 import {
@@ -101,16 +106,14 @@ export const ghostActions = {
 		if (!ghostName) return;
 		const MAX_RECENT = 8;
 		try {
-			const list = JSON.parse(
-				localStorage.getItem("nanai_recent_ghosts") || "[]",
-			);
+			const list = JSON.parse(getProfileState("nanai_recent_ghosts") || "[]");
 			const next = [ghostName, ...list.filter((g: string) => g !== ghostName)];
-			localStorage.setItem(
+			setProfileState(
 				"nanai_recent_ghosts",
 				JSON.stringify(next.slice(0, MAX_RECENT)),
 			);
 		} catch (_err) {
-			// LocalStorage 利用不可環境では無視
+			// ストレージ利用不可環境では無視
 		}
 	},
 
@@ -181,9 +184,8 @@ export const ghostActions = {
 				String(scalePercent);
 			(app as { saveSettings?: () => void }).saveSettings?.();
 		}
-		try {
-			localStorage.setItem("nanai_shell_scale", String(scalePercent));
-		} catch (_e) {}
+		setProfileSetting("shellScale", String(scalePercent));
+		setProfileState("nanai_shell_scale", String(scalePercent));
 		applyCharacterScaleToDom(app, scalePercent);
 		if (isOverlayWindow() && app.elements?.ghostDisplay) {
 			const fitW = Math.round(

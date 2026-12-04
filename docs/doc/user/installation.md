@@ -33,53 +33,57 @@
 
 ### 🖥️ Windows（デスクトップ版）
 
-#### 方法1: プリビルドバイナリ（推奨）
+#### 方法1: インストーラー / プリビルドバイナリ（推奨）
 
-1. **リリースページから Download**
-   - [Releases](https://github.com/nanaisisi/nanai-android-mascot/releases)
-   - 最新の `nanai-android-mascot-windows-x64.msi` をダウンロード
+1. **PowerShell スクリプト（`install.ps1`）を使う場合**:
 
-2. **インストーラーの実行**
+   ```powershell
+   # NSIS インストーラーを自動取得して導入
+   irm https://github.com/nanaisisi/nanai-android-mascot/releases/latest/download/install.ps1 | iex
 
-   ```text
-   nanai-android-mascot-windows-x64.msi を実行
-   → インストールウィザードに従って進める
-   → インストール完了
+   # ポータブル版（%LOCALAPPDATA%\Programs\nanai-android-mascot へ展開）を使う場合
+   $env:NAM_INSTALL_PORTABLE = "1"
+   irm https://github.com/nanaisisi/nanai-android-mascot/releases/latest/download/install.ps1 | iex
    ```
 
-3. **アプリケーションの起動**
-   - スタートメニューから「Nanai Android Mascot」を検索
-   - または、デスクトップのショートカットをダブルクリック
+2. **Scoop を使う場合（ポータブル版・CLI エイリアス `nam` / `nanai` 付き）**:
+
+   ```powershell
+   scoop bucket add nanai https://github.com/nanaisisi/nanai-android-mascot-scoop-bucket
+   scoop install nanai-android-mascot
+   ```
+
+3. **GitHub Releases から手動ダウンロードする場合**:
+   - [Releases](https://github.com/nanaisisi/nanai-android-mascot/releases) から最新リリースのアセットを取得します。
+   - 通常インストール: `nanai-android-mascot_<version>_x64-setup.exe`（NSIS インストーラー・`currentUser` モード）または `*.msi` を実行します。
+   - ポータブル利用: `nanai-android-mascot-<version>-windows-x86_64-portable.zip` を任意のフォルダへ展開し、`nanai-android-mascot.exe` を起動します（同階層に `.portable` または `userData/` を置くとデータもポータブル化できます）。
+
+4. **アプリケーションの起動**:
+   - スタートメニューから「nanai-android-mascot」を検索、またはターミナルから `nam` / `nanai` / `nanai-android-mascot` を実行します。
 
 #### 方法2: ソースからビルド（Windows）
 
-1. **開発環境のセットアップ**
+1. **開発環境のセットアップ**:
+   - [Rust](https://www.rust-lang.org/)（stable、ターゲット `wasm32-unknown-unknown`、32bit SHIORI DLL 対応時は `i686-pc-windows-msvc`）
+   - [wasm-pack](https://rustwasm.github.io/wasm-pack/)
+   - [Node.js](https://nodejs.org/)（LTS 版）
+   - [Git](https://git-scm.com/)
 
-   ```bash
-   # Rust のインストール
-   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-      # Node.js のインストール（LTS版）
-   # https://nodejs.org/からダウンロード
-      # Git のインストール
-   # https://git-scm.com/からダウンロード
-   ```
-
-2. **ソースコードの取得**
+2. **ソースコードの取得と依存関係インストール**:
 
    ```bash
    git clone https://github.com/nanaisisi/nanai-android-mascot.git
    cd nanai-android-mascot
-   git submodule update --init
+   git submodule update --init --recursive
+   npm install
    ```
 
-3. **ビルドと実行**
+3. **ビルドと実行**:
 
    ```bash
-   # 依存関係のインストール
-   cargo build --release
-      # 開発版の実行
+   # 開発版の実行
    cargo tauri dev
-      # リリース版のビルド
+   # リリース版のビルド
    cargo tauri build
    ```
 
@@ -89,7 +93,7 @@
 
 1. **APKファイルの取得**
    - [Releases](https://github.com/nanaisisi/nanai-android-mascot/releases)
-   - 最新の `nanai-android-mascot-android.apk` をダウンロード
+   - 最新の `nanai-android-mascot-<version>-android.apk`（または対象 ABI 向け APK。未署名環境では `-android-unsigned.apk`）をダウンロード
 
 2. **不明なソースの許可**
 
@@ -127,20 +131,22 @@
    rustup target add x86_64-linux-android
    ```
 
-2. **ソースコードの取得**
+2. **ソースコードの取得と依存関係インストール**
 
    ```bash
    git clone https://github.com/nanaisisi/nanai-android-mascot.git
    cd nanai-android-mascot
-   git submodule update --init
+   git submodule update --init --recursive
+   npm install
    ```
 
 3. **Android用ビルド**
 
    ```bash
-   # デバッグビルド
+   # リリースビルド（環境変数自動設定）
+   npm run android:build
+   # またはターゲット指定でデバッグ／リリースビルド
    cargo tauri android build -d -t aarch64
-      # リリースビルド
    cargo tauri android build -t aarch64
    ```
 
@@ -156,16 +162,16 @@
 #### 基本設定
 
 1. **言語設定**
-   - 日本語（デフォルト）
-   - English（将来対応予定）
+   - `auto`（OS 言語に自動追従・デフォルト）
+   - 日本語（`ja`） / English（`en`）を設定画面「国際化」タブから切り替え可能
 
-2. **ゴーストディレクトリの設定**
-   - Windows: `C:\Users\[ユーザー名]\Documents\Nanai Android Mascot\ghost`
-   - Android: `/storage/emulated/0/Android/data/com.mascot.nanai/ghost`
+2. **データディレクトリ（`UserDataRoot`）とゴースト配置先**
+   - Windows（通常版）: `%APPDATA%\com.nanai-android-mascot.mascot` 配下（環境変数 `NANAI_DATA_DIR`、設定画面「フォルダ」タブの `data_root.txt`、または実行ファイル同階層の `.portable` / `userData/` で任意フォルダへ変更・移動可能）
+   - Android: `/storage/emulated/0/Android/data/com.nanai-android-mascot.mascot/files`（SAF 経由での `.nar` 取り込みにも対応）
 
 3. **権限の確認**
-   - Android: ストレージアクセス権限の許可
-   - Windows: ファイアウォールの設定確認
+   - Android: オーバーレイ表示権限（`SYSTEM_ALERT_WINDOW`）・通知権限・ストレージアクセス権限の許可
+   - Windows: ファイアウォールの設定確認（ネットワーク更新や SSTP 連携を行う場合）
 
 ### 3. サンプルゴーストの確認
 

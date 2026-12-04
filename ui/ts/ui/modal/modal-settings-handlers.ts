@@ -25,6 +25,7 @@ import type {
 	AppModalTarget,
 	ModalManagerHost,
 } from "../templates/modal-types.js";
+import { setupPluginExplorerListeners } from "./modal-plugin-explorer.js";
 import {
 	escapeHtml,
 	renderComplianceReportHtml,
@@ -815,53 +816,7 @@ export class ModalSettingsHandlers {
 	}
 
 	setupPluginListeners() {
-		const addBtn = document.getElementById("add-plugin-btn");
-		const explorerBtn = document.getElementById("open-plugins-explorer-btn");
-		const statusEl = document.getElementById("plugin-explorer-status");
-
-		addBtn?.addEventListener("click", () => {
-			this.manager.showNotification(
-				"プラグイン管理",
-				"プラグイン（.js / WASM）の追加は、`plugin/` ディレクトリにフォルダを配置することで自動認識されます。",
-			);
-		});
-
-		explorerBtn?.addEventListener("click", async () => {
-			if (!isTauriAvailable()) {
-				if (statusEl) {
-					statusEl.textContent =
-						"(Tauri実行時のみプラグインフォルダを開けます)";
-				}
-				return;
-			}
-			try {
-				const info = await invoke<{ current_root: string }>(
-					"get_user_data_root",
-				);
-				const sep = info.current_root.includes("\\") ? "\\" : "/";
-				const pluginDir = `${info.current_root.replace(/[\\/]+$/, "")}${sep}plugin`;
-				await invoke("open_path", { path: pluginDir });
-				if (statusEl) {
-					statusEl.textContent = `フォルダを開きました: ${pluginDir}`;
-				}
-			} catch (e) {
-				if (statusEl) {
-					statusEl.textContent = `フォルダを開けませんでした: ${String(e)}`;
-				}
-			}
-		});
-
-		const pluginItems = document.querySelectorAll("#plugin-list .ghost-item");
-		pluginItems.forEach((item) => {
-			item.addEventListener("click", () => {
-				const isActive = item.classList.toggle("active");
-				const title = item.querySelector("strong")?.textContent || "プラグイン";
-				this.app?.showBalloon?.(
-					`${title} を${isActive ? "有効化" : "無効化"}しました。`,
-				);
-				setTimeout(() => this.app?.hideBalloon?.(), 1500);
-			});
-		});
+		setupPluginExplorerListeners(this.manager, this.app);
 	}
 
 	setupScriptInputListeners() {

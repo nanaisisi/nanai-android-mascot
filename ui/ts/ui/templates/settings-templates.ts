@@ -238,25 +238,26 @@ export const settingsTemplates = {
   `,
 
 	"plugins-modal-content": `
-    <h2>🧩 プラグイン・拡張機能</h2>
-    <div class="form-section">
-      <span class="form-label">インストール済み拡張機能 (JS/WASM):</span>
-      <div class="ghost-list" id="plugin-list">
-        <div class="ghost-item active">
-          <strong>sample-clock-plugin (内蔵)</strong><br>
-          <small>定時トーク・時報通知プラグイン (v1.0.0)</small>
-        </div>
-        <div class="ghost-item">
-          <strong>mock-weather-shim (内蔵)</strong><br>
-          <small>お天気取得エミュレーション (v1.0.0)</small>
-        </div>
-      </div>
+    <h2>🧩 プラグイン エクスプローラ</h2>
+    <div class="explorer-toolbar">
+      <button type="button" id="plugin-explorer-refresh-btn">再読み込み</button>
+      <input type="search" id="plugin-explorer-search" placeholder="プラグイン名・作者・説明を検索" />
     </div>
-    <div class="form-section" style="display: flex; gap: 8px; flex-wrap: wrap;">
-      <button type="button" id="add-plugin-btn" class="primary">新しいプラグインを追加...</button>
-      <button type="button" id="open-plugins-explorer-btn">📂 プラグインフォルダを開く (Explorer)</button>
+    <div class="explorer-table-wrap">
+      <table class="explorer-table" id="plugin-explorer-table">
+        <thead><tr>
+          <th data-sort="name">名前</th><th data-sort="kind">種別</th>
+          <th data-sort="version">バージョン</th><th data-sort="craftman">作者</th>
+          <th data-sort="enabled">状態</th><th data-sort="summary">説明 / パス</th>
+        </tr></thead>
+        <tbody id="plugin-explorer-rows"></tbody>
+      </table>
     </div>
-    <div id="plugin-explorer-status" style="margin-top: 6px; font-size: 11px; color: #666;"></div>
+    <div class="explorer-footer">
+      <span id="plugin-explorer-status"></span>
+      <button type="button" id="open-plugins-explorer-btn">📂 フォルダを開く</button>
+      <button type="button" class="primary" id="toggle-plugin-explorer-btn">有効 / 無効切替</button>
+    </div>
   `,
 
 	"script-input-modal-content": `

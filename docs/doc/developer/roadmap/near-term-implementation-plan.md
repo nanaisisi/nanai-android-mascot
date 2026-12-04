@@ -42,9 +42,9 @@
 
 - **目的**: 外部審査なしで Windows ユーザー向けに CLI 導入・更新導線を提供する。
 - **主な作業**:
-  - [ ] `scoop-bucket` トピック付きの専用 GitHub リポジトリを作成する
-  - [ ] ポータブル ZIP（`*-windows-x86_64-portable.zip`）および `SHA256SUMS.txt` を参照するマニフェスト（`autoupdate`・`persist`・`"bin"` エイリアス定義）を配置する
-  - [ ] `scoop bucket add` / `scoop install` / `scoop update` の動作を確認する
+  - [x] `scoop-bucket` トピック付きの専用 GitHub リポジトリを作成する（`nanaisisi/nanai-android-mascot-scoop-bucket` を作成済み）
+  - [x] ポータブル ZIP（`*-windows-x86_64-portable.zip`）および `SHA256SUMS.txt` を参照するマニフェスト（`autoupdate`・`persist`・`"bin"` エイリアス定義）を配置する（`bucket/nanai-android-mascot.json` 配置済み。あわせて [release.yml](../../../../.github/workflows/release.yml) のポータブル ZIP 梱包対象を `nam.exe` へ修正済み）
+  - [ ] `scoop bucket add` / `scoop install` / `scoop update` の動作を確認する（`scoop bucket add` / `scoop info` は確認済み。`v0.1.1` ポータブル ZIP に `nam.exe` が未同梱のため、`scoop install` / `scoop update` の実動作確認は次回リリース以降に実施）
 
 ---
 

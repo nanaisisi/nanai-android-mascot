@@ -7,8 +7,8 @@ export interface BalloonDragInteractionHost {
  * バルーンのドラッグ移動およびキャラクター追従・オフセット永続化管理
  */
 export class BalloonDragManager {
-	balloonOffsetX: number | undefined;
-	balloonOffsetY: number | undefined;
+	private balloonOffsetX: number | undefined;
+	private balloonOffsetY: number | undefined;
 	interaction: BalloonDragInteractionHost;
 	private readonly boundBalloons = new WeakSet<HTMLElement>();
 	private readonly balloonOffsets = new Map<number, { x: number; y: number }>();
@@ -21,6 +21,22 @@ export class BalloonDragManager {
 		this.balloonOffsetY = undefined;
 
 		this.restoreOffset();
+	}
+
+	getOffsetX(): number | undefined {
+		return this.balloonOffsetX;
+	}
+
+	setOffsetX(val: number | undefined): void {
+		this.balloonOffsetX = val;
+	}
+
+	getOffsetY(): number | undefined {
+		return this.balloonOffsetY;
+	}
+
+	setOffsetY(val: number | undefined): void {
+		this.balloonOffsetY = val;
 	}
 
 	restoreOffset() {

@@ -108,11 +108,9 @@ export class SakuraCommandHandler {
 	}
 
 	expandEnv(script: string, options: unknown = {}) {
+		const meta = this.player?.getGhostEnvMetadata?.() ?? {};
 		return expandSakuraScriptEnv(script, {
-			username: this.player?.app?.ghostController?.username,
-			selfname: this.player?.app?.ghostController?.currentGhost?.name,
-			lastghostname: this.player?.app?.ghostController?.lastGhostName,
-			lastobjectname: this.player?.app?.ghostController?.lastObjectName,
+			...meta,
 			...(options as Record<string, unknown>),
 		});
 	}

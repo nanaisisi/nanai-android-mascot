@@ -167,7 +167,7 @@
 
 2. **データディレクトリ（`UserDataRoot`）とゴースト配置先**
    - Windows（通常版）: `%APPDATA%\com.nanai-android-mascot.mascot` 配下（環境変数 `NANAI_DATA_DIR`、設定画面「フォルダ」タブの `data_root.txt`、または実行ファイル同階層の `.portable` / `userData/` で任意フォルダへ変更・移動可能）
-   - Android: `/storage/emulated/0/Android/data/com.nanai-android-mascot.mascot/files`（SAF 経由での `.nar` 取り込みにも対応）
+   - Android: `/storage/emulated/0/Android/data/com.nanai_android_mascot.mascot/files`（SAF 経由での `.nar` 取り込みにも対応）
 
 3. **権限の確認**
    - Android: オーバーレイ表示権限（`SYSTEM_ALERT_WINDOW`）・通知権限・ストレージアクセス権限の許可

@@ -17,6 +17,7 @@ import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
@@ -29,6 +30,8 @@ import android.webkit.WebViewClient
 import androidx.core.app.NotificationCompat
 import androidx.webkit.WebViewAssetLoader
 import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.FileInputStream
 import org.json.JSONObject
 
 class NanaiForegroundService : Service() {
@@ -90,10 +93,13 @@ class NanaiForegroundService : Service() {
       if (overlayWebView != null || !Settings.canDrawOverlays(this)) return@post
       val wm = getSystemService(WINDOW_SERVICE) as? WindowManager ?: return@post
       val density = resources.displayMetrics.density
-      val screenW = resources.displayMetrics.widthPixels
-      val screenH = resources.displayMetrics.heightPixels
+      val safeBounds = getOverlayScreenBounds()
+      val screenW = safeBounds[0]
+      val screenH = safeBounds[1]
+      val minY = safeBounds[2]
+      val maxBottom = safeBounds[3]
       val initialW = (180 * density).toInt().coerceAtMost((screenW * 0.75f).toInt())
-      val initialH = (320 * density).toInt().coerceAtMost((screenH * 0.75f).toInt())
+      val initialH = (320 * density).toInt().coerceAtMost(((maxBottom - minY) * 0.75f).toInt())
       val marginX = (12 * density).toInt()
       val marginY = (48 * density).toInt()
 
@@ -112,8 +118,11 @@ class NanaiForegroundService : Service() {
         PixelFormat.TRANSLUCENT
       ).apply {
         gravity = Gravity.TOP or Gravity.START
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+          fitInsetsTypes = 0
+        }
         x = (screenW - initialW - marginX).coerceAtLeast(0)
-        y = (screenH - initialH - marginY).coerceAtLeast(0)
+        y = (maxBottom - initialH - marginY).coerceIn(minY, (maxBottom - initialH).coerceAtLeast(minY))
       }
 
       val loader = WebViewAssetLoader.Builder()
@@ -214,15 +223,42 @@ class NanaiForegroundService : Service() {
           request: WebResourceRequest
         ): WebResourceResponse? {
           val url = request.url
+          if ((url.scheme == "asset" && url.host == "localhost") || url.host == "asset.localhost") {
+            val rawPath = android.net.Uri.decode(url.encodedPath ?: "")
+            if (rawPath.isNotEmpty()) {
+              val candidate = File(rawPath)
+              val canonical = try { candidate.canonicalPath } catch (_: Exception) { null }
+              val allowedRoots = listOfNotNull(
+                try { filesDir.canonicalPath } catch (_: Exception) { null },
+                try { cacheDir.canonicalPath } catch (_: Exception) { null },
+                try { getExternalFilesDir(null)?.canonicalPath } catch (_: Exception) { null }
+              )
+              if (canonical != null && candidate.isFile && allowedRoots.any { canonical.startsWith(it) }) {
+                val mime = guessMimeType(canonical)
+                val headers = mapOf("Access-Control-Allow-Origin" to "*")
+                return WebResourceResponse(
+                  mime,
+                  "UTF-8",
+                  200,
+                  "OK",
+                  headers,
+                  FileInputStream(candidate)
+                )
+              }
+            }
+          }
           if (url.host == "appassets.androidplatform.net") {
             val reqPath = url.encodedPath ?: "/"
+            val reqQuery = url.encodedQuery
+            val reqPathWithQuery = if (reqQuery.isNullOrEmpty()) reqPath else "$reqPath?$reqQuery"
             val bytes = try {
-              nativeOverlayLoadAsset(reqPath)
-            } catch (_: UnsatisfiedLinkError) {
+              nativeOverlayLoadAsset(reqPathWithQuery)
+            } catch (e: UnsatisfiedLinkError) {
+              Log.e("NanaiOverlay", "nativeOverlayLoadAsset UnsatisfiedLinkError for $reqPathWithQuery", e)
               null
             }
             if (bytes != null && bytes.isNotEmpty()) {
-              val mime = guessMimeType(reqPath)
+              val mime = guessMimeType(reqPathWithQuery, bytes)
               val headers = mapOf("Access-Control-Allow-Origin" to "*")
               return WebResourceResponse(
                 mime,
@@ -233,6 +269,7 @@ class NanaiForegroundService : Service() {
                 ByteArrayInputStream(bytes)
               )
             }
+            Log.w("NanaiOverlay", "nativeOverlayLoadAsset returned empty for $reqPathWithQuery")
           }
           return loader.shouldInterceptRequest(url)
         }
@@ -358,14 +395,38 @@ class NanaiForegroundService : Service() {
       val view = overlayWebView ?: return@post
       val params = overlayParams ?: return@post
       val density = resources.displayMetrics.density
-      val screenW = resources.displayMetrics.widthPixels
-      val screenH = resources.displayMetrics.heightPixels
+      val safeBounds = getOverlayScreenBounds()
+      val screenW = safeBounds[0]
+      val minY = safeBounds[2]
+      val maxBottom = safeBounds[3]
+      val usableH = (maxBottom - minY).coerceAtLeast((160 * density).toInt())
       params.width = (width * density).toInt().coerceIn((120 * density).toInt(), screenW)
-      params.height = (height * density).toInt().coerceIn((160 * density).toInt(), screenH)
+      params.height = (height * density).toInt().coerceIn((160 * density).toInt(), usableH)
       params.x = params.x.coerceIn(0, (screenW - params.width).coerceAtLeast(0))
-      params.y = params.y.coerceIn(0, (screenH - params.height).coerceAtLeast(0))
+      params.y = params.y.coerceIn(minY, (maxBottom - params.height).coerceAtLeast(minY))
       wm.updateViewLayout(view, params)
     }
+  }
+
+  private fun getOverlayScreenBounds(): IntArray {
+    val wm = windowManager ?: (getSystemService(WINDOW_SERVICE) as? WindowManager)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && wm != null) {
+      val metrics = wm.currentWindowMetrics
+      val bounds = metrics.bounds
+      val insets = metrics.windowInsets.getInsetsIgnoringVisibility(
+        WindowInsets.Type.statusBars() or
+          WindowInsets.Type.navigationBars() or
+          WindowInsets.Type.displayCutout()
+      )
+      val screenW = bounds.width()
+      val screenH = bounds.height()
+      val minY = insets.top.coerceAtLeast(0)
+      val maxBottom = (screenH - insets.bottom).coerceAtLeast(minY + 1)
+      return intArrayOf(screenW, screenH, minY, maxBottom)
+    }
+    val screenW = resources.displayMetrics.widthPixels
+    val screenH = resources.displayMetrics.heightPixels
+    return intArrayOf(screenW, screenH, 0, screenH)
   }
 
   fun moveSlotBy(view: WebView?, params: WindowManager.LayoutParams?, dxDp: Float, dyDp: Float) {
@@ -374,12 +435,14 @@ class NanaiForegroundService : Service() {
     mainHandler.post {
       val wm = windowManager ?: return@post
       val density = resources.displayMetrics.density
-      val screenW = resources.displayMetrics.widthPixels
-      val screenH = resources.displayMetrics.heightPixels
+      val safeBounds = getOverlayScreenBounds()
+      val screenW = safeBounds[0]
+      val minY = safeBounds[2]
+      val maxBottom = safeBounds[3]
       val dx = (dxDp * density).toInt()
       val dy = (dyDp * density).toInt()
       targetParams.x = (targetParams.x + dx).coerceIn(0, (screenW - targetParams.width).coerceAtLeast(0))
-      targetParams.y = (targetParams.y + dy).coerceIn(0, (screenH - targetParams.height).coerceAtLeast(0))
+      targetParams.y = (targetParams.y + dy).coerceIn(minY, (maxBottom - targetParams.height).coerceAtLeast(minY))
       wm.updateViewLayout(targetView, targetParams)
     }
   }
@@ -396,12 +459,14 @@ class NanaiForegroundService : Service() {
     val wm = windowManager ?: return
     val targetView = view ?: return
     val targetParams = params ?: return
-    val screenW = resources.displayMetrics.widthPixels
-    val screenH = resources.displayMetrics.heightPixels
+    val safeBounds = getOverlayScreenBounds()
+    val screenW = safeBounds[0]
+    val minY = safeBounds[2]
+    val maxBottom = safeBounds[3]
     val dx = (dragState.lastRawX - dragState.downRawX).toInt()
     val dy = (dragState.lastRawY - dragState.downRawY).toInt()
     val nextX = (dragState.startWinX + dx).coerceIn(0, (screenW - targetParams.width).coerceAtLeast(0))
-    val nextY = (dragState.startWinY + dy).coerceIn(0, (screenH - targetParams.height).coerceAtLeast(0))
+    val nextY = (dragState.startWinY + dy).coerceIn(minY, (maxBottom - targetParams.height).coerceAtLeast(minY))
     if (nextX == targetParams.x && nextY == targetParams.y) return
     targetParams.x = nextX
     targetParams.y = nextY
@@ -527,6 +592,9 @@ class NanaiForegroundService : Service() {
         PixelFormat.TRANSLUCENT
       ).apply {
         gravity = Gravity.TOP or Gravity.START
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+          fitInsetsTypes = 0
+        }
         x = rect[0]
         y = rect[1]
       }
@@ -908,7 +976,8 @@ class NanaiForegroundService : Service() {
     init {
       try {
         System.loadLibrary("nanai_android_mascot_lib")
-      } catch (_: Throwable) {
+      } catch (e: Throwable) {
+        Log.e("NanaiOverlay", "Failed to load nanai_android_mascot_lib", e)
       }
     }
 
@@ -939,21 +1008,38 @@ class NanaiForegroundService : Service() {
     }
 
     @JvmStatic
-    private external fun nativeOverlayInvoke(reqId: String, cmd: String, argsJson: String)
+    external fun nativeOverlayInvoke(reqId: String, cmd: String, argsJson: String)
 
     @JvmStatic
-    private external fun nativeOverlayLoadAsset(path: String): ByteArray?
+    external fun nativeOverlayLoadAsset(path: String): ByteArray?
 
-    private fun guessMimeType(path: String): String {
-      val clean = path.substringBefore('?').substringBefore('#').lowercase()
+    private fun guessMimeType(pathWithQuery: String, bytes: ByteArray? = null): String {
+      val query = pathWithQuery.substringAfter('?', "").substringBefore('#').lowercase()
+      val clean = pathWithQuery.substringBefore('?').substringBefore('#').lowercase()
+      if (query.split('&').any { it == "import" || it.startsWith("import=") }) {
+        return "application/javascript"
+      }
       return when {
         clean.endsWith(".html") || clean == "/" || clean.isEmpty() -> "text/html"
-        clean.endsWith(".js") || clean.endsWith(".mjs") -> "application/javascript"
+        clean.endsWith(".js") ||
+          clean.endsWith(".mjs") ||
+          clean.endsWith(".cjs") ||
+          clean.endsWith(".ts") ||
+          clean.endsWith(".tsx") ||
+          clean.endsWith(".jsx") ||
+          clean.startsWith("/@vite/") ||
+          clean.startsWith("/@id/") ||
+          clean.startsWith("/@react-refresh") -> "application/javascript"
         clean.endsWith(".css") -> "text/css"
         clean.endsWith(".wasm") -> "application/wasm"
-        clean.endsWith(".json") -> "application/json"
+        clean.endsWith(".json") -> {
+          val head = bytes?.take(64)?.toByteArray()?.toString(Charsets.UTF_8)?.trimStart() ?: ""
+          if (head.startsWith("{") || head.startsWith("[")) "application/json" else "application/javascript"
+        }
         clean.endsWith(".svg") -> "image/svg+xml"
         clean.endsWith(".png") -> "image/png"
+        clean.endsWith(".bmp") -> "image/bmp"
+        clean.endsWith(".gif") -> "image/gif"
         clean.endsWith(".jpg") || clean.endsWith(".jpeg") -> "image/jpeg"
         clean.endsWith(".webp") -> "image/webp"
         else -> "application/octet-stream"

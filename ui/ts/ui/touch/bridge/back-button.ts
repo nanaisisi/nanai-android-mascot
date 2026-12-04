@@ -13,7 +13,7 @@ export type BackButtonHandler = () => boolean | Promise<boolean>;
  */
 export class BackButtonManager {
 	_dispatch: (eventName: string, data: unknown) => void;
-	_backHandlers: BackButtonHandler[];
+	private _backHandlers: BackButtonHandler[];
 	/**
 	 * @param {(eventName: string, data: unknown) => void} [dispatchFn] イベントディスパッチ用コールバック
 	 */
@@ -73,5 +73,13 @@ export class BackButtonManager {
 	 */
 	get handlerCount() {
 		return this._backHandlers.length;
+	}
+
+	getHandlers(): BackButtonHandler[] {
+		return [...this._backHandlers];
+	}
+
+	setHandlers(handlers: BackButtonHandler[]): void {
+		this._backHandlers = Array.isArray(handlers) ? [...handlers] : [];
 	}
 }

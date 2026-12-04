@@ -63,7 +63,7 @@ export class SubmenuStore {
 	}
 
 	getState(): SubmenuStoreState {
-		return this.state;
+		return { ...this.state };
 	}
 
 	getDressup(scope = this.state.dressupScope): DressupMenuPayload | null {

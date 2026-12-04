@@ -151,6 +151,21 @@ export class SakuraScriptPlayer {
 		return this.playerInstance !== null || this.isLoopRunning;
 	}
 
+	public getGhostEnvMetadata(): {
+		username?: string;
+		selfname?: string;
+		lastghostname?: string;
+		lastobjectname?: string;
+	} {
+		const gc = this.app?.ghostController;
+		return {
+			username: gc?.username,
+			selfname: gc?.currentGhost?.name,
+			lastghostname: gc?.lastGhostName,
+			lastobjectname: gc?.lastObjectName,
+		};
+	}
+
 	constructor(script = "", app?: unknown) {
 		this.app = (app as CommandHandlerApp) ?? null;
 		if (script) {

@@ -9,23 +9,23 @@ export const settingsTemplates = {
       </div>
 
       <!-- 設定タブナビゲーション -->
-      <div class="ssp-tab-bar" style="display: flex; flex-wrap: wrap; background: #e1e1e1; border-bottom: 1px solid #ccc; padding: 2px 2px 0 2px; font-size: 11px;">
-        <button type="button" class="ssp-tab-btn active" data-tab="general" data-i18n="settings.tab.general" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; cursor: pointer;">一般</button>
-        <button type="button" class="ssp-tab-btn" data-tab="ghost1" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">ゴースト (1)</button>
-        <button type="button" class="ssp-tab-btn" data-tab="ghost2" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">ゴースト (2)</button>
-        <button type="button" class="ssp-tab-btn" data-tab="folder" data-i18n="settings.tab.folder" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">フォルダ</button>
-        <button type="button" class="ssp-tab-btn" data-tab="display" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">表示</button>
-        <button type="button" class="ssp-tab-btn" data-tab="talk-balloon" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">喋り/バルーン</button>
-        <button type="button" class="ssp-tab-btn" data-tab="savedata" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">セーブデータ</button>
-        <button type="button" class="ssp-tab-btn" data-tab="speech" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">音声認識/合成</button>
-        <button type="button" class="ssp-tab-btn" data-tab="network1" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">接続(1)</button>
-        <button type="button" class="ssp-tab-btn" data-tab="network2" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">接続(2)</button>
-        <button type="button" class="ssp-tab-btn" data-tab="mail" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">メール</button>
-        <button type="button" class="ssp-tab-btn" data-tab="ext-app" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">外部アプリ</button>
-        <button type="button" class="ssp-tab-btn" data-tab="im" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">IM</button>
-        <button type="button" class="ssp-tab-btn" data-tab="i18n" data-i18n="settings.tab.i18n" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">国際化</button>
-        <button type="button" class="ssp-tab-btn" data-tab="stream" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">配信</button>
-        <button type="button" class="ssp-tab-btn" id="ssp-tab-btn-dev" data-tab="dev" data-i18n="settings.tab.dev" style="display: none; padding: 3px 8px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">開発/その他</button>
+      <div class="ssp-tab-bar" style="display: flex; flex-wrap: wrap; padding: 2px 2px 0 2px; font-size: 11px;">
+        <button type="button" class="ssp-tab-btn active" data-tab="general" data-i18n="settings.tab.general" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">一般</button>
+        <button type="button" class="ssp-tab-btn" data-tab="ghost1" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">ゴースト (1)</button>
+        <button type="button" class="ssp-tab-btn" data-tab="ghost2" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">ゴースト (2)</button>
+        <button type="button" class="ssp-tab-btn" data-tab="folder" data-i18n="settings.tab.folder" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">フォルダ</button>
+        <button type="button" class="ssp-tab-btn" data-tab="display" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">表示</button>
+        <button type="button" class="ssp-tab-btn" data-tab="talk-balloon" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">喋り/バルーン</button>
+        <button type="button" class="ssp-tab-btn" data-tab="savedata" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">セーブデータ</button>
+        <button type="button" class="ssp-tab-btn" data-tab="speech" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">音声認識/合成</button>
+        <button type="button" class="ssp-tab-btn" data-tab="network1" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">接続(1)</button>
+        <button type="button" class="ssp-tab-btn" data-tab="network2" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">接続(2)</button>
+        <button type="button" class="ssp-tab-btn" data-tab="mail" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">メール</button>
+        <button type="button" class="ssp-tab-btn" data-tab="ext-app" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">外部アプリ</button>
+        <button type="button" class="ssp-tab-btn" data-tab="im" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">IM</button>
+        <button type="button" class="ssp-tab-btn" data-tab="i18n" data-i18n="settings.tab.i18n" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">国際化</button>
+        <button type="button" class="ssp-tab-btn" data-tab="stream" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">配信</button>
+        <button type="button" class="ssp-tab-btn" id="ssp-tab-btn-dev" data-tab="dev" data-i18n="settings.tab.dev" style="display: none; padding: 3px 8px; cursor: pointer;">開発/その他</button>
       </div>
 
       <!-- 一般タブコンテンツ -->
@@ -238,8 +238,8 @@ export const settingsTemplates = {
         </fieldset>
       </div>
 
-      <div class="ssp-settings-footer" style="padding: 8px 12px; background: #f0f0f0; border-top: 1px solid #ccc; display: flex; justify-content: space-between; align-items: center; font-size: 11px;">
-        <span style="color: #666;" data-i18n="settings.footer.note">一部の設定を除き、変更はすぐに反映されます。</span>
+      <div class="ssp-settings-footer" style="padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px;">
+        <span class="ssp-settings-footer-note" data-i18n="settings.footer.note">一部の設定を除き、変更はすぐに反映されます。</span>
         <div>
           <button type="button" id="config-help-btn" data-i18n="settings.footer.help" style="padding: 4px 12px; margin-right: 4px;">ヘルプ(<u>H</u>)</button>
           <button type="button" id="save-settings-btn" data-i18n="settings.footer.ok" class="primary" style="padding: 4px 16px; margin-right: 4px;">OK</button>

@@ -1236,11 +1236,11 @@ export class ModalSettingsHandlers {
 			listEl.innerHTML = `<table class="script-log-table">
           <thead>
             <tr>
-              <th>時刻</th>
-              <th>ゴースト</th>
-              <th>イベント</th>
-              <th>スクリプト</th>
-              <th>種類</th>
+              <th class="col-time">時刻</th>
+              <th class="col-ghost">ゴースト</th>
+              <th class="col-title">イベント</th>
+              <th class="col-detail">スクリプト</th>
+              <th class="col-kind">種類</th>
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>

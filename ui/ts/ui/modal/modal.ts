@@ -1,4 +1,6 @@
+import { applyI18nToDom } from "../../i18n/index.js";
 import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
+import { applyI18nToDom } from "../../i18n/index.js";
 import type {
 	AppModalTarget,
 	ModalManagerHost,
@@ -64,6 +66,7 @@ export class ModalManager implements ModalManagerHost {
 		this.overlay.style.display = "flex";
 		this.showWindowIfNeeded(contentId === "calendar-modal-content");
 		this.setupListeners(contentId);
+		applyI18nToDom(this.content);
 	}
 
 	hide() {

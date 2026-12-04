@@ -5,6 +5,7 @@
 
 import { registerCommandPaletteHandler } from "../core/events/ui-bridge.js";
 import { invoke, isTauriAvailable } from "../core/tauri-helper.js";
+import { t } from "../i18n/index.js";
 
 export interface CommandPaletteItem {
 	id: string;
@@ -521,7 +522,7 @@ function createCommandPaletteDialog(): HTMLDialogElement {
 	dialog.innerHTML = `
 		<div class="command-palette-surface">
 			<div class="command-palette-header">
-				<h1 id="command-palette-title" class="command-palette-title">コマンドパレット</h1>
+				<h1 id="command-palette-title" class="command-palette-title">${t("cmd.title")}</h1>
 				<button type="button" class="command-palette-close-btn" aria-label="閉じる">✕</button>
 			</div>
 			<div class="command-palette-search-row">
@@ -535,7 +536,7 @@ function createCommandPaletteDialog(): HTMLDialogElement {
 					aria-expanded="true"
 					aria-controls="${LISTBOX_ID}"
 					aria-activedescendant=""
-					placeholder="コマンドを検索... (例: 設定, ゴースト, バルーン, ログ)"
+					placeholder="${t("cmd.placeholder")}"
 					autocomplete="off"
 					spellcheck="false"
 					autofocus
@@ -638,7 +639,7 @@ export function showCommandPalette(context?: CommandPaletteContext): void {
 			const emptyEl = document.createElement("li");
 			emptyEl.className = "command-palette-empty";
 			emptyEl.setAttribute("role", "presentation");
-			emptyEl.textContent = "一致するコマンドが見つかりません";
+			emptyEl.textContent = t("cmd.empty");
 			listbox.appendChild(emptyEl);
 			return;
 		}

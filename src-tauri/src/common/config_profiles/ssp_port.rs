@@ -158,6 +158,14 @@ const KEY_MAPPINGS: &[KeyMapping] = &[
         kind: ValueKind::String,
     },
     KeyMapping {
+        ssp_aliases: &["ui_language", "language", "locale"],
+        export_key: "ui_language",
+        output_file: OutputFile::General,
+        section: TargetSection::Settings,
+        target_key: "uiLanguage",
+        kind: ValueKind::String,
+    },
+    KeyMapping {
         ssp_aliases: &["always_utf8", "always_utf8_charset"],
         export_key: "always_utf8_charset",
         output_file: OutputFile::General,

@@ -55,61 +55,61 @@
           aria-label="Android用メニュー"
           hidden
         >
-          <button type="button" class="android-menu-item" data-android-action="import-nar" role="menuitem">
+          <button type="button" class="android-menu-item" data-android-action="import-nar" data-i18n="android.menu.importNar" role="menuitem">
             📦 ゴースト取り込み (.nar)
           </button>
-          <button type="button" class="android-menu-item" data-android-action="ghost-manager" role="menuitem">
+          <button type="button" class="android-menu-item" data-android-action="ghost-manager" data-i18n="android.menu.ghostManager" role="menuitem">
             👻 ゴースト管理
           </button>
-          <button type="button" class="android-menu-item" data-android-action="balloon-manager" role="menuitem">
+          <button type="button" class="android-menu-item" data-android-action="balloon-manager" data-i18n="android.menu.balloonManager" role="menuitem">
             💬 バルーン管理
           </button>
           <hr class="android-menu-separator" />
           <div class="android-menu-scale-group">
             <div class="android-menu-scale-row">
-              <span class="android-menu-scale-label">📐 シェル倍率</span>
+              <span class="android-menu-scale-label" data-i18n="android.menu.shellScale">📐 シェル倍率</span>
               <span class="android-menu-scale-value" id="android-shell-scale-value">100%</span>
             </div>
             <div class="android-menu-scale-controls">
               <button type="button" class="android-scale-btn" data-android-scale="shell:-25" aria-label="シェル縮小 (-25%)">-25%</button>
               <button type="button" class="android-scale-btn" data-android-scale="shell:100">100%</button>
               <button type="button" class="android-scale-btn" data-android-scale="shell:+25" aria-label="シェル拡大 (+25%)">+25%</button>
-              <button type="button" class="android-scale-btn" data-android-action="shell-scale-other">詳細</button>
+              <button type="button" class="android-scale-btn" data-android-action="shell-scale-other" data-i18n="android.menu.detail">詳細</button>
             </div>
           </div>
           <div class="android-menu-scale-group">
             <div class="android-menu-scale-row">
-              <span class="android-menu-scale-label">🗨️ バルーン倍率</span>
+              <span class="android-menu-scale-label" data-i18n="android.menu.balloonScale">🗨️ バルーン倍率</span>
               <span class="android-menu-scale-value" id="android-balloon-scale-value">100%</span>
             </div>
             <div class="android-menu-scale-controls">
               <button type="button" class="android-scale-btn" data-android-scale="balloon:-25" aria-label="バルーン縮小 (-25%)">-25%</button>
               <button type="button" class="android-scale-btn" data-android-scale="balloon:100">100%</button>
               <button type="button" class="android-scale-btn" data-android-scale="balloon:+25" aria-label="バルーン拡大 (+25%)">+25%</button>
-              <button type="button" class="android-scale-btn" data-android-action="balloon-scale-other">詳細</button>
+              <button type="button" class="android-scale-btn" data-android-action="balloon-scale-other" data-i18n="android.menu.detail">詳細</button>
             </div>
           </div>
           <hr class="android-menu-separator" />
-          <button type="button" class="android-menu-item" data-android-action="reset-shell-position" role="menuitem">
+          <button type="button" class="android-menu-item" data-android-action="reset-shell-position" data-i18n="android.menu.resetShell" role="menuitem">
             📍 キャラ位置を初期化
           </button>
-          <button type="button" class="android-menu-item" data-android-action="reset-balloon-position" role="menuitem">
+          <button type="button" class="android-menu-item" data-android-action="reset-balloon-position" data-i18n="android.menu.resetBalloon" role="menuitem">
             💭 バルーン位置を初期化
           </button>
-          <button type="button" class="android-menu-item" id="android-toggle-overlay-btn" data-android-action="toggle-overlay" role="menuitem">
+          <button type="button" class="android-menu-item" id="android-toggle-overlay-btn" data-android-action="toggle-overlay" data-i18n="android.menu.toggleOverlay" role="menuitem">
             🪟 オーバーレイ表示に切り替え
           </button>
-          <button type="button" class="android-menu-item" data-android-action="command-palette" role="menuitem">
+          <button type="button" class="android-menu-item" data-android-action="command-palette" data-i18n="android.menu.commandPalette" role="menuitem">
             ⌘ コマンドパレット
           </button>
-          <button type="button" class="android-menu-item" data-android-action="settings" role="menuitem">
+          <button type="button" class="android-menu-item" data-android-action="settings" data-i18n="android.menu.settings" role="menuitem">
             ⚙️ 設定
           </button>
-          <button type="button" class="android-menu-item" data-android-action="license" role="menuitem">
+          <button type="button" class="android-menu-item" data-android-action="license" data-i18n="android.menu.license" role="menuitem">
             📜 著作権・ライセンス
           </button>
           <hr class="android-menu-separator" />
-          <button type="button" class="android-menu-item is-danger" data-android-action="close-all" role="menuitem">
+          <button type="button" class="android-menu-item is-danger" data-android-action="close-all" data-i18n="android.menu.quit" role="menuitem">
             🚪 終了
           </button>
         </div>

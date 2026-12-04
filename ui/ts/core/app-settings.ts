@@ -1,3 +1,4 @@
+import { applyI18nToDom, setUiLanguageSetting } from "../i18n/index.js";
 import {
 	emit,
 	invoke,
@@ -428,6 +429,9 @@ export const settingsMethods = {
 	applySettings() {
 		const app =
 			this as unknown as import("../../main.js").NanaiAndroidMascotApp;
+
+		setUiLanguageSetting(app.settings?.uiLanguage);
+		applyI18nToDom();
 
 		// ダークモード設定の適用 (OS自動/ダーク/ライト)
 		const dmOpt =

@@ -275,6 +275,18 @@ export class ModalSettingsHandlers {
 			const defaultReadmeCharsetSel = document.getElementById(
 				"default-readme-charset-select",
 			) as HTMLSelectElement | null;
+			const uiLanguageSel = document.getElementById(
+				"ui-language-select",
+			) as HTMLSelectElement | null;
+			if (uiLanguageSel) {
+				uiLanguageSel.value = String(s.uiLanguage || "auto");
+				uiLanguageSel.addEventListener("change", () => {
+					if (this.app?.settings) {
+						this.app.settings.uiLanguage = uiLanguageSel.value;
+						this.app.applySettings?.();
+					}
+				});
+			}
 
 			const isAlwaysUtf8 = (s.alwaysUtf8Charset as boolean) ?? false;
 			if (alwaysUtf8Charset) alwaysUtf8Charset.checked = isAlwaysUtf8;
@@ -384,6 +396,12 @@ export class ModalSettingsHandlers {
 						(
 							document.getElementById(
 								"default-readme-charset-select",
+							) as HTMLSelectElement | null
+						)?.value || "auto",
+					uiLanguage:
+						(
+							document.getElementById(
+								"ui-language-select",
 							) as HTMLSelectElement | null
 						)?.value || "auto",
 					cacheHashCalculation: cacheHashCalculation?.checked ?? true,

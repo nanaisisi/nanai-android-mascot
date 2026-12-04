@@ -65,7 +65,7 @@
 - [x] **実行ファイル名・インストール先ディレクトリ名の `nanai-android-mascot` 統一**（[binary-and-directory-naming-study.md](../../proposals/studies/binary-and-directory-naming-study.md)）: `productName` / `mainBinaryName` / `[[bin]] name` を `nanai-android-mascot` へ、`install.ps1` の既定展開先を `%LOCALAPPDATA%\Programs\nanai-android-mascot` へ変更し、`hooks.nsh`・`release.yml`・Scoop マニフェストを連動更新する（`nam` / `nanai` の CLI エイリアスは維持）
 - [x] **thilmera 式設定スロット・バージョン間移行・ZIP / SSP 転送互換ツール**（`#312`, `#313`, `#314`, [ssp-config-compatibility-and-portability-study.md](../../proposals/studies/ssp-config-compatibility-and-portability-study.md)）: `profiles/<slot>/profile.toml`（`schema_version = 1`）・`os_specific` 分離・`localStorage` 同期＆自動フラッシュ・`schedules.json` 同梱 ZIP 移植・SSP テキスト転送（`general.txt` / `ghost.txt` / `ssp.txt`）および設定画面「フォルダ」タブ UI を実装済み（Windows / Android 実機での最終 QA は Phase 4 で実施）
 - [x] **`#289` / `#290` / `#292` / `#293` UI 不具合修正・導線追加**: スクリプト入力専用モーダル分離（`#289`）、Web 型プラグイン管理のテーブル型プラグイン エクスプローラ化（[modal-plugin-explorer.ts](../../../../ui/ts/ui/modal/modal-plugin-explorer.ts), `#290`）、ダークモード時のタブ／入力欄ホワイトアウト修正（`#292`）、Android アプリ表示メニューへのライセンス画面リンク追加（`#293`）を実装済み
-- [ ] **`#297` 多言語対応（i18n）の `v0.2.0` 対象可否検討**: `v0.2.0` に含めるか Phase 6（長期トラック）へ送るかを判断する
+- [x] **`#297` 多言語対応（i18n）の `v0.2.0` 実装**: [i18n/index.ts](../../../../ui/ts/i18n/index.ts) / [dictionaries.ts](../../../../ui/ts/i18n/dictionaries.ts) による日英（`auto` / `ja` / `en`）切り替え基盤、設定「国際化」タブでの言語選択、`index.html`・各種モーダル・コマンドパレット・`ssp_port.rs`（`ui_language`）の対応を実装済み（さらなる多言語ロケール拡充は Phase 6 で継続）
 
 ---
 

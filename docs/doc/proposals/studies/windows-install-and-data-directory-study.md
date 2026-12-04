@@ -1,9 +1,9 @@
-> **AI 関与について**: このドキュメントは Antigravity の支援により作成されました。本ドキュメントは NAM（Nanai Android Mascot）における Windows 版のインストール先およびデータ・ログ・アセット配置方針（`%LOCALAPPDATA%\Programs\NAM` 案）の検討書（未決定）であり、採用・実装を決定するものではありません。
+> **AI 関与について**: このドキュメントは Antigravity の支援により作成されました。本ドキュメントは NAM（Nanai Android Mascot）における Windows 版のインストール先およびデータ・ログ・アセット配置方針の検討および決定事項を記録するものです。
 
 # Windows 版インストール先およびデータディレクトリ配置 検討書
 
-> **ステータス**: 検討案（ドラフト・未決定）  
-> **対象スコープ**: Windows 版における実行ファイル・同梱リソース・ゴースト・バルーン・プラグイン・設定・ログの配置先整理、および SSP に倣った `%LOCALAPPDATA%\Programs\NAM` 採用の可否・設計課題の検討。
+> **ステータス**: 決定済み（本体・ユーザーデータ分離型を採用）  
+> **対象スコープ**: Windows 版における実行ファイル・同梱リソース・ゴースト・バルーン・プラグイン・設定・ログの配置先整理、および NSIS / ポータブル版の配置・保護方針の確定。
 
 関連ドキュメント:
 
@@ -184,14 +184,21 @@ GitHub Releases からの直接導入をコマンド 1 行で自動化できる�
 
 ---
 
-## 5. 決定事項・今後の検討タスク
+## 5. 決定事項（確定方針）
 
-現時点では本ドキュメントは検討段階であり、実装前に以下を決定する必要がある。
+本検討書における検討事項は、以下の通り決定・反映済みとする。
 
-1. **Windows インストーラ方式の選定**: 当面は Tauri NSIS（Per-User、`installMode: "currentUser"` 等）で `%LOCALAPPDATA%\Programs\NAM` を既定インストール先にするか、ポータブル ZIP 配布を主軸にするか（将来的な MSIX 移行パスを含む）。
-2. **ディレクトリ階層の確定**: `NAM\ghost\` 等のように SSP と同じ直下配置にするか、`NAM\userData\ghost\` のように 1 段まとめるか。
-3. **既存 `%APPDATA%\com.nanai-android-mascot.app` からの移行方針**: 既存ユーザー環境がある場合に自動マイグレーション（コピー／移動）を行うか、パス参照のフォールバックを残すか。
-4. **アンインストーラ保護ルール**: ユーザーデータの保護仕様と、明示的な完全削除オプションの有無。
-5. **将来の MSIX 移行に向けたルート抽象化**: 本体（読み取り専用）と `UserDataRoot`（書き込み可能）の分離設計を `paths.rs` に先行反映するか。
-6. **マルチドライブ・ポータブル運用仕様**: `UserDataRoot` のカスタムパス指定 UI（設定→フォルダタブ）と、別ドライブ展開時の `rename` フォールバック・相対識別子保存の仕様確定。
-7. **PowerShell インストーラー提供仕様**: `install.ps1` のリリースアセット同梱（`release.yml`）、`SHA256SUMS.txt` 検証、および `-InstallDir` / `-DataDir` / `-Portable` オプションの仕様確定。
+1. **Windows インストーラ方式と既定インストール先**:
+   - NSIS 通常版は `tauri.conf.json`（`bundle.windows.nsis.installMode: "currentUser"`）により UAC 不要の Per-User インストールとする。
+   - Tauri v2 の `tauri.conf.json` には `$INSTDIR` を `Programs\nam` へ直接変更する設定項目がなく、カスタム `.nsi` テンプレートの全面フォークはアップグレード保守コストが高いため、NSIS 既定先は Tauri 標準（`%LOCALAPPDATA%\nam`）を維持する。
+   - ポータブル ZIP / `install.ps1` の既定展開先は `%LOCALAPPDATA%\Programs\nam` とする。
+2. **本体とユーザーデータの分離方針**:
+   - 将来の MSIX 移行やデータ保護を容易にするため、**本体（`InstallRoot` / `ResourceRoot`、読み取り専用扱い）と `UserDataRoot`（書き込み可能）を分離**する構成を採用する。
+   - 通常版の既定 `UserDataRoot` は `%APPDATA%\com.nanai-android-mascot.app` とし、`data_root.txt`（設定画面「フォルダ」タブ）または環境変数 `NANAI_DATA_DIR` により別ドライブ等へ変更可能とする。
+   - ポータブル運用時は実行ファイル同階層の `.portable` / `userData/` 検出（`detect_portable_root`）により同階層へ配置する。
+3. **既存 `%APPDATA%\com.nanai-android-mascot.app` からの移行方針**:
+   - 通常版の既定 `UserDataRoot` を維持するため、既存環境からの自動マイグレーションは不要（必要時は設定画面から任意パスへ移動可能）。
+4. **アンインストーラ保護ルール**:
+   - 通常版は本体と `UserDataRoot` が分離されているため、NSIS アンインストール時にユーザーデータが消失せず、`hooks.nsh` への特別なディレクトリ保護ルール追加は不要（`.nar` 関連付けと `App Paths` のみ後始末する）。
+5. **ルート抽象化・マルチドライブ・`install.ps1`**:
+   - `paths.rs` の `resolve_user_data_root` / `collect_user_data_roots` / `move_path_cross_drive` / `clean_verbatim_path`、設定画面「フォルダ」タブ、および `install.ps1`（`SHA256SUMS.txt` 検証対応）にて実装済み。

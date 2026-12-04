@@ -25,7 +25,7 @@
   - [x] 設定画面「フォルダ」タブおよび `get_user_data_root` / `set_user_data_root` 実装（[config.rs](../../../../src-tauri/src/commands/config.rs), [settings-templates.ts](../../../../ui/ts/ui/templates/settings-templates.ts)）
   - [x] ゴースト／バルーンのインストール・更新・アンインストール経路で残存している直書きパスやクロスドライブ移動エッジケース（移動先既存時のマージ・ロールバック等）を点検する
   - [ ] ポータブルモード（`.portable` / `userData/` 同階層配置）と通常版の切り替え動作を Windows 実機で確認する
-  - [ ] （検討事項確定後）[windows-install-and-data-directory-study.md](../../proposals/studies/windows-install-and-data-directory-study.md) の配置方針を確定し、必要なら NSIS の既定インストール先・保護ルールを `tauri.conf.json` へ反映する
+  - [x] （検討事項確定後）[windows-install-and-data-directory-study.md](../../proposals/studies/windows-install-and-data-directory-study.md) の配置方針を確定し、必要なら NSIS の既定インストール先・保護ルールを `tauri.conf.json` へ反映する（本体・データ分離型を採用し、`tauri.conf.json` に `installMode: "currentUser"` を明記・`install.ps1` の既定展開先を `Programs\nam` へ統一）
 
 ---
 

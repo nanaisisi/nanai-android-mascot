@@ -1,7 +1,7 @@
 # ライセンス表示の検討ドキュメント (License Display Study)
 
 > **AI 関与について**: 本ドキュメントは AI アシスタントの支援により作成されました。プロジェクト内の既存コード・設定・調査資料に基づき、現行実装の課題整理と今後の表示方式・運用方針を検討しています。  
-> **ステータス**: Phase 1・Phase 2 実装完了（構造化 JSON 駆動・検索/カテゴリフィルタ付きライセンスモーダル、MIT / Apache-2.0 双方表示、`tauri.conf.json` `bundle.resources` への `LICENSE-*` / `THIRD-PARTY-NOTICES.md` 同梱実装済み。Android Gradle 依存の自動収集・CI `cargo-deny` 強制のみ Phase 3 残課題）
+> **ステータス**: Phase 1・Phase 2・Phase 3 主要項目実装完了（構造化 JSON 駆動・検索/カテゴリフィルタ付きライセンスモーダル、MIT / Apache-2.0 双方表示、Android Gradle 依存収集、`tauri.conf.json` `bundle.resources` 同梱、CI `cargo-deny` ライセンス/禁止/ソース強制チェックすべて実装済み。CI での `third-party-licenses.json` 鮮度検証のみ将来検討）
 
 ## 1. 目的と背景
 
@@ -154,4 +154,4 @@ GUI を起動できない環境や再配布要件（Apache-2.0 の `NOTICE` / �
 | :------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------- |
 | Phase 1: 即時修正・導線復旧     | メニューとヘルプから `license-modal-content` への導線を接続する。`LICENSE-3RD-PARTY.html` の配置を `dist/` に含まれる経路へ統一し重複を解消する。Apache-2.0 全文と著作権年号を補完する。 | **実装済み**（`license-template.ts`・導線・Apache-2.0 全文・年号補完を反映済み）        |
 | Phase 2: UX 刷新（JSON 駆動化） | `about.hbs` を用いた HTML 生成から構造化 JSON 生成（`ui/ts/generated/third-party-licenses.json`）へ移行し、検索・カテゴリフィルタ付きのモーダル UI を実装する。`<iframe>` 依存を撤廃する。 | **実装済み**（案 2 の構造化 JSON + ネイティブ DOM 一覧・検索・フィルタを実装済み）      |
-| Phase 3: 配布同梱・CI 統合      | `bundle.resources` へ `LICENSE-*` と `THIRD-PARTY-NOTICES.md` を追加する。npm ランタイム依存・Android Gradle 依存を統合収集し、CI で鮮度と許可ライセンスを自動検証する。                 | **一部実装済み**（`bundle.resources` 同梱済み。Android Gradle 依存収集・CI 強制は今後） |
+| Phase 3: 配布同梱・CI 統合      | `bundle.resources` へ `LICENSE-*` と `THIRD-PARTY-NOTICES.md` を追加する。npm ランタイム依存・Android Gradle 依存を統合収集し、CI で鮮度と許可ライセンスを自動検証する。                 | **主要項目実装済み**（`bundle.resources` 同梱、npm/Android Gradle 依存収集、CI `cargo-deny` `licenses/bans/sources` 強制を実装済み。生成物鮮度検証は今後） |

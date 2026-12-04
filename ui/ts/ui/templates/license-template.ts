@@ -348,8 +348,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
       </section>
 
       <section class="license-block">
-        <h3>4. サードパーティライブラリ（Rust / フロントエンド）</h3>
-        <p>利用中の Rust クレートおよびフロントエンドランタイム依存を検索・展開して確認できます。</p>
+        <h3>4. サードパーティライブラリ（Rust / フロントエンド / Android）</h3>
+        <p>利用中の Rust クレート・フロントエンド・Android Gradle ランタイム依存を検索・展開して確認できます。</p>
         <div class="license-controls">
           <input
             type="search"
@@ -362,6 +362,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
             <button type="button" class="license-filter-btn active" data-category="all">すべて</button>
             <button type="button" class="license-filter-btn" data-category="rust">Rust</button>
             <button type="button" class="license-filter-btn" data-category="frontend">フロントエンド</button>
+            <button type="button" class="license-filter-btn" data-category="android">Android</button>
           </div>
           <span id="license-count-badge" class="license-count-badge"></span>
         </div>

@@ -190,10 +190,17 @@ jobs:
         shell: bash
         run: rm -f .cargo/config.toml .cargo/config
 
-      # WIP: 依存更新や新規アドバイザリ監視用（非完全版では非ブロッキング）
-      - name: Run cargo-deny (WIP / non-blocking)
+      - name: Enforce cargo-deny (licenses, bans, sources)
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          arguments: check licenses bans sources
+
+      # WIP: 上流クレートの新規セキュリティアドバイザリ監視用（非ブロッキング）
+      - name: Check cargo-deny advisories (non-blocking)
         continue-on-error: true
         uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          arguments: check advisories
 
   android-check:
     name: Android Debug APK Build (aarch64)

@@ -94,8 +94,17 @@ export function setupLicenseModalListeners(
 			const summary = document.createElement("summary");
 			summary.className = "third-party-summary";
 			const badgeClass =
-				pkg.category === "frontend" ? "badge-frontend" : "badge-rust";
-			const catLabel = pkg.category === "frontend" ? "JS" : "Rust";
+				pkg.category === "frontend"
+					? "badge-frontend"
+					: pkg.category === "android"
+						? "badge-android"
+						: "badge-rust";
+			const catLabel =
+				pkg.category === "frontend"
+					? "JS"
+					: pkg.category === "android"
+						? "Android"
+						: "Rust";
 			summary.innerHTML = `
 				<span class="license-cat-badge ${badgeClass}">${catLabel}</span>
 				<strong>${escapeHtml(pkg.name)}</strong>

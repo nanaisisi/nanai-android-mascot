@@ -816,11 +816,39 @@ export class ModalSettingsHandlers {
 
 	setupPluginListeners() {
 		const addBtn = document.getElementById("add-plugin-btn");
+		const explorerBtn = document.getElementById("open-plugins-explorer-btn");
+		const statusEl = document.getElementById("plugin-explorer-status");
+
 		addBtn?.addEventListener("click", () => {
 			this.manager.showNotification(
 				"プラグイン管理",
-				"プラグイン（.js / WASM）の追加は、`plugins/` ディレクトリにフォルダを配置することで自動認識されます。",
+				"プラグイン（.js / WASM）の追加は、`plugin/` ディレクトリにフォルダを配置することで自動認識されます。",
 			);
+		});
+
+		explorerBtn?.addEventListener("click", async () => {
+			if (!isTauriAvailable()) {
+				if (statusEl) {
+					statusEl.textContent =
+						"(Tauri実行時のみプラグインフォルダを開けます)";
+				}
+				return;
+			}
+			try {
+				const info = await invoke<{ current_root: string }>(
+					"get_user_data_root",
+				);
+				const sep = info.current_root.includes("\\") ? "\\" : "/";
+				const pluginDir = `${info.current_root.replace(/[\\/]+$/, "")}${sep}plugin`;
+				await invoke("open_path", { path: pluginDir });
+				if (statusEl) {
+					statusEl.textContent = `フォルダを開きました: ${pluginDir}`;
+				}
+			} catch (e) {
+				if (statusEl) {
+					statusEl.textContent = `フォルダを開けませんでした: ${String(e)}`;
+				}
+			}
 		});
 
 		const pluginItems = document.querySelectorAll("#plugin-list .ghost-item");
@@ -833,6 +861,45 @@ export class ModalSettingsHandlers {
 				);
 				setTimeout(() => this.app?.hideBalloon?.(), 1500);
 			});
+		});
+	}
+
+	setupScriptInputListeners() {
+		const textarea = document.getElementById(
+			"script-input-textarea",
+		) as HTMLTextAreaElement | null;
+		const execBtn = document.getElementById("execute-script-input-btn");
+		const clearBtn = document.getElementById("clear-script-input-btn");
+		const sampleBtn = document.getElementById("sample-script-input-btn");
+		const statusEl = document.getElementById("script-input-status");
+
+		execBtn?.addEventListener("click", () => {
+			const script = textarea?.value ?? "";
+			if (!script.trim()) {
+				if (statusEl) {
+					statusEl.textContent = "SakuraScript を入力してください。";
+				}
+				return;
+			}
+			if (typeof this.app?.playSakuraScript === "function") {
+				this.app.playSakuraScript(script);
+			} else {
+				this.app?.showBalloon?.(script);
+			}
+			if (statusEl) {
+				statusEl.textContent = "スクリプトを実行しました。";
+			}
+		});
+
+		clearBtn?.addEventListener("click", () => {
+			if (textarea) textarea.value = "";
+			if (statusEl) statusEl.textContent = "";
+		});
+
+		sampleBtn?.addEventListener("click", () => {
+			if (textarea) {
+				textarea.value = "\\0\\s[0]スクリプト入力テストです。\\e";
+			}
 		});
 	}
 

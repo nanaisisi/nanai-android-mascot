@@ -128,6 +128,120 @@ export function applyCharacterScaleToDom(
 	}
 }
 
+const OS_SPECIFIC_SETTING_KEYS = new Set([
+	"androidOverlayUnified",
+	"alwaysOnTop",
+	"transparent",
+	"opacity",
+	"locationOpt",
+	"tabletModeOpt",
+	"autostartEnabled",
+]);
+
+function detectPlatformKey(): string {
+	if (
+		typeof navigator !== "undefined" &&
+		/android/i.test(navigator.userAgent)
+	) {
+		return "android";
+	}
+	return "desktop";
+}
+
+function splitCommonAndOsSettings(settings: Record<string, unknown>): {
+	common: Record<string, unknown>;
+	osSpecific: Record<string, unknown>;
+} {
+	const common: Record<string, unknown> = {};
+	const osEntries: Record<string, unknown> = {};
+	for (const [k, v] of Object.entries(settings)) {
+		if (OS_SPECIFIC_SETTING_KEYS.has(k)) {
+			osEntries[k] = v;
+		} else {
+			common[k] = v;
+		}
+	}
+	return {
+		common,
+		osSpecific: { [detectPlatformKey()]: osEntries },
+	};
+}
+
+function collectLocalStorageProfileState(): Record<string, unknown> {
+	const state: Record<string, unknown> = {};
+	if (typeof localStorage === "undefined") return state;
+	try {
+		const theme = localStorage.getItem("nanai_balloon_theme");
+		if (theme) state.balloonTheme = theme;
+		const recent = localStorage.getItem("nanai_recent_ghosts");
+		if (recent) state.recentGhosts = JSON.parse(recent);
+		const offsets: Record<string, unknown> = {};
+		const bounds: Record<string, unknown> = {};
+		for (let i = 0; i < localStorage.length; i++) {
+			const key = localStorage.key(i);
+			if (!key) continue;
+			if (
+				key === "nanai_balloon_offset" ||
+				key.startsWith("nanai_balloon_offset_")
+			) {
+				const raw = localStorage.getItem(key);
+				if (raw) offsets[key] = JSON.parse(raw);
+			} else if (key.startsWith("char_bounds_")) {
+				const raw = localStorage.getItem(key);
+				if (raw) bounds[key] = JSON.parse(raw);
+			}
+		}
+		if (Object.keys(offsets).length > 0) state.balloonOffsets = offsets;
+		if (Object.keys(bounds).length > 0) state.charBounds = bounds;
+	} catch (_e) {
+		// localStorage アクセス不可時は空のまま返す
+	}
+	return state;
+}
+
+function hydrateLocalStorageFromProfileState(
+	state: Record<string, unknown>,
+	settings: Record<string, unknown>,
+): void {
+	if (typeof localStorage === "undefined") return;
+	try {
+		if (typeof state.balloonTheme === "string" && state.balloonTheme) {
+			localStorage.setItem("nanai_balloon_theme", state.balloonTheme);
+		}
+		if (settings.shellScale !== undefined) {
+			localStorage.setItem("nanai_shell_scale", String(settings.shellScale));
+		}
+		if (settings.balloonScale !== undefined) {
+			localStorage.setItem(
+				"nanai_balloon_scale",
+				String(settings.balloonScale),
+			);
+		}
+		if (Array.isArray(state.recentGhosts)) {
+			localStorage.setItem(
+				"nanai_recent_ghosts",
+				JSON.stringify(state.recentGhosts),
+			);
+		}
+		if (state.balloonOffsets && typeof state.balloonOffsets === "object") {
+			for (const [k, v] of Object.entries(
+				state.balloonOffsets as Record<string, unknown>,
+			)) {
+				localStorage.setItem(k, JSON.stringify(v));
+			}
+		}
+		if (state.charBounds && typeof state.charBounds === "object") {
+			for (const [k, v] of Object.entries(
+				state.charBounds as Record<string, unknown>,
+			)) {
+				localStorage.setItem(k, JSON.stringify(v));
+			}
+		}
+	} catch (_e) {
+		// 書き込み失敗時は無視
+	}
+}
+
 export const settingsMethods = {
 	loadSettings() {
 		const app =
@@ -204,8 +318,14 @@ export const settingsMethods = {
 			// ストレージ保存失敗時は無視
 		}
 		if (isTauriAvailable() && app.settings) {
+			const { common, osSpecific } = splitCommonAndOsSettings(
+				app.settings as Record<string, unknown>,
+			);
+			const state = collectLocalStorageProfileState();
 			void invoke("save_active_config_profile", {
-				settings: app.settings,
+				settings: common,
+				state,
+				osSpecific,
 			}).catch(() => {});
 		}
 	},
@@ -218,12 +338,23 @@ export const settingsMethods = {
 			const profile = await invoke<{
 				slot_name: string;
 				settings: Record<string, unknown>;
+				state?: Record<string, unknown>;
+				os_specific?: Record<string, unknown>;
 			}>("get_active_config_profile");
 			const backendSettings = profile?.settings || {};
-			if (Object.keys(backendSettings).length > 0) {
+			const backendState = profile?.state || {};
+			const platformOverrides =
+				(profile?.os_specific?.[detectPlatformKey()] as
+					| Record<string, unknown>
+					| undefined) || {};
+			if (
+				Object.keys(backendSettings).length > 0 ||
+				Object.keys(platformOverrides).length > 0
+			) {
 				app.settings = {
 					...app.settings,
 					...backendSettings,
+					...platformOverrides,
 				};
 				if (typeof localStorage !== "undefined") {
 					localStorage.setItem(
@@ -231,10 +362,19 @@ export const settingsMethods = {
 						JSON.stringify(app.settings),
 					);
 				}
+				hydrateLocalStorageFromProfileState(
+					backendState,
+					app.settings as Record<string, unknown>,
+				);
 				this.applySettings();
 			} else if (app.settings && Object.keys(app.settings).length > 0) {
+				const { common, osSpecific } = splitCommonAndOsSettings(
+					app.settings as Record<string, unknown>,
+				);
 				await invoke("save_active_config_profile", {
-					settings: app.settings,
+					settings: common,
+					state: collectLocalStorageProfileState(),
+					osSpecific,
 				});
 			}
 		} catch (_error) {

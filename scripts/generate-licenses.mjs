@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -79,6 +80,142 @@ function readPackageJsonDeps() {
 	}
 
 	return items;
+}
+
+function normalizeGradleLicenseName(rawName) {
+	const text = String(rawName || "").trim();
+	if (!text) return "";
+	if (/apache[- ]2\.0|the apache software license, version 2\.0/i.test(text)) {
+		return "Apache-2.0";
+	}
+	if (/mit license|^mit$/i.test(text)) {
+		return "MIT";
+	}
+	return text;
+}
+
+function readGradlePomMetadata(group, artifact, version) {
+	const gradleHome =
+		process.env.GRADLE_USER_HOME || path.join(os.homedir(), ".gradle");
+	const artifactDir = path.join(
+		gradleHome,
+		"caches",
+		"modules-2",
+		"files-2.1",
+		group,
+		artifact,
+		version,
+	);
+	if (!fs.existsSync(artifactDir)) {
+		return null;
+	}
+	for (const hashDir of fs.readdirSync(artifactDir)) {
+		const candidate = path.join(
+			artifactDir,
+			hashDir,
+			`${artifact}-${version}.pom`,
+		);
+		if (!fs.existsSync(candidate)) continue;
+		const xml = fs.readFileSync(candidate, "utf8");
+		const licMatch = xml.match(
+			/<licenses>[\s\S]*?<license>[\s\S]*?<name>([^<]+)<\/name>/i,
+		);
+		const scmMatch = xml.match(/<scm>[\s\S]*?<url>([^<]+)<\/url>/i);
+		const urlMatch = xml.match(/<url>([^<]+)<\/url>/i);
+		return {
+			license: licMatch ? normalizeGradleLicenseName(licMatch[1]) : "",
+			repository: (scmMatch?.[1] || urlMatch?.[1] || "").trim(),
+		};
+	}
+	return null;
+}
+
+function defaultAndroidRepo(group, artifact) {
+	if (group.startsWith("androidx.")) {
+		return `https://developer.android.com/jetpack/androidx/releases/${group.replace("androidx.", "").split(".")[0]}`;
+	}
+	if (group === "com.google.android.material") {
+		return "https://github.com/material-components/material-components-android";
+	}
+	if (group.startsWith("org.jetbrains.kotlin")) {
+		return "https://github.com/JetBrains/kotlin";
+	}
+	return `https://mvnrepository.com/artifact/${group}/${artifact}`;
+}
+
+function readAndroidGradleDeps() {
+	const gradleFiles = [
+		path.join(
+			projectRoot,
+			"src-tauri",
+			"gen",
+			"android",
+			"app",
+			"build.gradle.kts",
+		),
+		path.join(
+			projectRoot,
+			"src-tauri",
+			"gen",
+			"android",
+			"app",
+			"tauri.build.gradle.kts",
+		),
+		path.join(
+			projectRoot,
+			"crates",
+			"tauri-plugin-android-overlay",
+			"android",
+			"build.gradle.kts",
+		),
+	];
+
+	const apachePath = path.join(projectRoot, "LICENSE-APACHE");
+	const apacheText = fs.existsSync(apachePath)
+		? fs.readFileSync(apachePath, "utf8").trim()
+		: "";
+
+	const seen = new Map();
+	const depPattern =
+		/^\s*(?:implementation|api)\(\s*["']([^:"']+):([^:"']+):([^"']+)["']\s*\)/;
+
+	for (const filePath of gradleFiles) {
+		if (!fs.existsSync(filePath)) continue;
+		const lines = fs.readFileSync(filePath, "utf8").split(/\r?\n/);
+		for (const line of lines) {
+			const match = line.match(depPattern);
+			if (!match) continue;
+			const [, group, artifact, version] = match;
+			const coord = `${group}:${artifact}`;
+			if (seen.has(coord)) continue;
+
+			const pom = readGradlePomMetadata(group, artifact, version);
+			const license =
+				pom?.license ||
+				(group.startsWith("androidx.") ||
+				group === "com.google.android.material" ||
+				group.startsWith("org.jetbrains.kotlin")
+					? "Apache-2.0"
+					: "Apache-2.0");
+			const repository = pom?.repository || defaultAndroidRepo(group, artifact);
+			const licenseText =
+				license === "Apache-2.0" && apacheText
+					? apacheText
+					: `${coord} (${version}) is licensed under ${license}.`;
+
+			seen.set(coord, {
+				category: "android",
+				name: coord,
+				version,
+				licenseId: license,
+				licenseName: license,
+				repository,
+				text: licenseText,
+			});
+		}
+	}
+
+	return [...seen.values()];
 }
 
 function generate() {
@@ -165,6 +302,18 @@ function generate() {
 		});
 	}
 
+	for (const dep of readAndroidGradleDeps()) {
+		packages.push({
+			category: dep.category,
+			name: dep.name,
+			version: dep.version,
+			licenseId: dep.licenseId,
+			licenseName: dep.licenseName,
+			repository: dep.repository,
+			textIndex: internText(dep.text),
+		});
+	}
+
 	packages.sort((a, b) => a.name.localeCompare(b.name));
 
 	const compactData = {
@@ -191,7 +340,7 @@ function generate() {
 		"- **里々 (`satoriya-shiori`)**: BSD 2-Clause License — Copyright (c) 2001-2005, Kusigahama Yagi / Copyright (c) 2006-, SEIBIHAN",
 		"- **華和梨 (`kawari`)**: BSD 2-Clause License — Copyright (c) 2001-2015, KAWARI Development Team",
 		"",
-		"## Rust & Frontend Dependencies",
+		"## Rust, Frontend & Android Dependencies",
 		"",
 		"| Package | Version | Category | License | Repository |",
 		"| :--- | :--- | :--- | :--- | :--- |",

@@ -1,7 +1,9 @@
 import { checkAppUpdate } from "../../core/app/updater.js";
 import {
 	clearScriptLogs,
+	getScriptLogCategory,
 	getScriptLogs,
+	type ScriptLogCategory,
 	type ScriptLogKind,
 	subscribeScriptLogs,
 } from "../../core/diagnostics/script-log.js";
@@ -1142,54 +1144,122 @@ export class ModalSettingsHandlers {
 			"script-log-filter",
 		) as HTMLSelectElement | null;
 		const listEl = document.getElementById("script-log-list");
+		const detailEl = document.getElementById(
+			"script-log-detail",
+		) as HTMLTextAreaElement | null;
+		const maxLinesEl = document.getElementById(
+			"script-log-max-lines",
+		) as HTMLInputElement | null;
 		const countEl = document.getElementById("script-log-count");
 		const clearBtn = document.getElementById("script-log-clear-btn");
 		const copyBtn = document.getElementById("script-log-copy-btn");
+		const saveBtn = document.getElementById("script-log-save-btn");
+		const execBtn = document.getElementById("script-log-exec-btn");
 		const closeBtn = document.getElementById("close-script-log-btn");
+		const catCheckboxes = Array.from(
+			document.querySelectorAll?.(".script-log-cat-cb") ?? [],
+		) as HTMLInputElement[];
+
+		let selectedLogId: number | null = null;
 
 		const getFilter = (): ScriptLogKind | "all" => {
 			const val = filterEl?.value;
-			if (val === "shiori" || val === "sakura" || val === "error") {
+			if (
+				val === "shiori" ||
+				val === "sakura" ||
+				val === "error" ||
+				val === "network" ||
+				val === "update"
+			) {
 				return val;
 			}
 			return "all";
 		};
 
+		const getEnabledCategories = (): Set<ScriptLogCategory> => {
+			if (catCheckboxes.length === 0) {
+				return new Set(["Script", "Error", "Network", "Update"]);
+			}
+			const enabled = new Set<ScriptLogCategory>();
+			for (const cb of catCheckboxes) {
+				if (cb.checked) {
+					enabled.add(cb.value as ScriptLogCategory);
+				}
+			}
+			return enabled;
+		};
+
+		const getMaxLines = (): number => {
+			const raw = Number.parseInt(maxLinesEl?.value || "50", 10);
+			if (!Number.isFinite(raw) || raw < 1) return 50;
+			return Math.min(raw, 300);
+		};
+
+		const getVisibleLogs = () => {
+			const enabledCats = getEnabledCategories();
+			const filtered = getScriptLogs(getFilter()).filter((entry) =>
+				enabledCats.has(getScriptLogCategory(entry.kind)),
+			);
+			const maxLines = getMaxLines();
+			return filtered.slice(-maxLines);
+		};
+
 		const render = () => {
-			const logs = getScriptLogs(getFilter());
+			const logs = getVisibleLogs();
 			if (countEl) {
 				countEl.textContent = `${logs.length} 件`;
 			}
 			if (!listEl) return;
 			if (logs.length === 0) {
 				listEl.innerHTML =
-					'<div style="color: #888;">ログはまだありません。</div>';
+					'<div style="color: #888; padding: 8px;">ログはまだありません。</div>';
 				return;
 			}
-			listEl.innerHTML = logs
+			const rowsHtml = logs
 				.slice()
 				.reverse()
 				.map((entry) => {
-					const badgeColor =
-						entry.kind === "error"
-							? "#f48771"
-							: entry.kind === "shiori"
-								? "#4fc1ff"
-								: "#b5cea8";
-					const detailHtml = entry.detail
-						? `<div style="color: #cccccc; white-space: pre-wrap; word-break: break-all; margin-top: 2px;">${escapeHtml(entry.detail)}</div>`
-						: "";
-					return `<div style="padding: 4px 0; border-bottom: 1px solid #333;">
-            <div>
-              <span style="color: #888;">[${escapeHtml(entry.timestamp)}]</span>
-              <span style="color: ${badgeColor}; font-weight: bold;">[${escapeHtml(entry.kind.toUpperCase())}]</span>
-              <span>${escapeHtml(entry.title)}</span>
-            </div>
-            ${detailHtml}
-          </div>`;
+					const cat = getScriptLogCategory(entry.kind);
+					const isSelected = entry.id === selectedLogId;
+					const preview = entry.detail
+						? entry.detail.replace(/\r?\n/g, " ")
+						: "-";
+					return `<tr class="script-log-row${isSelected ? " is-selected" : ""}" data-log-id="${entry.id}">
+              <td class="col-time">${escapeHtml(entry.timestamp)}</td>
+              <td class="col-ghost">${escapeHtml(entry.ghostName || "-")}</td>
+              <td class="col-title">${escapeHtml(entry.title)}</td>
+              <td class="col-detail">${escapeHtml(preview)}</td>
+              <td class="col-kind">${escapeHtml(cat)}</td>
+            </tr>`;
 				})
 				.join("");
+			listEl.innerHTML = `<table class="script-log-table">
+          <thead>
+            <tr>
+              <th>時刻</th>
+              <th>ゴースト</th>
+              <th>イベント</th>
+              <th>スクリプト</th>
+              <th>種類</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>`;
 		};
+
+		listEl?.addEventListener("click", (e) => {
+			const target = e.target as HTMLElement | null;
+			const row = target?.closest?.("tr[data-log-id]") as HTMLElement | null;
+			if (!row) return;
+			const id = Number.parseInt(row.dataset.logId || "", 10);
+			if (!Number.isFinite(id)) return;
+			selectedLogId = id;
+			const entry = getVisibleLogs().find((item) => item.id === id);
+			if (entry && detailEl) {
+				detailEl.value = entry.detail || entry.title;
+			}
+			render();
+		});
 
 		const unsubscribe = subscribeScriptLogs(() => {
 			if (!document.getElementById("script-log-list")) {
@@ -1204,18 +1274,43 @@ export class ModalSettingsHandlers {
 			this.manager.hide();
 		});
 		filterEl?.addEventListener("change", render);
+		maxLinesEl?.addEventListener("change", render);
+		for (const cb of catCheckboxes) {
+			cb.addEventListener("change", render);
+		}
 		clearBtn?.addEventListener("click", () => {
+			selectedLogId = null;
+			if (detailEl) detailEl.value = "";
 			clearScriptLogs();
 		});
-		copyBtn?.addEventListener("click", () => {
-			const logs = getScriptLogs(getFilter());
-			const text = logs
+		const formatLogsText = () =>
+			getVisibleLogs()
 				.map(
 					(e) =>
-						`[${e.timestamp}] [${e.kind.toUpperCase()}] ${e.title}${e.detail ? `\n${e.detail}` : ""}`,
+						`[${e.timestamp}] [${e.ghostName || "-"}] [${getScriptLogCategory(e.kind)}] ${e.title}${e.detail ? `\n${e.detail}` : ""}`,
 				)
 				.join("\n");
-			void copyTextToClipboard(text);
+
+		copyBtn?.addEventListener("click", () => {
+			void copyTextToClipboard(formatLogsText());
+		});
+		saveBtn?.addEventListener("click", () => {
+			const text = formatLogsText();
+			const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement("a");
+			a.href = url;
+			a.download = `nanai-script-log-${Date.now()}.txt`;
+			a.click();
+			URL.revokeObjectURL(url);
+		});
+		execBtn?.addEventListener("click", () => {
+			const script = detailEl?.value?.trim();
+			if (!script) return;
+			const player = (
+				this.app as { sakuraPlayer?: { play?: (s: string) => unknown } } | null
+			)?.sakuraPlayer;
+			player?.play?.(script);
 		});
 
 		render();

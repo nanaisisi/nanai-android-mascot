@@ -90,7 +90,7 @@ Nanai Android Mascot は **Frontend (TypeScript) / WASM (`crates/nanai-core`) / 
 長期的なコード継続性の阻害要因として、以下を計画的に解消する（Phase 3: [deferred-implementation-plan.md](../roadmap/deferred-implementation-plan.md)）。
 
 1. `Cargo.toml` の `[patch.crates-io]`（`dpi` クレートパッチ `#251`、[dpi-patch-spec.md](../specs/dpi-patch-spec.md)）の撤去（完了：`.cargo/config.toml` の Cranelift / LLVM 混在解消により公式 `dpi 0.1.2` へ復帰）。
-2. `ui/ts/` 配下の循環依存および `wide-directory` 指摘の解消と、`.deslop-please.allow` の段階的縮小。
+2. `ui/ts/` 配下の循環依存（`module-cycle` 2 件）および不要な `field-leak`（9 件）を解消し、`.deslop-please.allow` を 9 件（`DockManager` 公開 getter 契約 2 件、バレル／ファサード `shallow-module` 6 件、外部サブモジュール `wide-directory` 1 件）の上限ベースラインとして維持。
 3. デッドコード警告（`shiori/cpp.rs` 等）の整理。
 
 ### 5.2 アップデーター署名鍵の継続性

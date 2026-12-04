@@ -2,6 +2,12 @@
 
 本文書では、Nanai Android Mascot の内部設定ファイルとして採用している TOML 設定ファイル（`config.initial.toml` および `config.local.toml`）の構造、読み込み・マージ・保存の仕組み、および他の永続化データとの棲み分けを整理します。
 
+## 0. TOML 採用方針と伺か（ukagaka）標準互換性・SSP 相互移植性
+
+- **伺か（ukagaka）標準フォーマットの遵守**: ゴースト・シェル・バルーン・プラグイン側の定義ファイル（`descript.txt`、`surfaces.txt`、`install.txt`、`updates2.dau`、SHIORI 辞書等）は **UKADOC / SSP 準拠の伺か標準形式をそのまま使用** し、独自に TOML へ置き換えたり非互換な拡張を行わない。
+- **TOML の適用範囲限定**: `config.initial.toml` / `config.local.toml` の TOML 採用は、あくまでベースウェア（NAM）自身の内部設定・状態管理に限定し、コンテンツ互換性・他ベースウェアとの相互運用性を損なわない範囲で運用する。
+- **SSP 互換性・相互移植性・拡張子統一の方向性**: 将来的には `localStorage` 等の分散を解消し、相対識別子・テキストベース設定によるプラットフォーム間（Windows ↔ Android）および SSP との相互移植性を高め、設定・永続化ファイルの拡張子・形式も可能な限り SSP 側（`.txt` 等）へ揃える・寄せる方向で検討する（詳細検討は [ssp-config-compatibility-and-portability-study.md](../../proposals/studies/ssp-config-compatibility-and-portability-study.md) を参照）。
+
 ---
 
 ## 1. 関連ファイル一覧
@@ -104,5 +110,5 @@
 
 ### 今後の整理課題
 
-- 現状はバックエンド側の設定（`config.local.toml`）とフロントエンド設定モーダル側の保存先（WebView `localStorage`）が分かれているため、ポータブル運用や別環境への設定移行を容易にするには `config.local.toml`（またはファイルベースの統合設定）への集約が望ましい。
+- 現状はバックエンド側の設定（`config.local.toml`）とフロントエンド設定モーダル側の保存先（WebView `localStorage`）が分かれているため、ポータブル運用や別環境への設定移行を容易にするにはファイルベースの統合設定への集約が望ましい（SSP 互換性・相互移植性・拡張子統一の詳細検討は [ssp-config-compatibility-and-portability-study.md](../../proposals/studies/ssp-config-compatibility-and-portability-study.md) を参照）。
 - `resolve_asset_path("config.initial.toml", ...)` について、本番ビルドで `bundle.resources` に `config.initial.toml` を含めるか、デフォルト値をコード側でもフォールバック保証するかの整理が引き続き必要。

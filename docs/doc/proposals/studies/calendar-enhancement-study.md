@@ -14,12 +14,12 @@
 
 ## 2. 現行実装の棚卸しと課題
 
-| 領域 | 現状の実装 | 課題・未対応点 |
-| :--- | :--- | :--- |
-| **ウィンドウ管理** | `main` ウィンドウ（`show_modal_window`）上の `calendar-modal-content` モーダルとして表示 | キャラクターやメニューと並行してデスクトップへ常駐表示できない |
-| **タスクバー扱い** | `main` ウィンドウ共用（[windows-taskbar-and-preview-spec.md](../../developer/window-and-shell/windows-taskbar-and-preview-spec.md)） | 専用ウィンドウ化時に `skip_taskbar: true` を維持した独立制御が必要 |
-| **データ・コマンド** | [calendar.rs](../../../../src-tauri/src/commands/calendar.rs) で `schedules.json` の保存・取得・イベント発火を実施 | スケジュール通知の定期監視・SHIORI イベント連携・高度繰り返し設定が未拡充 |
-| **スキン / プラグイン受け口** | [zip_inspector.rs](../../../../src-tauri/src/commands/install/archive/inspection/analyzer/zip_inspector.rs) で `calendar.skin` / `calendar.plugin` の展開先を解決 | 展開済みカレンダースキンのパース・描画や外部プラグイン実行が未接続 |
+| 領域                          | 現状の実装                                                                                                                                                        | 課題・未対応点                                                            |
+| :---------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------ |
+| **ウィンドウ管理**            | `main` ウィンドウ（`show_modal_window`）上の `calendar-modal-content` モーダルとして表示                                                                          | キャラクターやメニューと並行してデスクトップへ常駐表示できない            |
+| **タスクバー扱い**            | `main` ウィンドウ共用（[windows-taskbar-and-preview-spec.md](../../developer/window-and-shell/windows-taskbar-and-preview-spec.md)）                              | 専用ウィンドウ化時に `skip_taskbar: true` を維持した独立制御が必要        |
+| **データ・コマンド**          | [calendar.rs](../../../../src-tauri/src/commands/calendar.rs) で `schedules.json` の保存・取得・イベント発火を実施                                                | スケジュール通知の定期監視・SHIORI イベント連携・高度繰り返し設定が未拡充 |
+| **スキン / プラグイン受け口** | [zip_inspector.rs](../../../../src-tauri/src/commands/install/archive/inspection/analyzer/zip_inspector.rs) で `calendar.skin` / `calendar.plugin` の展開先を解決 | 展開済みカレンダースキンのパース・描画や外部プラグイン実行が未接続        |
 
 ---
 
@@ -49,11 +49,11 @@
 
 ## 4. 段階的実装案（Phase 6）
 
-| 段階 | 目標 | 主な作業 |
-| :--- | :--- | :--- |
-| **Step A** | 専用ウィンドウ分離・常駐基盤 | `calendar_window` のプリロード・表示/非表示・位置保存・`skip_taskbar: true` 対応 |
-| **Step B** | カレンダースキン対応 | `calendar.skin` の `descript.txt` パーサーとスキン描画レンダラー実装 |
-| **Step C** | スケジュール・SHIORI・プラグイン連携 | 時刻アラーム発火、SHIORI イベント通知、`calendar.plugin` 実行連携 |
+| 段階       | 目標                                 | 主な作業                                                                         |
+| :--------- | :----------------------------------- | :------------------------------------------------------------------------------- |
+| **Step A** | 専用ウィンドウ分離・常駐基盤         | `calendar_window` のプリロード・表示/非表示・位置保存・`skip_taskbar: true` 対応 |
+| **Step B** | カレンダースキン対応                 | `calendar.skin` の `descript.txt` パーサーとスキン描画レンダラー実装             |
+| **Step C** | スケジュール・SHIORI・プラグイン連携 | 時刻アラーム発火、SHIORI イベント通知、`calendar.plugin` 実行連携                |
 
 ---
 

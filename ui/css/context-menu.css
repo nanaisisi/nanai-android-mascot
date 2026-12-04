@@ -176,17 +176,17 @@ body.has-sidebar-custom .menu-sidebar-content {
 	display: flex;
 }
 
+body.subchar-mode .menu-sidebar-content {
+	padding-block: 4px;
+	gap: 4px;
+}
+
 body.menu-theme-ready:not(.has-sidebar) .menu-sidebar-content {
 	display: flex;
 }
 
 body.has-sidebar-custom .menu-sidebar-badge {
 	display: none;
-}
-
-body.subchar-mode .menu-sidebar-content {
-	padding-block: 4px;
-	gap: 4px;
 }
 
 body.subchar-mode .menu-sidebar-label {

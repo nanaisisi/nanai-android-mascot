@@ -30,22 +30,22 @@
 
 ## 2. 論点 1: 実行ファイル名（`mainBinaryName`）
 
-| 観点 | 案 1: `nam.exe`（現行） | 案 2: `nanai-android-mascot.exe`（フルネーム） |
-| :--- | :--- | :--- |
-| 名前衝突リスク | 高（3 文字のため他ツールと被りやすい） | 極低（プロジェクト固有の一意名） |
-| プロセス一覧での視認性 | 低（`nam.exe` だけでは用途不明） | 高（アプリ名が一目で分かる） |
-| 直接入力での起動しやすさ | 高い | 長いが、エイリアス併用で補える |
-| 既存設定・スクリプトへの影響 | 変更不要 | `tauri.conf.json`・`Cargo.toml`・`hooks.nsh`・`release.yml`・Scoop マニフェストの更新が必要 |
+| 観点                         | 案 1: `nam.exe`（現行）                | 案 2: `nanai-android-mascot.exe`（フルネーム）                                              |
+| :--------------------------- | :------------------------------------- | :------------------------------------------------------------------------------------------ |
+| 名前衝突リスク               | 高（3 文字のため他ツールと被りやすい） | 極低（プロジェクト固有の一意名）                                                            |
+| プロセス一覧での視認性       | 低（`nam.exe` だけでは用途不明）       | 高（アプリ名が一目で分かる）                                                                |
+| 直接入力での起動しやすさ     | 高い                                   | 長いが、エイリアス併用で補える                                                              |
+| 既存設定・スクリプトへの影響 | 変更不要                               | `tauri.conf.json`・`Cargo.toml`・`hooks.nsh`・`release.yml`・Scoop マニフェストの更新が必要 |
 
 ---
 
 ## 3. 論点 2: インストール先・展開先ディレクトリ名
 
-| 対象 | 現行 | 候補（フルネーム寄り） | 備考 |
-| :--- | :--- | :--- | :--- |
-| NSIS 既定先（`productName` 連動） | `%LOCALAPPDATA%\nam` | `%LOCALAPPDATA%\nanai-android-mascot`（または `Nanai Android Mascot`） | Tauri v2 の `installMode: "currentUser"` 既定挙動に追従 |
-| `install.ps1` ポータブル既定先 | `%LOCALAPPDATA%\Programs\nam` | `%LOCALAPPDATA%\Programs\nanai-android-mascot` | エクスプローラーでの識別性重視 |
-| ZIP 内トップディレクトリ | `nanai-android-mascot-v<ver>-windows-x86_64` | 現行維持 | すでにフルネームで一意 |
+| 対象                              | 現行                                         | 候補（フルネーム寄り）                                                 | 備考                                                    |
+| :-------------------------------- | :------------------------------------------- | :--------------------------------------------------------------------- | :------------------------------------------------------ |
+| NSIS 既定先（`productName` 連動） | `%LOCALAPPDATA%\nam`                         | `%LOCALAPPDATA%\nanai-android-mascot`（または `Nanai Android Mascot`） | Tauri v2 の `installMode: "currentUser"` 既定挙動に追従 |
+| `install.ps1` ポータブル既定先    | `%LOCALAPPDATA%\Programs\nam`                | `%LOCALAPPDATA%\Programs\nanai-android-mascot`                         | エクスプローラーでの識別性重視                          |
+| ZIP 内トップディレクトリ          | `nanai-android-mascot-v<ver>-windows-x86_64` | 現行維持                                                               | すでにフルネームで一意                                  |
 
 ---
 

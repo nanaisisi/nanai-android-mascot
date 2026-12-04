@@ -5,7 +5,9 @@ import {
 	setProgressCb,
 } from "./mock/tauri-listeners.js";
 
-const { updateMethods } = await import("../../../../ui/ts/core/app/app-update.js");
+const { updateMethods } = await import(
+	"../../../../ui/ts/core/app/app-update.js"
+);
 
 export {
 	createPersistentListenersProxy,

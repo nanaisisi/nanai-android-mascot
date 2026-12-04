@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test, vi } from "vitest";
 
-const { ghostShioriMethods } = await import("../../../ui/ts/ghost/ghost-shiori.js");
+const { ghostShioriMethods } = await import(
+	"../../../ui/ts/ghost/ghost-shiori.js"
+);
 
 interface TauriInternalsStub {
 	invoke?: (

@@ -25,29 +25,29 @@
 
 ### 2.1 ファイルベース永続化（バックエンド管理）
 
-| ファイル | 形式 | 管理箇所 | 役割 |
-| :--- | :--- | :--- | :--- |
-| `config.initial.toml` / `config.local.toml` | TOML | [config.rs](../../../../src-tauri/src/commands/config.rs) | ベースウェア基本定数・SHIORI 優先順・`[state]`（`last_ghosts` / `last_ghost` / `last_shell`） |
-| `data_root.txt` | テキスト | [paths.rs](../../../../src-tauri/src/common/paths.rs) | `app_data_dir()` 直下のカスタム `UserDataRoot` パス |
-| `schedules.json` | JSON | [calendar.rs](../../../../src-tauri/src/commands/calendar.rs) | カレンダー・スケジュールデータ |
-| `recent-files.json` | JSON | [general.rs](../../../../src-tauri/src/commands/file/general.rs) | 最近使ったファイル（`tauri-plugin-store`） |
-| `ui-cache.json` | JSON | [tauri-helper.ts](../../../../ui/ts/core/tauri-helper.ts) | UI 内部キャッシュ（`tauri-plugin-store`） |
+| ファイル                                    | 形式     | 管理箇所                                                         | 役割                                                                                          |
+| :------------------------------------------ | :------- | :--------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
+| `config.initial.toml` / `config.local.toml` | TOML     | [config.rs](../../../../src-tauri/src/commands/config.rs)        | ベースウェア基本定数・SHIORI 優先順・`[state]`（`last_ghosts` / `last_ghost` / `last_shell`） |
+| `data_root.txt`                             | テキスト | [paths.rs](../../../../src-tauri/src/common/paths.rs)            | `app_data_dir()` 直下のカスタム `UserDataRoot` パス                                           |
+| `schedules.json`                            | JSON     | [calendar.rs](../../../../src-tauri/src/commands/calendar.rs)    | カレンダー・スケジュールデータ                                                                |
+| `recent-files.json`                         | JSON     | [general.rs](../../../../src-tauri/src/commands/file/general.rs) | 最近使ったファイル（`tauri-plugin-store`）                                                    |
+| `ui-cache.json`                             | JSON     | [tauri-helper.ts](../../../../ui/ts/core/tauri-helper.ts)        | UI 内部キャッシュ（`tauri-plugin-store`）                                                     |
 
 ### 2.2 WebView `localStorage` 分散キー（フロントエンド管理）
 
 現状、以下の設定・状態が WebView 内部の `localStorage` に分散しており、テキストエディタでの確認や `UserDataRoot` コピーによる環境移行の対象から漏れている。
 
-| キー名 | 主な参照・保存箇所 | 内容・課題 |
-| :--- | :--- | :--- |
-| `nanai-android-mascot-settings` | [app-settings.ts](../../../../ui/ts/core/app-settings.ts), [modal-settings-handlers.ts](../../../../ui/ts/ui/modal/modal-settings-handlers.ts), [command-palette.ts](../../../../ui/ts/ui/command-palette.ts) | 設定モーダル全体の JSON（開発者モード・表示設定等） |
-| `nanai_shell_scale` / `nanai_balloon_scale` | [app-settings.ts](../../../../ui/ts/core/app-settings.ts), [submenu.ts](../../../../ui/ts/ui/menu/submenu.ts) | シェル・バルーン表示倍率（`nanai-android-mascot-settings` と二重管理） |
-| `nanai_balloon_theme` | [balloon-window.ts](../../../../ui/ts/ghost/balloon-window.ts), [balloon-theme-apply.ts](../../../../ui/ts/core/actions/balloon-theme/balloon-theme-apply.ts) | 選択中のバルーン名 |
-| `nanai_balloon_offset` / `nanai_balloon_offset_<scope>` | [balloon-drag.ts](../../../../ui/ts/surface/balloon-drag.ts) | バルーン位置オフセット |
-| `nanai_recent_ghosts` / `AppConfig.storageKeys.lastGhost` | [ghost.ts](../../../../ui/ts/ghost/ghost.ts), [app-menu.ts](../../../../ui/ts/ui/app-menu.ts) | 履歴・前回ゴースト（`config.local.toml` の `[state]` と重複） |
-| `char_bounds_<windowLabel>` | [snap.ts](../../../../ui/ts/surface/interaction/drag/snap.ts) | キャラクターウィンドウ座標・サイズ |
-| `nanai_sakura_natural_height` | [character.ts](../../../../ui/ts/surface/character.ts) | 初回フィット計算用のキャッシュ高さ |
-| 背景データ URL / 初回起動フラグ | [environment.ts](../../../../ui/ts/core/app/environment.ts), [ghost-shiori.ts](../../../../ui/ts/ghost/ghost-shiori.ts) | 背景画像・ゴースト初回起動済み記録 |
-| `nanai_cache_<key>` | [tauri-helper.ts](../../../../ui/ts/core/tauri-helper.ts) | `tauri-plugin-store` 利用不可時のフォールバック |
+| キー名                                                    | 主な参照・保存箇所                                                                                                                                                                                            | 内容・課題                                                             |
+| :-------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------- |
+| `nanai-android-mascot-settings`                           | [app-settings.ts](../../../../ui/ts/core/app-settings.ts), [modal-settings-handlers.ts](../../../../ui/ts/ui/modal/modal-settings-handlers.ts), [command-palette.ts](../../../../ui/ts/ui/command-palette.ts) | 設定モーダル全体の JSON（開発者モード・表示設定等）                    |
+| `nanai_shell_scale` / `nanai_balloon_scale`               | [app-settings.ts](../../../../ui/ts/core/app-settings.ts), [submenu.ts](../../../../ui/ts/ui/menu/submenu.ts)                                                                                                 | シェル・バルーン表示倍率（`nanai-android-mascot-settings` と二重管理） |
+| `nanai_balloon_theme`                                     | [balloon-window.ts](../../../../ui/ts/ghost/balloon-window.ts), [balloon-theme-apply.ts](../../../../ui/ts/core/actions/balloon-theme/balloon-theme-apply.ts)                                                 | 選択中のバルーン名                                                     |
+| `nanai_balloon_offset` / `nanai_balloon_offset_<scope>`   | [balloon-drag.ts](../../../../ui/ts/surface/balloon-drag.ts)                                                                                                                                                  | バルーン位置オフセット                                                 |
+| `nanai_recent_ghosts` / `AppConfig.storageKeys.lastGhost` | [ghost.ts](../../../../ui/ts/ghost/ghost.ts), [app-menu.ts](../../../../ui/ts/ui/app-menu.ts)                                                                                                                 | 履歴・前回ゴースト（`config.local.toml` の `[state]` と重複）          |
+| `char_bounds_<windowLabel>`                               | [snap.ts](../../../../ui/ts/surface/interaction/drag/snap.ts)                                                                                                                                                 | キャラクターウィンドウ座標・サイズ                                     |
+| `nanai_sakura_natural_height`                             | [character.ts](../../../../ui/ts/surface/character.ts)                                                                                                                                                        | 初回フィット計算用のキャッシュ高さ                                     |
+| 背景データ URL / 初回起動フラグ                           | [environment.ts](../../../../ui/ts/core/app/environment.ts), [ghost-shiori.ts](../../../../ui/ts/ghost/ghost-shiori.ts)                                                                                       | 背景画像・ゴースト初回起動済み記録                                     |
+| `nanai_cache_<key>`                                       | [tauri-helper.ts](../../../../ui/ts/core/tauri-helper.ts)                                                                                                                                                     | `tauri-plugin-store` 利用不可時のフォールバック                        |
 
 ---
 
@@ -57,12 +57,12 @@
 
 SSP は設定・状態ファイルをテキストベース（`setting/` 配下の `.txt` 等）で管理し、WebView `localStorage` のような不透明なブラウザストレージを持たない。一方、NAM には Android オーバーレイや開発者モードなど SSP に存在しない独自設定もあるため、すべてを無理に 1 形式へ押し込めるのではなく、以下の 2 層に分けて整理する。
 
-| 層 | 対象となる設定・データ | 拡張子・配置方針 | 備考 |
-| :--- | :--- | :--- | :--- |
-| **伺か標準資産** | ゴースト・シェル・バルーンの `descript.txt` / `surfaces.txt` 等 | **そのまま維持** | UKADOC / SSP 標準形式を厳守 |
-| **将来統合・SSP 互換設定層** | ゴースト／シェル／バルーン状態、フォルダ設定、プロキシ、表示倍率、オフセット等 | 将来的に `setting/` 配下の `.txt`（SSP 準拠体系）へ段階移行 | SSP との相互移植・インポート／エクスポート対象 |
-| **NAM 独自設定層** | Android オーバーレイ設定、開発者モード、UI モーダル固有トグル、ブートストラップ（`data_root.txt`）等 | NAM 固有領域（`config.local.toml` / `.txt` 等）として分離維持 | SSP 非互換・NAM 専用機能を安全に隔離 |
-| **揮発キャッシュ層** | `ui-cache.json`・`nanai_sakura_natural_height` 等 | `cache/` へ隔離（再生成可能） | バックアップ・移行対象から除外 |
+| 層                           | 対象となる設定・データ                                                                               | 拡張子・配置方針                                              | 備考                                           |
+| :--------------------------- | :--------------------------------------------------------------------------------------------------- | :------------------------------------------------------------ | :--------------------------------------------- |
+| **伺か標準資産**             | ゴースト・シェル・バルーンの `descript.txt` / `surfaces.txt` 等                                      | **そのまま維持**                                              | UKADOC / SSP 標準形式を厳守                    |
+| **将来統合・SSP 互換設定層** | ゴースト／シェル／バルーン状態、フォルダ設定、プロキシ、表示倍率、オフセット等                       | 将来的に `setting/` 配下の `.txt`（SSP 準拠体系）へ段階移行   | SSP との相互移植・インポート／エクスポート対象 |
+| **NAM 独自設定層**           | Android オーバーレイ設定、開発者モード、UI モーダル固有トグル、ブートストラップ（`data_root.txt`）等 | NAM 固有領域（`config.local.toml` / `.txt` 等）として分離維持 | SSP 非互換・NAM 専用機能を安全に隔離           |
+| **揮発キャッシュ層**         | `ui-cache.json`・`nanai_sakura_natural_height` 等                                                    | `cache/` へ隔離（再生成可能）                                 | バックアップ・移行対象から除外                 |
 
 ### 3.2 SSP 互換の具体ポイント
 

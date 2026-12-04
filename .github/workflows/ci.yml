@@ -193,14 +193,14 @@ jobs:
       - name: Enforce cargo-deny (licenses, bans, sources)
         uses: EmbarkStudios/cargo-deny-action@v2
         with:
-          arguments: check licenses bans sources
+          command-arguments: licenses bans sources
 
       # WIP: 上流クレートの新規セキュリティアドバイザリ監視用（非ブロッキング）
       - name: Check cargo-deny advisories (non-blocking)
         continue-on-error: true
         uses: EmbarkStudios/cargo-deny-action@v2
         with:
-          arguments: check advisories
+          command-arguments: advisories
 
   android-check:
     name: Android Debug APK Build (aarch64)

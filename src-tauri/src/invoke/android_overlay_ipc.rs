@@ -561,9 +561,10 @@ pub(crate) async fn dispatch_overlay_command(
                 .await,
             )
         }
-        "reset_character_positions" | "reset_balloon_positions" | "set_balloon_offset" => {
-            Ok(Value::Null)
-        }
+        "reset_character_positions"
+        | "reset_balloon_positions"
+        | "set_balloon_offset"
+        | "save_balloon_offset_from_position" => Ok(Value::Null),
         "minimize_app" => {
             let _ = app_handle.android_overlay().hide_overlay();
             to_json(commands::window::lifecycle::minimize_app(app_handle.clone()).await)

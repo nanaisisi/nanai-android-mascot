@@ -63,6 +63,7 @@ pub struct ActiveConfigProfileResponse {
 pub struct ImportProfileResult {
     pub slot_name: String,
     pub migrated_from: String,
+    pub source_files: Vec<String>,
     pub warnings: Vec<String>,
 }
 
@@ -445,18 +446,27 @@ pub fn import_profile_zip_from_path(
     let mut archive =
         zip::ZipArchive::new(file).map_err(|e| format!("Invalid ZIP archive: {e}"))?;
 
+    let mut source_files = Vec::new();
     let mut warnings = Vec::new();
     let (data, migrated_from) = if let Ok(mut entry) = archive.by_name(PROFILE_FILE) {
         let mut raw = String::new();
         entry
             .read_to_string(&mut raw)
             .map_err(|e| format!("Failed to read profile.toml from ZIP: {e}"))?;
+        source_files.push(format!(
+            "{}:{PROFILE_FILE}",
+            clean_verbatim_path(&zip_path.to_string_lossy())
+        ));
         (parse_profile_toml(&raw)?, "nanai-profile-zip".to_string())
     } else if let Ok(mut legacy) = archive.by_name("config.local.toml") {
         let mut raw = String::new();
         legacy
             .read_to_string(&mut raw)
             .map_err(|e| format!("Failed to read config.local.toml from ZIP: {e}"))?;
+        source_files.push(format!(
+            "{}:config.local.toml",
+            clean_verbatim_path(&zip_path.to_string_lossy())
+        ));
         let mut imported = ConfigProfileData::default();
         if let Ok(toml::Value::Table(root)) = toml::from_str::<toml::Value>(&raw)
             && let Some(toml::Value::Table(state_tbl)) = root.get("state")
@@ -476,6 +486,7 @@ pub fn import_profile_zip_from_path(
     Ok(ImportProfileResult {
         slot_name: valid_slot,
         migrated_from,
+        source_files,
         warnings,
     })
 }

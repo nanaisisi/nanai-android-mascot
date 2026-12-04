@@ -422,10 +422,7 @@ export class ModalSettingsHandlers {
 					})();
 				}
 
-				localStorage.setItem(
-					"nanai-android-mascot-settings",
-					JSON.stringify(this.app.settings),
-				);
+				this.app.saveSettings?.();
 				this.app.applySettings?.();
 				if (typeof window !== "undefined" && window.dispatchEvent) {
 					window.dispatchEvent(
@@ -779,6 +776,7 @@ export class ModalSettingsHandlers {
 				const res = await invoke<{
 					slot_name: string;
 					migrated_from: string;
+					source_files: string[];
 					warnings: string[];
 				}>("import_ssp_settings", {
 					sspDirPath: sspDir,
@@ -786,7 +784,7 @@ export class ModalSettingsHandlers {
 				});
 				await refreshSlots();
 				setStatus(
-					`SSP (${res.migrated_from}) をスロット '${res.slot_name}' へ取り込みました。${res.warnings.join(" ")}`,
+					`SSP (${res.migrated_from}, ${res.source_files.length} ファイル) をスロット '${res.slot_name}' へ取り込みました。${res.warnings.join(" ")}`,
 				);
 			} catch (e) {
 				setStatus(`SSP 取り込み失敗: ${String(e)}`);
@@ -799,15 +797,16 @@ export class ModalSettingsHandlers {
 				const { open } = await import("@tauri-apps/plugin-dialog");
 				const outDir = await open({ directory: true, multiple: false });
 				if (typeof outDir !== "string") return;
-				const res = await invoke<{ output_dir: string; exported_keys: number }>(
-					"export_ssp_settings",
-					{
-						slotName: selectEl.value || null,
-						outputDirPath: outDir,
-					},
-				);
+				const res = await invoke<{
+					output_dir: string;
+					exported_files: string[];
+					exported_keys: number;
+				}>("export_ssp_settings", {
+					slotName: selectEl.value || null,
+					outputDirPath: outDir,
+				});
 				setStatus(
-					`SSP 形式で ${res.exported_keys} 項目を書き出しました: ${res.output_dir}`,
+					`SSP 形式で ${res.exported_keys} 項目 (${res.exported_files.length} ファイル) を書き出しました: ${res.output_dir}`,
 				);
 			} catch (e) {
 				setStatus(`SSP 書き出し失敗: ${String(e)}`);

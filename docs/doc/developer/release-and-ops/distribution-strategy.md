@@ -127,7 +127,7 @@
 | 種別               | 対象例                                                                 | 配置先（現行）                                                                                   | 本体アップデート時の挙動               |
 | :----------------- | :--------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------- | :------------------------------------- |
 | 本体同梱アセット   | `ghost/mock_nanai`, `balloon/nam`, `balloon/nam_vertical`, `LICENSE-*` | `resource_dir`（[tauri.conf.json](../../../../src-tauri/tauri.conf.json) の `bundle.resources`） | 新バージョンの内容で差し替わる         |
-| ユーザー導入データ | `.nar` 導入ゴースト・バルーン・プラグイン・`schedules.json`            | `app_data_dir()`（Windows では `%APPDATA%\com.nanai-android-mascot.app` 系）                     | 保持され、上書き・消失しない           |
+| ユーザー導入データ | `.nar` 導入ゴースト・バルーン・プラグイン・`schedules.json`            | `app_data_dir()`（Windows では `%APPDATA%\com.nanai-android-mascot.mascot` 系）                     | 保持され、上書き・消失しない           |
 | UI 設定            | 画面・挙動設定（`nanai-android-mascot-settings`）                      | WebView の `localStorage`                                                                        | 通常のインプレース更新では引き継がれる |
 
 ### 6.2 設計上の留意点（保護・権利・サイズ）

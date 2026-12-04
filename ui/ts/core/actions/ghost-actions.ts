@@ -4,6 +4,7 @@
  */
 import { applyCharacterScaleToDom } from "../app-settings.js";
 import { AppConfig } from "../config.js";
+import { bindMenuData } from "../events/bind-menu.js";
 import {
 	confirmAppDialog,
 	frontendLog,
@@ -11,8 +12,12 @@ import {
 	isOverlayWindow,
 	isTauriAvailable,
 } from "../tauri-helper.js";
+import {
+	type GhostInstallContext,
+	installGhostFromMenuImpl,
+} from "./ghost-install-action.js";
 
-export { installGhostFromMenuImpl } from "./ghost-install-action.js";
+export { installGhostFromMenuImpl };
 
 export const ghostActions = {
 	showGhostInformation() {
@@ -89,12 +94,7 @@ export const ghostActions = {
 	async installGhostFromMenu(
 		this: import("../../../main.js").NanaiAndroidMascotApp,
 	) {
-		const { installGhostFromMenuImpl } = await import(
-			"./ghost-install-action.js"
-		);
-		return installGhostFromMenuImpl(
-			this as unknown as import("./ghost-install-action.js").GhostInstallContext,
-		);
+		return installGhostFromMenuImpl(this as unknown as GhostInstallContext);
 	},
 
 	recordRecentGhost(ghostName: string) {
@@ -134,7 +134,6 @@ export const ghostActions = {
 		let options: string[] = [];
 		let siblingParts: { part: string }[] = [];
 		if (sm.shellManifest) {
-			const { bindMenuData } = await import("../../surface/bind-menu.js");
 			const cat = bindMenuData(sm.shellManifest, scopeId).categories.find(
 				(c: {
 					category: string;

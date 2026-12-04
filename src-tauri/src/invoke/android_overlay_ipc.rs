@@ -581,7 +581,7 @@ fn find_foreground_service_class<'local>(
     env: &mut jni::Env<'local>,
 ) -> jni::errors::Result<jni::objects::JClass<'local>> {
     if let Ok(cls) = env.find_class(jni::strings::JNIString::from(
-        "com/nanai_android_mascot/app/NanaiForegroundService",
+        "com/nanai_android_mascot/mascot/NanaiForegroundService",
     )) {
         return Ok(cls);
     }
@@ -598,7 +598,7 @@ fn find_foreground_service_class<'local>(
             &[],
         )?
         .l()?;
-    let j_name = env.new_string("com.nanai_android_mascot.app.NanaiForegroundService")?;
+    let j_name = env.new_string("com.nanai_android_mascot.mascot.NanaiForegroundService")?;
     let cls_obj = env
         .call_method(
             &class_loader,

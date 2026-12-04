@@ -6,6 +6,7 @@
 import { recordScriptLog } from "../core/diagnostics/script-log.js";
 import { requestHideLoadingBanner } from "../core/events/ui-bridge.js";
 import { frontendLog, invoke, isTauriAvailable } from "../core/tauri-helper.js";
+import { SakuraScriptPlayer } from "./sakura-script.js";
 import { fromRustResponse } from "./shiori/shiori-protocol.js";
 
 export interface GhostShioriContext {
@@ -136,7 +137,6 @@ export const ghostShioriMethods = {
 						appInst.playSakuraScript(scriptText);
 					} else {
 						try {
-							const { SakuraScriptPlayer } = await import("./sakura-script.js");
 							const player = new SakuraScriptPlayer(scriptText, appInst);
 							player.play();
 							appInst.sakuraPlayer = player;

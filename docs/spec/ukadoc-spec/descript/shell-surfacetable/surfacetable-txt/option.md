@@ -2,7 +2,7 @@
 
 - **規格**: [option.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/option/) (ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/option.md)
 - **検索語**: option
-- **対応状況**: ✅ 対応済 (`surfacetable/types.rs`, `shell-manifest.ts`, `modal-settings-handlers.ts`)
+- **対応状況**: ✅ 実装済
 
 ## 突合結果
 
@@ -10,7 +10,9 @@
 
 ## 実装箇所
 
-- `crates/ui/src/resources/surfacetable/parser.rs` `"option"` ハンドラ
-- `crates/ui/src/resources/surfacetable/types.rs` `SurfaceTable::has_option`, `disable_no_define_surfaces`, `has_surface_id`
-- `ui/ts/surface/shell-manifest.ts` `hasDisableNoDefineSurfacesOption`, `isSurfaceAllowedByTable`
-- `ui/ts/ui/modal-settings-handlers.ts` `applySurface`
+- `crates/nanai-core/src/sakura/sakura_script/tests.rs:154` `let script = "\\_b[images\\long.png,inline,--option=opaque]テスト\\_x[arg]終了";`
+- `src-tauri/src/ghost/scan/directory/filter.rs:17` `println!("🛠️ Developer option entry: {}", trimmed);`
+- `ui/assets/LICENSE-3RD-PARTY.html:9172` `the Larger Work may, at their option, further distribute the Covered`
+- `ui/ts/ui/command-palette.ts:616` `const options = listbox.querySelectorAll<HTMLLIElement>('[role="option"]');`
+- `tests/android/touch/motion/raf-snap.test.ts:27` `it("supports throttleWithRaf option for move handling", () => {`
+- `crates/nanai-core/src/sakura/sakura_script/tests.rs:164` `options: vec!["--option=opaque".to_string()],`

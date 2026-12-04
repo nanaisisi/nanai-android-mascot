@@ -86,11 +86,30 @@ fn test_interval_firing() {
 fn test_mock_nanai_animation() {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../assets/ghost/mock_nanai/shell/master/surfaces.txt");
-    if !path.exists() {
-        return;
+    if path.exists() {
+        let content = nanai_vfs::open_text_file(&path).unwrap();
+        let txt = SurfacesTxt::parse(&content);
+        let def0 = txt.surface(0).unwrap();
+        assert!(def0.animations().is_empty());
     }
-    let content = nanai_vfs::open_text_file(&path).unwrap();
-    let txt = SurfacesTxt::parse(&content);
+
+    let fixture = "\
+descript
+{
+version,1
+}
+surface0
+{
+element0,base,surface0.png,0,0
+}
+surface.append0
+{
+animation0.interval,random,3
+animation0.pattern0,base,6,0,0,0
+animation0.pattern1,base,-1,85,0,0
+}
+";
+    let txt = SurfacesTxt::parse(fixture);
     let def0 = txt.surface(0).unwrap();
     let anim0 = &def0.animations()[&0];
     assert_eq!(anim0.interval(), Some(&Interval::Random(3)));

@@ -1,4 +1,4 @@
-package com.nanai_android_mascot.app
+package com.nanai_android_mascot.mascot
 
 import android.content.Context
 import androidx.startup.Initializer

@@ -25,9 +25,9 @@
 | [don't need seriko talk,数値](don-t-3.md)                                                  | need                               | ✅ 実装済 (directory.rs) |
 | [homeurl,URL](homeurl.md)                                                                  | homeurl                            | ✅ 実装済 (directory.rs) |
 | [icon,ファイル名](icon.md)                                                                 | icon                               | ✅ 実装済 (directory.rs) |
-| [icon.interval,再生間隔](icon.interval.md)                                                 | icon.interval                      | ❌ 未実装                |
+| [icon.interval,再生間隔](icon.interval.md)                                                 | icon.interval                      |        ❌ 未実装         |
 | [icon.minimize,ファイル名](icon.minimize.md)                                               | icon.minimize                      |   ✅ 実装済 (tray.rs)    |
-| [icon.minimize.interval,再生間隔](icon.minimize.interval.md)                               | icon.minimize.interval             | ❌ 未実装                |
+| [icon.minimize.interval,再生間隔](icon.minimize.interval.md)                               | icon.minimize.interval             |        ❌ 未実装         |
 | [id,ID名](id.md)                                                                           | id                                 | ✅ 対応済 (directory.rs) |
 | [install.accept,名前1,名前2,名前3...](install.accept.md)                                   | install.accept                     | ✅ 実装済 (directory.rs) |
 | [descript.txt（Ghostの）](introduction_descript.txt.md)                                    | descript.txt                       | ✅ 実装済 (directory.rs) |

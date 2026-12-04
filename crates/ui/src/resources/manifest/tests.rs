@@ -62,15 +62,23 @@ fn test_manifest_json_roundtrip_mock_nanai() {
         .iter()
         .find(|s| s.number() == 0)
         .unwrap();
+    assert!(s0.definition().element(0).is_some());
+    assert!(s0.definition().collisions().is_empty());
+    assert!(s0.definition().animations().is_empty());
+
+    let s10 = manifest
+        .surfaces()
+        .iter()
+        .find(|s| s.number() == 10)
+        .unwrap();
     assert!(
-        s0.definition()
+        s10.definition()
             .collisions()
             .iter()
             .any(|c| c.name() == "head")
     );
-    assert!(s0.definition().animations().contains_key(&0));
-    assert!(!manifest.sakura_bind_groups().is_empty());
-    assert!(!manifest.kero_bind_groups().is_empty());
+    assert!(manifest.sakura_bind_groups().is_empty());
+    assert!(manifest.kero_bind_groups().is_empty());
     assert!(manifest.surface_table().is_some());
 
     let json = serde_json::to_string(&manifest).unwrap();

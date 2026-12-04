@@ -2,7 +2,7 @@
 
 - **規格**: [group.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/group/) (ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/group.md)
 - **検索語**: group
-- **対応状況**: ✅ 対応済 (`surfacetable/parser.rs`, `shell-manifest.ts`, `modal-settings-handlers.ts`)
+- **対応状況**: ✅ 実装済
 
 ## 突合結果
 
@@ -10,7 +10,9 @@
 
 ## 実装箇所
 
-- `crates/ui/src/resources/surfacetable/parser.rs` `"group"` ハンドラ
-- `crates/ui/src/resources/surfacetable/types.rs` `SurfTableGroup::is_disabled`, `SurfaceTable::visible_entries`
-- `ui/ts/surface/shell-manifest.ts` `getVisibleSurfaceTableGroups`
-- `ui/ts/ui/modal-settings-handlers.ts` `setupSurfaceTestListeners`
+- `crates/ui/src/animation/scheduler/events.rs:97` `for group in raw_options {`
+- `src-tauri/src/commands/install/archive/postprocess.rs:124` `let group = meta_map.as_ref().and_then(|m| m.get("group").cloned());`
+- `ui/ts/core/wasm-bridge.ts:22` `toggleBind?: (group: string | number) => boolean;`
+- `ui/index.html:68` `<div class="android-menu-scale-group">`
+- `tests/balloon/balloon-cycle10-typography.test.ts:3` `import { applyGroupProperties } from "../../ui/ts/core/actions/balloon-descript/`
+- `crates/ui/src/animation/scheduler/events.rs:98` `for raw_token in group {`

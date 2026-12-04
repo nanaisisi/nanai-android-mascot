@@ -59,6 +59,11 @@
   - [ ] [spec-implementation-and-assurance-plan.md](../planning/spec-implementation-and-assurance-plan.md) に沿い、未実装または Core/Backend Only に留まっている仕様項目の UI 接続・テスト紐付けを進める
   - [ ] `npm run verify:spec` で検出される未作成スペックや未マッピング見出しの整理を進め、保証レベル（L2 → L3 / L4）を引き上げる
   - [ ] ネットワーク更新（`updates2.dau` / `updates.txt`）や外部プロトコル（SAORI / SSTP / FMO / PLUGIN）のエッジケース互換検証を拡充する
+  - [ ] **高負荷ゴースト互換・性能目標（`CLDSP2+` / `ssp_doom`）**: 近年の高負荷ゴーストである `CLDSP2+`（FMDSP 風サウンドプレイヤー）および `ssp_doom`（伺か DOOM、7〜15+ FPS 動作）の実用動作をベンチマーク目標に据え、高負荷ゴーストを契機に進む SSP 本体の最適化・拡張アップデートも継続的に学習・追従しながら以下を段階的に整備する（詳細: [high-load-ghost-optimization-study.md](../../proposals/studies/high-load-ghost-optimization-study.md)）
+    - 高頻度 SHIORI / 同期タイマー（`\![timerraise]`・`\![raise]`・`OnKeyPress` / `OnMouseMove`）の低遅延・非ブロッキング化（IPC キュー詰まり・32bit ホスト往復オーバーヘッドの削減）
+    - 高頻度サーフィス切替・動的画像（BMP/PNG/PNA 等）デコードおよび描画転送の軽量化（DOM スラッシング／GC スパイク回避）
+    - SSP サウンド拡張（`\![sound,...]` 再生・シーク・音量・多重再生・`OnSoundStop`・スペクトラム／システムプロパティ連携）と複数スコープ独立描画（`#244`）の拡充
+  - [ ] **設定管理の完全単一化・SSP 直接運用（[ssp-config-compatibility-and-portability-study.md](../../proposals/studies/ssp-config-compatibility-and-portability-study.md)）**: `v0.2.0` で導入した `profile.toml` 同期・`ssp_port.rs` 相互変換を土台に、WebView `localStorage` 依存の完全廃止（Rust バックエンド単一保持への一本化）および `setting/*.txt` 直接運用への統合を段階的に進める
   - [ ] **長期の多言語対応（i18n）**: UI 文字列・設定画面・エラーメッセージの言語リソース外部化、OS 言語の自動追従、日本語・英語を含む多言語ロケール拡充（`config/i18n.md` 準拠）を段階的に整備する
 
 ---

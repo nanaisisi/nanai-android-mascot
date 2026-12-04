@@ -60,7 +60,7 @@ Windows タスクバー上に複数キャラクターや補助ウィンドウが
    - **未表示（未出現）キャラクターの扱い**: `0..preview_scope_count` 内のキャラクターがまだ一度も表示されたことがない（ウィンドウ未生成・未表示）状態であっても、連結プレビュー上の配置領域（バウンディングボックス）は定義済みスコープ分として確保する。
    - **DWM カスタムサムネイル合成**: タスクバー上の代表ウィンドウ `subchar_window_0` に対し、Windows DWM カスタムサムネイル（`DWMWA_FORCE_ICONIC_REPRESENTATION` / `DwmSetIconicThumbnail` / `DwmSetIconicLivePreviewBitmap`）を用いて対象スコープ群を相対座標で 1 枚に合成したプレビューを提供する（[taskbar_preview.rs](../../../../src-tauri/src/commands/window/taskbar_preview.rs) に実装済み）。
 3. **タスクバーピン留め / AppUserModelID**:
-   - `SetCurrentProcessExplicitAppUserModelID("com.nanai-android-mascot.app")` によりプロセスとタスクバーアイコンを紐付ける。
+   - `SetCurrentProcessExplicitAppUserModelID("com.nanai-android-mascot.mascot")` によりプロセスとタスクバーアイコンを紐付ける。
    - ピン留めや「Save Taskbar App」相当のタスクバー常駐操作は、単一代表ウィンドウ（`subchar_window_0`）およびインストーラー登録ショートカットを基準に機能する。
 4. **最小化・復元連携**:
    - `subchar_window_0` が最小化された際、`events.rs` のウィンドウイベントハンドラが連動して他の `subchar_window_*` および `balloon_window_*` を非表示（`hide`）にする。

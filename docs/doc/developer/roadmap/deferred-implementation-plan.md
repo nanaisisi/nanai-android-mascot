@@ -10,7 +10,10 @@
 - **主な作業**:
   - [x] `npm run lint:deslop` で報告されるフロントエンド循環依存（`ui/ts/` 配下の `core` / `ui` / `surface` / `ghost` 間および `internal-window-manager` 内）をイベント・インターフェース分離で段階的に解消する
   - [x] `wide-directory` 指摘ディレクトリ（`ui/ts/core/`, `ui/ts/ui/`, `ui/ts/surface/`, `ui/ts/ghost/`, `tests/` 等）を責務単位のサブディレクトリへ整理する
-  - [x] `.deslop-please.allow` を `deslop-please --update-allow` で段階的に縮小する（36 件 → 20 件）
+  - [x] `.deslop-please.allow` を `deslop-please --update-allow` で段階的に縮小する（36 件 → 20 件 → 9 件。`module-cycle` 2 件および不要な `field-leak` 9 件を解消し、残る 9 件を上限ベースラインとして維持）
+    - `field-leak`（2 件）: `DockManager::_attachedElement` / `_gestureRecognizer`（`AndroidBridge` 公開 getter 契約および既存単体テストでの参照一致検証のため維持）
+    - `shallow-module`（6 件）: `scripts/verification`, `ghost/command-handler/dialogs`, `ghost/command-handler/system`, `surface/interaction/drag`, `commands::file`, `commands::shell`（サブモジュールを束ねるバレル・ファサード／Tauri コマンド登録入口としての意図的構造）
+    - `wide-directory`（1 件）: `cpp/yaya-shiori/tinyxml2/docs/search/`（外部サブモジュール生成物のため対象外）
   - [x] `cargo check --tests` で出ている既存デッドコード警告（`shiori/cpp.rs` 等）の使用箇所整理または整理削除を行う
   - [x] `npm run lint:rust`（`cargo-coupling` Grade B+ 以上、Critical/High/Cycle 0）を維持する
   - [x] `#251` 外部クレート `dpi` パッチ（`Cargo.toml` の `[patch.crates-io]`、[dpi-patch-spec.md](../specs/dpi-patch-spec.md)）の解消：真因が `.cargo/config.toml` の `[profile.dev]` における Cranelift × LLVM コード生成バックエンド混在（Windows x64 ABI 不整合）であることを特定し、`llvm` 統一により公式 `dpi 0.1.2` で正常起動することを確認・撤去完了

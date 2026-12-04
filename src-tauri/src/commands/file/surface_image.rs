@@ -456,8 +456,14 @@ mod tests {
 
         let (resolved_shell, resolved_master) =
             resolve_shell_dirs_from_ghost_root(&dir, "altshell");
-        assert_eq!(resolved_shell, custom_shell);
-        assert_eq!(resolved_master, master_shell);
+        assert_eq!(
+            std::fs::canonicalize(&resolved_shell).unwrap(),
+            std::fs::canonicalize(&custom_shell).unwrap()
+        );
+        assert_eq!(
+            std::fs::canonicalize(&resolved_master).unwrap(),
+            std::fs::canonicalize(&master_shell).unwrap()
+        );
 
         let _ = std::fs::remove_dir_all(&dir);
     }

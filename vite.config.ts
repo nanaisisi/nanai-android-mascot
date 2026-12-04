@@ -63,7 +63,10 @@ export default defineConfig({
 		minify: !process.env.TAURI_ENV_DEBUG,
 		// produce sourcemaps for debug builds
 		sourcemap: !!process.env.TAURI_ENV_DEBUG,
-		rollupOptions: {
+		// third-party-licenses.json is a single ~596 kB minified (~51 kB gzip) JSON module
+		// isolated in its own `licenses` chunk; all code chunks remain under 200 kB.
+		chunkSizeWarningLimit: 650,
+		rolldownOptions: {
 			input: {
 				main: resolve(import.meta.dirname, "ui/index.html"),
 				menu: resolve(import.meta.dirname, "ui/menu-iframe.html"),
@@ -80,6 +83,37 @@ export default defineConfig({
 					import.meta.dirname,
 					"ui/windows/multi-window.html",
 				),
+			},
+			output: {
+				codeSplitting: {
+					groups: [
+						{
+							name: "vendor",
+							test: /[\\/]node_modules[\\/]/,
+							priority: 30,
+						},
+						{
+							name: "licenses",
+							test: /[\\/]ui[\\/]ts[\\/]generated[\\/]third-party-licenses\.json$/,
+							priority: 25,
+						},
+						{
+							name: "wasm-pkg",
+							test: /[\\/]ui[\\/]ts[\\/]core[\\/]wasm[\\/]/,
+							priority: 20,
+						},
+						{
+							name: "ghost",
+							test: /[\\/]ui[\\/]ts[\\/]ghost[\\/]/,
+							priority: 10,
+						},
+						{
+							name: "surface",
+							test: /[\\/]ui[\\/]ts[\\/]surface[\\/]/,
+							priority: 10,
+						},
+					],
+				},
 			},
 		},
 	},

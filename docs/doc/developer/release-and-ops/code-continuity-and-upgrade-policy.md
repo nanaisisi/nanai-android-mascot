@@ -109,6 +109,7 @@ Nanai Android Mascot は **Frontend (TypeScript) / WASM (`crates/nanai-core`) / 
 - [ ] `cargo fmt --check --manifest-path src-tauri/Cargo.toml` および `cargo check --tests --manifest-path src-tauri/Cargo.toml` が通過している
 - [ ] `npm run lint:rust` で新規の結合度違反・許容リスト追加が発生していない
 - [ ] `npm run typecheck`・`npx @biomejs/biome check`・`npm test` が通過している
+- [ ] `.github/workflows/` を変更した場合、`actionlint` が通過している
 
 ### データ・更新互換性
 

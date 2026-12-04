@@ -134,7 +134,8 @@ pub fn find_sibling_pna(path: &Path) -> Option<PathBuf> {
 
 pub fn composite_pna_alpha(base_path: &Path, pna_path: &Path) -> Option<Vec<u8>> {
     let mut base_img = image::open(base_path).ok()?.to_rgba8();
-    let pna_img = image::open(pna_path).ok()?.to_luma8();
+    let pna_bytes = std::fs::read(pna_path).ok()?;
+    let pna_img = image::load_from_memory(&pna_bytes).ok()?.to_luma8();
     let width = base_img.width().min(pna_img.width());
     let height = base_img.height().min(pna_img.height());
 

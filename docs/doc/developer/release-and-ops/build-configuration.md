@@ -156,3 +156,4 @@ with-env { NANAI_CACHELESS_MENU: "1" } { cargo tauri build -- --features cachele
 | Rust フォーマット     | `cargo fmt --check --manifest-path src-tauri/Cargo.toml`   | フォーマット差分確認                         |
 | Rust 構造リンター     | `npm run lint:rust`                                        | `deslop-please` / `cargo-coupling` の実行    |
 | 仕様書整合性チェック  | `npm run verify:spec`                                      | `docs/` 更新時のリンク・一覧整合性検証       |
+| GitHub Actions Lint   | `actionlint`                                               | `.github/workflows/*.yml` の構文・式・Shell 検証 |

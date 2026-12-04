@@ -20,7 +20,7 @@
 ### 1.1 現行の実装・設定状況
 
 1. **バンドル・インストール設定が未指定（Tauri デフォルト依存）**
-   - [../../../src-tauri/tauri.conf.json](../../../../src-tauri/tauri.conf.json) では `productName` が `nanai-android-mascot`、`identifier` が `com.nanai-android-mascot.app`、`bundle.targets` が `"all"` となっており、`bundle.windows`（NSIS / WiX）のインストール先指定は行われていない。
+   - [../../../src-tauri/tauri.conf.json](../../../../src-tauri/tauri.conf.json) では `productName` が `nanai-android-mascot`、`identifier` が `com.nanai-android-mascot.mascot`、`bundle.targets` が `"all"` となっており、`bundle.windows`（NSIS / WiX）のインストール先指定は行われていない。
    - `bundle.resources` により `ghost/mock_nanai`、`balloon/nam`、`balloon/nam_vertical` がリソースディレクトリへ同梱される構成になっている。
 2. **パス解決が多段フォールバックで分散している**
    - [../../../src-tauri/src/common/paths.rs](../../../../src-tauri/src/common/paths.rs) の `resolve_asset_path` および `resolve_ghost_directory` は、以下のルートを順に探索している。
@@ -28,7 +28,7 @@
      - `app_handle.path().resource_dir()`
      - `app_handle.path().app_data_dir()` および `app_data_dir()/files`
      - `userData/ghost` と `ghost` の混在探索
-   - [../../../src-tauri/src/commands/ext.rs](../../../../src-tauri/src/commands/ext.rs)（`plugin` / `headline`）、[../../../src-tauri/src/ghost/scan/directory/scan.rs](../../../../src-tauri/src/ghost/scan/directory/scan.rs)（`userData/ghost`）、[../../../src-tauri/src/commands/calendar.rs](../../../../src-tauri/src/commands/calendar.rs)（`schedules.json`）、[../../../src-tauri/src/commands/shell/balloon/info.rs](../../../../src-tauri/src/commands/shell/balloon/info.rs) は、いずれも `app_data_dir()`（Windows では `%APPDATA%\com.nanai-android-mascot.app` 系）を基準に参照・保存している。
+   - [../../../src-tauri/src/commands/ext.rs](../../../../src-tauri/src/commands/ext.rs)（`plugin` / `headline`）、[../../../src-tauri/src/ghost/scan/directory/scan.rs](../../../../src-tauri/src/ghost/scan/directory/scan.rs)（`userData/ghost`）、[../../../src-tauri/src/commands/calendar.rs](../../../../src-tauri/src/commands/calendar.rs)（`schedules.json`）、[../../../src-tauri/src/commands/shell/balloon/info.rs](../../../../src-tauri/src/commands/shell/balloon/info.rs) は、いずれも `app_data_dir()`（Windows では `%APPDATA%\com.nanai-android-mascot.mascot` 系）を基準に参照・保存している。
 3. **実行ファイル基準・ログ出力先の未統一**
    - [../../../src-tauri/src/shiori/dynamic/host.rs](../../../../src-tauri/src/shiori/dynamic/host.rs) では `std::env::current_exe()` を参照している箇所がある。
    - [../../../src-tauri/src/tray/logging.rs](../../../../src-tauri/src/tray/logging.rs) の `log_tray` は現在 `std::println!` のみであり、ファイルログの出力先・ローテーション方針が未整備である。
@@ -41,7 +41,7 @@
 - **ネットワーク更新・`.nar` インストール**: ゴースト・バルーン・プラグインの追加・更新・削除では、既存ファイルの上書きや削除が発生する。
 - **UAC / Program Files 制約との衝突**: 仮に `C:\Program Files\...` 配下に配置された場合、通常ユーザー権限ではアプリ配下への書き込みが拒否されるか、Windows の VirtualStore へリダイレクトされ、ファイル変更が反映されない・消える・別パスに書かれるといった不整合が起きる。
 - **探索ルートの重複によるシャドウイング**: `resource_dir()` と `app_data_dir()` と `app_data_dir()/files` と `userData/` が並存しているため、同名ゴーストや同名ファイルが存在した際に「どこが読まれ、どこに変更が保存されたのか」を把握しづらい。
-- **SSP 運用とのギャップ**: SSP ユーザーは書き込み可能な単一のアプリフォルダを開き、その直下の `ghost/`・`balloon/`・`plugin/` を直接確認・編集・バックアップする運用に慣れている。`%APPDATA%\com.nanai-android-mascot.app` 配下への分散は発見性・運用性が低い。
+- **SSP 運用とのギャップ**: SSP ユーザーは書き込み可能な単一のアプリフォルダを開き、その直下の `ghost/`・`balloon/`・`plugin/` を直接確認・編集・バックアップする運用に慣れている。`%APPDATA%\com.nanai-android-mascot.mascot` 配下への分散は発見性・運用性が低い。
 
 ---
 
@@ -57,7 +57,7 @@ SSP に倣い、Windows 版の標準配置先を **`%LOCALAPPDATA%\Programs\NAM`
 | 書き込み耐性     | VirtualStore リダイレクトが発生せず、SHIORI セーブ・ネットワーク更新・ログ出力がそのまま書き込める                 |
 | パス長・文字種   | パスが短くスペースを含まないため、古い SHIORI DLL / SAORI での長大パス・特殊文字トラブルを抑制できる               |
 | ユーザー発見性   | エクスプローラーから追いやすく、VS Code や他ユーザーアプリと同じ Windows 標準の Per-User 配置（`Programs\`）に揃う |
-| 既存環境との識別 | フォルダ名が `NAM` と簡潔で、`com.nanai-android-mascot.app` より直感的                                             |
+| 既存環境との識別 | フォルダ名が `NAM` と簡潔で、`com.nanai-android-mascot.mascot` より直感的                                             |
 
 ---
 
@@ -68,8 +68,8 @@ SSP に倣い、Windows 版の標準配置先を **`%LOCALAPPDATA%\Programs\NAM`
 | 観点                           | 案 A: Tauri 標準分離型（現状維持）                                | 案 B: 完全 SSP 型（単一ディレクトリ同居）                                        | 案 C: `%LOCALAPPDATA%\Programs\NAM` 内サブディレクトリ分離型（推奨候補） |
 | ------------------------------ | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | インストール先                 | `Program Files` または `AppData\Local\<productName>`              | `%LOCALAPPDATA%\Programs\NAM`                                                    | `%LOCALAPPDATA%\Programs\NAM`                                            |
-| ゴースト・バルーン・プラグイン | `%APPDATA%\com.nanai-android-mascot.app` と `resource_dir` に分散 | `NAM\ghost\`・`NAM\balloon\`・`NAM\plugin\` に同居                               | `NAM\userData\ghost\`（または `NAM\ghost\`）へ統一                       |
-| 設定・スケジュール・ログ       | `%APPDATA%\com.nanai-android-mascot.app`                          | `NAM\config\`・`NAM\logs\` に同居                                                | `NAM\config\`・`NAM\logs\`（または `NAM\userData\` 配下）に集約          |
+| ゴースト・バルーン・プラグイン | `%APPDATA%\com.nanai-android-mascot.mascot` と `resource_dir` に分散 | `NAM\ghost\`・`NAM\balloon\`・`NAM\plugin\` に同居                               | `NAM\userData\ghost\`（または `NAM\ghost\`）へ統一                       |
+| 設定・スケジュール・ログ       | `%APPDATA%\com.nanai-android-mascot.mascot`                          | `NAM\config\`・`NAM\logs\` に同居                                                | `NAM\config\`・`NAM\logs\`（または `NAM\userData\` 配下）に集約          |
 | メリット                       | Tauri 標準 API のみで完結する                                     | SSP とほぼ同じ感覚でフォルダを直接管理・バックアップ・ポータブル運用できる       | SSP 的な見通しやすさと、本体ファイル／ユーザーデータの分離を両立できる   |
 | デメリット / リスク            | 探索パスが複雑化し、ファイル変更の所在が分かりにくい              | アップデータ／アンインストーラが `NAM\` を丸ごと削除するとユーザーデータも消える | インストーラ／アップデータ側で保護対象フォルダを明示する必要がある       |
 
@@ -194,9 +194,9 @@ GitHub Releases からの直接導入をコマンド 1 行で自動化できる�
    - ポータブル ZIP / `install.ps1` の既定展開先は `%LOCALAPPDATA%\Programs\nam` とする。
 2. **本体とユーザーデータの分離方針**:
    - 将来の MSIX 移行やデータ保護を容易にするため、**本体（`InstallRoot` / `ResourceRoot`、読み取り専用扱い）と `UserDataRoot`（書き込み可能）を分離**する構成を採用する。
-   - 通常版の既定 `UserDataRoot` は `%APPDATA%\com.nanai-android-mascot.app` とし、`data_root.txt`（設定画面「フォルダ」タブ）または環境変数 `NANAI_DATA_DIR` により別ドライブ等へ変更可能とする。
+   - 通常版の既定 `UserDataRoot` は `%APPDATA%\com.nanai-android-mascot.mascot` とし、`data_root.txt`（設定画面「フォルダ」タブ）または環境変数 `NANAI_DATA_DIR` により別ドライブ等へ変更可能とする。
    - ポータブル運用時は実行ファイル同階層の `.portable` / `userData/` 検出（`detect_portable_root`）により同階層へ配置する。
-3. **既存 `%APPDATA%\com.nanai-android-mascot.app` からの移行方針**:
+3. **既存 `%APPDATA%\com.nanai-android-mascot.mascot` からの移行方針**:
    - 通常版の既定 `UserDataRoot` を維持するため、既存環境からの自動マイグレーションは不要（必要時は設定画面から任意パスへ移動可能）。
 4. **アンインストーラ保護ルール**:
    - 通常版は本体と `UserDataRoot` が分離されているため、NSIS アンインストール時にユーザーデータが消失せず、`hooks.nsh` への特別なディレクトリ保護ルール追加は不要（`.nar` 関連付けと `App Paths` のみ後始末する）。

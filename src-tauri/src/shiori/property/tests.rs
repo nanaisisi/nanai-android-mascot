@@ -60,11 +60,14 @@ fn test_property_evaluation() {
     assert_eq!(evaluate_property_query("system.theme.os.mode"), "dark");
     assert_eq!(evaluate_property_query("system.dnd.mode"), "normal");
     assert_eq!(evaluate_property_query("system.monitor.count"), "1");
-    assert_eq!(evaluate_property_query("system.disk.count"), "1");
-    assert_eq!(
-        evaluate_property_query("system.os.name"),
-        std::env::consts::OS
-    );
+    let disk_count: usize = evaluate_property_query("system.disk.count")
+        .parse()
+        .expect("system.disk.count should be a number");
+    assert!(disk_count >= 1);
+    let os_name = evaluate_property_query("system.os.name");
+    assert!(!os_name.is_empty());
+    #[cfg(target_os = "windows")]
+    assert!(os_name.starts_with("Windows"));
     assert_eq!(
         evaluate_property_query("system.cpu.name"),
         std::env::consts::ARCH

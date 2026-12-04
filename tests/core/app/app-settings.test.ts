@@ -261,3 +261,72 @@ test("showBalloon hides and clears balloon when message is empty or whitespace-o
 
 	delete globalThis.__TAURI_INTERNALS__;
 });
+
+test("settingsMethods.syncSettingsFromProfileBackend merges common settings, current OS overrides, and hydrates localStorage state", async () => {
+	const invoked: Array<{ cmd: string; args: Record<string, unknown> }> = [];
+	globalThis.__TAURI_INTERNALS__ = {
+		invoke: async (cmd: string, args: Record<string, unknown> = {}) => {
+			invoked.push({ cmd, args });
+			if (cmd === "get_active_config_profile") {
+				return {
+					slot_name: "work",
+					settings: { shellScale: "125", balloonScale: "90" },
+					state: {
+						balloonTheme: "nam",
+						recentGhosts: ["mock_nanai"],
+						balloonOffsets: { nanai_balloon_offset: { x: 10, y: 20 } },
+					},
+					os_specific: {
+						desktop: { alwaysOnTop: false },
+						android: { androidOverlayUnified: true },
+					},
+				};
+			}
+			return null;
+		},
+	};
+
+	const prevStorage = globalThis.localStorage;
+	const store = new Map<string, string>();
+	globalThis.localStorage = {
+		get length() {
+			return store.size;
+		},
+		clear: () => store.clear(),
+		key: (idx: number) => Array.from(store.keys())[idx] ?? null,
+		removeItem: (k: string) => {
+			store.delete(k);
+		},
+		getItem: (k: string) => store.get(k) ?? null,
+		setItem: (k: string, v: string) => {
+			store.set(k, v);
+		},
+	} satisfies Storage;
+
+	const mockApp = {
+		settings: { darkMode: false } as Record<string, unknown>,
+		elements: {},
+		...settingsMethods,
+	};
+
+	await mockApp.syncSettingsFromProfileBackend();
+
+	assert.equal(mockApp.settings.shellScale, "125");
+	assert.equal(mockApp.settings.alwaysOnTop, false);
+	assert.equal(mockApp.settings.androidOverlayUnified, undefined);
+	assert.equal(localStorage.getItem("nanai_balloon_theme"), "nam");
+	assert.equal(localStorage.getItem("nanai_shell_scale"), "125");
+	assert.equal(localStorage.getItem("nanai_balloon_scale"), "90");
+	assert.equal(
+		localStorage.getItem("nanai_recent_ghosts"),
+		JSON.stringify(["mock_nanai"]),
+	);
+	assert.equal(
+		localStorage.getItem("nanai_balloon_offset"),
+		JSON.stringify({ x: 10, y: 20 }),
+	);
+	assert.ok(invoked.some((i) => i.cmd === "get_active_config_profile"));
+
+	globalThis.localStorage = prevStorage;
+	delete globalThis.__TAURI_INTERNALS__;
+});

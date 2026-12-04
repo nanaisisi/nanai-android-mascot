@@ -79,10 +79,10 @@ pub async fn resize_overlay_window(
 #[tauri::command]
 #[specta::specta]
 pub async fn trim_memory_command(level: u32) -> Result<u32, String> {
-    if let Ok(mut cache) = nanai_surface::GLOBAL_SURFACE_CACHE.lock() {
+    if let Ok(mut cache) = nam_surface::GLOBAL_SURFACE_CACHE.lock() {
         cache.clear();
     }
-    nanai_vfs::clear_vfs_cache();
+    nam_vfs::clear_vfs_cache();
     Ok(level)
 }
 
@@ -92,13 +92,13 @@ mod tests {
 
     #[tokio::test]
     async fn test_trim_memory_command() {
-        if let Ok(mut cache) = nanai_surface::GLOBAL_SURFACE_CACHE.lock() {
-            cache.insert("trim_test", nanai_surface::SurfaceFrameBuffer::new(4, 4));
+        if let Ok(mut cache) = nam_surface::GLOBAL_SURFACE_CACHE.lock() {
+            cache.insert("trim_test", nam_surface::SurfaceFrameBuffer::new(4, 4));
             assert!(!cache.is_empty());
         }
         let trim = trim_memory_command(80).await.unwrap();
         assert_eq!(trim, 80);
-        if let Ok(cache) = nanai_surface::GLOBAL_SURFACE_CACHE.lock() {
+        if let Ok(cache) = nam_surface::GLOBAL_SURFACE_CACHE.lock() {
             assert!(cache.is_empty());
         }
     }

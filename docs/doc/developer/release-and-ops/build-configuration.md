@@ -56,8 +56,8 @@
 | スクリプト                   | コマンド内容                                                                                   | 用途                                          |
 | :--------------------------- | :--------------------------------------------------------------------------------------------- | :-------------------------------------------- |
 | `npm run dev`                | `npm run build:wasm && vite`                                                                   | WASM (dev) ビルド後に Vite 開発サーバーを起動 |
-| `npm run build:wasm`         | `wasm-pack build crates/nanai-core --target web --out-dir ../../ui/ts/core/wasm/pkg --dev`     | `nanai-core` WASM パッケージの dev ビルド     |
-| `npm run build:wasm:release` | `wasm-pack build crates/nanai-core --target web --out-dir ../../ui/ts/core/wasm/pkg --release` | `nanai-core` WASM パッケージの release ビルド |
+| `npm run build:wasm`         | `wasm-pack build crates/nam-wasm --target web --out-dir ../../ui/ts/core/wasm/pkg --dev`       | `nam-wasm` WASM パッケージの dev ビルド       |
+| `npm run build:wasm:release` | `wasm-pack build crates/nam-wasm --target web --out-dir ../../ui/ts/core/wasm/pkg --release`   | `nam-wasm` WASM パッケージの release ビルド   |
 | `npm run build`              | `npm run build:wasm:release && vite build`                                                     | 本番用 WASM + Vite フロントエンドビルド       |
 | `npm run typecheck`          | `tsc --noEmit -p tsconfig.json`                                                                | TypeScript 型チェック                         |
 | `npm test`                   | `npm run build:wasm && vitest run`                                                             | WASM ビルド後に全 Vitest テストを実行         |
@@ -68,14 +68,15 @@
 
 ### Cargo ワークスペース (`Cargo.toml`)
 
-ワークスペースメンバーは以下の 6 クレートで構成されています。
+ワークスペースメンバーは以下の 7 クレートで構成されています（各クレートのバージョン管理方針・更新手順は [crate-versioning.md](./crate-versioning.md) を参照）。
 
 - `src-tauri`: Tauri デスクトップ / Android アプリ本体
-- `crates/ui`: UI 関連共通クレート
-- `crates/nanai-core`: コアロジック（WASM ターゲット対応）
-- `crates/nanai-surface`: サーフィス合成・描画処理
-- `crates/nanai-shiori-vm`: SHIORI 実行 VM
-- `crates/nanai-vfs`: 仮想ファイルシステム（アーカイブ・パス解決）
+- `crates/nam-engine`: ネイティブ側ベースウェア処理エンジン本体
+- `crates/nam-wasm`: フロントエンド向け WASM ロジック（`wasm-pack` 対応）
+- `crates/nam-surface`: サーフィス合成・描画処理
+- `crates/nam-shiori-vm`: SHIORI 実行 VM
+- `crates/nam-vfs`: 仮想ファイルシステム（アーカイブ・パス解決）
+- `crates/tauri-plugin-android-overlay`: Android オーバーレイ用 Tauri プラグイン
 
 ### Tauri 設定 (`src-tauri/tauri.conf.json`)
 

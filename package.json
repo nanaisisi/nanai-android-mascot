@@ -2,8 +2,8 @@
 	"type": "module",
 	"scripts": {
 		"dev": "npm run build:wasm && vite",
-		"build:wasm": "wasm-pack build crates/nanai-core --target web --out-dir ../../ui/ts/core/wasm/pkg --dev",
-		"build:wasm:release": "wasm-pack build crates/nanai-core --target web --out-dir ../../ui/ts/core/wasm/pkg --release",
+		"build:wasm": "wasm-pack build crates/nam-wasm --target web --out-dir ../../ui/ts/core/wasm/pkg --dev",
+		"build:wasm:release": "wasm-pack build crates/nam-wasm --target web --out-dir ../../ui/ts/core/wasm/pkg --release",
 		"build": "npm run build:wasm:release && vite build",
 		"android:build": "node scripts/run-cargo-with-env.mjs --clear-wrapper -- cargo tauri android build",
 		"coverage:rust": "node scripts/run-cargo-with-env.mjs -- cargo llvm-cov --workspace --branch --show-missing-lines",

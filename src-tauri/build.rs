@@ -18,8 +18,8 @@ fn main() {
 
 /// Windows 64bit ターゲット時のみ、32bit DLL 用ヘルパー shiori-host32.exe をビルドする
 fn build_shiori_host32() {
-    println!("cargo:rerun-if-changed=shiori-host/src");
-    println!("cargo:rerun-if-changed=shiori-host/Cargo.toml");
+    println!("cargo:rerun-if-changed=../crates/shiori-host32/src");
+    println!("cargo:rerun-if-changed=../crates/shiori-host32/Cargo.toml");
 
     let target = std::env::var("TARGET").unwrap_or_default();
     if !target.contains("windows") || !target.starts_with("x86_64") {
@@ -36,7 +36,7 @@ fn build_shiori_host32() {
             "--target-dir",
             "../target_shiori_host",
             "--manifest-path",
-            "shiori-host/Cargo.toml",
+            "../crates/shiori-host32/Cargo.toml",
         ])
         // 親ビルドの設定を引き継がない
         .env_remove("CARGO_ENCODED_RUSTFLAGS")

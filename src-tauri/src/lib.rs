@@ -36,13 +36,13 @@ pub use common::paths::{
 use common::*;
 
 #[allow(non_camel_case_types)]
-pub trait Nanai_android_mascot_uiInterface {
+pub trait NamEngineInterface {
     fn run(&self);
 }
 
 pub struct NanaiAndroidMascotUiApp;
 
-impl Nanai_android_mascot_uiInterface for NanaiAndroidMascotUiApp {
+impl NamEngineInterface for NanaiAndroidMascotUiApp {
     fn run(&self) {
         run();
     }

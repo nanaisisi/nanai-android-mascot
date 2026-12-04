@@ -1,7 +1,7 @@
 //! `setting/*.txt`（`general.txt` / `ghost.txt` / `ssp.txt`）とプロファイル項目間の相互変換ヘルパー。
 
 use crate::common::paths::clean_verbatim_path;
-use nanai_vfs::open_shift_jis_file;
+use nam_vfs::open_shift_jis_file;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};

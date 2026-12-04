@@ -441,6 +441,18 @@ pub fn export_profile_zip_to_path(
         .write_all(serialized.as_bytes())
         .map_err(|e| format!("Failed to write profile.toml bytes: {e}"))?;
 
+    let schedules_path = data_root.join("schedules.json");
+    if schedules_path.is_file()
+        && let Ok(schedules_bytes) = fs::read(&schedules_path)
+    {
+        zip_writer
+            .start_file("schedules.json", options)
+            .map_err(|e| format!("Failed to write schedules.json to ZIP: {e}"))?;
+        zip_writer
+            .write_all(&schedules_bytes)
+            .map_err(|e| format!("Failed to write schedules.json bytes: {e}"))?;
+    }
+
     zip_writer
         .finish()
         .map_err(|e| format!("Failed to finalize export ZIP: {e}"))?;
@@ -494,6 +506,22 @@ pub fn import_profile_zip_from_path(
 
     let target_dir = profile_dir_for(data_root, &valid_slot);
     save_profile_to_dir(&target_dir, &data, target_dir.join(PROFILE_FILE).exists())?;
+
+    if let Ok(mut schedules_entry) = archive.by_name("schedules.json") {
+        let mut schedules_raw = String::new();
+        if schedules_entry.read_to_string(&mut schedules_raw).is_ok() {
+            let schedules_dst = data_root.join("schedules.json");
+            if schedules_dst.is_file() {
+                let bak = data_root.join("schedules.json.bak");
+                let _ = fs::copy(&schedules_dst, &bak);
+            }
+            let _ = fs::write(&schedules_dst, schedules_raw);
+            source_files.push(format!(
+                "{}:schedules.json",
+                clean_verbatim_path(&zip_path.to_string_lossy())
+            ));
+        }
+    }
 
     Ok(ImportProfileResult {
         slot_name: valid_slot,
@@ -586,17 +614,30 @@ mod tests {
             .insert("balloonTheme".to_string(), serde_json::json!("nam"));
         data.state
             .insert("last_ghost".to_string(), serde_json::json!("mock_nanai"));
+        data.os_specific.insert(
+            "desktop".to_string(),
+            serde_json::json!({ "alwaysOnTop": true }),
+        );
         save_profile_to_dir(&dir, &data, false).unwrap();
+        fs::write(root.join("schedules.json"), "[{\"title\":\"test\"}]").unwrap();
 
         let zip_path = root.join("work_export.zip");
         export_profile_zip_to_path(&root, "work", &zip_path).unwrap();
         assert!(zip_path.exists());
 
+        fs::write(root.join("schedules.json"), "[]").unwrap();
         let result = import_profile_zip_from_path(&root, &zip_path, "imported").unwrap();
         assert_eq!(result.slot_name, "imported");
+        assert_eq!(result.source_files.len(), 2);
+        assert!(root.join("schedules.json.bak").exists());
+
         let (loaded, _) = load_or_init_profile(&root, "imported").unwrap();
         assert_eq!(loaded.settings.get("balloonTheme").unwrap(), "nam");
         assert_eq!(loaded.state.get("last_ghost").unwrap(), "mock_nanai");
+        assert_eq!(
+            loaded.os_specific.get("desktop").unwrap()["alwaysOnTop"],
+            true
+        );
 
         let _ = fs::remove_dir_all(&root);
     }

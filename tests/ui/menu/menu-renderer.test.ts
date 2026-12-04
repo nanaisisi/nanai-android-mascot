@@ -87,7 +87,9 @@ globalThis.document = {
 	},
 } as unknown as Document;
 
-const { MenuRenderer } = await import("../../../ui/ts/ui/renderers/menu-renderer.js");
+const { MenuRenderer } = await import(
+	"../../../ui/ts/ui/renderers/menu-renderer.js"
+);
 
 test("MenuRenderer covers initialization, delegation, and dynamic item creation", () => {
 	const dispatched: Array<{ action: string; payload: unknown }> = [];

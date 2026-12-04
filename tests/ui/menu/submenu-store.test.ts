@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "vitest";
 import { InlineSubmenuController } from "../../../ui/ts/ui/menu/context-menu-inline-submenu.js";
-import { SubmenuStore, submenuStore } from "../../../ui/ts/ui/menu/submenu-store.js";
+import {
+	SubmenuStore,
+	submenuStore,
+} from "../../../ui/ts/ui/menu/submenu-store.js";
 
 describe("SubmenuStore", () => {
 	beforeEach(() => {

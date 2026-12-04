@@ -3,8 +3,8 @@
  * @brief wasm-pack 生成パッケージに基づく WASM 初期化管理
  */
 
-import type { InitInput, InitOutput } from "./pkg/nanai_core.js";
-import init, * as wasmCore from "./pkg/nanai_core.js";
+import type { InitInput, InitOutput } from "./pkg/nam_wasm.js";
+import init, * as wasmCore from "./pkg/nam_wasm.js";
 
 function isBufferSourceLike(
 	value: unknown,
@@ -48,7 +48,7 @@ export class WasmMemoryManager {
 					this.wasmExports = await init();
 				}
 				this.initialized = true;
-				console.log("✨ [WASM Memory] wasm-pack nanai-core 初期化完了");
+				console.log("✨ [WASM Memory] wasm-pack nam-wasm 初期化完了");
 				return true;
 			} catch (err) {
 				console.warn(

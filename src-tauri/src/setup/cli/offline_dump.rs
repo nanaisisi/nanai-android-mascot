@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use image::{ImageBuffer, Rgba, RgbaImage};
-use nanai_surface::{
+use nam_surface::{
     SurfaceFrameBuffer, SurfacesTxt, composite_elements, expand_range, parse_surfaces_txt,
 };
 
@@ -381,11 +381,11 @@ fn dump_single_surface(
         return;
     };
 
-    let mut loaded_layers: Vec<(SurfaceFrameBuffer, i32, i32, nanai_surface::DrawMethod)> =
+    let mut loaded_layers: Vec<(SurfaceFrameBuffer, i32, i32, nam_surface::DrawMethod)> =
         Vec::new();
     for layer in plan.layers() {
         match layer {
-            nanai_surface::CompositionLayer::Element(elem) => {
+            nam_surface::CompositionLayer::Element(elem) => {
                 let img_path = shell_dir.join(elem.file());
                 if let Ok(dyn_img) = image::open(&img_path) {
                     let rgba = dyn_img.to_rgba8();
@@ -395,13 +395,13 @@ fn dump_single_surface(
                     }
                 }
             }
-            nanai_surface::CompositionLayer::Pattern(pat) => {
+            nam_surface::CompositionLayer::Pattern(pat) => {
                 if pat.surface() >= 0
                     && let Some(sub_plan) =
                         surfaces_txt.plan_composition(pat.surface() as u32, active_binds)
                 {
                     for sub_layer in sub_plan.layers() {
-                        if let nanai_surface::CompositionLayer::Element(elem) = sub_layer {
+                        if let nam_surface::CompositionLayer::Element(elem) = sub_layer {
                             let img_path = shell_dir.join(elem.file());
                             if let Ok(dyn_img) = image::open(&img_path) {
                                 let rgba = dyn_img.to_rgba8();
@@ -432,7 +432,7 @@ fn dump_single_surface(
     };
 
     let base = SurfaceFrameBuffer::new(first_fb.width(), first_fb.height());
-    let layer_refs: Vec<(&SurfaceFrameBuffer, i32, i32, nanai_surface::DrawMethod)> = loaded_layers
+    let layer_refs: Vec<(&SurfaceFrameBuffer, i32, i32, nam_surface::DrawMethod)> = loaded_layers
         .iter()
         .map(|(fb, x, y, m)| (fb, *x, *y, m.clone()))
         .collect();
@@ -454,7 +454,7 @@ fn dump_single_surface(
     }
 }
 
-fn draw_collisions(fb: &mut SurfaceFrameBuffer, def: &nanai_surface::SurfaceDefinition) {
+fn draw_collisions(fb: &mut SurfaceFrameBuffer, def: &nam_surface::SurfaceDefinition) {
     let w = fb.width();
     let h = fb.height();
     for area in def.collisions() {

@@ -2,7 +2,7 @@
 	"$schema": "https://schema.tauri.app/config/2",
 	"productName": "nanai-android-mascot",
 	"mainBinaryName": "nanai-android-mascot",
-	"version": "0.2.0",
+	"version": "0.2.2",
 	"identifier": "com.nanai-android-mascot.mascot",
 	"build": {
 		"beforeDevCommand": "npm run dev",

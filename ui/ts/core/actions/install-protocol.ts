@@ -1,7 +1,7 @@
 import type {
 	InstallFailureReason,
 	InstallIdentifier,
-} from "../wasm/pkg/nanai_core.js";
+} from "../wasm/pkg/nam_wasm.js";
 import { wasmBridge } from "../wasm-bridge.js";
 
 export type { InstallFailureReason, InstallIdentifier };

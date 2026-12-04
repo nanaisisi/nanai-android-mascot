@@ -162,14 +162,14 @@ export function runListAndComparisonAudit(): void {
 	let missingImplPathCount = 0;
 
 	const migratedPaths: Record<string, string> = {
-		"ui/ts/ghost/sakura-play.ts": "crates/nanai-core/src/sakura_player.rs",
+		"ui/ts/ghost/sakura-play.ts": "crates/nam-wasm/src/sakura/sakura_player.rs",
 		"ui/ts/ghost/sakura-play/handlers.ts":
-			"crates/nanai-core/src/sakura_script.rs",
+			"crates/nam-wasm/src/sakura/sakura_script/mod.rs",
 		"ui/ts/surface/surface-load.ts": "ui/ts/surface/ghost-surface-loader.ts",
 		"ui/ts/surface/surface-dressup.ts":
-			"crates/nanai-surface/src/types/txt/surfaces_txt/alias.rs",
+			"crates/nam-surface/src/types/txt/surfaces_txt/alias.rs",
 		"ui/ts/surface/compositor/chromakey.ts":
-			"crates/nanai-surface/src/compositor/blend/chromakey.rs",
+			"crates/nam-surface/src/compositor/blend/chromakey.rs",
 		"tests/ghost.test.ts": "tests/ghost/ghost-actions.test.ts",
 	};
 

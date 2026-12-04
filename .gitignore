@@ -58,7 +58,7 @@ imported_ghosts/
 public/wasm/*.wasm
 *.wasm
 
-src-tauri/shiori-host/target
+crates/shiori-host32/target
 coverage
 ui/coverage
 coverage-run

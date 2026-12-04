@@ -62,7 +62,7 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
-      - name: Build WASM (nanai-core)
+      - name: Build WASM (nam-wasm)
         run: npm run build:wasm
 
       - name: TypeScript typecheck
@@ -135,16 +135,16 @@ jobs:
       - name: Run core pure-Rust crate tests
         run: >-
           cargo test
-          -p nanai-vfs
-          -p nanai-surface
-          -p nanai-core
-          -p nanai-shiori-vm
+          -p nam-vfs
+          -p nam-surface
+          -p nam-wasm
+          -p nam-shiori-vm
           --verbose
 
       # WIP: mock_nanai 関連テスト修復後に上の必須テストへ統合する
-      - name: Run nanai-android-mascot-ui tests (WIP / non-blocking)
+      - name: Run nam-engine tests (WIP / non-blocking)
         continue-on-error: true
-        run: cargo test -p nanai-android-mascot-ui --verbose
+        run: cargo test -p nam-engine --verbose
 
       # WIP: 既存フォーマット差分・警告解消後に必須化する
       - name: Check rustfmt (WIP / non-blocking)

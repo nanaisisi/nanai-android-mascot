@@ -1,4 +1,4 @@
-pub use nanai_android_mascot_ui::shiori::{
+pub use nam_engine::shiori::{
     NativeShioriEngine, ShioriEngine, ShioriLifecycleState, ShioriMethod, ShioriRequest,
     ShioriResponse, build_standard_capability_references,
 };

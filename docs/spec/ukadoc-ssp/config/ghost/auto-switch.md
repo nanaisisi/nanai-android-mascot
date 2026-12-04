@@ -11,7 +11,7 @@
 ## 実装箇所
 
 - `crates/nanai-core/src/balloon_descript.rs:32` `let rec_name = get_prop("recommended.ghost")`
-- `src-tauri/shiori-host/src/main.rs:277` `let p = std::path::Path::new("ghost/master");`
+- `crates/shiori-host32/src/main.rs:277` `let p = std::path::Path::new("ghost/master");`
 - `ui/ts/core/app-actions.ts:12` `import { ghostActions } from "./actions/ghost-actions.js";`
 - `ui/balloon.html:10` `<script type="module" src="ts/ghost/balloon-window.ts"></script>`
 - `tests/app-actions.test.ts:75` `await handle("ghost-info");`

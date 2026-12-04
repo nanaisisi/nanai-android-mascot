@@ -3,7 +3,27 @@
  * @description SHIORI / さくらスクリプト / エラーログのインメモリリングバッファと購読管理。
  */
 
-export type ScriptLogKind = "shiori" | "sakura" | "error";
+export type ScriptLogKind =
+	| "shiori"
+	| "sakura"
+	| "error"
+	| "network"
+	| "update";
+
+export type ScriptLogCategory = "Script" | "Error" | "Network" | "Update";
+
+export function getScriptLogCategory(kind: ScriptLogKind): ScriptLogCategory {
+	switch (kind) {
+		case "error":
+			return "Error";
+		case "network":
+			return "Network";
+		case "update":
+			return "Update";
+		default:
+			return "Script";
+	}
+}
 
 export interface ScriptLogEntry {
 	id: number;

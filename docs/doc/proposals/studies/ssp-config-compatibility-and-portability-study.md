@@ -2,7 +2,7 @@
 
 # SSP 設定互換性・相互移植性 検討書
 
-> **ステータス**: 検討案（ドラフト・未決定）  
+> **ステータス**: 実装済み（thilmera 式スロット・`os_specific` 分離・`localStorage` 同期・ZIP / SSP 転送互換ツール実装完了。実機 QA・クラウド連携は将来課題）  
 > **対象スコープ**: `config.initial.toml` / `config.local.toml` / `localStorage` / `schedules.json` / `data_root.txt` 等を含む設定・永続化データ全般の、SSP 互換性およびプラットフォーム間・環境間の相互移植性向上。
 
 関連ドキュメント:

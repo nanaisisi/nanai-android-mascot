@@ -19,6 +19,8 @@ pub struct ConfigProfileData {
     pub settings: serde_json::Map<String, serde_json::Value>,
     #[serde(default)]
     pub state: serde_json::Map<String, serde_json::Value>,
+    #[serde(default)]
+    pub os_specific: serde_json::Map<String, serde_json::Value>,
 }
 
 fn default_schema_version() -> u32 {
@@ -31,6 +33,7 @@ impl Default for ConfigProfileData {
             schema_version: CURRENT_PROFILE_SCHEMA_VERSION,
             settings: serde_json::Map::new(),
             state: serde_json::Map::new(),
+            os_specific: serde_json::Map::new(),
         }
     }
 }
@@ -56,6 +59,7 @@ pub struct ActiveConfigProfileResponse {
     pub schema_version: u32,
     pub settings: serde_json::Map<String, serde_json::Value>,
     pub state: serde_json::Map<String, serde_json::Value>,
+    pub os_specific: serde_json::Map<String, serde_json::Value>,
     pub migrated_from_legacy: bool,
 }
 
@@ -255,6 +259,7 @@ pub fn get_active_config_profile(
         schema_version: data.schema_version,
         settings: data.settings,
         state: data.state,
+        os_specific: data.os_specific,
         migrated_from_legacy: migrated,
     })
 }
@@ -264,6 +269,7 @@ pub fn save_active_config_profile(
     app_handle: tauri::AppHandle<tauri::Wry>,
     settings: serde_json::Map<String, serde_json::Value>,
     state: Option<serde_json::Map<String, serde_json::Value>>,
+    os_specific: Option<serde_json::Map<String, serde_json::Value>>,
     create_backup: Option<bool>,
 ) -> Result<ActiveConfigProfileResponse, String> {
     let data_root = resolve_user_data_root(&app_handle)?;
@@ -275,6 +281,9 @@ pub fn save_active_config_profile(
     if let Some(next_state) = state {
         current.state = next_state;
     }
+    if let Some(next_os) = os_specific {
+        current.os_specific = next_os;
+    }
 
     let profile_dir = profile_dir_for(&data_root, &active_slot);
     save_profile_to_dir(&profile_dir, &current, create_backup.unwrap_or(false))?;
@@ -285,6 +294,7 @@ pub fn save_active_config_profile(
         schema_version: current.schema_version,
         settings: current.settings,
         state: current.state,
+        os_specific: current.os_specific,
         migrated_from_legacy: false,
     })
 }
@@ -305,6 +315,7 @@ pub fn switch_config_profile(
         schema_version: data.schema_version,
         settings: data.settings,
         state: data.state,
+        os_specific: data.os_specific,
         migrated_from_legacy: migrated,
     })
 }
@@ -383,6 +394,7 @@ pub fn restore_config_profile_backup(
         schema_version: restored.schema_version,
         settings: restored.settings,
         state: restored.state,
+        os_specific: restored.os_specific,
         migrated_from_legacy: false,
     })
 }

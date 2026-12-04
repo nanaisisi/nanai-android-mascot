@@ -1,6 +1,6 @@
 use crate::common::paths::{open_text_file, resolve_ghost_directory, resolve_vfs_path};
 use crate::ui_adapter::shell::{Shell, ShellManifest};
-use nanai_surface::{CompositionLayer, CompositionPlan, DrawMethod};
+use nam_surface::{CompositionLayer, CompositionPlan, DrawMethod};
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::path::PathBuf;

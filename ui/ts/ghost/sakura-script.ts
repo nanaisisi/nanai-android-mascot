@@ -13,7 +13,7 @@ import {
 	isSinglePageUi,
 	isTauriAvailable,
 } from "../core/tauri-helper.js";
-import type { StepOutput } from "../core/wasm/pkg/nanai_core.js";
+import type { StepOutput } from "../core/wasm/pkg/nam_wasm.js";
 import {
 	createSakuraPlayerWasm,
 	freeSakuraPlayerWasm,

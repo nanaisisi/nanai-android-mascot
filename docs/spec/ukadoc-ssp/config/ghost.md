@@ -10,7 +10,7 @@
 ## 実装箇所
 
 - `crates/nanai-core/src/balloon_descript.rs:24` `let rec_name = get_prop("recommended.ghost").map(|s| s.trim()).filter(|s| !s.is_`
-- `src-tauri/shiori-host/src/main.rs:261` `let p = std::path::Path::new("ghost/master");`
+- `crates/shiori-host32/src/main.rs:261` `let p = std::path::Path::new("ghost/master");`
 - `ui/main.ts:21` `import { GhostController } from "./ts/ghost/ghost.js";`
 - `ui/balloon.html:10` `<script type="module" src="ts/ghost/balloon-window.ts"></script>`
 - `tests/app-actions.test.ts:51` `await handle("ghost-info");`

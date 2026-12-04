@@ -196,9 +196,9 @@ pub async fn uninstall_ghost(
     };
     std::fs::remove_dir_all(&dir)
         .map(|_| {
-            nanai_vfs::invalidate_vfs_cache(&dir);
+            nam_vfs::invalidate_vfs_cache(&dir);
             crate::commands::shell::balloon::invalidate_balloon_cache();
-            if let Ok(mut cache) = nanai_surface::GLOBAL_SURFACE_CACHE.lock() {
+            if let Ok(mut cache) = nam_surface::GLOBAL_SURFACE_CACHE.lock() {
                 cache.clear();
             }
             true

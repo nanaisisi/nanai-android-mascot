@@ -60,9 +60,10 @@
 
 ---
 
-## v0.2.0 破壊的変更（予定）
+## v0.2.0 破壊的変更・機能追加（適用済み / QA 待ち）
 
 - [x] **実行ファイル名・インストール先ディレクトリ名の `nanai-android-mascot` 統一**（[binary-and-directory-naming-study.md](../../proposals/studies/binary-and-directory-naming-study.md)）: `productName` / `mainBinaryName` / `[[bin]] name` を `nanai-android-mascot` へ、`install.ps1` の既定展開先を `%LOCALAPPDATA%\Programs\nanai-android-mascot` へ変更し、`hooks.nsh`・`release.yml`・Scoop マニフェストを連動更新する（`nam` / `nanai` の CLI エイリアスは維持）
+- [x] **thilmera 式設定スロット・バージョン間移行・ZIP / SSP 転送互換ツール**（[ssp-config-compatibility-and-portability-study.md](../../proposals/studies/ssp-config-compatibility-and-portability-study.md)）: `profiles/<slot>/profile.toml`（`schema_version = 1`）・`os_specific` 分離・`localStorage` 同期＆自動フラッシュ・`schedules.json` 同梱 ZIP 移植・SSP テキスト転送（`general.txt` / `ghost.txt` / `ssp.txt`）および設定画面「フォルダ」タブ UI を実装済み（Windows / Android 実機での最終 QA は Phase 4 で実施）
 
 ---
 

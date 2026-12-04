@@ -139,11 +139,11 @@ mod tests {
         );
         assert_eq!(
             resolve_character_scale_factor(None, None, None, Some(0.1)),
-            0.25
+            0.2
         );
         assert_eq!(
-            resolve_character_scale_factor(None, None, None, Some(5.0)),
-            3.0
+            resolve_character_scale_factor(None, None, None, Some(6.0)),
+            5.0
         );
         assert_eq!(
             resolve_character_scale_factor(None, None, None, Some(f64::NAN)),

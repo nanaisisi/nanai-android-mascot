@@ -3,7 +3,7 @@
 	"productName": "nanai-android-mascot",
 	"mainBinaryName": "nanai-android-mascot",
 	"version": "0.2.0",
-	"identifier": "com.nanai-android-mascot.app",
+	"identifier": "com.nanai-android-mascot.mascot",
 	"build": {
 		"beforeDevCommand": "npm run dev",
 		"beforeBuildCommand": "npm run build",
@@ -35,7 +35,7 @@
 	"bundle": {
 		"active": true,
 		"targets": "all",
-		"createUpdaterArtifacts": true,
+		"createUpdaterArtifacts": false,
 		"windows": {
 			"nsis": {
 				"installMode": "currentUser",

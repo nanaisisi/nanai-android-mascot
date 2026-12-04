@@ -99,9 +99,11 @@ jobs:
               c.plugins.updater = c.plugins.updater || {};
               c.plugins.updater.pubkey = process.env.TAURI_UPDATER_PUBKEY;
             }
-            if (!process.env.TAURI_SIGNING_PRIVATE_KEY) {
+            c.bundle = c.bundle || {};
+            if (process.env.TAURI_SIGNING_PRIVATE_KEY) {
+              c.bundle.createUpdaterArtifacts = true;
+            } else {
               console.log("TAURI_SIGNING_PRIVATE_KEY is not set; disabling createUpdaterArtifacts for this build.");
-              c.bundle = c.bundle || {};
               c.bundle.createUpdaterArtifacts = false;
             }
             fs.writeFileSync(p, JSON.stringify(c, null, "\t") + "\n");
@@ -354,6 +356,16 @@ jobs:
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
       - name: Download all artifacts
         uses: actions/download-artifact@v7
         with:
@@ -364,9 +376,12 @@ jobs:
         run: |
           mkdir -p release_assets
           find artifacts -type f -exec cp {} release_assets/ \;
-          node -e '
-            const fs = require("fs");
-            const path = require("path");
+          node --input-type=module -e '
+            import { execFileSync } from "node:child_process";
+            import fs from "node:fs";
+            import path from "node:path";
+            import { buildConciseSummary } from "./scripts/generate-release-notes.mjs";
+
             const dir = "release_assets";
             const files = fs.readdirSync(dir);
             const sigFile = files.find((f) => f.endsWith("-setup.exe.sig") || f.endsWith(".exe.sig")) || files.find((f) => f.endsWith(".msi.sig"));
@@ -377,9 +392,16 @@ jobs:
                 const version = tag.startsWith("v") ? tag.slice(1) : tag;
                 const repo = process.env.GITHUB_REPOSITORY;
                 const sig = fs.readFileSync(path.join(dir, sigFile), "utf8").trim();
+                let notes = `Release ${tag}`;
+                try {
+                  const prev = execFileSync("git", ["describe", "--tags", "--abbrev=0", `${tag}^`], { encoding: "utf8" }).trim();
+                  const raw = execFileSync("git", ["log", `${prev}..${tag}`, "--pretty=format:%h%x09%s"], { encoding: "utf8" }).trim();
+                  const commits = raw ? raw.split(/\r?\n/).map((l) => ({ sha: l.split("\t")[0], subject: l.split("\t").slice(1).join("\t") })) : [];
+                  notes = buildConciseSummary({ tag, commits });
+                } catch {}
                 const latest = {
                   version,
-                  notes: `Release ${tag}`,
+                  notes,
                   pub_date: new Date().toISOString(),
                   platforms: {
                     "windows-x86_64": {
@@ -398,6 +420,10 @@ jobs:
           (cd release_assets && sha256sum * > SHA256SUMS.txt)
           ls -la release_assets/
 
+      - name: Generate release notes
+        shell: bash
+        run: node scripts/generate-release-notes.mjs --tag "$GITHUB_REF_NAME" --assets-dir release_assets --out release_notes.md
+
       - name: Detect prerelease tag
         id: tag_meta
         shell: bash
@@ -413,6 +439,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           files: release_assets/*
+          body_path: release_notes.md
           draft: ${{ inputs.draft_release != false }}
           prerelease: ${{ steps.tag_meta.outputs.is_prerelease == 'true' }}
           generate_release_notes: true

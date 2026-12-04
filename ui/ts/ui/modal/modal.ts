@@ -1,4 +1,5 @@
 import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
+import { applyI18nToDom } from "../../i18n/index.js";
 import type {
 	AppModalTarget,
 	ModalManagerHost,
@@ -64,6 +65,7 @@ export class ModalManager implements ModalManagerHost {
 		this.overlay.style.display = "flex";
 		this.showWindowIfNeeded(contentId === "calendar-modal-content");
 		this.setupListeners(contentId);
+		applyI18nToDom(this.content);
 	}
 
 	hide() {
@@ -88,6 +90,8 @@ export class ModalManager implements ModalManagerHost {
 			this.settingsHandlers.setupSettingsListeners();
 		} else if (contentId === "plugins-modal-content") {
 			this.settingsHandlers.setupPluginListeners();
+		} else if (contentId === "script-input-modal-content") {
+			this.settingsHandlers.setupScriptInputListeners();
 		} else if (contentId === "debug-modal-content") {
 			this.settingsHandlers.setupDebugListeners();
 		} else if (contentId === "test-modal-content") {

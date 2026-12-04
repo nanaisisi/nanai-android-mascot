@@ -41,7 +41,9 @@ fn composites_sibling_pna_alpha_into_png_data_url() {
     pna_img.put_pixel(1, 0, image::Luma([0]));
     pna_img.put_pixel(0, 1, image::Luma([64]));
     pna_img.put_pixel(1, 1, image::Luma([255]));
-    pna_img.save(&pna_path).unwrap();
+    pna_img
+        .save_with_format(&pna_path, image::ImageFormat::Png)
+        .unwrap();
 
     assert_eq!(
         find_sibling_pna(&base_path).as_deref(),

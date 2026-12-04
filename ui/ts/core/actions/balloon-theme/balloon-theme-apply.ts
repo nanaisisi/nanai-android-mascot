@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { setProfileSetting, setProfileState } from "../../app-settings.js";
 import { emit, invoke, isTauriAvailable } from "../../tauri-helper.js";
 import {
 	BALLOON_SCALE_MAP,
@@ -92,9 +93,8 @@ export function applyBalloonScale(
 			String(percent);
 		(manager.app as { saveSettings?: () => void }).saveSettings?.();
 	}
-	try {
-		localStorage.setItem("nanai_balloon_scale", String(percent));
-	} catch (_e) {}
+	setProfileSetting("balloonScale", String(percent));
+	setProfileState("nanai_balloon_scale", String(percent));
 
 	if (typeof document !== "undefined") {
 		const root = document.documentElement;
@@ -243,13 +243,7 @@ export async function setBalloonThemeImpl(
 	if (manager.app) {
 		manager.app.currentBalloonTheme = themeName;
 	}
-	try {
-		if (typeof localStorage !== "undefined") {
-			localStorage.setItem("nanai_balloon_theme", themeName);
-		}
-	} catch (_) {
-		// localStorage unavailable
-	}
+	setProfileState("nanai_balloon_theme", themeName);
 
 	if (typeof document !== "undefined") {
 		const root = document.documentElement;

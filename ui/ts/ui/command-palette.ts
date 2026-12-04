@@ -3,8 +3,10 @@
  * @brief コマンドパレット UI モジュール (ネイティブ <dialog> + IME-safe キーボード操作)
  */
 
+import { getProfileSetting } from "../core/app-settings.js";
 import { registerCommandPaletteHandler } from "../core/events/ui-bridge.js";
 import { invoke, isTauriAvailable } from "../core/tauri-helper.js";
+import { t } from "../i18n/index.js";
 
 export interface CommandPaletteItem {
 	id: string;
@@ -308,19 +310,11 @@ function resolveDevMode(context?: CommandPaletteContext): boolean {
 	if (typeof settingsDev === "boolean") {
 		return settingsDev;
 	}
-	try {
-		const saved = localStorage.getItem("nanai-android-mascot-settings");
-		if (saved) {
-			const parsed = JSON.parse(saved) as Record<string, unknown>;
-			if (typeof parsed.developerModeEnabled === "boolean") {
-				return parsed.developerModeEnabled;
-			}
-			if (typeof parsed.devModeEnabled === "boolean") {
-				return parsed.devModeEnabled;
-			}
-		}
-	} catch {
-		// localStorage アクセス不可時はフォールバック
+	const savedDev =
+		getProfileSetting<boolean>("developerModeEnabled") ??
+		getProfileSetting<boolean>("devModeEnabled");
+	if (typeof savedDev === "boolean") {
+		return savedDev;
 	}
 	return isTauriAvailable();
 }
@@ -521,7 +515,7 @@ function createCommandPaletteDialog(): HTMLDialogElement {
 	dialog.innerHTML = `
 		<div class="command-palette-surface">
 			<div class="command-palette-header">
-				<h1 id="command-palette-title" class="command-palette-title">コマンドパレット</h1>
+				<h1 id="command-palette-title" class="command-palette-title">${t("cmd.title")}</h1>
 				<button type="button" class="command-palette-close-btn" aria-label="閉じる">✕</button>
 			</div>
 			<div class="command-palette-search-row">
@@ -535,7 +529,7 @@ function createCommandPaletteDialog(): HTMLDialogElement {
 					aria-expanded="true"
 					aria-controls="${LISTBOX_ID}"
 					aria-activedescendant=""
-					placeholder="コマンドを検索... (例: 設定, ゴースト, バルーン, ログ)"
+					placeholder="${t("cmd.placeholder")}"
 					autocomplete="off"
 					spellcheck="false"
 					autofocus
@@ -638,7 +632,7 @@ export function showCommandPalette(context?: CommandPaletteContext): void {
 			const emptyEl = document.createElement("li");
 			emptyEl.className = "command-palette-empty";
 			emptyEl.setAttribute("role", "presentation");
-			emptyEl.textContent = "一致するコマンドが見つかりません";
+			emptyEl.textContent = t("cmd.empty");
 			listbox.appendChild(emptyEl);
 			return;
 		}

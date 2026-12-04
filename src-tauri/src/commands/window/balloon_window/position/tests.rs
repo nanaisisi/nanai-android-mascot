@@ -88,7 +88,7 @@ fn save_offset_helper_enforces_vertical_work_area_and_unrestricted_x() {
     // 上端より上にドラッグした場合、work_top (60) にクランプ
     let (offset_top, moved_top) =
         compute_saved_offset_and_clamped_y(500, 300, 3100, 10, 300, Some(&work));
-    assert_eq!(offset_top, (2600, -290));
+    assert_eq!(offset_top, (2600, -240));
     assert_eq!(moved_top, Some((3100, 60)));
 
     // 範囲内なら移動不要

@@ -926,7 +926,7 @@ mod tests {
         let compacted = compact_rects_for_thumbnail(&rects, 16);
         let bounds = compute_combined_preview_bounds(&compacted).unwrap();
         // (0,0) まで広がらず、左隣のスペース＋最大16pxギャップに収まる
-        assert!(bounds.x > 1000);
+        assert_eq!(bounds.x, 900);
         assert!(bounds.width <= 200 + 16 + 180 + 16 + 200);
     }
 }

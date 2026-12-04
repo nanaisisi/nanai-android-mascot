@@ -75,6 +75,11 @@ html[data-overlay="1"] .balloon-window-container {
 	display: none;
 }
 
+/* カスタムマウスカーソル (mousecursor.*) */
+.balloon {
+	cursor: var(--balloon-cursor-arrow, var(--balloon-cursor-default, auto));
+}
+
 .balloon:active {
 	cursor: var(--balloon-cursor-grip, grabbing);
 }
@@ -466,10 +471,6 @@ html[data-overlay="1"] .balloon-window-container {
 	z-index: 10;
 }
 
-/* カスタムマウスカーソル (mousecursor.*) */
-.balloon {
-	cursor: var(--balloon-cursor-arrow, var(--balloon-cursor-default, auto));
-}
 .balloon[data-loading="true"],
 .balloon.is-waiting {
 	cursor: var(--balloon-cursor-wait, wait);

@@ -5,8 +5,8 @@
 
 !macro NSIS_HOOK_POSTINSTALL
   WriteRegStr HKCU "Software\Classes\NanaiAndroidMascot.nar" "" "Ukagaka NAR Archive"
-  WriteRegStr HKCU "Software\Classes\NanaiAndroidMascot.nar\DefaultIcon" "" "$INSTDIR\nam.exe,0"
-  WriteRegStr HKCU "Software\Classes\NanaiAndroidMascot.nar\shell\open\command" "" '"$INSTDIR\nam.exe" "%1"'
+  WriteRegStr HKCU "Software\Classes\NanaiAndroidMascot.nar\DefaultIcon" "" "$INSTDIR\nanai-android-mascot.exe,0"
+  WriteRegStr HKCU "Software\Classes\NanaiAndroidMascot.nar\shell\open\command" "" '"$INSTDIR\nanai-android-mascot.exe" "%1"'
   WriteRegStr HKCU "Software\Classes\.nar\OpenWithProgids" "NanaiAndroidMascot.nar" ""
 
   ReadRegStr $0 HKCU "Software\Classes\.nar" ""
@@ -16,10 +16,12 @@
     WriteRegStr HKCU "Software\Classes\.nar" "" "NanaiAndroidMascot.nar"
   ${EndIf}
 
-  ; Register App Paths for CLI / Run dialog launch (`nam`, `nanai`)
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\nam.exe" "" "$INSTDIR\nam.exe"
+  ; Register App Paths for CLI / Run dialog launch (`nanai-android-mascot`, `nam`, `nanai`)
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\nanai-android-mascot.exe" "" "$INSTDIR\nanai-android-mascot.exe"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\nanai-android-mascot.exe" "Path" "$INSTDIR"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\nam.exe" "" "$INSTDIR\nanai-android-mascot.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\nam.exe" "Path" "$INSTDIR"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\nanai.exe" "" "$INSTDIR\nam.exe"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\nanai.exe" "" "$INSTDIR\nanai-android-mascot.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\nanai.exe" "Path" "$INSTDIR"
 !macroend
 
@@ -30,6 +32,7 @@
   ${EndIf}
   DeleteRegValue HKCU "Software\Classes\.nar\OpenWithProgids" "NanaiAndroidMascot.nar"
   DeleteRegKey HKCU "Software\Classes\NanaiAndroidMascot.nar"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\nanai-android-mascot.exe"
   DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\nam.exe"
   DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\nanai.exe"
 !macroend

@@ -9,27 +9,27 @@ export const settingsTemplates = {
       </div>
 
       <!-- 設定タブナビゲーション -->
-      <div class="ssp-tab-bar" style="display: flex; flex-wrap: wrap; background: #e1e1e1; border-bottom: 1px solid #ccc; padding: 2px 2px 0 2px; font-size: 11px;">
-        <button type="button" class="ssp-tab-btn active" data-tab="general" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #fff; cursor: pointer;">一般</button>
-        <button type="button" class="ssp-tab-btn" data-tab="ghost1" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">ゴースト (1)</button>
-        <button type="button" class="ssp-tab-btn" data-tab="ghost2" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">ゴースト (2)</button>
-        <button type="button" class="ssp-tab-btn" data-tab="folder" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">フォルダ</button>
-        <button type="button" class="ssp-tab-btn" data-tab="display" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">表示</button>
-        <button type="button" class="ssp-tab-btn" data-tab="talk-balloon" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">喋り/バルーン</button>
-        <button type="button" class="ssp-tab-btn" data-tab="savedata" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">セーブデータ</button>
-        <button type="button" class="ssp-tab-btn" data-tab="speech" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">音声認識/合成</button>
-        <button type="button" class="ssp-tab-btn" data-tab="network1" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">接続(1)</button>
-        <button type="button" class="ssp-tab-btn" data-tab="network2" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">接続(2)</button>
-        <button type="button" class="ssp-tab-btn" data-tab="mail" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">メール</button>
-        <button type="button" class="ssp-tab-btn" data-tab="ext-app" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">外部アプリ</button>
-        <button type="button" class="ssp-tab-btn" data-tab="im" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">IM</button>
-        <button type="button" class="ssp-tab-btn" data-tab="i18n" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">国際化</button>
-        <button type="button" class="ssp-tab-btn" data-tab="stream" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">配信</button>
-        <button type="button" class="ssp-tab-btn" id="ssp-tab-btn-dev" data-tab="dev" style="display: none; padding: 3px 8px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">開発/その他</button>
+      <div class="ssp-tab-bar" style="display: flex; flex-wrap: wrap; padding: 2px 2px 0 2px; font-size: 11px;">
+        <button type="button" class="ssp-tab-btn active" data-tab="general" data-i18n="settings.tab.general" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">一般</button>
+        <button type="button" class="ssp-tab-btn" data-tab="ghost1" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">ゴースト (1)</button>
+        <button type="button" class="ssp-tab-btn" data-tab="ghost2" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">ゴースト (2)</button>
+        <button type="button" class="ssp-tab-btn" data-tab="folder" data-i18n="settings.tab.folder" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">フォルダ</button>
+        <button type="button" class="ssp-tab-btn" data-tab="display" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">表示</button>
+        <button type="button" class="ssp-tab-btn" data-tab="talk-balloon" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">喋り/バルーン</button>
+        <button type="button" class="ssp-tab-btn" data-tab="savedata" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">セーブデータ</button>
+        <button type="button" class="ssp-tab-btn" data-tab="speech" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">音声認識/合成</button>
+        <button type="button" class="ssp-tab-btn" data-tab="network1" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">接続(1)</button>
+        <button type="button" class="ssp-tab-btn" data-tab="network2" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">接続(2)</button>
+        <button type="button" class="ssp-tab-btn" data-tab="mail" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">メール</button>
+        <button type="button" class="ssp-tab-btn" data-tab="ext-app" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">外部アプリ</button>
+        <button type="button" class="ssp-tab-btn" data-tab="im" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">IM</button>
+        <button type="button" class="ssp-tab-btn" data-tab="i18n" data-i18n="settings.tab.i18n" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">国際化</button>
+        <button type="button" class="ssp-tab-btn" data-tab="stream" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">配信</button>
+        <button type="button" class="ssp-tab-btn" id="ssp-tab-btn-dev" data-tab="dev" data-i18n="settings.tab.dev" style="display: none; padding: 3px 8px; cursor: pointer;">開発/その他</button>
       </div>
 
       <!-- 一般タブコンテンツ -->
-      <div class="ssp-tab-content" id="ssp-tab-general" style="padding: 12px; font-size: 12px; background: #fff;">
+      <div class="ssp-tab-content" id="ssp-tab-general" style="padding: 12px; font-size: 12px;">
         <fieldset style="border: 1px solid #ccc; padding: 8px; margin-bottom: 8px;">
           <legend style="font-weight: bold; color: #333;">一般: NAM全体の設定</legend>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 11px;">
@@ -89,7 +89,7 @@ export const settingsTemplates = {
       </div>
 
       <!-- フォルダタブコンテンツ -->
-      <div class="ssp-tab-content" id="ssp-tab-folder" style="display: none; padding: 12px; font-size: 11px; background: #fff;">
+      <div class="ssp-tab-content" id="ssp-tab-folder" style="display: none; padding: 12px; font-size: 11px;">
         <fieldset style="border: 1px solid #ccc; padding: 8px; margin-bottom: 8px;">
           <legend style="font-weight: bold; color: #333;">データフォルダ (UserDataRoot) 設定</legend>
           <div style="margin-bottom: 6px; line-height: 1.5;">
@@ -109,10 +109,35 @@ export const settingsTemplates = {
           </div>
           <div id="data-root-status" style="margin-top: 6px; min-height: 16px; color: #555;"></div>
         </fieldset>
+
+        <fieldset style="border: 1px solid #ccc; padding: 8px; margin-bottom: 8px;">
+          <legend style="font-weight: bold; color: #333;">設定スロット（プロファイル）切り替え・バックアップ</legend>
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+            <select id="profile-slot-select" style="flex: 1; padding: 3px 6px;"></select>
+            <button type="button" id="switch-profile-slot-btn" class="primary" style="padding: 3px 10px; cursor: pointer;">切り替え</button>
+            <button type="button" id="restore-profile-backup-btn" style="padding: 3px 10px; cursor: pointer;">.bak 復元</button>
+            <button type="button" id="delete-profile-slot-btn" style="padding: 3px 10px; cursor: pointer;">削除</button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <input type="text" id="new-profile-slot-input" placeholder="新規スロット名 (例: android-sync / ssp-imported)" style="flex: 1; padding: 3px 6px;" />
+            <button type="button" id="create-profile-slot-btn" style="padding: 3px 10px; cursor: pointer;">複製して作成</button>
+          </div>
+        </fieldset>
+
+        <fieldset style="border: 1px solid #ccc; padding: 8px;">
+          <legend style="font-weight: bold; color: #333;">設定の移植（ZIP / SSP 相互変換）</legend>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px;">
+            <button type="button" id="export-profile-zip-btn" style="padding: 3px 10px; cursor: pointer;">NAM 設定 ZIP エクスポート</button>
+            <button type="button" id="import-profile-zip-btn" style="padding: 3px 10px; cursor: pointer;">NAM 設定 ZIP インポート</button>
+            <button type="button" id="import-ssp-settings-btn" style="padding: 3px 10px; cursor: pointer;">SSP フォルダから取り込み</button>
+            <button type="button" id="export-ssp-settings-btn" style="padding: 3px 10px; cursor: pointer;">SSP 形式で書き出し</button>
+          </div>
+          <div id="profile-slot-status" style="min-height: 16px; color: #555;"></div>
+        </fieldset>
       </div>
 
       <!-- 開発/その他タブコンテンツ (SSP本物互換) -->
-      <div class="ssp-tab-content" id="ssp-tab-dev" style="display: none; padding: 12px; font-size: 11px; background: #fff; max-height: 420px; overflow-y: auto;">
+      <div class="ssp-tab-content" id="ssp-tab-dev" style="display: none; padding: 12px; font-size: 11px; max-height: 420px; overflow-y: auto;">
         <div style="font-weight: bold; margin-bottom: 6px; color: #333;">開発/その他: 開発用やその他細かい設定</div>
 
         <!-- FMO / ドロップ / 更新属性 -->
@@ -178,15 +203,27 @@ export const settingsTemplates = {
       </div>
 
       <!-- 国際化タブコンテンツ (SSP本物互換) -->
-      <div class="ssp-tab-content" id="ssp-tab-i18n" style="display: none; padding: 12px; font-size: 11px; background: #fff; max-height: 420px; overflow-y: auto;">
-        <div style="font-weight: bold; margin-bottom: 6px; color: #333;">国際化: 言語・省略時の文字コード設定 (SSP 準拠)</div>
+      <div class="ssp-tab-content" id="ssp-tab-i18n" style="display: none; padding: 12px; font-size: 11px; max-height: 420px; overflow-y: auto;">
+        <div style="font-weight: bold; margin-bottom: 6px; color: #333;" data-i18n="settings.i18n.heading">国際化: 言語・省略時の文字コード設定 (SSP 準拠)</div>
 
         <fieldset style="border: 1px solid #ccc; padding: 6px; margin-bottom: 6px;">
-          <legend style="font-weight: bold;">省略時の文字コード (readme / descript.txt 未指定時)</legend>
+          <legend style="font-weight: bold;" data-i18n="settings.i18n.uiLanguageLegend">表示言語 (UI Language)</legend>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span data-i18n="settings.i18n.uiLanguageLabel">アプリの表示言語:</span>
+            <select id="ui-language-select" style="padding: 2px 4px; font-size: 11px;">
+              <option value="auto" data-i18n="settings.i18n.langAuto" selected>自動 (OS言語に追従)</option>
+              <option value="ja" data-i18n="settings.i18n.langJa">日本語 (Japanese)</option>
+              <option value="en" data-i18n="settings.i18n.langEn">English (英語)</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <fieldset style="border: 1px solid #ccc; padding: 6px; margin-bottom: 6px;">
+          <legend style="font-weight: bold;" data-i18n="settings.i18n.charsetLegend">省略時の文字コード (readme / descript.txt 未指定時)</legend>
           <div style="display: flex; flex-direction: column; gap: 6px;">
-            <label><input type="checkbox" id="always-utf8-charset-i18n" /> 常にUTF-8文字コードを使用する (OSの標準設定を上書き)</label>
+            <label><input type="checkbox" id="always-utf8-charset-i18n" /> <span data-i18n="settings.i18n.alwaysUtf8">常にUTF-8文字コードを使用する (OSの標準設定を上書き)</span></label>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span>省略時の文字コード (readme/descript):</span>
+              <span data-i18n="settings.i18n.defaultCharset">省略時の文字コード (readme/descript):</span>
               <select id="default-readme-charset-select" style="padding: 2px 4px; font-size: 11px;">
                 <option value="auto" selected>OSの標準設定 (システムロケール)</option>
                 <option value="Shift_JIS">Shift_JIS (CP932)</option>
@@ -201,35 +238,52 @@ export const settingsTemplates = {
         </fieldset>
       </div>
 
-      <div class="ssp-settings-footer" style="padding: 8px 12px; background: #f0f0f0; border-top: 1px solid #ccc; display: flex; justify-content: space-between; align-items: center; font-size: 11px;">
-        <span style="color: #666;">一部の設定を除き、変更はすぐに反映されます。</span>
+      <div class="ssp-settings-footer" style="padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px;">
+        <span class="ssp-settings-footer-note" data-i18n="settings.footer.note">一部の設定を除き、変更はすぐに反映されます。</span>
         <div>
-          <button type="button" id="config-help-btn" style="padding: 4px 12px; margin-right: 4px;">ヘルプ(<u>H</u>)</button>
-          <button type="button" id="save-settings-btn" class="primary" style="padding: 4px 16px; margin-right: 4px;">OK</button>
-          <button type="button" id="close-settings-btn" style="padding: 4px 12px;">閉じる(<u>C</u>)</button>
+          <button type="button" id="config-help-btn" data-i18n="settings.footer.help" style="padding: 4px 12px; margin-right: 4px;">ヘルプ(<u>H</u>)</button>
+          <button type="button" id="save-settings-btn" data-i18n="settings.footer.ok" class="primary" style="padding: 4px 16px; margin-right: 4px;">OK</button>
+          <button type="button" id="close-settings-btn" data-i18n="settings.footer.close" style="padding: 4px 12px;">閉じる(<u>C</u>)</button>
         </div>
       </div>
     </div>
   `,
 
 	"plugins-modal-content": `
-    <h2>🧩 プラグイン・拡張機能</h2>
-    <div class="form-section">
-      <span class="form-label">インストール済み拡張機能 (JS/WASM):</span>
-      <div class="ghost-list" id="plugin-list">
-        <div class="ghost-item active">
-          <strong>sample-clock-plugin (内蔵)</strong><br>
-          <small>定時トーク・時報通知プラグイン (v1.0.0)</small>
-        </div>
-        <div class="ghost-item">
-          <strong>mock-weather-shim (内蔵)</strong><br>
-          <small>お天気取得エミュレーション (v1.0.0)</small>
-        </div>
-      </div>
+    <h2 data-i18n="modal.plugins.title">🧩 プラグイン エクスプローラ</h2>
+    <div class="explorer-toolbar">
+      <button type="button" id="plugin-explorer-refresh-btn" data-i18n="modal.explorer.refresh">再読み込み</button>
+      <input type="search" id="plugin-explorer-search" placeholder="プラグイン名・作者・説明を検索" />
     </div>
-    <div class="form-section">
-      <button type="button" id="add-plugin-btn" class="primary">新しいプラグインを追加...</button>
+    <div class="explorer-table-wrap">
+      <table class="explorer-table" id="plugin-explorer-table">
+        <thead><tr>
+          <th data-sort="name">名前</th><th data-sort="kind">種別</th>
+          <th data-sort="version">バージョン</th><th data-sort="craftman">作者</th>
+          <th data-sort="enabled">状態</th><th data-sort="summary">説明 / パス</th>
+        </tr></thead>
+        <tbody id="plugin-explorer-rows"></tbody>
+      </table>
     </div>
+    <div class="explorer-footer">
+      <span id="plugin-explorer-status"></span>
+      <button type="button" id="open-plugins-explorer-btn" data-i18n="modal.plugins.openFolder">📂 フォルダを開く</button>
+      <button type="button" class="primary" id="toggle-plugin-explorer-btn" data-i18n="modal.plugins.toggle">有効 / 無効切替</button>
+    </div>
+  `,
+
+	"script-input-modal-content": `
+    <h2 data-i18n="modal.scriptInput.title">⌨️ スクリプト入力 (SakuraScript)</h2>
+    <div class="form-section">
+      <label for="script-input-textarea" class="form-label" data-i18n="modal.scriptInput.label">実行する SakuraScript:</label>
+      <textarea id="script-input-textarea" rows="5" style="width: 100%; box-sizing: border-box; font-family: monospace; padding: 6px;" placeholder="\\0\\s[0]こんにちは！\\e"></textarea>
+    </div>
+    <div class="form-section" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+      <button type="button" id="execute-script-input-btn" class="primary" data-i18n="modal.scriptInput.exec">実行</button>
+      <button type="button" id="clear-script-input-btn" data-i18n="modal.scriptInput.clear">クリア</button>
+      <button type="button" id="sample-script-input-btn" data-i18n="modal.scriptInput.sample">サンプル挿入</button>
+    </div>
+    <div id="script-input-status" style="margin-top: 6px; font-size: 11px; color: #666;"></div>
   `,
 
 	"scale-other-modal-content": `

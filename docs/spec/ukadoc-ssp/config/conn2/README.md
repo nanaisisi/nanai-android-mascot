@@ -7,3 +7,4 @@
 | [下部のボタン](bottom-buttons.md) | help, close      | ❌ 未実装 |
 | [ヘッドライン](headline.md)       | headline, rss    | ❌ 未実装 |
 | [SSTP通信](sstp.md)               | sstp, 9801, 9821 | ❌ 未実装 |
+| [SSTPポートの設定](sstp-port.md)  | sstp, port       | ❌ 未実装 |

@@ -31,9 +31,9 @@ export interface GestureRecognizerInterface {
 export class DockManager {
 	_dispatch: (eventName: string, data: unknown) => void;
 	_dockState: string;
-	_gestureRecognizer: GestureRecognizerInterface | null;
+	private _gestureRecognizer: GestureRecognizerInterface | null;
 	_gestureUnbind: (() => void) | null;
-	_attachedElement: HTMLElement | null;
+	private _attachedElement: HTMLElement | null;
 	_elementClickUnbind: (() => void) | null;
 	_dockMargin: number;
 	_autoRestoreOnTap: boolean;

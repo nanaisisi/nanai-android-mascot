@@ -75,6 +75,7 @@ button {
 	padding: 8px 16px;
 	border-radius: 4px;
 	cursor: pointer;
+	outline: none;
 	transition: background-color 0.2s;
 }
 
@@ -87,8 +88,7 @@ button:active {
 	background-color: #e8e8e8;
 }
 
-input,
-button {
+input {
 	outline: none;
 }
 

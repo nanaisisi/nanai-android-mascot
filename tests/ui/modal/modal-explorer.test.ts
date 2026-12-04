@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import type { AppModalTarget, ModalManager } from "../../../ui/ts/ui/modal/modal.js";
+import type {
+	AppModalTarget,
+	ModalManager,
+} from "../../../ui/ts/ui/modal/modal.js";
 
 interface MockExplorerRow {
 	className: string;

@@ -1,7 +1,10 @@
 import { checkAppUpdate } from "../../core/app/updater.js";
+import { removeProfileState } from "../../core/app-settings.js";
 import {
 	clearScriptLogs,
+	getScriptLogCategory,
 	getScriptLogs,
+	type ScriptLogCategory,
 	type ScriptLogKind,
 	subscribeScriptLogs,
 } from "../../core/diagnostics/script-log.js";
@@ -25,6 +28,7 @@ import type {
 	AppModalTarget,
 	ModalManagerHost,
 } from "../templates/modal-types.js";
+import { setupPluginExplorerListeners } from "./modal-plugin-explorer.js";
 import {
 	escapeHtml,
 	renderComplianceReportHtml,
@@ -53,14 +57,12 @@ export class ModalSettingsHandlers {
 		tabBtns.forEach((btn) => {
 			btn.addEventListener("click", (e) => {
 				tabBtns.forEach((b) => {
-					(b as HTMLElement).style.background = "#eee";
 					b.classList.remove("active");
 				});
 				tabContents.forEach((c) => {
 					(c as HTMLElement).style.display = "none";
 				});
 				const targetBtn = e.currentTarget as HTMLElement;
-				targetBtn.style.background = "#fff";
 				targetBtn.classList.add("active");
 				const tabId = targetBtn.getAttribute("data-tab");
 				const activeContent =
@@ -274,6 +276,18 @@ export class ModalSettingsHandlers {
 			const defaultReadmeCharsetSel = document.getElementById(
 				"default-readme-charset-select",
 			) as HTMLSelectElement | null;
+			const uiLanguageSel = document.getElementById(
+				"ui-language-select",
+			) as HTMLSelectElement | null;
+			if (uiLanguageSel) {
+				uiLanguageSel.value = String(s.uiLanguage || "auto");
+				uiLanguageSel.addEventListener("change", () => {
+					if (this.app?.settings) {
+						this.app.settings.uiLanguage = uiLanguageSel.value;
+						this.app.applySettings?.();
+					}
+				});
+			}
 
 			const isAlwaysUtf8 = (s.alwaysUtf8Charset as boolean) ?? false;
 			if (alwaysUtf8Charset) alwaysUtf8Charset.checked = isAlwaysUtf8;
@@ -385,6 +399,12 @@ export class ModalSettingsHandlers {
 								"default-readme-charset-select",
 							) as HTMLSelectElement | null
 						)?.value || "auto",
+					uiLanguage:
+						(
+							document.getElementById(
+								"ui-language-select",
+							) as HTMLSelectElement | null
+						)?.value || "auto",
 					cacheHashCalculation: cacheHashCalculation?.checked ?? true,
 					narLocationOpt: getRadio("nar-location-opt")?.value || "ask",
 					narCustomDirPath: narCustomDirPath?.value || "",
@@ -422,10 +442,7 @@ export class ModalSettingsHandlers {
 					})();
 				}
 
-				localStorage.setItem(
-					"nanai-android-mascot-settings",
-					JSON.stringify(this.app.settings),
-				);
+				this.app.saveSettings?.();
 				this.app.applySettings?.();
 				if (typeof window !== "undefined" && window.dispatchEvent) {
 					window.dispatchEvent(
@@ -444,7 +461,7 @@ export class ModalSettingsHandlers {
 		const resetBtn = document.getElementById("reset-settings-btn");
 		resetBtn?.addEventListener("click", () => {
 			const applyReset = () => {
-				localStorage.removeItem("nanai-android-mascot-settings");
+				removeProfileState("nanai-android-mascot-settings");
 				if (this.app) {
 					this.app.settings = {
 						autoLoadGhost: true,
@@ -595,27 +612,268 @@ export class ModalSettingsHandlers {
 		resetBtn?.addEventListener("click", () => {
 			void updateDataRoot(null);
 		});
+
+		this.setupProfileSlotHandlers();
+	}
+
+	setupProfileSlotHandlers() {
+		const selectEl = document.getElementById(
+			"profile-slot-select",
+		) as HTMLSelectElement | null;
+		const switchBtn = document.getElementById("switch-profile-slot-btn");
+		const restoreBtn = document.getElementById(
+			"restore-profile-backup-btn",
+		) as HTMLButtonElement | null;
+		const deleteBtn = document.getElementById(
+			"delete-profile-slot-btn",
+		) as HTMLButtonElement | null;
+		const newInput = document.getElementById(
+			"new-profile-slot-input",
+		) as HTMLInputElement | null;
+		const createBtn = document.getElementById("create-profile-slot-btn");
+		const exportZipBtn = document.getElementById("export-profile-zip-btn");
+		const importZipBtn = document.getElementById("import-profile-zip-btn");
+		const importSspBtn = document.getElementById("import-ssp-settings-btn");
+		const exportSspBtn = document.getElementById("export-ssp-settings-btn");
+		const statusEl = document.getElementById("profile-slot-status");
+
+		if (!selectEl) return;
+
+		type ProfileList = {
+			active_slot: string;
+			slots: Array<{
+				name: string;
+				schema_version: number;
+				has_backup: boolean;
+			}>;
+		};
+
+		const setStatus = (msg: string) => {
+			if (statusEl) statusEl.textContent = msg;
+		};
+
+		const refreshSlots = async () => {
+			if (!isTauriAvailable()) {
+				setStatus("(Tauri実行時のみ利用可能)");
+				return;
+			}
+			try {
+				const list = await invoke<ProfileList>("list_config_profiles");
+				selectEl.innerHTML = "";
+				for (const slot of list.slots) {
+					const opt = document.createElement("option");
+					opt.value = slot.name;
+					opt.textContent = `${slot.name}${slot.name === list.active_slot ? " (使用中)" : ""}${slot.has_backup ? " [.bak有]" : ""}`;
+					if (slot.name === list.active_slot) {
+						opt.selected = true;
+					}
+					selectEl.appendChild(opt);
+				}
+				const activeMeta = list.slots.find((s) => s.name === list.active_slot);
+				if (restoreBtn) restoreBtn.disabled = !activeMeta?.has_backup;
+				if (deleteBtn) deleteBtn.disabled = selectEl.value === "default";
+			} catch (e) {
+				setStatus(`スロット取得失敗: ${String(e)}`);
+			}
+		};
+
+		void refreshSlots();
+
+		switchBtn?.addEventListener("click", async () => {
+			const target = selectEl.value;
+			if (!target || !isTauriAvailable()) return;
+			try {
+				await invoke("switch_config_profile", { slotName: target });
+				await (
+					this.app as unknown as {
+						syncSettingsFromProfileBackend?: () => Promise<void>;
+					}
+				)?.syncSettingsFromProfileBackend?.();
+				await refreshSlots();
+				setStatus(`スロット '${target}' へ切り替えました。`);
+			} catch (e) {
+				setStatus(`切り替え失敗: ${String(e)}`);
+			}
+		});
+
+		createBtn?.addEventListener("click", async () => {
+			const name = newInput?.value?.trim();
+			if (!name || !isTauriAvailable()) {
+				setStatus("新規スロット名を入力してください。");
+				return;
+			}
+			try {
+				await invoke("create_config_profile", {
+					slotName: name,
+					copyFromActive: true,
+				});
+				if (newInput) newInput.value = "";
+				await refreshSlots();
+				setStatus(`スロット '${name}' を作成しました。`);
+			} catch (e) {
+				setStatus(`作成失敗: ${String(e)}`);
+			}
+		});
+
+		deleteBtn?.addEventListener("click", async () => {
+			const target = selectEl.value;
+			if (!target || !isTauriAvailable()) return;
+			try {
+				await invoke("delete_config_profile", { slotName: target });
+				await refreshSlots();
+				setStatus(`スロット '${target}' を削除しました。`);
+			} catch (e) {
+				setStatus(`削除失敗: ${String(e)}`);
+			}
+		});
+
+		restoreBtn?.addEventListener("click", async () => {
+			const target = selectEl.value;
+			if (!target || !isTauriAvailable()) return;
+			try {
+				await invoke("restore_config_profile_backup", { slotName: target });
+				await (
+					this.app as unknown as {
+						syncSettingsFromProfileBackend?: () => Promise<void>;
+					}
+				)?.syncSettingsFromProfileBackend?.();
+				await refreshSlots();
+				setStatus(`スロット '${target}' を .bak から復元しました。`);
+			} catch (e) {
+				setStatus(`復元失敗: ${String(e)}`);
+			}
+		});
+
+		exportZipBtn?.addEventListener("click", async () => {
+			if (!isTauriAvailable()) return;
+			try {
+				const { save } = await import("@tauri-apps/plugin-dialog");
+				const outPath = await save({
+					defaultPath: `nanai-profile-${selectEl.value || "default"}.zip`,
+					filters: [{ name: "ZIP Archive", extensions: ["zip"] }],
+				});
+				if (!outPath) return;
+				const saved = await invoke<string>("export_config_profile_zip", {
+					slotName: selectEl.value || null,
+					outputPath: outPath,
+				});
+				setStatus(`ZIP を書き出しました: ${saved}`);
+			} catch (e) {
+				setStatus(`ZIP 書き出し失敗: ${String(e)}`);
+			}
+		});
+
+		importZipBtn?.addEventListener("click", async () => {
+			if (!isTauriAvailable()) return;
+			try {
+				const { open } = await import("@tauri-apps/plugin-dialog");
+				const zipPath = await open({
+					multiple: false,
+					filters: [{ name: "ZIP Archive", extensions: ["zip"] }],
+				});
+				if (typeof zipPath !== "string") return;
+				const targetSlot = newInput?.value?.trim() || "zip-imported";
+				const res = await invoke<{ slot_name: string; warnings: string[] }>(
+					"import_config_profile_zip",
+					{ zipPath, targetSlotName: targetSlot },
+				);
+				await refreshSlots();
+				setStatus(
+					`スロット '${res.slot_name}' へ取り込みました。${res.warnings.join(" ")}`,
+				);
+			} catch (e) {
+				setStatus(`ZIP 取り込み失敗: ${String(e)}`);
+			}
+		});
+
+		importSspBtn?.addEventListener("click", async () => {
+			if (!isTauriAvailable()) return;
+			try {
+				const { open } = await import("@tauri-apps/plugin-dialog");
+				const sspDir = await open({ directory: true, multiple: false });
+				if (typeof sspDir !== "string") return;
+				const targetSlot = newInput?.value?.trim() || "ssp-imported";
+				const res = await invoke<{
+					slot_name: string;
+					migrated_from: string;
+					source_files: string[];
+					warnings: string[];
+				}>("import_ssp_settings", {
+					sspDirPath: sspDir,
+					targetSlotName: targetSlot,
+				});
+				await refreshSlots();
+				setStatus(
+					`SSP (${res.migrated_from}, ${res.source_files.length} ファイル) をスロット '${res.slot_name}' へ取り込みました。${res.warnings.join(" ")}`,
+				);
+			} catch (e) {
+				setStatus(`SSP 取り込み失敗: ${String(e)}`);
+			}
+		});
+
+		exportSspBtn?.addEventListener("click", async () => {
+			if (!isTauriAvailable()) return;
+			try {
+				const { open } = await import("@tauri-apps/plugin-dialog");
+				const outDir = await open({ directory: true, multiple: false });
+				if (typeof outDir !== "string") return;
+				const res = await invoke<{
+					output_dir: string;
+					exported_files: string[];
+					exported_keys: number;
+				}>("export_ssp_settings", {
+					slotName: selectEl.value || null,
+					outputDirPath: outDir,
+				});
+				setStatus(
+					`SSP 形式で ${res.exported_keys} 項目 (${res.exported_files.length} ファイル) を書き出しました: ${res.output_dir}`,
+				);
+			} catch (e) {
+				setStatus(`SSP 書き出し失敗: ${String(e)}`);
+			}
+		});
 	}
 
 	setupPluginListeners() {
-		const addBtn = document.getElementById("add-plugin-btn");
-		addBtn?.addEventListener("click", () => {
-			this.manager.showNotification(
-				"プラグイン管理",
-				"プラグイン（.js / WASM）の追加は、`plugins/` ディレクトリにフォルダを配置することで自動認識されます。",
-			);
+		setupPluginExplorerListeners(this.manager, this.app);
+	}
+
+	setupScriptInputListeners() {
+		const textarea = document.getElementById(
+			"script-input-textarea",
+		) as HTMLTextAreaElement | null;
+		const execBtn = document.getElementById("execute-script-input-btn");
+		const clearBtn = document.getElementById("clear-script-input-btn");
+		const sampleBtn = document.getElementById("sample-script-input-btn");
+		const statusEl = document.getElementById("script-input-status");
+
+		execBtn?.addEventListener("click", () => {
+			const script = textarea?.value ?? "";
+			if (!script.trim()) {
+				if (statusEl) {
+					statusEl.textContent = "SakuraScript を入力してください。";
+				}
+				return;
+			}
+			if (typeof this.app?.playSakuraScript === "function") {
+				this.app.playSakuraScript(script);
+			} else {
+				this.app?.showBalloon?.(script);
+			}
+			if (statusEl) {
+				statusEl.textContent = "スクリプトを実行しました。";
+			}
 		});
 
-		const pluginItems = document.querySelectorAll("#plugin-list .ghost-item");
-		pluginItems.forEach((item) => {
-			item.addEventListener("click", () => {
-				const isActive = item.classList.toggle("active");
-				const title = item.querySelector("strong")?.textContent || "プラグイン";
-				this.app?.showBalloon?.(
-					`${title} を${isActive ? "有効化" : "無効化"}しました。`,
-				);
-				setTimeout(() => this.app?.hideBalloon?.(), 1500);
-			});
+		clearBtn?.addEventListener("click", () => {
+			if (textarea) textarea.value = "";
+			if (statusEl) statusEl.textContent = "";
+		});
+
+		sampleBtn?.addEventListener("click", () => {
+			if (textarea) {
+				textarea.value = "\\0\\s[0]スクリプト入力テストです。\\e";
+			}
 		});
 	}
 
@@ -887,54 +1145,122 @@ export class ModalSettingsHandlers {
 			"script-log-filter",
 		) as HTMLSelectElement | null;
 		const listEl = document.getElementById("script-log-list");
+		const detailEl = document.getElementById(
+			"script-log-detail",
+		) as HTMLTextAreaElement | null;
+		const maxLinesEl = document.getElementById(
+			"script-log-max-lines",
+		) as HTMLInputElement | null;
 		const countEl = document.getElementById("script-log-count");
 		const clearBtn = document.getElementById("script-log-clear-btn");
 		const copyBtn = document.getElementById("script-log-copy-btn");
+		const saveBtn = document.getElementById("script-log-save-btn");
+		const execBtn = document.getElementById("script-log-exec-btn");
 		const closeBtn = document.getElementById("close-script-log-btn");
+		const catCheckboxes = Array.from(
+			document.querySelectorAll?.(".script-log-cat-cb") ?? [],
+		) as HTMLInputElement[];
+
+		let selectedLogId: number | null = null;
 
 		const getFilter = (): ScriptLogKind | "all" => {
 			const val = filterEl?.value;
-			if (val === "shiori" || val === "sakura" || val === "error") {
+			if (
+				val === "shiori" ||
+				val === "sakura" ||
+				val === "error" ||
+				val === "network" ||
+				val === "update"
+			) {
 				return val;
 			}
 			return "all";
 		};
 
+		const getEnabledCategories = (): Set<ScriptLogCategory> => {
+			if (catCheckboxes.length === 0) {
+				return new Set(["Script", "Error", "Network", "Update"]);
+			}
+			const enabled = new Set<ScriptLogCategory>();
+			for (const cb of catCheckboxes) {
+				if (cb.checked) {
+					enabled.add(cb.value as ScriptLogCategory);
+				}
+			}
+			return enabled;
+		};
+
+		const getMaxLines = (): number => {
+			const raw = Number.parseInt(maxLinesEl?.value || "50", 10);
+			if (!Number.isFinite(raw) || raw < 1) return 50;
+			return Math.min(raw, 300);
+		};
+
+		const getVisibleLogs = () => {
+			const enabledCats = getEnabledCategories();
+			const filtered = getScriptLogs(getFilter()).filter((entry) =>
+				enabledCats.has(getScriptLogCategory(entry.kind)),
+			);
+			const maxLines = getMaxLines();
+			return filtered.slice(-maxLines);
+		};
+
 		const render = () => {
-			const logs = getScriptLogs(getFilter());
+			const logs = getVisibleLogs();
 			if (countEl) {
 				countEl.textContent = `${logs.length} 件`;
 			}
 			if (!listEl) return;
 			if (logs.length === 0) {
 				listEl.innerHTML =
-					'<div style="color: #888;">ログはまだありません。</div>';
+					'<div style="color: #888; padding: 8px;">ログはまだありません。</div>';
 				return;
 			}
-			listEl.innerHTML = logs
+			const rowsHtml = logs
 				.slice()
 				.reverse()
 				.map((entry) => {
-					const badgeColor =
-						entry.kind === "error"
-							? "#f48771"
-							: entry.kind === "shiori"
-								? "#4fc1ff"
-								: "#b5cea8";
-					const detailHtml = entry.detail
-						? `<div style="color: #cccccc; white-space: pre-wrap; word-break: break-all; margin-top: 2px;">${escapeHtml(entry.detail)}</div>`
-						: "";
-					return `<div style="padding: 4px 0; border-bottom: 1px solid #333;">
-            <div>
-              <span style="color: #888;">[${escapeHtml(entry.timestamp)}]</span>
-              <span style="color: ${badgeColor}; font-weight: bold;">[${escapeHtml(entry.kind.toUpperCase())}]</span>
-              <span>${escapeHtml(entry.title)}</span>
-            </div>
-            ${detailHtml}
-          </div>`;
+					const cat = getScriptLogCategory(entry.kind);
+					const isSelected = entry.id === selectedLogId;
+					const preview = entry.detail
+						? entry.detail.replace(/\r?\n/g, " ")
+						: "-";
+					return `<tr class="script-log-row${isSelected ? " is-selected" : ""}" data-log-id="${entry.id}">
+              <td class="col-time">${escapeHtml(entry.timestamp)}</td>
+              <td class="col-ghost">${escapeHtml(entry.ghostName || "-")}</td>
+              <td class="col-title">${escapeHtml(entry.title)}</td>
+              <td class="col-detail">${escapeHtml(preview)}</td>
+              <td class="col-kind">${escapeHtml(cat)}</td>
+            </tr>`;
 				})
 				.join("");
+			listEl.innerHTML = `<table class="script-log-table">
+          <thead>
+            <tr>
+              <th class="col-time">時刻</th>
+              <th class="col-ghost">ゴースト</th>
+              <th class="col-title">イベント</th>
+              <th class="col-detail">スクリプト</th>
+              <th class="col-kind">種類</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>`;
 		};
+
+		listEl?.addEventListener("click", (e) => {
+			const target = e.target as HTMLElement | null;
+			const row = target?.closest?.("tr[data-log-id]") as HTMLElement | null;
+			if (!row) return;
+			const id = Number.parseInt(row.dataset.logId || "", 10);
+			if (!Number.isFinite(id)) return;
+			selectedLogId = id;
+			const entry = getVisibleLogs().find((item) => item.id === id);
+			if (entry && detailEl) {
+				detailEl.value = entry.detail || entry.title;
+			}
+			render();
+		});
 
 		const unsubscribe = subscribeScriptLogs(() => {
 			if (!document.getElementById("script-log-list")) {
@@ -949,18 +1275,43 @@ export class ModalSettingsHandlers {
 			this.manager.hide();
 		});
 		filterEl?.addEventListener("change", render);
+		maxLinesEl?.addEventListener("change", render);
+		for (const cb of catCheckboxes) {
+			cb.addEventListener("change", render);
+		}
 		clearBtn?.addEventListener("click", () => {
+			selectedLogId = null;
+			if (detailEl) detailEl.value = "";
 			clearScriptLogs();
 		});
-		copyBtn?.addEventListener("click", () => {
-			const logs = getScriptLogs(getFilter());
-			const text = logs
+		const formatLogsText = () =>
+			getVisibleLogs()
 				.map(
 					(e) =>
-						`[${e.timestamp}] [${e.kind.toUpperCase()}] ${e.title}${e.detail ? `\n${e.detail}` : ""}`,
+						`[${e.timestamp}] [${e.ghostName || "-"}] [${getScriptLogCategory(e.kind)}] ${e.title}${e.detail ? `\n${e.detail}` : ""}`,
 				)
 				.join("\n");
-			void copyTextToClipboard(text);
+
+		copyBtn?.addEventListener("click", () => {
+			void copyTextToClipboard(formatLogsText());
+		});
+		saveBtn?.addEventListener("click", () => {
+			const text = formatLogsText();
+			const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement("a");
+			a.href = url;
+			a.download = `nanai-script-log-${Date.now()}.txt`;
+			a.click();
+			URL.revokeObjectURL(url);
+		});
+		execBtn?.addEventListener("click", () => {
+			const script = detailEl?.value?.trim();
+			if (!script) return;
+			const player = (
+				this.app as { sakuraPlayer?: { play?: (s: string) => unknown } } | null
+			)?.sakuraPlayer;
+			player?.play?.(script);
 		});
 
 		render();

@@ -7,6 +7,12 @@
 
 ## 貢献の種類
 
+### ⚖️ 著作権・ライセンス・権利表記および管理体制に関するご意見・ご指摘（特に歓迎）
+
+- 本体・組み込み SHIORI エンジン・サードパーティ依存・伺か関連仕様書の著作権表示やライセンス遵守に関する確認・改善案など、投げていただけると楽しく読めるので歓迎します（確認・対応できるかはお約束できません）。
+- `THIRD-PARTY-NOTICES.md` / [docs/credits-and-license.md](docs/credits-and-license.md) / アプリ内ライセンス表示の不備・改善点の指摘
+- リポジトリ構成・ドキュメント整理・開発運用などの **管理体制** に関するご意見・ご提案（こちらも確認・対応できるかはお約束できませんが、楽しく拝読します）
+
 ### 🐛 バグ報告
 
 - 再現可能なバグの報告
@@ -171,7 +177,7 @@ pub fn get_ghost_info(ghost_name: &str) -> Result<GhostInfo, Error> {
  * @returns {Promise<Object>} ゴースト情報
  */
 async function getGhostInfo(ghostName) {
-	// 実装
+ // 実装
 }
 ```
 

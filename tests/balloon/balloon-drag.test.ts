@@ -57,15 +57,17 @@ globalThis.addEventListener = ((type: string, cb: (e?: unknown) => void) => {
 	globalListeners[type] = cb;
 }) as unknown as typeof globalThis.addEventListener;
 
-const { BalloonDragManager } = await import("../../ui/ts/surface/balloon-drag.js");
+const { BalloonDragManager } = await import(
+	"../../ui/ts/surface/balloon-drag.js"
+);
 
 test("BalloonDragManager covers restore, follow, dragging, and persistence", () => {
 	savedStorage = JSON.stringify({ x: 50, y: -100 });
 	const mockInteraction = {} as unknown as InteractionManager;
 	const manager = new BalloonDragManager(mockInteraction);
 
-	assert.equal(manager.balloonOffsetX, 50);
-	assert.equal(manager.balloonOffsetY, -100);
+	assert.equal(manager.getOffsetX(), 50);
+	assert.equal(manager.getOffsetY(), -100);
 
 	// Test updateFollowPosition
 	manager.updateFollowPosition(200, 300);
@@ -174,8 +176,8 @@ test("BalloonDragManager centers balloon relative to offsetParent and preserves 
 			"translate(-50%, -50%) scale(1.2)",
 		);
 		// ghost center: (250, 300), balloon viewport center: (100+180, 80+100) = (280, 180)
-		assert.equal(manager.balloonOffsetX, 30);
-		assert.equal(manager.balloonOffsetY, -120);
+		assert.equal(manager.getOffsetX(), 30);
+		assert.equal(manager.getOffsetY(), -120);
 	} finally {
 		globalThis.document.getElementById = origGetEl;
 	}

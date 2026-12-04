@@ -151,6 +151,21 @@ export class SakuraScriptPlayer {
 		return this.playerInstance !== null || this.isLoopRunning;
 	}
 
+	public getGhostEnvMetadata(): {
+		username?: string;
+		selfname?: string;
+		lastghostname?: string;
+		lastobjectname?: string;
+	} {
+		const gc = this.app?.ghostController;
+		return {
+			username: gc?.username,
+			selfname: gc?.currentGhost?.name,
+			lastghostname: gc?.lastGhostName,
+			lastobjectname: gc?.lastObjectName,
+		};
+	}
+
 	constructor(script = "", app?: unknown) {
 		this.app = (app as CommandHandlerApp) ?? null;
 		if (script) {
@@ -162,7 +177,9 @@ export class SakuraScriptPlayer {
 		this.stop();
 		this.currentScript = script;
 		this.lastScript = script;
-		recordScriptLog("sakura", "SakuraScript", script);
+		if (script.trim().length > 0) {
+			recordScriptLog("sakura", "SakuraScript", script);
+		}
 		this.currentScope = 0;
 		this.scopeBalloonIds.clear();
 		this.clearAllBalloons();

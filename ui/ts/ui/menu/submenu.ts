@@ -3,6 +3,11 @@
  * @brief 独立サブメニューウィンドウ制御のメインエントリポイント
  */
 
+import {
+	getProfileState,
+	setProfileSetting,
+	setProfileState,
+} from "../../core/app-settings.js";
 import { AppConfig } from "../../core/config.js";
 import {
 	emit,
@@ -71,17 +76,15 @@ async function dispatchSubmenuAction(action: string, payload: unknown = null) {
 		const pct = Number.parseInt(action.replace("scale-", ""), 10);
 		if (Number.isFinite(pct) && pct > 0) {
 			submenuStore.update({ shellScale: pct });
-			try {
-				localStorage.setItem("nanai_shell_scale", String(pct));
-			} catch (_e) {}
+			setProfileSetting("shellScale", String(pct));
+			setProfileState("nanai_shell_scale", String(pct));
 		}
 	} else if (action.startsWith("balloon-scale-")) {
 		const pct = Number.parseInt(action.replace("balloon-scale-", ""), 10);
 		if (Number.isFinite(pct) && pct > 0) {
 			submenuStore.update({ balloonScale: pct });
-			try {
-				localStorage.setItem("nanai_balloon_scale", String(pct));
-			} catch (_e) {}
+			setProfileSetting("balloonScale", String(pct));
+			setProfileState("nanai_balloon_scale", String(pct));
 		}
 	}
 	if (globalThis.parent && (globalThis.parent as unknown) !== globalThis) {
@@ -112,14 +115,10 @@ function renderContent(options: { syncShow?: boolean } = {}) {
 	const state = submenuStore.getState();
 	let currentBalloonTheme = state.currentBalloonTheme;
 	if (!currentBalloonTheme) {
-		try {
-			currentBalloonTheme =
-				localStorage.getItem("nanai_balloon_theme") ||
-				document.documentElement.getAttribute("data-balloon-theme") ||
-				"nam";
-		} catch (_e) {
-			currentBalloonTheme = "nam";
-		}
+		currentBalloonTheme =
+			getProfileState("nanai_balloon_theme") ||
+			document.documentElement.getAttribute("data-balloon-theme") ||
+			"nam";
 		submenuStore.update({ currentBalloonTheme });
 	}
 	renderSubmenuContent({
@@ -347,14 +346,10 @@ if (isTauriAvailable()) {
 }
 
 globalThis.addEventListener("DOMContentLoaded", () => {
-	try {
-		const savedTheme = localStorage.getItem("nanai_balloon_theme");
-		if (savedTheme) {
-			document.documentElement.setAttribute("data-balloon-theme", savedTheme);
-			document.body.classList.add(`balloon-theme-${savedTheme}`);
-		}
-	} catch (_err) {
-		// LocalStorage access restricted or unavailable
+	const savedTheme = getProfileState("nanai_balloon_theme");
+	if (savedTheme) {
+		document.documentElement.setAttribute("data-balloon-theme", savedTheme);
+		document.body.classList.add(`balloon-theme-${savedTheme}`);
 	}
 	renderContent();
 	if (isTauriAvailable()) {

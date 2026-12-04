@@ -152,22 +152,18 @@ fn test_parse_mock_nanai_file() {
 
     assert_eq!(table.charset(), Some("Shift_JIS"));
     assert_eq!(table.version(), 1);
-    // 本体通常 / 本体腕組み / 本体正面向け / 下半身_* 各グループが存在する
-    assert!(table.group("本体通常").is_some() || !table.groups().is_empty());
-    // 可視サーフィスの一覧に 0 / 30 / 10 / 14 が含まれる
+    assert!(table.group("本体基本").is_some());
+    assert!(table.group("相方基本").is_some());
+
     let mut ids: Vec<u32> = table
         .visible_entries()
         .iter()
         .map(|e| e.surface_id())
         .collect();
     ids.sort_unstable();
-    for probe in [0u32, 10, 14, 30] {
-        assert!(
-            ids.binary_search(&probe).is_ok(),
-            "visible ids に {probe} が無い: {ids:?}"
-        );
-    }
-    // __disabled は 19 / 100 / 101
-    let disabled = table.group("__disabled").unwrap();
-    assert_eq!(disabled.entries().len(), 3);
+    assert_eq!(ids, vec![0, 1, 2, 10]);
+    assert_eq!(table.name_of(0), Some("通常"));
+    assert_eq!(table.name_of(1), Some("笑顔"));
+    assert_eq!(table.name_of(2), Some("驚き"));
+    assert_eq!(table.name_of(10), Some("通常"));
 }

@@ -1,3 +1,9 @@
+import {
+	getProfileState,
+	removeProfileState,
+	setProfileState,
+} from "../core/app-settings.js";
+
 export interface BalloonDragInteractionHost {
 	balloonOffsetX?: number;
 	balloonOffsetY?: number;
@@ -7,8 +13,8 @@ export interface BalloonDragInteractionHost {
  * バルーンのドラッグ移動およびキャラクター追従・オフセット永続化管理
  */
 export class BalloonDragManager {
-	balloonOffsetX: number | undefined;
-	balloonOffsetY: number | undefined;
+	private balloonOffsetX: number | undefined;
+	private balloonOffsetY: number | undefined;
 	interaction: BalloonDragInteractionHost;
 	private readonly boundBalloons = new WeakSet<HTMLElement>();
 	private readonly balloonOffsets = new Map<number, { x: number; y: number }>();
@@ -23,9 +29,25 @@ export class BalloonDragManager {
 		this.restoreOffset();
 	}
 
+	getOffsetX(): number | undefined {
+		return this.balloonOffsetX;
+	}
+
+	setOffsetX(val: number | undefined): void {
+		this.balloonOffsetX = val;
+	}
+
+	getOffsetY(): number | undefined {
+		return this.balloonOffsetY;
+	}
+
+	setOffsetY(val: number | undefined): void {
+		this.balloonOffsetY = val;
+	}
+
 	restoreOffset() {
 		try {
-			const savedOffset = localStorage.getItem("nanai_balloon_offset");
+			const savedOffset = getProfileState("nanai_balloon_offset");
 			if (savedOffset) {
 				const parsed = JSON.parse(savedOffset);
 				if (typeof parsed.x === "number" && typeof parsed.y === "number") {
@@ -43,11 +65,9 @@ export class BalloonDragManager {
 		this.balloonOffsetY = 0;
 		this.balloonOffsets.clear();
 		try {
-			if (typeof localStorage !== "undefined") {
-				localStorage.removeItem("nanai_balloon_offset");
-				for (const sc of [1, 2, 3, 4]) {
-					localStorage.removeItem(`nanai_balloon_offset_${sc}`);
-				}
+			removeProfileState("nanai_balloon_offset");
+			for (const sc of [1, 2, 3, 4]) {
+				removeProfileState(`nanai_balloon_offset_${sc}`);
 			}
 		} catch (_) {}
 
@@ -218,7 +238,7 @@ export class BalloonDragManager {
 							? "nanai_balloon_offset"
 							: `nanai_balloon_offset_${scopeId}`;
 					try {
-						localStorage.setItem(storageKey, JSON.stringify(savedOffset));
+						setProfileState(storageKey, JSON.stringify(savedOffset));
 					} catch (_) {
 						// LocalStorage access restricted or unavailable
 					}

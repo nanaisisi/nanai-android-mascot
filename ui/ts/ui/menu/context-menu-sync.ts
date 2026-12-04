@@ -1,3 +1,4 @@
+import { getProfileState } from "../../core/app-settings.js";
 import { isTauriAvailable, listen } from "../../core/tauri-helper.js";
 import type {
 	BalloonMenuItem,
@@ -139,7 +140,7 @@ export function setupContextMenuSync(
 			const theme =
 				event.payload ||
 				document.documentElement.getAttribute("data-balloon-theme") ||
-				localStorage.getItem("nanai_balloon_theme") ||
+				getProfileState("nanai_balloon_theme") ||
 				"nam";
 			onDataSync?.({ currentBalloonTheme: theme });
 			if (syncGlobal._lastBalloons) {
@@ -152,7 +153,7 @@ export function setupContextMenuSync(
 			syncGlobal._lastBalloons = event.payload;
 			const theme =
 				document.documentElement.getAttribute("data-balloon-theme") ||
-				localStorage.getItem("nanai_balloon_theme") ||
+				getProfileState("nanai_balloon_theme") ||
 				"nam";
 			renderer.renderBalloonSubmenu(event.payload, theme);
 			onDataSync?.({
@@ -279,7 +280,7 @@ export function setupContextMenuSync(
 			const theme =
 				event.data.theme ||
 				document.documentElement.getAttribute("data-balloon-theme") ||
-				localStorage.getItem("nanai_balloon_theme") ||
+				getProfileState("nanai_balloon_theme") ||
 				"nam";
 			onDataSync?.({ currentBalloonTheme: theme });
 			if (syncGlobal._lastBalloons) {
@@ -289,7 +290,7 @@ export function setupContextMenuSync(
 			syncGlobal._lastBalloons = event.data.balloons;
 			const theme =
 				document.documentElement.getAttribute("data-balloon-theme") ||
-				localStorage.getItem("nanai_balloon_theme") ||
+				getProfileState("nanai_balloon_theme") ||
 				"nam";
 			renderer.renderBalloonSubmenu(event.data.balloons, theme);
 			onDataSync?.({

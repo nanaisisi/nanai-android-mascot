@@ -94,7 +94,11 @@ impl HostProc {
                 let reader = BufReader::new(stderr);
                 for line in reader.lines() {
                     if let Ok(l) = line {
-                        eprintln!("🔴 [shiori-host32 stderr]: {l}");
+                        if l.starts_with("🔍 [shiori-host32]:") {
+                            log::debug!("{l}");
+                        } else {
+                            log::warn!("🔴 [shiori-host32 stderr]: {l}");
+                        }
                     } else {
                         break;
                     }

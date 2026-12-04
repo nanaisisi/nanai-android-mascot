@@ -330,3 +330,59 @@ test("settingsMethods.syncSettingsFromProfileBackend merges common settings, cur
 	globalThis.localStorage = prevStorage;
 	delete globalThis.__TAURI_INTERNALS__;
 });
+
+test("settingsMethods.setupProfileAutoFlush flushes state to backend on visibility hidden", async () => {
+	const invoked: Array<{ cmd: string; args: Record<string, unknown> }> = [];
+	globalThis.__TAURI_INTERNALS__ = {
+		invoke: async (cmd: string, args: Record<string, unknown> = {}) => {
+			invoked.push({ cmd, args });
+			return null;
+		},
+	};
+
+	const prevStorage = globalThis.localStorage;
+	const store = new Map<string, string>([
+		["nanai_balloon_theme", "nam_vertical"],
+		["nanai_balloon_offset", JSON.stringify({ x: -20, y: 30 })],
+	]);
+	globalThis.localStorage = {
+		get length() {
+			return store.size;
+		},
+		clear: () => store.clear(),
+		key: (idx: number) => Array.from(store.keys())[idx] ?? null,
+		removeItem: (k: string) => {
+			store.delete(k);
+		},
+		getItem: (k: string) => store.get(k) ?? null,
+		setItem: (k: string, v: string) => {
+			store.set(k, v);
+		},
+	} satisfies Storage;
+
+	mockDocument.visibilityState = "hidden";
+	const mockApp = {
+		settings: { shellScale: "110", alwaysOnTop: true } as Record<
+			string,
+			unknown
+		>,
+		elements: {},
+		...settingsMethods,
+	};
+
+	mockApp.setupProfileAutoFlush();
+	mockDocument._listeners?.visibilitychange?.();
+	await new Promise((r) => setTimeout(r, 10));
+
+	const saveCall = invoked.find((i) => i.cmd === "save_active_config_profile");
+	assert.ok(saveCall);
+	assert.deepEqual(saveCall.args.settings, { shellScale: "110" });
+	assert.deepEqual(
+		(saveCall.args.state as Record<string, unknown>).balloonTheme,
+		"nam_vertical",
+	);
+
+	mockDocument.visibilityState = "visible";
+	globalThis.localStorage = prevStorage;
+	delete globalThis.__TAURI_INTERNALS__;
+});

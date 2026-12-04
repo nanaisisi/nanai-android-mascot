@@ -3,7 +3,6 @@
  * @brief 右クリックSSP標準メニューおよび動的サブメニューの統合描画・管理を行うレンダラークラス
  */
 
-import type { MenuDispatcher } from "../menu/menu-dispatcher.js";
 import {
 	type BalloonMenuItem,
 	type DressupMenuPayload,
@@ -12,6 +11,7 @@ import {
 } from "./menu-balloon-dressup-renderer.js";
 import { menuCaptionRenderer } from "./menu-caption-renderer.js";
 import {
+	type MenuActionDispatcher,
 	type MenuGhostInput,
 	type MenuGhostItem,
 	type MenuShellInput,
@@ -32,19 +32,19 @@ export interface MenuItemOptions {
 }
 
 export class MenuRenderer {
-	dispatcher: Pick<MenuDispatcher, "dispatchAction">;
+	dispatcher: MenuActionDispatcher;
 	app: unknown;
 	dressupData: DressupMenuPayload | null;
 	/**
 	 * @param {object} options
-	 * @param {Pick<MenuDispatcher, "dispatchAction">} options.dispatcher メニューディスパッチャー
+	 * @param {MenuActionDispatcher} options.dispatcher メニューディスパッチャー
 	 * @param {unknown} [options.app] アプリケーション参照
 	 */
 	constructor({
 		dispatcher,
 		app = null,
 	}: {
-		dispatcher: Pick<MenuDispatcher, "dispatchAction">;
+		dispatcher: MenuActionDispatcher;
 		app?: unknown;
 	}) {
 		this.dispatcher = dispatcher;

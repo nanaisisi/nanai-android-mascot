@@ -1,0 +1,46 @@
+changelog:
+  exclude:
+    labels:
+      - skip-changelog
+      - duplicate
+      - invalid
+      - wontfix
+  categories:
+    - title: Features
+      labels:
+        - feat
+        - feature
+        - enhancement
+    - title: Bug Fixes
+      labels:
+        - fix
+        - bug
+        - bugfix
+    - title: Performance & Refactor
+      labels:
+        - perf
+        - performance
+        - refactor
+    - title: Tests & Quality
+      labels:
+        - test
+        - tests
+        - quality
+        - lint
+    - title: Documentation
+      labels:
+        - docs
+        - documentation
+    - title: CI & Build
+      labels:
+        - ci
+        - build
+        - chore
+        - release
+    - title: Dependencies
+      labels:
+        - dependencies
+        - deps
+    - title: Other Changes
+      labels:
+        - "*"

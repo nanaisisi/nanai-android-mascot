@@ -23,7 +23,10 @@ pub(super) fn evaluate_dynamic_property(
         };
     }
 
-    if let Some(bw_sub) = q.strip_prefix("baseware.") {
+    if let Some(bw_sub) = q
+        .strip_prefix("baseware.")
+        .or_else(|| q.strip_prefix("system.baseware."))
+    {
         return evaluate_baseware_property(bw_sub, window_mode);
     }
 

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file overlay.js
  * @description Slot-12 Android プラットフォーム判別 & オーバーレイ・フォアグラウンドサービス制御
  * Contract: OverlayManager, isAndroidPlatform, isNativeAndroidPlatform
@@ -60,10 +60,10 @@ export interface OverlayManagerOptions {
 export class OverlayManager {
 	_invoke: OverlayInvokeHandler;
 	_dispatch: (eventName: string, data: unknown) => void;
-	_isForegroundServiceActive: boolean;
-	_isOverlayEnabled: boolean;
-	_overlayTransparency: number;
-	_isClickThrough: boolean;
+	private _isForegroundServiceActive: boolean;
+	private _isOverlayEnabled: boolean;
+	private _overlayTransparency: number;
+	private _isClickThrough: boolean;
 	_isUnified = false;
 	/**
 	 * @param {OverlayManagerOptions} [options={}]
@@ -108,6 +108,22 @@ export class OverlayManager {
 	 */
 	get isClickThrough() {
 		return this._isClickThrough;
+	}
+
+	setOverlayTransparencyValue(val: number): void {
+		this._overlayTransparency = val;
+	}
+
+	setClickThroughValue(val: boolean): void {
+		this._isClickThrough = val;
+	}
+
+	setForegroundServiceActiveValue(val: boolean): void {
+		this._isForegroundServiceActive = val;
+	}
+
+	setOverlayEnabledValue(val: boolean): void {
+		this._isOverlayEnabled = val;
 	}
 
 	/**

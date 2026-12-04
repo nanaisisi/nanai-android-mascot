@@ -129,6 +129,34 @@ pub fn record_ghost_loaded(
             .map_err(|e| format!("Failed to save config.local.toml: {}", e))?;
     }
 
+    if let Ok(data_root) = crate::common::paths::resolve_user_data_root(&app_handle) {
+        use crate::common::config_profiles::profiles::{
+            load_or_init_profile, profile_dir_for, read_active_slot_name, save_profile_to_dir,
+        };
+        let slot = read_active_slot_name(&data_root);
+        if let Ok((mut profile, _)) = load_or_init_profile(&data_root, &slot) {
+            if let Some(root) = toml_val.as_table()
+                && let Some(toml::Value::Table(state_tbl)) = root.get("state")
+            {
+                if let Some(last) = state_tbl.get("last_ghost").and_then(|v| v.as_str()) {
+                    profile
+                        .state
+                        .insert("last_ghost".to_string(), serde_json::json!(last));
+                }
+                if let Some(list) = state_tbl.get("last_ghosts").and_then(|v| v.as_array()) {
+                    let arr: Vec<String> = list
+                        .iter()
+                        .filter_map(|v| v.as_str().map(|s| s.to_string()))
+                        .collect();
+                    profile
+                        .state
+                        .insert("last_ghosts".to_string(), serde_json::json!(arr));
+                }
+            }
+            let _ = save_profile_to_dir(&profile_dir_for(&data_root, &slot), &profile, false);
+        }
+    }
+
     Ok(())
 }
 
@@ -199,6 +227,8 @@ pub async fn set_user_data_root(
             "userData",
             "schedules.json",
             "config.local.toml",
+            "profiles",
+            "active_profile.txt",
         ];
         let mut newly_moved: Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
         for name in entries {

@@ -3,6 +3,7 @@
  * @brief 独立開発パレット UI モジュール (サブメニューではなく独立した開発者用デバッグツール)
  */
 
+import { setProfileSetting } from "../core/app-settings.js";
 import { registerDevPaletteHandler } from "../core/events/ui-bridge.js";
 import { invoke, isTauriAvailable } from "../core/tauri-helper.js";
 import {
@@ -288,12 +289,9 @@ export function showDevPalette(options: DevPaletteOptions = {}) {
 						).enableShioriDebug = enabled;
 					}
 
-					try {
-						localStorage.setItem(
-							"nanai-android-mascot-settings",
-							JSON.stringify(settings),
-						);
-					} catch (_) {}
+					if (settingKey) {
+						setProfileSetting(settingKey, enabled);
+					}
 
 					if (isColCheck) {
 						settings.showCollisionArea = enabled;

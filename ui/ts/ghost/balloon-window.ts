@@ -3,6 +3,11 @@
  * @brief Nanai Android Mascot - 独立バルーンウィンドウ制御スクリプト
  */
 
+import {
+	getProfileSetting,
+	getProfileState,
+	setProfileState,
+} from "../core/app-settings.js";
 import { createModalDialogControllerInstance } from "../core/events/ui-bridge.js";
 import {
 	emit,
@@ -34,19 +39,16 @@ let applyingKey: string | null = null;
 let currentDpiScale = 1;
 function readSavedBalloonScale(): number {
 	try {
-		const rawScale = localStorage.getItem("nanai_balloon_scale");
+		const rawScale = getProfileState("nanai_balloon_scale");
 		if (rawScale) {
 			const pct = Number.parseFloat(rawScale);
 			if (Number.isFinite(pct) && pct > 0) {
 				return pct > 10 ? pct / 100 : pct;
 			}
 		}
-		const rawSettings = localStorage.getItem("nanai-android-mascot-settings");
-		if (rawSettings) {
-			const parsed = JSON.parse(rawSettings) as {
-				balloonScale?: string | number;
-			};
-			const pct = Number.parseFloat(String(parsed?.balloonScale ?? ""));
+		const settingScale = getProfileSetting<string | number>("balloonScale");
+		if (settingScale !== undefined && settingScale !== null) {
+			const pct = Number.parseFloat(String(settingScale));
 			if (Number.isFinite(pct) && pct > 0) {
 				return pct > 10 ? pct / 100 : pct;
 			}
@@ -74,7 +76,7 @@ function resolveActiveTheme(theme?: unknown): string {
 	const paramTheme = urlParams.get("theme");
 	if (paramTheme) return paramTheme;
 	try {
-		const saved = localStorage.getItem("nanai_balloon_theme");
+		const saved = getProfileState("nanai_balloon_theme");
 		if (saved) return saved;
 	} catch (_e) {}
 	return "default";
@@ -460,7 +462,7 @@ export function initBalloonWindow() {
 
 	const savedTheme =
 		urlParams.get("theme") ||
-		localStorage.getItem("nanai_balloon_theme") ||
+		getProfileState("nanai_balloon_theme") ||
 		"default";
 	document.documentElement.setAttribute("data-balloon-theme", savedTheme);
 	void applyBalloonDescript(savedTheme, currentBalloonId, currentSide);
@@ -726,7 +728,7 @@ export function initBalloonWindow() {
 		}
 		if (typeof theme === "string" && theme) {
 			document.documentElement.setAttribute("data-balloon-theme", theme);
-			localStorage.setItem("nanai_balloon_theme", theme);
+			setProfileState("nanai_balloon_theme", theme);
 			void applyBalloonDescript(theme, currentBalloonId, currentSide);
 		}
 	});

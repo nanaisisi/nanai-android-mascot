@@ -3,9 +3,11 @@
  * @brief GhostController 向け SHIORI 初期化・イベント送受信・タイマー管理ロジック
  */
 
+import { getProfileState, setProfileState } from "../core/app-settings.js";
 import { recordScriptLog } from "../core/diagnostics/script-log.js";
 import { requestHideLoadingBanner } from "../core/events/ui-bridge.js";
 import { frontendLog, invoke, isTauriAvailable } from "../core/tauri-helper.js";
+import { SakuraScriptPlayer } from "./sakura-script.js";
 import { fromRustResponse } from "./shiori/shiori-protocol.js";
 
 export interface GhostShioriContext {
@@ -72,7 +74,7 @@ export const ghostShioriMethods = {
 				const ghostKey = `ghost_first_boot_${ghost?.name || "default"}`;
 				let isFirstBoot = false;
 				try {
-					isFirstBoot = !localStorage.getItem(ghostKey);
+					isFirstBoot = !getProfileState(ghostKey);
 				} catch (_) {}
 
 				if (prevGhost && prevGhost !== ghost?.name) {
@@ -91,7 +93,7 @@ export const ghostShioriMethods = {
 					const res = await this.sendShioriEvent("OnFirstBoot", [vanishCount]);
 					bootRes = res as ShioriResponse;
 					try {
-						localStorage.setItem(ghostKey, "done");
+						setProfileState(ghostKey, "done");
 					} catch (_) {}
 				}
 
@@ -136,7 +138,6 @@ export const ghostShioriMethods = {
 						appInst.playSakuraScript(scriptText);
 					} else {
 						try {
-							const { SakuraScriptPlayer } = await import("./sakura-script.js");
 							const player = new SakuraScriptPlayer(scriptText, appInst);
 							player.play();
 							appInst.sakuraPlayer = player;
@@ -263,17 +264,27 @@ export const ghostShioriMethods = {
 				}
 			}
 			const parsed = fromRustResponse(rawRes as Record<string, unknown>);
+			const statusNum = parsed?.status ?? 0;
 			const statusText = parsed?.status ?? "unknown";
 			const valueText = typeof parsed?.value === "string" ? parsed.value : "";
-			recordScriptLog(
-				"shiori",
-				`${eventId} [${statusText}]`,
-				valueText ||
-					(references.length > 0
-						? `refs=${references.map(String).join(", ")}`
-						: ""),
-				ghostName,
-			);
+			if (statusNum >= 400) {
+				recordScriptLog(
+					"error",
+					`${eventId} [${statusText}]`,
+					valueText ||
+						(references.length > 0
+							? `refs=${references.map(String).join(", ")}`
+							: ""),
+					ghostName,
+				);
+			} else if (valueText.trim().length > 0) {
+				recordScriptLog(
+					"shiori",
+					`${eventId} [${statusText}]`,
+					valueText,
+					ghostName,
+				);
+			}
 			return parsed;
 		} catch (err) {
 			console.warn(`⚠️ SHIORIイベント送信失敗 (${eventId}):`, err);

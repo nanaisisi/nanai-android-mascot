@@ -38,7 +38,7 @@ Nanai Android Mascot プロジェクトにおける開発ドキュメント、�
 
 1. **仕様追加・修正時**:
    1. ソースコード (`../../../src-tauri`、`crates/nanai-core`、または `ui/ts/`) を実装・修正し、仕様項目の正式タイトル（例: `// [font.name,フォント名]: ...`）をコードコメントに 1 回以上付記する。
-   2. 対応する Vitest 単体テスト (`tests/balloon-descript.test.ts` 等の `tests/*.test.ts`) を作成・更新し、`npx vitest run` を実行して全件 PASS を確認する。
+   2. 対応する Vitest 単体テスト (`tests/balloon/balloon-descript/balloon-descript.test.ts` 等の `tests/**/*.test.ts`) を作成・更新し、`npx vitest run` を実行して全件 PASS を確認する。
    3. 対応する個別の仕様ファイル (`docs/spec/ukadoc-spec/.../*.md`) の「対応状況」「突合結果」「実装箇所」を更新する。
    4. インデックスファイル (`index.md` / `SUMMARY.md`) の該当行を個別ファイルおよびソースコードコメントと一致するように更新する。
 

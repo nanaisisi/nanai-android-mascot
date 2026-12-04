@@ -2,7 +2,7 @@
 
 - **規格**: [sakura.name.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/sakura.name.md)
 - **検索語**: sakura.name
-- **対応状況**: ⚠️ 一部対応
+- **対応状況**: ✅ 実装済
 
 ## 突合結果
 
@@ -11,8 +11,8 @@
 ## 実装箇所
 
 - `crates/nanai-core/src/descript_parser/types.rs:56` `/// 桜側キャラクター名 (`sakura.name`)`
-- `src-tauri/src/commands/install/archive/mod.rs:118` `for key in ["name", "sakura.name"] {`
+- `src-tauri/src/commands/install/archive/mod.rs:254` `for key in ["name", "sakura.name"] {`
+- `tests/ui/verification-suite.test.ts:43` `const displayName = props.name ?? props["sakura.name"] ?? "";`
 - `crates/nanai-core/src/descript_parser/types.rs:58` `self.get("sakura.name")`
-- `src-tauri/src/commands/install/archive/mod.rs:180` `// Case-insensitive match on sakura.name`
-- `crates/ui/src/descript/tests.rs:54` `sakura.name,Sakura\n\`
-- `src-tauri/src/commands/install/archive/postprocess.rs:117` `.and_then(|m| m.get("sakura.name").cloned());`
+- `src-tauri/src/commands/install/archive/mod.rs:316` `// Case-insensitive match on sakura.name`
+- `tests/ui/verification-suite.test.ts:46` `"mock_nanai: name or sakura.name should be present",`

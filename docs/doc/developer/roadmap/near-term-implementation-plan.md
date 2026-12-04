@@ -12,7 +12,7 @@
   - [x] 起動時自動チェック・設定画面・サブメニュー・コマンドパレット・進捗ダイアログ実装（[updater.ts](../../../../ui/ts/core/app/updater.ts)）
   - [x] `release.yml` への `.sig` / `latest.json` 生成組み込み（[release.yml](../../../../.github/workflows/release.yml)）
   - [x] ローカルで `cargo tauri signer generate` を実行し、公開鍵（`TAURI_UPDATER_PUBKEY`）と秘密鍵（`TAURI_SIGNING_PRIVATE_KEY`）を GitHub Secrets / Variables へ登録する
-  - [ ] テストタグ（Pre-release または検証タグ）で `release.yml` の `.sig` / `latest.json` 生成を確認する
+  - [x] テストタグ（Pre-release または検証タグ）で `release.yml` の `.sig` / `latest.json` 生成を確認する（`v0.1.0` リリースにて生成を確認済み）
 
 ---
 
@@ -25,7 +25,7 @@
   - [x] 設定画面「フォルダ」タブおよび `get_user_data_root` / `set_user_data_root` 実装（[config.rs](../../../../src-tauri/src/commands/config.rs), [settings-templates.ts](../../../../ui/ts/ui/templates/settings-templates.ts)）
   - [x] ゴースト／バルーンのインストール・更新・アンインストール経路で残存している直書きパスやクロスドライブ移動エッジケース（移動先既存時のマージ・ロールバック等）を点検する
   - [ ] ポータブルモード（`.portable` / `userData/` 同階層配置）と通常版の切り替え動作を Windows 実機で確認する
-  - [ ] （検討事項確定後）[windows-install-and-data-directory-study.md](../../proposals/studies/windows-install-and-data-directory-study.md) の配置方針を確定し、必要なら NSIS の既定インストール先・保護ルールを `tauri.conf.json` へ反映する
+  - [x] （検討事項確定後）[windows-install-and-data-directory-study.md](../../proposals/studies/windows-install-and-data-directory-study.md) の配置方針を確定し、必要なら NSIS の既定インストール先・保護ルールを `tauri.conf.json` へ反映する（本体・データ分離型を採用し、`tauri.conf.json` に `installMode: "currentUser"` を明記・`install.ps1` の既定展開先を `Programs\nam` へ統一）
 
 ---
 
@@ -42,9 +42,9 @@
 
 - **目的**: 外部審査なしで Windows ユーザー向けに CLI 導入・更新導線を提供する。
 - **主な作業**:
-  - [ ] `scoop-bucket` トピック付きの専用 GitHub リポジトリを作成する
-  - [ ] ポータブル ZIP（`*-windows-x86_64-portable.zip`）および `SHA256SUMS.txt` を参照するマニフェスト（`autoupdate`・`persist`・`"bin"` エイリアス定義）を配置する
-  - [ ] `scoop bucket add` / `scoop install` / `scoop update` の動作を確認する
+  - [x] `scoop-bucket` トピック付きの専用 GitHub リポジトリを作成する（`nanaisisi/nanai-android-mascot-scoop-bucket` を作成済み）
+  - [x] ポータブル ZIP（`*-windows-x86_64-portable.zip`）および `SHA256SUMS.txt` を参照するマニフェスト（`autoupdate`・`persist`・`"bin"` エイリアス定義）を配置する（`bucket/nanai-android-mascot.json` 配置済み。あわせて [release.yml](../../../../.github/workflows/release.yml) のポータブル ZIP 梱包対象を `nam.exe` へ修正済み）
+  - [ ] `scoop bucket add` / `scoop install` / `scoop update` の動作を確認する（`scoop bucket add` / `scoop info` は確認済み。`v0.1.1` ポータブル ZIP に `nam.exe` が未同梱のため、`scoop install` / `scoop update` の実動作確認は次回リリース以降に実施）
 
 ---
 

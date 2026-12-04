@@ -34,7 +34,15 @@ globalThis.localStorage = {
 	setItem: () => {},
 } satisfies Storage;
 
-const { settingsMethods } = await import("../../../ui/ts/core/app-settings.js");
+const {
+	getAllProfileStateKeys,
+	getProfileSetting,
+	getProfileState,
+	removeProfileState,
+	setProfileSetting,
+	setProfileState,
+	settingsMethods,
+} = await import("../../../ui/ts/core/app-settings.js");
 
 test("settingsMethods coverage for loadSettings, applySettings, showBalloon, hideBalloon, and timers", async () => {
 	const mockApp = {
@@ -259,5 +267,176 @@ test("showBalloon hides and clears balloon when message is empty or whitespace-o
 		],
 	);
 
+	delete globalThis.__TAURI_INTERNALS__;
+});
+
+test("settingsMethods.syncSettingsFromProfileBackend merges common settings, current OS overrides, and hydrates in-memory store without touching localStorage", async () => {
+	const invoked: Array<{ cmd: string; args: Record<string, unknown> }> = [];
+	globalThis.__TAURI_INTERNALS__ = {
+		invoke: async (cmd: string, args: Record<string, unknown> = {}) => {
+			invoked.push({ cmd, args });
+			if (cmd === "get_active_config_profile") {
+				return {
+					slot_name: "work",
+					settings: { shellScale: "125", balloonScale: "90" },
+					state: {
+						balloonTheme: "nam",
+						recentGhosts: ["mock_nanai"],
+						balloonOffsets: { nanai_balloon_offset: { x: 10, y: 20 } },
+					},
+					os_specific: {
+						desktop: { alwaysOnTop: false },
+						android: { androidOverlayUnified: true },
+					},
+				};
+			}
+			return null;
+		},
+	};
+
+	const prevStorage = globalThis.localStorage;
+	const store = new Map<string, string>();
+	globalThis.localStorage = {
+		get length() {
+			return store.size;
+		},
+		clear: () => store.clear(),
+		key: (idx: number) => Array.from(store.keys())[idx] ?? null,
+		removeItem: (k: string) => {
+			store.delete(k);
+		},
+		getItem: (k: string) => store.get(k) ?? null,
+		setItem: (k: string, v: string) => {
+			store.set(k, v);
+		},
+	} satisfies Storage;
+
+	const mockApp = {
+		settings: { darkMode: false } as Record<string, unknown>,
+		elements: {},
+		...settingsMethods,
+	};
+
+	await mockApp.syncSettingsFromProfileBackend();
+
+	assert.equal(mockApp.settings.shellScale, "125");
+	assert.equal(mockApp.settings.alwaysOnTop, false);
+	assert.equal(mockApp.settings.androidOverlayUnified, undefined);
+	assert.equal(getProfileSetting("shellScale"), "125");
+	assert.equal(getProfileState("nanai_balloon_theme"), "nam");
+	assert.equal(
+		getProfileState("nanai_recent_ghosts"),
+		JSON.stringify(["mock_nanai"]),
+	);
+	assert.equal(
+		getProfileState("nanai_balloon_offset"),
+		JSON.stringify({ x: 10, y: 20 }),
+	);
+	assert.equal(store.size, 0);
+	assert.ok(invoked.some((i) => i.cmd === "get_active_config_profile"));
+
+	globalThis.localStorage = prevStorage;
+	delete globalThis.__TAURI_INTERNALS__;
+});
+
+test("settingsMethods.setupProfileAutoFlush flushes in-memory state to backend on visibility hidden", async () => {
+	const invoked: Array<{ cmd: string; args: Record<string, unknown> }> = [];
+	globalThis.__TAURI_INTERNALS__ = {
+		invoke: async (cmd: string, args: Record<string, unknown> = {}) => {
+			invoked.push({ cmd, args });
+			return null;
+		},
+	};
+
+	setProfileState("nanai_balloon_theme", "nam_vertical");
+	setProfileState("nanai_balloon_offset", JSON.stringify({ x: -20, y: 30 }));
+
+	mockDocument.visibilityState = "hidden";
+	const mockApp = {
+		settings: { shellScale: "110", alwaysOnTop: true } as Record<
+			string,
+			unknown
+		>,
+		elements: {},
+		...settingsMethods,
+	};
+
+	mockApp.setupProfileAutoFlush();
+	mockDocument._listeners?.visibilitychange?.();
+	await new Promise((r) => setTimeout(r, 10));
+
+	const saveCall = invoked.find((i) => i.cmd === "save_active_config_profile");
+	assert.ok(saveCall);
+	assert.deepEqual(saveCall.args.settings, { shellScale: "110" });
+	assert.deepEqual(
+		(saveCall.args.state as Record<string, unknown>).balloonTheme,
+		"nam_vertical",
+	);
+
+	mockDocument.visibilityState = "visible";
+	delete globalThis.__TAURI_INTERNALS__;
+});
+
+test("profile state/setting helpers use backend debounce in Tauri mode and localStorage fallback in non-Tauri mode", async () => {
+	const prevStorage = globalThis.localStorage;
+	const store = new Map<string, string>();
+	globalThis.localStorage = {
+		get length() {
+			return store.size;
+		},
+		clear: () => store.clear(),
+		key: (idx: number) => Array.from(store.keys())[idx] ?? null,
+		removeItem: (k: string) => {
+			store.delete(k);
+		},
+		getItem: (k: string) => store.get(k) ?? null,
+		setItem: (k: string, v: string) => {
+			store.set(k, v);
+		},
+	} satisfies Storage;
+
+	// Non-Tauri fallback
+	delete globalThis.__TAURI_INTERNALS__;
+	setProfileState("nanai_test_key", "web-val");
+	assert.equal(getProfileState("nanai_test_key"), "web-val");
+	assert.equal(store.get("nanai_test_key"), "web-val");
+	assert.ok(getAllProfileStateKeys().includes("nanai_test_key"));
+	removeProfileState("nanai_test_key");
+	assert.equal(getProfileState("nanai_test_key"), null);
+	assert.equal(store.has("nanai_test_key"), false);
+
+	setProfileSetting("uiLanguage", "ja");
+	assert.equal(getProfileSetting("uiLanguage"), "ja");
+	assert.ok(store.get("nanai-android-mascot-settings")?.includes('"ja"'));
+
+	// Tauri mode: does not touch localStorage, flushes via debounce
+	store.clear();
+	const invoked: Array<{ cmd: string; args: Record<string, unknown> }> = [];
+	globalThis.__TAURI_INTERNALS__ = {
+		invoke: async (cmd: string, args: Record<string, unknown> = {}) => {
+			invoked.push({ cmd, args });
+			return null;
+		},
+	};
+
+	setProfileSetting("shellScale", "150");
+	setProfileState("nanai_balloon_theme", "nam_tauri");
+	assert.equal(store.size, 0);
+	assert.equal(getProfileSetting("shellScale"), "150");
+	assert.equal(getProfileState("nanai_balloon_theme"), "nam_tauri");
+
+	await new Promise((r) => setTimeout(r, 200));
+	const saveCall = invoked.find((i) => i.cmd === "save_active_config_profile");
+	assert.ok(saveCall);
+	assert.equal(
+		(saveCall.args.settings as Record<string, unknown>).shellScale,
+		"150",
+	);
+	assert.equal(
+		(saveCall.args.state as Record<string, unknown>).balloonTheme,
+		"nam_tauri",
+	);
+
+	globalThis.localStorage = prevStorage;
 	delete globalThis.__TAURI_INTERNALS__;
 });

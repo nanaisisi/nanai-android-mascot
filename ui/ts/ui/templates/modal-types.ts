@@ -21,9 +21,12 @@ export interface AppModalTarget {
 		[key: string]: unknown;
 	} | null;
 	setBalloonTheme?: (theme: string) => void;
+	saveSettings?: () => void;
+	syncSettingsFromProfileBackend?: () => Promise<void>;
 	applySettings?: () => void;
 	showBalloon?: (text: string) => void;
 	hideBalloon?: () => void;
+	playSakuraScript?: (script: string) => void;
 }
 
 export interface ModalManagerHost {

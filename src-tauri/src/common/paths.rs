@@ -519,7 +519,7 @@ mod tests {
 
     #[test]
     fn test_expand_app_data_roots() {
-        let base = Path::new("/data/user/0/com.nanai_android_mascot.app");
+        let base = Path::new("/data/user/0/com.nanai_android_mascot.mascot");
         assert_eq!(
             expand_app_data_roots(base),
             vec![base.to_path_buf(), base.join("files")]

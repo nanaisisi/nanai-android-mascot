@@ -1,4 +1,5 @@
 import { fetchBalloonPolicy } from "../core/actions/balloon-recommend-guard.js";
+import { getProfileState, setProfileState } from "../core/app-settings.js";
 import { AppConfig } from "../core/config.js";
 import {
 	type GhostAssets,
@@ -154,15 +155,12 @@ export class GhostController {
 				activeGhostName = active?.name || null;
 			}
 
+			const lastGhostRaw = getProfileState(AppConfig.storageKeys.lastGhost);
 			const targetGhostName =
 				this.app.initialGhostName ||
 				activeGhostName ||
 				AppConfig.state?.last_ghost ||
-				(localStorage.getItem(AppConfig.storageKeys.lastGhost)
-					? JSON.parse(
-							localStorage.getItem(AppConfig.storageKeys.lastGhost) || "{}",
-						)?.name
-					: null);
+				(lastGhostRaw ? JSON.parse(lastGhostRaw)?.name : null);
 
 			if (targetGhostName) {
 				const found = this.ghosts.find((g) => g.name === targetGhostName);
@@ -264,7 +262,7 @@ export class GhostController {
 		);
 
 		try {
-			localStorage.setItem(
+			setProfileState(
 				AppConfig.storageKeys.lastGhost,
 				JSON.stringify({ name: ghost.name }),
 			);
@@ -391,7 +389,7 @@ export class GhostController {
 					}
 				}
 			}
-			const current = localStorage.getItem("nanai_balloon_theme");
+			const current = getProfileState("nanai_balloon_theme");
 			if (current) {
 				this.shellBalloonHistory.set(`${ghostName}/${prevShell}`, current);
 				void setAppCacheValue(

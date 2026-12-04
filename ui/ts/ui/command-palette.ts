@@ -3,6 +3,7 @@
  * @brief コマンドパレット UI モジュール (ネイティブ <dialog> + IME-safe キーボード操作)
  */
 
+import { getProfileSetting } from "../core/app-settings.js";
 import { registerCommandPaletteHandler } from "../core/events/ui-bridge.js";
 import { invoke, isTauriAvailable } from "../core/tauri-helper.js";
 import { t } from "../i18n/index.js";
@@ -309,19 +310,11 @@ function resolveDevMode(context?: CommandPaletteContext): boolean {
 	if (typeof settingsDev === "boolean") {
 		return settingsDev;
 	}
-	try {
-		const saved = localStorage.getItem("nanai-android-mascot-settings");
-		if (saved) {
-			const parsed = JSON.parse(saved) as Record<string, unknown>;
-			if (typeof parsed.developerModeEnabled === "boolean") {
-				return parsed.developerModeEnabled;
-			}
-			if (typeof parsed.devModeEnabled === "boolean") {
-				return parsed.devModeEnabled;
-			}
-		}
-	} catch {
-		// localStorage アクセス不可時はフォールバック
+	const savedDev =
+		getProfileSetting<boolean>("developerModeEnabled") ??
+		getProfileSetting<boolean>("devModeEnabled");
+	if (typeof savedDev === "boolean") {
+		return savedDev;
 	}
 	return isTauriAvailable();
 }

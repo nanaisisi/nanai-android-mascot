@@ -158,11 +158,11 @@ export class AndroidBridge {
 	}
 
 	get _backHandlers() {
-		return this._backButtonManager._backHandlers;
+		return this._backButtonManager.getHandlers();
 	}
 
 	set _backHandlers(val) {
-		this._backButtonManager._backHandlers = val;
+		this._backButtonManager.setHandlers(val);
 	}
 
 	get _overlayTransparency() {
@@ -170,7 +170,7 @@ export class AndroidBridge {
 	}
 
 	set _overlayTransparency(val) {
-		this._overlayManager._overlayTransparency = val;
+		this._overlayManager.setOverlayTransparencyValue(val);
 	}
 
 	get _isClickThrough() {
@@ -178,7 +178,7 @@ export class AndroidBridge {
 	}
 
 	set _isClickThrough(val) {
-		this._overlayManager._isClickThrough = val;
+		this._overlayManager.setClickThroughValue(val);
 	}
 
 	get _isForegroundServiceActive() {
@@ -186,7 +186,7 @@ export class AndroidBridge {
 	}
 
 	set _isForegroundServiceActive(val) {
-		this._overlayManager._isForegroundServiceActive = val;
+		this._overlayManager.setForegroundServiceActiveValue(val);
 	}
 
 	get _isOverlayEnabled() {
@@ -194,7 +194,7 @@ export class AndroidBridge {
 	}
 
 	set _isOverlayEnabled(val) {
-		this._overlayManager._isOverlayEnabled = val;
+		this._overlayManager.setOverlayEnabledValue(val);
 	}
 
 	setGestureRecognizer(

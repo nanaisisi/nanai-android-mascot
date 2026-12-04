@@ -3,12 +3,13 @@
  * @file ghost-surface.js
  * @brief サーフィスおよびキャラクター表示メソッド (GhostController mixin)
  */
-import { applyBalloonImageDimensions } from "../core/actions/balloon-theme/balloon-theme-apply.js";
+
 import {
 	applyAnimatedElementsCursor,
 	type CursorAssetData,
 	stopAnimatedCursor,
-} from "../core/app/cursor-animator.js";
+} from "../core/actions/balloon-descript/cursor-animator.js";
+import { applyBalloonImageDimensions } from "../core/actions/balloon-theme/balloon-theme-apply.js";
 import { applyCharacterScaleToDom } from "../core/app-settings.js";
 import { AppConfig } from "../core/config.js";
 import { requestBalloonContextMenu } from "../core/events/ui-bridge.js";

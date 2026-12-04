@@ -1,4 +1,3 @@
-import { applyI18nToDom } from "../../i18n/index.js";
 import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
 import { applyI18nToDom } from "../../i18n/index.js";
 import type {

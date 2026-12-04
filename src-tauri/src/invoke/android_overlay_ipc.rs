@@ -651,7 +651,7 @@ fn notify_overlay_ipc_result(req_id: &str, ok: bool, payload_json: &str) {
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_nanai_1android_1mascot_app_NanaiForegroundService_nativeOverlayInvoke<
+pub extern "system" fn Java_com_nanai_1android_1mascot_mascot_NanaiForegroundService_nativeOverlayInvoke<
     'local,
 >(
     mut unowned_env: jni::EnvUnowned<'local>,
@@ -697,7 +697,7 @@ pub extern "system" fn Java_com_nanai_1android_1mascot_app_NanaiForegroundServic
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_nanai_1android_1mascot_app_NanaiForegroundService_nativeOverlayLoadAsset<
+pub extern "system" fn Java_com_nanai_1android_1mascot_mascot_NanaiForegroundService_nativeOverlayLoadAsset<
     'local,
 >(
     mut unowned_env: jni::EnvUnowned<'local>,

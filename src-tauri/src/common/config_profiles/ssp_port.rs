@@ -1,3 +1,8 @@
+//! SSP との設定転送互換性（共通項目の持ち運び・変換支援）モジュール
+//!
+//! `SSP.exe` 本体の内部設定ファイルをそのまま代替するものではなく、
+//! 共通概念を持つ設定項目をテキスト形式（`setting/*.txt`）で相互転送・変換するための補助機能を提供する。
+
 use crate::common::config_profiles::profiles::{
     ConfigProfileData, ImportProfileResult, load_or_init_profile, profile_dir_for,
     read_active_slot_name, sanitize_slot_name, save_profile_to_dir,
@@ -7,7 +12,7 @@ use nanai_vfs::open_shift_jis_file;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ExportSspResult {
@@ -15,6 +20,208 @@ pub struct ExportSspResult {
     pub exported_files: Vec<String>,
     pub exported_keys: usize,
 }
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum OutputFile {
+    General,
+    Ghost,
+    Ssp,
+}
+
+impl OutputFile {
+    fn file_name(self) -> &'static str {
+        match self {
+            Self::General => "general.txt",
+            Self::Ghost => "ghost.txt",
+            Self::Ssp => "ssp.txt",
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+enum TargetSection {
+    Settings,
+    State,
+}
+
+#[derive(Clone, Copy)]
+enum ValueKind {
+    String,
+    Integer,
+    Boolean,
+}
+
+struct KeyMapping {
+    ssp_aliases: &'static [&'static str],
+    export_key: &'static str,
+    output_file: OutputFile,
+    section: TargetSection,
+    target_key: &'static str,
+    kind: ValueKind,
+}
+
+const KEY_MAPPINGS: &[KeyMapping] = &[
+    KeyMapping {
+        ssp_aliases: &["last_ghost", "lastghost", "ghost"],
+        export_key: "last_ghost",
+        output_file: OutputFile::Ghost,
+        section: TargetSection::State,
+        target_key: "last_ghost",
+        kind: ValueKind::String,
+    },
+    KeyMapping {
+        ssp_aliases: &["last_shell", "shell"],
+        export_key: "last_shell",
+        output_file: OutputFile::Ghost,
+        section: TargetSection::State,
+        target_key: "last_shell",
+        kind: ValueKind::String,
+    },
+    KeyMapping {
+        ssp_aliases: &["balloon_theme", "balloontheme", "balloon"],
+        export_key: "balloon_theme",
+        output_file: OutputFile::Ghost,
+        section: TargetSection::Settings,
+        target_key: "balloonTheme",
+        kind: ValueKind::String,
+    },
+    KeyMapping {
+        ssp_aliases: &["shell_scale", "shellscale", "magnify"],
+        export_key: "shell_scale",
+        output_file: OutputFile::Ghost,
+        section: TargetSection::Settings,
+        target_key: "shellScale",
+        kind: ValueKind::Integer,
+    },
+    KeyMapping {
+        ssp_aliases: &["balloon_scale", "balloonscale"],
+        export_key: "balloon_scale",
+        output_file: OutputFile::Ghost,
+        section: TargetSection::Settings,
+        target_key: "balloonScale",
+        kind: ValueKind::Integer,
+    },
+    KeyMapping {
+        ssp_aliases: &["proxy", "http_proxy"],
+        export_key: "proxy",
+        output_file: OutputFile::Ssp,
+        section: TargetSection::Settings,
+        target_key: "proxyUrl",
+        kind: ValueKind::String,
+    },
+    KeyMapping {
+        ssp_aliases: &["username", "user_name"],
+        export_key: "user_name",
+        output_file: OutputFile::General,
+        section: TargetSection::Settings,
+        target_key: "userName",
+        kind: ValueKind::String,
+    },
+    KeyMapping {
+        ssp_aliases: &["nickname", "user_nickname"],
+        export_key: "user_nickname",
+        output_file: OutputFile::General,
+        section: TargetSection::Settings,
+        target_key: "userNickname",
+        kind: ValueKind::String,
+    },
+    KeyMapping {
+        ssp_aliases: &["birthday", "user_birthday"],
+        export_key: "user_birthday",
+        output_file: OutputFile::General,
+        section: TargetSection::Settings,
+        target_key: "userBirthday",
+        kind: ValueKind::String,
+    },
+    KeyMapping {
+        ssp_aliases: &["sex", "gender", "user_gender"],
+        export_key: "user_gender",
+        output_file: OutputFile::General,
+        section: TargetSection::Settings,
+        target_key: "userGender",
+        kind: ValueKind::String,
+    },
+    KeyMapping {
+        ssp_aliases: &["fmo_name", "fmoname"],
+        export_key: "fmo_name",
+        output_file: OutputFile::Ssp,
+        section: TargetSection::Settings,
+        target_key: "fmoNameInput",
+        kind: ValueKind::String,
+    },
+    KeyMapping {
+        ssp_aliases: &["readme_charset", "default_readme_charset"],
+        export_key: "default_readme_charset",
+        output_file: OutputFile::General,
+        section: TargetSection::Settings,
+        target_key: "defaultReadmeCharset",
+        kind: ValueKind::String,
+    },
+    KeyMapping {
+        ssp_aliases: &["always_utf8", "always_utf8_charset"],
+        export_key: "always_utf8_charset",
+        output_file: OutputFile::General,
+        section: TargetSection::Settings,
+        target_key: "alwaysUtf8Charset",
+        kind: ValueKind::Boolean,
+    },
+    KeyMapping {
+        ssp_aliases: &["hide_missing_surface"],
+        export_key: "hide_missing_surface",
+        output_file: OutputFile::Ghost,
+        section: TargetSection::Settings,
+        target_key: "hideMissingSurface",
+        kind: ValueKind::Boolean,
+    },
+    KeyMapping {
+        ssp_aliases: &["fake_materia_mutex"],
+        export_key: "fake_materia_mutex",
+        output_file: OutputFile::Ssp,
+        section: TargetSection::Settings,
+        target_key: "fakeMateriaMutex",
+        kind: ValueKind::Boolean,
+    },
+    KeyMapping {
+        ssp_aliases: &["suppress_vanish"],
+        export_key: "suppress_vanish",
+        output_file: OutputFile::Ghost,
+        section: TargetSection::Settings,
+        target_key: "suppressVanish",
+        kind: ValueKind::Boolean,
+    },
+    KeyMapping {
+        ssp_aliases: &["unlock_multiple_instance"],
+        export_key: "unlock_multiple_instance",
+        output_file: OutputFile::Ssp,
+        section: TargetSection::Settings,
+        target_key: "unlockMultipleInstance",
+        kind: ValueKind::Boolean,
+    },
+    KeyMapping {
+        ssp_aliases: &["keep_old_update_files"],
+        export_key: "keep_old_update_files",
+        output_file: OutputFile::Ssp,
+        section: TargetSection::Settings,
+        target_key: "keepOldUpdateFiles",
+        kind: ValueKind::Boolean,
+    },
+    KeyMapping {
+        ssp_aliases: &["ignore_readonly_files"],
+        export_key: "ignore_readonly_files",
+        output_file: OutputFile::Ssp,
+        section: TargetSection::Settings,
+        target_key: "ignoreReadonlyFiles",
+        kind: ValueKind::Boolean,
+    },
+    KeyMapping {
+        ssp_aliases: &["notify_warning_error"],
+        export_key: "notify_warning_error",
+        output_file: OutputFile::Ssp,
+        section: TargetSection::Settings,
+        target_key: "notifyWarningError",
+        kind: ValueKind::Boolean,
+    },
+];
 
 fn read_text_auto(path: &Path) -> Result<String, String> {
     if let Ok(content) = fs::read_to_string(path) {
@@ -42,6 +249,98 @@ fn parse_ssp_kv_lines(content: &str) -> BTreeMap<String, String> {
     map
 }
 
+fn parse_bool_str(raw: &str) -> Option<bool> {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "1" | "true" | "yes" | "on" => Some(true),
+        "0" | "false" | "no" | "off" => Some(false),
+        _ => None,
+    }
+}
+
+fn convert_value(raw: &str, kind: ValueKind) -> Option<serde_json::Value> {
+    match kind {
+        ValueKind::String => Some(serde_json::json!(raw)),
+        ValueKind::Integer => raw.parse::<i64>().ok().map(|n| serde_json::json!(n)),
+        ValueKind::Boolean => parse_bool_str(raw).map(|b| serde_json::json!(b)),
+    }
+}
+
+fn collect_ssp_candidate_files(ssp_dir: &Path) -> Vec<PathBuf> {
+    let mut files = Vec::new();
+    let priority = [
+        ssp_dir.join("setting").join("nam_export_ssp.txt"),
+        ssp_dir.join("setting").join("ssp.txt"),
+        ssp_dir.join("setting").join("ghost.txt"),
+        ssp_dir.join("setting").join("folder.txt"),
+        ssp_dir.join("setting").join("general.txt"),
+        ssp_dir.join("ssp.txt"),
+    ];
+    for p in priority {
+        if p.is_file() && !files.contains(&p) {
+            files.push(p);
+        }
+    }
+    if let Ok(entries) = fs::read_dir(ssp_dir.join("setting")) {
+        let mut extra: Vec<PathBuf> = entries
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| {
+                p.is_file()
+                    && p.extension()
+                        .and_then(|ext| ext.to_str())
+                        .is_some_and(|ext| ext.eq_ignore_ascii_case("txt"))
+            })
+            .collect();
+        extra.sort();
+        for p in extra {
+            if !files.contains(&p) {
+                files.push(p);
+            }
+        }
+    }
+    files
+}
+
+fn merge_and_write_ssp_file(
+    target_path: &Path,
+    updates: &[(&'static str, String)],
+) -> Result<(), String> {
+    let mut preserved_lines = Vec::new();
+    let update_keys: Vec<&str> = updates.iter().map(|(k, _)| *k).collect();
+
+    if target_path.is_file() {
+        let bak_path = PathBuf::from(format!("{}.bak", target_path.display()));
+        if !bak_path.exists() {
+            let _ = fs::copy(target_path, &bak_path);
+        }
+        if let Ok(existing) = read_text_auto(target_path) {
+            for line in existing.lines() {
+                let trimmed = line.trim();
+                let key_opt = trimmed
+                    .split_once(',')
+                    .or_else(|| trimmed.split_once('='))
+                    .map(|(k, _)| k.trim().to_ascii_lowercase());
+                if let Some(k) = key_opt
+                    && update_keys.contains(&k.as_str())
+                {
+                    continue;
+                }
+                preserved_lines.push(line.to_string());
+            }
+        }
+    } else {
+        preserved_lines
+            .push("# Exported from Nanai Android Mascot (SSP-compatible text mapping)".to_string());
+    }
+
+    for (k, v) in updates {
+        preserved_lines.push(format!("{k},{v}"));
+    }
+
+    fs::write(target_path, preserved_lines.join("\n") + "\n")
+        .map_err(|e| format!("Failed to write {}: {e}", target_path.display()))
+}
+
 pub fn import_ssp_dir_to_slot(
     data_root: &Path,
     ssp_dir: &Path,
@@ -55,64 +354,37 @@ pub fn import_ssp_dir_to_slot(
     }
     let valid_slot = sanitize_slot_name(target_slot_name)?;
     let mut data = ConfigProfileData::default();
+    let mut source_files = Vec::new();
     let mut warnings = Vec::new();
     let mut imported_count = 0usize;
 
-    let candidates = [
-        ssp_dir.join("setting").join("nam_export_ssp.txt"),
-        ssp_dir.join("setting").join("ssp.txt"),
-        ssp_dir.join("setting").join("ghost.txt"),
-        ssp_dir.join("setting").join("folder.txt"),
-        ssp_dir.join("ssp.txt"),
-    ];
-
-    for candidate in &candidates {
-        if !candidate.is_file() {
-            continue;
-        }
-        let Ok(content) = read_text_auto(candidate) else {
+    for candidate in collect_ssp_candidate_files(ssp_dir) {
+        let Ok(content) = read_text_auto(&candidate) else {
             warnings.push(format!("Could not decode {}", candidate.display()));
             continue;
         };
+        let mut matched_in_file = false;
         let kv = parse_ssp_kv_lines(&content);
         for (k, v) in kv {
-            match k.as_str() {
-                "last_ghost" | "lastghost" | "ghost" => {
-                    data.state
-                        .insert("last_ghost".to_string(), serde_json::json!(v));
-                    imported_count += 1;
-                }
-                "last_shell" | "shell" => {
-                    data.state
-                        .insert("last_shell".to_string(), serde_json::json!(v));
-                    imported_count += 1;
-                }
-                "balloon" | "balloon_theme" | "balloontheme" => {
-                    data.settings
-                        .insert("balloonTheme".to_string(), serde_json::json!(v));
-                    imported_count += 1;
-                }
-                "shell_scale" | "shellscale" | "magnify" => {
-                    if let Ok(num) = v.parse::<u32>() {
-                        data.settings
-                            .insert("shellScale".to_string(), serde_json::json!(num));
-                        imported_count += 1;
-                    }
-                }
-                "balloon_scale" | "balloonscale" => {
-                    if let Ok(num) = v.parse::<u32>() {
-                        data.settings
-                            .insert("balloonScale".to_string(), serde_json::json!(num));
-                        imported_count += 1;
-                    }
-                }
-                "proxy" | "http_proxy" => {
-                    data.settings
-                        .insert("proxyUrl".to_string(), serde_json::json!(v));
-                    imported_count += 1;
-                }
-                _ => {}
-            }
+            let Some(mapping) = KEY_MAPPINGS
+                .iter()
+                .find(|m| m.ssp_aliases.contains(&k.as_str()))
+            else {
+                continue;
+            };
+            let Some(converted) = convert_value(&v, mapping.kind) else {
+                continue;
+            };
+            let target_map = match mapping.section {
+                TargetSection::Settings => &mut data.settings,
+                TargetSection::State => &mut data.state,
+            };
+            target_map.insert(mapping.target_key.to_string(), converted);
+            imported_count += 1;
+            matched_in_file = true;
+        }
+        if matched_in_file {
+            source_files.push(clean_verbatim_path(&candidate.to_string_lossy()));
         }
     }
 
@@ -129,6 +401,7 @@ pub fn import_ssp_dir_to_slot(
     Ok(ImportProfileResult {
         slot_name: valid_slot,
         migrated_from: format!("ssp-dir ({imported_count} keys)"),
+        source_files,
         warnings,
     })
 }
@@ -145,42 +418,40 @@ pub fn export_slot_to_ssp_dir(
     fs::create_dir_all(&setting_dir)
         .map_err(|e| format!("Failed to create setting directory: {e}"))?;
 
-    let mut lines = Vec::new();
-    lines.push("# Exported from Nanai Android Mascot (SSP-compatible text mapping)".to_string());
+    let mut grouped: BTreeMap<OutputFile, Vec<(&'static str, String)>> = BTreeMap::new();
     let mut exported_keys = 0usize;
 
-    if let Some(val) = data.state.get("last_ghost").and_then(|v| v.as_str()) {
-        lines.push(format!("last_ghost,{val}"));
-        exported_keys += 1;
-    }
-    if let Some(val) = data.state.get("last_shell").and_then(|v| v.as_str()) {
-        lines.push(format!("last_shell,{val}"));
-        exported_keys += 1;
-    }
-    if let Some(val) = data.settings.get("balloonTheme").and_then(|v| v.as_str()) {
-        lines.push(format!("balloon_theme,{val}"));
-        exported_keys += 1;
-    }
-    if let Some(val) = data.settings.get("shellScale") {
-        lines.push(format!("shell_scale,{val}"));
-        exported_keys += 1;
-    }
-    if let Some(val) = data.settings.get("balloonScale") {
-        lines.push(format!("balloon_scale,{val}"));
-        exported_keys += 1;
-    }
-    if let Some(val) = data.settings.get("proxyUrl").and_then(|v| v.as_str()) {
-        lines.push(format!("proxy,{val}"));
+    for mapping in KEY_MAPPINGS {
+        let source_map = match mapping.section {
+            TargetSection::Settings => &data.settings,
+            TargetSection::State => &data.state,
+        };
+        let Some(val) = source_map.get(mapping.target_key) else {
+            continue;
+        };
+        let formatted = match val {
+            serde_json::Value::String(s) if !s.is_empty() => s.clone(),
+            serde_json::Value::Number(n) => n.to_string(),
+            serde_json::Value::Bool(b) => if *b { "1" } else { "0" }.to_string(),
+            _ => continue,
+        };
+        grouped
+            .entry(mapping.output_file)
+            .or_default()
+            .push((mapping.export_key, formatted));
         exported_keys += 1;
     }
 
-    let export_file = setting_dir.join("nam_export_ssp.txt");
-    fs::write(&export_file, lines.join("\n") + "\n")
-        .map_err(|e| format!("Failed to write SSP export file: {e}"))?;
+    let mut exported_files = Vec::new();
+    for (file_kind, updates) in grouped {
+        let target_path = setting_dir.join(file_kind.file_name());
+        merge_and_write_ssp_file(&target_path, &updates)?;
+        exported_files.push(clean_verbatim_path(&target_path.to_string_lossy()));
+    }
 
     Ok(ExportSspResult {
         output_dir: clean_verbatim_path(&output_dir.to_string_lossy()),
-        exported_files: vec![clean_verbatim_path(&export_file.to_string_lossy())],
+        exported_files,
         exported_keys,
     })
 }
@@ -216,7 +487,6 @@ pub fn export_ssp_settings(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::PathBuf;
     use std::time::{SystemTime, UNIX_EPOCH};
 
     fn temp_dir(name: &str) -> PathBuf {
@@ -230,7 +500,7 @@ mod tests {
     }
 
     #[test]
-    fn ssp_export_and_import_roundtrip() {
+    fn ssp_export_and_import_roundtrip_preserves_existing_lines() {
         let root = temp_dir("ssp_roundtrip");
         let profile_dir = profile_dir_for(&root, "default");
         let mut data = ConfigProfileData::default();
@@ -240,20 +510,47 @@ mod tests {
             .insert("balloonTheme".to_string(), serde_json::json!("nam"));
         data.settings
             .insert("shellScale".to_string(), serde_json::json!(125));
+        data.settings
+            .insert("userName".to_string(), serde_json::json!("NanaiUser"));
+        data.settings
+            .insert("alwaysUtf8Charset".to_string(), serde_json::json!(true));
+        data.settings.insert(
+            "proxyUrl".to_string(),
+            serde_json::json!("http://127.0.0.1:8080"),
+        );
         save_profile_to_dir(&profile_dir, &data, false).unwrap();
 
         let ssp_dir = root.join("ssp_export");
+        fs::create_dir_all(ssp_dir.join("setting")).unwrap();
+        fs::write(
+            ssp_dir.join("setting").join("general.txt"),
+            "custom_ssp_key,keep_me\nuser_name,OldUser\n",
+        )
+        .unwrap();
+
         let exported = export_slot_to_ssp_dir(&root, "default", &ssp_dir).unwrap();
-        assert_eq!(exported.exported_keys, 3);
+        assert_eq!(exported.exported_keys, 6);
+        assert_eq!(exported.exported_files.len(), 3);
+        assert!(ssp_dir.join("setting").join("general.txt.bak").exists());
+        let general_txt = fs::read_to_string(ssp_dir.join("setting").join("general.txt")).unwrap();
+        assert!(general_txt.contains("custom_ssp_key,keep_me"));
+        assert!(general_txt.contains("user_name,NanaiUser"));
 
         let imported = import_ssp_dir_to_slot(&root, &ssp_dir, "ssp-imported").unwrap();
         assert_eq!(imported.slot_name, "ssp-imported");
+        assert_eq!(imported.source_files.len(), 3);
         assert!(imported.warnings.is_empty());
 
         let (loaded, _) = load_or_init_profile(&root, "ssp-imported").unwrap();
         assert_eq!(loaded.state.get("last_ghost").unwrap(), "mock_nanai");
         assert_eq!(loaded.settings.get("balloonTheme").unwrap(), "nam");
         assert_eq!(loaded.settings.get("shellScale").unwrap(), 125);
+        assert_eq!(loaded.settings.get("userName").unwrap(), "NanaiUser");
+        assert_eq!(loaded.settings.get("alwaysUtf8Charset").unwrap(), true);
+        assert_eq!(
+            loaded.settings.get("proxyUrl").unwrap(),
+            "http://127.0.0.1:8080"
+        );
 
         let _ = fs::remove_dir_all(&root);
     }

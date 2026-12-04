@@ -447,6 +447,19 @@ body.dark-mode .android-menu-separator {
 	color: #222;
 }
 
+.script-log-dialog label {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-bottom: 0;
+	color: #222;
+}
+
+.script-log-dialog select {
+	width: auto;
+	padding: 3px 8px;
+}
+
 .script-log-list {
 	max-height: 280px;
 	overflow: auto;
@@ -1145,6 +1158,7 @@ body.dark-mode .license-spdx {
 }
 
 body.dark-mode .script-log-dialog,
+body.dark-mode .script-log-dialog label,
 body.dark-mode .script-log-controls,
 body.dark-mode .script-log-categories,
 body.dark-mode #script-log-count {

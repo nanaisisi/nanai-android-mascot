@@ -15,31 +15,92 @@
 ## 1. 基本方針
 
 - **伺か（ukagaka）標準フォーマットの遵守**: ゴースト・シェル・バルーン・プラグイン側の定義ファイル（`descript.txt`・`surfaces.txt`・`install.txt`・`updates2.dau`・SHIORI 辞書等）は UKADOC / SSP 準拠の標準形式をそのまま使用し、独自形式へ置き換えない。
-- **SSP 側への拡張子・形式の統一検討**: 現状は NAM 独自領域に `.toml`（`config.*.toml`）・`.json`（`schedules.json` / `ui-cache.json` 等）・`.txt`（`data_root.txt`）・`localStorage` が混在しているため、SSP との相互移植性・運用互換性を高める観点から SSP 側の拡張子・配置体系（`.txt` 等）へ揃える・寄せる方向性を検討する。
+- **「自己設定ファイル形式」と「SSP 向け変換ツール」の切り分け**:
+  - **NAM 自己設定ファイル形式**: アプリ自身の内部設定・状態保存は、構造化・型安全・バージョン間移行がしやすい形式（`config.local.toml` 等）へ `localStorage` を統合し、NAM 自身の環境間移植（Windows ↔ Android / 別 PC）を完結させる。
+  - **SSP 向けインポーター／エクスポーター**: SSP との相互運用は、自己設定ファイルの形式を無理に SSP 方言へ置き換えるのではなく、**変換レイヤー（インポート／エクスポート機能）** として切り出して提供する（一部 `data_root.txt` 等や将来の共通領域の `.txt` 化余地は別枠で検討）。
 
 ---
 
-## 2. SSP との互換性向上に向けた検討事項
+## 2. 現行設定・永続化データの棚卸し
 
-- **テキストベース設定への集約（WebView `localStorage` 依存の解消）**: SSP と同様に人間が直接確認・編集・バックアップできるファイルベース管理へ統一し、別環境やポータブル運用への持ち運びを容易にする。
-- **ゴースト／シェル／バルーン単位の状態粒度**: ウィンドウ座標・バルーンオフセット・使用シェル・フォント／表示設定などの保存粒度を SSP の運用単位（ゴースト別・シェル別）に合わせ、設定項目の対応関係を明確にする。
-- **SSP 環境からの設定・フォルダ参照／インポート**: 既存の SSP フォルダ（`ghost/`・`balloon/`・追加探索パス等）を `UserDataRoot` やフォルダ設定からそのまま参照・移行しやすい構成を維持する。
-- **ゴーストディレクトリ非汚染の徹底**: ベースウェア固有の管理情報（`config.local.toml` やキャッシュ等）はゴースト／バルーンフォルダ内へ混入させず、SSP と同一のゴースト・バルーン資産を共有・コピーしても競合しない分離を保つ。
+### 2.1 ファイルベース永続化（バックエンド管理）
+
+| ファイル | 形式 | 管理箇所 | 役割 |
+| :--- | :--- | :--- | :--- |
+| `config.initial.toml` / `config.local.toml` | TOML | [config.rs](../../../../src-tauri/src/commands/config.rs) | ベースウェア基本定数・SHIORI 優先順・`[state]`（`last_ghosts` / `last_ghost` / `last_shell`） |
+| `data_root.txt` | テキスト | [paths.rs](../../../../src-tauri/src/common/paths.rs) | `app_data_dir()` 直下のカスタム `UserDataRoot` パス |
+| `schedules.json` | JSON | [calendar.rs](../../../../src-tauri/src/commands/calendar.rs) | カレンダー・スケジュールデータ |
+| `recent-files.json` | JSON | [general.rs](../../../../src-tauri/src/commands/file/general.rs) | 最近使ったファイル（`tauri-plugin-store`） |
+| `ui-cache.json` | JSON | [tauri-helper.ts](../../../../ui/ts/core/tauri-helper.ts) | UI 内部キャッシュ（`tauri-plugin-store`） |
+
+### 2.2 WebView `localStorage` 分散キー（フロントエンド管理）
+
+現状、以下の設定・状態が WebView 内部の `localStorage` に分散しており、テキストエディタでの確認や `UserDataRoot` コピーによる環境移行の対象から漏れている。
+
+| キー名 | 主な参照・保存箇所 | 内容・課題 |
+| :--- | :--- | :--- |
+| `nanai-android-mascot-settings` | [app-settings.ts](../../../../ui/ts/core/app-settings.ts), [modal-settings-handlers.ts](../../../../ui/ts/ui/modal/modal-settings-handlers.ts), [command-palette.ts](../../../../ui/ts/ui/command-palette.ts) | 設定モーダル全体の JSON（開発者モード・表示設定等） |
+| `nanai_shell_scale` / `nanai_balloon_scale` | [app-settings.ts](../../../../ui/ts/core/app-settings.ts), [submenu.ts](../../../../ui/ts/ui/menu/submenu.ts) | シェル・バルーン表示倍率（`nanai-android-mascot-settings` と二重管理） |
+| `nanai_balloon_theme` | [balloon-window.ts](../../../../ui/ts/ghost/balloon-window.ts), [balloon-theme-apply.ts](../../../../ui/ts/core/actions/balloon-theme/balloon-theme-apply.ts) | 選択中のバルーン名 |
+| `nanai_balloon_offset` / `nanai_balloon_offset_<scope>` | [balloon-drag.ts](../../../../ui/ts/surface/balloon-drag.ts) | バルーン位置オフセット |
+| `nanai_recent_ghosts` / `AppConfig.storageKeys.lastGhost` | [ghost.ts](../../../../ui/ts/ghost/ghost.ts), [app-menu.ts](../../../../ui/ts/ui/app-menu.ts) | 履歴・前回ゴースト（`config.local.toml` の `[state]` と重複） |
+| `char_bounds_<windowLabel>` | [snap.ts](../../../../ui/ts/surface/interaction/drag/snap.ts) | キャラクターウィンドウ座標・サイズ |
+| `nanai_sakura_natural_height` | [character.ts](../../../../ui/ts/surface/character.ts) | 初回フィット計算用のキャッシュ高さ |
+| 背景データ URL / 初回起動フラグ | [environment.ts](../../../../ui/ts/core/app/environment.ts), [ghost-shiori.ts](../../../../ui/ts/ghost/ghost-shiori.ts) | 背景画像・ゴースト初回起動済み記録 |
+| `nanai_cache_<key>` | [tauri-helper.ts](../../../../ui/ts/core/tauri-helper.ts) | `tauri-plugin-store` 利用不可時のフォールバック |
 
 ---
 
-## 3. 設定の相互移植性向上に向けた検討事項
+## 3. SSP との互換性向上・独自設定との分離方針
 
-- **相対識別子による保存（絶対パス・ドライブ文字の排除）**: ゴースト・シェル・バルーンの履歴やフォルダ参照は、環境依存の絶対パスではなく `UserDataRoot` 基準の相対パスまたは識別子で保持し、Windows ↔ Android 間や別ドライブ／別 PC への移行時にそのまま再利用できるようにする。
-- **共通設定と OS 固有設定の分離**: ウィンドウ表示・フォント・ネットワーク等の共通設定と、Windows 専用／Android 専用の設定をセクション単位で分離し、異なる OS へ設定を持ち込んでも未対応キーを安全に無視・既定値フォールバックできるようにする。
-- **単一設定ソース化とエクスポート／インポート**: `localStorage` に分散している UI 設定をファイルベース設定へ統合し、`UserDataRoot` ごとのバックアップや設定単体のエクスポート／インポートを容易にする。
-- **SSP ↔ NAM 間の相互変換余地**: フォルダ設定・プロキシ・直近ゴースト・基本表示設定など SSP と共通する設定項目について、将来的にインポート／エクスポート変換しやすい明確なキー構造とスキーマバージョニングを検討する。
-- **設定・永続化ファイルの拡張子・形式の SSP 側への統一**: NAM 独自の `.toml` / `.json` / `.txt` 混在を整理し、SSP 側の拡張子・配置体系（`.txt` 等）へどこまで寄せるかを判断する。
+### 3.1 「独自設定」と「将来統合・SSP 互換設定」の分離
+
+SSP は設定・状態ファイルをテキストベース（`setting/` 配下の `.txt` 等）で管理し、WebView `localStorage` のような不透明なブラウザストレージを持たない。一方、NAM には Android オーバーレイや開発者モードなど SSP に存在しない独自設定もあるため、すべてを無理に 1 形式へ押し込めるのではなく、以下の 2 層に分けて整理する。
+
+| 層 | 対象となる設定・データ | 拡張子・配置方針 | 備考 |
+| :--- | :--- | :--- | :--- |
+| **伺か標準資産** | ゴースト・シェル・バルーンの `descript.txt` / `surfaces.txt` 等 | **そのまま維持** | UKADOC / SSP 標準形式を厳守 |
+| **将来統合・SSP 互換設定層** | ゴースト／シェル／バルーン状態、フォルダ設定、プロキシ、表示倍率、オフセット等 | 将来的に `setting/` 配下の `.txt`（SSP 準拠体系）へ段階移行 | SSP との相互移植・インポート／エクスポート対象 |
+| **NAM 独自設定層** | Android オーバーレイ設定、開発者モード、UI モーダル固有トグル、ブートストラップ（`data_root.txt`）等 | NAM 固有領域（`config.local.toml` / `.txt` 等）として分離維持 | SSP 非互換・NAM 専用機能を安全に隔離 |
+| **揮発キャッシュ層** | `ui-cache.json`・`nanai_sakura_natural_height` 等 | `cache/` へ隔離（再生成可能） | バックアップ・移行対象から除外 |
+
+### 3.2 SSP 互換の具体ポイント
+
+1. **WebView `localStorage` 依存の解消**:
+   - `nanai-android-mascot-settings` 等をファイルベースへ統合し、`UserDataRoot` をコピーするだけで別 PC・ポータブル環境へ設定ごと移行できるようにする。
+   - `config.local.toml` と `localStorage` で二重管理されている `last_ghost`・`recent_ghosts`・`shellScale`・`balloonScale` を単一ソースへ一本化する。
+2. **ゴースト／シェル／バルーン単位の状態粒度**:
+   - ウィンドウ座標（`char_bounds_*`）・バルーンオフセット（`nanai_balloon_offset_*`）・使用シェル・バルーンテーマを、ウィンドウラベル単位ではなく「ゴースト識別子／シェル名／スコープ番号」単位で保持し、SSP のゴースト別設定と対応付けやすくする。
+3. **ゴーストディレクトリ非汚染の徹底**:
+   - ベースウェア固有の管理情報やキャッシュを `ghost/<name>/` 内部へ混入させず、`UserDataRoot/setting/` 側で管理することで、SSP と同一のゴースト・バルーンフォルダを共有・コピーしても競合しないようにする。
 
 ---
 
-## 4. 今後の検討タスク
+## 4. プラットフォーム間（Windows ↔ Android）相互移植性の設計
 
-1. `localStorage`（`nanai-android-mascot-settings` 等）に保存されている UI 設定の棚卸しとファイルベース設定への統合設計。
-2. SSP の設定ファイル体系（`setting/` 配下の `.txt` 等）との対応表作成および拡張子統一範囲の決定。
-3. プラットフォーム間（Windows ↔ Android）移行時の相対識別子・フォールバック仕様の確定。
+1. **相対識別子による保存（絶対パス・ドライブ文字の排除）**:
+   - 設定内のゴースト・シェル・バルーン参照や履歴には `C:\...` や `/data/...` といった絶対パスを保存せず、`UserDataRoot` 基準の相対パスまたはフォルダ名（識別子）のみを保持する。
+2. **共通設定と OS 固有設定の分離**:
+   - 表示倍率・テーマ・SHIORI 優先順・ネットワーク設定などの **共通設定** と、Windows 専用（透過・タスクバー・スナップ座標）および Android 専用（オーバーレイ権限・フォアグラウンドサービス）をセクション／ファイル単位で分離する。
+   - 異なる OS へ設定ファイルを持ち込んだ場合でも、未対応キーや OS 固有セクションは無視して既定値フォールバックで安全に起動できるようにする。
+3. **NAM 自己設定ファイルのバージョン間マイグレーション**:
+   - `localStorage`（JSON）や旧 `config.local.toml`・`schedules.json` からの統合・スキーマ更新は、自己設定形式内部の **バージョン間マイグレーション** として扱う。
+   - 各設定ファイルへ `schema_version` を持たせ、旧形式検出時は **バックアップ（例: `*.bak`）を保持したまま冪等に新バージョンへ移行** する。
+4. **ツール的 UI（自己バックアップ移植 ＆ SSP 向けインポーター／エクスポーター）**:
+   - **NAM ↔ NAM 移植（環境移行）**: `localStorage` を排したファイルベース自己設定一式（および `UserDataRoot`）をそのままエクスポート（ZIP 等）／インポート・バックアップ復元（`*.bak` ロールバック）する（Windows はファイルダイアログ、Android は SAF 経由）。
+   - **SSP ↔ NAM 変換（相互運用）**: 自己設定形式とは独立した **SSP 向けインポーター／エクスポーター** として、SSP 設定フォルダ（`setting/` 配下の `.txt` 等）と NAM 自己設定の間のマッピング変換・差分／非対応項目プレビューを提供する。
+5. **設定スロット（複数プロファイル）の保持と切り替え**:
+   - 単一の設定ファイルを直接上書きするだけでなく、`UserDataRoot/profiles/<slot_name>/`（または `settings/<slot_name>/`）のように **複数の設定スロットを保持して切り替えられる構成** を検討する（アクティブスロット名はブートストラップ設定等で管理）。
+   - **安全なインポート・移行先**: バージョン間マイグレーションや SSP からのインポート、別 PC／Android からの設定取り込み時に既存スロットを上書きせず **別スロット（例: `ssp-imported` / `android`）として取り込み**、動作確認後に切り替え・不要なら削除・元スロットへ即戻しできるようにする。
+   - **スロット単位のエクスポート／複製**: 用途別（通常用・開発検証用・端末別等）に設定を複製・書き出しでき、設定の移植とロールバックを最も安全・簡潔に行える。
+6. **クラウド保存・同期との連携余地（将来検討）**:
+   - 直接のクラウド API 連携（OAuth・競合解決・暗号化等）は実装・保守コストが高いため、まずは **設定スロットの ZIP エクスポート／インポート** と **OS 側の同期基盤活用**（Windows: OneDrive / Google Drive 同期フォルダへの `UserDataRoot` またはスロット配置、Android: SAF 経由でのクラウドドライブ入出力）で低コストに実現する。
+   - 将来的な直接連携（Google Drive / WebDAV / Git 等）を行う場合も、設定スロット単位のテキスト・自己完結構成にしておけば同期・差分マージの対象を最小化できる。
+
+---
+
+## 5. 段階的移行ロードマップ（案）
+
+1. **Step A（自己設定の単一ソース化・バージョン管理導入）**: `localStorage` 上の設定・位置・倍率キーを Rust バックエンド経由の自己設定ファイル保存へ統合し、`schema_version` と起動時自動マイグレーション（バックアップ付き）を導入する。
+2. **Step B（独自設定と互換領域の分離・スロット／相対識別子化）**: NAM 独自設定と SSP と共通概念を持つ領域の分離、相対識別子化、および複数設定スロットの保持・切り替え機構を整備する。
+3. **Step C（移植 UI・SSP 向けエクスポーター／インポーター実装）**: スロット単位のエクスポート／インポート／復元 UI と、それとは独立した **SSP 向けインポーター／エクスポーター**（`.txt` 形式変換）を実装する。

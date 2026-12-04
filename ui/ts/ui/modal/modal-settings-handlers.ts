@@ -595,6 +595,224 @@ export class ModalSettingsHandlers {
 		resetBtn?.addEventListener("click", () => {
 			void updateDataRoot(null);
 		});
+
+		this.setupProfileSlotHandlers();
+	}
+
+	setupProfileSlotHandlers() {
+		const selectEl = document.getElementById(
+			"profile-slot-select",
+		) as HTMLSelectElement | null;
+		const switchBtn = document.getElementById("switch-profile-slot-btn");
+		const restoreBtn = document.getElementById(
+			"restore-profile-backup-btn",
+		) as HTMLButtonElement | null;
+		const deleteBtn = document.getElementById(
+			"delete-profile-slot-btn",
+		) as HTMLButtonElement | null;
+		const newInput = document.getElementById(
+			"new-profile-slot-input",
+		) as HTMLInputElement | null;
+		const createBtn = document.getElementById("create-profile-slot-btn");
+		const exportZipBtn = document.getElementById("export-profile-zip-btn");
+		const importZipBtn = document.getElementById("import-profile-zip-btn");
+		const importSspBtn = document.getElementById("import-ssp-settings-btn");
+		const exportSspBtn = document.getElementById("export-ssp-settings-btn");
+		const statusEl = document.getElementById("profile-slot-status");
+
+		if (!selectEl) return;
+
+		type ProfileList = {
+			active_slot: string;
+			slots: Array<{
+				name: string;
+				schema_version: number;
+				has_backup: boolean;
+			}>;
+		};
+
+		const setStatus = (msg: string) => {
+			if (statusEl) statusEl.textContent = msg;
+		};
+
+		const refreshSlots = async () => {
+			if (!isTauriAvailable()) {
+				setStatus("(Tauri実行時のみ利用可能)");
+				return;
+			}
+			try {
+				const list = await invoke<ProfileList>("list_config_profiles");
+				selectEl.innerHTML = "";
+				for (const slot of list.slots) {
+					const opt = document.createElement("option");
+					opt.value = slot.name;
+					opt.textContent = `${slot.name}${slot.name === list.active_slot ? " (使用中)" : ""}${slot.has_backup ? " [.bak有]" : ""}`;
+					if (slot.name === list.active_slot) {
+						opt.selected = true;
+					}
+					selectEl.appendChild(opt);
+				}
+				const activeMeta = list.slots.find((s) => s.name === list.active_slot);
+				if (restoreBtn) restoreBtn.disabled = !activeMeta?.has_backup;
+				if (deleteBtn) deleteBtn.disabled = selectEl.value === "default";
+			} catch (e) {
+				setStatus(`スロット取得失敗: ${String(e)}`);
+			}
+		};
+
+		void refreshSlots();
+
+		switchBtn?.addEventListener("click", async () => {
+			const target = selectEl.value;
+			if (!target || !isTauriAvailable()) return;
+			try {
+				await invoke("switch_config_profile", { slotName: target });
+				await (
+					this.app as unknown as {
+						syncSettingsFromProfileBackend?: () => Promise<void>;
+					}
+				)?.syncSettingsFromProfileBackend?.();
+				await refreshSlots();
+				setStatus(`スロット '${target}' へ切り替えました。`);
+			} catch (e) {
+				setStatus(`切り替え失敗: ${String(e)}`);
+			}
+		});
+
+		createBtn?.addEventListener("click", async () => {
+			const name = newInput?.value?.trim();
+			if (!name || !isTauriAvailable()) {
+				setStatus("新規スロット名を入力してください。");
+				return;
+			}
+			try {
+				await invoke("create_config_profile", {
+					slotName: name,
+					copyFromActive: true,
+				});
+				if (newInput) newInput.value = "";
+				await refreshSlots();
+				setStatus(`スロット '${name}' を作成しました。`);
+			} catch (e) {
+				setStatus(`作成失敗: ${String(e)}`);
+			}
+		});
+
+		deleteBtn?.addEventListener("click", async () => {
+			const target = selectEl.value;
+			if (!target || !isTauriAvailable()) return;
+			try {
+				await invoke("delete_config_profile", { slotName: target });
+				await refreshSlots();
+				setStatus(`スロット '${target}' を削除しました。`);
+			} catch (e) {
+				setStatus(`削除失敗: ${String(e)}`);
+			}
+		});
+
+		restoreBtn?.addEventListener("click", async () => {
+			const target = selectEl.value;
+			if (!target || !isTauriAvailable()) return;
+			try {
+				await invoke("restore_config_profile_backup", { slotName: target });
+				await (
+					this.app as unknown as {
+						syncSettingsFromProfileBackend?: () => Promise<void>;
+					}
+				)?.syncSettingsFromProfileBackend?.();
+				await refreshSlots();
+				setStatus(`スロット '${target}' を .bak から復元しました。`);
+			} catch (e) {
+				setStatus(`復元失敗: ${String(e)}`);
+			}
+		});
+
+		exportZipBtn?.addEventListener("click", async () => {
+			if (!isTauriAvailable()) return;
+			try {
+				const { save } = await import("@tauri-apps/plugin-dialog");
+				const outPath = await save({
+					defaultPath: `nanai-profile-${selectEl.value || "default"}.zip`,
+					filters: [{ name: "ZIP Archive", extensions: ["zip"] }],
+				});
+				if (!outPath) return;
+				const saved = await invoke<string>("export_config_profile_zip", {
+					slotName: selectEl.value || null,
+					outputPath: outPath,
+				});
+				setStatus(`ZIP を書き出しました: ${saved}`);
+			} catch (e) {
+				setStatus(`ZIP 書き出し失敗: ${String(e)}`);
+			}
+		});
+
+		importZipBtn?.addEventListener("click", async () => {
+			if (!isTauriAvailable()) return;
+			try {
+				const { open } = await import("@tauri-apps/plugin-dialog");
+				const zipPath = await open({
+					multiple: false,
+					filters: [{ name: "ZIP Archive", extensions: ["zip"] }],
+				});
+				if (typeof zipPath !== "string") return;
+				const targetSlot = newInput?.value?.trim() || "zip-imported";
+				const res = await invoke<{ slot_name: string; warnings: string[] }>(
+					"import_config_profile_zip",
+					{ zipPath, targetSlotName: targetSlot },
+				);
+				await refreshSlots();
+				setStatus(
+					`スロット '${res.slot_name}' へ取り込みました。${res.warnings.join(" ")}`,
+				);
+			} catch (e) {
+				setStatus(`ZIP 取り込み失敗: ${String(e)}`);
+			}
+		});
+
+		importSspBtn?.addEventListener("click", async () => {
+			if (!isTauriAvailable()) return;
+			try {
+				const { open } = await import("@tauri-apps/plugin-dialog");
+				const sspDir = await open({ directory: true, multiple: false });
+				if (typeof sspDir !== "string") return;
+				const targetSlot = newInput?.value?.trim() || "ssp-imported";
+				const res = await invoke<{
+					slot_name: string;
+					migrated_from: string;
+					warnings: string[];
+				}>("import_ssp_settings", {
+					sspDirPath: sspDir,
+					targetSlotName: targetSlot,
+				});
+				await refreshSlots();
+				setStatus(
+					`SSP (${res.migrated_from}) をスロット '${res.slot_name}' へ取り込みました。${res.warnings.join(" ")}`,
+				);
+			} catch (e) {
+				setStatus(`SSP 取り込み失敗: ${String(e)}`);
+			}
+		});
+
+		exportSspBtn?.addEventListener("click", async () => {
+			if (!isTauriAvailable()) return;
+			try {
+				const { open } = await import("@tauri-apps/plugin-dialog");
+				const outDir = await open({ directory: true, multiple: false });
+				if (typeof outDir !== "string") return;
+				const res = await invoke<{ output_dir: string; exported_keys: number }>(
+					"export_ssp_settings",
+					{
+						slotName: selectEl.value || null,
+						outputDirPath: outDir,
+					},
+				);
+				setStatus(
+					`SSP 形式で ${res.exported_keys} 項目を書き出しました: ${res.output_dir}`,
+				);
+			} catch (e) {
+				setStatus(`SSP 書き出し失敗: ${String(e)}`);
+			}
+		});
 	}
 
 	setupPluginListeners() {

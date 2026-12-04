@@ -109,6 +109,31 @@ export const settingsTemplates = {
           </div>
           <div id="data-root-status" style="margin-top: 6px; min-height: 16px; color: #555;"></div>
         </fieldset>
+
+        <fieldset style="border: 1px solid #ccc; padding: 8px; margin-bottom: 8px;">
+          <legend style="font-weight: bold; color: #333;">設定スロット（プロファイル）切り替え・バックアップ</legend>
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+            <select id="profile-slot-select" style="flex: 1; padding: 3px 6px;"></select>
+            <button type="button" id="switch-profile-slot-btn" class="primary" style="padding: 3px 10px; cursor: pointer;">切り替え</button>
+            <button type="button" id="restore-profile-backup-btn" style="padding: 3px 10px; cursor: pointer;">.bak 復元</button>
+            <button type="button" id="delete-profile-slot-btn" style="padding: 3px 10px; cursor: pointer;">削除</button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <input type="text" id="new-profile-slot-input" placeholder="新規スロット名 (例: android-sync / ssp-imported)" style="flex: 1; padding: 3px 6px;" />
+            <button type="button" id="create-profile-slot-btn" style="padding: 3px 10px; cursor: pointer;">複製して作成</button>
+          </div>
+        </fieldset>
+
+        <fieldset style="border: 1px solid #ccc; padding: 8px;">
+          <legend style="font-weight: bold; color: #333;">設定の移植（ZIP / SSP 相互変換）</legend>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px;">
+            <button type="button" id="export-profile-zip-btn" style="padding: 3px 10px; cursor: pointer;">NAM 設定 ZIP エクスポート</button>
+            <button type="button" id="import-profile-zip-btn" style="padding: 3px 10px; cursor: pointer;">NAM 設定 ZIP インポート</button>
+            <button type="button" id="import-ssp-settings-btn" style="padding: 3px 10px; cursor: pointer;">SSP フォルダから取り込み</button>
+            <button type="button" id="export-ssp-settings-btn" style="padding: 3px 10px; cursor: pointer;">SSP 形式で書き出し</button>
+          </div>
+          <div id="profile-slot-status" style="min-height: 16px; color: #555;"></div>
+        </fieldset>
       </div>
 
       <!-- 開発/その他タブコンテンツ (SSP本物互換) -->

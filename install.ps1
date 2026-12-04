@@ -8,13 +8,13 @@
 .EXAMPLE
     irm https://github.com/nanaisisi/nanai-android-mascot/releases/latest/download/install.ps1 | iex
 .EXAMPLE
-    .\install.ps1 -Portable -InstallDir "$env:LOCALAPPDATA\Programs\nam"
+    .\install.ps1 -Portable -InstallDir "$env:LOCALAPPDATA\Programs\nanai-android-mascot"
 #>
 [CmdletBinding()]
 param(
     [string]$Version = $(if ($env:NAM_VERSION) { $env:NAM_VERSION } else { "latest" }),
     [switch]$Portable = $(if ($env:NAM_INSTALL_PORTABLE -eq "1") { $true } else { $false }),
-    [string]$InstallDir = $(if ($env:NAM_INSTALL_DIR) { $env:NAM_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA "Programs\nam" }),
+    [string]$InstallDir = $(if ($env:NAM_INSTALL_DIR) { $env:NAM_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA "Programs\nanai-android-mascot" }),
     [switch]$NoPath
 )
 

@@ -132,7 +132,7 @@ jobs:
           PORTABLE_DIR="$RUNNER_TEMP/portable/nanai-android-mascot-${VERSION}-windows-x86_64"
           mkdir -p "$PORTABLE_DIR/ghost" "$PORTABLE_DIR/balloon"
           FOUND_EXE=""
-          for exe_path in target/release/nam.exe src-tauri/target/release/nam.exe; do
+          for exe_path in target/release/nanai-android-mascot.exe src-tauri/target/release/nanai-android-mascot.exe; do
             if [ -f "$exe_path" ]; then
               cp "$exe_path" "$PORTABLE_DIR/"
               FOUND_EXE="$exe_path"
@@ -140,7 +140,7 @@ jobs:
             fi
           done
           if [ -z "$FOUND_EXE" ]; then
-            echo "Error: nam.exe not found in target/release or src-tauri/target/release" >&2
+            echo "Error: nanai-android-mascot.exe not found in target/release or src-tauri/target/release" >&2
             exit 1
           fi
           if [ -f target_shiori_host/i686-pc-windows-msvc/release/shiori-host32.exe ]; then

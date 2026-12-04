@@ -10,7 +10,7 @@ export const settingsTemplates = {
 
       <!-- 設定タブナビゲーション -->
       <div class="ssp-tab-bar" style="display: flex; flex-wrap: wrap; background: #e1e1e1; border-bottom: 1px solid #ccc; padding: 2px 2px 0 2px; font-size: 11px;">
-        <button type="button" class="ssp-tab-btn active" data-tab="general" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #fff; cursor: pointer;">一般</button>
+        <button type="button" class="ssp-tab-btn active" data-tab="general" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; cursor: pointer;">一般</button>
         <button type="button" class="ssp-tab-btn" data-tab="ghost1" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">ゴースト (1)</button>
         <button type="button" class="ssp-tab-btn" data-tab="ghost2" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">ゴースト (2)</button>
         <button type="button" class="ssp-tab-btn" data-tab="folder" style="padding: 3px 8px; margin-right: 2px; border: 1px solid #ccc; border-bottom: none; background: #eee; cursor: pointer;">フォルダ</button>
@@ -29,7 +29,7 @@ export const settingsTemplates = {
       </div>
 
       <!-- 一般タブコンテンツ -->
-      <div class="ssp-tab-content" id="ssp-tab-general" style="padding: 12px; font-size: 12px; background: #fff;">
+      <div class="ssp-tab-content" id="ssp-tab-general" style="padding: 12px; font-size: 12px;">
         <fieldset style="border: 1px solid #ccc; padding: 8px; margin-bottom: 8px;">
           <legend style="font-weight: bold; color: #333;">一般: NAM全体の設定</legend>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 11px;">
@@ -89,7 +89,7 @@ export const settingsTemplates = {
       </div>
 
       <!-- フォルダタブコンテンツ -->
-      <div class="ssp-tab-content" id="ssp-tab-folder" style="display: none; padding: 12px; font-size: 11px; background: #fff;">
+      <div class="ssp-tab-content" id="ssp-tab-folder" style="display: none; padding: 12px; font-size: 11px;">
         <fieldset style="border: 1px solid #ccc; padding: 8px; margin-bottom: 8px;">
           <legend style="font-weight: bold; color: #333;">データフォルダ (UserDataRoot) 設定</legend>
           <div style="margin-bottom: 6px; line-height: 1.5;">
@@ -137,7 +137,7 @@ export const settingsTemplates = {
       </div>
 
       <!-- 開発/その他タブコンテンツ (SSP本物互換) -->
-      <div class="ssp-tab-content" id="ssp-tab-dev" style="display: none; padding: 12px; font-size: 11px; background: #fff; max-height: 420px; overflow-y: auto;">
+      <div class="ssp-tab-content" id="ssp-tab-dev" style="display: none; padding: 12px; font-size: 11px; max-height: 420px; overflow-y: auto;">
         <div style="font-weight: bold; margin-bottom: 6px; color: #333;">開発/その他: 開発用やその他細かい設定</div>
 
         <!-- FMO / ドロップ / 更新属性 -->
@@ -203,7 +203,7 @@ export const settingsTemplates = {
       </div>
 
       <!-- 国際化タブコンテンツ (SSP本物互換) -->
-      <div class="ssp-tab-content" id="ssp-tab-i18n" style="display: none; padding: 12px; font-size: 11px; background: #fff; max-height: 420px; overflow-y: auto;">
+      <div class="ssp-tab-content" id="ssp-tab-i18n" style="display: none; padding: 12px; font-size: 11px; max-height: 420px; overflow-y: auto;">
         <div style="font-weight: bold; margin-bottom: 6px; color: #333;">国際化: 言語・省略時の文字コード設定 (SSP 準拠)</div>
 
         <fieldset style="border: 1px solid #ccc; padding: 6px; margin-bottom: 6px;">
@@ -252,9 +252,25 @@ export const settingsTemplates = {
         </div>
       </div>
     </div>
-    <div class="form-section">
+    <div class="form-section" style="display: flex; gap: 8px; flex-wrap: wrap;">
       <button type="button" id="add-plugin-btn" class="primary">新しいプラグインを追加...</button>
+      <button type="button" id="open-plugins-explorer-btn">📂 プラグインフォルダを開く (Explorer)</button>
     </div>
+    <div id="plugin-explorer-status" style="margin-top: 6px; font-size: 11px; color: #666;"></div>
+  `,
+
+	"script-input-modal-content": `
+    <h2>⌨️ スクリプト入力 (SakuraScript)</h2>
+    <div class="form-section">
+      <label for="script-input-textarea" class="form-label">実行する SakuraScript:</label>
+      <textarea id="script-input-textarea" rows="5" style="width: 100%; box-sizing: border-box; font-family: monospace; padding: 6px;" placeholder="\\0\\s[0]こんにちは！\\e"></textarea>
+    </div>
+    <div class="form-section" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+      <button type="button" id="execute-script-input-btn" class="primary">実行</button>
+      <button type="button" id="clear-script-input-btn">クリア</button>
+      <button type="button" id="sample-script-input-btn">サンプル挿入</button>
+    </div>
+    <div id="script-input-status" style="margin-top: 6px; font-size: 11px; color: #666;"></div>
   `,
 
 	"scale-other-modal-content": `

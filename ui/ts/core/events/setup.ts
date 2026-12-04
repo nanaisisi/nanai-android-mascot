@@ -600,6 +600,7 @@ export const setupMethods = {
 				case "reset-shell-position":
 				case "reset-balloon-position":
 				case "settings":
+				case "license":
 				case "close-all":
 					void app.handleMenuAction(action);
 					break;

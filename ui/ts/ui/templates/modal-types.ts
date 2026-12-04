@@ -26,6 +26,7 @@ export interface AppModalTarget {
 	applySettings?: () => void;
 	showBalloon?: (text: string) => void;
 	hideBalloon?: () => void;
+	playSakuraScript?: (script: string) => void;
 }
 
 export interface ModalManagerHost {

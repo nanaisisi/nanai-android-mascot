@@ -343,7 +343,7 @@ export function handleMenuActionImpl(
 		return;
 	}
 	if (action === "open-script-input" || action === "script-input") {
-		context.modalManager?.show?.("plugins-modal-content");
+		context.modalManager?.show?.("script-input-modal-content");
 		return;
 	}
 	if (action === "open-surface-test" || action === "surface-test") {

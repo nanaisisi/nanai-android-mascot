@@ -576,10 +576,68 @@ body.dark-mode {
 	color: #e0e0e0;
 }
 
+.ssp-tab-content {
+	background: #fff;
+	color: #333;
+}
+
+.ssp-tab-btn {
+	background: #eee;
+	color: #333;
+}
+
+.ssp-tab-btn.active {
+	background: #fff;
+}
+
 body.dark-mode .modal {
 	background: rgba(43, 43, 43, 0.98);
 	border-color: #555;
-	color: #fff;
+	color: #f0f0f0;
+}
+
+body.dark-mode .ssp-tab-content {
+	background: #2b2b2b;
+	color: #f0f0f0;
+}
+
+body.dark-mode .ssp-tab-btn {
+	background: #3a3a3a;
+	color: #e0e0e0;
+	border-color: #555;
+}
+
+body.dark-mode .ssp-tab-btn.active {
+	background: #2b2b2b;
+	color: #ffffff;
+}
+
+body.dark-mode .ssp-tab-content fieldset {
+	border-color: #555;
+}
+
+body.dark-mode .ssp-tab-content legend,
+body.dark-mode .ssp-tab-content div,
+body.dark-mode .ssp-tab-content label,
+body.dark-mode .ssp-tab-content small {
+	color: #e8e8e8;
+}
+
+body.dark-mode .modal input[type="text"],
+body.dark-mode .modal input[type="number"],
+body.dark-mode .modal input[type="date"],
+body.dark-mode .modal select,
+body.dark-mode .modal textarea,
+body.dark-mode #data-root-current {
+	background: #1f1f1f;
+	color: #f0f0f0;
+	border-color: #555;
+}
+
+body.dark-mode .ghost-item {
+	background: #333;
+	border-color: #555;
+	color: #f0f0f0;
 }
 
 @media (max-width: 48em) {

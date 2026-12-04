@@ -1,3 +1,4 @@
+import { removeProfileState } from "../app-settings.js";
 import { AppConfig } from "../config.js";
 import {
 	type CollisionOverlayController,
@@ -422,13 +423,7 @@ export function handleMenuActionImpl(
 				context.interactionManager.balloonOffsetY = 0;
 			}
 		}
-		if (typeof localStorage !== "undefined") {
-			try {
-				localStorage.removeItem("nanai_balloon_offset");
-			} catch (_e) {
-				// Fallback if localStorage access fails
-			}
-		}
+		removeProfileState("nanai_balloon_offset");
 		if (typeof document !== "undefined") {
 			const balloons = document.querySelectorAll(".balloon-display");
 			balloons.forEach((el) => {

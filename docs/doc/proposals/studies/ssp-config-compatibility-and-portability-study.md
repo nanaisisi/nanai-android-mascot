@@ -2,7 +2,7 @@
 
 # SSP 設定互換性・相互移植性 検討書
 
-> **ステータス**: 実装済み（thilmera 式スロット・`os_specific` 分離・`localStorage` 同期・ZIP / SSP 転送互換ツール実装完了。実機 QA・クラウド連携は将来課題）  
+> **ステータス**: 実装完了（`localStorage` 直接参照の撤廃・Rust バックエンド単一保持、`profiles/<slot>/setting/{general,ghost,ssp}.txt` 直接読み書き、thilmera 式スロット、ZIP / SSP 転送互換ツールすべて実装済み。実機 QA・クラウド API 直接連携のみ将来課題）  
 > **対象スコープ**: `config.initial.toml` / `config.local.toml` / `localStorage` / `schedules.json` / `data_root.txt` 等を含む設定・永続化データ全般の、SSP 互換性およびプラットフォーム間・環境間の相互移植性向上。
 
 関連ドキュメント:
@@ -33,9 +33,9 @@
 | `recent-files.json`                         | JSON     | [general.rs](../../../../src-tauri/src/commands/file/general.rs) | 最近使ったファイル（`tauri-plugin-store`）                                                    |
 | `ui-cache.json`                             | JSON     | [tauri-helper.ts](../../../../ui/ts/core/tauri-helper.ts)        | UI 内部キャッシュ（`tauri-plugin-store`）                                                     |
 
-### 2.2 WebView `localStorage` キー（フロントエンド管理 → `profile.toml` 同期対象）
+### 2.2 WebView `localStorage` キー（撤廃済み → Rust バックエンド単一管理）
 
-以下の設定・状態はフロントエンド側で `localStorage` キーとしても保持されているが、`profiles/<slot>/profile.toml` との同期・自動フラッシュにより、`UserDataRoot` コピーや ZIP エクスポートによる環境移行の対象に統合済みである（完全な `localStorage` 廃止とバックエンド単一管理への一本化は今後の整理対象）。
+以下の設定・状態は以前 `localStorage` に分散していたが、`ui/ts/core/app-settings.ts` のプロファイルストアへ集約し、Tauri 実行時は `localStorage` を直接読み書きせず Rust バックエンド（`profiles/<slot>/profile.toml` および `setting/*.txt`）のみを単一ソースとする構成へ移行済みである（`localStorage` は非 Tauri／単体テスト時のフォールバックのみ）。
 
 | キー名                                                    | 主な参照・保存箇所                                                                                                                                                                                            | 内容・課題                                                             |
 | :-------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------- |
@@ -60,7 +60,7 @@ SSP は設定・状態ファイルをテキストベース（`setting/` 配下�
 | 層                           | 対象となる設定・データ                                                                               | 拡張子・配置方針                                              | 備考                                           |
 | :--------------------------- | :--------------------------------------------------------------------------------------------------- | :------------------------------------------------------------ | :--------------------------------------------- |
 | **伺か標準資産**             | ゴースト・シェル・バルーンの `descript.txt` / `surfaces.txt` 等                                      | **そのまま維持**                                              | UKADOC / SSP 標準形式を厳守                    |
-| **SSP 互換設定・状態層**       | ゴースト／シェル／バルーン状態、フォルダ設定、プロキシ、表示倍率、オフセット等                       | `profiles/<slot>/profile.toml` で保持しつつ、`ssp_port.rs` で `general.txt` / `ghost.txt` / `ssp.txt` へ相互変換（`setting/*.txt` 直接運用への一本化は将来課題） | SSP との相互移植・インポート／エクスポート対象 |
+| **SSP 互換設定・状態層**       | ゴースト／シェル／バルーン状態、フォルダ設定、プロキシ、表示倍率、オフセット等                       | `profiles/<slot>/setting/{general,ghost,ssp}.txt` を直接読み書きし、`profile.toml` と同期維持（`ssp_port.rs` で外部 SSP フォルダとも相互変換） | SSP との相互移植・インポート／エクスポート対象 |
 | **NAM 独自設定層**           | Android オーバーレイ設定、開発者モード、UI モーダル固有トグル、ブートストラップ（`data_root.txt`）等 | NAM 固有領域（`config.local.toml` / `.txt` 等）として分離維持 | SSP 非互換・NAM 専用機能を安全に隔離           |
 | **揮発キャッシュ層**         | `ui-cache.json`・`nanai_sakura_natural_height` 等                                                    | `cache/` へ隔離（再生成可能）                                 | バックアップ・移行対象から除外                 |
 
@@ -104,7 +104,7 @@ SSP は設定・状態ファイルをテキストベース（`setting/` 配下�
 1. **Step A（自己設定の単一ソース化・バージョン管理導入）— 実装済み**: `localStorage` 上の設定・位置・倍率キーを `profiles/<slot>/profile.toml`（`schema_version = 1`）へ同期・自動フラッシュする構成を実装済み（完全な `localStorage` 依存解消は今後継続）。
 2. **Step B（独自設定と互換領域の分離・スロット／相対識別子化）— 実装済み**: `os_specific` セクション分離、相対識別子化、`active_profile.txt` による thilmera 式設定スロットの保持・複製・削除・`*.bak` ロールバック機構を実装済み。
 3. **Step C（移植 UI・SSP 向けエクスポーター／インポーター実装）— 実装済み**: 設定画面「フォルダ」タブでのスロット操作・ZIP 移植 UI、および `ssp_port.rs` による SSP 設定（`general.txt` / `ghost.txt` / `ssp.txt`）相互変換を実装済み。
-4. **次期重要課題（[deferred-implementation-plan.md](../../developer/roadmap/deferred-implementation-plan.md) Phase 6）**:
-   - **`localStorage` の完全廃止（単一ソース化）**: フロントエンドの `localStorage` 読み書き・二重保持を完全に撤廃し、マルチウィンドウ・Android WebView・ポータブルモードを含む全環境で Rust バックエンド単一保持へ一本化する。
-   - **`setting/*.txt` 直接運用への統合**: 変換ツール（`ssp_port.rs`）経由ではなく、SSP 準拠の `setting/*.txt` 体系そのものを直接読み書きする運用への段階的統合を進める。
-   - **その他（QA・将来検討）**: Windows / Android 実機 QA（Phase 4: 別ドライブ移行・SAF 取り込み）、クラウド API 直接連携。
+4. **実装完了済みフォローアップ・残課題**:
+   - **`localStorage` の完全廃止（単一ソース化）— 実装済み**: `ui/ts/` 全域から直接の `localStorage` 呼び出しを撤廃し、`app-settings.ts` 経由の Rust バックエンド単一保持へ統一済み（非 Tauri／単体テスト用フォールバックのみ残存）。
+   - **`setting/*.txt` 直接運用への統合 — 実装済み**: `setting_txt.rs` により `profiles/<slot>/setting/{general,ghost,ssp}.txt` を直接読み書きする構成を実装済み。
+   - **残課題（QA・将来検討）**: Windows / Android 実機 QA（Phase 4: 別ドライブ移行・SAF 取り込み）、クラウド API 直接連携。

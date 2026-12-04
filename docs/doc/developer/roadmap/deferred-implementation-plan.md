@@ -63,7 +63,7 @@
     - 高頻度 SHIORI / 同期タイマー（`\![timerraise]`・`\![raise]`・`OnKeyPress` / `OnMouseMove`）の低遅延・非ブロッキング化（IPC キュー詰まり・32bit ホスト往復オーバーヘッドの削減）
     - 高頻度サーフィス切替・動的画像（BMP/PNG/PNA 等）デコードおよび描画転送の軽量化（DOM スラッシング／GC スパイク回避）
     - SSP サウンド拡張（`\![sound,...]` 再生・シーク・音量・多重再生・`OnSoundStop`・スペクトラム／システムプロパティ連携）と複数スコープ独立描画（`#244`）の拡充
-  - [ ] **設定管理の完全単一化・SSP 直接運用（[ssp-config-compatibility-and-portability-study.md](../../proposals/studies/ssp-config-compatibility-and-portability-study.md)）**: `v0.2.0` で導入した `profile.toml` 同期・`ssp_port.rs` 相互変換を土台に、WebView `localStorage` 依存の完全廃止（Rust バックエンド単一保持への一本化）および `setting/*.txt` 直接運用への統合を段階的に進める
+  - [x] **設定管理の完全単一化・SSP 直接運用（[ssp-config-compatibility-and-portability-study.md](../../proposals/studies/ssp-config-compatibility-and-portability-study.md)）**: `ui/ts/` 配下の直接 `localStorage` 読み書きを `app-settings.ts` 経由の Rust バックエンド単一保持へ統一し、`profiles/<slot>/setting/{general,ghost,ssp}.txt` の直接読み書き（`setting_txt.rs`）を実装済み
   - [ ] **長期の多言語対応（i18n）**: UI 文字列・設定画面・エラーメッセージの言語リソース外部化、OS 言語の自動追従、日本語・英語を含む多言語ロケール拡充（`config/i18n.md` 準拠）を段階的に整備する
 
 ---

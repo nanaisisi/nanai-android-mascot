@@ -9,7 +9,11 @@ import {
 	getCurrentWindow,
 	primaryMonitor,
 } from "@tauri-apps/api/window";
-import { computeScaledCharacterSize } from "../core/app-settings.js";
+import {
+	computeScaledCharacterSize,
+	getProfileSetting,
+	getProfileState,
+} from "../core/app-settings.js";
 import {
 	emit,
 	getCurrentWindowPosition,
@@ -308,15 +312,14 @@ function initCharacterWindow() {
 	let currentImageToken = 0;
 	const readSavedCharacterScale = (): number => {
 		try {
-			const raw = localStorage.getItem("nanai-android-mascot-settings");
-			if (raw) {
-				const parsed = JSON.parse(raw) as Record<string, unknown>;
-				const val = parseInt(String(parsed?.shellScale ?? ""), 10);
+			const settingScale = getProfileSetting<string | number>("shellScale");
+			if (settingScale !== undefined && settingScale !== null) {
+				const val = parseInt(String(settingScale), 10);
 				if (Number.isFinite(val) && val > 0) {
 					return Math.min(5.0, Math.max(0.2, val / 100));
 				}
 			}
-			const saved = localStorage.getItem("nanai_shell_scale");
+			const saved = getProfileState("nanai_shell_scale");
 			if (saved) {
 				const val = parseInt(saved, 10);
 				if (Number.isFinite(val) && val > 0) {
@@ -474,7 +477,7 @@ function initCharacterWindow() {
 		lastNaturalHeight = naturalH;
 		let sakuraNaturalH = 0;
 		try {
-			const rawH = localStorage.getItem("nanai_sakura_natural_height");
+			const rawH = getProfileState("nanai_sakura_natural_height");
 			if (rawH) {
 				const parsedH = Number.parseFloat(rawH);
 				if (Number.isFinite(parsedH) && parsedH > 0) {

@@ -1328,21 +1328,27 @@ body .modal:has(.calendar-window) {
 }
 
 .calendar-context-menu {
+	position: fixed;
+	z-index: 10050;
+	display: flex;
 	flex-direction: row;
+	align-items: stretch;
 	padding: 0;
-	overflow: hidden;
-	min-width: 240px;
+	overflow: visible;
+	min-width: 210px;
+	background: transparent;
+	border: none;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
 }
 
-.calendar-context-sidebar {
-	width: 26px;
-	min-width: 26px;
+.calendar-baseware-sidebar {
+	width: 24px;
+	min-width: 24px;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	justify-content: flex-end;
-	gap: 0.4rem;
-	padding: 0.5rem 0.2rem;
+	padding: 0.45rem 0.15rem;
 	background-color: #1e293b;
 	background-image:
 		url("../assets/menu_sidebar.svg"),
@@ -1352,29 +1358,92 @@ body .modal:has(.calendar-window) {
 	background-repeat: no-repeat;
 	color: #f1f5f9;
 	user-select: none;
+	border: 1px solid #475569;
+	border-right: none;
 }
 
-.calendar-context-sidebar-badge {
-	font-size: 0.68em;
-	font-weight: 700;
-	letter-spacing: 0.06em;
-	writing-mode: vertical-rl;
-	transform: rotate(180deg);
+.calendar-baseware-sidebar .menu-sidebar-content {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.35rem;
 }
 
-.calendar-context-sidebar-label {
+.calendar-baseware-sidebar .menu-sidebar-badge,
+.calendar-baseware-sidebar .menu-sidebar-label {
 	font-size: 0.65em;
-	opacity: 0.85;
 	writing-mode: vertical-rl;
 	transform: rotate(180deg);
 	white-space: nowrap;
 }
 
-.calendar-context-items {
+.calendar-baseware-sidebar .menu-sidebar-badge {
+	font-weight: 700;
+	letter-spacing: 0.06em;
+}
+
+.calendar-baseware-container {
 	display: flex;
 	flex-direction: column;
-	padding: 0.25rem;
-	flex: 1;
+	min-width: 175px;
+	background: #ffffff;
+	color: #111111;
+	border: 1px solid #cccccc;
+	padding: 0.15rem 0;
+}
+
+.calendar-baseware-container .menu-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	padding: 0.28rem 0.65rem;
+	border: none;
+	background: transparent;
+	color: inherit;
+	font-size: 0.8em;
+	text-align: left;
+	cursor: pointer;
+}
+
+.calendar-baseware-container .menu-item:hover:not(:disabled) {
+	background: #0078d7;
+	color: #ffffff;
+}
+
+.calendar-baseware-container .menu-item.has-submenu::after {
+	content: "▸";
+	margin-left: 0.5rem;
+	font-size: 0.85em;
+}
+
+.calendar-baseware-container .menu-separator {
+	border: none;
+	border-top: 1px solid #b0c4de;
+	margin: 0.2rem 0.35rem;
+}
+
+.calendar-menu-item-wrap {
+	position: relative;
+}
+
+.calendar-nested-submenu {
+	position: absolute;
+	top: -1px;
+	left: 100%;
+	z-index: 60;
+	min-width: 175px;
+	background: #ffffff;
+	color: #111111;
+	border: 1px solid #cccccc;
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+	padding: 0.15rem 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.calendar-nested-submenu[hidden] {
+	display: none;
 }
 
 .calendar-submenu-item {

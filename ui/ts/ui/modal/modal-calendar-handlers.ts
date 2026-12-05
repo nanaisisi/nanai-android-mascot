@@ -188,6 +188,9 @@ export function setupCalendarListeners(
 	const closeTopBtn = root.querySelector<HTMLButtonElement>(
 		"#calendar-close-top",
 	);
+	const menuOpenBtn = root.querySelector<HTMLButtonElement>(
+		"#calendar-menu-open-btn",
+	);
 	const contextMenuEl = root.querySelector<HTMLElement>(
 		"#calendar-context-menu",
 	);
@@ -589,7 +592,11 @@ export function setupCalendarListeners(
 			return;
 		}
 
-		if (!target.closest(".calendar-menu-dropdown")) {
+		if (
+			!target.closest(".calendar-menu-dropdown") &&
+			!target.closest("#calendar-context-menu") &&
+			!target.closest("#calendar-menu-open-btn")
+		) {
 			closeAllSubmenus();
 		}
 	});
@@ -652,65 +659,240 @@ export function setupCalendarListeners(
 		document.addEventListener("mouseup", onUp);
 	});
 
-	// 右クリックコンテキストメニュー（ベースウェア固有のサイドバー付き）
+	// 右クリック／メニューボタン共通のポップアップメニュー（ベースウェア標準メニューシステム準拠）
+	const openCalendarMenuAt = (clientX: number, clientY: number) => {
+		if (!contextMenuEl) return;
+		contextMenuEl.replaceChildren();
+		contextMenuEl.className = "calendar-context-menu calendar-baseware-menu";
+
+		const sidebar = document.createElement("div");
+		sidebar.className = "menu-sidebar calendar-baseware-sidebar";
+		sidebar.dataset.sidebarSource = "baseware";
+		sidebar.setAttribute("aria-hidden", "true");
+		const sidebarContent = document.createElement("div");
+		sidebarContent.className = "menu-sidebar-content";
+		const sidebarBadge = document.createElement("span");
+		sidebarBadge.className = "menu-sidebar-badge";
+		sidebarBadge.textContent = "SSP";
+		const sidebarLabel = document.createElement("span");
+		sidebarLabel.className = "menu-sidebar-label";
+		sidebarLabel.textContent = "LightSpeed MATERIA-Compatib";
+		sidebarContent.appendChild(sidebarBadge);
+		sidebarContent.appendChild(sidebarLabel);
+		sidebar.appendChild(sidebarContent);
+
+		const container = document.createElement("div");
+		container.className = "menu-container calendar-baseware-container";
+		container.setAttribute("role", "menu");
+
+		const addMenuBtn = (
+			parent: HTMLElement,
+			label: string,
+			onClick: () => void,
+		) => {
+			const btn = document.createElement("button");
+			btn.type = "button";
+			btn.className = "menu-item";
+			btn.setAttribute("role", "menuitem");
+			const span = document.createElement("span");
+			span.className = "menu-item-label";
+			span.textContent = label;
+			btn.appendChild(span);
+			btn.addEventListener("click", onClick);
+			parent.appendChild(btn);
+		};
+
+		const addSep = () => {
+			const hr = document.createElement("hr");
+			hr.className = "menu-separator";
+			container.appendChild(hr);
+		};
+
+		const addNestedMenu = (
+			label: string,
+			buildChildren: (sub: HTMLElement) => void,
+		) => {
+			const wrap = document.createElement("div");
+			wrap.className = "calendar-menu-item-wrap";
+			const btn = document.createElement("button");
+			btn.type = "button";
+			btn.className = "menu-item has-submenu";
+			btn.setAttribute("role", "menuitem");
+			btn.setAttribute("aria-haspopup", "true");
+			const span = document.createElement("span");
+			span.className = "menu-item-label";
+			span.textContent = label;
+			btn.appendChild(span);
+
+			const sub = document.createElement("div");
+			sub.className = "menu-container calendar-nested-submenu";
+			sub.setAttribute("role", "menu");
+			sub.hidden = true;
+			buildChildren(sub);
+
+			const showSub = () => {
+				container
+					.querySelectorAll<HTMLElement>(".calendar-nested-submenu")
+					.forEach((el) => {
+						if (el !== sub) el.hidden = true;
+					});
+				sub.hidden = false;
+			};
+
+			wrap.addEventListener("mouseenter", showSub);
+			btn.addEventListener("click", (ev) => {
+				ev.stopPropagation();
+				if (sub.hidden) {
+					showSub();
+				} else {
+					sub.hidden = true;
+				}
+			});
+
+			wrap.appendChild(btn);
+			wrap.appendChild(sub);
+			container.appendChild(wrap);
+		};
+
+		addMenuBtn(container, "スケジュール編集(E)", () => {
+			void executeAction("edit-schedule");
+		});
+		addMenuBtn(container, "予定を読む(B)", () => {
+			void executeAction("read-schedule");
+		});
+		addMenuBtn(container, "今日の予定(I)", () => {
+			void executeAction("today-schedule");
+		});
+		addNestedMenu("すべて削除(D)", (sub) => {
+			const dmyagItems: Array<{ label: string; mode: DmyagMode }> = [
+				{ label: "D: この日の予定を削除", mode: "D" },
+				{ label: "M: この月の予定を削除", mode: "M" },
+				{ label: "Y: この年の予定を削除", mode: "Y" },
+				{ label: "A: すべての予定を削除", mode: "A" },
+				{ label: "G: このゴーストの予定を削除", mode: "G" },
+			];
+			for (const entry of dmyagItems) {
+				addMenuBtn(sub, entry.label, () => {
+					closeAllSubmenus();
+					void handleDmyagDelete(entry.mode);
+				});
+			}
+		});
+
+		addSep();
+		addMenuBtn(container, "前月(P)", () => {
+			void executeAction("prev-month");
+		});
+		addMenuBtn(container, "次月(N)", () => {
+			void executeAction("next-month");
+		});
+		addMenuBtn(container, "今月(H)", () => {
+			void executeAction("this-month");
+		});
+
+		addSep();
+		addNestedMenu("表示(V)", (sub) => {
+			addMenuBtn(sub, `${prefs.alwaysOnTop ? "✓ " : ""}常に手前`, () => {
+				void executeAction("toggle-always-top");
+			});
+			addMenuBtn(sub, `${prefs.alwaysCenter ? "✓ " : ""}常に中央`, () => {
+				void executeAction("toggle-always-center");
+			});
+		});
+		addNestedMenu("表示倍率(S)", (sub) => {
+			for (const s of [0.75, 1, 1.25, 1.5, 2]) {
+				addMenuBtn(
+					sub,
+					`${prefs.scale === s ? "✓ " : ""}${Math.round(s * 100)}%`,
+					() => {
+						closeAllSubmenus();
+						prefs.scale = s;
+						saveCalendarPrefs(prefs);
+						applyPrefsToUi();
+					},
+				);
+			}
+		});
+		addNestedMenu("スキン(K)", (sub) => {
+			const skinList = Array.from(
+				new Set([
+					"default",
+					"lightspeed",
+					"materia",
+					...(modalHost.app?.calendarSkins ?? []),
+				]),
+			);
+			for (const skin of skinList) {
+				const label =
+					skin === "lightspeed"
+						? "LightSpeed"
+						: skin === "materia"
+							? "MATERIA-Compatib"
+							: skin;
+				addMenuBtn(sub, `${prefs.skin === skin ? "✓ " : ""}${label}`, () => {
+					closeAllSubmenus();
+					prefs.skin = skin;
+					saveCalendarPrefs(prefs);
+					applyPrefsToUi();
+				});
+			}
+		});
+		addNestedMenu("スケジュールセンサ(S)", (sub) => {
+			const sensors = modalHost.app?.calendarPlugins ?? [];
+			if (sensors.length === 0) {
+				const emptyBtn = document.createElement("button");
+				emptyBtn.type = "button";
+				emptyBtn.className = "menu-item is-disabled";
+				emptyBtn.disabled = true;
+				const span = document.createElement("span");
+				span.className = "menu-item-label";
+				span.textContent = "empty";
+				emptyBtn.appendChild(span);
+				sub.appendChild(emptyBtn);
+			} else {
+				for (const sensor of sensors) {
+					addMenuBtn(sub, sensor, () => {
+						closeAllSubmenus();
+						void modalHost.app?.ghostController?.sendShioriNotify?.(
+							"OnSchedulesenseBegin",
+							[sensor],
+						);
+						setStatus(`センサ実行: ${sensor}`);
+					});
+				}
+			}
+		});
+
+		addSep();
+		addMenuBtn(container, "閉じる(X)", () => {
+			void executeAction("close");
+		});
+
+		contextMenuEl.appendChild(sidebar);
+		contextMenuEl.appendChild(container);
+		const vw = typeof window !== "undefined" ? window.innerWidth : 800;
+		const vh = typeof window !== "undefined" ? window.innerHeight : 600;
+		const clampedLeft = Math.max(8, Math.min(clientX, vw - 230));
+		const clampedTop = Math.max(8, Math.min(clientY, vh - 320));
+		contextMenuEl.style.left = `${clampedLeft}px`;
+		contextMenuEl.style.top = `${clampedTop}px`;
+		contextMenuEl.hidden = false;
+	};
+
+	menuOpenBtn?.addEventListener("click", (e: MouseEvent) => {
+		e.stopPropagation();
+		if (contextMenuEl && !contextMenuEl.hidden) {
+			contextMenuEl.hidden = true;
+			return;
+		}
+		const rect = menuOpenBtn.getBoundingClientRect();
+		openCalendarMenuAt(rect.left, rect.bottom + 4);
+	});
+
 	calWin?.addEventListener("contextmenu", (e: MouseEvent) => {
 		if ((e.target as HTMLElement)?.closest("input, textarea")) return;
 		e.preventDefault();
-		if (!contextMenuEl) return;
-		contextMenuEl.replaceChildren();
-
-		const sidebar = document.createElement("div");
-		sidebar.className = "calendar-context-sidebar";
-		sidebar.dataset.sidebarSource = "baseware";
-		const sidebarBadge = document.createElement("span");
-		sidebarBadge.className = "calendar-context-sidebar-badge";
-		sidebarBadge.textContent = "SSP";
-		const sidebarSub = document.createElement("span");
-		sidebarSub.className = "calendar-context-sidebar-label";
-		sidebarSub.textContent = "LightSpeed MATERIA-Compatib";
-		sidebar.appendChild(sidebarBadge);
-		sidebar.appendChild(sidebarSub);
-
-		const itemsWrap = document.createElement("div");
-		itemsWrap.className = "calendar-context-items";
-
-		const items: Array<{ label: string; action?: string; dmyag?: DmyagMode }> =
-			[
-				{ label: "スケジュール編集(E)", action: "edit-schedule" },
-				{ label: "予定を読む(B)", action: "read-schedule" },
-				{ label: "今日の予定(I)", action: "today-schedule" },
-				{ label: "すべて削除(D) > この日(D)", dmyag: "D" },
-				{ label: "すべて削除(D) > この月(M)", dmyag: "M" },
-				{ label: "すべて削除(D) > この年(Y)", dmyag: "Y" },
-				{ label: "すべて削除(D) > すべて(A)", dmyag: "A" },
-				{ label: "すべて削除(D) > ゴースト(G)", dmyag: "G" },
-				{ label: "前月(P)", action: "prev-month" },
-				{ label: "次月(N)", action: "next-month" },
-				{ label: "今月(H)", action: "this-month" },
-				{ label: "表示(V) > 常に手前", action: "toggle-always-top" },
-				{ label: "表示(V) > 常に中央", action: "toggle-always-center" },
-				{ label: "閉じる(X)", action: "close" },
-			];
-		for (const entry of items) {
-			const btn = document.createElement("button");
-			btn.type = "button";
-			btn.className = "calendar-submenu-item";
-			btn.textContent = entry.label;
-			btn.addEventListener("click", () => {
-				if (entry.dmyag) {
-					closeAllSubmenus();
-					void handleDmyagDelete(entry.dmyag);
-				} else if (entry.action) {
-					void executeAction(entry.action);
-				}
-			});
-			itemsWrap.appendChild(btn);
-		}
-		contextMenuEl.appendChild(sidebar);
-		contextMenuEl.appendChild(itemsWrap);
-		contextMenuEl.style.left = `${Math.max(8, e.offsetX)}px`;
-		contextMenuEl.style.top = `${Math.max(8, e.offsetY)}px`;
-		contextMenuEl.hidden = false;
+		openCalendarMenuAt(e.clientX, e.clientY);
 	});
 
 	populateDynamicMenus();

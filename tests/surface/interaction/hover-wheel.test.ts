@@ -202,6 +202,21 @@ describe("hover-wheel interaction submodule", () => {
 			assert.deepEqual(enters, [{ x: 5, y: 5, isWindow: false }]);
 			assert.deepEqual(strokes, [{ x: 50, y: 5 }]);
 			assert.deepEqual(leaves, [{ x: 60, y: 5, isWindow: false }]);
+
+			// resolveCollisionPart updates target cursor
+			const { el: colEl, listeners: colListeners } = createMockElement();
+			const colCleanup = setupHoverAndWheel(colEl, {
+				resolveCollisionPart: (x) => (x < 50 ? "head" : undefined),
+			});
+			colListeners.mousemove?.({ clientX: 20, clientY: 20 });
+			assert.equal(colEl.style.cursor, "pointer");
+			colListeners.mousemove?.({ clientX: 70, clientY: 20 });
+			assert.equal(colEl.style.cursor, "");
+			colListeners.mousemove?.({ clientX: 20, clientY: 20 });
+			assert.equal(colEl.style.cursor, "pointer");
+			colListeners.mouseleave?.({ clientX: 20, clientY: 20 });
+			assert.equal(colEl.style.cursor, "");
+			colCleanup();
 		} finally {
 			globalThis.addEventListener = origAdd;
 			globalThis.removeEventListener = origRemove;

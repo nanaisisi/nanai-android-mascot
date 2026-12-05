@@ -67,12 +67,14 @@ export class NanaiAndroidMascotApp {
 		scopeId?: number,
 		clickType?: "single" | "double",
 		device?: string,
+		button?: number,
 	) => unknown;
 	declare onGhostStroke: (
 		x?: number,
 		y?: number,
 		rect?: unknown,
 		scopeId?: number,
+		device?: string,
 	) => unknown;
 	declare onGhostMouseDown: (
 		x?: number,
@@ -96,24 +98,30 @@ export class NanaiAndroidMascotApp {
 		rect?: unknown,
 		delta?: number,
 		scopeId?: number,
+		device?: string,
 	) => unknown;
 	declare onGhostDragStart: (
 		x?: number,
 		y?: number,
 		rect?: unknown,
 		scopeId?: number,
+		button?: number,
+		device?: string,
 	) => unknown;
 	declare onGhostDragEnd: (
 		x?: number,
 		y?: number,
 		rect?: unknown,
 		scopeId?: number,
+		button?: number,
+		device?: string,
 	) => unknown;
 	declare onGhostHover: (
 		x?: number,
 		y?: number,
 		rect?: unknown,
 		scopeId?: number,
+		device?: string,
 	) => unknown;
 	declare handleMenuAction: (action: string, payload?: unknown) => unknown;
 	declare syncMenuGhosts: (

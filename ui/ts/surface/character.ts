@@ -190,8 +190,9 @@ export function normalizeDevice(
 		  }
 		| null
 		| undefined,
-): "touch" | "mouse" {
+): "touch" | "pen" | "mouse" {
 	if (!e) return "mouse";
+	if (e.pointerType === "pen") return "pen";
 	if (
 		e.touches ||
 		e.changedTouches ||
@@ -200,6 +201,19 @@ export function normalizeDevice(
 		return "touch";
 	}
 	return "mouse";
+}
+
+export function computeGestureAngle(
+	startX: number,
+	startY: number,
+	endX: number,
+	endY: number,
+): number {
+	const dx = endX - startX;
+	const dy = endY - startY;
+	if (dx === 0 && dy === 0) return 0;
+	const deg = (Math.atan2(-dy, dx) * 180) / Math.PI;
+	return Math.round(((deg % 360) + 360) % 360) % 360;
 }
 
 export function detectGestureDirection(dx: number, dy: number): string {
@@ -780,7 +794,7 @@ function initCharacterWindow() {
 	let startY = 0;
 	let lastX = 0;
 	let lastY = 0;
-	let startDevice: "touch" | "mouse" = "mouse";
+	let startDevice: "touch" | "pen" | "mouse" = "mouse";
 	let origin: { x: number; y: number } | null = null;
 	let longPressTimer: unknown = null;
 	let longPressTriggered = false;
@@ -815,19 +829,27 @@ function initCharacterWindow() {
 		buttonName: string;
 		startX: number;
 		startY: number;
-		device: "touch" | "mouse";
+		device: "touch" | "pen" | "mouse";
 	} | null = null;
 
 	const rightDrag = {
 		startX: 0,
 		startY: 0,
 		active: false,
+		hasMoved: false,
+		device: "mouse" as "touch" | "pen" | "mouse",
 	};
 	let suppressNextContextMenu = false;
 	let suppressContextMenuTimer: unknown = null;
 	let lastContextMenuEvent: Event | InteractionEvent | null = null;
 
 	let lastLeftClick: {
+		count: number;
+		time: number;
+		x: number;
+		y: number;
+	} | null = null;
+	let lastRightClick: {
 		count: number;
 		time: number;
 		x: number;
@@ -1241,7 +1263,7 @@ function initCharacterWindow() {
 			clientY;
 		const device = normalizeDevice(e);
 
-		// 1. 右クリック (button === 2): ジェスチャー開始座標を記録し、離した時に距離判定を行う
+		// 1. 右クリック (button === 2): OnMouseDown (button=1) を発火し、ジェスチャー/ドラッグ開始座標を記録
 		if (button === 2) {
 			if (img && isTransparentPixel(img, clientX, clientY)) {
 				return;
@@ -1251,6 +1273,17 @@ function initCharacterWindow() {
 			rightDrag.startX = clientX;
 			rightDrag.startY = clientY;
 			rightDrag.active = true;
+			rightDrag.hasMoved = false;
+			rightDrag.device = device;
+			const rect = getImageRect(img, root);
+			emitGhostMouseEvent({
+				type: "mousedown",
+				clientX,
+				clientY,
+				rect,
+				button: 1,
+				device,
+			});
 			return;
 		}
 
@@ -1396,7 +1429,25 @@ function initCharacterWindow() {
 			0;
 
 		if (!isInteracting) {
-			if (rightDrag.active || activeExPress) return;
+			if (rightDrag.active) {
+				if (
+					!rightDrag.hasMoved &&
+					Math.hypot(clientX - rightDrag.startX, clientY - rightDrag.startY) >
+						DRAG_THRESHOLD
+				) {
+					rightDrag.hasMoved = true;
+					emitGhostMouseEvent({
+						type: "dragstart",
+						clientX,
+						clientY,
+						rect: getImageRect(img, root),
+						button: 1,
+						device: rightDrag.device,
+					});
+				}
+				return;
+			}
+			if (activeExPress) return;
 			if (e.touches || e.changedTouches) return;
 			if (img && isTransparentPixel(img, clientX, clientY)) {
 				clearHoverTimer();
@@ -1506,6 +1557,8 @@ function initCharacterWindow() {
 				clientX,
 				clientY,
 				rect,
+				button: 0,
+				device: startDevice,
 			});
 		}
 
@@ -1546,22 +1599,54 @@ function initCharacterWindow() {
 			(e?.button === 2 ||
 				(!isInteracting && !activeExPress && e?.button === undefined))
 		) {
+			const startXVal = rightDrag.startX;
+			const startYVal = rightDrag.startY;
+			const wasMoved = rightDrag.hasMoved;
+			const device = e ? normalizeDevice(e) : rightDrag.device;
 			rightDrag.active = false;
-			const endX = e?.clientX ?? rightDrag.startX;
-			const endY = e?.clientY ?? rightDrag.startY;
-			const dx = endX - rightDrag.startX;
-			const dy = endY - rightDrag.startY;
+			rightDrag.hasMoved = false;
+			const endX = e?.clientX ?? startXVal;
+			const endY = e?.clientY ?? startYVal;
+			const dx = endX - startXVal;
+			const dy = endY - startYVal;
+			const rect = getImageRect(img, root);
+
+			if (wasMoved) {
+				emitGhostMouseEvent({
+					type: "dragend",
+					clientX: endX,
+					clientY: endY,
+					rect,
+					button: 1,
+					device,
+				});
+			}
+
 			if (Math.hypot(dx, dy) > GESTURE_MIN_DISTANCE) {
+				lastRightClick = null;
 				const direction = detectGestureDirection(dx, dy);
-				const rect = getImageRect(img, root);
+				const angle = computeGestureAngle(startXVal, startYVal, endX, endY);
 				emitGhostMouseEvent({
 					type: "gesture",
-					startX: rightDrag.startX,
-					startY: rightDrag.startY,
+					startX: startXVal,
+					startY: startYVal,
 					endX,
 					endY,
 					rect,
 					direction,
+					angle,
+					device,
+				});
+				emitGhostMouseEvent({
+					type: "gesture",
+					startX: startXVal,
+					startY: startYVal,
+					endX,
+					endY,
+					rect,
+					direction: "end",
+					angle: 0,
+					device,
 				});
 				suppressNextContextMenu = true;
 				if (suppressContextMenuTimer) {
@@ -1571,6 +1656,56 @@ function initCharacterWindow() {
 					suppressNextContextMenu = false;
 					suppressContextMenuTimer = null;
 				}, 100);
+			} else {
+				emitGhostMouseEvent({
+					type: "mouseup",
+					clientX: endX,
+					clientY: endY,
+					rect,
+					button: 1,
+					device,
+				});
+				if (!wasMoved) {
+					const now = Date.now();
+					const count =
+						lastRightClick &&
+						now - lastRightClick.time <= MULTI_CLICK_DELAY &&
+						Math.hypot(endX - lastRightClick.x, endY - lastRightClick.y) <=
+							MULTI_CLICK_MAX_DISTANCE
+							? lastRightClick.count + 1
+							: 1;
+					lastRightClick = { count, time: now, x: endX, y: endY };
+					if (count === 1) {
+						emitGhostMouseEvent({
+							type: "click",
+							clientX: endX,
+							clientY: endY,
+							rect,
+							button: 1,
+							device,
+						});
+					} else if (count === 2) {
+						emitGhostMouseEvent({
+							type: "dblclick",
+							clientX: endX,
+							clientY: endY,
+							rect,
+							button: 1,
+							device,
+						});
+					} else {
+						emitGhostMouseEvent({
+							type: "multipleclick",
+							clientX: endX,
+							clientY: endY,
+							rect,
+							count,
+							button: 1,
+							device,
+							isEx: false,
+						});
+					}
+				}
 			}
 			return;
 		}
@@ -1604,9 +1739,11 @@ function initCharacterWindow() {
 				device,
 			});
 
-			if (
-				Math.hypot(clientX - ex.startX, clientY - ex.startY) <= DRAG_THRESHOLD
-			) {
+			const dx = clientX - ex.startX;
+			const dy = clientY - ex.startY;
+			const dist = Math.hypot(dx, dy);
+
+			if (dist <= DRAG_THRESHOLD) {
 				const now = Date.now();
 				const prev = exClickTracker[ex.buttonName];
 				const count =
@@ -1646,6 +1783,37 @@ function initCharacterWindow() {
 				}
 			} else {
 				delete exClickTracker[ex.buttonName];
+				if (ex.buttonName === "middle" && dist > GESTURE_MIN_DISTANCE) {
+					const direction = detectGestureDirection(dx, dy);
+					const angle = computeGestureAngle(
+						ex.startX,
+						ex.startY,
+						clientX,
+						clientY,
+					);
+					emitGhostMouseEvent({
+						type: "gesture",
+						startX: ex.startX,
+						startY: ex.startY,
+						endX: clientX,
+						endY: clientY,
+						rect,
+						direction,
+						angle,
+						device,
+					});
+					emitGhostMouseEvent({
+						type: "gesture",
+						startX: ex.startX,
+						startY: ex.startY,
+						endX: clientX,
+						endY: clientY,
+						rect,
+						direction: "end",
+						angle: 0,
+						device,
+					});
+				}
 			}
 			return;
 		}
@@ -1691,6 +1859,8 @@ function initCharacterWindow() {
 				clientX,
 				clientY,
 				rect,
+				button: 0,
+				device,
 			});
 		}
 
@@ -1721,7 +1891,14 @@ function initCharacterWindow() {
 			if (count === 1) {
 				void emit("menu-action", {
 					action: "talk",
-					payload: { scope: scopeId, clientX, clientY, rect },
+					payload: {
+						scope: scopeId,
+						clientX,
+						clientY,
+						rect,
+						device,
+						button: 0,
+					},
 				});
 			} else if (count === 2) {
 				emitGhostMouseEvent({

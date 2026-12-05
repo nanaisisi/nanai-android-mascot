@@ -70,6 +70,143 @@ export function parseSha256Sums(content) {
 }
 
 /**
+ * Parse `npm audit --json` output into a concise summary and detail list.
+ *
+ * @param {string | object | null | undefined} input
+ * @returns {{ summary: string, details: string[] } | null}
+ */
+export function parseNpmAuditJson(input) {
+	if (!input) {
+		return null;
+	}
+	let data = input;
+	if (typeof input === "string") {
+		const trimmed = input.trim();
+		if (!trimmed) {
+			return null;
+		}
+		try {
+			data = JSON.parse(trimmed);
+		} catch {
+			return null;
+		}
+	}
+	if (!data || typeof data !== "object" || data.error) {
+		return null;
+	}
+
+	const vulns = data.metadata?.vulnerabilities ?? {};
+	const totalVulns = Number(vulns.total ?? 0);
+	const totalDeps = data.metadata?.dependencies?.total;
+	const scopeText =
+		typeof totalDeps === "number" && Number.isFinite(totalDeps)
+			? `${totalDeps} packages scanned`
+			: "";
+
+	if (totalVulns === 0) {
+		return {
+			summary: scopeText
+				? `0 vulnerabilities (${scopeText})`
+				: "0 vulnerabilities",
+			details: [],
+		};
+	}
+
+	const severityOrder = ["critical", "high", "moderate", "low", "info"];
+	const breakdown = severityOrder
+		.filter((sev) => Number(vulns[sev] ?? 0) > 0)
+		.map((sev) => `${vulns[sev]} ${sev}`);
+
+	const metaParts = [...breakdown, scopeText].filter(Boolean);
+	const summary =
+		metaParts.length > 0
+			? `${totalVulns} vulnerabilities (${metaParts.join(", ")})`
+			: `${totalVulns} vulnerabilities`;
+
+	const details = [];
+	const vulnEntries = Object.entries(data.vulnerabilities ?? {});
+	for (const [pkgName, info] of vulnEntries.slice(0, 10)) {
+		const severity = info?.severity ? String(info.severity) : "unknown";
+		const range = info?.range ? ` (${info.range})` : "";
+		details.push(`\`${pkgName}\`${range}: ${severity}`);
+	}
+	if (vulnEntries.length > 10) {
+		details.push(`...and ${vulnEntries.length - 10} more`);
+	}
+
+	return { summary, details };
+}
+
+/**
+ * Parse `cargo audit --json` output into a concise summary and detail list.
+ *
+ * @param {string | object | null | undefined} input
+ * @returns {{ summary: string, details: string[] } | null}
+ */
+export function parseCargoAuditJson(input) {
+	if (!input) {
+		return null;
+	}
+	let data = input;
+	if (typeof input === "string") {
+		const trimmed = input.trim();
+		if (!trimmed) {
+			return null;
+		}
+		try {
+			data = JSON.parse(trimmed);
+		} catch {
+			return null;
+		}
+	}
+	if (!data || typeof data !== "object") {
+		return null;
+	}
+
+	const vulnList = Array.isArray(data.vulnerabilities?.list)
+		? data.vulnerabilities.list
+		: [];
+	const vulnCount = Number(data.vulnerabilities?.count ?? vulnList.length);
+	const depCount = data.lockfile?.["dependency-count"];
+
+	const warningParts = [];
+	if (data.warnings && typeof data.warnings === "object") {
+		for (const [kind, items] of Object.entries(data.warnings)) {
+			if (Array.isArray(items) && items.length > 0) {
+				warningParts.push(`${items.length} ${kind}`);
+			}
+		}
+	}
+
+	const metaParts = [];
+	if (typeof depCount === "number" && Number.isFinite(depCount)) {
+		metaParts.push(`${depCount} crates scanned`);
+	}
+	if (warningParts.length > 0) {
+		metaParts.push(`warnings: ${warningParts.join(", ")}`);
+	}
+
+	const summary =
+		metaParts.length > 0
+			? `${vulnCount} vulnerabilities (${metaParts.join("; ")})`
+			: `${vulnCount} vulnerabilities`;
+
+	const details = [];
+	for (const item of vulnList.slice(0, 10)) {
+		const id = item?.advisory?.id ?? "RUSTSEC-UNKNOWN";
+		const pkg = item?.package?.name ?? "unknown";
+		const ver = item?.package?.version ? ` ${item.package.version}` : "";
+		const title = item?.advisory?.title ? `: ${item.advisory.title}` : "";
+		details.push(`\`${id}\` (\`${pkg}\`${ver})${title}`);
+	}
+	if (vulnList.length > 10) {
+		details.push(`...and ${vulnList.length - 10} more`);
+	}
+
+	return { summary, details };
+}
+
+/**
  * Format a byte count into a human-readable string.
  *
  * @param {number | null | undefined} bytes
@@ -156,7 +293,8 @@ export function buildConciseSummary(options = {}) {
  * @param {Array<{ hash: string, file: string }> | string} [options.sha256Sums]
  * @param {object} [options.audit]
  * @param {string | null} [options.audit.specSummary]
- * @param {string | null} [options.audit.npmAudit]
+ * @param {string | { summary: string, details?: string[] } | null} [options.audit.npmAudit]
+ * @param {string | { summary: string, details?: string[] } | null} [options.audit.cargoAudit]
  * @param {string | null} [options.audit.cargoCoupling]
  * @param {boolean} [options.audit.hasThirdPartyNotices]
  * @param {boolean} [options.isPrerelease]
@@ -271,9 +409,43 @@ export function buildReleaseNotesMarkdown(options = {}) {
 	lines.push(
 		`- **Spec Compliance**: ${audit.specSummary || "See `docs/spec/SUMMARY.md` (`npm run verify:spec`)."}`,
 	);
-	lines.push(
-		`- **Dependency Audit**: ${audit.npmAudit || "Run `npm audit` and review dependency advisories before promotion."}`,
-	);
+	const normalizeAuditEntry = (entry) => {
+		if (!entry) return null;
+		if (typeof entry === "string") {
+			return { summary: entry, details: [] };
+		}
+		if (typeof entry === "object" && entry.summary) {
+			return {
+				summary: entry.summary,
+				details: Array.isArray(entry.details) ? entry.details : [],
+			};
+		}
+		return null;
+	};
+	const npmAuditEntry = normalizeAuditEntry(audit.npmAudit);
+	const cargoAuditEntry = normalizeAuditEntry(audit.cargoAudit);
+	const hasStructuredDependencyAudit =
+		cargoAuditEntry !== null || typeof audit.npmAudit === "object";
+
+	if (hasStructuredDependencyAudit) {
+		lines.push("- **Dependency Audit**:");
+		if (npmAuditEntry) {
+			lines.push(`  - **npm (\`npm audit\`)**: ${npmAuditEntry.summary}`);
+			for (const detail of npmAuditEntry.details) {
+				lines.push(`    - ${detail}`);
+			}
+		}
+		if (cargoAuditEntry) {
+			lines.push(`  - **Cargo (\`cargo audit\`)**: ${cargoAuditEntry.summary}`);
+			for (const detail of cargoAuditEntry.details) {
+				lines.push(`    - ${detail}`);
+			}
+		}
+	} else {
+		lines.push(
+			`- **Dependency Audit**: ${npmAuditEntry?.summary || "Run `npm audit` and `cargo audit` to review dependency advisories before promotion."}`,
+		);
+	}
 	lines.push(
 		`- **Architecture / Coupling**: ${audit.cargoCoupling || "Verified via `npm run lint:rust` (`cargo-coupling` / `deslop-please`)."}`,
 	);
@@ -382,6 +554,52 @@ function readSpecSummary(projectRoot, runSpecCheck) {
 	return "Recorded in `docs/spec/SUMMARY.md`.";
 }
 
+function runCommandCapture(command, args, cwd) {
+	try {
+		return execFileSync(command, args, {
+			cwd,
+			encoding: "utf8",
+			shell: process.platform === "win32" && command.endsWith(".cmd"),
+			stdio: ["ignore", "pipe", "ignore"],
+		}).trim();
+	} catch (error) {
+		// `npm audit` and `cargo audit` exit non-zero when vulnerabilities exist,
+		// while still writing valid JSON to stdout.
+		const stdout = error?.stdout;
+		if (typeof stdout === "string" && stdout.trim()) {
+			return stdout.trim();
+		}
+		if (Buffer.isBuffer(stdout)) {
+			const text = stdout.toString("utf8").trim();
+			if (text) return text;
+		}
+		return "";
+	}
+}
+
+function readAuditResult(
+	filePath,
+	parser,
+	fallbackCmd,
+	fallbackArgs,
+	projectRoot,
+	runAudit,
+) {
+	if (filePath) {
+		const resolved = path.resolve(projectRoot, filePath);
+		if (fs.existsSync(resolved)) {
+			const parsed = parser(fs.readFileSync(resolved, "utf8"));
+			if (parsed) return parsed;
+		}
+	}
+	if (runAudit) {
+		const raw = runCommandCapture(fallbackCmd, fallbackArgs, projectRoot);
+		const parsed = parser(raw);
+		if (parsed) return parsed;
+	}
+	return null;
+}
+
 function parseArgs(argv) {
 	const parsed = {
 		tag: process.env.GITHUB_REF_NAME || "",
@@ -389,7 +607,10 @@ function parseArgs(argv) {
 		assetsDir: "release_assets",
 		out: "release_notes.md",
 		repo: process.env.GITHUB_REPOSITORY || "",
+		npmAuditJson: "",
+		cargoAuditJson: "",
 		runSpecCheck: false,
+		runAudit: false,
 	};
 	for (let i = 0; i < argv.length; i += 1) {
 		const arg = argv[i];
@@ -409,8 +630,16 @@ function parseArgs(argv) {
 		} else if (arg === "--repo" && next) {
 			parsed.repo = next;
 			i += 1;
+		} else if (arg === "--npm-audit-json" && next) {
+			parsed.npmAuditJson = next;
+			i += 1;
+		} else if (arg === "--cargo-audit-json" && next) {
+			parsed.cargoAuditJson = next;
+			i += 1;
 		} else if (arg === "--run-spec-check") {
 			parsed.runSpecCheck = true;
+		} else if (arg === "--run-audit") {
+			parsed.runAudit = true;
 		}
 	}
 	return parsed;
@@ -456,6 +685,22 @@ function main() {
 	}
 
 	const specSummary = readSpecSummary(projectRoot, args.runSpecCheck);
+	const npmAudit = readAuditResult(
+		args.npmAuditJson,
+		parseNpmAuditJson,
+		process.platform === "win32" ? "npm.cmd" : "npm",
+		["audit", "--package-lock-only", "--json"],
+		projectRoot,
+		args.runAudit,
+	);
+	const cargoAudit = readAuditResult(
+		args.cargoAuditJson,
+		parseCargoAuditJson,
+		"cargo",
+		["audit", "--json"],
+		projectRoot,
+		args.runAudit,
+	);
 	const hasThirdPartyNotices = fs.existsSync(
 		path.join(projectRoot, "THIRD-PARTY-NOTICES.md"),
 	);
@@ -469,6 +714,8 @@ function main() {
 		sha256Sums,
 		audit: {
 			specSummary,
+			npmAudit,
+			cargoAudit,
 			hasThirdPartyNotices,
 		},
 		hasUpdaterJson,

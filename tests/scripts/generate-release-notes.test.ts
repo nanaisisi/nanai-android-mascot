@@ -3,6 +3,8 @@ import {
 	buildConciseSummary,
 	buildReleaseNotesMarkdown,
 	categorizeCommit,
+	parseCargoAuditJson,
+	parseNpmAuditJson,
 	parseSha256Sums,
 } from "../../scripts/generate-release-notes.mjs";
 
@@ -211,5 +213,105 @@ describe("buildReleaseNotesMarkdown", () => {
 		expect(md).toContain(
 			"- **Updater & Signing**: `latest.json` updater manifest generated for signed Windows artifacts.",
 		);
+	});
+
+	it("renders structured npm and cargo audit results with vulnerability details", () => {
+		const npmAudit = parseNpmAuditJson({
+			auditReportVersion: 2,
+			vulnerabilities: {
+				"sample-pkg": { severity: "high", range: "<1.2.3" },
+			},
+			metadata: {
+				vulnerabilities: {
+					info: 0,
+					low: 0,
+					moderate: 0,
+					high: 1,
+					critical: 0,
+					total: 1,
+				},
+				dependencies: { total: 225 },
+			},
+		});
+		const cargoAudit = parseCargoAuditJson({
+			lockfile: { "dependency-count": 717 },
+			vulnerabilities: {
+				found: true,
+				count: 1,
+				list: [
+					{
+						advisory: {
+							id: "RUSTSEC-2026-0001",
+							title: "Sample Rust vulnerability",
+						},
+						package: { name: "example-crate", version: "0.4.0" },
+					},
+				],
+			},
+			warnings: {
+				unmaintained: [{}, {}],
+			},
+		});
+
+		const md = buildReleaseNotesMarkdown({
+			tag: "v1.0.1",
+			audit: {
+				npmAudit,
+				cargoAudit,
+			},
+		});
+
+		expect(md).toContain("- **Dependency Audit**:");
+		expect(md).toContain(
+			"  - **npm (`npm audit`)**: 1 vulnerabilities (1 high, 225 packages scanned)",
+		);
+		expect(md).toContain("    - `sample-pkg` (<1.2.3): high");
+		expect(md).toContain(
+			"  - **Cargo (`cargo audit`)**: 1 vulnerabilities (717 crates scanned; warnings: 2 unmaintained)",
+		);
+		expect(md).toContain(
+			"    - `RUSTSEC-2026-0001` (`example-crate` 0.4.0): Sample Rust vulnerability",
+		);
+	});
+});
+
+describe("parseNpmAuditJson", () => {
+	it("summarizes clean npm audit output and handles invalid inputs", () => {
+		const clean = parseNpmAuditJson(
+			JSON.stringify({
+				auditReportVersion: 2,
+				vulnerabilities: {},
+				metadata: {
+					vulnerabilities: { total: 0 },
+					dependencies: { total: 225 },
+				},
+			}),
+		);
+		expect(clean).toEqual({
+			summary: "0 vulnerabilities (225 packages scanned)",
+			details: [],
+		});
+		expect(parseNpmAuditJson("")).toBeNull();
+		expect(parseNpmAuditJson("not-json")).toBeNull();
+		expect(parseNpmAuditJson({ error: { code: "ENOAUDIT" } })).toBeNull();
+	});
+});
+
+describe("parseCargoAuditJson", () => {
+	it("summarizes clean cargo audit output with warnings and handles invalid inputs", () => {
+		const clean = parseCargoAuditJson(
+			JSON.stringify({
+				lockfile: { "dependency-count": 717 },
+				vulnerabilities: { found: false, count: 0, list: [] },
+				warnings: { unmaintained: [{}, {}, {}] },
+			}),
+		);
+		expect(clean).toEqual({
+			summary:
+				"0 vulnerabilities (717 crates scanned; warnings: 3 unmaintained)",
+			details: [],
+		});
+		expect(parseCargoAuditJson("")).toBeNull();
+		expect(parseCargoAuditJson("{bad")).toBeNull();
 	});
 });

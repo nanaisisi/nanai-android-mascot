@@ -420,9 +420,26 @@ jobs:
           (cd release_assets && sha256sum * > SHA256SUMS.txt)
           ls -la release_assets/
 
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+
+      - name: Run dependency audits (npm & cargo)
+        shell: bash
+        run: |
+          npm audit --package-lock-only --json > npm-audit.json || true
+          cargo audit --json > cargo-audit.json || true
+
       - name: Generate release notes
         shell: bash
-        run: node scripts/generate-release-notes.mjs --tag "$GITHUB_REF_NAME" --assets-dir release_assets --out release_notes.md
+        run: >-
+          node scripts/generate-release-notes.mjs
+          --tag "$GITHUB_REF_NAME"
+          --assets-dir release_assets
+          --npm-audit-json npm-audit.json
+          --cargo-audit-json cargo-audit.json
+          --out release_notes.md
 
       - name: Detect prerelease tag
         id: tag_meta

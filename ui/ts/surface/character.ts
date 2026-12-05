@@ -267,8 +267,12 @@ function isTransparentPixel(
 	canvas.height = 1;
 	const ctx = canvas.getContext("2d", { willReadFrequently: true });
 	if (!ctx) return false;
-	ctx.drawImage(img, x, y, 1, 1, 0, 0, 1, 1);
-	return ctx.getImageData(0, 0, 1, 1).data[3] === 0;
+	try {
+		ctx.drawImage(img, x, y, 1, 1, 0, 0, 1, 1);
+		return ctx.getImageData(0, 0, 1, 1).data[3] === 0;
+	} catch (_e) {
+		return false;
+	}
 }
 
 function openCharacterMenu(
@@ -359,6 +363,7 @@ function initCharacterWindow() {
 	let currentCollisionMode: CollisionDisplayMode = "full";
 	let currentCollisions: Array<Record<string, unknown>> = [];
 	let currentTooltips: Record<string, string> = {};
+	let currentCursors: Record<string, string> = {};
 	let nocontextmenuPartSet = new Set<string>();
 	let nodragPartSet = new Set<string>();
 	let currentIconRect: number[] | null = null;
@@ -642,6 +647,7 @@ function initCharacterWindow() {
 						mode?: CollisionDisplayMode;
 						collisions?: Array<Record<string, unknown>>;
 						tooltips?: Record<string, string>;
+						cursors?: Record<string, string>;
 						nocontextmenuParts?: string[];
 						nodragParts?: string[];
 						iconRect?: number[] | null;
@@ -657,6 +663,10 @@ function initCharacterWindow() {
 			currentTooltips =
 				payload?.tooltips && typeof payload.tooltips === "object"
 					? payload.tooltips
+					: {};
+			currentCursors =
+				payload?.cursors && typeof payload.cursors === "object"
+					? payload.cursors
 					: {};
 			nocontextmenuPartSet = new Set(
 				Array.isArray(payload?.nocontextmenuParts)
@@ -941,8 +951,27 @@ function initCharacterWindow() {
 		return "";
 	};
 
+	const mapSurfaceCursorToCss = (rawCursor: string | undefined): string => {
+		if (!rawCursor) return "pointer";
+		const lower = rawCursor.trim().toLowerCase();
+		if (lower === "system:hand" || lower === "hand") return "pointer";
+		if (lower === "system:arrow" || lower === "arrow") return "default";
+		if (lower === "system:wait" || lower === "wait") return "wait";
+		if (lower === "system:cross" || lower === "cross") return "crosshair";
+		if (lower === "system:ibeam" || lower === "ibeam") return "text";
+		if (lower === "system:no" || lower === "no") return "not-allowed";
+		if (lower === "system:sizeall" || lower === "sizeall") return "move";
+		if (lower === "system:help" || lower === "help") return "help";
+		if (lower.startsWith("system:")) return "pointer";
+		return "pointer";
+	};
+
 	const applyHoverCursor = (part: string, transparent = false) => {
-		const cursor = transparent ? "default" : part ? "pointer" : "";
+		const cursor = transparent
+			? "default"
+			: part
+				? mapSurfaceCursorToCss(currentCursors[part])
+				: "";
 		if (root?.style) {
 			root.style.cursor = cursor;
 		}

@@ -77,4 +77,46 @@ describe("SerikoAnimator", () => {
 		vi.advanceTimersByTime(1000);
 		expect(frames).toHaveLength(1);
 	});
+
+	it("waits for async frame rendering before scheduling the next pattern", async () => {
+		const animator = new SerikoAnimator();
+		const frames: unknown[] = [];
+		let resolveFirst!: () => void;
+		let callCount = 0;
+
+		animator.setFrameCallback((_sid, _scope, layers) => {
+			frames.push(layers);
+			callCount += 1;
+			if (callCount === 1) {
+				return new Promise<void>((resolve) => {
+					resolveFirst = resolve;
+				});
+			}
+		});
+
+		animator.startScope(80, 0, [
+			{
+				id: 50,
+				interval: "runonce",
+				patterns: [
+					{ surface: "5081", wait: 100, type: "replace", x: 10, y: 230 },
+					{ surface: "5082", wait: 100, type: "replace", x: 10, y: 230 },
+				],
+			},
+		]);
+
+		expect(frames).toHaveLength(1);
+		// Even after 200ms, frame 2 must not start until frame 1 finishes rendering
+		await vi.advanceTimersByTimeAsync(200);
+		expect(frames).toHaveLength(1);
+
+		resolveFirst();
+		await Promise.resolve();
+		await Promise.resolve();
+		expect(frames).toHaveLength(1);
+
+		await vi.advanceTimersByTimeAsync(100);
+		expect(frames).toHaveLength(2);
+		animator.stopAll();
+	});
 });

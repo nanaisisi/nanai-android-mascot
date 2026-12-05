@@ -5,6 +5,7 @@
 
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "vitest";
+import { GhostController } from "../../../../ui/ts/ghost/ghost.js";
 import {
 	resolveShellIdentity,
 	shioriNotifyBoot,
@@ -187,5 +188,21 @@ describe("SHIORI OS Environment & Status Notifications", () => {
 		assert.equal(sentEvents[0].event, "OnNotifySelfInfo");
 		assert.equal(sentEvents[0].refs?.[3], "Phase4.5[新]");
 		assert.equal(sentEvents[0].refs?.[4], "assets/ghost/emily4/shell/master");
+
+		assert.equal(
+			typeof (GhostController.prototype as unknown as Record<string, unknown>)
+				.sendBootNotifyEvents,
+			"function",
+		);
+		assert.equal(
+			typeof (GhostController.prototype as unknown as Record<string, unknown>)
+				.sendSelfInfoNotify,
+			"function",
+		);
+		assert.equal(
+			typeof (GhostController.prototype as unknown as Record<string, unknown>)
+				.sendShioriNotify,
+			"function",
+		);
 	});
 });

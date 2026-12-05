@@ -2,6 +2,7 @@
  * モーダル用 HTML テンプレート集 (Facade)
  * 各種テンプレートをドメイン別モジュールから集約してエクスポート
  */
+import { calendarTemplates } from "../templates/calendar-template.js";
 import { docTemplates } from "../templates/doc-templates.js";
 import { ghostTemplates } from "../templates/ghost-templates.js";
 import { settingsTemplates } from "../templates/settings-templates.js";
@@ -12,4 +13,5 @@ export const modalTemplates = {
 	...settingsTemplates,
 	...systemTemplates,
 	...docTemplates,
+	...calendarTemplates,
 };

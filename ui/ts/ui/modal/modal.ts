@@ -4,6 +4,7 @@ import type {
 	AppModalTarget,
 	ModalManagerHost,
 } from "../templates/modal-types.js";
+import { setupCalendarListeners } from "./modal-calendar-handlers.js";
 import { ModalGhostHandlers } from "./modal-ghost-handlers.js";
 import { setupLicenseModalListeners } from "./modal-license.js";
 import { ModalSettingsHandlers } from "./modal-settings-handlers.js";
@@ -108,6 +109,8 @@ export class ModalManager implements ModalManagerHost {
 				?.addEventListener("click", () => this.show("license-modal-content"));
 		} else if (contentId === "license-modal-content") {
 			setupLicenseModalListeners(this.content);
+		} else if (contentId === "calendar-modal-content" && this.content) {
+			setupCalendarListeners(this, this.content);
 		}
 	}
 

@@ -19,6 +19,8 @@ pub struct ScheduleItem {
     title: String,
     memo: String,
     notified: bool,
+    #[serde(default)]
+    ghost: Option<String>,
 }
 
 #[allow(dead_code)]
@@ -38,7 +40,12 @@ impl ScheduleItem {
             title,
             memo,
             notified,
+            ghost: None,
         }
+    }
+
+    pub fn ghost(&self) -> Option<&str> {
+        self.ghost.as_deref()
     }
 
     pub fn id(&self) -> &str {

@@ -8,7 +8,7 @@ import type {
 	MenuShellInput,
 } from "../renderers/menu-ghost-shell-renderer.js";
 import type { SubmenuSyncStatePatch } from "./context-menu-sync.js";
-import type { PluginMenuItem } from "./submenu-renderer.js";
+import type { HeadlineMenuItem, PluginMenuItem } from "./submenu-renderer.js";
 
 export interface SubmenuStoreState {
 	ghosts: MenuGhostInput[];
@@ -21,6 +21,7 @@ export interface SubmenuStoreState {
 	currentBalloonTheme: string | null;
 	recentGhosts: RecentGhostInput[];
 	plugins: PluginMenuItem[];
+	headlines: HeadlineMenuItem[];
 	hasSyncedBalloons: boolean;
 	hasSyncedShells: boolean;
 	shellScale?: number;
@@ -43,6 +44,7 @@ function createInitialState(
 		currentBalloonTheme: initial?.currentBalloonTheme ?? null,
 		recentGhosts: initial?.recentGhosts ?? [],
 		plugins: initial?.plugins ?? [],
+		headlines: initial?.headlines ?? [],
 		hasSyncedBalloons: initial?.hasSyncedBalloons ?? false,
 		hasSyncedShells: initial?.hasSyncedShells ?? false,
 		shellScale: initial?.shellScale,
@@ -102,6 +104,9 @@ export class SubmenuStore {
 		}
 		if (patch.plugins !== undefined) {
 			this.state.plugins = patch.plugins;
+		}
+		if (patch.headlines !== undefined) {
+			this.state.headlines = patch.headlines;
 		}
 		if (patch.shellScale !== undefined) {
 			this.state.shellScale = patch.shellScale;

@@ -87,6 +87,7 @@ export function onGhostClick(
 	scopeId: number = 0,
 	clickType: "single" | "double" = "single",
 	device: string = "mouse",
+	button: number = 0,
 ) {
 	const app = this as MouseApp;
 	if (isTimeCriticalPlaying(app)) return;
@@ -104,7 +105,7 @@ export function onGhostClick(
 		0,
 		scopeId,
 		col.name || "",
-		0,
+		button,
 		device,
 	];
 
@@ -129,6 +130,7 @@ export function onGhostStroke(
 	clientY?: number,
 	rect?: unknown,
 	scopeId: number = 0,
+	device: string = "mouse",
 ) {
 	const app = this as MouseApp;
 	if (isTimeCriticalPlaying(app)) return;
@@ -142,6 +144,8 @@ export function onGhostStroke(
 		0,
 		scopeId,
 		col.name || "",
+		0,
+		device,
 	]);
 }
 
@@ -156,15 +160,29 @@ export function onGhostMultipleClick(
 	scopeId: number = 0,
 	isEx: boolean = false,
 ) {
+	const app = this as MouseApp;
+	if (isTimeCriticalPlaying(app)) return;
+	const col = app.getCollisionInfo(clientX, clientY, rect, scopeId);
 	const eventName = isEx ? "OnMouseMultipleClickEx" : "OnMouseMultipleClick";
-	return dispatchCollisionMouseEvent(
-		this,
-		clientX,
-		clientY,
-		rect,
+	const multiArgs = [
+		col.canvasX,
+		col.canvasY,
+		0,
 		scopeId,
-		eventName,
-		(col) => [
+		col.name || "",
+		button,
+		device,
+		count,
+	];
+	const res = app.ghostController.sendShioriEvent(eventName, multiArgs);
+	return Promise.resolve(res).then((r: unknown) => {
+		const script = extractShioriScript(r);
+		if (script) {
+			app.playSakuraScript?.(script);
+			return r;
+		}
+		// ukadoc: SHIORIから応答が無い場合、通常通り OnMouseClick / OnMouseDoubleClick（または Ex）の流れに戻る
+		const baseArgs = [
 			col.canvasX,
 			col.canvasY,
 			0,
@@ -172,7 +190,17 @@ export function onGhostMultipleClick(
 			col.name || "",
 			button,
 			device,
-			count,
-		],
-	);
+		];
+		const doubleEvent = isEx ? "OnMouseDoubleClickEx" : "OnMouseDoubleClick";
+		const clickEvent = isEx ? "OnMouseClickEx" : "OnMouseClick";
+		const dblRes = app.ghostController.sendShioriEvent(doubleEvent, baseArgs);
+		return Promise.resolve(dblRes).then((dr: unknown) => {
+			const dblScript = extractShioriScript(dr);
+			if (dblScript) {
+				app.playSakuraScript?.(dblScript);
+				return dr;
+			}
+			return dispatchShioriMouseEvent(app, clickEvent, baseArgs);
+		});
+	});
 }

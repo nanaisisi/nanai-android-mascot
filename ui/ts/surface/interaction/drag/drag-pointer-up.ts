@@ -124,6 +124,9 @@ export function createClickTracker(
 
 export function normalizePointerDevice(e: unknown): string {
 	const ev = (e || {}) as PointerEventLike;
+	if (ev.pointerType === "pen") {
+		return "pen";
+	}
 	if (
 		ev.changedTouches ||
 		ev.touches ||
@@ -216,15 +219,20 @@ export function handleGhostPointerUp(
 	const device = normalizePointerDevice(ev);
 
 	if (wasDragging && typeof onGhostDragEnd === "function") {
-		(onGhostDragEnd as (x: number, y: number, r: unknown) => unknown)(
-			clientX,
-			clientY,
-			rect,
-		);
+		(
+			onGhostDragEnd as (
+				x: number,
+				y: number,
+				r: unknown,
+				b?: number,
+				d?: string,
+			) => unknown
+		)(clientX, clientY, rect, button, device);
 	}
 
+	let mouseUpResult: unknown;
 	if (typeof onGhostMouseUp === "function") {
-		(
+		mouseUpResult = (
 			onGhostMouseUp as (
 				x: number,
 				y: number,
@@ -239,8 +247,8 @@ export function handleGhostPointerUp(
 		return true;
 	}
 
-	if (nd.hasStarted()) {
-		if (!state.hasMoved && button === 0) {
+	const runClickIfNotHandled = () => {
+		if (button === 0) {
 			dispatchLeftClick(
 				clientX,
 				clientY,
@@ -250,6 +258,29 @@ export function handleGhostPointerUp(
 				onGhostClick,
 				opts.onGhostMultipleClick,
 			);
+		}
+	};
+
+	const isScriptHandled = (res: unknown): boolean => {
+		if (!res || typeof res !== "object") return false;
+		const r = res as { status?: number; value?: unknown; script?: unknown };
+		return Boolean((r.status === 200 && r.value) || r.script);
+	};
+
+	if (nd.hasStarted()) {
+		if (!state.hasMoved && button === 0) {
+			if (
+				mouseUpResult &&
+				typeof (mouseUpResult as Promise<unknown>).then === "function"
+			) {
+				void (mouseUpResult as Promise<unknown>).then((r) => {
+					if (!isScriptHandled(r)) {
+						runClickIfNotHandled();
+					}
+				});
+			} else if (!isScriptHandled(mouseUpResult)) {
+				runClickIfNotHandled();
+			}
 		}
 		target.classList.remove("is-dragging");
 		return true;
@@ -272,16 +303,17 @@ export function handleGhostPointerUp(
 			return true;
 		}
 
-		if (button === 0) {
-			dispatchLeftClick(
-				clientX,
-				clientY,
-				rect,
-				device,
-				clickTracker,
-				onGhostClick,
-				opts.onGhostMultipleClick,
-			);
+		if (
+			mouseUpResult &&
+			typeof (mouseUpResult as Promise<unknown>).then === "function"
+		) {
+			void (mouseUpResult as Promise<unknown>).then((r) => {
+				if (!isScriptHandled(r)) {
+					runClickIfNotHandled();
+				}
+			});
+		} else if (!isScriptHandled(mouseUpResult)) {
+			runClickIfNotHandled();
 		}
 	}
 	return true;

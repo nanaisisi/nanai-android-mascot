@@ -436,9 +436,10 @@ describe("ghost-dragging interaction submodule", () => {
 					clientX: 100 + dx,
 					clientY: 100 + dy,
 				});
-				assert.equal(gestures[gestures.length - 1].direction, expected);
+				assert.equal(gestures[gestures.length - 2].direction, expected);
+				assert.equal(gestures[gestures.length - 1].direction, "end");
 			}
-			assert.equal(gestures.length, 8);
+			assert.equal(gestures.length, 16);
 
 			// Short right-drag (<= 20px) does not fire gesture
 			harness.emitTarget("mousedown", {
@@ -451,7 +452,7 @@ describe("ghost-dragging interaction submodule", () => {
 				clientX: 115,
 				clientY: 100,
 			});
-			assert.equal(gestures.length, 8);
+			assert.equal(gestures.length, 16);
 		} finally {
 			cleanup();
 			harness.restoreGlobals();

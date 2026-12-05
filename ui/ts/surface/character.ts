@@ -892,6 +892,7 @@ function initCharacterWindow() {
 		startY: 0,
 		active: false,
 		hasMoved: false,
+		gestureSent: false,
 		device: "mouse" as "touch" | "pen" | "mouse",
 	};
 	let suppressNextContextMenu = false;
@@ -1398,6 +1399,7 @@ function initCharacterWindow() {
 			rightDrag.startY = clientY;
 			rightDrag.active = true;
 			rightDrag.hasMoved = false;
+			rightDrag.gestureSent = false;
 			rightDrag.device = device;
 			const rect = getImageRect(img, root);
 			emitGhostMouseEvent({
@@ -1561,11 +1563,14 @@ function initCharacterWindow() {
 
 		if (!isInteracting) {
 			if (rightDrag.active) {
-				if (
-					!rightDrag.hasMoved &&
-					Math.hypot(clientX - rightDrag.startX, clientY - rightDrag.startY) >
-						DRAG_THRESHOLD
-				) {
+				if (typeof e.buttons === "number" && (e.buttons & 2) === 0) {
+					onPointerUp(e);
+					return;
+				}
+				const dx = clientX - rightDrag.startX;
+				const dy = clientY - rightDrag.startY;
+				const dist = Math.hypot(dx, dy);
+				if (!rightDrag.hasMoved && dist > DRAG_THRESHOLD) {
 					rightDrag.hasMoved = true;
 					emitGhostMouseEvent({
 						type: "dragstart",
@@ -1575,6 +1580,28 @@ function initCharacterWindow() {
 						button: 1,
 						device: rightDrag.device,
 					});
+				}
+				if (!rightDrag.gestureSent && dist > GESTURE_MIN_DISTANCE) {
+					rightDrag.gestureSent = true;
+					const direction = detectGestureDirection(dx, dy);
+					const angle = computeGestureAngle(
+						rightDrag.startX,
+						rightDrag.startY,
+						clientX,
+						clientY,
+					);
+					emitGhostMouseEvent({
+						type: "gesture",
+						startX: rightDrag.startX,
+						startY: rightDrag.startY,
+						endX: clientX,
+						endY: clientY,
+						rect: getImageRect(img, root),
+						direction,
+						angle,
+						device: rightDrag.device,
+					});
+					suppressNextContextMenu = true;
 				}
 				return;
 			}
@@ -1741,9 +1768,11 @@ function initCharacterWindow() {
 			const startXVal = rightDrag.startX;
 			const startYVal = rightDrag.startY;
 			const wasMoved = rightDrag.hasMoved;
+			const alreadySentGesture = rightDrag.gestureSent;
 			const device = e ? normalizeDevice(e) : rightDrag.device;
 			rightDrag.active = false;
 			rightDrag.hasMoved = false;
+			rightDrag.gestureSent = false;
 			const endX = e?.clientX ?? startXVal;
 			const endY = e?.clientY ?? startYVal;
 			const dx = endX - startXVal;
@@ -1769,21 +1798,23 @@ function initCharacterWindow() {
 				}, 100);
 			}
 
-			if (Math.hypot(dx, dy) > GESTURE_MIN_DISTANCE) {
+			if (alreadySentGesture || Math.hypot(dx, dy) > GESTURE_MIN_DISTANCE) {
 				lastRightClick = null;
-				const direction = detectGestureDirection(dx, dy);
-				const angle = computeGestureAngle(startXVal, startYVal, endX, endY);
-				emitGhostMouseEvent({
-					type: "gesture",
-					startX: startXVal,
-					startY: startYVal,
-					endX,
-					endY,
-					rect,
-					direction,
-					angle,
-					device,
-				});
+				if (!alreadySentGesture) {
+					const direction = detectGestureDirection(dx, dy);
+					const angle = computeGestureAngle(startXVal, startYVal, endX, endY);
+					emitGhostMouseEvent({
+						type: "gesture",
+						startX: startXVal,
+						startY: startYVal,
+						endX,
+						endY,
+						rect,
+						direction,
+						angle,
+						device,
+					});
+				}
 				emitGhostMouseEvent({
 					type: "gesture",
 					startX: startXVal,
@@ -2116,12 +2147,14 @@ function initCharacterWindow() {
 		if (e.cancelable !== false) e.preventDefault?.();
 		const rawDelta = Number(e.deltaY ?? 0);
 		const safeDelta = Number.isFinite(rawDelta) ? rawDelta : 0;
+		// DOM WheelEvent.deltaY は上方向が負・下方向が正だが、
+		// UKADOC OnMouseWheel Reference2 は上方向が正・下方向が負のため符号を反転する
 		emitGhostMouseEvent({
 			type: "wheel",
 			clientX,
 			clientY,
 			rect: getImageRect(img, root),
-			delta: Math.round(safeDelta) || 0,
+			delta: -Math.round(safeDelta) || 0,
 		});
 	};
 
@@ -2218,6 +2251,9 @@ function initCharacterWindow() {
 
 	const onWindowBlur = () => {
 		isCtrlPressed = false;
+		rightDrag.active = false;
+		rightDrag.hasMoved = false;
+		rightDrag.gestureSent = false;
 	};
 
 	if (typeof img?.addEventListener === "function") {

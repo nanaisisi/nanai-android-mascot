@@ -6,6 +6,57 @@
 import { getProfileState } from "../../../core/app-settings.js";
 import { invoke, isTauriAvailable } from "../../../core/tauri-helper.js";
 
+export interface ShellMetaLike {
+	name?: string;
+	display_name?: string;
+	path?: string;
+}
+
+export function resolveShellIdentity(
+	ghost:
+		| {
+				path?: string;
+				shells?: Array<string | ShellMetaLike>;
+		  }
+		| undefined,
+	shellDirName: string,
+	app?: {
+		surfaceManager?: {
+			shellManifest?: { name?: string; directory?: string } | null;
+		};
+	},
+): { name: string; path: string } {
+	const dirName = shellDirName || "master";
+	let displayName = "";
+	let shellPath = "";
+	if (Array.isArray(ghost?.shells)) {
+		for (const entry of ghost.shells) {
+			if (typeof entry === "object" && entry !== null) {
+				if (entry.name === dirName || entry.display_name === dirName) {
+					displayName = entry.display_name || entry.name || "";
+					shellPath = entry.path || "";
+					break;
+				}
+			}
+		}
+	}
+	const manifest = app?.surfaceManager?.shellManifest;
+	if (!displayName && manifest?.name) {
+		displayName = manifest.name;
+	}
+	if (!shellPath && manifest?.directory) {
+		shellPath = manifest.directory;
+	}
+	if (!shellPath && ghost?.path) {
+		const sep = ghost.path.includes("\\") ? "\\" : "/";
+		shellPath = `${ghost.path.replace(/[\\/]+$/, "")}${sep}shell${sep}${dirName}`;
+	}
+	return {
+		name: displayName || dirName,
+		path: shellPath,
+	};
+}
+
 export interface BootContext {
 	sendShioriNotify: (event: string, refs?: unknown[]) => Promise<unknown>;
 	sendCapabilityNotify: () => Promise<unknown>;
@@ -15,6 +66,7 @@ export interface BootContext {
 		path?: string;
 		sakura_name?: string;
 		kero_name?: string;
+		shells?: Array<string | ShellMetaLike>;
 	};
 	ghosts?: Array<{
 		name?: string;
@@ -33,7 +85,13 @@ export interface BootContext {
 	calendarPluginPaths?: string[];
 	calendarSkins?: string[];
 	calendarSkinPaths?: string[];
-	app?: { debugMode?: boolean };
+	app?: {
+		debugMode?: boolean;
+		currentBalloonTheme?: string;
+		surfaceManager?: {
+			shellManifest?: { name?: string; directory?: string } | null;
+		};
+	};
 	[key: string]: unknown;
 }
 
@@ -73,11 +131,12 @@ export const shioriNotifyBoot = {
 		if (!isTauriAvailable()) return null;
 		const ghost = this.currentGhost;
 		if (!ghost) return null;
-		const shellName = (this.currentShell as string | undefined) || "master";
-		const sep = (ghost.path || "").includes("\\") ? "\\" : "/";
-		const shellPath = ghost.path
-			? `${ghost.path.replace(/[\\/]+$/, "")}${sep}shell${sep}${shellName}`
-			: "";
+		const shellDirName = (this.currentShell as string | undefined) || "master";
+		const { name: shellName, path: shellPath } = resolveShellIdentity(
+			ghost,
+			shellDirName,
+			this.app,
+		);
 		let balloonName = "";
 		let balloonPath = "";
 		const theme =
@@ -150,8 +209,16 @@ export const shioriNotifyBoot = {
 			await this.sendShioriNotify("installedkeroname", keroNames);
 		}
 
-		if (this.shells && this.shells.length > 0) {
-			await this.sendShioriNotify("installedshellname", this.shells);
+		const installedShellNames =
+			Array.isArray(ghost.shells) && ghost.shells.length > 0
+				? ghost.shells.map((s) =>
+						typeof s === "object" && s !== null
+							? s.display_name || s.name || ""
+							: String(s),
+					)
+				: this.shells || [];
+		if (installedShellNames.length > 0) {
+			await this.sendShioriNotify("installedshellname", installedShellNames);
 		}
 
 		const ghostPaths = ghosts

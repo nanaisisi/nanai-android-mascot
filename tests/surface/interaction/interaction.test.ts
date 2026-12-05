@@ -233,7 +233,7 @@ test("InteractionManager covers dragging, stroke, longpress, docking, and native
 
 	assert.ok(mouseEvents.some((e) => e.ev === "down"));
 	assert.ok(mouseEvents.some((e) => e.ev === "up"));
-	assert.ok(mouseEvents.some((e) => e.ev === "wheel" && e.delta === 100));
+	assert.ok(mouseEvents.some((e) => e.ev === "wheel" && e.delta === -100));
 	assert.ok(mouseEvents.some((e) => e.ev === "hover"));
 
 	vi.useRealTimers();

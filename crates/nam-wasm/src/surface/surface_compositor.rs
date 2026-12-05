@@ -108,7 +108,7 @@ pub fn wasm_compute_surface_composition_plan(
 /// RGBAピクセルバッファに対する高速クロマキー消去およびPNAアルファチャネル合成処理
 pub fn process_chroma_key_data(
     data: &mut [u8],
-    width: u32,
+    _width: u32,
     _height: u32,
     pna_data: Option<&[u8]>,
     use_self_alpha: bool,
@@ -118,26 +118,25 @@ pub fn process_chroma_key_data(
         return;
     }
 
-    // もしすでに画像自身に透明ピクセル（alpha < 255）が存在する、または use_self_alpha の場合は、無条件の背景色クロマキーをスキップ
-    let mut has_transparent_pixels = false;
-    for i in (3..data.len()).step_by(4) {
-        if data[i] < 255 {
-            has_transparent_pixels = true;
-            break;
+    // PNA アルファマスクが指定されている場合はクロマキーを適用せず、PNA のルマ値をアルファとして合成する
+    if let Some(pna) = pna_data {
+        let len = data.len().min(pna.len());
+        let chunk_count = len / 4;
+        for i in 0..chunk_count {
+            let idx = i * 4;
+            data[idx + 3] = pna[idx];
         }
+        return;
     }
+
+    // もしすでに画像自身に透明ピクセル（alpha < 255）が存在する、または use_self_alpha の場合は、背景色クロマキーをスキップ
+    let has_transparent_pixels = (3..data.len()).step_by(4).any(|i| data[i] < 255);
 
     if !use_self_alpha && !has_transparent_pixels {
         let target_r = data[0];
         let target_g = data[1];
         let target_b = data[2];
-
-        let tr_idx = ((width as usize).saturating_sub(1)) * 4;
-        let (tr_r, tr_g, tr_b) = if tr_idx + 2 < data.len() {
-            (data[tr_idx], data[tr_idx + 1], data[tr_idx + 2])
-        } else {
-            (target_r, target_g, target_b)
-        };
+        let is_pure_green_corner = target_r == 0 && target_g >= 220 && target_b == 0;
 
         let chunk_count = data.len() / 4;
         for i in 0..chunk_count {
@@ -146,12 +145,11 @@ pub fn process_chroma_key_data(
             let g = data[idx + 1];
             let b = data[idx + 2];
 
-            let is_match_top_left = r == target_r && g == target_g && b == target_b;
-            let is_match_top_right = r == tr_r && g == tr_g && b == tr_b;
-            let is_green_bg =
-                g > 130 && (g as f32) > (r as f32) * 1.15 && (g as f32) > (b as f32) * 1.15;
+            // 左上ピクセル (0,0) の完全一致、または (0,0) 自体が純緑の場合のみ純緑許容差を適用
+            let is_match = (r == target_r && g == target_g && b == target_b)
+                || (is_pure_green_corner && r <= 35 && g >= 220 && b <= 35);
 
-            if is_match_top_left || is_match_top_right || is_green_bg {
+            if is_match {
                 if paint_black {
                     data[idx] = 0;
                     data[idx + 1] = 0;
@@ -160,15 +158,6 @@ pub fn process_chroma_key_data(
                     data[idx + 3] = 0;
                 }
             }
-        }
-    }
-
-    if let Some(pna) = pna_data {
-        let len = data.len().min(pna.len());
-        let chunk_count = len / 4;
-        for i in 0..chunk_count {
-            let idx = i * 4;
-            data[idx + 3] = pna[idx];
         }
     }
 }
@@ -220,6 +209,43 @@ mod tests {
         process_chroma_key_data(&mut data, 2, 1, None, false, false);
         // Top-left is (255, 0, 0), so pixel 0 alpha becomes 0
         assert_eq!(data[3], 0);
+        // Top-right green pixel must NOT be keyed out when corner is red
+        assert_eq!(data[7], 255);
+    }
+
+    #[test]
+    fn test_process_chroma_key_skips_chromakey_when_pna_present() {
+        // Corner is green (0, 255, 0), second pixel is also green (0, 255, 0)
+        // PNA sets pixel 0 alpha=128, pixel 1 alpha=255
+        let mut data = vec![0, 255, 0, 255, 0, 255, 0, 255];
+        let pna = vec![128, 128, 128, 255, 255, 255, 255, 255];
+        process_chroma_key_data(&mut data, 2, 1, Some(&pna), false, true);
+        // RGB must not be painted black and alpha must come from PNA
+        assert_eq!(data, vec![0, 255, 0, 128, 0, 255, 0, 255]);
+    }
+
+    #[test]
+    fn test_process_chroma_key_skips_when_use_self_alpha_or_existing_alpha() {
+        // use_self_alpha = true preserves corner-matching & green pixels
+        let mut data_self = vec![0, 255, 0, 255, 0, 255, 0, 255];
+        process_chroma_key_data(&mut data_self, 2, 1, None, true, false);
+        assert_eq!(data_self[3], 255);
+        assert_eq!(data_self[7], 255);
+
+        // Existing transparent pixel (alpha < 255) preserves opaque green pixel
+        let mut data_alpha = vec![255, 0, 255, 0, 0, 255, 0, 255];
+        process_chroma_key_data(&mut data_alpha, 2, 1, None, false, false);
+        assert_eq!(data_alpha, vec![255, 0, 255, 0, 0, 255, 0, 255]);
+    }
+
+    #[test]
+    fn test_process_chroma_key_pure_green_corner_tolerance() {
+        // Top-left is pure green (0, 255, 0); pixel 1 is near-pure green; pixel 2 is red
+        let mut data = vec![0, 255, 0, 255, 10, 240, 10, 255, 255, 0, 0, 255];
+        process_chroma_key_data(&mut data, 3, 1, None, false, false);
+        assert_eq!(data[3], 0);
+        assert_eq!(data[7], 0);
+        assert_eq!(data[11], 255);
     }
 
     #[test]

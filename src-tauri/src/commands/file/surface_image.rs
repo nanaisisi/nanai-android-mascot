@@ -1,6 +1,6 @@
 //! サーフィス画像および PNA マスク読み込みコマンド
 
-use super::helpers::{find_file_case_insensitive, process_chromakey_image_bytes};
+use super::helpers::find_file_case_insensitive;
 use crate::common::paths::{
     clean_verbatim_path, resolve_asset_path, resolve_ghost_directory, resolve_vfs_path,
 };
@@ -86,16 +86,6 @@ pub fn load_surface_image(
                 .to_lowercase();
 
             if let Some(data_url) = encode_win_icon_or_cursor_data_url(&ext, &bytes) {
-                return Ok(data_url);
-            }
-
-            if ext != "svg"
-                && ext != "pna"
-                && ext != "gif"
-                && ext != "webp"
-                && !(ext == "png" && is_apng(&bytes))
-                && let Some(data_url) = process_chromakey_image_bytes(&bytes)
-            {
                 return Ok(data_url);
             }
 
@@ -413,6 +403,7 @@ fn build_surface_pna_candidates(
 }
 
 /// PNG バイト列が APNG (`acTL` チャンクを `IDAT` より前に含む) かどうかを判定する
+#[cfg(test)]
 fn is_apng(bytes: &[u8]) -> bool {
     const PNG_SIG: &[u8; 8] = b"\x89PNG\r\n\x1a\n";
     if bytes.len() < 8 || &bytes[..8] != PNG_SIG {

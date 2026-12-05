@@ -674,7 +674,12 @@ export async function applyBalloonDescript({
 								name: theme,
 								file: pnaFile,
 							}).catch(() => null)) as string | null;
-							const processed = await processChromaKey(raw, pna);
+							const processed = await processChromaKey(raw, pna, undefined, {
+								useSelfAlpha:
+									readCssProperty(root, "--balloon-use-self-alpha") === "1",
+								paintTransparentRegionBlack:
+									readCssProperty(root, "--balloon-paint-black") === "1",
+							});
 							if (processed) {
 								const arrowDims = await getImageDimensions(processed);
 								const cssUrl = `url("${processed}")`;

@@ -173,7 +173,15 @@ export const menuBalloonDressupRenderer = {
 		for (const cat of categories) {
 			const label = document.createElement("div");
 			label.className = "menu-item is-disabled";
-			label.innerHTML = `<span class="menu-item-indicator"></span><span class="menu-item-label"><b>${cat.category}</b></span>`;
+			const labelIndicator = document.createElement("span");
+			labelIndicator.className = "menu-item-indicator";
+			const labelText = document.createElement("span");
+			labelText.className = "menu-item-label";
+			const bold = document.createElement("b");
+			bold.textContent = cat.category;
+			labelText.appendChild(bold);
+			label.appendChild(labelIndicator);
+			label.appendChild(labelText);
 			container.appendChild(label);
 
 			for (const part of cat.parts) {
@@ -182,7 +190,14 @@ export const menuBalloonDressupRenderer = {
 				btn.className = `menu-item${part.on ? " is-current" : ""}`;
 				btn.dataset.category = cat.category;
 				btn.dataset.part = part.part;
-				btn.innerHTML = `<span class="menu-item-indicator">${part.on ? "✓" : ""}</span><span class="menu-item-label">${part.part}</span>`;
+				const partIndicator = document.createElement("span");
+				partIndicator.className = "menu-item-indicator";
+				partIndicator.textContent = part.on ? "✓" : "";
+				const partLabel = document.createElement("span");
+				partLabel.className = "menu-item-label";
+				partLabel.textContent = part.part;
+				btn.appendChild(partIndicator);
+				btn.appendChild(partLabel);
 				btn.addEventListener("click", () => {
 					this.dispatcher.dispatchAction("dressup-toggle", {
 						category: cat.category,

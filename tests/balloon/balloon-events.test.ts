@@ -72,4 +72,88 @@ describe("Balloon SHIORI Events and Property Integration (Slot-10)", () => {
 		mockApp.hideBalloon(0, "silent");
 		assert.equal(sentNotifications.length, 2);
 	});
+
+	it("hideBalloon stops active playback, clears marker/pos-images, closes dialogs, and notifies timeout", () => {
+		let stopped = false;
+		let posImageRemoved = false;
+		const closedDialogs: string[] = [];
+		const timeoutNotifications: Array<{
+			script: string;
+			scopeId: number | string;
+		}> = [];
+
+		const markerEl = {
+			textContent: "SSTP",
+			style: { display: "block" },
+		};
+		const posImgEl = {
+			remove() {
+				posImageRemoved = true;
+			},
+		};
+		const mockApp = {
+			elements: {
+				balloonDisplay: {
+					style: { display: "block" },
+					querySelectorAll(sel: string) {
+						return sel === ".balloon-pos-image" ? [posImgEl] : [];
+					},
+					querySelector(sel: string) {
+						return sel === ".balloon-marker-text" ? markerEl : null;
+					},
+				},
+				balloonText: {
+					innerHTML: "<p>hello</p>",
+					textContent: "hello",
+				},
+			},
+			sakuraPlayer: {
+				isPlaying: true,
+				lastScript: "\\0Hello\\e",
+				stop() {
+					stopped = true;
+				},
+			},
+			modalDialogController: {
+				choiceTimeoutTimer: setTimeout(() => {}, 10000),
+				closeInputBox() {
+					closedDialogs.push("input");
+				},
+				closeTextAreaBox() {
+					closedDialogs.push("textarea");
+				},
+				closeTeachBox() {
+					closedDialogs.push("teach");
+				},
+				closeCommunicateBox() {
+					closedDialogs.push("communicate");
+				},
+			},
+			ghostController: {
+				sendBalloonCloseNotify() {},
+				sendBalloonTimeoutNotify(script: string, scopeId: number | string) {
+					timeoutNotifications.push({ script, scopeId });
+				},
+			},
+			...settingsMethods,
+		};
+
+		mockApp.hideBalloon(0, "close");
+		assert.equal(stopped, true);
+		assert.equal(posImageRemoved, true);
+		assert.equal(markerEl.textContent, "");
+		assert.equal(markerEl.style.display, "none");
+		assert.equal(mockApp.modalDialogController.choiceTimeoutTimer, null);
+		assert.deepEqual(closedDialogs, [
+			"input",
+			"textarea",
+			"teach",
+			"communicate",
+		]);
+
+		mockApp.hideBalloon(0, "timeout");
+		assert.equal(timeoutNotifications.length, 1);
+		assert.equal(timeoutNotifications[0].script, "\\0Hello\\e");
+		assert.equal(timeoutNotifications[0].scopeId, 0);
+	});
 });

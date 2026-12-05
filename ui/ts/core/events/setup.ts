@@ -213,8 +213,16 @@ function handleBalloonTapAction(
 		if (isInteractiveBalloonClickTarget(target)) return;
 		const resolvedEl = balloonEl ?? resolveBalloonElementFromTarget(target);
 		if (resolvedEl?.dataset?.justDragged === "1") return;
+		if (resolvedEl?.querySelector?.(".balloon-inputbox-form")) return;
 		handledBalloonClickEvents.add(event);
 	}
+	const activeBoxes = (
+		appContext.modalDialogController as
+			| { activeBoxes?: Map<string, unknown> }
+			| null
+			| undefined
+	)?.activeBoxes;
+	if (activeBoxes && activeBoxes.size > 0) return;
 	if (appContext.sakuraPlayer?.isPlaying) {
 		appContext.sakuraPlayer.skip?.();
 	} else {
@@ -1067,6 +1075,13 @@ export const setupMethods = {
 				sakuraPlayer?: { isPlaying?: boolean; skip?: () => void };
 				hideBalloon?: (scopeId?: number, reason?: string) => void;
 			};
+			const activeBoxes = (
+				clickApp.modalDialogController as
+					| { activeBoxes?: Map<string, unknown> }
+					| null
+					| undefined
+			)?.activeBoxes;
+			if (activeBoxes && activeBoxes.size > 0) return;
 			if (clickApp.sakuraPlayer?.isPlaying) {
 				clickApp.sakuraPlayer.skip?.();
 			} else {

@@ -118,7 +118,7 @@ export function bindMenuData(
 		if (!entry) {
 			entry = {
 				category,
-				options: option?.options ?? [],
+				options: option && option.category === category ? option.options : [],
 				parts: [],
 			};
 			byCategory.set(category, entry);

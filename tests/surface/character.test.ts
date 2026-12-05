@@ -860,6 +860,41 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			invokedCommands.filter((c) => c.cmd === "show_menu_window"),
 		).toHaveLength(1);
 
+		// Transparent pixel right-click or nocontextmenu collision suppresses show_menu_window
+		invokedCommands.length = 0;
+		transparentAlpha = 0;
+		globalListeners.contextmenu?.({
+			preventDefault: vi.fn(),
+			clientX: 30,
+			clientY: 30,
+			screenX: 130,
+			screenY: 130,
+		});
+		expect(
+			invokedCommands.filter((c) => c.cmd === "show_menu_window"),
+		).toHaveLength(0);
+		transparentAlpha = 255;
+
+		listenCallbacks["update-subchar-collisions-1"]?.({
+			payload: {
+				visible: false,
+				collisions: [
+					{ shape: "rect", x1: 0, y1: 0, x2: 5, y2: 5, name: "face" },
+				],
+				nocontextmenuParts: ["face"],
+			},
+		});
+		globalListeners.contextmenu?.({
+			preventDefault: vi.fn(),
+			clientX: 20,
+			clientY: 20,
+			screenX: 120,
+			screenY: 120,
+		});
+		expect(
+			invokedCommands.filter((c) => c.cmd === "show_menu_window"),
+		).toHaveLength(0);
+
 		// Safety timeout (100ms) resets suppression even if no contextmenu fired right away
 		invokedCommands.length = 0;
 		rootEl._listeners?.mousedown?.({ button: 2, clientX: 20, clientY: 20 });
@@ -945,6 +980,24 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			naturalWidth: 10,
 			naturalHeight: 10,
 		};
+
+		// Collision hover sets pointer cursor and tooltip, then resets outside or on mouseleave
+		listenCallbacks["update-subchar-collisions-1"]?.({
+			payload: {
+				visible: false,
+				collisions: [
+					{ shape: "rect", x1: 0, y1: 0, x2: 5, y2: 5, name: "head" },
+				],
+				tooltips: { head: "頭を撫でる" },
+			},
+		});
+		globalListeners.mousemove?.({ clientX: 20, clientY: 20 });
+		expect(rootEl.style.cursor).toBe("pointer");
+		expect((rootEl as { title?: string }).title).toBe("頭を撫でる");
+		globalListeners.mousemove?.({ clientX: 80, clientY: 80 });
+		expect(rootEl.style.cursor).toBe("");
+		expect((rootEl as { title?: string }).title).toBe("");
+		rootEl._listeners?.mouseleave?.({ clientX: 80, clientY: 80 });
 
 		// mouseenter
 		rootEl._listeners?.mouseenter?.({ clientX: 10, clientY: 15 });
@@ -1694,7 +1747,7 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			});
 			imgEl.onload?.();
 
-			await listenCallbacks["update-subchar-collisions-1"]?.({
+			listenCallbacks["update-subchar-collisions-1"]?.({
 				payload: {
 					visible: true,
 					collisions: [
@@ -1744,7 +1797,7 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 
 			// Empty part collisions with visible: true still keeps window boundary visible
 			drawOps.strokeRects.length = 0;
-			await listenCallbacks["update-subchar-collisions-1"]?.({
+			listenCallbacks["update-subchar-collisions-1"]?.({
 				payload: { visible: true, collisions: [] },
 			});
 			assert.equal(canvas.style.display, "block");
@@ -1755,7 +1808,7 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			]);
 
 			// Hiding collisions hides the canvas cleanly
-			await listenCallbacks["update-subchar-collisions-1"]?.({
+			listenCallbacks["update-subchar-collisions-1"]?.({
 				payload: { visible: false, collisions: [] },
 			});
 			assert.equal(canvas.style.display, "none");

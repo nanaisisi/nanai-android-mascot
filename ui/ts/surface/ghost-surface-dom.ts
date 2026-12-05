@@ -317,13 +317,67 @@ export function renderCollisionOverlayForScope(
 	const collisionMode =
 		sm?.collisionMode === "rect" ? ("rect" as const) : ("full" as const);
 
+	const tooltipsMap = sm?.tooltips as
+		| Record<string, Record<string, string>>
+		| undefined;
+	const scopeTooltipKeys =
+		scopeId === 0
+			? ["sakura", "0", "char0", "*"]
+			: scopeId === 1
+				? ["kero", "1", "char1", "*"]
+				: [String(scopeId), `char${scopeId}`, "*"];
+	const mergedTooltips: Record<string, string> = {};
+	if (tooltipsMap) {
+		for (let i = scopeTooltipKeys.length - 1; i >= 0; i -= 1) {
+			const k = scopeTooltipKeys[i];
+			const map = tooltipsMap[k];
+			if (map && typeof map === "object") {
+				Object.assign(mergedTooltips, map);
+			}
+		}
+	}
+
+	const nocontextmenuMap = sm?.nocontextmenuCollisions as
+		| Record<string, string[]>
+		| undefined;
+	const nodragMap = sm?.nodragCollisions as
+		| Record<string, string[]>
+		| undefined;
+	const collectScopePartNames = (
+		map: Record<string, string[]> | undefined,
+	): string[] => {
+		if (!map) return [];
+		const out: string[] = [];
+		for (const k of scopeTooltipKeys) {
+			const list = map[k];
+			if (Array.isArray(list)) {
+				for (const item of list) {
+					const name = String(item || "").trim();
+					if (name && !out.includes(name)) out.push(name);
+				}
+			}
+		}
+		return out;
+	};
+	const nocontextmenuParts = collectScopePartNames(nocontextmenuMap);
+	const nodragParts = collectScopePartNames(nodragMap);
+
 	if (isTauriAvailable()) {
 		try {
 			const eventPayload: Record<string, unknown> = {
 				visible: showCollisions,
 				surfaceId: resolvedSurfaceId,
-				collisions: showCollisions ? colList : [],
+				collisions: colList,
 			};
+			if (Object.keys(mergedTooltips).length > 0) {
+				eventPayload.tooltips = mergedTooltips;
+			}
+			if (nocontextmenuParts.length > 0) {
+				eventPayload.nocontextmenuParts = nocontextmenuParts;
+			}
+			if (nodragParts.length > 0) {
+				eventPayload.nodragParts = nodragParts;
+			}
 			if (showCollisions && iconRect) {
 				eventPayload.iconRect = iconRect;
 			}

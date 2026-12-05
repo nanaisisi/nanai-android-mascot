@@ -1162,14 +1162,14 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			},
 		]);
 
-		// Sub-4px move within 50ms is throttled
+		// Sub-4px move within 16ms is throttled
 		emittedEvents.length = 0;
-		vi.advanceTimersByTime(20);
+		vi.advanceTimersByTime(10);
 		globalListeners.mousemove?.({ clientX: 12, clientY: 11 });
 		expect(getGhostEvents().filter((e) => e.type === "mousemove")).toEqual([]);
 
-		// Move >= 4px from last emitted position emits immediately even within 50ms
-		vi.advanceTimersByTime(10);
+		// Move >= 4px from last emitted position emits immediately even within 16ms
+		vi.advanceTimersByTime(2);
 		globalListeners.mousemove?.({ clientX: 15, clientY: 10 });
 		expect(getGhostEvents().filter((e) => e.type === "mousemove")).toEqual([
 			{

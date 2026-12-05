@@ -213,12 +213,14 @@ export const ghostSurfaceMethods = {
 				surfaceId;
 
 			if (surfaceId === -1 || surfaceId === "-1") {
+				this.app?.surfaceManager?.stopAnimations?.(scopeId);
 				if (slot) slot.style.display = "none";
 				if (container) container.style.visibility = "hidden";
 				// ウィンドウ自体は隠さず、画像要素のみ非表示にする
 				return;
 			}
 
+			this.app?.surfaceManager?.stopAnimations?.(scopeId);
 			this.app?.surfaceManager?.setSurfaceId?.(surfaceId, scopeId);
 		} else if (surfaceId === -1 || surfaceId === "-1") {
 			return;
@@ -377,6 +379,24 @@ export const ghostSurfaceMethods = {
 				if (this.currentGhost) {
 					this.currentGhost.currentSurface = surfaceId;
 				}
+			}
+			if (!isAnimationFrame && !isStale()) {
+				const sm = this.app?.surfaceManager as
+					| {
+							setAnimationFrameCallback?: (
+								cb: (
+									sid: number | string,
+									sId: number,
+									layers: unknown[],
+								) => void,
+							) => void;
+							startAnimations?: (sid: number | string, sId: number) => void;
+					  }
+					| undefined;
+				sm?.setAnimationFrameCallback?.((sid, sId, layers) =>
+					this.updateSurface(sid, sId, layers),
+				);
+				sm?.startAnimations?.(surfaceId, scopeId);
 			}
 			return tauriResult;
 		}

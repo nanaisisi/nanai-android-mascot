@@ -16,6 +16,7 @@ import {
 	isTauriAvailable,
 	listen,
 } from "../core/tauri-helper.js";
+import { updateBalloonMarkerTextElement } from "./balloon-marker-dom.js";
 import { setupWindowGestures } from "./balloon-window/gesture.js";
 import { setupInteractiveElements } from "./balloon-window/interactive.js";
 import { updateBalloonWindowScale } from "./balloon-window/scale.js";
@@ -509,8 +510,10 @@ export function initBalloonWindow() {
 		side?: BalloonSide;
 		isSstp?: boolean;
 		sstp?: boolean;
+		marker?: string;
 	}) => {
-		const { html, theme, balloonId, side, isSstp, sstp } = payload || {};
+		const { html, theme, balloonId, side, isSstp, sstp, marker } =
+			payload || {};
 		const hasTheme = typeof theme === "string" && theme.length > 0;
 		const hasBalloonId = typeof balloonId === "number" || balloonId === null;
 		const hasSide = isValidBalloonSide(side);
@@ -536,6 +539,7 @@ export function initBalloonWindow() {
 				currentBalloonId = null;
 				appliedBalloonId = null;
 				setBalloonMarkerVisible(balloonBox, "sstp-marker", false);
+				updateBalloonMarkerTextElement(balloonBox, "");
 				targetText.innerHTML = "";
 				targetText.scrollTop = 0;
 				if (balloonBox?.style) {
@@ -565,6 +569,9 @@ export function initBalloonWindow() {
 						Boolean(isSstp ?? sstp),
 					);
 				}
+				if (marker !== undefined) {
+					updateBalloonMarkerTextElement(balloonBox, marker);
+				}
 				if (balloonBox?.style && balloonBox.style.display === "none") {
 					balloonBox.style.display = "";
 				}
@@ -588,6 +595,7 @@ export function initBalloonWindow() {
 				side?: BalloonSide;
 				isSstp?: boolean;
 				sstp?: boolean;
+				marker?: string;
 			};
 		};
 		applyBalloonContentUpdate(ev.payload);
@@ -607,11 +615,68 @@ export function initBalloonWindow() {
 				},
 				ghostController: {
 					sendShioriEvent: async (eventName: string, refs: unknown[] = []) => {
+						if (eventName === "inputbox.autocomplete") {
+							const requestId = `${scopeId}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+							return await new Promise<unknown>((resolve) => {
+								let settled = false;
+								let unlistenFn: (() => void) | null = null;
+								const timer = setTimeout(() => {
+									if (settled) return;
+									settled = true;
+									unlistenFn?.();
+									resolve(null);
+								}, 1500);
+								void listen(
+									`balloon-dialog-shiori-response-${requestId}`,
+									(respEvent: unknown) => {
+										if (settled) return;
+										settled = true;
+										clearTimeout(timer);
+										unlistenFn?.();
+										const payload = (
+											respEvent as { payload?: { result?: unknown } }
+										)?.payload;
+										resolve(payload?.result ?? null);
+									},
+								)
+									.then((unlisten) => {
+										unlistenFn = unlisten;
+										if (settled) {
+											unlisten();
+											return;
+										}
+										return emit("balloon-dialog-shiori-request", {
+											requestId,
+											scopeId,
+											event: eventName,
+											refs,
+										});
+									})
+									.catch(() => {
+										if (settled) return;
+										settled = true;
+										clearTimeout(timer);
+										resolve(null);
+									});
+							});
+						}
 						await emit("balloon-dialog-shiori-event", {
 							scopeId,
 							event: eventName,
 							refs,
 						});
+						return undefined;
+					},
+					sendTeachInput: (val: string) => {
+						void emit("balloon-dialog-teach-input", {
+							scopeId,
+							value: val,
+						}).catch(() => {});
+					},
+					clearTeachHistory: () => {
+						void emit("balloon-dialog-clear-teach", {
+							scopeId,
+						}).catch(() => {});
 					},
 				},
 			};
@@ -662,6 +727,7 @@ export function initBalloonWindow() {
 				side?: BalloonSide;
 				isSstp?: boolean;
 				sstp?: boolean;
+				marker?: string;
 			};
 		};
 		const payload = ev.payload;

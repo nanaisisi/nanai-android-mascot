@@ -7,48 +7,50 @@ import type {
 	ActiveDialogBox,
 	ModalDialogControllerContext,
 } from "../../modal-dialog-ui.js";
+import {
+	attachFocusScroll,
+	createBalloonButton,
+	isImeComposing,
+	parseBoxFlags,
+} from "../input-helpers.js";
 
 export function openSliderInput(
 	this: ModalDialogControllerContext,
 	params: readonly unknown[] | string = [],
 	scope?: number,
 ): HTMLDivElement | null {
-	const rawId = params[0];
-	const id =
-		typeof rawId === "string" && rawId ? rawId : String(rawId || "SliderInput");
-	let timeoutMs = 0;
+	const flags = parseBoxFlags(params, "SliderInput");
+	const id = flags.id;
+	let timeoutMs = flags.timeoutMs;
 	let currentVal = 0;
 	let minVal = 0;
 	let maxVal = 100;
-	let noClose = false;
-	const references: string[] = [];
+	const noClose = flags.noClose;
+	const references = flags.references;
 
-	for (let i = 1; i < params.length; i++) {
-		const p = params[i] ?? "";
-		if (typeof p !== "string") continue;
-
-		if (p.startsWith("--timeout=")) {
-			timeoutMs = Number.parseInt(p.replace("--timeout=", ""), 10) || 0;
-		} else if (p.startsWith("--text=")) {
-			const parts = p.replace("--text=", "").split(",");
-			if (parts[0] !== undefined) currentVal = Number.parseInt(parts[0], 10);
-			if (parts[1] !== undefined) minVal = Number.parseInt(parts[1], 10);
-			if (parts[2] !== undefined) maxVal = Number.parseInt(parts[2], 10);
-		} else if (p.startsWith("--reference=")) {
-			references.push(p.replace("--reference=", ""));
-		} else if (p.startsWith("--option=")) {
-			if (p.toLowerCase().includes("noclose")) noClose = true;
-		} else if (!p.startsWith("--") && p !== "") {
-			if (i === 1) timeoutMs = Number.parseInt(p, 10) || 0;
+	if (flags.hasExplicitText) {
+		const parts = flags.defaultText.split(",");
+		if (parts[0] !== undefined) currentVal = Number.parseInt(parts[0], 10);
+		if (parts[1] !== undefined) minVal = Number.parseInt(parts[1], 10);
+		if (parts[2] !== undefined) maxVal = Number.parseInt(parts[2], 10);
+	} else {
+		const paramList = typeof params === "string" ? [params] : params;
+		for (let i = 1; i < paramList.length; i++) {
+			const p = paramList[i] ?? "";
+			if (typeof p !== "string" || p.startsWith("--") || p === "") continue;
+			if (i === 1 && timeoutMs === 0)
+				timeoutMs = Math.max(0, Number.parseInt(p, 10) || 0);
 			else if (i === 2) currentVal = Number.parseInt(p, 10) || 0;
 			else if (i === 3) minVal = Number.parseInt(p, 10) || 0;
 			else if (i === 4) maxVal = Number.parseInt(p, 10) || 100;
 		}
 	}
 
-	if (Number.isNaN(currentVal)) currentVal = minVal;
 	if (Number.isNaN(minVal)) minVal = 0;
 	if (Number.isNaN(maxVal)) maxVal = 100;
+	if (minVal > maxVal) [minVal, maxVal] = [maxVal, minVal];
+	if (Number.isNaN(currentVal)) currentVal = minVal;
+	currentVal = Math.min(maxVal, Math.max(minVal, currentVal));
 
 	this.closeInputBox(id);
 	const balloon = this.getBalloonContainer(scope);
@@ -67,6 +69,7 @@ export function openSliderInput(
 	slider.max = String(maxVal);
 	slider.value = String(currentVal);
 	slider.style.flex = "1";
+	attachFocusScroll(slider, form);
 
 	const valDisplay = document.createElement("span");
 	valDisplay.textContent = String(slider.value);
@@ -77,10 +80,8 @@ export function openSliderInput(
 		valDisplay.textContent = String(slider.value);
 	});
 
-	const submitBtn = document.createElement("button");
-	submitBtn.textContent = "OK";
-	submitBtn.className = "balloon-choice-btn";
-	submitBtn.style.marginTop = "0";
+	const submitBtn = createBalloonButton("OK", "balloon-ok-btn");
+	const cancelBtn = createBalloonButton("キャンセル", "balloon-cancel-btn");
 
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	const boxKey = `inputbox:${id}`;
@@ -135,8 +136,13 @@ export function openSliderInput(
 		submit();
 	});
 
+	cancelBtn.addEventListener("click", (e) => {
+		e.stopPropagation();
+		cancel("close");
+	});
+
 	slider.addEventListener("keydown", (e) => {
-		if (e.key === "Enter") {
+		if (e.key === "Enter" && !isImeComposing(e)) {
 			e.stopPropagation();
 			submit();
 		} else if (e.key === "Escape") {
@@ -148,6 +154,7 @@ export function openSliderInput(
 	form.appendChild(slider);
 	form.appendChild(valDisplay);
 	form.appendChild(submitBtn);
+	form.appendChild(cancelBtn);
 	balloon.appendChild(form);
 	setTimeout(() => slider.focus?.(), 50);
 

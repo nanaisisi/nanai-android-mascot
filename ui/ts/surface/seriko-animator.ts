@@ -220,24 +220,45 @@ export class SerikoAnimator {
 					});
 				}
 			}
-			this.emitComposedFrame(scopeId, session);
+			const scheduleNext = () => {
+				if (session.disposed || !session.runningAnimIds.has(anim.id)) return;
+				const waitMs = resolvePatternWait(p);
+				this.scheduleTimer(session, waitMs, () => {
+					step(idx + 1);
+				});
+			};
 
-			const waitMs = resolvePatternWait(p);
-			this.scheduleTimer(session, waitMs, () => {
-				step(idx + 1);
-			});
+			const frameResult = this.emitComposedFrame(scopeId, session);
+			if (
+				frameResult &&
+				typeof (frameResult as PromiseLike<void>).then === "function"
+			) {
+				void Promise.resolve(frameResult)
+					.catch(() => {})
+					.finally(scheduleNext);
+			} else {
+				scheduleNext();
+			}
 		};
 
 		step(0);
 	}
 
-	private emitComposedFrame(scopeId: number, session: ScopeAnimSession): void {
+	private emitComposedFrame(
+		scopeId: number,
+		session: ScopeAnimSession,
+	): void | Promise<void> {
 		if (session.disposed || !this.onFrame) return;
 		const layers = [...session.activeLayers.entries()]
 			.sort((a, b) => a[0] - b[0])
 			.map(([, layer]) => layer);
-		void Promise.resolve(
-			this.onFrame(session.surfaceId, scopeId, layers),
-		).catch(() => {});
+		try {
+			const result = this.onFrame(session.surfaceId, scopeId, layers);
+			if (result && typeof (result as PromiseLike<void>).then === "function") {
+				return Promise.resolve(result).catch(() => {});
+			}
+		} catch {
+			// ignore callback errors
+		}
 	}
 }

@@ -90,7 +90,7 @@ const TOUCH_DRAG_THRESHOLD = 12;
 const GESTURE_MIN_DISTANCE = 20;
 const HOVER_DELAY = 300;
 const STROKE_THRESHOLD = 40;
-const MOUSEMOVE_THROTTLE_MS = 50;
+const MOUSEMOVE_THROTTLE_MS = 16;
 const MOUSEMOVE_MIN_DISTANCE = 4;
 const SNAP_THRESHOLD_LOGICAL_PX = 12;
 
@@ -696,6 +696,10 @@ function initCharacterWindow() {
 						showCollisions?: boolean;
 						mode?: CollisionDisplayMode;
 						collisions?: Array<Record<string, unknown>>;
+						tooltips?: Record<string, string>;
+						cursors?: Record<string, string>;
+						nocontextmenuParts?: string[];
+						nodragParts?: string[];
 						iconRect?: number[] | null;
 						points?: Record<string, unknown> | null;
 					} | null;
@@ -709,6 +713,22 @@ function initCharacterWindow() {
 			}
 			if (Array.isArray(payload?.collisions)) {
 				currentCollisions = payload.collisions;
+			}
+			if (payload?.tooltips && typeof payload.tooltips === "object") {
+				currentTooltips = payload.tooltips;
+			}
+			if (payload?.cursors && typeof payload.cursors === "object") {
+				currentCursors = payload.cursors;
+			}
+			if (Array.isArray(payload?.nocontextmenuParts)) {
+				nocontextmenuPartSet = new Set(
+					payload.nocontextmenuParts.map((s) => String(s).toLowerCase()),
+				);
+			}
+			if (Array.isArray(payload?.nodragParts)) {
+				nodragPartSet = new Set(
+					payload.nodragParts.map((s) => String(s).toLowerCase()),
+				);
 			}
 			if (payload?.iconRect !== undefined) {
 				currentIconRect = Array.isArray(payload.iconRect)
@@ -967,10 +987,11 @@ function initCharacterWindow() {
 	};
 
 	const applyHoverCursor = (part: string, transparent = false) => {
+		const partKey = part.toLowerCase();
 		const cursor = transparent
 			? "default"
-			: part
-				? mapSurfaceCursorToCss(currentCursors[part])
+			: partKey
+				? mapSurfaceCursorToCss(currentCursors[partKey] ?? currentCursors[part])
 				: "";
 		if (root?.style) {
 			root.style.cursor = cursor;
@@ -978,7 +999,10 @@ function initCharacterWindow() {
 		if (img?.style) {
 			img.style.cursor = cursor;
 		}
-		const tooltip = !transparent && part ? (currentTooltips[part] ?? "") : "";
+		const tooltip =
+			!transparent && partKey
+				? (currentTooltips[partKey] ?? currentTooltips[part] ?? "")
+				: "";
 		if (root && (tooltip || "title" in root)) {
 			(root as { title: string }).title = tooltip;
 		}

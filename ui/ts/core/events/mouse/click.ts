@@ -131,13 +131,16 @@ export function onGhostStroke(
 	rect?: unknown,
 	scopeId: number = 0,
 	device: string = "mouse",
+	silent: boolean = false,
 ) {
 	const app = this as MouseApp;
 	if (isTimeCriticalPlaying(app)) return;
 	const col = app.getCollisionInfo(clientX, clientY, rect, scopeId);
-	console.log(
-		`🖐️ ゴースト撫で（Stroke）: スコープ=${scopeId}, 部位=${col.name || "なし"}`,
-	);
+	if (!silent) {
+		console.log(
+			`🖐️ ゴースト撫で（Stroke）: スコープ=${scopeId}, 部位=${col.name || "なし"}`,
+		);
+	}
 	return dispatchShioriMouseEvent(app, "OnMouseMove", [
 		col.canvasX,
 		col.canvasY,

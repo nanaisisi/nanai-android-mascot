@@ -203,19 +203,32 @@ pub(crate) async fn send_shiori_event_typed(
     req = req.with_sender("NanaiMascot");
 
     let text = req.build();
-    println!(
-        "🔍 [Rust] dispatch_request for event '{}' with gid '{}'",
-        event, gid
-    );
+    if event != "OnSecondChange" && event != "OnMouseMove" {
+        println!(
+            "🔍 [Rust] dispatch_request for event '{}' with gid '{}'",
+            event, gid
+        );
+    }
     let raw = dispatch_request(&state, &text, &gid)?;
     let parsed = ShioriResponse::parse(&raw)?;
-    if event != "OnSecondChange" {
-        println!(
-            "✨ SHIORI Event '{}' -> status={:?}, value='{}'",
-            event,
-            parsed.status(),
-            parsed.value().unwrap_or("")
-        );
+    let is_no_content = parsed.value().unwrap_or("").is_empty();
+    if event != "OnSecondChange" && !(event == "OnMouseMove" && is_no_content) {
+        if event.starts_with("OnMouse") {
+            println!(
+                "✨ SHIORI Event '{}' refs={:?} -> status={:?}, value='{}'",
+                event,
+                refs,
+                parsed.status(),
+                parsed.value().unwrap_or("")
+            );
+        } else {
+            println!(
+                "✨ SHIORI Event '{}' -> status={:?}, value='{}'",
+                event,
+                parsed.status(),
+                parsed.value().unwrap_or("")
+            );
+        }
     }
     Ok(parsed)
 }

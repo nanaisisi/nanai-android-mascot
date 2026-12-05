@@ -1165,10 +1165,18 @@ export const setupMethods = {
 				if (cachedSrc) {
 					emit(`update-subchar-image-${scopeId}`, { src: cachedSrc });
 				}
-				const controller: CollisionOverlayController =
-					(app.ghostController as unknown as CollisionOverlayController) ?? {
-						app: app as unknown as CollisionOverlayController["app"],
-					};
+				const gc = app.ghostController as unknown as
+					| CollisionOverlayController
+					| undefined;
+				const controller: CollisionOverlayController = gc
+					? {
+							...gc,
+							app:
+								gc.app ?? (app as unknown as CollisionOverlayController["app"]),
+						}
+					: {
+							app: app as unknown as CollisionOverlayController["app"],
+						};
 				requestRenderCollisionOverlayForScope(controller, scopeId, null, null);
 			}
 		});
@@ -1248,6 +1256,14 @@ export const setupMethods = {
 					break;
 				case "mousemove":
 					void trackPartTransition(app, p.clientX, p.clientY, p.rect, scopeId);
+					app.onGhostStroke?.(
+						p.clientX,
+						p.clientY,
+						p.rect,
+						scopeId,
+						p.device ?? "mouse",
+						true,
+					);
 					break;
 				case "stroke":
 					void trackPartTransition(app, p.clientX, p.clientY, p.rect, scopeId);

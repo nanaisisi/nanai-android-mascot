@@ -9,7 +9,7 @@ import {
 	isAndroidMobile,
 	isWindowsDesktop,
 } from "../../core/tauri-helper.js";
-import type { SakuraEnvContext } from "../../core/wasm/pkg/nanai_core.js";
+import type { SakuraEnvContext } from "../../core/wasm/pkg/nam_wasm.js";
 
 export interface SakuraEnvExpandOptions extends Partial<SakuraEnvContext> {
 	screenWidth?: number;

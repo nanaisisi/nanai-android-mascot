@@ -15,7 +15,7 @@ pub(crate) async fn load_ghost(
 
     if let Some(mut engine) = state.shiori_engine.lock().take() {
         let _ = engine.unload();
-        if let Ok(mut cache) = nanai_surface::GLOBAL_SURFACE_CACHE.lock() {
+        if let Ok(mut cache) = nam_surface::GLOBAL_SURFACE_CACHE.lock() {
             cache.clear();
         }
     }
@@ -28,7 +28,7 @@ pub(crate) async fn load_ghost(
         .or_else(|| resolve_ghost_directory(&ghost_name, &app_handle).ok())
         .unwrap_or_else(|| PathBuf::from(format!("assets/ghost/{}", ghost_name)));
 
-    nanai_vfs::invalidate_vfs_cache(&ghost_dir);
+    nam_vfs::invalidate_vfs_cache(&ghost_dir);
 
     let manifest =
         crate::ghost::scan::directory::manifest::parse_ghost_manifest(&ghost_dir, &ghost_name);

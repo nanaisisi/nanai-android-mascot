@@ -57,10 +57,10 @@ impl HostProc {
         )));
         for prof in ["release", "debug"] {
             cands.push(PathBuf::from(format!(
-                "shiori-host/target/i686-pc-windows-msvc/{prof}/{name}"
+                "crates/shiori-host32/target/i686-pc-windows-msvc/{prof}/{name}"
             )));
             cands.push(PathBuf::from(format!(
-                "src-tauri/shiori-host/target/i686-pc-windows-msvc/{prof}/{name}"
+                "../crates/shiori-host32/target/i686-pc-windows-msvc/{prof}/{name}"
             )));
         }
         cands.into_iter().find(|p| p.exists())
@@ -69,7 +69,7 @@ impl HostProc {
     pub(crate) fn spawn(dll_path: &Path) -> Result<Self, String> {
         use std::process::{Command, Stdio};
         let exe = Self::find_exe().ok_or(
-            "shiori-host32.exe が見つかりません。`cargo build --release --target i686-pc-windows-msvc --manifest-path src-tauri/shiori-host/Cargo.toml` を実行してください",
+            "shiori-host32.exe が見つかりません。`cargo build --release --target i686-pc-windows-msvc --manifest-path crates/shiori-host32/Cargo.toml` を実行してください",
         )?;
         let mut cmd = Command::new(exe);
         cmd.arg(dll_path)

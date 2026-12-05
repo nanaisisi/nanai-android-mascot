@@ -6,4 +6,4 @@ pub mod shiori;
 pub mod sstp;
 pub mod update;
 
-pub use nanai_android_mascot_ui::{Nanai_android_mascot_uiInterface, NanaiUiFacade};
+pub use nam_engine::{NamEngineFacade, NamEngineInterface};

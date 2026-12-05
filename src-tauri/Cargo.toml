@@ -1,6 +1,6 @@
 [package]
 name = "nanai-android-mascot"
-version = "0.2.0"
+version = "0.2.2"
 description = "A Tauri App"
 authors = ["you"]
 edition = "2024"
@@ -34,9 +34,9 @@ tauri-plugin-opener = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 encoding_rs = { workspace = true, features = ["std"] }
-nanai-android-mascot-ui = { workspace = true }
-nanai-vfs = { workspace = true }
-nanai-surface = { workspace = true }
+nam-engine = { workspace = true }
+nam-vfs = { workspace = true }
+nam-surface = { workspace = true }
 # SHIORI連携用 - C++統合
 libc = { workspace = true }
 walkdir = { workspace = true }

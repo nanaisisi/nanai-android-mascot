@@ -35,8 +35,8 @@
 
 ## 🛠️ 技術構成
 
-- **バックエンド / ワークスペース**: Rust 2024, Tauri v2 (`src-tauri`), ドメイン分割クレート群 (`crates/nanai-core`, `nanai-surface`, `nanai-shiori-vm`, `nanai-vfs`, `ui`), `encoding_rs`, C++ (`cpp/` 配下 SHIORI 静的リンク & Windows 32bit/64bit DLL ローダー `shiori-host32`)
-- **フロントエンド / WebView (V8) & WASM コア**: TypeScript, Vite, HTML5 Canvas 2D, CSS3, WebView (V8) 標準 `WebAssembly.instantiate`, `wasm-pack` (`wasm-bindgen` / `tsify`) による `nanai-core` WASM バインディング (`ui/ts/core/wasm/pkg`)
+- **バックエンド / ワークスペース**: Rust 2024, Tauri v2 (`src-tauri`), ドメイン分割クレート群 (`crates/nam-engine`, `nam-wasm`, `nam-surface`, `nam-shiori-vm`, `nam-vfs`, `tauri-plugin-android-overlay`), `encoding_rs`, C++ (`cpp/` 配下 SHIORI 静的リンク & Windows 32bit/64bit DLL ローダー `shiori-host32`)
+- **フロントエンド / WebView (V8) & WASM コア**: TypeScript, Vite, HTML5 Canvas 2D, CSS3, WebView (V8) 標準 `WebAssembly.instantiate`, `wasm-pack` (`wasm-bindgen` / `tsify`) による `nam-wasm` WASM バインディング (`ui/ts/core/wasm/pkg`)
 - **ゴーストデータ**: 公式モックキャラクター `mock_nanai` 同梱（`assets/ghost/mock_nanai`）
 
 ---

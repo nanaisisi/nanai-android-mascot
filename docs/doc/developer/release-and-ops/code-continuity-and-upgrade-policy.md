@@ -6,6 +6,7 @@
 
 - 本体自動アップデーター: [app-updater.md](./app-updater.md)
 - パッケージング・リリース: [packaging-and-release.md](./packaging-and-release.md)
+- クレートバージョン管理: [crate-versioning.md](./crate-versioning.md)
 - TOML 設定・永続化データ棲み分け: [toml-configuration.md](./toml-configuration.md)
 - リンター・検証ゲート: [strict-code-verification-system.md](./strict-code-verification-system.md)
 - 全体ロードマップ・後回し段階: [implementation-roadmap.md](../roadmap/implementation-roadmap.md), [deferred-implementation-plan.md](../roadmap/deferred-implementation-plan.md)
@@ -54,7 +55,7 @@
 
 ## 3. モジュール境界・IPC・バインディングの継続性
 
-Nanai Android Mascot は **Frontend (TypeScript) / WASM (`crates/nanai-core`) / Backend (Rust + Tauri)** の 3 層で構成されています（[architecture.md](../core/architecture.md) 参照）。
+Nanai Android Mascot は **Frontend (TypeScript) / WASM (`crates/nam-wasm`) / Backend (Rust + Tauri)** の 3 層で構成されています（[architecture.md](../core/architecture.md) 参照）。
 
 ### 3.1 Tauri コマンド・型バインディングの同期
 

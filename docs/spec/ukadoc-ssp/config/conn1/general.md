@@ -11,8 +11,8 @@
 ## 実装箇所
 
 - `crates/ui/src/shiori/mod.rs:13` `pub mod protocol;`
-- `src-tauri/shiori-host/src/host.rs:2` `use super::protocol::run_command_loop;`
+- `crates/shiori-host32/src/host.rs:2` `use super::protocol::run_command_loop;`
 - `ui/ts/core/app-update.ts:5` `} from "./actions/update-protocol.js";`
 - `tests/install-protocol.test.ts:6` `import "./install-protocol/install-constants.test.js";`
 - `crates/ui/src/shiori/mod.rs:21` `pub use protocol::{ShioriRequest, ShioriResponse};`
-- `src-tauri/shiori-host/src/main.rs:10` `mod protocol;`
+- `crates/shiori-host32/src/main.rs:10` `mod protocol;`

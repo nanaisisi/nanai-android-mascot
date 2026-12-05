@@ -1,0 +1,27 @@
+[package]
+name = "nam-engine"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[lib]
+name = "nam_engine"
+path = "src/lib.rs"
+
+[dependencies]
+serde = { workspace = true }
+rust-i18n = { workspace = true }
+sys-locale = { workspace = true }
+encoding_rs = { workspace = true }
+jiff = { workspace = true }
+nam-surface = { workspace = true }
+nam-shiori-vm = { workspace = true }
+nam-vfs = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+
+
+[[bin]]
+name = "nam_engine_bin"
+path = "src/main.rs"

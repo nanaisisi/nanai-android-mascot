@@ -15,7 +15,7 @@ import type {
 	FmoEntry,
 	InstallFailureReason,
 	SaoriResponse,
-} from "./pkg/nanai_core.js";
+} from "./pkg/nam_wasm.js";
 import { wasmMemory } from "./wasm-memory.js";
 import type { DescriptManifest, SstpRequest } from "./wasm-types.js";
 

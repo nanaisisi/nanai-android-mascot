@@ -19,3 +19,22 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+-keep class com.nanai_android_mascot.mascot.NanaiForegroundService {
+  public static void resolveOverlayIpc(java.lang.String, boolean, java.lang.String);
+  public static void stopAndExitFromNative();
+  native <methods>;
+  <methods>;
+}
+
+-keep class com.nanai_android_mascot.mascot.NanaiForegroundService$Companion {
+  <methods>;
+}
+
+-keep class com.nanai_android_mascot.mascot.NanaiForegroundService$OverlayJsBridge {
+  @android.webkit.JavascriptInterface <methods>;
+}
+
+-keep class com.nanai_android_mascot.plugin.overlay.** {
+  *;
+}

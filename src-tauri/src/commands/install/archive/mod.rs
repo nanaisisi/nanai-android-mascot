@@ -99,9 +99,9 @@ pub fn extract_ghost_archive_from_reader<R: std::io::Read + std::io::Seek>(
 
     process_delete_txt(&target_dir);
 
-    nanai_vfs::invalidate_vfs_cache(&target_dir);
+    nam_vfs::invalidate_vfs_cache(&target_dir);
     for res_target in inspection.bundled_resources() {
-        nanai_vfs::invalidate_vfs_cache(res_target.destination_dir());
+        nam_vfs::invalidate_vfs_cache(res_target.destination_dir());
     }
     crate::commands::shell::balloon::invalidate_balloon_cache();
 
@@ -218,7 +218,7 @@ fn try_extract_multi_package<R: std::io::Read + std::io::Seek>(
             flatten_balloon_directory(&target_dir)?;
         }
         process_delete_txt(&target_dir);
-        nanai_vfs::invalidate_vfs_cache(&target_dir);
+        nam_vfs::invalidate_vfs_cache(&target_dir);
         if sub_kind == "balloon" || sub_kind == "ghost" {
             crate::commands::shell::balloon::invalidate_balloon_cache();
         }

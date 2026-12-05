@@ -6,7 +6,7 @@
 import type {
 	CollisionArea,
 	CollisionShape,
-} from "../core/wasm/pkg/nanai_core.js";
+} from "../core/wasm/pkg/nam_wasm.js";
 import { wasmBridge } from "../core/wasm-bridge.js";
 import {
 	type CollisionDisplayMode,

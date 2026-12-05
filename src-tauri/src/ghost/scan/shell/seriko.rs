@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-pub use nanai_android_mascot_ui::manifest::ShellSerikoConfig;
+pub use nam_engine::manifest::ShellSerikoConfig;
 
 /// カンマ区切りのスコープ ID 列をパースする（重複排除・順序維持）
 pub fn parse_scope_id_list(raw: &str) -> Vec<u32> {

@@ -14,5 +14,5 @@
 - `src-tauri/src/commands/shiori/lifecycle/spawn.rs:9` `pub async fn spawn_ghost(`
 - `src-tauri/src/shiori/dynamic/engine.rs:36` `pub fn load_library(dll_path: &Path) -> Result<Self, ShioriError> {`
 - `src-tauri/src/shiori/dynamic/engine.rs:109` `pub fn load_library(dll_path: &Path) -> Result<Self, ShioriError> {`
-- `src-tauri/shiori-host/src/main.rs:29` `fn main() {`
+- `crates/shiori-host32/src/main.rs:29` `fn main() {`
 - `ui/ts/ghost/wasm-shiori-loader.ts:53` `mountVirtualFile(path: string, data: Uint8Array): void {`

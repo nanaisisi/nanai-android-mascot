@@ -3,7 +3,7 @@
  * @brief さくらスクリプト拡張コマンド (\![...], \j[...]) のハンドラ登録・管理 (CommandHandlerMap)
  */
 
-import type { SakuraCommandName } from "../../core/wasm/pkg/nanai_core.js";
+import type { SakuraCommandName } from "../../core/wasm/pkg/nam_wasm.js";
 
 export type CommandHandlerFn = (
 	handler: import("../sakura-command-handler.js").SakuraCommandHandler,

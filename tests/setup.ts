@@ -6,7 +6,7 @@ import { wasmMemory } from "../ui/ts/core/wasm/wasm-memory.js";
 beforeAll(async () => {
 	const wasmPath = path.resolve(
 		process.cwd(),
-		"ui/ts/core/wasm/pkg/nanai_core_bg.wasm",
+		"ui/ts/core/wasm/pkg/nam_wasm_bg.wasm",
 	);
 	const wasmBuffer = fs.readFileSync(wasmPath);
 	const arrayBuffer = wasmBuffer.buffer.slice(

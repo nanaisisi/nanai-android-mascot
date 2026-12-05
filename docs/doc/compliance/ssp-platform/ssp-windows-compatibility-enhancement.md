@@ -135,9 +135,9 @@ graph TB
 
 **実装状況**:
 
-- `shiori-host32` IPC ブリッジ: ✅ 実装済み (`src-tauri/shiori-host/`)
+- `shiori-host32` IPC ブリッジ: ✅ 実装済み (`crates/shiori-host32/`)
 - `yaya.dll` / `satori.dll` ロード: ✅ 動作確認済み
-- WASMビルド (YAYA/里々): 🚧 進行中 (`crates/nanai-shiori-vm/`)
+- WASMビルド (YAYA/里々): 🚧 進行中 (`crates/nam-shiori-vm/`)
 - **課題**: 32bit DLL 呼び出し時のメモリ管理、例外安全性、辞書セーブ競合回避
 
 ---

@@ -1,6 +1,6 @@
 # パッケージング・リリース方針 (Packaging & Release)
 
-本文書では、Nanai Android Mascot における Windows / Android 向けパッケージングの現行構成、CI/CD リリースフロー、および設計上の課題・改善方針を整理します。ビルド時定数や開発用コマンドの詳細は [build-configuration.md](./build-configuration.md)、デスクトップ版アプリ本体の自動アップデーター仕様は [app-updater.md](./app-updater.md)、ストア配布と直接配布のチャネル方針は [distribution-strategy.md](./distribution-strategy.md) を参照してください。
+本文書では、Nanai Android Mascot における Windows / Android 向けパッケージングの現行構成、CI/CD リリースフロー、および設計上の課題・改善方針を整理します。ビルド時定数や開発用コマンドの詳細は [build-configuration.md](./build-configuration.md)、クレートおよび依存のバージョン管理方針は [crate-versioning.md](./crate-versioning.md)、デスクトップ版アプリ本体の自動アップデーター仕様は [app-updater.md](./app-updater.md)、ストア配布と直接配布のチャネル方針は [distribution-strategy.md](./distribution-strategy.md) を参照してください。
 
 ## 1. 関連ファイル一覧
 
@@ -21,7 +21,7 @@
 ### 2.1 共通（フロントエンド・同梱リソース）
 
 - `cargo tauri build` / `cargo tauri android build` の `beforeBuildCommand` として `npm run build` が実行されます。
-- `npm run build` は `npm run build:wasm:release && vite build` を実行し、最適化済み WASM（`nanai-core`）とフロントエンド資材を `dist/` へ出力します。
+- `npm run build` は `npm run build:wasm:release && vite build` を実行し、最適化済み WASM（`nam-wasm`）とフロントエンド資材を `dist/` へ出力します。
 - [tauri.conf.json](../../../../src-tauri/tauri.conf.json) の `bundle.resources` により、以下の既定アセットがアプリに同梱されます。
   - `assets/ghost/mock_nanai` → `ghost/mock_nanai`
   - `assets/balloon/nam` → `balloon/nam`
@@ -31,7 +31,7 @@
 
 - **ビルドコマンド**: `cargo tauri build --ci`
 - **32bit SHIORI ヘルパー**:
-  - [build.rs](../../../../src-tauri/build.rs) が `x86_64` Windows ビルド時に `shiori-host/Cargo.toml` を `i686-pc-windows-msvc` ターゲットで `--target-dir ../target_shiori_host` へリリースビルドします。
+  - [build.rs](../../../../src-tauri/build.rs) が `x86_64` Windows ビルド時に `crates/shiori-host32/Cargo.toml` を `i686-pc-windows-msvc` ターゲットで `--target-dir ../target_shiori_host` へリリースビルドします。
   - [tauri.windows.conf.json](../../../../src-tauri/tauri.windows.conf.json) が `../target_shiori_host/i686-pc-windows-msvc/release/shiori-host32.exe` を `shiori-host32.exe` としてリソース同梱します。
 - **成果物**: `bundle.targets: "all"` により NSIS インストーラー（`*-setup.exe`）および WiX インストーラー（`*.msi`）を生成し、加えて本体 `.exe`・`shiori-host32.exe`・同梱アセットをまとめたポータブル版（`*-windows-x86_64-portable.zip`）を生成して GitHub Actions Artifact (`windows-x86_64`) として収集します。
 - **32bit ヘルパー重複ビルドの解消**: `release.yml` 側の事前ビルドは行わず、`cargo tauri build --ci` 内の `build.rs` によるビルドへ一本化しています。

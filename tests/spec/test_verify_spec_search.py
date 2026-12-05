@@ -21,7 +21,7 @@ class TestVerifySpecSearch(unittest.TestCase):
         shutil.rmtree(self.test_dir, ignore_errors=True)
 
     def test_sanitize_snippet(self):
-        raw = r"C:\project\rust\nanai-android-mascot\crates\ui\src\main.rs:123"
+        raw = r"C:\project\rust\nanai-android-mascot\crates\nam-engine\src\main.rs:123"
         sanitized = sanitize_snippet(raw)
         self.assertNotIn(r"C:\project\rust\nanai-android-mascot", sanitized)
 
@@ -92,7 +92,7 @@ class TestVerifySpecSearch(unittest.TestCase):
         self.assertEqual(stats["unique_terms"], 1)
 
     def test_classify_layer(self):
-        self.assertEqual(classify_layer("crates/nanai-core/src/lib.rs"), "core")
+        self.assertEqual(classify_layer("crates/nam-wasm/src/lib.rs"), "core")
         self.assertEqual(classify_layer("src-tauri/src/main.rs"), "backend")
         self.assertEqual(classify_layer("ui/ts/ui/modal.ts"), "ui_view")
         self.assertEqual(classify_layer("ui/windows/multi-window.html"), "ui_view")
@@ -107,7 +107,7 @@ class TestVerifySpecSearch(unittest.TestCase):
         self.assertEqual(classify_layer("ui/bindings.ts"), "ui_logic")
         self.assertEqual(classify_layer("tests/modal.test.ts"), "tests")
         self.assertEqual(classify_layer("src/main.rs"), "other")
-        self.assertEqual(classify_layer(r"crates\nanai-core\src\balloon.rs"), "core")
+        self.assertEqual(classify_layer(r"crates\nam-wasm\src\balloon.rs"), "core")
         self.assertEqual(classify_layer("./ui/test-menu.html"), "ui_view")
 
     def test_search_keyword_balanced_multilayer_and_representative_locations(self):
@@ -118,7 +118,7 @@ class TestVerifySpecSearch(unittest.TestCase):
         test_lines = [f"expect(\"font.name\").toBeTruthy(); // {i}\n" for i in range(6)]
 
         codebase = [
-            ("crates/nanai-core/src/descript_parser.rs", crates_lines),
+            ("crates/nam-wasm/src/descript_parser.rs", crates_lines),
             ("src-tauri/src/theme.rs", backend_lines),
             ("ui/ts/core/actions/balloon-descript/font/base.ts", ui_logic_lines),
             ("ui/css/balloon-window.css", ui_view_lines),

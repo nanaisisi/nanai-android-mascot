@@ -1,11 +1,11 @@
 [workspace]
 members = [
     "src-tauri",
-    "crates/ui",
-    "crates/nanai-core",
-    "crates/nanai-surface",
-    "crates/nanai-shiori-vm",
-    "crates/nanai-vfs",
+    "crates/nam-engine",
+    "crates/nam-wasm",
+    "crates/nam-surface",
+    "crates/nam-shiori-vm",
+    "crates/nam-vfs",
     "crates/tauri-plugin-android-overlay",
 ]
 resolver = "2"
@@ -69,10 +69,10 @@ tsify = "0.5.8"
 wasm-bindgen = "0.2.130"
 
 # Internal Workspace Crates
-nanai-surface = { path = "crates/nanai-surface" }
-nanai-shiori-vm = { path = "crates/nanai-shiori-vm" }
-nanai-vfs = { path = "crates/nanai-vfs" }
-nanai-android-mascot-ui = { path = "crates/ui" }
+nam-surface = { path = "crates/nam-surface" }
+nam-shiori-vm = { path = "crates/nam-shiori-vm" }
+nam-vfs = { path = "crates/nam-vfs" }
+nam-engine = { path = "crates/nam-engine" }
 
 [profile.dev]
 # デバッグ情報が正しく生成されるようにする

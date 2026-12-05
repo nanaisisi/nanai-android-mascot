@@ -997,6 +997,19 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 		globalListeners.mousemove?.({ clientX: 80, clientY: 80 });
 		expect(rootEl.style.cursor).toBe("");
 		expect((rootEl as { title?: string }).title).toBe("");
+
+		// Custom cursor mapping from surfaces.txt cursor metadata
+		listenCallbacks["update-subchar-collisions-1"]?.({
+			payload: {
+				visible: false,
+				collisions: [
+					{ shape: "rect", x1: 0, y1: 0, x2: 5, y2: 5, name: "head" },
+				],
+				cursors: { head: "system:cross" },
+			},
+		});
+		globalListeners.mousemove?.({ clientX: 20, clientY: 20 });
+		expect(rootEl.style.cursor).toBe("crosshair");
 		rootEl._listeners?.mouseleave?.({ clientX: 80, clientY: 80 });
 
 		// mouseenter

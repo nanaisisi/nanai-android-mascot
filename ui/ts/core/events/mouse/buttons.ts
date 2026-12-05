@@ -177,6 +177,24 @@ export function onGhostWheel(
 	);
 }
 
+function isPassiveModeActive(app: unknown): boolean {
+	const a = app as
+		| {
+				isPassiveMode?: boolean;
+				sakuraPlayer?: { is_passivemode?: boolean; isPassiveMode?: boolean };
+				ghostController?: { passiveMode?: boolean; isPassiveMode?: boolean };
+		  }
+		| null
+		| undefined;
+	return Boolean(
+		a?.isPassiveMode ||
+			a?.sakuraPlayer?.is_passivemode ||
+			a?.sakuraPlayer?.isPassiveMode ||
+			a?.ghostController?.passiveMode ||
+			a?.ghostController?.isPassiveMode,
+	);
+}
+
 export function onGhostDragStart(
 	this: unknown,
 	clientX?: number,
@@ -186,6 +204,7 @@ export function onGhostDragStart(
 	button: number = 0,
 	device: string = "mouse",
 ) {
+	if (isPassiveModeActive(this)) return;
 	return dispatchCollisionMouseEvent(
 		this,
 		clientX,
@@ -214,6 +233,7 @@ export function onGhostDragEnd(
 	button: number = 0,
 	device: string = "mouse",
 ) {
+	if (isPassiveModeActive(this)) return;
 	return dispatchCollisionMouseEvent(
 		this,
 		clientX,

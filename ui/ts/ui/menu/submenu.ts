@@ -27,6 +27,7 @@ import type {
 } from "../renderers/menu-ghost-shell-renderer.js";
 import type { SubmenuSyncStatePatch } from "./context-menu-sync.js";
 import {
+	type HeadlineMenuItem,
 	type PluginMenuItem,
 	renderSubmenuContent,
 } from "./submenu-renderer.js";
@@ -45,6 +46,7 @@ interface SubmenuSyncGhostsPayload {
 	shioriMenuTheme?: Record<string, string> | null;
 	recentGhosts?: RecentGhostInput[];
 	plugins?: PluginMenuItem[];
+	headlines?: HeadlineMenuItem[];
 	dressup?: DressupMenuPayload | null;
 	scope?: number;
 	shellScale?: number;
@@ -133,6 +135,7 @@ function renderContent(options: { syncShow?: boolean } = {}) {
 		currentBalloonTheme,
 		cachedRecentGhosts: state.recentGhosts,
 		cachedPlugins: state.plugins,
+		cachedHeadlines: state.headlines,
 		currentShellScale: state.shellScale,
 		currentBalloonScale: state.balloonScale,
 		dispatchSubmenuAction,
@@ -258,6 +261,9 @@ if (isTauriAvailable()) {
 			};
 			if (Array.isArray(data.plugins)) {
 				patch.plugins = data.plugins;
+			}
+			if (Array.isArray(data.headlines)) {
+				patch.headlines = data.headlines;
 			}
 			if (typeof data.scope === "number") {
 				patch.dressupScope = data.scope;

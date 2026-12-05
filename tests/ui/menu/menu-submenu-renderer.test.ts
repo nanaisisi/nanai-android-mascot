@@ -56,3 +56,153 @@ test("MenuSubmenuRenderer covers all rendering methods and theme applications", 
 
 	assert.ok(true);
 });
+
+test("renderSubmenuContent renders headlines submenu and dispatches headline-sense", async () => {
+	const { renderSubmenuContent } = await import(
+		"../../../ui/ts/ui/menu/submenu-renderer.js"
+	);
+	const dispatched: Array<{ action: string; payload?: unknown }> = [];
+	type MockEl = {
+		tagName: string;
+		className: string;
+		textContent: string;
+		innerHTML: string;
+		children: MockEl[];
+		listeners: Record<string, () => void>;
+		appendChild: (c: MockEl) => MockEl;
+		addEventListener: (ev: string, cb: () => void) => void;
+		setAttribute: () => void;
+		click: () => void;
+	};
+	const makeEl = (tag: string): MockEl => ({
+		tagName: tag.toUpperCase(),
+		className: "",
+		textContent: "",
+		innerHTML: "",
+		children: [],
+		listeners: {},
+		appendChild(c: MockEl) {
+			this.children.push(c);
+			return c;
+		},
+		addEventListener(ev: string, cb: () => void) {
+			this.listeners[ev] = cb;
+		},
+		setAttribute() {},
+		click() {
+			this.listeners.click?.();
+		},
+	});
+	const origCreate = globalThis.document.createElement;
+	globalThis.document.createElement = makeEl as unknown as typeof origCreate;
+	try {
+		const container = makeEl("div");
+		renderSubmenuContent({
+			currentSubmenuType: "headlines",
+			cachedGhosts: [],
+			currentGhostName: null,
+			cachedShells: [],
+			currentShellName: null,
+			cachedDressup: null,
+			dressupScope: 0,
+			cachedBalloons: [],
+			currentBalloonTheme: null,
+			cachedRecentGhosts: [],
+			cachedHeadlines: [{ name: "NewsSite", url: "https://example.com/rss" }],
+			container: container as unknown as HTMLElement,
+			dispatchSubmenuAction: (action, payload) => {
+				dispatched.push({ action, payload });
+			},
+		});
+
+		const siteBtn = container.children.find(
+			(c) =>
+				c.tagName === "BUTTON" &&
+				c.children.some((s) => s.textContent === "NewsSite"),
+		);
+		assert.ok(siteBtn);
+		siteBtn.click();
+		assert.deepEqual(dispatched, [
+			{
+				action: "headline-sense",
+				payload: { name: "NewsSite", url: "https://example.com/rss" },
+			},
+		]);
+	} finally {
+		globalThis.document.createElement = origCreate;
+	}
+});
+
+test("renderSubmenuContent renders headlines submenu and dispatches headline-sense", async () => {
+	const { renderSubmenuContent } = await import(
+		"../../../ui/ts/ui/menu/submenu-renderer.js"
+	);
+	const dispatched: Array<{ action: string; payload?: unknown }> = [];
+	type MockEl = {
+		tagName: string;
+		className: string;
+		textContent: string;
+		innerHTML: string;
+		children: MockEl[];
+		listeners: Record<string, () => void>;
+		appendChild: (c: MockEl) => MockEl;
+		addEventListener: (ev: string, cb: () => void) => void;
+		setAttribute: () => void;
+		click: () => void;
+	};
+	const makeEl = (tag: string): MockEl => ({
+		tagName: tag.toUpperCase(),
+		className: "",
+		textContent: "",
+		innerHTML: "",
+		children: [],
+		listeners: {},
+		appendChild(c: MockEl) {
+			this.children.push(c);
+			return c;
+		},
+		addEventListener(ev: string, cb: () => void) {
+			this.listeners[ev] = cb;
+		},
+		setAttribute() {},
+		click() {
+			this.listeners.click?.();
+		},
+	});
+	const origCreate = globalThis.document.createElement;
+	globalThis.document.createElement = makeEl as unknown as typeof origCreate;
+	try {
+		const container = makeEl("div");
+		renderSubmenuContent({
+			currentSubmenuType: "headlines",
+			cachedGhosts: [],
+			currentGhostName: null,
+			cachedShells: [],
+			currentShellName: null,
+			cachedDressup: null,
+			dressupScope: 0,
+			cachedBalloons: [],
+			currentBalloonTheme: null,
+			cachedRecentGhosts: [],
+			cachedHeadlines: [{ name: "NewsSite", url: "https://example.com/rss" }],
+			container: container as unknown as HTMLElement,
+			dispatchSubmenuAction: (action, payload) => {
+				dispatched.push({ action, payload });
+			},
+		});
+
+		const siteBtn = container.children.find(
+			(c) => c.tagName === "BUTTON" && c.children.some((s) => s.textContent === "NewsSite"),
+		);
+		assert.ok(siteBtn);
+		siteBtn.click();
+		assert.deepEqual(dispatched, [
+			{
+				action: "headline-sense",
+				payload: { name: "NewsSite", url: "https://example.com/rss" },
+			},
+		]);
+	} finally {
+		globalThis.document.createElement = origCreate;
+	}
+});

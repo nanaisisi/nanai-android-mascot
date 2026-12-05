@@ -897,6 +897,11 @@ export const setupMethods = {
 				(
 					this as unknown as import("../../../main.js").NanaiAndroidMascotApp
 				).handleMenuAction?.("command-palette");
+			} else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && key === "i") {
+				e.preventDefault();
+				(
+					this as unknown as import("../../../main.js").NanaiAndroidMascotApp
+				).handleMenuAction?.("minimize");
 			} else if ((e.ctrlKey || e.metaKey) && (key === "w" || key === "q")) {
 				e.preventDefault();
 				(

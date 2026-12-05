@@ -8,10 +8,12 @@
 
 ## 1. プラットフォーム拡張・Android 常駐機能
 
+Android 向けアプリとしての基本構成です（プラットフォーム上の前提機能であり、SSP に対する特別な独自仕様という位置づけではありません）。
+
 | 機能名 | 概要 | 関連ドキュメント / 実装 |
 | :--- | :--- | :--- |
-| **Android システムオーバーレイ & 常駐生存** | `ForegroundService` による省電力キラー対策・常駐生存、ウィンドウ透過＆タッチスルー制御、権限誘導フロー、長押しメニューなどのモバイル専用ジェスチャーを提供します。 | [android-overlay-and-service-spec](./platform/android-overlay-and-service-spec/index.md) |
-| **Android 全キャラ単一ウインドウ統合表示 (opt-in)** | `androidOverlayUnified` 設定を有効にすることで、メイン（`\0`）とサブキャラ（`\1`）を 1 つのオーバーレイウィンドウに横並び・下端揃え（間隔 8px）で統合表示するモードです（ネイティブ側 `resize_overlay_window` 連携は計画段階）。 | [android-unified-overlay.md](./android-unified-overlay.md) |
+| **Android アプリ画面** | モバイル画面向けの本体画面（設定・ゴースト管理・エクスプローラー等の前景 UI）を提供します。 | [android-overlay-and-service-spec](./platform/android-overlay-and-service-spec/index.md) |
+| **Android システムオーバーレイ** | `ForegroundService` による常駐生存、システムオーバーレイ上でのキャラクター／バルーン表示、透過＆タッチスルー制御、長押しメニューなどのモバイル操作を提供します。 | [android-overlay-and-service-spec](./platform/android-overlay-and-service-spec/index.md) / [android-unified-overlay.md](./android-unified-overlay.md) |
 
 ---
 
@@ -19,9 +21,9 @@
 
 | 機能名 | 概要 | 関連ドキュメント / 実装 |
 | :--- | :--- | :--- |
-| **WASM 化 & JavaScript プラグイン拡張** | さくらスクリプト解析やサーフェス合成計算などのコア処理を Rust/WASM（`crates/nam-wasm`）へ分離しつつ、JavaScript ベースのプラグイン拡張（メニュー項目の動的注入など）をサポートします。 | [wasm-and-plugin-extensibility](./platform/wasm-and-plugin-extensibility/index.md) |
-| **SHIORI / SAORI / プラグイン多層フォールバック読込み** | Windows ネイティブ DLL と WASM / JS 拡張を共存させ、Android 等の非 Windows 環境や DLL ロード不可時にも代替ロード（Fallback）によって動作を継続する多層読込み戦略を採用しています。 | [plugin-and-shiori-fallback-spec](./shiori-script/plugin-and-shiori-fallback-spec/index.md) |
-| **仮想ファイルシステム (VFS) & 文字コード変換** | 伝統的な `Shift_JIS` 環境のゴースト資産を扱うための `Shift_JIS` ↔ UTF-8 変換と、VFS によるパス解決・`.nar` アーカイブ取り込み・アセット分離を行います。 | [encoding-and-vfs-spec](./platform/encoding-and-vfs-spec/index.md) / [ghost-import-and-asset-separation-spec](./ghost/ghost-import-and-asset-separation-spec/index.md) |
+| **Rust WASM によるフロントエンドコード** | さくらスクリプト解析、サーフェス合成計算、SHIORI プロトコル補助などのコア処理を Rust/WASM（`crates/nam-wasm`）へ分離し、フロントエンドから直接実行します。 | [wasm-and-plugin-extensibility](./platform/wasm-and-plugin-extensibility/index.md) |
+| **JavaScript プラグイン拡張（整理・廃止検討中）** | JavaScript ベースのプラグイン拡張（メニュー項目の動的注入等）を備えていますが、独自拡張を簡素化するため廃止・整理を検討中です。 | [wasm-and-plugin-extensibility](./platform/wasm-and-plugin-extensibility/index.md) |
+| **SHIORI / SAORI / プラグインの代替** | Windows ネイティブ DLL が動作しない Android 等の環境や DLL ロード不可時にも、WASM / 組み込み代替エンジン（フォールバック）によってゴーストの動作を継続します。 | [plugin-and-shiori-fallback-spec](./shiori-script/plugin-and-shiori-fallback-spec/index.md) |
 
 ---
 
@@ -39,4 +41,4 @@
 | :--- | :--- | :--- |
 | **TOML 設定 & 設定スロット（プロファイル）管理** | `config.initial.toml` / `config.local.toml` および `profiles/<slot>/profile.toml` による構造化設定を採用し、設定スロットの切り替え・複製・`.bak` 復元・削除に対応しています。 | [toml-configuration.md](../developer/release-and-ops/toml-configuration.md) / [user-guide.md](../user/user-guide.md) |
 | **SSP 設定相互変換 & ZIP バックアップ** | SSP 本体の `general.txt` / `ghost.txt` / `ssp.txt` からの新規スロット取り込みおよび SSP 形式への書き出し、さらに `profile.toml`・`setting/*.txt`・`schedules.json` をまとめた ZIP エクスポート / インポートに対応しています。 | [user-guide.md](../user/user-guide.md) / [ssp_port.rs](../../../src-tauri/src/common/config_profiles/ssp_port.rs) |
-| **CLI ヘルプ表示の独自挙動** | 引数なしの `--help` / `-h` / `/?` 指定時に Web ブラウザを開かず、`nam` 自身の CLI オプション一覧を標準出力へ表示して即終了します（`--help <対象>` で個別トピックや URL を開きます）。 | [ssp-differences-and-custom-specs.md](./ssp-differences-and-custom-specs.md) |
+| **CLI ヘルプ表示の一般的な標準挙動** | SSP 式（引数なし `--help` で Web ブラウザを開く挙動）ではなく、一般的な CLI ツールと同様に自身のオプション一覧を標準出力へ表示して即終了し、コマンド操作を容易にしています（`--help <対象>` で個別トピックや URL を開きます）。 | [ssp-differences-and-custom-specs.md](./ssp-differences-and-custom-specs.md) |

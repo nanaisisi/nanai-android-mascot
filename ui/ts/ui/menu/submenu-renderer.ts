@@ -11,6 +11,9 @@ import type {
 } from "../renderers/menu-ghost-shell-renderer.js";
 
 export type PluginMenuItem = string | { name?: string; id?: string };
+export type HeadlineMenuItem =
+	| string
+	| { name?: string; title?: string; url?: string; id?: string };
 
 export interface SubmenuRenderOptions {
 	currentSubmenuType: string;
@@ -24,6 +27,7 @@ export interface SubmenuRenderOptions {
 	currentBalloonTheme: string | null;
 	cachedRecentGhosts: RecentGhostInput[];
 	cachedPlugins?: PluginMenuItem[];
+	cachedHeadlines?: HeadlineMenuItem[];
 	container?: HTMLElement | null;
 	skipDirectInvoke?: boolean;
 	hasSyncedBalloons?: boolean;
@@ -119,6 +123,7 @@ export function renderSubmenuContent({
 	currentBalloonTheme,
 	cachedRecentGhosts,
 	cachedPlugins = [],
+	cachedHeadlines = [],
 	container: customContainer,
 	skipDirectInvoke = false,
 	hasSyncedBalloons = false,
@@ -608,6 +613,68 @@ export function renderSubmenuContent({
 					payload: "en",
 					label: "English (英語)",
 					checked: currentLang === "en",
+				},
+			],
+			dispatchSubmenuAction,
+		);
+	} else if (
+		currentSubmenuType === "headlines" ||
+		currentSubmenuType === "headline"
+	) {
+		const autoHeadline = Boolean(getProfileSetting("autoHeadlineEnabled"));
+		renderActionMenuItems(
+			container,
+			[
+				{ action: "headlines", label: "すべてヘッドラインセンス (H)" },
+				{ type: "separator" },
+			],
+			dispatchSubmenuAction,
+		);
+		if (!cachedHeadlines || cachedHeadlines.length === 0) {
+			const empty = document.createElement("div");
+			empty.className = "menu-item is-disabled";
+			const indicator = document.createElement("span");
+			indicator.className = "menu-item-indicator";
+			const label = document.createElement("span");
+			label.className = "menu-item-label";
+			label.textContent = "(ヘッドラインなし)";
+			empty.appendChild(indicator);
+			empty.appendChild(label);
+			container.appendChild(empty);
+		} else {
+			cachedHeadlines.forEach((headlineItem) => {
+				const headlineName =
+					typeof headlineItem === "string"
+						? headlineItem
+						: headlineItem?.title ||
+							headlineItem?.name ||
+							headlineItem?.id ||
+							"";
+				if (!headlineName) return;
+				const btn = document.createElement("button");
+				btn.type = "button";
+				btn.className = "menu-item";
+				const indicator = document.createElement("span");
+				indicator.className = "menu-item-indicator";
+				const label = document.createElement("span");
+				label.className = "menu-item-label";
+				label.textContent = headlineName;
+				btn.appendChild(indicator);
+				btn.appendChild(label);
+				btn.addEventListener("click", () => {
+					dispatchSubmenuAction("headline-sense", headlineItem);
+				});
+				container.appendChild(btn);
+			});
+		}
+		renderActionMenuItems(
+			container,
+			[
+				{ type: "separator" },
+				{
+					action: "toggle-auto-headline",
+					label: "自動ヘッドラインセンス",
+					checked: autoHeadline,
 				},
 			],
 			dispatchSubmenuAction,

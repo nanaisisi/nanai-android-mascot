@@ -1,4 +1,8 @@
-import { removeProfileState } from "../app-settings.js";
+import {
+	getProfileSetting,
+	removeProfileState,
+	setProfileSetting,
+} from "../app-settings.js";
 import { AppConfig } from "../config.js";
 import {
 	type CollisionOverlayController,
@@ -24,6 +28,10 @@ export interface MenuActionContext {
 	ghostController?: {
 		currentGhost?: { name?: string; isTemporary?: boolean };
 		sendShioriEvent?: (event: string, args?: unknown[]) => Promise<unknown>;
+		sendShioriNotify?: (
+			event: string,
+			references?: unknown[],
+		) => Promise<unknown>;
 		selectGhost?: (name: string) => Promise<unknown>;
 		selectShell?: (name: string) => Promise<unknown>;
 		scanGhosts?: () => Promise<unknown>;
@@ -78,6 +86,7 @@ export interface MenuActionContext {
 	};
 	checkEmail?: () => unknown;
 	syncMenuGhosts?: () => unknown;
+	syncMenuState?: () => unknown;
 	uninstallCurrentGhost?: () => unknown;
 	installGhostFromMenu?: () => unknown;
 	cycleBalloonTheme?: () => unknown;
@@ -390,6 +399,26 @@ export async function handleMenuActionImpl(
 
 	if (action === "headlines" || action === "headline") {
 		gc?.sendShioriEvent?.("OnHeadline");
+		return;
+	}
+	if (action === "headline-sense") {
+		const item =
+			payload && typeof payload === "object"
+				? (payload as { name?: string; title?: string; url?: string })
+				: null;
+		const siteName =
+			typeof payload === "string" ? payload : item?.title || item?.name || "";
+		const siteUrl = item?.url || "";
+		if (siteName) {
+			void gc?.sendShioriNotify?.("OnHeadlinesenseBegin", [siteName, siteUrl]);
+		}
+		gc?.sendShioriEvent?.("OnHeadline", siteName ? [siteName, siteUrl] : []);
+		return;
+	}
+	if (action === "toggle-auto-headline") {
+		const next = !getProfileSetting("autoHeadlineEnabled");
+		setProfileSetting("autoHeadlineEnabled", next);
+		context.syncMenuState?.();
 		return;
 	}
 

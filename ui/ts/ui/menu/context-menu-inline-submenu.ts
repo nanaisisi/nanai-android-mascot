@@ -161,6 +161,7 @@ export class InlineSubmenuController {
 			currentBalloonTheme: state.currentBalloonTheme,
 			cachedRecentGhosts: state.recentGhosts,
 			cachedPlugins: state.plugins,
+			cachedHeadlines: state.headlines,
 			container: panelEl,
 			skipDirectInvoke: true,
 			hasSyncedBalloons: state.hasSyncedBalloons,

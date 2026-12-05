@@ -12,7 +12,7 @@ import type {
 } from "../renderers/menu-ghost-shell-renderer.js";
 import type { MenuDispatcher } from "./menu-dispatcher.js";
 import type { MenuSubmenuRenderer } from "./menu-submenu-renderer.js";
-import type { PluginMenuItem } from "./submenu-renderer.js";
+import type { HeadlineMenuItem, PluginMenuItem } from "./submenu-renderer.js";
 
 export interface SubmenuSyncStatePatch {
 	ghosts?: MenuGhostInput[];
@@ -25,6 +25,7 @@ export interface SubmenuSyncStatePatch {
 	currentBalloonTheme?: string | null;
 	recentGhosts?: RecentGhostInput[];
 	plugins?: PluginMenuItem[];
+	headlines?: HeadlineMenuItem[];
 	shellScale?: number;
 	balloonScale?: number;
 }
@@ -43,6 +44,7 @@ interface SyncGhostsPayload {
 	dressup?: DressupMenuPayload | null;
 	recentGhosts?: RecentGhostInput[];
 	plugins?: PluginMenuItem[];
+	headlines?: HeadlineMenuItem[];
 	captions?: Record<string, string>;
 	shellScale?: number;
 	balloonScale?: number;
@@ -119,6 +121,7 @@ export function setupContextMenuSync(
 					dressupScope: dispatcher.currentScope,
 					recentGhosts: data.recentGhosts || [],
 					plugins: data.plugins,
+					headlines: data.headlines,
 					shellScale: data.shellScale,
 					balloonScale: data.balloonScale,
 				});
@@ -231,6 +234,7 @@ export function setupContextMenuSync(
 				dressupScope: event.data.scope ?? dispatcher.currentScope,
 				recentGhosts: event.data.recentGhosts || [],
 				plugins: event.data.plugins,
+				headlines: event.data.headlines,
 				shellScale: event.data.shellScale,
 				balloonScale: event.data.balloonScale,
 			});

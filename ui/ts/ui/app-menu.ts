@@ -285,6 +285,9 @@ export const menuMethods = {
 					dressup,
 					recentGhosts,
 					plugins: app.availablePlugins || [],
+					headlines:
+						(app as unknown as { availableHeadlines?: unknown[] })
+							.availableHeadlines || [],
 					captions: app.cachedMenuCaptions || {},
 					shellScale,
 					balloonScale,
@@ -322,6 +325,9 @@ export const menuMethods = {
 						dressup,
 						recentGhosts,
 						plugins: app.availablePlugins || [],
+						headlines:
+							(app as unknown as { availableHeadlines?: unknown[] })
+								.availableHeadlines || [],
 						captions: app.cachedMenuCaptions || {},
 						shellScale,
 						balloonScale,

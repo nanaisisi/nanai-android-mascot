@@ -31,7 +31,7 @@ export const settingsTemplates = {
       <!-- 一般タブコンテンツ -->
       <div class="ssp-tab-content" id="ssp-tab-general" style="padding: 12px; font-size: 12px;">
         <fieldset style="border: 1px solid #ccc; padding: 8px; margin-bottom: 8px;">
-          <legend style="font-weight: bold; color: #333;">一般: NAM全体の設定</legend>
+          <legend style="font-weight: bold;">一般: NAM全体の設定</legend>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 11px;">
             <label><input type="checkbox" id="auto-update-check" checked /> NAMが更新されているか自動でチェックする</label>
             <label><input type="checkbox" id="file-association" checked /> ファイルをNAMに関連づける</label>
@@ -91,7 +91,7 @@ export const settingsTemplates = {
       <!-- フォルダタブコンテンツ -->
       <div class="ssp-tab-content" id="ssp-tab-folder" style="display: none; padding: 12px; font-size: 11px;">
         <fieldset style="border: 1px solid #ccc; padding: 8px; margin-bottom: 8px;">
-          <legend style="font-weight: bold; color: #333;">データフォルダ (UserDataRoot) 設定</legend>
+          <legend style="font-weight: bold;">データフォルダ (UserDataRoot) 設定</legend>
           <div style="margin-bottom: 6px; line-height: 1.5;">
             <div>現在のデータフォルダ (<span id="data-root-mode">取得中...</span>):</div>
             <div id="data-root-current" style="padding: 4px 6px; background: #f5f5f5; border: 1px solid #ddd; word-break: break-all; margin-top: 2px;">取得中...</div>
@@ -107,11 +107,11 @@ export const settingsTemplates = {
             <button type="button" id="apply-data-root-btn" class="primary" style="padding: 3px 12px; cursor: pointer;">データフォルダを変更</button>
             <button type="button" id="reset-data-root-btn" style="padding: 3px 10px; cursor: pointer;">標準に戻す</button>
           </div>
-          <div id="data-root-status" style="margin-top: 6px; min-height: 16px; color: #555;"></div>
+          <div id="data-root-status" style="margin-top: 6px; min-height: 16px;"></div>
         </fieldset>
 
         <fieldset style="border: 1px solid #ccc; padding: 8px; margin-bottom: 8px;">
-          <legend style="font-weight: bold; color: #333;">設定スロット（プロファイル）切り替え・バックアップ</legend>
+          <legend style="font-weight: bold;">設定スロット（プロファイル）切り替え・バックアップ</legend>
           <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
             <select id="profile-slot-select" style="flex: 1; padding: 3px 6px;"></select>
             <button type="button" id="switch-profile-slot-btn" class="primary" style="padding: 3px 10px; cursor: pointer;">切り替え</button>
@@ -125,20 +125,20 @@ export const settingsTemplates = {
         </fieldset>
 
         <fieldset style="border: 1px solid #ccc; padding: 8px;">
-          <legend style="font-weight: bold; color: #333;">設定の移植（ZIP / SSP 相互変換）</legend>
+          <legend style="font-weight: bold;">設定の移植（ZIP / SSP 相互変換）</legend>
           <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px;">
             <button type="button" id="export-profile-zip-btn" style="padding: 3px 10px; cursor: pointer;">NAM 設定 ZIP エクスポート</button>
             <button type="button" id="import-profile-zip-btn" style="padding: 3px 10px; cursor: pointer;">NAM 設定 ZIP インポート</button>
             <button type="button" id="import-ssp-settings-btn" style="padding: 3px 10px; cursor: pointer;">SSP フォルダから取り込み</button>
             <button type="button" id="export-ssp-settings-btn" style="padding: 3px 10px; cursor: pointer;">SSP 形式で書き出し</button>
           </div>
-          <div id="profile-slot-status" style="min-height: 16px; color: #555;"></div>
+          <div id="profile-slot-status" style="min-height: 16px;"></div>
         </fieldset>
       </div>
 
       <!-- 開発/その他タブコンテンツ (SSP本物互換) -->
       <div class="ssp-tab-content" id="ssp-tab-dev" style="display: none; padding: 12px; font-size: 11px; max-height: 420px; overflow-y: auto;">
-        <div style="font-weight: bold; margin-bottom: 6px; color: #333;">開発/その他: 開発用やその他細かい設定</div>
+        <div style="font-weight: bold; margin-bottom: 6px;">開発/その他: 開発用やその他細かい設定</div>
 
         <!-- FMO / ドロップ / 更新属性 -->
         <fieldset style="border: 1px solid #ccc; padding: 6px; margin-bottom: 6px;">
@@ -204,7 +204,7 @@ export const settingsTemplates = {
 
       <!-- 国際化タブコンテンツ (SSP本物互換) -->
       <div class="ssp-tab-content" id="ssp-tab-i18n" style="display: none; padding: 12px; font-size: 11px; max-height: 420px; overflow-y: auto;">
-        <div style="font-weight: bold; margin-bottom: 6px; color: #333;" data-i18n="settings.i18n.heading">国際化: 言語・省略時の文字コード設定 (SSP 準拠)</div>
+        <div style="font-weight: bold; margin-bottom: 6px;" data-i18n="settings.i18n.heading">国際化: 言語・省略時の文字コード設定 (SSP 準拠)</div>
 
         <fieldset style="border: 1px solid #ccc; padding: 6px; margin-bottom: 6px;">
           <legend style="font-weight: bold;" data-i18n="settings.i18n.uiLanguageLegend">表示言語 (UI Language)</legend>
@@ -283,7 +283,7 @@ export const settingsTemplates = {
       <button type="button" id="clear-script-input-btn" data-i18n="modal.scriptInput.clear">クリア</button>
       <button type="button" id="sample-script-input-btn" data-i18n="modal.scriptInput.sample">サンプル挿入</button>
     </div>
-    <div id="script-input-status" style="margin-top: 6px; font-size: 11px; color: #666;"></div>
+    <div id="script-input-status" style="margin-top: 6px; font-size: 11px;"></div>
   `,
 
 	"scale-other-modal-content": `

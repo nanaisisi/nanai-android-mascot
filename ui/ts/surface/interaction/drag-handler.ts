@@ -273,6 +273,7 @@ export function setupGhostDragging(
 	let rafPending = false;
 	let lastTouchTimestamp = 0;
 	let startDevice = "mouse";
+	let suppressContextMenuUntil = 0;
 
 	const leftClickTracker = createClickTracker(350, 10);
 	const rightClickTracker = createClickTracker(350, 10);
@@ -518,6 +519,9 @@ export function setupGhostDragging(
 		lastY = clientY;
 
 		const minMove = isTouchEvt ? DRAG_MIN_MOVE_TOUCH : DRAG_MIN_MOVE;
+		if (Math.hypot(deltaX, deltaY) > 4) {
+			longPress.cancel();
+		}
 		if (!dragInternalState.hasMoved && Math.hypot(deltaX, deltaY) > minMove) {
 			dragInternalState.hasMoved = true;
 			longPress.cancel();
@@ -755,10 +759,12 @@ export function setupGhostDragging(
 			const rect = getInteractionRect(target);
 
 			if (wasMoved) {
+				suppressContextMenuUntil = Date.now() + 150;
 				onGhostDragEnd?.(endX, endY, rect, 1, device);
 			}
 
 			if (Math.hypot(dx, dy) > 20) {
+				suppressContextMenuUntil = Date.now() + 150;
 				rightClickTracker.reset();
 				const direction = detectGestureDirection(dx, dy);
 				const angle = computeGestureAngle(startX, startY, endX, endY);
@@ -856,6 +862,7 @@ export function setupGhostDragging(
 	return {
 		isInteractingOrDragging: () =>
 			dragInternalState.isInteracting || dragInternalState.isDragging,
+		shouldSuppressContextMenu: () => Date.now() < suppressContextMenuUntil,
 		cleanup,
 	};
 }

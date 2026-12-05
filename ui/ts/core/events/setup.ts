@@ -258,7 +258,7 @@ export const setupMethods = {
 		const bind = (el: HTMLElement | null | undefined, scopeId: number) => {
 			if (!el || !app.interactionManager || boundElements.has(el)) return;
 			boundElements.add(el);
-			app.interactionManager.setupDragging(
+			const dragResult = app.interactionManager.setupDragging(
 				el,
 				(
 					x: number,
@@ -417,11 +417,62 @@ export const setupMethods = {
 							angle,
 							device,
 						),
+					resolveCollisionPart: (x: number, y: number, rect: DOMRect) =>
+						app.getCollisionInfo?.(x, y, rect, scopeId)?.name || undefined,
+					isNoDragAtPoint: (x: number, y: number, rect: unknown) => {
+						const part = app.getCollisionInfo?.(x, y, rect, scopeId)?.name;
+						if (!part) return false;
+						const sm = app.surfaceManager as unknown as
+							| {
+									isNoDragCollision?: (
+										scopeId: number,
+										part: string,
+									) => boolean;
+							  }
+							| undefined;
+						return Boolean(sm?.isNoDragCollision?.(scopeId, part));
+					},
 				},
 			);
 			el.addEventListener("contextmenu", (e: MouseEvent) => {
 				e.preventDefault();
 				e.stopPropagation();
+				const suppress = (
+					dragResult as
+						| { shouldSuppressContextMenu?: () => boolean }
+						| undefined
+				)?.shouldSuppressContextMenu?.();
+				if (suppress) return;
+				const img = el.querySelector?.("img") as HTMLElement | null;
+				if (
+					img &&
+					app.interactionManager?.isPixelTransparent?.(
+						img,
+						e.clientX,
+						e.clientY,
+					)
+				) {
+					return;
+				}
+				const rect =
+					img?.getBoundingClientRect?.() ?? el.getBoundingClientRect();
+				const part = app.getCollisionInfo?.(
+					e.clientX,
+					e.clientY,
+					rect,
+					scopeId,
+				)?.name;
+				const sm = app.surfaceManager as unknown as
+					| {
+							isNoContextMenuCollision?: (
+								scopeId: number,
+								part: string,
+							) => boolean;
+					  }
+					| undefined;
+				if (part && sm?.isNoContextMenuCollision?.(scopeId, part)) {
+					return;
+				}
 				app.toggleMenu(e.screenX, e.screenY, scopeId);
 			});
 		};
@@ -758,6 +809,15 @@ export const setupMethods = {
 				(target.tagName === "INPUT" ||
 					target.tagName === "TEXTAREA" ||
 					target.isContentEditable);
+			const isCharacterTarget = Boolean(
+				target?.closest?.(
+					".ghost-display, .character-slot, .ghost-character, #ghost-display, #kero-display, [id^='char-display-']",
+				),
+			);
+			if (isCharacterTarget) {
+				e.preventDefault?.();
+				return;
+			}
 			if (!isInput) {
 				e.preventDefault?.();
 				e.stopPropagation?.();
@@ -1105,23 +1165,11 @@ export const setupMethods = {
 				if (cachedSrc) {
 					emit(`update-subchar-image-${scopeId}`, { src: cachedSrc });
 				}
-				const showCollisionArea = Boolean(
-					app.settings?.showCollisionArea ||
-						(app as unknown as { showCollisionArea?: boolean })
-							.showCollisionArea,
-				);
-				if (showCollisionArea) {
-					const controller: CollisionOverlayController =
-						(app.ghostController as unknown as CollisionOverlayController) ?? {
-							app: app as unknown as CollisionOverlayController["app"],
-						};
-					requestRenderCollisionOverlayForScope(
-						controller,
-						scopeId,
-						null,
-						null,
-					);
-				}
+				const controller: CollisionOverlayController =
+					(app.ghostController as unknown as CollisionOverlayController) ?? {
+						app: app as unknown as CollisionOverlayController["app"],
+					};
+				requestRenderCollisionOverlayForScope(controller, scopeId, null, null);
 			}
 		});
 

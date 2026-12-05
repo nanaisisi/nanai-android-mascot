@@ -87,39 +87,41 @@ export class InteractionManager {
 			onGhostMouseEnter,
 			onGhostMouseLeave,
 			onGhostStroke: optionGhostStroke,
+			resolveCollisionPart,
 			...dragOptions
 		} = options;
 		const resolvedOnGhostStroke = onGhostStroke ?? optionGhostStroke;
 
-		const { isInteractingOrDragging } = setupGhostDragging(
-			target,
-			onGhostClick,
-			resolvedOnGhostStroke,
-			dragOptions,
-			{
-				toggleMenu: () =>
-					(
-						this.app as
-							| {
-									toggleMenu?: (
-										x?: number | null,
-										y?: number | null,
-										scope?: number,
-									) => void;
-							  }
-							| null
-							| undefined
-					)?.toggleMenu?.(null, null, scopeId ?? 0),
-				updateFollowPosition: (newX: number, newY: number) => {
-					this.balloonDragManager.updateFollowPosition(newX, newY);
+		const { isInteractingOrDragging, shouldSuppressContextMenu, cleanup } =
+			setupGhostDragging(
+				target,
+				onGhostClick,
+				resolvedOnGhostStroke,
+				dragOptions,
+				{
+					toggleMenu: () =>
+						(
+							this.app as
+								| {
+										toggleMenu?: (
+											x?: number | null,
+											y?: number | null,
+											scope?: number,
+										) => void;
+								  }
+								| null
+								| undefined
+						)?.toggleMenu?.(null, null, scopeId ?? 0),
+					updateFollowPosition: (newX: number, newY: number) => {
+						this.balloonDragManager.updateFollowPosition(newX, newY);
+					},
+					isPixelTransparent: (
+						img: HTMLElement,
+						clientX: number,
+						clientY: number,
+					) => this.isPixelTransparent(img, clientX, clientY),
 				},
-				isPixelTransparent: (
-					img: HTMLElement,
-					clientX: number,
-					clientY: number,
-				) => this.isPixelTransparent(img, clientX, clientY),
-			},
-		);
+			);
 
 		setupHoverAndWheel(
 			target,
@@ -130,11 +132,14 @@ export class InteractionManager {
 				onGhostMouseLeave,
 				onGhostStroke:
 					resolvedOnGhostStroke as HoverWheelOptions["onGhostStroke"],
+				resolveCollisionPart,
 			},
 			isInteractingOrDragging,
 		);
 
 		this.setupBalloonDragging(target, scopeId ?? 0);
+
+		return { isInteractingOrDragging, shouldSuppressContextMenu, cleanup };
 	}
 
 	setupBalloonDragging(ghostTarget: HTMLElement, scopeId = 0) {

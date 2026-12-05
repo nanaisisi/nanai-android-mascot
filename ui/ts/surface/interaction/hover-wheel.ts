@@ -39,6 +39,11 @@ export interface HoverWheelOptions {
 		rect: DOMRect,
 		device?: string,
 	) => void;
+	resolveCollisionPart?: (
+		clientX: number,
+		clientY: number,
+		rect: DOMRect,
+	) => string | undefined;
 	[key: string]: unknown;
 }
 
@@ -56,6 +61,7 @@ export function setupHoverAndWheel(
 		onGhostMouseEnter,
 		onGhostMouseLeave,
 		onGhostStroke,
+		resolveCollisionPart,
 	} = options;
 	const delayMs = Number(hoverDelay || 300);
 
@@ -96,6 +102,12 @@ export function setupHoverAndWheel(
 		}
 		const clientX = e?.clientX ?? 0;
 		const clientY = e?.clientY ?? 0;
+
+		if (resolveCollisionPart && target.style) {
+			const rect = target.getBoundingClientRect();
+			const part = resolveCollisionPart(clientX, clientY, rect);
+			target.style.cursor = part ? "pointer" : "";
+		}
 
 		if (onGhostStroke) {
 			if (lastX !== null && lastY !== null) {
@@ -144,6 +156,9 @@ export function setupHoverAndWheel(
 			hoverTimer = null;
 		}
 		resetStrokeState();
+		if (resolveCollisionPart && target.style) {
+			target.style.cursor = "";
+		}
 		if (onGhostMouseLeave) {
 			const clientX = e?.clientX ?? 0;
 			const clientY = e?.clientY ?? 0;

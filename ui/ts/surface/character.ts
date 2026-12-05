@@ -43,6 +43,11 @@ import {
 	saveCharacterBoundsForSnap,
 } from "./interaction/drag/snap.js";
 import { resolveContainedImageRect } from "./interaction/transparency.js";
+import {
+	collisionContains,
+	collisionRecord,
+	type RawCollisionArea,
+} from "./shell-manifest.js";
 
 const urlParams = new URLSearchParams(globalThis.location.search);
 const scopeId = parseInt(urlParams.get("scope") || "0", 10);
@@ -353,6 +358,9 @@ function initCharacterWindow() {
 	let showCollisions = false;
 	let currentCollisionMode: CollisionDisplayMode = "full";
 	let currentCollisions: Array<Record<string, unknown>> = [];
+	let currentTooltips: Record<string, string> = {};
+	let nocontextmenuPartSet = new Set<string>();
+	let nodragPartSet = new Set<string>();
 	let currentIconRect: number[] | null = null;
 	let currentPoints: Record<string, unknown> | null = null;
 	let collisionCanvas: HTMLCanvasElement | null =
@@ -633,6 +641,9 @@ function initCharacterWindow() {
 						visible?: boolean;
 						mode?: CollisionDisplayMode;
 						collisions?: Array<Record<string, unknown>>;
+						tooltips?: Record<string, string>;
+						nocontextmenuParts?: string[];
+						nodragParts?: string[];
 						iconRect?: number[] | null;
 						points?: Record<string, unknown> | null;
 					} | null;
@@ -643,6 +654,20 @@ function initCharacterWindow() {
 			currentCollisions = Array.isArray(payload?.collisions)
 				? payload.collisions
 				: [];
+			currentTooltips =
+				payload?.tooltips && typeof payload.tooltips === "object"
+					? payload.tooltips
+					: {};
+			nocontextmenuPartSet = new Set(
+				Array.isArray(payload?.nocontextmenuParts)
+					? payload.nocontextmenuParts.map((s) => String(s).toLowerCase())
+					: [],
+			);
+			nodragPartSet = new Set(
+				Array.isArray(payload?.nodragParts)
+					? payload.nodragParts.map((s) => String(s).toLowerCase())
+					: [],
+			);
 			currentIconRect = Array.isArray(payload?.iconRect)
 				? payload.iconRect
 				: null;
@@ -882,6 +907,52 @@ function initCharacterWindow() {
 			scopeId,
 			...payload,
 		});
+	};
+
+	const resolveHoveredCollisionPart = (
+		clientX: number,
+		clientY: number,
+		rect: PlainRect,
+	): string => {
+		if (
+			!Array.isArray(currentCollisions) ||
+			currentCollisions.length === 0 ||
+			rect.width <= 0 ||
+			rect.height <= 0
+		) {
+			return "";
+		}
+		const natW = rect.naturalWidth ?? 0;
+		const natH = rect.naturalHeight ?? 0;
+		const refW = natW > 0 ? natW : rect.width;
+		const refH = natH > 0 ? natH : rect.height;
+		const canvasX = Math.round(((clientX - rect.left) / rect.width) * refW);
+		const canvasY = Math.round(((clientY - rect.top) / rect.height) * refH);
+		for (let i = currentCollisions.length - 1; i >= 0; i -= 1) {
+			const raw = currentCollisions[i];
+			const normalized =
+				raw && typeof raw.shape === "string"
+					? raw
+					: collisionRecord(raw as RawCollisionArea);
+			if (collisionContains(normalized, canvasX, canvasY)) {
+				return String(normalized.name ?? raw?.name ?? "");
+			}
+		}
+		return "";
+	};
+
+	const applyHoverCursor = (part: string, transparent = false) => {
+		const cursor = transparent ? "default" : part ? "pointer" : "";
+		if (root?.style) {
+			root.style.cursor = cursor;
+		}
+		if (img?.style) {
+			img.style.cursor = cursor;
+		}
+		const tooltip = !transparent && part ? (currentTooltips[part] ?? "") : "";
+		if (root && (tooltip || "title" in root)) {
+			(root as { title: string }).title = tooltip;
+		}
 	};
 
 	const clearHoverTimer = () => {
@@ -1354,6 +1425,13 @@ function initCharacterWindow() {
 			button: 0,
 			device,
 		});
+		if (nodragPartSet.size > 0) {
+			const hitPart = resolveHoveredCollisionPart(clientX, clientY, rect);
+			if (hitPart && nodragPartSet.has(hitPart.toLowerCase())) {
+				isInteracting = false;
+				return;
+			}
+		}
 
 		void getCurrentWindowPosition().then((position) => {
 			if (
@@ -1450,12 +1528,15 @@ function initCharacterWindow() {
 			if (activeExPress) return;
 			if (e.touches || e.changedTouches) return;
 			if (img && isTransparentPixel(img, clientX, clientY)) {
+				applyHoverCursor("", true);
 				clearHoverTimer();
 				resetStrokeState();
 				resetMouseMoveState();
 				return;
 			}
 			const rect = getImageRect(img, root);
+			const hoveredPart = resolveHoveredCollisionPart(clientX, clientY, rect);
+			applyHoverCursor(hoveredPart, false);
 			const now = Date.now();
 			const moveDist =
 				lastMouseMoveEmitX !== null && lastMouseMoveEmitY !== null
@@ -1530,6 +1611,11 @@ function initCharacterWindow() {
 
 		const deltaX = clientX - startX;
 		const deltaY = clientY - startY;
+
+		if (longPressTimer && Math.hypot(deltaX, deltaY) > 4) {
+			clearTimeout(longPressTimer as number);
+			longPressTimer = null;
+		}
 
 		const dragThreshold =
 			startDevice === "touch" ? TOUCH_DRAG_THRESHOLD : DRAG_THRESHOLD;
@@ -1620,6 +1706,14 @@ function initCharacterWindow() {
 					button: 1,
 					device,
 				});
+				suppressNextContextMenu = true;
+				if (suppressContextMenuTimer) {
+					clearTimeout(suppressContextMenuTimer as number);
+				}
+				suppressContextMenuTimer = setTimeout(() => {
+					suppressNextContextMenu = false;
+					suppressContextMenuTimer = null;
+				}, 100);
 			}
 
 			if (Math.hypot(dx, dy) > GESTURE_MIN_DISTANCE) {
@@ -1941,6 +2035,7 @@ function initCharacterWindow() {
 	};
 
 	const onMouseLeave = (e?: InteractionEvent) => {
+		applyHoverCursor("", false);
 		clearHoverTimer();
 		resetStrokeState();
 		resetMouseMoveState();
@@ -1995,6 +2090,16 @@ function initCharacterWindow() {
 		evt?.preventDefault?.();
 		const clientX = evt?.clientX ?? 0;
 		const clientY = evt?.clientY ?? 0;
+		if (img && isTransparentPixel(img, clientX, clientY)) {
+			return;
+		}
+		if (nocontextmenuPartSet.size > 0) {
+			const rect = getImageRect(img, root);
+			const hitPart = resolveHoveredCollisionPart(clientX, clientY, rect);
+			if (hitPart && nocontextmenuPartSet.has(hitPart.toLowerCase())) {
+				return;
+			}
+		}
 		openCharacterMenu(
 			evt?.screenX ?? clientX,
 			evt?.screenY ?? clientY,

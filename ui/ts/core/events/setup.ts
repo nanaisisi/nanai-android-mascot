@@ -1127,6 +1127,53 @@ export const setupMethods = {
 				?.catch(() => {});
 		});
 
+		await listen("balloon-dialog-shiori-request", async (event: unknown) => {
+			const payload = (
+				event as {
+					payload?: {
+						requestId?: string;
+						event?: string;
+						refs?: unknown[];
+					};
+				}
+			)?.payload;
+			if (!payload?.requestId || !payload?.event) return;
+			let result: unknown = null;
+			try {
+				result = await app.ghostController?.sendShioriEvent?.(
+					payload.event,
+					Array.isArray(payload.refs) ? payload.refs : [],
+				);
+			} catch {
+				result = null;
+			}
+			await emit(`balloon-dialog-shiori-response-${payload.requestId}`, {
+				result,
+			}).catch(() => {});
+		});
+
+		await listen("balloon-dialog-teach-input", (event: unknown) => {
+			const payload = (
+				event as {
+					payload?: {
+						value?: string;
+					};
+				}
+			)?.payload;
+			if (typeof payload?.value !== "string") return;
+			void (
+				app.ghostController as
+					| { sendTeachInput?: (val: string) => unknown }
+					| undefined
+			)?.sendTeachInput?.(payload.value);
+		});
+
+		await listen("balloon-dialog-clear-teach", () => {
+			(
+				app.ghostController as { clearTeachHistory?: () => unknown } | undefined
+			)?.clearTeachHistory?.();
+		});
+
 		await listen("balloon-ready", (event: unknown) => {
 			const rawScope = (event as { payload?: { scopeId?: number } })?.payload
 				?.scopeId;
@@ -1150,9 +1197,16 @@ export const setupMethods = {
 							: null;
 			const html = textEl?.innerHTML || textEl?.textContent || "";
 			if (html.trim().length > 0) {
+				const marker =
+					(
+						app.sakuraPlayer as
+							| { getBalloonMarker?: (scope: number) => string }
+							| undefined
+					)?.getBalloonMarker?.(scopeId) ?? "";
 				void emit(`update-balloon-content-${scopeId}`, {
 					html,
 					theme: app.currentBalloonTheme || "default",
+					marker,
 				});
 			}
 		});

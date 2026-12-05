@@ -7,39 +7,46 @@ import type {
 	ActiveDialogBox,
 	ModalDialogControllerContext,
 } from "../../modal-dialog-ui.js";
+import {
+	applyBalloonInputStyle,
+	attachFocusScroll,
+	createBalloonButton,
+	isImeComposing,
+	parseBoxFlags,
+} from "../input-helpers.js";
+
+function clampIntString(raw: string, min: number, max: number): string | null {
+	const num = Number.parseInt(raw, 10);
+	if (Number.isNaN(num)) return null;
+	return String(Math.min(max, Math.max(min, num)));
+}
 
 export function openDateInput(
 	this: ModalDialogControllerContext,
 	params: readonly unknown[] | string = [],
 	scope?: number,
 ): HTMLDivElement | null {
-	const rawId = params[0];
-	const id =
-		typeof rawId === "string" && rawId ? rawId : String(rawId || "DateInput");
-	let timeoutMs = 0;
+	const flags = parseBoxFlags(params, "DateInput");
+	const id = flags.id;
+	let timeoutMs = flags.timeoutMs;
 	let year = "";
 	let month = "";
 	let day = "";
-	let noClose = false;
-	const references: string[] = [];
+	const noClose = flags.noClose;
+	const references = flags.references;
 
-	for (let i = 1; i < params.length; i++) {
-		const p = params[i] ?? "";
-		if (typeof p !== "string") continue;
-
-		if (p.startsWith("--timeout=")) {
-			timeoutMs = Number.parseInt(p.replace("--timeout=", ""), 10) || 0;
-		} else if (p.startsWith("--text=")) {
-			const parts = p.replace("--text=", "").split(",");
-			if (parts[0] !== undefined) year = parts[0].trim();
-			if (parts[1] !== undefined) month = parts[1].trim();
-			if (parts[2] !== undefined) day = parts[2].trim();
-		} else if (p.startsWith("--reference=")) {
-			references.push(p.replace("--reference=", ""));
-		} else if (p.startsWith("--option=")) {
-			if (p.toLowerCase().includes("noclose")) noClose = true;
-		} else if (!p.startsWith("--") && p !== "") {
-			if (i === 1) timeoutMs = Number.parseInt(p, 10) || 0;
+	if (flags.hasExplicitText) {
+		const parts = flags.defaultText.split(",");
+		if (parts[0] !== undefined) year = parts[0].trim();
+		if (parts[1] !== undefined) month = parts[1].trim();
+		if (parts[2] !== undefined) day = parts[2].trim();
+	} else {
+		const paramList = typeof params === "string" ? [params] : params;
+		for (let i = 1; i < paramList.length; i++) {
+			const p = paramList[i] ?? "";
+			if (typeof p !== "string" || p.startsWith("--") || p === "") continue;
+			if (i === 1 && timeoutMs === 0)
+				timeoutMs = Math.max(0, Number.parseInt(p, 10) || 0);
 			else if (i === 2) year = p.trim();
 			else if (i === 3) month = p.trim();
 			else if (i === 4) day = p.trim();
@@ -61,30 +68,21 @@ export function openDateInput(
 	input.type = "date";
 	input.className = "balloon-input";
 	input.style.flex = "1";
-	input.style.fontSize = "0.8rem";
-	input.style.padding = "0.2rem 0.4rem";
-	input.style.borderRadius = "0.25rem";
-	input.style.border = "1px solid var(--balloon-border-color, #888)";
-	input.style.background = "var(--balloon-bg, #fff)";
-	input.style.color = "var(--balloon-text-color, #000)";
+	applyBalloonInputStyle(input);
 
 	if (year && month && day) {
-		const padY = year.padStart(4, "0");
-		const padM = month.padStart(2, "0");
-		const padD = day.padStart(2, "0");
-		input.value = `${padY}-${padM}-${padD}`;
+		const validY = clampIntString(year, 1, 9999);
+		const validM = clampIntString(month, 1, 12);
+		const validD = clampIntString(day, 1, 31);
+		if (validY && validM && validD) {
+			input.value = `${validY.padStart(4, "0")}-${validM.padStart(2, "0")}-${validD.padStart(2, "0")}`;
+		}
 	}
 
-	input.addEventListener("focus", () => {
-		try {
-			form.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
-		} catch {}
-	});
+	attachFocusScroll(input, form);
 
-	const submitBtn = document.createElement("button");
-	submitBtn.textContent = "OK";
-	submitBtn.className = "balloon-choice-btn";
-	submitBtn.style.marginTop = "0";
+	const submitBtn = createBalloonButton("OK", "balloon-ok-btn");
+	const cancelBtn = createBalloonButton("キャンセル", "balloon-cancel-btn");
 
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	const boxKey = `inputbox:${id}`;
@@ -147,8 +145,13 @@ export function openDateInput(
 		submit();
 	});
 
+	cancelBtn.addEventListener("click", (e) => {
+		e.stopPropagation();
+		cancel("close");
+	});
+
 	input.addEventListener("keydown", (e) => {
-		if (e.key === "Enter") {
+		if (e.key === "Enter" && !isImeComposing(e)) {
 			e.stopPropagation();
 			submit();
 		} else if (e.key === "Escape") {
@@ -159,6 +162,7 @@ export function openDateInput(
 
 	form.appendChild(input);
 	form.appendChild(submitBtn);
+	form.appendChild(cancelBtn);
 	balloon.appendChild(form);
 	setTimeout(() => input.focus?.(), 50);
 
@@ -184,33 +188,27 @@ export function openTimeInput(
 	params: readonly unknown[] | string = [],
 	scope?: number,
 ): HTMLDivElement | null {
-	const rawId = params[0];
-	const id =
-		typeof rawId === "string" && rawId ? rawId : String(rawId || "TimeInput");
-	let timeoutMs = 0;
+	const flags = parseBoxFlags(params, "TimeInput");
+	const id = flags.id;
+	let timeoutMs = flags.timeoutMs;
 	let hour = "";
 	let min = "";
 	let sec = "";
-	let noClose = false;
-	const references: string[] = [];
+	const noClose = flags.noClose;
+	const references = flags.references;
 
-	for (let i = 1; i < params.length; i++) {
-		const p = params[i] ?? "";
-		if (typeof p !== "string") continue;
-
-		if (p.startsWith("--timeout=")) {
-			timeoutMs = Number.parseInt(p.replace("--timeout=", ""), 10) || 0;
-		} else if (p.startsWith("--text=")) {
-			const parts = p.replace("--text=", "").split(",");
-			if (parts[0] !== undefined) hour = parts[0].trim();
-			if (parts[1] !== undefined) min = parts[1].trim();
-			if (parts[2] !== undefined) sec = parts[2].trim();
-		} else if (p.startsWith("--reference=")) {
-			references.push(p.replace("--reference=", ""));
-		} else if (p.startsWith("--option=")) {
-			if (p.toLowerCase().includes("noclose")) noClose = true;
-		} else if (!p.startsWith("--") && p !== "") {
-			if (i === 1) timeoutMs = Number.parseInt(p, 10) || 0;
+	if (flags.hasExplicitText) {
+		const parts = flags.defaultText.split(",");
+		if (parts[0] !== undefined) hour = parts[0].trim();
+		if (parts[1] !== undefined) min = parts[1].trim();
+		if (parts[2] !== undefined) sec = parts[2].trim();
+	} else {
+		const paramList = typeof params === "string" ? [params] : params;
+		for (let i = 1; i < paramList.length; i++) {
+			const p = paramList[i] ?? "";
+			if (typeof p !== "string" || p.startsWith("--") || p === "") continue;
+			if (i === 1 && timeoutMs === 0)
+				timeoutMs = Math.max(0, Number.parseInt(p, 10) || 0);
 			else if (i === 2) hour = p.trim();
 			else if (i === 3) min = p.trim();
 			else if (i === 4) sec = p.trim();
@@ -233,30 +231,21 @@ export function openTimeInput(
 	input.step = "1";
 	input.className = "balloon-input";
 	input.style.flex = "1";
-	input.style.fontSize = "0.8rem";
-	input.style.padding = "0.2rem 0.4rem";
-	input.style.borderRadius = "0.25rem";
-	input.style.border = "1px solid var(--balloon-border-color, #888)";
-	input.style.background = "var(--balloon-bg, #fff)";
-	input.style.color = "var(--balloon-text-color, #000)";
+	applyBalloonInputStyle(input);
 
 	if (hour !== "" && min !== "") {
-		const padH = hour.padStart(2, "0");
-		const padM = min.padStart(2, "0");
-		const padS = (sec || "0").padStart(2, "0");
-		input.value = `${padH}:${padM}:${padS}`;
+		const validH = clampIntString(hour, 0, 23);
+		const validM = clampIntString(min, 0, 59);
+		const validS = clampIntString(sec || "0", 0, 59);
+		if (validH !== null && validM !== null && validS !== null) {
+			input.value = `${validH.padStart(2, "0")}:${validM.padStart(2, "0")}:${validS.padStart(2, "0")}`;
+		}
 	}
 
-	input.addEventListener("focus", () => {
-		try {
-			form.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
-		} catch {}
-	});
+	attachFocusScroll(input, form);
 
-	const submitBtn = document.createElement("button");
-	submitBtn.textContent = "OK";
-	submitBtn.className = "balloon-choice-btn";
-	submitBtn.style.marginTop = "0";
+	const submitBtn = createBalloonButton("OK", "balloon-ok-btn");
+	const cancelBtn = createBalloonButton("キャンセル", "balloon-cancel-btn");
 
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	const boxKey = `inputbox:${id}`;
@@ -318,8 +307,13 @@ export function openTimeInput(
 		submit();
 	});
 
+	cancelBtn.addEventListener("click", (e) => {
+		e.stopPropagation();
+		cancel("close");
+	});
+
 	input.addEventListener("keydown", (e) => {
-		if (e.key === "Enter") {
+		if (e.key === "Enter" && !isImeComposing(e)) {
 			e.stopPropagation();
 			submit();
 		} else if (e.key === "Escape") {
@@ -330,6 +324,7 @@ export function openTimeInput(
 
 	form.appendChild(input);
 	form.appendChild(submitBtn);
+	form.appendChild(cancelBtn);
 	balloon.appendChild(form);
 	setTimeout(() => input.focus?.(), 50);
 

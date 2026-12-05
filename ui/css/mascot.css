@@ -407,6 +407,23 @@ body.is-android-overlay .balloon {
 }
 
 /* バルーン内の選択肢ボタン */
+.balloon-inputbox-form {
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+.balloon-input {
+	min-width: 0;
+	box-sizing: border-box;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.balloon-textarea {
+	resize: vertical;
+	min-height: 3.5rem;
+}
+
 .balloon-choice-btn {
 	appearance: none;
 	-webkit-appearance: none;
@@ -756,6 +773,26 @@ body.is-android-overlay .balloon {
 	background-size: contain;
 	vertical-align: middle;
 	margin: 0 2px;
+}
+
+.sstp-message {
+	position: absolute;
+	left: var(--balloon-sstpmessage-x, 12px);
+	right: var(--balloon-sstpmessage-xr, auto);
+	top: var(--balloon-sstpmessage-y, auto);
+	bottom: var(--balloon-sstpmessage-yb, 4px);
+	max-width: calc(100% - 24px);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--balloon-sstp-font-color, var(--balloon-text-color, #111111));
+	font-family: var(
+		--balloon-sstp-font-family,
+		var(--balloon-font-family, inherit)
+	);
+	font-size: var(--balloon-sstp-font-size, 0.75rem);
+	pointer-events: none;
+	z-index: 10;
 }
 
 .balloon-inline-image {

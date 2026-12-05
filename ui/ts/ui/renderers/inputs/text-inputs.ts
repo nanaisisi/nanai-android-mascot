@@ -7,6 +7,12 @@ import type {
 	ActiveDialogBox,
 	ModalDialogControllerContext,
 } from "../modal-dialog-ui.js";
+import {
+	applyBalloonInputStyle,
+	attachFocusScroll,
+	createBalloonButton,
+	isImeComposing,
+} from "./input-helpers.js";
 
 export function openInputBox(
 	this: ModalDialogControllerContext,
@@ -34,23 +40,11 @@ export function openInputBox(
 	input.placeholder = opts.placeholder;
 	if (opts.limit > 0) input.maxLength = opts.limit;
 	input.style.flex = "1";
-	input.style.fontSize = "0.8rem";
-	input.style.padding = "0.2rem 0.4rem";
-	input.style.borderRadius = "0.25rem";
-	input.style.border = "1px solid var(--balloon-border-color, #888)";
-	input.style.background = "var(--balloon-bg, #fff)";
-	input.style.color = "var(--balloon-text-color, #000)";
+	applyBalloonInputStyle(input);
+	attachFocusScroll(input, form);
 
-	input.addEventListener("focus", () => {
-		try {
-			form.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
-		} catch {}
-	});
-
-	const submitBtn = document.createElement("button");
-	submitBtn.textContent = "OK";
-	submitBtn.className = "balloon-choice-btn";
-	submitBtn.style.marginTop = "0";
+	const submitBtn = createBalloonButton("OK", "balloon-ok-btn");
+	const cancelBtn = createBalloonButton("キャンセル", "balloon-cancel-btn");
 
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	const boxKey = `inputbox:${opts.id}`;
@@ -110,8 +104,13 @@ export function openInputBox(
 		submit();
 	});
 
+	cancelBtn.addEventListener("click", (e) => {
+		e.stopPropagation();
+		cancel("close");
+	});
+
 	input.addEventListener("keydown", (e) => {
-		if (e.key === "Enter") {
+		if (e.key === "Enter" && !isImeComposing(e)) {
 			e.stopPropagation();
 			submit();
 		} else if (e.key === "Escape") {
@@ -122,6 +121,7 @@ export function openInputBox(
 
 	form.appendChild(input);
 	form.appendChild(submitBtn);
+	form.appendChild(cancelBtn);
 	balloon.appendChild(form);
 	setTimeout(() => input.focus?.(), 50);
 
@@ -160,9 +160,19 @@ export function closeInputBox(
 	this: ModalDialogControllerContext,
 	id?: string,
 	_currentScope?: number,
-	_notifyCancel?: boolean,
+	notifyCancel?: boolean,
 ) {
+	const emitCancel = (boxId: string) => {
+		if (!notifyCancel) return;
+		this.app?.ghostController?.sendShioriEvent?.("OnUserInputCancel", [
+			boxId,
+			"close",
+			"",
+		]);
+	};
+
 	if (!id || id === "__SYSTEM_ALL_INPUT__") {
+		const closedIds = new Set<string>();
 		for (const [key, box] of Array.from(this.activeBoxes.entries())) {
 			if (
 				key === "inputbox" ||
@@ -174,9 +184,13 @@ export function closeInputBox(
 				box.type === "timeinput" ||
 				box.type === "ipinput"
 			) {
+				if (box.id) closedIds.add(box.id);
 				box.cleanup();
 				this.activeBoxes.delete(key);
 			}
+		}
+		for (const closedId of closedIds) {
+			emitCancel(closedId);
 		}
 		return;
 	}
@@ -186,11 +200,13 @@ export function closeInputBox(
 	if (existing) {
 		existing.cleanup();
 		this.activeBoxes.delete(targetKey);
+		emitCancel(existing.id || id);
 	} else {
 		const fallback = this.activeBoxes.get("inputbox");
 		if (fallback && fallback.id === id) {
 			fallback.cleanup();
 			this.activeBoxes.delete("inputbox");
+			emitCancel(fallback.id || id);
 		}
 	}
 }
@@ -214,30 +230,26 @@ export function openTextAreaBox(
 
 	const textarea = document.createElement("textarea");
 	textarea.className = "balloon-input balloon-textarea";
-	textarea.value = opts.defaultText.replace(/\\(1|u)/g, "\n");
-	textarea.placeholder = opts.placeholder.replace(/\\(1|u)/g, "\n");
+	textarea.value = opts.defaultText
+		.replace(/\\(1|u|n)/g, "\n")
+		.replaceAll("\u0001", "\n");
+	textarea.placeholder = opts.placeholder
+		.replace(/\\(1|u|n)/g, "\n")
+		.replaceAll("\u0001", "\n");
 	if (opts.limit > 0) textarea.maxLength = opts.limit;
 	textarea.rows = 3;
 	textarea.style.width = "100%";
 	textarea.style.boxSizing = "border-box";
-	textarea.style.fontSize = "0.8rem";
-	textarea.style.padding = "0.2rem 0.4rem";
-	textarea.style.borderRadius = "0.25rem";
-	textarea.style.border = "1px solid var(--balloon-border-color, #888)";
-	textarea.style.background = "var(--balloon-bg, #fff)";
-	textarea.style.color = "var(--balloon-text-color, #000)";
+	applyBalloonInputStyle(textarea);
+	attachFocusScroll(textarea, form);
 
-	textarea.addEventListener("focus", () => {
-		try {
-			form.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
-		} catch {}
-	});
+	const btnRow = document.createElement("div");
+	btnRow.style.display = "flex";
+	btnRow.style.justifyContent = "flex-end";
+	btnRow.style.gap = "0.25rem";
 
-	const submitBtn = document.createElement("button");
-	submitBtn.textContent = "OK";
-	submitBtn.className = "balloon-choice-btn";
-	submitBtn.style.alignSelf = "flex-end";
-	submitBtn.style.marginTop = "0";
+	const submitBtn = createBalloonButton("OK", "balloon-ok-btn");
+	const cancelBtn = createBalloonButton("キャンセル", "balloon-cancel-btn");
 
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	const boxKey = `textareabox:${opts.id}`;
@@ -291,8 +303,13 @@ export function openTextAreaBox(
 		submit();
 	});
 
+	cancelBtn.addEventListener("click", (e) => {
+		e.stopPropagation();
+		cancel("close");
+	});
+
 	textarea.addEventListener("keydown", (e) => {
-		if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+		if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !isImeComposing(e)) {
 			e.stopPropagation();
 			submit();
 		} else if (e.key === "Escape") {
@@ -301,8 +318,10 @@ export function openTextAreaBox(
 		}
 	});
 
+	btnRow.appendChild(submitBtn);
+	btnRow.appendChild(cancelBtn);
 	form.appendChild(textarea);
-	form.appendChild(submitBtn);
+	form.appendChild(btnRow);
 	balloon.appendChild(form);
 	setTimeout(() => textarea.focus?.(), 50);
 
@@ -327,17 +346,32 @@ export function closeTextAreaBox(
 	this: ModalDialogControllerContext,
 	id?: string,
 	_currentScope?: number,
+	notifyCancel?: boolean,
 ) {
+	const emitCancel = (boxId: string) => {
+		if (!notifyCancel) return;
+		this.app?.ghostController?.sendShioriEvent?.("OnTextAreaInputCancel", [
+			boxId,
+			"close",
+			"",
+		]);
+	};
+
 	if (!id || id === "__SYSTEM_ALL_INPUT__") {
+		const closedIds = new Set<string>();
 		for (const [key, box] of Array.from(this.activeBoxes.entries())) {
 			if (
 				key === "textareabox" ||
 				key.startsWith("textareabox:") ||
 				box.type === "textareabox"
 			) {
+				if (box.id) closedIds.add(box.id);
 				box.cleanup();
 				this.activeBoxes.delete(key);
 			}
+		}
+		for (const closedId of closedIds) {
+			emitCancel(closedId);
 		}
 		return;
 	}
@@ -347,11 +381,13 @@ export function closeTextAreaBox(
 	if (existing) {
 		existing.cleanup();
 		this.activeBoxes.delete(targetKey);
+		emitCancel(existing.id || id);
 	} else {
 		const fallback = this.activeBoxes.get("textareabox");
 		if (fallback && fallback.id === id) {
 			fallback.cleanup();
 			this.activeBoxes.delete("textareabox");
+			emitCancel(fallback.id || id);
 		}
 	}
 }

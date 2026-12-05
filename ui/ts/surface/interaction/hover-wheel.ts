@@ -75,7 +75,8 @@ export function setupHoverAndWheel(
 			const clientX = e.clientX ?? 0;
 			const clientY = e.clientY ?? 0;
 			const rect = target.getBoundingClientRect();
-			const delta = Math.round(Number(e.deltaY ?? 0));
+			const rawDelta = Number(e.deltaY ?? 0);
+			const delta = Number.isFinite(rawDelta) ? -Math.round(rawDelta) || 0 : 0;
 			onGhostWheel(clientX, clientY, rect, delta);
 		}
 	};

@@ -6,6 +6,10 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "vitest";
 import {
+	resolveShellIdentity,
+	shioriNotifyBoot,
+} from "../../../../ui/ts/ghost/shiori-notify/ghost-lifecycle/boot.js";
+import {
 	createMockController,
 	type MockIpcCall,
 	setupMockTauriIpc,
@@ -137,5 +141,51 @@ describe("SHIORI OS Environment & Status Notifications", () => {
 		await controller.notifyHeadlineRssEvent("OnHeadlinesenseBegin", ["Feed1"]);
 		assert.equal(calls.length, 1);
 		assert.equal(calls[0].args.event, "OnHeadlinesenseBegin");
+	});
+
+	it("resolves shell display_name for OnNotifySelfInfo", async () => {
+		const identity = resolveShellIdentity(
+			{
+				path: "assets/ghost/emily4",
+				shells: [
+					{
+						name: "master",
+						display_name: "Phase4.5[新]",
+						path: "assets/ghost/emily4/shell/master",
+					},
+				],
+			},
+			"master",
+		);
+		assert.equal(identity.name, "Phase4.5[新]");
+		assert.equal(identity.path, "assets/ghost/emily4/shell/master");
+
+		const sentEvents: Array<{ event: string; refs?: unknown[] }> = [];
+		await shioriNotifyBoot.sendSelfInfoNotify.call({
+			currentGhost: {
+				name: "Emily4",
+				path: "assets/ghost/emily4",
+				sakura_name: "エミリ",
+				kero_name: "テディ",
+				shells: [
+					{
+						name: "master",
+						display_name: "Phase4.5[新]",
+						path: "assets/ghost/emily4/shell/master",
+					},
+				],
+			},
+			currentShell: "master",
+			sendCapabilityNotify: async () => null,
+			sendSelfInfoNotify: async () => null,
+			sendShioriNotify: async (event: string, refs?: unknown[]) => {
+				sentEvents.push({ event, refs });
+				return null;
+			},
+		});
+		assert.equal(sentEvents.length, 1);
+		assert.equal(sentEvents[0].event, "OnNotifySelfInfo");
+		assert.equal(sentEvents[0].refs?.[3], "Phase4.5[新]");
+		assert.equal(sentEvents[0].refs?.[4], "assets/ghost/emily4/shell/master");
 	});
 });

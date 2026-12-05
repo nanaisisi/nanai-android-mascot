@@ -769,6 +769,45 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			],
 		);
 
+		// Right-drag fires gesture during mousemove once > 20px and emits end on mouseup
+		emittedEvents.length = 0;
+		rootEl._listeners?.mousedown?.({ button: 2, clientX: 50, clientY: 80 });
+		globalListeners.mousemove?.({
+			button: 2,
+			buttons: 2,
+			clientX: 50,
+			clientY: 40,
+		});
+		expect(getGhostEvents()).toContainEqual({
+			type: "gesture",
+			scopeId: 1,
+			startX: 50,
+			startY: 80,
+			endX: 50,
+			endY: 40,
+			rect: expectedRect,
+			direction: "up",
+			angle: 90,
+			device: "mouse",
+		});
+		emittedEvents.length = 0;
+		globalListeners.mouseup?.({ button: 2, clientX: 50, clientY: 40 });
+		expect(getGhostEvents().filter((e) => e.type === "gesture")).toEqual([
+			{
+				type: "gesture",
+				scopeId: 1,
+				startX: 50,
+				startY: 80,
+				endX: 50,
+				endY: 40,
+				rect: expectedRect,
+				direction: "end",
+				angle: 0,
+				device: "mouse",
+			},
+		]);
+		vi.advanceTimersByTime(110);
+
 		// Short right-click emits mousedown, mouseup, and click with button=1
 		emittedEvents.length = 0;
 		rootEl._listeners?.mousedown?.({ button: 2, clientX: 25, clientY: 35 });
@@ -1119,7 +1158,7 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			clientX: 50,
 			clientY: 50,
 			rect: expectedRect,
-			delta: 120,
+			delta: -120,
 		});
 
 		invokedCommands.length = 0;
@@ -1136,7 +1175,7 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			clientX: 50,
 			clientY: 50,
 			rect: expectedRect,
-			delta: -120,
+			delta: 120,
 		});
 	});
 

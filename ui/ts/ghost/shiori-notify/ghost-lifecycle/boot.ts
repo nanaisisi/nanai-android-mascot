@@ -102,21 +102,28 @@ export const shioriNotifyBoot = {
 	async sendCapabilityNotify(this: BootContext) {
 		if (!isTauriAvailable()) return null;
 		const capabilities = [
+			"request.charset",
 			"request.sender",
 			"request.sendertype",
 			"request.securitylevel",
 			"request.securityorigin",
 			"request.status",
+			"request.id",
 			"request.baseid",
+			"request.reference",
 			"request.x-sstp-passthru",
+			"response.charset",
+			"response.sender",
 			"response.value",
 			"response.valuenotify",
+			"response.securitylevel",
 			"response.marker",
 			"response.markersend",
 			"response.balloonoffset",
 			"response.age",
 			"response.errorlevel",
 			"response.errordescription",
+			"response.reference",
 			"response.x-sstp-passthru",
 		];
 		return await this.sendShioriNotify("capability", capabilities);

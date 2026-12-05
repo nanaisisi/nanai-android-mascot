@@ -1338,7 +1338,12 @@ export class SurfaceManager {
 		this.planCache.clear();
 		this.baseCanvasCache.clear();
 
-		const app = this.app as AppSurfaceHost | null | undefined;
+		const app = this.app as
+			| (AppSurfaceHost & {
+					syncMenuState?: () => Promise<void> | void;
+			  })
+			| null
+			| undefined;
 		if (app?.ghostController?.updateSurface) {
 			await app.ghostController.updateSurface(
 				this.currentSurfaceIdFor(scopeId),
@@ -1355,6 +1360,7 @@ export class SurfaceManager {
 				])
 				.catch(() => {});
 		}
+		await app?.syncMenuState?.();
 	}
 
 	setScale(scaleX: number, scaleY: number = scaleX, scopeId = 0): void {

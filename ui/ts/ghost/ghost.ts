@@ -15,6 +15,7 @@ import {
 } from "../core/tauri-helper.js";
 import { ghostSurfaceMethods } from "../surface/ghost-surface.js";
 import { ghostShioriMethods } from "./ghost-shiori.js";
+import { resolveShellIdentity } from "./shiori-notify/ghost-lifecycle/boot.js";
 
 export type { GhostAssets };
 
@@ -486,7 +487,24 @@ export class GhostController {
 			}
 			if (prevShell && prevShell !== shellName && this.sendShioriEvent) {
 				try {
-					await this.sendShioriEvent("OnShellChanged", [shellName, prevShell]);
+					const toIdentity = resolveShellIdentity(
+						this.currentGhost,
+						shellName,
+						this.app as {
+							surfaceManager?: {
+								shellManifest?: { name?: string; directory?: string } | null;
+							};
+						},
+					);
+					const fromIdentity = resolveShellIdentity(
+						this.currentGhost,
+						prevShell,
+					);
+					await this.sendShioriEvent("OnShellChanged", [
+						toIdentity.name,
+						fromIdentity.name,
+						toIdentity.path,
+					]);
 				} catch (_e) {}
 			}
 			(

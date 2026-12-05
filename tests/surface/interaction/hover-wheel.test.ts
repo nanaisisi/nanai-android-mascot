@@ -56,11 +56,11 @@ describe("hover-wheel interaction submodule", () => {
 			200,
 		);
 
-		// Wheel event
+		// Wheel event (DOM deltaY +50 -> UKADOC -50)
 		listeners.wheel?.({ deltaY: 50, clientX: 10, clientY: 10 });
 		assert.equal(events.length, 1);
 		assert.equal(events[0].type, "wheel");
-		assert.equal(events[0].delta, 50);
+		assert.equal(events[0].delta, -50);
 
 		// Hover event triggered after timeout
 		listeners.mousemove?.({ clientX: 15, clientY: 15 });

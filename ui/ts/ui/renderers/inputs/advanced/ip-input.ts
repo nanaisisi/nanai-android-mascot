@@ -7,39 +7,47 @@ import type {
 	ActiveDialogBox,
 	ModalDialogControllerContext,
 } from "../../modal-dialog-ui.js";
+import {
+	applyBalloonInputStyle,
+	attachFocusScroll,
+	createBalloonButton,
+	isImeComposing,
+	parseBoxFlags,
+} from "../input-helpers.js";
+
+function clampOctet(raw: string): string {
+	const num = Number.parseInt(raw, 10);
+	if (Number.isNaN(num)) return "";
+	return String(Math.min(255, Math.max(0, num)));
+}
 
 export function openIpInput(
 	this: ModalDialogControllerContext,
 	params: readonly unknown[] | string = [],
 	scope?: number,
 ): HTMLDivElement | null {
-	const rawId = params[0];
-	const id =
-		typeof rawId === "string" && rawId ? rawId : String(rawId || "IpInput");
-	let timeoutMs = 0;
+	const flags = parseBoxFlags(params, "IpInput");
+	const id = flags.id;
+	let timeoutMs = flags.timeoutMs;
 	const ipParts = ["", "", "", ""];
-	let noClose = false;
-	const references: string[] = [];
+	const noClose = flags.noClose;
+	const references = flags.references;
 
-	for (let i = 1; i < params.length; i++) {
-		const p = params[i] ?? "";
-		if (typeof p !== "string") continue;
-
-		if (p.startsWith("--timeout=")) {
-			timeoutMs = Number.parseInt(p.replace("--timeout=", ""), 10) || 0;
-		} else if (p.startsWith("--text=")) {
-			const parts = p.replace("--text=", "").split(".");
-			for (let j = 0; j < 4; j++) {
-				if (parts[j] !== undefined) ipParts[j] = parts[j].trim();
+	if (flags.hasExplicitText) {
+		const parts = flags.defaultText.split(".");
+		for (let j = 0; j < 4; j++) {
+			if (parts[j] !== undefined) ipParts[j] = clampOctet(parts[j].trim());
+		}
+	} else {
+		const paramList = typeof params === "string" ? [params] : params;
+		for (let i = 1; i < paramList.length; i++) {
+			const p = paramList[i] ?? "";
+			if (typeof p !== "string" || p.startsWith("--")) continue;
+			if (i === 1 && timeoutMs === 0) {
+				timeoutMs = Math.max(0, Number.parseInt(p, 10) || 0);
+			} else if (i >= 2 && i <= 5) {
+				ipParts[i - 2] = clampOctet(p.trim());
 			}
-		} else if (p.startsWith("--reference=")) {
-			references.push(p.replace("--reference=", ""));
-		} else if (p.startsWith("--option=")) {
-			if (p.toLowerCase().includes("noclose")) noClose = true;
-		} else if (i === 1 && !p.startsWith("--")) {
-			timeoutMs = Number.parseInt(p, 10) || 0;
-		} else if (i >= 2 && i <= 5 && !p.startsWith("--")) {
-			ipParts[i - 2] = p.trim();
 		}
 	}
 
@@ -64,17 +72,34 @@ export function openIpInput(
 		field.value = ipParts[i] || "";
 		field.style.width = "2.5rem";
 		field.style.textAlign = "center";
-		field.style.fontSize = "0.8rem";
+		applyBalloonInputStyle(field);
 		field.style.padding = "0.2rem";
-		field.style.borderRadius = "0.25rem";
-		field.style.border = "1px solid var(--balloon-border-color, #888)";
-		field.style.background = "var(--balloon-bg, #fff)";
-		field.style.color = "var(--balloon-text-color, #000)";
 
-		field.addEventListener("focus", () => {
-			try {
-				form.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
-			} catch {}
+		attachFocusScroll(field, form);
+
+		field.addEventListener("blur", () => {
+			if (field.value !== "") {
+				field.value = clampOctet(field.value);
+			}
+		});
+
+		field.addEventListener("input", () => {
+			if (field.value.length >= 3 && i < 3) {
+				inputs[i + 1]?.focus?.();
+			}
+		});
+
+		field.addEventListener("paste", (e: ClipboardEvent) => {
+			const pasted = e.clipboardData?.getData("text")?.trim();
+			if (pasted && /^\d{1,3}(\.\d{1,3}){1,3}$/.test(pasted)) {
+				e.preventDefault();
+				const octets = pasted.split(".");
+				for (let j = 0; j < 4 && i + j < 4; j++) {
+					inputs[i + j].value = clampOctet(octets[j] ?? "");
+				}
+				const lastIdx = Math.min(3, i + octets.length - 1);
+				inputs[lastIdx]?.focus?.();
+			}
 		});
 
 		field.addEventListener("keydown", (e) => {
@@ -82,6 +107,10 @@ export function openIpInput(
 				e.preventDefault();
 				if (i < 3) inputs[i + 1]?.focus();
 			} else if (e.key === "Backspace" && field.value === "" && i > 0) {
+				inputs[i - 1]?.focus();
+			} else if (e.key === "ArrowRight" && i < 3 && field.value.length > 0) {
+				inputs[i + 1]?.focus();
+			} else if (e.key === "ArrowLeft" && i > 0 && field.value === "") {
 				inputs[i - 1]?.focus();
 			}
 		});
@@ -97,10 +126,8 @@ export function openIpInput(
 		}
 	}
 
-	const submitBtn = document.createElement("button");
-	submitBtn.textContent = "OK";
-	submitBtn.className = "balloon-choice-btn";
-	submitBtn.style.marginTop = "0";
+	const submitBtn = createBalloonButton("OK", "balloon-ok-btn");
+	const cancelBtn = createBalloonButton("キャンセル", "balloon-cancel-btn");
 
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	const boxKey = `inputbox:${id}`;
@@ -158,8 +185,13 @@ export function openIpInput(
 		submit();
 	});
 
+	cancelBtn.addEventListener("click", (e) => {
+		e.stopPropagation();
+		cancel("close");
+	});
+
 	form.addEventListener("keydown", (e) => {
-		if (e.key === "Enter") {
+		if (e.key === "Enter" && !isImeComposing(e)) {
 			e.stopPropagation();
 			submit();
 		} else if (e.key === "Escape") {
@@ -169,6 +201,7 @@ export function openIpInput(
 	});
 
 	form.appendChild(submitBtn);
+	form.appendChild(cancelBtn);
 	balloon.appendChild(form);
 	setTimeout(() => inputs[0]?.focus?.(), 50);
 

@@ -3,7 +3,36 @@
  * @brief teachbox および communicatebox の管理
  */
 
+import {
+	applyBalloonInputStyle,
+	attachFocusScroll,
+	createBalloonButton,
+	isImeComposing,
+	parseBoxFlags,
+} from "./inputs/input-helpers.js";
 import type { ModalDialogControllerContext } from "./modal-dialog-ui.js";
+
+function parseCommunicationBoxParams(
+	params: readonly unknown[],
+	defaultId: string,
+	leadingToken: string,
+) {
+	const normalized = params[0] === leadingToken ? params.slice(1) : [...params];
+	const flags = parseBoxFlags([defaultId, ...normalized], defaultId);
+	let defaultText = flags.defaultText;
+	if (
+		!flags.hasExplicitText &&
+		normalized[0] &&
+		typeof normalized[0] === "string" &&
+		!normalized[0].startsWith("--")
+	) {
+		defaultText = normalized[0];
+	}
+	return {
+		...flags,
+		defaultText,
+	};
+}
 
 export interface TeachBoxOptions {
 	notifyStart?: boolean;
@@ -25,13 +54,8 @@ export function openTeachBox(
 			?.catch?.(() => {});
 	}
 
-	const opts = this.parseBoxOptions(["Teach", ...params]);
-	let defaultText = opts.defaultText;
-	for (const p of params) {
-		if (typeof p === "string" && p.startsWith("--text=")) {
-			defaultText = p.replace("--text=", "");
-		}
-	}
+	const opts = parseCommunicationBoxParams(params, "Teach", "teachbox");
+	const defaultText = opts.defaultText;
 
 	const balloon = this.getBalloonContainer(scope);
 	if (!balloon) return null;
@@ -46,34 +70,32 @@ export function openTeachBox(
 	input.type = "text";
 	input.className = "balloon-input";
 	input.value = defaultText;
-	input.placeholder = "教えて";
+	input.placeholder = opts.placeholder || "教えて";
+	if (opts.limit > 0) input.maxLength = opts.limit;
 	input.style.flex = "1";
-	input.style.fontSize = "0.8rem";
-	input.style.padding = "0.2rem 0.4rem";
-	input.style.borderRadius = "0.25rem";
-	input.style.border = "1px solid var(--balloon-border-color, #888)";
-	input.style.background = "var(--balloon-bg, #fff)";
-	input.style.color = "var(--balloon-text-color, #000)";
+	applyBalloonInputStyle(input);
+	attachFocusScroll(input, form);
 
-	input.addEventListener("focus", () => {
-		try {
-			form.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
-		} catch {}
-	});
+	const submitBtn = createBalloonButton("OK", "balloon-ok-btn");
+	const cancelBtn = createBalloonButton("キャンセル", "balloon-cancel-btn");
 
-	const submitBtn = document.createElement("button");
-	submitBtn.textContent = "OK";
-	submitBtn.className = "balloon-choice-btn";
-	submitBtn.style.marginTop = "0";
-
+	let timer: ReturnType<typeof setTimeout> | null = null;
 	let dataListEl: HTMLDataListElement | null = null;
-	const cleanup = () => {
+	const cleanup = (force = false) => {
+		if (timer) {
+			clearTimeout(timer);
+			timer = null;
+		}
 		if (dataListEl) {
 			dataListEl.remove?.();
 			dataListEl = null;
 		}
-		form.remove();
-		this.activeBoxes.delete("teachbox");
+		if (force || !opts.noClose) {
+			form.remove();
+			this.activeBoxes.delete("teachbox");
+		} else if (!opts.noClear) {
+			input.value = "";
+		}
 	};
 
 	const submit = async () => {
@@ -82,13 +104,8 @@ export function openTeachBox(
 		this.app?.ghostController?.sendTeachInput?.(val);
 	};
 
-	let timer: ReturnType<typeof setTimeout> | null = null;
 	const cancel = async (reason = "cancel") => {
-		if (timer) {
-			clearTimeout(timer);
-			timer = null;
-		}
-		cleanup();
+		cleanup(true);
 		await this.app?.ghostController?.sendShioriEvent?.("OnTeachInputCancel", [
 			"",
 			reason,
@@ -102,8 +119,13 @@ export function openTeachBox(
 		submit();
 	});
 
+	cancelBtn.addEventListener("click", (e) => {
+		e.stopPropagation();
+		cancel("cancel");
+	});
+
 	input.addEventListener("keydown", (e) => {
-		if (e.key === "Enter") {
+		if (e.key === "Enter" && !isImeComposing(e)) {
 			e.stopPropagation();
 			submit();
 		} else if (e.key === "Escape") {
@@ -114,6 +136,7 @@ export function openTeachBox(
 
 	form.appendChild(input);
 	form.appendChild(submitBtn);
+	form.appendChild(cancelBtn);
 	balloon.appendChild(form);
 	setTimeout(() => input.focus?.(), 50);
 
@@ -130,12 +153,8 @@ export function openTeachBox(
 	this.activeBoxes.set("teachbox", {
 		type: "teachbox",
 		form,
-		cleanup: (_force = true) => {
-			if (timer) {
-				clearTimeout(timer);
-				timer = null;
-			}
-			cleanup();
+		cleanup: (force = true) => {
+			cleanup(force);
 		},
 	});
 	return form;
@@ -167,7 +186,11 @@ export function openCommunicateBox(
 	scope?: number,
 ): HTMLDivElement | null {
 	this.closeCommunicateBox(false);
-	const opts = this.parseBoxOptions(["Communicate", ...params]);
+	const opts = parseCommunicationBoxParams(
+		params,
+		"Communicate",
+		"communicatebox",
+	);
 	const balloon = this.getBalloonContainer(scope);
 	if (!balloon) return null;
 
@@ -184,25 +207,15 @@ export function openCommunicateBox(
 	input.placeholder = opts.placeholder || "話しかける...";
 	if (opts.limit > 0) input.maxLength = opts.limit;
 	input.style.flex = "1";
-	input.style.fontSize = "0.8rem";
-	input.style.padding = "0.2rem 0.4rem";
-	input.style.borderRadius = "0.25rem";
-	input.style.border = "1px solid var(--balloon-border-color, #888)";
-	input.style.background =
-		"var(--communicatebox-background-color, var(--balloon-bg, #fff))";
-	input.style.color =
-		"var(--communicatebox-font-color, var(--balloon-text-color, #000))";
-
-	input.addEventListener("focus", () => {
-		try {
-			form.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
-		} catch {}
+	applyBalloonInputStyle(input, {
+		background:
+			"var(--communicatebox-background-color, var(--balloon-bg, #fff))",
+		color: "var(--communicatebox-font-color, var(--balloon-text-color, #000))",
 	});
+	attachFocusScroll(input, form);
 
-	const submitBtn = document.createElement("button");
-	submitBtn.textContent = "送信";
-	submitBtn.className = "balloon-choice-btn";
-	submitBtn.style.marginTop = "0";
+	const submitBtn = createBalloonButton("送信", "balloon-ok-btn");
+	const cancelBtn = createBalloonButton("キャンセル", "balloon-cancel-btn");
 
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	let dataListEl: HTMLDataListElement | null = null;
@@ -250,8 +263,13 @@ export function openCommunicateBox(
 		submit();
 	});
 
+	cancelBtn.addEventListener("click", (e) => {
+		e.stopPropagation();
+		cancel("cancel");
+	});
+
 	input.addEventListener("keydown", (e) => {
-		if (e.key === "Enter") {
+		if (e.key === "Enter" && !isImeComposing(e)) {
 			e.stopPropagation();
 			submit();
 		} else if (e.key === "Escape") {
@@ -262,6 +280,7 @@ export function openCommunicateBox(
 
 	form.appendChild(input);
 	form.appendChild(submitBtn);
+	form.appendChild(cancelBtn);
 	balloon.appendChild(form);
 	setTimeout(() => input.focus?.(), 50);
 

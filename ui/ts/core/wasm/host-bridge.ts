@@ -79,7 +79,7 @@ export class WasmHostBridge implements HostBridge {
 	async initWasm(): Promise<void> {
 		if (!this.wasmModule) {
 			try {
-				const wasmPkgPath = "./pkg/nanai_core.js";
+				const wasmPkgPath = "./pkg/nam_wasm.js";
 				this.wasmModule = await import(/* @vite-ignore */ wasmPkgPath);
 			} catch (e) {
 				console.warn(

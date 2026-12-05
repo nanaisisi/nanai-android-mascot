@@ -38,7 +38,7 @@ fn load_menu_bitmap_from_bases(rel_path: &str, search_bases: &[&Path]) -> Option
         let resolved = if direct.is_file() {
             Some(direct)
         } else {
-            nanai_vfs::resolve_vfs_path(base, &normalized)
+            nam_vfs::resolve_vfs_path(base, &normalized)
         };
         if let Some(target) = resolved
             && target.is_file()

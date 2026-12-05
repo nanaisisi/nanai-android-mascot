@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Build nanai-shiori-vm as a WebAssembly (.wasm) binary for Android/Web deployment
+# Build nam-shiori-vm as a WebAssembly (.wasm) binary for Android/Web deployment
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-echo "🚀 Building nanai-shiori-vm WebAssembly binary for Android/Web..."
+echo "🚀 Building nam-shiori-vm WebAssembly binary for Android/Web..."
 
 cd "${REPO_ROOT}"
 
@@ -17,10 +17,10 @@ CARGO_PROFILE_DEV_CODEGEN_BACKEND=llvm \
 CARGO_BUILD_RUSTC_WRAPPER="" \
 cargo +nightly build \
     --target wasm32-unknown-unknown \
-    --package nanai-shiori-vm \
+    --package nam-shiori-vm \
     --release
 
-WASM_OUTPUT="${REPO_ROOT}/target/wasm32-unknown-unknown/release/nanai_shiori_vm.wasm"
+WASM_OUTPUT="${REPO_ROOT}/target/wasm32-unknown-unknown/release/nam_shiori_vm.wasm"
 
 if [[ -f "${WASM_OUTPUT}" ]]; then
     mkdir -p "${REPO_ROOT}/public/wasm"

@@ -1,7 +1,7 @@
 /**
  * Rust ShellManifest 由来の着せ替え (bind) メニューデータ構築 (UKADOC準拠)
  *
- * `shell_manifest` コマンド（crates/ui の descript.txt パーサー）が返す
+ * `shell_manifest` コマンド（crates/nam-engine の descript.txt パーサー）が返す
  * `sakura_bind_groups` / `kero_bind_groups`（BindGroup: number/category/part/
  * thumbnail/default/add_ids）と descript `bindoption.group` を
  * オーナードローメニュー表示用のカテゴリ階層へ変換する。

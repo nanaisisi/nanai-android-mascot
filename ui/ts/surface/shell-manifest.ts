@@ -5,7 +5,7 @@ import { invoke } from "../core/tauri-helper.js";
 import type {
 	CollisionArea,
 	CollisionShape,
-} from "../core/wasm/pkg/nanai_core.js";
+} from "../core/wasm/pkg/nam_wasm.js";
 
 export type EnumVariantInput =
 	| string

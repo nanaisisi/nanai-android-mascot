@@ -13,6 +13,7 @@ export interface BoxOptions {
 	limit: number;
 	noClose: boolean;
 	noClear: boolean;
+	isPassword?: boolean;
 	references: string[];
 }
 

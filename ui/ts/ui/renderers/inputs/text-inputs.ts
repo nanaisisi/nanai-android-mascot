@@ -21,12 +21,13 @@ export function openInputBox(
 	isPassword = false,
 ): HTMLDivElement | null {
 	const opts = this.parseBoxOptions(params);
+	const effectiveIsPassword = Boolean(isPassword || opts.isPassword);
 	this.closeInputBox(opts.id);
 	const balloon = this.getBalloonContainer(scope);
 	if (!balloon) return null;
 
 	const form = document.createElement("div");
-	form.className = isPassword
+	form.className = effectiveIsPassword
 		? "balloon-inputbox-form balloon-passwordinput-form"
 		: "balloon-inputbox-form";
 	form.style.marginTop = "0.5rem";
@@ -34,21 +35,44 @@ export function openInputBox(
 	form.style.gap = "0.25rem";
 
 	const input = document.createElement("input");
-	input.type = isPassword ? "password" : "text";
+	input.type = effectiveIsPassword ? "password" : "text";
 	input.className = "balloon-input";
 	input.value = opts.defaultText;
 	input.placeholder = opts.placeholder;
 	if (opts.limit > 0) input.maxLength = opts.limit;
+	if (effectiveIsPassword) {
+		input.autocomplete = "off";
+		input.spellcheck = false;
+		input.setAttribute?.("autocapitalize", "off");
+		input.setAttribute?.("autocorrect", "off");
+	}
 	input.style.flex = "1";
 	applyBalloonInputStyle(input);
 	attachFocusScroll(input, form);
 
+	let toggleBtn: HTMLButtonElement | null = null;
+	if (effectiveIsPassword) {
+		toggleBtn = createBalloonButton("表示", "balloon-password-toggle-btn");
+		toggleBtn.type = "button";
+		toggleBtn.setAttribute?.("aria-label", "パスワードを表示");
+		toggleBtn.setAttribute?.("aria-pressed", "false");
+	}
 	const submitBtn = createBalloonButton("OK", "balloon-ok-btn");
 	const cancelBtn = createBalloonButton("キャンセル", "balloon-cancel-btn");
 
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	const boxKey = `inputbox:${opts.id}`;
 	let dataListEl: HTMLDataListElement | null = null;
+
+	const resetPasswordMask = () => {
+		if (!effectiveIsPassword) return;
+		input.type = "password";
+		if (toggleBtn) {
+			toggleBtn.textContent = "表示";
+			toggleBtn.setAttribute?.("aria-label", "パスワードを表示");
+			toggleBtn.setAttribute?.("aria-pressed", "false");
+		}
+	};
 
 	const cleanup = (force = false) => {
 		if (timer) {
@@ -59,6 +83,7 @@ export function openInputBox(
 			dataListEl.remove?.();
 			dataListEl = null;
 		}
+		resetPasswordMask();
 		if (force || !opts.noClose) {
 			form.remove();
 			this.activeBoxes.delete(boxKey);
@@ -99,6 +124,21 @@ export function openInputBox(
 		]);
 	};
 
+	if (toggleBtn) {
+		toggleBtn.addEventListener("click", (e) => {
+			e.stopPropagation();
+			const showing = input.type === "text";
+			input.type = showing ? "password" : "text";
+			toggleBtn.textContent = showing ? "表示" : "隠す";
+			toggleBtn.setAttribute?.(
+				"aria-label",
+				showing ? "パスワードを表示" : "パスワードを隠す",
+			);
+			toggleBtn.setAttribute?.("aria-pressed", showing ? "false" : "true");
+			input.focus?.();
+		});
+	}
+
 	submitBtn.addEventListener("click", (e) => {
 		e.stopPropagation();
 		submit();
@@ -121,11 +161,12 @@ export function openInputBox(
 
 	form.appendChild(input);
 	form.appendChild(submitBtn);
+	if (toggleBtn) form.appendChild(toggleBtn);
 	form.appendChild(cancelBtn);
 	balloon.appendChild(form);
 	setTimeout(() => input.focus?.(), 50);
 
-	if (!isPassword) {
+	if (!effectiveIsPassword) {
 		this.attachAutocomplete(input, "inputbox", opts.id, form).then((dl) => {
 			dataListEl = dl;
 		});
@@ -139,7 +180,7 @@ export function openInputBox(
 
 	const boxEntry: ActiveDialogBox = {
 		id: opts.id,
-		type: isPassword ? "passwordinput" : "inputbox",
+		type: effectiveIsPassword ? "passwordinput" : "inputbox",
 		form,
 		cleanup: () => cleanup(true),
 	};

@@ -424,6 +424,11 @@ body.is-android-overlay .balloon {
 	min-height: 3.5rem;
 }
 
+.balloon-password-toggle-btn {
+	flex-shrink: 0;
+	white-space: nowrap;
+}
+
 .balloon-choice-btn {
 	appearance: none;
 	-webkit-appearance: none;

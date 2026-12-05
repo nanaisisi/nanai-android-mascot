@@ -144,6 +144,7 @@ function splitCommonAndOsSettings(settings: Record<string, unknown>): {
 	const common: Record<string, unknown> = {};
 	const osEntries: Record<string, unknown> = {};
 	for (const [k, v] of Object.entries(settings)) {
+		if (v === undefined || v === null) continue;
 		if (OS_SPECIFIC_SETTING_KEYS.has(k)) {
 			osEntries[k] = v;
 		} else {
@@ -406,7 +407,7 @@ export function getAllProfileStateKeys(): string[] {
 }
 
 export const settingsMethods = {
-	loadSettings() {
+	async loadSettings() {
 		const app =
 			this as unknown as import("../../main.js").NanaiAndroidMascotApp;
 		activeAppRef = app;
@@ -415,8 +416,8 @@ export const settingsMethods = {
 				if (app.settings) {
 					Object.assign(profileSettingsStore, app.settings);
 				}
-				void this.syncSettingsFromProfileBackend();
 				this.setupProfileAutoFlush?.();
+				await this.syncSettingsFromProfileBackend();
 			} else if (typeof localStorage !== "undefined") {
 				const saved = localStorage.getItem(PROFILE_SETTINGS_FALLBACK_KEY);
 				let parsed: Record<string, unknown> | null = null;
@@ -915,8 +916,9 @@ export const settingsMethods = {
 			if (document.visibilityState === "visible") {
 				const app =
 					this as unknown as import("../../main.js").NanaiAndroidMascotApp;
-				app.loadSettings?.();
-				app.applySettings?.();
+				void Promise.resolve(app.loadSettings?.()).then(() => {
+					app.applySettings?.();
+				});
 				if (isOverlayWindow() && app.elements?.ghostDisplay) {
 					const fitW = Math.round(
 						Number.parseFloat(app.elements.ghostDisplay.style.width) || 180,

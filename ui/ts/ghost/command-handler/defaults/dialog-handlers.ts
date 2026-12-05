@@ -70,6 +70,30 @@ export function registerDialogCommandHandlers() {
 	registerCommandHandler("close:inputbox", async (handler, args) => {
 		closeInputBox(handler, args.slice(2));
 	});
+	registerCommandHandler("close:passwordinput", async (handler, args) => {
+		closeInputBox(handler, args.slice(2));
+	});
+	registerCommandHandler("close:slider", async (handler, args) => {
+		closeInputBox(handler, args.slice(2));
+	});
+	registerCommandHandler("close:sliderinput", async (handler, args) => {
+		closeInputBox(handler, args.slice(2));
+	});
+	registerCommandHandler("close:date", async (handler, args) => {
+		closeInputBox(handler, args.slice(2));
+	});
+	registerCommandHandler("close:dateinput", async (handler, args) => {
+		closeInputBox(handler, args.slice(2));
+	});
+	registerCommandHandler("close:time", async (handler, args) => {
+		closeInputBox(handler, args.slice(2));
+	});
+	registerCommandHandler("close:timeinput", async (handler, args) => {
+		closeInputBox(handler, args.slice(2));
+	});
+	registerCommandHandler("close:ipinput", async (handler, args) => {
+		closeInputBox(handler, args.slice(2));
+	});
 
 	registerCommandHandler("close:textarea", async (handler, args) => {
 		closeTextAreaBox(handler, args.slice(2));

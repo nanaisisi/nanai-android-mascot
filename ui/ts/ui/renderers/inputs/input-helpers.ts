@@ -114,6 +114,7 @@ export interface ParsedBoxFlags {
 	limit: number;
 	noClose: boolean;
 	noClear: boolean;
+	isPassword: boolean;
 	references: string[];
 	positional: string[];
 }
@@ -133,6 +134,7 @@ export function parseBoxFlags(
 	let limit = 0;
 	let noClose = false;
 	let noClear = false;
+	let isPassword = false;
 	const references: string[] = [];
 	const positional: string[] = [];
 
@@ -154,6 +156,12 @@ export function parseBoxFlags(
 			limit = Math.max(0, Number.parseInt(p.replace("--limit=", ""), 10) || 0);
 		} else if (p.startsWith("--reference=")) {
 			references.push(p.replace("--reference=", ""));
+		} else if (p === "--noclose") {
+			noClose = true;
+		} else if (p === "--noclear") {
+			noClear = true;
+		} else if (p === "--password") {
+			isPassword = true;
 		} else if (p.startsWith("--option=")) {
 			const rawOptions = p
 				.replace("--option=", "")
@@ -165,6 +173,8 @@ export function parseBoxFlags(
 					noClose = true;
 				if (trimmed === "noclear" || trimmed.includes("noclear"))
 					noClear = true;
+				if (trimmed === "password" || trimmed.includes("password"))
+					isPassword = true;
 			}
 		} else if (!p.startsWith("--")) {
 			positional.push(p);
@@ -180,6 +190,7 @@ export function parseBoxFlags(
 		limit,
 		noClose,
 		noClear,
+		isPassword,
 		references,
 		positional,
 	};
@@ -211,6 +222,7 @@ export function parseBoxOptions(
 		limit: flags.limit,
 		noClose: flags.noClose,
 		noClear: flags.noClear,
+		isPassword: flags.isPassword,
 		references: flags.references,
 	};
 }

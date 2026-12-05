@@ -557,10 +557,23 @@ export function applyAssetProperties(
 	// [sstpmessage.x,座標], [sstpmessage.y,座標]:
 	const sstpMsgX = parseInt(props["sstpmessage.x"], 10);
 	const sstpMsgY = parseInt(props["sstpmessage.y"], 10);
+	const sstpMsgYB = parseInt(props["sstpmessage.yb"], 10);
 	if (!Number.isNaN(sstpMsgX))
 		root.style.setProperty("--balloon-sstpmessage-x", `${sstpMsgX}px`);
-	if (!Number.isNaN(sstpMsgY))
-		root.style.setProperty("--balloon-sstpmessage-y", `${sstpMsgY}px`);
+	if (!Number.isNaN(sstpMsgY)) {
+		if (sstpMsgY < 0 && Number.isNaN(sstpMsgYB)) {
+			root.style.setProperty("--balloon-sstpmessage-y", "auto");
+			root.style.setProperty(
+				"--balloon-sstpmessage-yb",
+				`${Math.abs(sstpMsgY)}px`,
+			);
+		} else {
+			root.style.setProperty("--balloon-sstpmessage-y", `${sstpMsgY}px`);
+			if (Number.isNaN(sstpMsgYB)) {
+				root.style.setProperty("--balloon-sstpmessage-yb", "auto");
+			}
+		}
+	}
 
 	// [paint_transparent_region_black,数値]:
 	const paintBlack =

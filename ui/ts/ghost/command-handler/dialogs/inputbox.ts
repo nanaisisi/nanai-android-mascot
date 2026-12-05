@@ -65,8 +65,16 @@ export function openInputBox(
 			: handler.app?.elements?.balloonText;
 	if (!balloon) return;
 
+	const effectiveIsPassword =
+		isPassword ||
+		params.some(
+			(p) =>
+				typeof p === "string" &&
+				(p === "--password" ||
+					(p.startsWith("--option=") && p.toLowerCase().includes("password"))),
+		);
 	const form = document.createElement("div");
-	form.className = isPassword
+	form.className = effectiveIsPassword
 		? "balloon-inputbox-form balloon-passwordinput-form"
 		: "balloon-inputbox-form";
 	form.style.marginTop = "0.5rem";
@@ -74,7 +82,11 @@ export function openInputBox(
 	form.style.gap = "4px";
 
 	const input = document.createElement("input");
-	input.type = isPassword ? "password" : "text";
+	input.type = effectiveIsPassword ? "password" : "text";
+	if (effectiveIsPassword) {
+		input.autocomplete = "off";
+		input.spellcheck = false;
+	}
 	input.value = defaultText;
 	input.placeholder = placeholder;
 	input.style.flex = "1";

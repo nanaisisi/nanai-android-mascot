@@ -11,25 +11,18 @@ import {
 import { modalTemplates } from "../../../ui/ts/ui/modal/modal-templates.js";
 
 describe("SSP Calendar modifiable window & DMYAG schedule operations", () => {
-	it("provides calendar-modal-content template with SSP menu structure", () => {
+	it("provides calendar-modal-content template with SSP header, controls, and context menu", () => {
 		const html = (modalTemplates as Record<string, string>)[
 			"calendar-modal-content"
 		];
 		assert.ok(html);
 		assert.ok(html.includes("SSP"));
 		assert.ok(html.includes("LightSpeed MATERIA-Compatib"));
-		assert.ok(html.includes("スケジュール編集(E)"));
-		assert.ok(html.includes("予定を読む(B)"));
-		assert.ok(html.includes("今日の予定(I)"));
-		assert.ok(html.includes("すべて削除(D)"));
-		assert.ok(html.includes("前月(P)"));
-		assert.ok(html.includes("次月(N)"));
-		assert.ok(html.includes("今月(H)"));
-		assert.ok(html.includes("表示(V)"));
-		assert.ok(html.includes("表示倍率(S)"));
-		assert.ok(html.includes("スキン(K)"));
-		assert.ok(html.includes("スケジュールセンサ(S)"));
-		assert.ok(html.includes("閉じる(X)"));
+		assert.ok(html.includes('data-cal-action="prev-month"'));
+		assert.ok(html.includes('data-cal-action="next-month"'));
+		assert.ok(html.includes('data-cal-action="this-month"'));
+		assert.ok(html.includes('id="calendar-menu-open-btn"'));
+		assert.ok(html.includes('id="calendar-context-menu"'));
 	});
 
 	it("normalizes date keys and formats YMD", () => {
@@ -46,11 +39,11 @@ describe("SSP Calendar modifiable window & DMYAG schedule operations", () => {
 		const css = fs.readFileSync(path.resolve("ui/css/menu-modal.css"), "utf8");
 		assert.ok(css.includes('url("../assets/menu_sidebar.svg")'));
 		assert.ok(fs.existsSync(path.resolve("ui/assets/menu_sidebar.svg")));
-		const css = fs.readFileSync(
+		const menuModalCss = fs.readFileSync(
 			path.resolve("ui/css/menu-modal.css"),
 			"utf8",
 		);
-		assert.ok(css.includes('url("../assets/menu_sidebar.svg")'));
+		assert.ok(menuModalCss.includes('url("../assets/menu_sidebar.svg")'));
 		assert.ok(fs.existsSync(path.resolve("ui/assets/menu_sidebar.svg")));
 	});
 

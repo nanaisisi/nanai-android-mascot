@@ -15,6 +15,7 @@ import {
 } from "../core/tauri-helper.js";
 import { ghostSurfaceMethods } from "../surface/ghost-surface.js";
 import { ghostShioriMethods } from "./ghost-shiori.js";
+import { shioriNotifyMethods } from "./shiori-notify.js";
 import { resolveShellIdentity } from "./shiori-notify/ghost-lifecycle/boot.js";
 
 export type { GhostAssets };
@@ -543,5 +544,6 @@ export class GhostController {
 	}
 }
 
+Object.assign(GhostController.prototype, shioriNotifyMethods);
 Object.assign(GhostController.prototype, ghostShioriMethods);
 Object.assign(GhostController.prototype, ghostSurfaceMethods);

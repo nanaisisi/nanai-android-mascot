@@ -1217,7 +1217,6 @@ export class SurfaceManager {
 		scopeId = 0,
 		frameLayers: SurfaceLayerInput[] | null = null,
 	): Promise<string> {
-		if (!baseImgSrc) return baseImgSrc || "";
 		const sid = String(surfaceId);
 		const numericSid = Number(surfaceId);
 
@@ -1248,8 +1247,9 @@ export class SurfaceManager {
 			: elementList
 					.filter(
 						(el) =>
+							!baseImgSrc ||
 							String(el.type ?? el.method ?? "overlay").toLowerCase() !==
-							"base",
+								"base",
 					)
 					.map((el) => ({
 						file: el.file,
@@ -1280,26 +1280,30 @@ export class SurfaceManager {
 
 		try {
 			const [baseImg, ...layerImgs] = await Promise.all([
-				loadLayerImage(baseImgSrc),
+				baseImgSrc ? loadLayerImage(baseImgSrc) : Promise.resolve(null),
 				...allLayers.map((layer) =>
 					resolveImagePath(layer.file).then((resolved) =>
 						resolved ? loadLayerImage(resolved) : null,
 					),
 				),
 			]);
-			if (!baseImg) return baseImgSrc;
+			const firstLayerImg = layerImgs.find(Boolean) ?? null;
+			const sizeRefImg = baseImg || firstLayerImg;
+			if (!sizeRefImg) return baseImgSrc || "";
 
 			const width =
-				baseImg.naturalWidth || baseImg.width || this.baseWidth || 200;
+				sizeRefImg.naturalWidth || sizeRefImg.width || this.baseWidth || 200;
 			const height =
-				baseImg.naturalHeight || baseImg.height || this.baseHeight || 400;
+				sizeRefImg.naturalHeight || sizeRefImg.height || this.baseHeight || 400;
 			const canvas = document.createElement("canvas");
 			canvas.width = width;
 			canvas.height = height;
 			const ctx = canvas.getContext("2d");
-			if (!ctx) return baseImgSrc;
+			if (!ctx) return baseImgSrc || "";
 
-			ctx.drawImage(baseImg, 0, 0);
+			if (baseImg) {
+				ctx.drawImage(baseImg, 0, 0);
+			}
 			for (let i = 0; i < allLayers.length; i++) {
 				const img = layerImgs[i];
 				if (img) {
@@ -1309,7 +1313,7 @@ export class SurfaceManager {
 			return canvas.toDataURL("image/png");
 		} catch (err) {
 			console.warn("⚠️ [SurfaceManager] composeSurfaceElements エラー:", err);
-			return baseImgSrc;
+			return baseImgSrc || "";
 		}
 	}
 

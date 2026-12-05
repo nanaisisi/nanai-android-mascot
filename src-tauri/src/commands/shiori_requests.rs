@@ -159,6 +159,9 @@ pub(crate) async fn send_shiori_notify(
 ) -> Result<String, String> {
     let refs = references.unwrap_or_default();
     let gid = ghost_id.or(ghostId);
+    if event == "OnNotifySelfInfo" || event == "installedshellname" {
+        println!("🔔 SHIORI Notify '{}' refs={:?}", event, refs);
+    }
     let mut req = ShioriRequest::notify(&event, &refs);
     req = req.with_sender("NanaiMascot");
     send_shiori_request(state, req.build(), gid).await

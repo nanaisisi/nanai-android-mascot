@@ -201,6 +201,11 @@ html[data-overlay="1"] .balloon-window-container {
 	min-height: 3.5rem;
 }
 
+.balloon-password-toggle-btn {
+	flex-shrink: 0;
+	white-space: nowrap;
+}
+
 .balloon-choice-btn:hover,
 .balloon-choice-btn:focus {
 	font-family: var(

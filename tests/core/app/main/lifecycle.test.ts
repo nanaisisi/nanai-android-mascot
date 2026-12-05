@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
+import { getProfileState } from "../../../../ui/ts/core/app-settings.js";
 import {
 	createTauriInternals,
 	NanaiAndroidMascotApp,
@@ -71,4 +72,56 @@ test("NanaiAndroidMascotApp initialization and mixin delegation", async () => {
 	)._globalListeners?.DOMContentLoaded?.();
 
 	assert.ok(true);
+});
+
+test("NanaiAndroidMascotApp.init awaits backend profile sync before autoLoadGhost", async () => {
+	setupMainDomGlobals();
+	(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ =
+		createTauriInternals(async (cmd: string) => {
+			if (cmd === "get_active_config_profile") {
+				await new Promise((r) => setTimeout(r, 25));
+				return {
+					slot_name: "default",
+					settings: {
+						autoLoadGhost: true,
+						uiLanguage: "en",
+					},
+					state: {
+						ghost_first_boot_mock_nanai: "done",
+					},
+					os_specific: {},
+				};
+			}
+			return null;
+		});
+
+	const origReadyState = globalThis.document.readyState;
+	Object.defineProperty(globalThis.document, "readyState", {
+		value: "loading",
+		configurable: true,
+	});
+	try {
+		const app = new NanaiAndroidMascotApp();
+		let firstBootStateAtAutoLoad: string | null = null;
+		let uiLanguageAtAutoLoad: unknown;
+
+		app.scanBalloons = async () => [];
+		app.scanPlugins = async () => {};
+		app.ghostController.stopSecondChangeTimer = () => {};
+		app.ghostController.autoLoadGhost = async () => {
+			firstBootStateAtAutoLoad = getProfileState("ghost_first_boot_mock_nanai");
+			uiLanguageAtAutoLoad = app.settings.uiLanguage;
+		};
+
+		await app.init();
+
+		assert.equal(firstBootStateAtAutoLoad, "done");
+		assert.equal(uiLanguageAtAutoLoad, "en");
+	} finally {
+		Object.defineProperty(globalThis.document, "readyState", {
+			value: origReadyState,
+			configurable: true,
+		});
+		delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__;
+	}
 });

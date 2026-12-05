@@ -42,6 +42,12 @@ export function fromRustResponse(typed: Record<string, unknown> | null) {
 		status,
 		statusText: typed.statusText ?? "",
 		value: typed.value ?? "",
+		marker:
+			typeof typed.marker === "string"
+				? typed.marker
+				: typeof headers.marker === "string"
+					? headers.marker
+					: undefined,
 		headers,
 	};
 }

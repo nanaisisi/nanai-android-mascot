@@ -26,7 +26,7 @@ import type { AppSettings } from "./types.js";
 import { checkAppUpdate } from "./updater.js";
 
 export class NanaiAndroidMascotApp {
-	declare loadSettings: () => void;
+	declare loadSettings: () => Promise<void> | void;
 	declare setupEventListeners: () => Promise<void>;
 	declare setupGhostInteractions: (
 		targetEl?: HTMLElement | null,
@@ -244,7 +244,7 @@ export class NanaiAndroidMascotApp {
 		const factories = getAppFactories();
 		this.modalManager = factories ? factories.createModalManager(this) : null;
 		try {
-			this.loadSettings?.();
+			await this.loadSettings?.();
 		} catch (_e) {}
 
 		if (typeof this.setupEventListeners === "function") {
@@ -285,7 +285,7 @@ export class NanaiAndroidMascotApp {
 		if (isTauriAvailable()) {
 			void listen("overlay-sync-ghost", async () => {
 				try {
-					this.loadSettings?.();
+					await this.loadSettings?.();
 					this.applySettings?.();
 					if (isOverlayWindow() && this.elements?.ghostDisplay) {
 						const fitW = Math.round(

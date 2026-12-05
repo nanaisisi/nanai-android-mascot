@@ -90,6 +90,31 @@ export function registerGhostCommandHandlers() {
 		handleSetBalloonWait(handler, args);
 	});
 
+	const applyBalloonMarkerTag = (
+		handler: Parameters<Parameters<typeof registerCommandHandler>[1]>[0],
+		text: string,
+	) => {
+		const sp = handler.app?.sakuraPlayer as
+			| {
+					currentScope?: number;
+					setTagBalloonMarker?: (scope: number, marker: string) => void;
+			  }
+			| undefined;
+		const scope = typeof sp?.currentScope === "number" ? sp.currentScope : 0;
+		sp?.setTagBalloonMarker?.(scope, text);
+	};
+	registerCommandHandler("setballoonmarker", async (handler, args) => {
+		applyBalloonMarkerTag(handler, args[0] ?? "");
+	});
+	registerCommandHandler("set:balloonmarker", async (handler, args) => {
+		applyBalloonMarkerTag(handler, args[0] ?? "");
+	});
+	registerCommandHandler("setballoon", async (handler, args) => {
+		if (args[0] === "balloonmarker") {
+			applyBalloonMarkerTag(handler, args[1] ?? "");
+		}
+	});
+
 	registerCommandHandler("setsyncobject", async (handler, args) => {
 		handleSetSyncObject(handler, args);
 	});

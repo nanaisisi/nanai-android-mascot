@@ -54,10 +54,17 @@ export function createBalloonSyncManager(
 						balloonId,
 					}).catch(() => {});
 				}
+				const marker =
+					(
+						player as unknown as {
+							getBalloonMarker?: (scope: number) => string;
+						}
+					)?.getBalloonMarker?.(sc) ?? "";
 				void emit(`update-balloon-content-${sc}`, {
 					html: htmlContent,
 					theme: app.currentBalloonTheme || "default",
 					balloonId,
+					marker,
 				});
 			}
 			syncPendingScopes.clear();

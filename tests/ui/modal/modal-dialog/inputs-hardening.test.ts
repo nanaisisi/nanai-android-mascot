@@ -295,4 +295,71 @@ describe("Input Box Hardening & Edge Cases", () => {
 		) as MockDialogElement;
 		expect(commInput.value).toBe("helloWorld");
 	});
+
+	it("openPasswordInput enforces security attributes, toggles visibility, resets mask on noclose submit, and skips autocomplete", async () => {
+		const form = asMockElement(
+			controller.openPasswordInput(["pwSecret", "--option=noclose"]),
+		);
+		expect(form.className).toContain("balloon-passwordinput-form");
+
+		const input = form.children.find(
+			(c) => c.tagName === "INPUT",
+		) as MockDialogElement;
+		expect(input.type).toBe("password");
+		expect(input.autocomplete).toBe("off");
+		expect(input.spellcheck).toBe(false);
+		expect(input.getAttribute("autocapitalize")).toBe("off");
+		expect(input.getAttribute("autocorrect")).toBe("off");
+
+		const toggleBtn = form.children.find((c) =>
+			c.className.includes("balloon-password-toggle-btn"),
+		) as MockDialogElement;
+		expect(toggleBtn).toBeTruthy();
+		expect(toggleBtn.textContent).toBe("表示");
+		expect(toggleBtn.getAttribute("aria-pressed")).toBe("false");
+
+		toggleBtn.click();
+		expect(input.type).toBe("text");
+		expect(toggleBtn.textContent).toBe("隠す");
+		expect(toggleBtn.getAttribute("aria-pressed")).toBe("true");
+
+		input.value = "hunter2";
+		const okBtn = form.children.find((c) =>
+			c.className.includes("balloon-ok-btn"),
+		) as MockDialogElement;
+		okBtn.click();
+
+		// noclose keeps the form open, clears the secret, and resets mask to password
+		expect(input.value).toBe("");
+		expect(input.type).toBe("password");
+		expect(toggleBtn.textContent).toBe("表示");
+		expect(toggleBtn.getAttribute("aria-pressed")).toBe("false");
+
+		const autocompleteCall = sentEvents.find(
+			(e) => e.name === "inputbox.autocomplete",
+		);
+		expect(autocompleteCall).toBeUndefined();
+
+		const submitCall = sentEvents.find((e) => e.name === "OnUserInput");
+		expect(submitCall?.args).toEqual(["pwSecret", "hunter2", ""]);
+	});
+
+	it("openInputBox honors --option=password and closes via closeInputBox", () => {
+		const form = asMockElement(
+			controller.openInputBox(["pwOpt", "0", "", "--option=password"]),
+		);
+		expect(form.className).toContain("balloon-passwordinput-form");
+		const input = form.children.find(
+			(c) => c.tagName === "INPUT",
+		) as MockDialogElement;
+		expect(input.type).toBe("password");
+		expect(controller.activeBoxes.get("inputbox:pwOpt")?.type).toBe(
+			"passwordinput",
+		);
+
+		controller.closeInputBox("pwOpt", undefined, true);
+		expect(controller.activeBoxes.has("inputbox:pwOpt")).toBe(false);
+		const cancelCall = sentEvents.find((e) => e.name === "OnUserInputCancel");
+		expect(cancelCall?.args).toEqual(["pwOpt", "close", ""]);
+	});
 });

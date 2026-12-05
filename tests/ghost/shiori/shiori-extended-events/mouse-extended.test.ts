@@ -275,4 +275,15 @@ describe("app-events mouse extended methods", () => {
 			[100, 80, 70, 0, "head", 0, "touch"],
 		);
 	});
+
+	it("suppresses OnMouseDragStart and OnMouseDragEnd during passivemode", () => {
+		(
+			mockAppEvents.sakuraPlayer as { is_passivemode?: boolean }
+		).is_passivemode = true;
+
+		mockAppEvents.onGhostDragStart(120, 85, dummyRect, 0, 0, "mouse");
+		mockAppEvents.onGhostDragEnd(120, 85, dummyRect, 0, 0, "mouse");
+
+		expect(mockController.sendShioriEvent).not.toHaveBeenCalled();
+	});
 });

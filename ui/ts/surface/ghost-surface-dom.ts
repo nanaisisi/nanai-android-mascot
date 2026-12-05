@@ -362,6 +362,34 @@ export function renderCollisionOverlayForScope(
 	const nocontextmenuParts = collectScopePartNames(nocontextmenuMap);
 	const nodragParts = collectScopePartNames(nodragMap);
 
+	const cursorsMap = sm?.cursors as
+		| Record<
+				string,
+				Array<{ event?: string; collision?: string; cursor?: string }>
+		  >
+		| undefined;
+	const mergedCursors: Record<string, string> = {};
+	if (cursorsMap) {
+		for (let i = scopeTooltipKeys.length - 1; i >= 0; i -= 1) {
+			const k = scopeTooltipKeys[i];
+			const list = cursorsMap[k];
+			if (!Array.isArray(list)) continue;
+			for (const entry of list) {
+				const colName = String(entry?.collision || "").trim();
+				const cursorVal = String(entry?.cursor || "").trim();
+				if (!colName || !cursorVal) continue;
+				const ev = String(entry?.event || "").toLowerCase();
+				if (
+					!mergedCursors[colName] ||
+					ev === "mousemove" ||
+					ev === "mouseup0"
+				) {
+					mergedCursors[colName] = cursorVal;
+				}
+			}
+		}
+	}
+
 	if (isTauriAvailable()) {
 		try {
 			const eventPayload: Record<string, unknown> = {
@@ -371,6 +399,9 @@ export function renderCollisionOverlayForScope(
 			};
 			if (Object.keys(mergedTooltips).length > 0) {
 				eventPayload.tooltips = mergedTooltips;
+			}
+			if (Object.keys(mergedCursors).length > 0) {
+				eventPayload.cursors = mergedCursors;
 			}
 			if (nocontextmenuParts.length > 0) {
 				eventPayload.nocontextmenuParts = nocontextmenuParts;

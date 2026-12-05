@@ -26,16 +26,16 @@ pub(crate) fn scan_shells_from_ghost_metadata(ghost_dir: &Path) -> Vec<ShellInfo
 
 fn scan_shells_from_ghost_inner(ghost_dir: &Path, include_menu_theme: bool) -> Vec<ShellInfo> {
     let mut shells = Vec::new();
-    let shell_base = nanai_vfs::resolve_vfs_path(ghost_dir, "shell")
+    let shell_base = nam_vfs::resolve_vfs_path(ghost_dir, "shell")
         .filter(|p| p.is_dir())
         .unwrap_or_else(|| ghost_dir.join("shell"));
-    let ghost_master_dir = nanai_vfs::resolve_vfs_path(ghost_dir, "ghost")
-        .and_then(|g| nanai_vfs::resolve_vfs_path(&g, "master"))
+    let ghost_master_dir = nam_vfs::resolve_vfs_path(ghost_dir, "ghost")
+        .and_then(|g| nam_vfs::resolve_vfs_path(&g, "master"))
         .filter(|p| p.is_dir())
         .unwrap_or_else(|| ghost_dir.join("ghost").join("master"));
-    let master_descript_path = nanai_vfs::resolve_vfs_path(&ghost_master_dir, "descript.txt")
+    let master_descript_path = nam_vfs::resolve_vfs_path(&ghost_master_dir, "descript.txt")
         .unwrap_or_else(|| ghost_master_dir.join("descript.txt"));
-    let root_descript_path = nanai_vfs::resolve_vfs_path(ghost_dir, "descript.txt")
+    let root_descript_path = nam_vfs::resolve_vfs_path(ghost_dir, "descript.txt")
         .unwrap_or_else(|| ghost_dir.join("descript.txt"));
     let master_descript = read_descript_file(&master_descript_path)
         .or_else(|| read_descript_file(&root_descript_path))
@@ -49,7 +49,7 @@ fn scan_shells_from_ghost_inner(ghost_dir: &Path, include_menu_theme: bool) -> V
                 if !shell_name.starts_with('.') {
                     let mut display_name = None;
                     let mut menu_theme = None;
-                    let descript_path = nanai_vfs::resolve_vfs_path(&path, "descript.txt")
+                    let descript_path = nam_vfs::resolve_vfs_path(&path, "descript.txt")
                         .unwrap_or_else(|| path.join("descript.txt"));
                     let shell_map = read_descript_file(&descript_path);
 

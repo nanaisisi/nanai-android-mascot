@@ -146,7 +146,7 @@ async fn execute_dir_update(
 
     // 更新後に delete.txt / delete1.txt が存在する場合、旧ファイルのクリーンアップ処理を実行
     crate::commands::install::archive::process_delete_txt(target_dir);
-    nanai_vfs::invalidate_vfs_cache(target_dir);
+    nam_vfs::invalidate_vfs_cache(target_dir);
 
     Ok(UpdateExecutionResult::new(
         true,

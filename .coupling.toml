@@ -7,15 +7,15 @@ exclude = [
     "node_modules/**",
     "dist/**",
     "src-tauri/gen/**",
-    "src-tauri/shiori-host/target/**",
+    "crates/shiori-host32/target/**",
 ]
 
 [subdomains]
 core = [
-    "crates/nanai-core/**",
-    "crates/nanai-surface/**",
-    "crates/nanai-shiori-vm/**",
-    "crates/nanai-vfs/**",
+    "crates/nam-wasm/**",
+    "crates/nam-surface/**",
+    "crates/nam-shiori-vm/**",
+    "crates/nam-vfs/**",
 ]
 supporting = [
     "src-tauri/src/shiori/**",
@@ -23,7 +23,7 @@ supporting = [
     "src-tauri/src/sstp/**",
     "src-tauri/src/fmo/**",
     "src-tauri/src/commands/**",
-    "crates/ui/**",
+    "crates/nam-engine/**",
 ]
 generic = [
     "src-tauri/src/common/**",

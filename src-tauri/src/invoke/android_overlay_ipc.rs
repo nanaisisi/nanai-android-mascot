@@ -561,9 +561,10 @@ pub(crate) async fn dispatch_overlay_command(
                 .await,
             )
         }
-        "reset_character_positions" | "reset_balloon_positions" | "set_balloon_offset" => {
-            Ok(Value::Null)
-        }
+        "reset_character_positions"
+        | "reset_balloon_positions"
+        | "set_balloon_offset"
+        | "save_balloon_offset_from_position" => Ok(Value::Null),
         "minimize_app" => {
             let _ = app_handle.android_overlay().hide_overlay();
             to_json(commands::window::lifecycle::minimize_app(app_handle.clone()).await)
@@ -708,7 +709,14 @@ pub extern "system" fn Java_com_nanai_1android_1mascot_mascot_NanaiForegroundSer
         .with_env(
             |env| -> jni::errors::Result<jni::objects::JByteArray<'local>> {
                 let path_str = path.to_string();
-                let normalized = path_str.trim_start_matches('/').to_string();
+                let path_no_query = path_str
+                    .split('#')
+                    .next()
+                    .unwrap_or(&path_str)
+                    .split('?')
+                    .next()
+                    .unwrap_or(&path_str);
+                let normalized = path_no_query.trim_start_matches('/').to_string();
                 let target = if normalized.is_empty() {
                     "index.html".to_string()
                 } else {
@@ -717,10 +725,43 @@ pub extern "system" fn Java_com_nanai_1android_1mascot_mascot_NanaiForegroundSer
                 let Some(app_handle) = get_overlay_app_handle() else {
                     return Ok(jni::objects::JByteArray::default());
                 };
-                let Some(asset) = app_handle.asset_resolver().get(target) else {
-                    return Ok(jni::objects::JByteArray::default());
-                };
-                env.byte_array_from_slice(&asset.bytes)
+                let resolver = app_handle.asset_resolver();
+                if let Some(asset) = resolver.get(target.clone()) {
+                    return env.byte_array_from_slice(&asset.bytes);
+                }
+                if let Some((_, bytes)) = resolver
+                    .iter()
+                    .find(|(key, _)| key.as_ref().trim_start_matches('/') == target)
+                {
+                    return env.byte_array_from_slice(bytes.as_ref());
+                }
+                #[cfg(debug_assertions)]
+                if let Some(dev_url) = app_handle.config().build.dev_url.as_ref() {
+                    let dev_target = path_str
+                        .split('#')
+                        .next()
+                        .unwrap_or(&path_str)
+                        .trim_start_matches('/');
+                    let dev_target = if dev_target.is_empty() {
+                        "index.html"
+                    } else {
+                        dev_target
+                    };
+                    let url = format!("{}/{}", dev_url.as_str().trim_end_matches('/'), dev_target);
+                    let mut req = reqwest::blocking::Client::new().get(&url);
+                    let is_css_link = target.to_ascii_lowercase().ends_with(".css")
+                        && !dev_target.contains("import");
+                    if is_css_link {
+                        req = req.header(reqwest::header::ACCEPT, "text/css,*/*;q=0.1");
+                    }
+                    if let Ok(resp) = req.send()
+                        && resp.status().is_success()
+                        && let Ok(bytes) = resp.bytes()
+                    {
+                        return env.byte_array_from_slice(&bytes);
+                    }
+                }
+                Ok(jni::objects::JByteArray::default())
             },
         )
         .into_outcome();

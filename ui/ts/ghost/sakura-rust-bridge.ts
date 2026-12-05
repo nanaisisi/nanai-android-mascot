@@ -53,7 +53,7 @@ export type RustCommandPayload =
 	| undefined;
 
 /**
- * Rust (crates/ui::SakuraCommand) の直列化形式に準拠した判別共用体
+ * Rust (crates/nam-engine::SakuraCommand) の直列化形式に準拠した判別共用体
  */
 export type RustSakuraCommand =
 	| { type: "Target"; payload?: number }

@@ -12,6 +12,7 @@ import { fromRustResponse } from "./shiori/shiori-protocol.js";
 
 export interface GhostShioriContext {
 	sendShioriEvent: (event: string, refs?: unknown[]) => Promise<unknown>;
+	sendBootNotifyEvents?: () => Promise<unknown>;
 	startSecondChangeTimer: () => void;
 	stopSecondChangeTimer: () => void;
 	_previousGhostName?: string;
@@ -46,6 +47,15 @@ export const ghostShioriMethods = {
 			frontendLog(
 				`👻 [Init step 2] load_ghost completed, hiding loading banner`,
 			);
+
+			if (typeof this.sendBootNotifyEvents === "function") {
+				try {
+					await this.sendBootNotifyEvents();
+				} catch (e) {
+					frontendLog(`⚠️ sendBootNotifyEvents error: ${e}`, "warn");
+				}
+				if (!isCurrentLoad()) return;
+			}
 
 			try {
 				await requestHideLoadingBanner();

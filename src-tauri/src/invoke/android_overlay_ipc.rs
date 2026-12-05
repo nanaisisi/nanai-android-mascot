@@ -334,7 +334,13 @@ pub(crate) async fn dispatch_overlay_command(
             let params: commands::shiori_requests::SendShioriNotifyParams =
                 serde_json::from_value(args.get("params").cloned().unwrap_or_else(|| args.clone()))
                     .map_err(|e| format!("invalid send_shiori_notify params: {}", e))?;
-            to_json(commands::shiori_requests::send_shiori_notify(state, params).await)
+            let (event, references, ghost_id) = params.into_parts();
+            to_json(
+                commands::shiori_requests::send_shiori_notify(
+                    state, event, references, None, ghost_id,
+                )
+                .await,
+            )
         }
         "send_on_translate" => {
             let script: String = parse_arg(&args, "script")?;

@@ -137,20 +137,14 @@ pub(crate) async fn send_shiori_event(
 pub(crate) struct SendShioriNotifyParams {
     event: String,
     references: Option<Vec<String>>,
+    #[serde(alias = "ghostId")]
     ghost_id: Option<String>,
 }
 
 impl SendShioriNotifyParams {
-    fn event(&self) -> &str {
-        &self.event
-    }
-
-    fn references(&self) -> Option<&Vec<String>> {
-        self.references.as_ref()
-    }
-
-    fn ghost_id(&self) -> Option<&str> {
-        self.ghost_id.as_deref()
+    #[allow(dead_code)]
+    pub(crate) fn into_parts(self) -> (String, Option<Vec<String>>, Option<String>) {
+        (self.event, self.references, self.ghost_id)
     }
 }
 
@@ -158,19 +152,16 @@ impl SendShioriNotifyParams {
 #[tauri::command]
 pub(crate) async fn send_shiori_notify(
     state: tauri::State<'_, AppState>,
-    params: SendShioriNotifyParams,
+    event: String,
+    references: Option<Vec<String>>,
+    #[allow(non_snake_case)] ghostId: Option<String>,
+    ghost_id: Option<String>,
 ) -> Result<String, String> {
-    let mut req = ShioriRequest::notify(
-        params.event(),
-        &params.references().cloned().unwrap_or_default(),
-    );
+    let refs = references.unwrap_or_default();
+    let gid = ghost_id.or(ghostId);
+    let mut req = ShioriRequest::notify(&event, &refs);
     req = req.with_sender("NanaiMascot");
-    send_shiori_request(
-        state,
-        req.build(),
-        params.ghost_id().map(ToString::to_string),
-    )
-    .await
+    send_shiori_request(state, req.build(), gid).await
 }
 
 /// SHIORI へ UKADOC 準拠の capability Notify イベントを送信

@@ -10,14 +10,33 @@ members = [
 ]
 resolver = "2"
 
+[workspace.package]
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/nanaisisi/nanai-android-mascot"
+
 [workspace.dependencies]
 # Tauri & Plugins
 tauri = "2.13.0"
 tauri-build = "2.8.0"
+tauri-plugin = "2.8.0"
 tauri-plugin-opener = "2.7.3"
 tauri-plugin-dialog = "2.9.0"
 tauri-plugin-updater = "2.14.1"
-tauri-plugin-android-overlay = { path = "crates/tauri-plugin-android-overlay" }
+tauri-plugin-fs = "2.8.0"
+tauri-plugin-log = "2.10.2"
+tauri-plugin-deep-link = "2.6.3"
+tauri-plugin-clipboard-manager = "2.5.0"
+tauri-plugin-notification = "2.8.1"
+tauri-plugin-os = "2.4.0"
+tauri-plugin-store = "2.5.1"
+tauri-plugin-persisted-scope = "2.5.0"
+tauri-plugin-process = "2.4.0"
+tauri-plugin-websocket = "2.5.1"
+tauri-plugin-cli = "2.5.0"
+tauri-plugin-single-instance = "2.5.5"
+tauri-plugin-autostart = "2.7.0"
+tauri-plugin-android-overlay = { path = "crates/tauri-plugin-android-overlay", version = "0.1.0" }
 tauri-specta = "=2.0.0-rc.29"
 specta-typescript = "=0.0.15"
 specta = "=2.0.0-rc.28"
@@ -38,6 +57,10 @@ jiff = "1.1.0"
 parking_lot = "0.13.0"
 thiserror = "2.0.21"
 anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }
+log = "0.4.35"
+jni = "0.22.4"
+ndk-context = "0.1.1"
 libc = "0.2.191"
 walkdir = "2.5.1"
 zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
@@ -69,10 +92,10 @@ tsify = "0.5.8"
 wasm-bindgen = "0.2.130"
 
 # Internal Workspace Crates
-nam-surface = { path = "crates/nam-surface" }
-nam-shiori-vm = { path = "crates/nam-shiori-vm" }
-nam-vfs = { path = "crates/nam-vfs" }
-nam-engine = { path = "crates/nam-engine" }
+nam-surface = { path = "crates/nam-surface", version = "0.1.0" }
+nam-shiori-vm = { path = "crates/nam-shiori-vm", version = "0.1.0" }
+nam-vfs = { path = "crates/nam-vfs", version = "0.1.0" }
+nam-engine = { path = "crates/nam-engine", version = "0.1.0" }
 
 [profile.dev]
 # デバッグ情報が正しく生成されるようにする

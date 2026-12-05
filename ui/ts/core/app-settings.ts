@@ -801,8 +801,56 @@ export const settingsMethods = {
 			balloonText.innerHTML = "";
 			balloonText.textContent = "";
 		}
+		balloonDisplay
+			?.querySelectorAll?.(".balloon-pos-image")
+			?.forEach?.((el) => {
+				el.remove();
+			});
+		const markerEl = balloonDisplay?.querySelector?.(".balloon-marker-text");
+		if (markerEl) {
+			markerEl.textContent = "";
+			(markerEl as HTMLElement).style.display = "none";
+		}
 		if (balloonDisplay && isSinglePageUi() && !isOverlayWindow()) {
 			balloonDisplay.style.display = "none";
+		}
+		if (reason !== "silent") {
+			const player = app.sakuraPlayer as
+				| { isPlaying?: boolean; stop?: () => void }
+				| undefined;
+			if (player?.isPlaying) {
+				player.stop?.();
+			}
+			const mdc = app.modalDialogController as
+				| {
+						choiceTimeoutTimer?: ReturnType<typeof setTimeout> | null;
+						closeInputBox?: (
+							id?: string,
+							scope?: number,
+							notify?: boolean,
+						) => void;
+						closeTextAreaBox?: (
+							id?: string,
+							scope?: number,
+							notify?: boolean,
+						) => void;
+						closeTeachBox?: (notify?: boolean) => void;
+						closeCommunicateBox?: (notify?: boolean) => void;
+				  }
+				| null
+				| undefined;
+			if (mdc) {
+				if (mdc.choiceTimeoutTimer) {
+					clearTimeout(mdc.choiceTimeoutTimer);
+					mdc.choiceTimeoutTimer = null;
+				}
+				mdc.closeInputBox?.(undefined, scopeId, false);
+				mdc.closeTextAreaBox?.(undefined, scopeId, false);
+				if (scopeId === 0) {
+					mdc.closeTeachBox?.(false);
+					mdc.closeCommunicateBox?.(false);
+				}
+			}
 		}
 		if (isNativeMultiWindow()) {
 			invoke("hide_balloon_window", {
@@ -836,6 +884,19 @@ export const settingsMethods = {
 					lastScript,
 					String(scopeId),
 				]);
+			}
+		} else if (reason === "timeout") {
+			const lastScript = app.sakuraPlayer?.lastScript || "";
+			const gc = app.ghostController as
+				| {
+						sendBalloonTimeoutNotify?: (
+							script?: string,
+							scopeId?: number | string,
+						) => unknown;
+				  }
+				| undefined;
+			if (gc?.sendBalloonTimeoutNotify) {
+				void gc.sendBalloonTimeoutNotify(lastScript, scopeId);
 			}
 		}
 	},

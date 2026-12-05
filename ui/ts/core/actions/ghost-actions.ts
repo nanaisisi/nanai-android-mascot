@@ -122,9 +122,11 @@ export const ghostActions = {
 		part: string;
 		scope?: number;
 	}) {
-		const sm = (
-			this as unknown as import("../../../main.js").NanaiAndroidMascotApp
-		).surfaceManager;
+		const app =
+			this as unknown as import("../../../main.js").NanaiAndroidMascotApp & {
+				syncMenuState?: () => Promise<void> | void;
+			};
+		const sm = app.surfaceManager;
 		if (!sm || !payload?.category) return;
 		const scopeId = Number.isFinite(payload.scope)
 			? (payload.scope as number)
@@ -147,14 +149,28 @@ export const ghostActions = {
 			options = cat?.options ?? [];
 			siblingParts = (cat?.parts ?? []) as { part: string }[];
 		}
+		if (!willOn && options.includes("mustselect")) {
+			return;
+		}
 		if (willOn && options.includes("mustselect")) {
 			for (const p of siblingParts) {
 				if (p.part === part) continue;
-				sm.bindDressup(category, p.part, "0", scopeId);
+				if (
+					sm.dressupState.get(`${scopeId}__${category}__${p.part}`) === true
+				) {
+					await sm.bindDressup(category, p.part, "0", scopeId);
+				}
 			}
 		}
 
-		return sm.bindDressup(category, part, willOn ? "1" : "0", scopeId);
+		const result = await sm.bindDressup(
+			category,
+			part,
+			willOn ? "1" : "0",
+			scopeId,
+		);
+		await app.syncMenuState?.();
+		return result;
 	},
 
 	switchToNextGhost() {

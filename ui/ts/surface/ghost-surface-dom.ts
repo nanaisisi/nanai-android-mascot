@@ -173,7 +173,15 @@ export async function applySurfaceImageToDom(
 
 	if (isTauriAvailable()) {
 		try {
-			emit(`update-subchar-image-${scopeId}`, { src: transparentSrc });
+			const collisionPayload = buildSubcharCollisionPayload(
+				controller,
+				scopeId,
+				surfaceId,
+			);
+			emit(`update-subchar-image-${scopeId}`, {
+				src: transparentSrc,
+				...collisionPayload.eventPayload,
+			});
 		} catch (_e) {}
 	}
 
@@ -255,11 +263,10 @@ export function resolveSurfaceIdForScope(
 	return defaultSurfaceIdFallback(scopeId);
 }
 
-export function renderCollisionOverlayForScope(
+export function buildSubcharCollisionPayload(
 	controller: CollisionOverlayController,
 	scopeId: number,
 	surfaceId?: number | string | null,
-	ghostDisplayEl: HTMLElement | null = null,
 ) {
 	const app = controller.app as Record<string, unknown> | undefined;
 	const settings = (app?.settings as Record<string, unknown>) || {};
@@ -332,7 +339,14 @@ export function renderCollisionOverlayForScope(
 			const k = scopeTooltipKeys[i];
 			const map = tooltipsMap[k];
 			if (map && typeof map === "object") {
-				Object.assign(mergedTooltips, map);
+				for (const [partKey, text] of Object.entries(map)) {
+					const normalizedKey = String(partKey || "")
+						.trim()
+						.toLowerCase();
+					if (normalizedKey) {
+						mergedTooltips[normalizedKey] = String(text ?? "");
+					}
+				}
 			}
 		}
 	}
@@ -375,7 +389,9 @@ export function renderCollisionOverlayForScope(
 			const list = cursorsMap[k];
 			if (!Array.isArray(list)) continue;
 			for (const entry of list) {
-				const colName = String(entry?.collision || "").trim();
+				const colName = String(entry?.collision || "")
+					.trim()
+					.toLowerCase();
 				const cursorVal = String(entry?.cursor || "").trim();
 				if (!colName || !cursorVal) continue;
 				const ev = String(entry?.event || "").toLowerCase();
@@ -390,34 +406,53 @@ export function renderCollisionOverlayForScope(
 		}
 	}
 
+	const eventPayload: Record<string, unknown> = {
+		visible: showCollisions,
+		showCollisions,
+		surfaceId: resolvedSurfaceId,
+		collisions: colList,
+	};
+	if (Object.keys(mergedTooltips).length > 0) {
+		eventPayload.tooltips = mergedTooltips;
+	}
+	if (Object.keys(mergedCursors).length > 0) {
+		eventPayload.cursors = mergedCursors;
+	}
+	if (nocontextmenuParts.length > 0) {
+		eventPayload.nocontextmenuParts = nocontextmenuParts;
+	}
+	if (nodragParts.length > 0) {
+		eventPayload.nodragParts = nodragParts;
+	}
+	if (showCollisions && iconRect) {
+		eventPayload.iconRect = iconRect;
+	}
+	if (showCollisions && points) {
+		eventPayload.points = points;
+	}
+	if (collisionMode !== "full") {
+		eventPayload.mode = collisionMode;
+	}
+
+	return {
+		eventPayload,
+		showCollisions,
+		sm,
+		resolvedSurfaceId,
+	};
+}
+
+export function renderCollisionOverlayForScope(
+	controller: CollisionOverlayController,
+	scopeId: number,
+	surfaceId?: number | string | null,
+	ghostDisplayEl: HTMLElement | null = null,
+) {
+	const { eventPayload, showCollisions, sm, resolvedSurfaceId } =
+		buildSubcharCollisionPayload(controller, scopeId, surfaceId);
+
 	if (isTauriAvailable()) {
 		try {
-			const eventPayload: Record<string, unknown> = {
-				visible: showCollisions,
-				surfaceId: resolvedSurfaceId,
-				collisions: colList,
-			};
-			if (Object.keys(mergedTooltips).length > 0) {
-				eventPayload.tooltips = mergedTooltips;
-			}
-			if (Object.keys(mergedCursors).length > 0) {
-				eventPayload.cursors = mergedCursors;
-			}
-			if (nocontextmenuParts.length > 0) {
-				eventPayload.nocontextmenuParts = nocontextmenuParts;
-			}
-			if (nodragParts.length > 0) {
-				eventPayload.nodragParts = nodragParts;
-			}
-			if (showCollisions && iconRect) {
-				eventPayload.iconRect = iconRect;
-			}
-			if (showCollisions && points) {
-				eventPayload.points = points;
-			}
-			if (collisionMode !== "full") {
-				eventPayload.mode = collisionMode;
-			}
 			void Promise.resolve(
 				emit(`update-subchar-collisions-${scopeId}`, eventPayload),
 			).catch(() => {});

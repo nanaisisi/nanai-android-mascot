@@ -13,6 +13,11 @@ import {
 	seedDressupDefaults,
 } from "./bind-menu.js";
 import {
+	type SerikoAnimationRecord,
+	SerikoAnimator,
+	type SerikoFrameCallback,
+} from "./seriko-animator.js";
+import {
 	collisionRecord,
 	defaultSurfaceIdFallback,
 	getAlignmentToDesktop,
@@ -755,6 +760,7 @@ export class SurfaceManager {
 		number,
 		{ version: number; ids: number[] }
 	>;
+	private animator = new SerikoAnimator();
 
 	constructor(app: unknown = null) {
 		this.app = app;
@@ -1367,21 +1373,40 @@ export class SurfaceManager {
 		return this.baseMoveOffsets.get(scopeId) ?? { x: 0, y: 0 };
 	}
 
-	stopAnimations(_scopeId = 0): void {}
+	setAnimationFrameCallback(cb: SerikoFrameCallback | null): void {
+		this.animator.setFrameCallback(cb);
+	}
 
-	startAnimations(_surfaceId: number | string, _scopeId = 0): void {}
+	stopAnimations(scopeId = 0): void {
+		this.animator.stopScope(scopeId);
+	}
+
+	startAnimations(surfaceId: number | string, scopeId = 0): void {
+		const sid = String(surfaceId);
+		const rawAnims = this.animations[sid];
+		const list: SerikoAnimationRecord[] = Array.isArray(rawAnims)
+			? (rawAnims as SerikoAnimationRecord[])
+			: rawAnims && typeof rawAnims === "object"
+				? (Object.values(rawAnims) as SerikoAnimationRecord[])
+				: [];
+		this.animator.startScope(surfaceId, scopeId, list);
+	}
 
 	playAnimationById(
-		_animId: number | string,
-		_scopeId = 0,
+		animId: number | string,
+		scopeId = 0,
 		_waitForComplete = false,
-	): void {}
+	): void {
+		this.animator.playById(animId, scopeId);
+	}
 
 	pauseAnimationById(_animId: number | string, _scopeId = 0): void {}
 
 	resumeAnimationById(_animId: number | string, _scopeId = 0): void {}
 
-	stopAnimationById(_animId: number | string, _scopeId = 0): void {}
+	stopAnimationById(animId: number | string, scopeId = 0): void {
+		this.animator.stopById(animId, scopeId);
+	}
 
 	setAnimationOffset(
 		_animId: number | string,

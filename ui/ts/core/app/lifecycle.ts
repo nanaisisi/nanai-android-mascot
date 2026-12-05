@@ -75,6 +75,7 @@ export class NanaiAndroidMascotApp {
 		rect?: unknown,
 		scopeId?: number,
 		device?: string,
+		silent?: boolean,
 	) => unknown;
 	declare onGhostMouseDown: (
 		x?: number,

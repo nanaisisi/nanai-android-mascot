@@ -34,6 +34,8 @@ export interface MenuActionContext {
 		arg2?: unknown,
 		scopeId?: number,
 		clickType?: "single" | "double",
+		device?: string,
+		button?: number,
 	) => unknown;
 	startNetworkUpdate?: (
 		target?: string | null,
@@ -108,10 +110,12 @@ interface NamedPayload {
 	clientY?: number;
 	rect?: unknown;
 	clickType?: "single" | "double";
+	device?: string;
+	button?: number;
 	[key: string]: unknown;
 }
 
-export function handleMenuActionImpl(
+export async function handleMenuActionImpl(
 	context: MenuActionContext,
 	action: string,
 	payload: unknown = null,
@@ -125,12 +129,31 @@ export function handleMenuActionImpl(
 				? (payload as NamedPayload)
 				: undefined;
 		const scopeId = p?.scope ?? 0;
+		const button = typeof p?.button === "number" ? p.button : 0;
+		const pendingMap = (
+			context as unknown as {
+				_pendingMouseUpByKey?: Map<
+					string,
+					{ time: number; promise: Promise<boolean> }
+				>;
+			}
+		)._pendingMouseUpByKey;
+		const key = `std:${scopeId}:${button}`;
+		const entry = pendingMap?.get(key);
+		if (entry) {
+			pendingMap?.delete(key);
+			if (Date.now() - entry.time <= 1000 && (await entry.promise)) {
+				return;
+			}
+		}
 		return context.onGhostClick?.(
 			p?.clientX,
 			p?.clientY,
 			p?.rect,
 			scopeId,
 			p?.clickType,
+			p?.device,
+			p?.button,
 		);
 	}
 

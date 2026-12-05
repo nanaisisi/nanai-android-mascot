@@ -3,7 +3,12 @@
  * @brief Mouse down, up, ex, wheel, and drag event handlers
  */
 
-import { dispatchCollisionMouseEvent } from "./click.js";
+import {
+	dispatchCollisionMouseEvent,
+	extractShioriScript,
+	isTimeCriticalPlaying,
+	type MouseApp,
+} from "./click.js";
 
 export function onGhostMouseDown(
 	this: unknown,
@@ -101,14 +106,93 @@ export function onGhostMouseClickEx(
 	scopeId: number = 0,
 	isDouble: boolean = false,
 ) {
-	const eventName = isDouble ? "OnMouseDoubleClickEx" : "OnMouseClickEx";
+	const app = this as MouseApp;
+	if (isTimeCriticalPlaying(app)) return;
+	const col = app.getCollisionInfo(clientX, clientY, rect, scopeId);
+	const args = [
+		col.canvasX,
+		col.canvasY,
+		0,
+		scopeId,
+		col.name || "",
+		button,
+		device,
+	];
+	if (!isDouble) {
+		const res = app.ghostController.sendShioriEvent("OnMouseClickEx", args);
+		return Promise.resolve(res).then((r: unknown) => {
+			const script = extractShioriScript(r);
+			if (script) {
+				app.playSakuraScript?.(script);
+			}
+			return r;
+		});
+	}
+	const res = app.ghostController.sendShioriEvent("OnMouseDoubleClickEx", args);
+	return Promise.resolve(res).then((r: unknown) => {
+		const script = extractShioriScript(r);
+		if (script) {
+			app.playSakuraScript?.(script);
+			return r;
+		}
+		const fallbackRes = app.ghostController.sendShioriEvent(
+			"OnMouseClickEx",
+			args,
+		);
+		return Promise.resolve(fallbackRes).then((fr: unknown) => {
+			const fallbackScript = extractShioriScript(fr);
+			if (fallbackScript) {
+				app.playSakuraScript?.(fallbackScript);
+			}
+			return fr;
+		});
+	});
+}
+
+export function onGhostWheel(
+	this: unknown,
+	clientX?: number,
+	clientY?: number,
+	rect?: unknown,
+	delta: number = 0,
+	scopeId: number = 0,
+	device: string = "mouse",
+) {
 	return dispatchCollisionMouseEvent(
 		this,
 		clientX,
 		clientY,
 		rect,
 		scopeId,
-		eventName,
+		"OnMouseWheel",
+		(col) => [
+			col.canvasX,
+			col.canvasY,
+			delta,
+			scopeId,
+			col.name || "",
+			0,
+			device,
+		],
+	);
+}
+
+export function onGhostDragStart(
+	this: unknown,
+	clientX?: number,
+	clientY?: number,
+	rect?: unknown,
+	scopeId: number = 0,
+	button: number = 0,
+	device: string = "mouse",
+) {
+	return dispatchCollisionMouseEvent(
+		this,
+		clientX,
+		clientY,
+		rect,
+		scopeId,
+		"OnMouseDragStart",
 		(col) => [
 			col.canvasX,
 			col.canvasY,
@@ -121,49 +205,14 @@ export function onGhostMouseClickEx(
 	);
 }
 
-export function onGhostWheel(
-	this: unknown,
-	clientX?: number,
-	clientY?: number,
-	rect?: unknown,
-	delta: number = 0,
-	scopeId: number = 0,
-) {
-	return dispatchCollisionMouseEvent(
-		this,
-		clientX,
-		clientY,
-		rect,
-		scopeId,
-		"OnMouseWheel",
-		(col) => [col.canvasX, col.canvasY, delta, scopeId, col.name || ""],
-	);
-}
-
-export function onGhostDragStart(
-	this: unknown,
-	clientX?: number,
-	clientY?: number,
-	rect?: unknown,
-	scopeId: number = 0,
-) {
-	return dispatchCollisionMouseEvent(
-		this,
-		clientX,
-		clientY,
-		rect,
-		scopeId,
-		"OnMouseDragStart",
-		(col) => [col.canvasX, col.canvasY, 0, scopeId, col.name || ""],
-	);
-}
-
 export function onGhostDragEnd(
 	this: unknown,
 	clientX?: number,
 	clientY?: number,
 	rect?: unknown,
 	scopeId: number = 0,
+	button: number = 0,
+	device: string = "mouse",
 ) {
 	return dispatchCollisionMouseEvent(
 		this,
@@ -172,6 +221,14 @@ export function onGhostDragEnd(
 		rect,
 		scopeId,
 		"OnMouseDragEnd",
-		(col) => [col.canvasX, col.canvasY, 0, scopeId, col.name || ""],
+		(col) => [
+			col.canvasX,
+			col.canvasY,
+			0,
+			scopeId,
+			col.name || "",
+			button,
+			device,
+		],
 	);
 }

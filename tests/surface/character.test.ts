@@ -383,7 +383,7 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 		expect(
 			normalizeDevice({ changedTouches: [{ clientX: 1, clientY: 2 }] }),
 		).toBe("touch");
-		expect(normalizeDevice({ pointerType: "pen" })).toBe("touch");
+		expect(normalizeDevice({ pointerType: "pen" })).toBe("pen");
 		expect(normalizeDevice({ pointerType: "touch" })).toBe("touch");
 		expect(normalizeDevice({ pointerType: "mouse" })).toBe("mouse");
 		expect(normalizeDevice({})).toBe("mouse");
@@ -442,7 +442,14 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 		});
 		expect(getMenuActions()).toContainEqual({
 			action: "talk",
-			payload: { scope: 1, clientX: 20, clientY: 20, rect: expectedRect },
+			payload: {
+				scope: 1,
+				clientX: 20,
+				clientY: 20,
+				rect: expectedRect,
+				device: "mouse",
+				button: 0,
+			},
 		});
 
 		// Second click within 350ms -> dblclick
@@ -497,6 +504,8 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			clientX: 25,
 			clientY: 25,
 			rect: expectedRect,
+			button: 0,
+			device: "mouse",
 		});
 		globalListeners.mouseup?.({ button: 0, clientX: 25, clientY: 25 });
 		expect(getGhostEvents()).toContainEqual({
@@ -505,6 +514,8 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			clientX: 25,
 			clientY: 25,
 			rect: expectedRect,
+			button: 0,
+			device: "mouse",
 		});
 		expect(getMenuActions()).toHaveLength(0);
 
@@ -706,6 +717,20 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			endY: 10,
 			rect: expectedRect,
 			direction: "right_up",
+			angle: 45,
+			device: "mouse",
+		});
+		expect(getGhostEvents()).toContainEqual({
+			type: "gesture",
+			scopeId: 1,
+			startX: 20,
+			startY: 50,
+			endX: 60,
+			endY: 10,
+			rect: expectedRect,
+			direction: "end",
+			angle: 0,
+			device: "mouse",
 		});
 
 		// Immediate contextmenu is suppressed across bubbled listeners
@@ -744,12 +769,84 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			],
 		);
 
+		// Short right-click emits mousedown, mouseup, and click with button=1
+		emittedEvents.length = 0;
+		rootEl._listeners?.mousedown?.({ button: 2, clientX: 25, clientY: 35 });
+		globalListeners.mouseup?.({ button: 2, clientX: 25, clientY: 35 });
+		expect(getGhostEvents()).toContainEqual({
+			type: "mousedown",
+			scopeId: 1,
+			clientX: 25,
+			clientY: 35,
+			rect: expectedRect,
+			button: 1,
+			device: "mouse",
+		});
+		expect(getGhostEvents()).toContainEqual({
+			type: "mouseup",
+			scopeId: 1,
+			clientX: 25,
+			clientY: 35,
+			rect: expectedRect,
+			button: 1,
+			device: "mouse",
+		});
+		expect(getGhostEvents()).toContainEqual({
+			type: "click",
+			scopeId: 1,
+			clientX: 25,
+			clientY: 35,
+			rect: expectedRect,
+			button: 1,
+			device: "mouse",
+		});
+
+		// Middle button drag (> 20px) emits gesture and end
+		emittedEvents.length = 0;
+		rootEl._listeners?.mousedown?.({ button: 1, clientX: 10, clientY: 50 });
+		globalListeners.mouseup?.({ button: 1, clientX: 50, clientY: 50 });
+		expect(getGhostEvents()).toContainEqual({
+			type: "gesture",
+			scopeId: 1,
+			startX: 10,
+			startY: 50,
+			endX: 50,
+			endY: 50,
+			rect: expectedRect,
+			direction: "right",
+			angle: 0,
+			device: "mouse",
+		});
+		expect(getGhostEvents()).toContainEqual({
+			type: "gesture",
+			scopeId: 1,
+			startX: 10,
+			startY: 50,
+			endX: 50,
+			endY: 50,
+			rect: expectedRect,
+			direction: "end",
+			angle: 0,
+			device: "mouse",
+		});
+
 		// Short right-drag (<= 20px) does not emit gesture or suppress contextmenu
 		emittedEvents.length = 0;
 		invokedCommands.length = 0;
 		rootEl._listeners?.mousedown?.({ button: 2, clientX: 50, clientY: 50 });
 		globalListeners.mouseup?.({ button: 2, clientX: 55, clientY: 55 });
-		expect(getGhostEvents()).toHaveLength(0);
+		expect(getGhostEvents().filter((e) => e.type === "gesture")).toHaveLength(
+			0,
+		);
+		expect(getGhostEvents()).toContainEqual({
+			type: "click",
+			scopeId: 1,
+			clientX: 55,
+			clientY: 55,
+			rect: expectedRect,
+			button: 1,
+			device: "mouse",
+		});
 
 		const normalMenuEvt = {
 			preventDefault: vi.fn(),

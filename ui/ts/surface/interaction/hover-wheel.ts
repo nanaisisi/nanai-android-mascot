@@ -11,21 +11,34 @@ export interface HoverWheelOptions {
 		clientY: number,
 		rect: DOMRect,
 		delta: number,
+		device?: string,
 	) => void;
-	onGhostHover?: (clientX: number, clientY: number, rect: DOMRect) => void;
+	onGhostHover?: (
+		clientX: number,
+		clientY: number,
+		rect: DOMRect,
+		device?: string,
+	) => void;
 	onGhostMouseEnter?: (
 		clientX: number,
 		clientY: number,
 		rect: DOMRect,
 		isWindow: boolean,
+		device?: string,
 	) => void;
 	onGhostMouseLeave?: (
 		clientX: number,
 		clientY: number,
 		rect: DOMRect,
 		isWindow: boolean,
+		device?: string,
 	) => void;
-	onGhostStroke?: (clientX: number, clientY: number, rect: DOMRect) => void;
+	onGhostStroke?: (
+		clientX: number,
+		clientY: number,
+		rect: DOMRect,
+		device?: string,
+	) => void;
 	[key: string]: unknown;
 }
 

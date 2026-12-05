@@ -23,7 +23,10 @@ export interface GhostShioriContext {
 	app?: {
 		playSakuraScript?: (script: string) => void;
 		availablePlugins?: Array<{ name?: string }>;
-		sakuraPlayer?: { isPlaying?: boolean };
+		sakuraPlayer?: {
+			isPlaying?: boolean;
+			setShioriMarker?: (marker: string) => void;
+		};
 		[key: string]: unknown;
 	};
 	[key: string]: unknown;
@@ -148,8 +151,17 @@ export const ghostShioriMethods = {
 						appInst.playSakuraScript(scriptText);
 					} else {
 						try {
-							const player = new SakuraScriptPlayer(scriptText, appInst);
-							player.play();
+							const bootMarker =
+								typeof (bootRes as { marker?: unknown })?.marker === "string"
+									? ((bootRes as { marker?: string }).marker ?? "")
+									: typeof (bootRes as { headers?: { marker?: unknown } })
+												?.headers?.marker === "string"
+										? ((bootRes as { headers?: { marker?: string } }).headers
+												?.marker ?? "")
+										: "";
+							const player = new SakuraScriptPlayer("", appInst);
+							player.setShioriMarker(bootMarker);
+							player.play(scriptText);
 							appInst.sakuraPlayer = player;
 							frontendLog(
 								"✨ [GhostShiori] SakuraScriptPlayer fallback successfully played script",
@@ -277,6 +289,15 @@ export const ghostShioriMethods = {
 			const statusNum = parsed?.status ?? 0;
 			const statusText = parsed?.status ?? "unknown";
 			const valueText = typeof parsed?.value === "string" ? parsed.value : "";
+			if (statusNum === 200 || valueText.trim().length > 0) {
+				const markerText =
+					typeof parsed?.marker === "string"
+						? parsed.marker
+						: typeof parsed?.headers?.marker === "string"
+							? parsed.headers.marker
+							: "";
+				this.app?.sakuraPlayer?.setShioriMarker?.(markerText);
+			}
 			if (statusNum >= 400) {
 				recordScriptLog(
 					"error",

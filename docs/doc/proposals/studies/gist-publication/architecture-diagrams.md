@@ -119,3 +119,81 @@ flowchart LR
     R1 --> R2["2026-12-05: v0.2.0 / v0.2.1 / v0.2.2"]
     R2 --> R3["Next Target: v0.3.0 (27 Open Issues Triage)"]
 ```
+
+---
+
+## DIAG-05: 月別コミット推移グラフ（`IMG-HIS-01` 対応）
+
+* **配置先**: `# ここ数年ぐらいの話`（2.2 開発再開・AI ツール遍歴）
+* **狙い**: 2025年春の初期試行・休止期と、`2026-10-24` 再開後の AI 高密度開発（10月 736 件・11月 1,639 件）の落差を一目で伝える（基準日: `2026-12-06`、`Author Date` 集計）。
+
+```mermaid
+xychart-beta
+    title "Monthly Commit Count (Author Date, as of 2026-12-06)"
+    x-axis ["25-04", "25-05", "25-06", "25-07", "25-11", "26-10", "26-11", "26-12*"]
+    y-axis "Commits" 0 --> 1800
+    bar [3, 14, 25, 17, 1, 736, 1639, 240]
+```
+
+---
+
+## DIAG-06: `verify:spec` レイヤー到達数チャート（`IMG-HIS-02` 対応）
+
+* **配置先**: `# ここ数年ぐらいの話`（2.2 仕様駆動化と品質ゲート）
+* **狙い**: 仕様監査（全 2,515 項目、実装済み 1,116 項目 = 44.37%）の各レイヤー到達状況を定量的に示す（基準日: `2026-12-06`）。
+
+```mermaid
+xychart-beta
+    title "Spec Layer Reachability (Total 2515 Items, as of 2026-12-06)"
+    x-axis ["core", "backend", "ui_logic", "ui_view", "tests", "impl_total"]
+    y-axis "Items" 0 --> 1300
+    bar [964, 967, 1112, 557, 951, 1116]
+```
+
+---
+
+## DIAG-07: 既存 14 ベースウェア系譜・ポジショニング図（`IMG-HIS-03` 対応）
+
+* **配置先**: `# ここ数年ぐらいの話`（2.2 `pono_droid` と本作の立ち位置）
+* **狙い**: Windows / Linux / macOS / Android / iOS / Web の既存系譜の中で、Tauri 2 + Rust + WebView + WASM による本作の横断ポジションを可視化する。
+
+```mermaid
+flowchart LR
+    subgraph DESK["Desktop Basewares"]
+        WIN["Windows: SSP (Reference)"]
+        LNX["Linux: ninix-kagari, ninixw"]
+        MAC["macOS: Utatane, Ourin"]
+        NEW["Custom GUI: areka"]
+    end
+
+    subgraph MOB["Mobile Basewares"]
+        AND_OLD["Android Legacy: Nanidroid, Androidの伺か"]
+        AND_CUR["Android Active: pono-droid, Ukadroid"]
+        IOS["iOS: まめフラスコ"]
+    end
+
+    subgraph WEB["Web / JS Basewares"]
+        WEB_BW["Browser / Electron: Engawa, Ikagaka"]
+    end
+
+    NAM["Nanai Android Mascot (Tauri 2 + Rust + WebView + WASM)"]
+
+    WIN -. "SSP Spec & Config Interop" .-> NAM
+    AND_CUR -. "Android Overlay Ecosystem" .-> NAM
+    WEB_BW -. "WebView / WASM Tech Overlap" .-> NAM
+```
+
+---
+
+## DIAG-08: 大規模ソースファイル Top 10 重心チャート（`IMG-HIS-04` 対応）
+
+* **配置先**: `# ソフトウェアとその開発について`（1.2 DOM・手続きコード肥大化のトレードオフ）
+* **狙い**: コード量が「Vanilla TS の UI/イベント制御」と「OS 互換エッジケース（DWM プレビュー、Android オーバーレイ IPC、設定プロファイル）」に集中している実態を数値で示す（単位: KB、テスト・成果物除外）。
+
+```mermaid
+xychart-beta
+    title "Top 10 Largest Source Files (KB, as of 2026-12-06)"
+    x-axis ["character.ts", "settings-h.ts", "events/setup", "surface-mgr", "taskbar.rs", "android_ipc", "sakura.ts", "app-cfg.ts", "profiles.rs", "calendar-h"]
+    y-axis "Size (KB)" 0 --> 65
+    bar [59.0, 44.8, 40.6, 40.2, 33.5, 32.8, 31.0, 29.5, 27.9, 26.7]
+```

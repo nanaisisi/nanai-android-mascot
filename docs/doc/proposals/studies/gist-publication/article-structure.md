@@ -6,7 +6,7 @@
 
 本ファイルは、上記 Advent Calendar 2026 向けに Gist で公開予定の記事の全体構成（章立て・各節の狙い・参照元内部文書・埋め込み図表および外部画像の配置計画）を定義するマスター構成ファイルです。
 
-> 関連資料: [実公開用・厳選アウトライン](./article-outline-focused.md) / [管理体制](./gist-management-policy.md) / [使用する構成図](./architecture-diagrams.md) / 画像種別ファイル群（[01-android](./images/01-android-overlay-captures.md) / [02-windows](./images/02-windows-desktop-captures.md) / [03-custom-ui](./images/03-custom-ui-and-tools-captures.md) / [04-diagrams](./images/04-architecture-and-diagram-exports.md) / [05-history](./images/05-history-and-metrics-visuals.md)）
+> 関連資料: [実公開用・厳選アウトライン](./article-outline-focused.md) / [管理体制](./gist-management-policy.md) / [使用する構成図](./architecture-diagrams.md) / [撮影・書き出し手順](./capture-and-export-guide.md) / 画像種別ファイル群（[01-android](./images/01-android-overlay-captures.md) / [02-windows](./images/02-windows-desktop-captures.md) / [03-custom-ui](./images/03-custom-ui-and-tools-captures.md) / [04-diagrams](./images/04-architecture-and-diagram-exports.md) / [05-history](./images/05-history-and-metrics-visuals.md)）
 
 ---
 

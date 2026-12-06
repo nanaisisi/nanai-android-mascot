@@ -2,7 +2,7 @@
 
 本ファイルは、[architecture-diagrams.md](../architecture-diagrams.md) に定義した Mermaid 構成図を、**モバイル閲覧や Gist 外への転載向けに SVG / PNG として事前レンダリングした画像** の管理台帳です。画像データ本体は本リポジトリ（`nanai-android-mascot`）の外（Gist 側または別配置先）に置きます。
 
-> 親構成: [article-structure.md](../article-structure.md) / 構成図ソース: [architecture-diagrams.md](../architecture-diagrams.md)
+> 親構成: [article-structure.md](../article-structure.md) / 構成図ソース: [architecture-diagrams.md](../architecture-diagrams.md) / 書き出し手順: [capture-and-export-guide.md](../capture-and-export-guide.md)
 
 ---
 

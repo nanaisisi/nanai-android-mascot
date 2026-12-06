@@ -85,9 +85,9 @@
   * `2026-10-24` の再開、`ukadoc` サブモジュール化、Google Jules / Opencode Free / Android Studio / Antigravity 等の使用感、`pono_droid` の認知・紹介、GitHub Issues・MCP 導入が列挙されている。
 * **目標（To-Be）**:
   * タイトルの「Google Gemini と作っている話」の核として、Gemini 系の進化（Jules Gemini 3.8 15 並列 → Android Studio 旧世代モデル → Antigravity Gemini 4 Hydrogen / Argon / Neon・`/swarm`）と、**AI 大量生成（再開後 2,609 コミット / 全体の 97.7%）を支えた品質ゲート（`.coupling.toml`, `.deslop-please.allow`, `verify:spec`）** を対比して語る。
-  * `pono_droid` を含む既存 14 ベースウェア系譜の中での本作の立ち位置も補足する。
+  * 実装自体を広く参考にしたわけではない（例: `shiori-host32` は開発の流れで実装）が、「Web でできること（Engawa / Ikagaka）」「モバイルでできること（Androidの伺か / Nanidroid / Ukadroid / pono-droid / まめフラスコ）」「非 Windows OS でもできること（ninix-kagari / ninixw / Utatane / Ourin / areka）」という**発想をもらっている点**を重視し、先人ベースウェア群を挙げて言及する（`pono_droid` の認知・紹介経緯含む）。
 * **挿入予定アセット**:
-  * 外部画像: `IMG-HIS-01` コミット密度・推移グラフ、`IMG-HIS-02` `verify:spec` 監査サマリー、`IMG-HIS-03` 既存ベースウェア比較マップ（[05-history-and-metrics-visuals.md](./images/05-history-and-metrics-visuals.md)）
+  * 外部画像: `IMG-HIS-01` コミット密度・推移グラフ、`IMG-HIS-02` `verify:spec` 監査サマリー、`IMG-HIS-03` 先人ベースウェア群からの設計発想マップ（[05-history-and-metrics-visuals.md](./images/05-history-and-metrics-visuals.md)）
 
 ### 2.3 リリース経緯（現状）と `v0.3.0` 以降の展望（目標）
 

@@ -43,7 +43,7 @@
   * 厳選した 4 分類の骨格は維持しつつ、全体構成図 `DIAG-01` と代表 UI キャプチャ（`IMG-UI-01`, `IMG-UI-02`）を添えて「Android 常駐＋Windows 互換＋SSP 相互運用」の立体像を直感的に伝える。
   * Web 型（JavaScript）プラグイン拡張については、簡素化のための廃止案と並行し、継続・再設計する場合の参照モデルとして **Firefox Mobile（Android 上での WebExtensions 権限・マニフェスト運用）** および **VS Code（宣言的 Contribution Points・遅延起動・コマンドパレット統合）** を挙げる。
 * **挿入予定アセット**:
-  * 構成図: `DIAG-01` 全体 3 層ハイブリッド構成図（[architecture-diagrams.md](./architecture-diagrams.md)）
+  * 構成図: `DIAG-01` 全体構成図（WebView × Rust × OS 連携、[architecture-diagrams.md](./architecture-diagrams.md)）
   * 外部画像: `IMG-UI-01` コマンドパレット、`IMG-UI-02` TOML 設定スロット／SSP 変換 UI（[03-custom-ui-and-tools-captures.md](./images/03-custom-ui-and-tools-captures.md)）
 
 ### 1.2 設計上の疑問と技術的実態（ブラウザ / Electron / DOM 方式の振り返り）

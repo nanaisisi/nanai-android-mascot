@@ -18,7 +18,7 @@
 
 | 画像 ID | 元構成図 ID | 差し込み先セクション | 内容 | 形式 | 配置先パス / URL（本リポジトリ外） | 状態 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `IMG-DIAG-01` | `DIAG-01` | 1.1 非 SSP 特徴 | 全体 3 層ハイブリッド構成図（書き出し版） | SVG / PNG | `TBD (external host)` | 未生成 |
+| `IMG-DIAG-01` | `DIAG-01` | 1.1 非 SSP 特徴 | 全体構成図（WebView × Rust × OS 連携・書き出し版） | SVG / PNG | `TBD (external host)` | 未生成 |
 | `IMG-DIAG-02` | `DIAG-02` | 1.2 技術的実態 | Windows 32-bit SHIORI DLL 隔離 & `stdout` 退避シーケンス | SVG / PNG | `TBD (external host)` | 未生成 |
 | `IMG-DIAG-03` | `DIAG-03` | 1.2 技術的実態 | Android オーバーレイ独自 IPC ブリッジ構成図 | SVG / PNG | `TBD (external host)` | 未生成 |
 | `IMG-DIAG-04` | `DIAG-04` | 2.1 / 2.2 開発経緯 | 開発タイムライン & 仕様駆動・品質ゲート図 | SVG / PNG | `TBD (external host)` | 未生成 |

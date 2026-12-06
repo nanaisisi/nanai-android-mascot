@@ -28,7 +28,7 @@
 #### `## 本ベースウェアの非SSP特徴（AIの翻案を改変）。`
 * **目安**: 300〜500 字（箇条書き中心）
 * **書くこと**: [custom-features-summary.md](../../../nam-spec/custom-features-summary.md) の厳選 4 分類をそのまま軸にする（Android 常駐は前提として簡潔に、WASM / JS プラグイン / SHIORI 代替、コマンドパレット、TOML スロット & SSP 相互変換 & 標準 CLI ヘルプ）。
-* **必須構成図**: `DIAG-01` 全体 3 層ハイブリッド構成図（[architecture-diagrams.md](./architecture-diagrams.md)）
+* **必須構成図**: `DIAG-01` 全体構成図（WebView × Rust × OS 連携、[architecture-diagrams.md](./architecture-diagrams.md)）
 * **必須画像**: `IMG-UI-01` コマンドパレット（または `IMG-UI-02` 設定スロット／SSP 変換 UI、参照: [03-custom-ui-and-tools-captures.md](./images/03-custom-ui-and-tools-captures.md)）
 
 #### `## WebView・DOM・Web型プラグイン周りの雑感と現在地`

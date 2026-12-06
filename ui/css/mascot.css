@@ -410,6 +410,9 @@ body.is-android-overlay .balloon {
 .balloon-inputbox-form {
 	flex-wrap: wrap;
 	align-items: center;
+	background-image: var(--balloon-inputbox-bg-image, none);
+	background-repeat: no-repeat;
+	background-size: 100% 100%;
 }
 
 .balloon-input {

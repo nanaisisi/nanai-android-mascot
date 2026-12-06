@@ -10,6 +10,47 @@ import {
 	openLocalPath,
 } from "../../../core/tauri-helper.js";
 
+const CONFIG_DIALOG_TAB_MAP: Record<string, string> = {
+	setup: "general",
+	general: "general",
+	ghost: "ghost1",
+	ghost1: "ghost1",
+	ghost2: "ghost2",
+	folder: "folder",
+	disp: "display",
+	display: "display",
+	talk: "talk-balloon",
+	balloon: "talk-balloon",
+	"talk-balloon": "talk-balloon",
+	save: "savedata",
+	savedata: "savedata",
+	speech: "speech",
+	voice: "speech",
+	network: "network1",
+	conn1: "network1",
+	network1: "network1",
+	conn2: "network2",
+	network2: "network2",
+	mail: "mail",
+	biff: "mail",
+	app: "ext-app",
+	"ext-app": "ext-app",
+	im: "im",
+	lang: "i18n",
+	language: "i18n",
+	i18n: "i18n",
+	stream: "stream",
+	dev: "dev",
+	developer: "dev",
+};
+
+export function resolveConfigDialogTab(param?: string): string {
+	const key = String(param || "general")
+		.trim()
+		.toLowerCase();
+	return CONFIG_DIALOG_TAB_MAP[key] ?? "general";
+}
+
 export async function handleBiffCommand(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	_args: string[],
@@ -118,10 +159,17 @@ export async function handleOpenSystemTarget(
 		}
 
 		case "configurationdialog": {
-			const tabId = pathOrParam || "general";
+			const tabId = resolveConfigDialogTab(pathOrParam);
 			console.log(`⚙️ Open configuration dialog requested (tab=${tabId})`);
 			if (handler.app.modalManager) {
 				handler.app.modalManager.show("settings-modal-content");
+				const tabBtn =
+					typeof document !== "undefined"
+						? (document.querySelector(
+								`.ssp-tab-btn[data-tab="${tabId}"]`,
+							) as HTMLElement | null)
+						: null;
+				tabBtn?.click?.();
 			} else {
 				handler.app.toggleMenu?.();
 			}

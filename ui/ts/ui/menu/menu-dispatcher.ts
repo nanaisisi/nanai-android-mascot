@@ -58,17 +58,20 @@ export class MenuDispatcher {
 		}
 
 		if (isTauriAvailable()) {
+			let emitted = false;
 			try {
 				await emit("menu-action", { action, payload: finalPayload });
+				emitted = true;
 			} catch (_error) {
 				// ウィンドウ非表示タイミング等で参照が解除された場合は安全に無視
 			}
 
 			if (
-				action === "close" ||
-				action === "exit" ||
-				action === "close-all" ||
-				action === "exit-all"
+				!emitted &&
+				(action === "close" ||
+					action === "exit" ||
+					action === "close-all" ||
+					action === "exit-all")
 			) {
 				try {
 					await invoke("exit_app");

@@ -117,7 +117,21 @@ describe("SakuraCommandHandler - Dialog Commands", () => {
 			await handler.runCommand(["open", "dialog", "color"]);
 			await handler.runCommand(["close", "inputbox", "OnUser"]);
 
-			const emittedMethods = tauriCalls
+			const inputboxOpenMethods = tauriCalls
+				.filter((c) => c.cmd === "show_inputbox_window")
+				.map(
+					(c) => (c.args.payload as { method?: string } | undefined)?.method,
+				);
+			const inputboxCloseMethods = tauriCalls
+				.filter(
+					(c) =>
+						c.cmd === "plugin:event|emit" &&
+						c.args.event === "inputbox-command",
+				)
+				.map(
+					(c) => (c.args.payload as { method?: string } | undefined)?.method,
+				);
+			const balloonDialogMethods = tauriCalls
 				.filter(
 					(c) =>
 						c.cmd === "plugin:event|emit" &&
@@ -127,15 +141,15 @@ describe("SakuraCommandHandler - Dialog Commands", () => {
 					(c) => (c.args.payload as { method?: string } | undefined)?.method,
 				);
 
-			assert.ok(tauriCalls.some((c) => c.cmd === "show_balloon_window"));
-			assert.deepEqual(emittedMethods, [
+			assert.deepEqual(inputboxOpenMethods, [
 				"openInputBox",
 				"openSliderInput",
 				"openTeachBox",
 				"openCommunicateBox",
-				"openSystemDialog",
-				"closeInputBox",
 			]);
+			assert.deepEqual(inputboxCloseMethods, ["closeInputBox"]);
+			assert.ok(tauriCalls.some((c) => c.cmd === "show_balloon_window"));
+			assert.deepEqual(balloonDialogMethods, ["openSystemDialog"]);
 			assert.ok(shioriEvents.some((e) => e.ev === "OnTeachStart"));
 		} finally {
 			globalThis.window = origWindow;

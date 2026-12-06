@@ -73,6 +73,7 @@ export default defineConfig({
 				submenu: resolve(import.meta.dirname, "ui/submenu-iframe.html"),
 				character: resolve(import.meta.dirname, "ui/character.html"),
 				balloon: resolve(import.meta.dirname, "ui/balloon.html"),
+				inputbox: resolve(import.meta.dirname, "ui/inputbox.html"),
 				loadingBanner: resolve(import.meta.dirname, "ui/loading-banner.html"),
 				testMenu: resolve(import.meta.dirname, "ui/test-menu.html"),
 				desktopFeatures: resolve(

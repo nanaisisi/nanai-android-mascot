@@ -549,7 +549,12 @@ pub(crate) async fn dispatch_overlay_command(
                 .map_err(|e| e.to_string())?;
             Ok(Value::Null)
         }
-        "show_loading_banner_window" | "hide_loading_banner_window" => Ok(Value::Null),
+        "show_loading_banner_window"
+        | "hide_loading_banner_window"
+        | "show_inputbox_window"
+        | "resize_inputbox_window"
+        | "hide_inputbox_window"
+        | "take_pending_inputbox_command" => Ok(Value::Null),
         "set_character_scale" => {
             let scale_percent: Option<u32> = parse_opt_arg(&args, "scale_percent")
                 .or_else(|| parse_opt_arg(&args, "scalePercent"));

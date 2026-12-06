@@ -1,3 +1,4 @@
+import { waitForBalloonDialogDispatch } from "../dialogs/bridge.js";
 import {
 	closeCommunicateBox,
 	openCommunicateBox,
@@ -19,102 +20,115 @@ import { closeTeachBox, openTeachBox } from "../dialogs/teachbox.js";
 import { registerCommandHandler } from "../registry.js";
 
 export function registerDialogCommandHandlers() {
-	registerCommandHandler("open:inputbox", async (handler, args) => {
+	const registerDialogHandler = (
+		key: string,
+		fn: (
+			handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
+			args: string[],
+		) => unknown,
+	) => {
+		registerCommandHandler(key, async (handler, args) => {
+			await fn(handler, args);
+			await waitForBalloonDialogDispatch(handler.player?.currentScope ?? 0);
+		});
+	};
+
+	registerDialogHandler("open:inputbox", (handler, args) => {
 		openInputBox(handler, args.slice(2));
 	});
 
-	registerCommandHandler("open:passwordinput", async (handler, args) => {
+	registerDialogHandler("open:passwordinput", (handler, args) => {
 		openPasswordInput(handler, args.slice(2));
 	});
 
-	registerCommandHandler("open:textarea", async (handler, args) => {
+	registerDialogHandler("open:textarea", (handler, args) => {
 		openTextAreaBox(handler, args.slice(2));
 	});
-	registerCommandHandler("open:textareabox", async (handler, args) => {
+	registerDialogHandler("open:textareabox", (handler, args) => {
 		openTextAreaBox(handler, args.slice(2));
 	});
 
-	registerCommandHandler("open:slider", async (handler, args) => {
+	registerDialogHandler("open:slider", (handler, args) => {
 		openSliderInput(handler, args.slice(2));
 	});
-	registerCommandHandler("open:sliderinput", async (handler, args) => {
+	registerDialogHandler("open:sliderinput", (handler, args) => {
 		openSliderInput(handler, args.slice(2));
 	});
 
-	registerCommandHandler("open:ipinput", async (handler, args) => {
+	registerDialogHandler("open:ipinput", (handler, args) => {
 		openIpInput(handler, args.slice(2));
 	});
 
-	registerCommandHandler("open:date", async (handler, args) => {
+	registerDialogHandler("open:date", (handler, args) => {
 		openDateInput(handler, args.slice(2));
 	});
-	registerCommandHandler("open:dateinput", async (handler, args) => {
+	registerDialogHandler("open:dateinput", (handler, args) => {
 		openDateInput(handler, args.slice(2));
 	});
 
-	registerCommandHandler("open:time", async (handler, args) => {
+	registerDialogHandler("open:time", (handler, args) => {
 		openTimeInput(handler, args.slice(2));
 	});
-	registerCommandHandler("open:timeinput", async (handler, args) => {
+	registerDialogHandler("open:timeinput", (handler, args) => {
 		openTimeInput(handler, args.slice(2));
 	});
 
-	registerCommandHandler("open:teachbox", async (handler, args) => {
+	registerDialogHandler("open:teachbox", (handler, args) => {
 		openTeachBox(handler, args.slice(2));
 	});
 
-	registerCommandHandler("open:communicatebox", async (handler, args) => {
+	registerDialogHandler("open:communicatebox", (handler, args) => {
 		openCommunicateBox(handler, args.slice(2));
 	});
 
-	registerCommandHandler("close:inputbox", async (handler, args) => {
+	registerDialogHandler("close:inputbox", (handler, args) => {
 		closeInputBox(handler, args.slice(2));
 	});
-	registerCommandHandler("close:passwordinput", async (handler, args) => {
+	registerDialogHandler("close:passwordinput", (handler, args) => {
 		closeInputBox(handler, args.slice(2));
 	});
-	registerCommandHandler("close:slider", async (handler, args) => {
+	registerDialogHandler("close:slider", (handler, args) => {
 		closeInputBox(handler, args.slice(2));
 	});
-	registerCommandHandler("close:sliderinput", async (handler, args) => {
+	registerDialogHandler("close:sliderinput", (handler, args) => {
 		closeInputBox(handler, args.slice(2));
 	});
-	registerCommandHandler("close:date", async (handler, args) => {
+	registerDialogHandler("close:date", (handler, args) => {
 		closeInputBox(handler, args.slice(2));
 	});
-	registerCommandHandler("close:dateinput", async (handler, args) => {
+	registerDialogHandler("close:dateinput", (handler, args) => {
 		closeInputBox(handler, args.slice(2));
 	});
-	registerCommandHandler("close:time", async (handler, args) => {
+	registerDialogHandler("close:time", (handler, args) => {
 		closeInputBox(handler, args.slice(2));
 	});
-	registerCommandHandler("close:timeinput", async (handler, args) => {
+	registerDialogHandler("close:timeinput", (handler, args) => {
 		closeInputBox(handler, args.slice(2));
 	});
-	registerCommandHandler("close:ipinput", async (handler, args) => {
+	registerDialogHandler("close:ipinput", (handler, args) => {
 		closeInputBox(handler, args.slice(2));
 	});
 
-	registerCommandHandler("close:textarea", async (handler, args) => {
+	registerDialogHandler("close:textarea", (handler, args) => {
 		closeTextAreaBox(handler, args.slice(2));
 	});
-	registerCommandHandler("close:textareabox", async (handler, args) => {
+	registerDialogHandler("close:textareabox", (handler, args) => {
 		closeTextAreaBox(handler, args.slice(2));
 	});
 
-	registerCommandHandler("close:dialog", async (handler, args) => {
+	registerDialogHandler("close:dialog", (handler, args) => {
 		closeDialog(handler, args.slice(2));
 	});
 
-	registerCommandHandler("close:teachbox", async (handler, _args) => {
+	registerDialogHandler("close:teachbox", (handler, _args) => {
 		closeTeachBox(handler);
 	});
 
-	registerCommandHandler("close:communicatebox", async (handler, _args) => {
+	registerDialogHandler("close:communicatebox", (handler, _args) => {
 		closeCommunicateBox(handler, true);
 	});
 
-	registerCommandHandler("open:dialog", async (handler, args) => {
+	registerDialogHandler("open:dialog", async (handler, args) => {
 		await handleOpenDialogCommand(handler, args);
 	});
 }

@@ -575,8 +575,16 @@ export function initBalloonWindow() {
 				if (balloonBox?.style && balloonBox.style.display === "none") {
 					balloonBox.style.display = "";
 				}
+				const activeDialogForms = Array.from(
+					targetText.querySelectorAll(
+						".balloon-inputbox-form, .balloon-teachbox-form, .balloon-communicatebox-form, .balloon-textareabox-form, .balloon-slider-form, .balloon-date-form, .balloon-time-form, .balloon-ip-form",
+					),
+				);
 				targetText.innerHTML = html;
 				setupInteractiveElements(targetText, scopeId);
+				for (const formEl of activeDialogForms) {
+					targetText.appendChild(formEl);
+				}
 				targetText.scrollTop =
 					typeof targetText.scrollHeight === "number"
 						? targetText.scrollHeight
@@ -701,6 +709,13 @@ export function initBalloonWindow() {
 		const controller = getBalloonDialogController();
 		const fn = controller?.[payload.method];
 		if (typeof fn === "function") {
+			if (
+				payload.method.startsWith("open") &&
+				balloonBox?.style &&
+				balloonBox.style.display === "none"
+			) {
+				balloonBox.style.display = "";
+			}
 			void Promise.resolve(
 				fn.apply(controller, Array.isArray(payload.args) ? payload.args : []),
 			).finally(() => {

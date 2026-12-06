@@ -61,7 +61,7 @@ export function openTeachBox(
 	if (!balloon) return null;
 
 	const form = document.createElement("div");
-	form.className = "balloon-inputbox-form";
+	form.className = "balloon-inputbox-form balloon-teachbox-form";
 	form.style.marginTop = "0.5rem";
 	form.style.display = "flex";
 	form.style.gap = "0.25rem";

@@ -39,8 +39,13 @@ fn main() {
     let dll = std::env::args().nth(1).expect("usage: shiori-host32 <dll>");
     log_debug(&format!("DLL path argument: {}", dll));
     let mut stdin = std::io::stdin().lock();
-    let mut stdout = std::io::stdout().lock();
-    if let Err(code) = load_and_run(&dll, &mut stdin, &mut stdout) {
+    let res = if let Some(mut ipc_stdout) = ffi::isolate_ipc_stdout() {
+        load_and_run(&dll, &mut stdin, &mut ipc_stdout)
+    } else {
+        let mut stdout = std::io::stdout().lock();
+        load_and_run(&dll, &mut stdin, &mut stdout)
+    };
+    if let Err(code) = res {
         log_debug(&format!("load_and_run failed with code {}", code));
         std::process::exit(code);
     }

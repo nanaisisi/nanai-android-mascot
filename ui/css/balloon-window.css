@@ -187,9 +187,6 @@ html[data-overlay="1"] .balloon-window-container {
 .balloon-inputbox-form {
 	flex-wrap: wrap;
 	align-items: center;
-	background-image: var(--balloon-inputbox-bg-image, none);
-	background-repeat: no-repeat;
-	background-size: 100% 100%;
 }
 
 .balloon-input {

@@ -24,5 +24,5 @@
 | `IMG-HIS-01` | 2.2 開発再開・AI ツール遍歴 | 2025-04〜2026-12 のコミット推移グラフ（全 2,670 件中 10/24 以降 2,609 件の集中を可視化） | `git log` 統計 | PNG / SVG | `TBD (external host)` | 未生成 |
 | `IMG-HIS-02` | 2.2 仕様駆動化と品質ゲート | `verify:spec` レイヤー到達率（2,515 項目・44.37% 実装・L0〜L4 分布）のサマリー図 | `scripts/verify_spec_compliance.py` | PNG / SVG | `TBD (external host)` | 未生成 |
 | `IMG-HIS-03` | 1.1 / 2.2 先達からの設計発想・参照 | 発想・参照元の先達ベースウェア群（Ikagaka / Androidの伺か / Ukadroid、および SHIORI 代替読込みの ninixw / Ourin）を示すマップ（`DIAG-07`） | `architecture-diagrams.md` | PNG / SVG | `TBD (external host)` | 未生成 |
-| `IMG-HIS-04` | 1.1 / 2.2 同系互換ベースウェア群（先達込み） | 先達も含め、未認知・並行のベースウェア群（Nanidroid / まめフラスコ / pono-droid / Engawa / ninix-kagari / Utatane / areka 等と本作）を総合的に並列俯瞰する図（`DIAG-08`、1次/2次開発期の差・概算注記付き） | `architecture-diagrams.md` | PNG / SVG | `TBD (external host)` | 未生成 |
+| `IMG-HIS-04` | 1.1 / 2.2 同系互換ベースウェア群（先達込み） | 先達も含め、未認知・並行のベースウェア群（Nanidroid / まめフラスコ / pono-droid / Engawa / ninix-kagari / Utatane / areka 等と本作）を総合的に並列俯瞰する図（`DIAG-08`） | `architecture-diagrams.md` | PNG / SVG | `TBD (external host)` | 未生成 |
 | `IMG-HIS-05` | 1.2 設計上の疑問（DOM・肥大化） | ソースファイルサイズ Top 10 による「TS 制御 vs OS 互換エッジケース」重心チャート（`DIAG-09`） | `codebase-insights-catalog.md` | PNG / SVG | `TBD (external host)` | 未生成 |

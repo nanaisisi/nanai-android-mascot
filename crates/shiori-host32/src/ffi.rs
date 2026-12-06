@@ -11,6 +11,81 @@ extern "system" {
     pub fn GlobalAlloc(flags: u32, bytes: usize) -> H;
     pub fn GlobalFree(h: H) -> H;
     pub fn SetDllDirectoryW(lpPathName: *const u16) -> i32;
+    fn GetCurrentProcess() -> H;
+    fn GetStdHandle(nStdHandle: u32) -> H;
+    fn SetStdHandle(nStdHandle: u32, hHandle: H) -> i32;
+    fn DuplicateHandle(
+        hSourceProcessHandle: H,
+        hSourceHandle: H,
+        hTargetProcessHandle: H,
+        lpTargetHandle: *mut H,
+        dwDesiredAccess: u32,
+        bInheritHandle: i32,
+        dwOptions: u32,
+    ) -> i32;
+}
+
+#[cfg(windows)]
+extern "C" {
+    fn _open_osfhandle(osfhandle: isize, flags: i32) -> i32;
+    fn _dup2(fd1: i32, fd2: i32) -> i32;
+    fn _close(fd: i32) -> i32;
+}
+
+/// 親プロセスとのバイナリ IPC 用 stdout パイプを複製して退避し、
+/// プロセスの STD_OUTPUT_HANDLE / CRT FD 1 を NUL へリダイレクトする。
+/// これにより satori.dll 等の DLL が printf / cout で stdout へ出力しても
+/// バイナリフレーム（status + len + payload）が破壊されない。
+#[cfg(windows)]
+pub fn isolate_ipc_stdout() -> Option<std::fs::File> {
+    use std::os::windows::io::{FromRawHandle, IntoRawHandle};
+
+    const STD_OUTPUT_HANDLE: u32 = (-11i32) as u32;
+    const DUPLICATE_SAME_ACCESS: u32 = 0x0000_0002;
+
+    unsafe {
+        let orig_stdout = GetStdHandle(STD_OUTPUT_HANDLE);
+        if orig_stdout.is_null() || (orig_stdout as isize) == -1 {
+            return None;
+        }
+        let proc_handle = GetCurrentProcess();
+        let mut dup_handle: H = std::ptr::null_mut();
+        if DuplicateHandle(
+            proc_handle,
+            orig_stdout,
+            proc_handle,
+            &mut dup_handle,
+            0,
+            0,
+            DUPLICATE_SAME_ACCESS,
+        ) == 0
+        {
+            return None;
+        }
+
+        // Win32 STD_OUTPUT_HANDLE 用（DLL 内の独立 CRT が GetStdHandle で参照する）
+        if let Ok(nul_win32) = std::fs::OpenOptions::new().write(true).open("NUL") {
+            let nul_raw = nul_win32.into_raw_handle();
+            let _ = SetStdHandle(STD_OUTPUT_HANDLE, nul_raw as H);
+        }
+
+        // ホストプロセスと同一 CRT を共有する DLL 向けに FD 1 も NUL へ差し替える
+        if let Ok(nul_crt) = std::fs::OpenOptions::new().write(true).open("NUL") {
+            let nul_raw = nul_crt.into_raw_handle();
+            let nul_fd = _open_osfhandle(nul_raw as isize, 0);
+            if nul_fd >= 0 {
+                let _ = _dup2(nul_fd, 1);
+                let _ = _close(nul_fd);
+            }
+        }
+
+        Some(std::fs::File::from_raw_handle(dup_handle as _))
+    }
+}
+
+#[cfg(not(windows))]
+pub fn isolate_ipc_stdout() -> Option<std::fs::File> {
+    None
 }
 
 #[cfg(not(windows))]

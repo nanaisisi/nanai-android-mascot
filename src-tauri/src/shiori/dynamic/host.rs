@@ -163,6 +163,7 @@ pub(crate) fn is_x86_dll(path: &Path) -> bool {
 /// ホストプロセス (shiori-host32) の stdout ストリームから (status, payload) を読み取る
 #[allow(dead_code)]
 pub(crate) fn read_reply_stream(reader: &mut impl std::io::Read) -> Result<(i32, Vec<u8>), String> {
+    const MAX_SHIORI_REPLY_LEN: usize = 64 * 1024 * 1024;
     let mut head = [0u8; 8];
     reader.read_exact(&mut head).map_err(|e| e.to_string())?;
     let status = i32::from_le_bytes(
@@ -175,6 +176,9 @@ pub(crate) fn read_reply_stream(reader: &mut impl std::io::Read) -> Result<(i32,
             .try_into()
             .map_err(|_| "Invalid length bytes".to_string())?,
     ) as usize;
+    if len > MAX_SHIORI_REPLY_LEN {
+        return Err(format!("Invalid SHIORI host reply length: {len}"));
+    }
     let mut buf = vec![0u8; len];
     reader.read_exact(&mut buf).map_err(|e| e.to_string())?;
     Ok((status, buf))

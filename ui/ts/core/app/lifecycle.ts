@@ -145,6 +145,7 @@ export class NanaiAndroidMascotApp {
 	interactionManager: AppInteractionManager;
 	surfaceManager: AppSurfaceManager;
 	sakuraPlayer: AppSakuraPlayer;
+	sakuraCommandHandler: unknown;
 	modalManager: AppModalManager | null;
 	modalDialogController: unknown;
 	elements: Record<string, HTMLElement | null>;
@@ -193,7 +194,9 @@ export class NanaiAndroidMascotApp {
 			? factories.createInteractionManager(this)
 			: {};
 		this.surfaceManager = factories ? factories.createSurfaceManager() : {};
-		this.sakuraPlayer = factories ? factories.createSakuraPlayer() : {};
+		this.sakuraPlayer = factories ? factories.createSakuraPlayer(this) : {};
+		this.sakuraCommandHandler =
+			factories?.createSakuraCommandHandler?.(this.sakuraPlayer) ?? null;
 		this.internalWindowManager = new InternalWindowManager();
 		this.modalManager = null;
 		this.modalDialogController =

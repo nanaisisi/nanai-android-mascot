@@ -15,8 +15,8 @@ import {
 } from "../core/tauri-helper.js";
 import { ghostSurfaceMethods } from "../surface/ghost-surface.js";
 import { ghostShioriMethods } from "./ghost-shiori.js";
-import { shioriNotifyMethods } from "./shiori-notify.js";
 import { resolveShellIdentity } from "./shiori-notify/ghost-lifecycle/boot.js";
+import { shioriNotifyMethods } from "./shiori-notify.js";
 
 export type { GhostAssets };
 
@@ -246,6 +246,28 @@ export class GhostController {
 					prevGhostName,
 				]);
 			} catch (_e) {}
+		}
+
+		// 前のゴーストのバルーン・選択肢・入力欄・再生中スクリプトを閉じる
+		const hideBalloon = (
+			this.app as {
+				hideBalloon?: (scopeId?: number, reason?: string) => unknown;
+			}
+		)?.hideBalloon;
+		if (typeof hideBalloon === "function") {
+			const scopesToHide = new Set<number>([0, 1]);
+			if (this.currentSurfaces instanceof Map) {
+				for (const scopeId of this.currentSurfaces.keys()) {
+					if (Number.isFinite(scopeId) && scopeId >= 0) {
+						scopesToHide.add(scopeId);
+					}
+				}
+			}
+			for (const scopeId of scopesToHide) {
+				try {
+					hideBalloon.call(this.app, scopeId, "close");
+				} catch (_e) {}
+			}
 		}
 
 		const startTime = Date.now();

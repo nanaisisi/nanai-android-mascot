@@ -1,7 +1,7 @@
 # 設定：表示
 
 - **規格**: [config/disp.md](https://ukatech.shillest.net/ukadoc-ssp/config/disp/) (ukadoc-ssp/config/disp.md)
-- **対応状況**: ❌ 未実装
+- **対応状況**: ⚠️ 一部対応
 
 ## 突合結果
 
@@ -9,4 +9,4 @@
 
 ## 実装箇所
 
-実装コード内に「disp」は検出されませんでした。
+- `ui/ts/ghost/command-handler/system/target.ts:20` `disp: "display",`

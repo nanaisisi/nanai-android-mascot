@@ -32,4 +32,10 @@
 - `.pna` が存在せず不透明画像（BMP またはアルファチャンネルなし/全不透明 PNG）の場合は、左上ピクセル基準または明示指定色のクロマキー透過を適用して背景矩形の残存を防ぐ。
 - すでに有効なアルファチャンネルを持つ透過 PNG については既存の透過情報を維持し、二重変換やエッジ劣化を起こさない。
 
+### 5.5 独立入力ボックスウィンドウ仕様（`inputbox_window` / `balloonc0`–`balloonc5`）
+
+- デスクトップのマルチウィンドウ環境では、`\![open,inputbox]`・`\![open,passwordinput]`・`\![open,textareabox]`・`\![open,teachbox]`・`\![open,communicatebox]`・`\![open,sliderinput]`・`\![open,dateinput]`・`\![open,timeinput]`・`\![open,ipinput]` を通常トークバルーン（`balloon_window_*`）から分離し、独立ウィンドウ（`inputbox_window` / `ui/inputbox.html`）として表示する。
+- 種別に応じて `balloonc1`（Communicate）・`balloonc2`（Teach）・`balloonc3`（Input / Password 等）・`balloonc5`（Textarea、不在時は本体バルーン `balloons0`）の画像・`.pna` および `get_balloon_descript(..., is_input_box: true)`（`balloonc<id>s.txt` → `balloonc0s.txt` → `ballooncs.txt`）を適用し、`communicatebox.x` / `y` / `width` / `height` の領域へ入力欄・ボタンを配置する。
+- 初期表示・リサイズ時は `monitor.work_area()` と `scale_factor()` 基準でワークスペース内にクランプする。
+
 ---

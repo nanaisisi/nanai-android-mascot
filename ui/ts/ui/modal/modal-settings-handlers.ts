@@ -145,7 +145,7 @@ export class ModalSettingsHandlers {
 				}
 			})();
 		}
-		// 統合オーバーレイ設定チェックボックス (テンプレートに無ければ動的挿入)
+		// 統合オーバーレイ設定・バックグラウンド音声チェックボックス (テンプレートに無ければ動的挿入)
 		if (
 			!document.getElementById("android-overlay-unified") &&
 			typeof document.createElement === "function"
@@ -160,7 +160,22 @@ export class ModalSettingsHandlers {
 				devLabel.parentElement.insertBefore(label, devLabel);
 			}
 		}
+		if (
+			!document.getElementById("android-allow-background-audio") &&
+			typeof document.createElement === "function"
+		) {
+			const devLabel = document
+				.getElementById("developer-mode-enabled")
+				?.closest("label");
+			if (devLabel?.parentElement) {
+				const bgAudioLabel = document.createElement("label");
+				bgAudioLabel.innerHTML =
+					'<input type="checkbox" id="android-allow-background-audio" checked /> Androidバックグラウンド/オーバーレイ中の音声再生を許可';
+				devLabel.parentElement.insertBefore(bgAudioLabel, devLabel);
+			}
+		}
 		const androidOverlayUnified = getCheck("android-overlay-unified");
+		const allowBackgroundAudio = getCheck("android-allow-background-audio");
 		const developerModeEnabled = getCheck("developer-mode-enabled");
 		const userName = getText("user-name");
 		const userNickname = getText("user-nickname");
@@ -208,6 +223,9 @@ export class ModalSettingsHandlers {
 			if (androidOverlayUnified)
 				androidOverlayUnified.checked =
 					(s.androidOverlayUnified as boolean) ?? false;
+			if (allowBackgroundAudio)
+				allowBackgroundAudio.checked =
+					(s.allowBackgroundAudio as boolean) ?? true;
 			if (virusCheckEnabled)
 				virusCheckEnabled.checked = (s.virusCheckEnabled as boolean) ?? true;
 			if (developerModeEnabled) {
@@ -368,6 +386,7 @@ export class ModalSettingsHandlers {
 					showStatusWindow: showStatusWindow?.checked ?? false,
 					virusCheckEnabled: virusCheckEnabled?.checked ?? true,
 					androidOverlayUnified: androidOverlayUnified?.checked ?? false,
+					allowBackgroundAudio: allowBackgroundAudio?.checked ?? true,
 					developerModeEnabled: developerModeEnabled?.checked ?? false,
 					// 開発/その他タブ本物互換項目
 					changeFmoName: changeFmoName?.checked ?? false,

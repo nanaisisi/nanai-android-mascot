@@ -623,6 +623,16 @@ export const settingsMethods = {
 			(app.settings?.shellScale as string | number) ?? "100";
 		const scalePercent = parseInt(String(shellScaleVal), 10) || 100;
 		applyCharacterScaleToDom(app, scalePercent);
+
+		// Android バックグラウンド音声ポリシー同期 (#324)
+		if (isTauriAvailable()) {
+			const allowBgAudio =
+				(app.settings?.allowBackgroundAudio as boolean | undefined) ?? true;
+			void invoke("set_android_background_audio_policy", {
+				allowBackgroundAudio: Boolean(allowBgAudio),
+				allow_background_audio: Boolean(allowBgAudio),
+			}).catch(() => {});
+		}
 		if (isTauriAvailable()) {
 			invoke("set_character_scale", {
 				scale_percent: scalePercent,

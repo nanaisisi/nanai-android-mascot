@@ -35,11 +35,25 @@ pub fn balloon_descript_map(dir: &Path) -> BTreeMap<String, String> {
     let clean_path = crate::common::paths::clean_verbatim_path(&path_str);
     let content = open_text_file(Path::new(&clean_path)).unwrap_or_default();
     let parsed = Descript::parse(&content);
-    parsed
-        .properties()
-        .clone()
-        .into_iter()
-        .collect::<BTreeMap<_, _>>()
+    let mut map: BTreeMap<String, String> = parsed.properties().clone().into_iter().collect();
+    if let Some(mi) = crate::ghost::scan::descript::read_metainfo_overlay(dir) {
+        if let Some(name) = mi.name {
+            map.insert("name".to_string(), name);
+        }
+        if let Some(author) = mi.author {
+            map.insert("craftman".to_string(), author);
+        }
+        if let Some(version) = mi.version {
+            map.insert("version".to_string(), version);
+        }
+        if let Some(license) = mi.license {
+            map.insert("license".to_string(), license);
+        }
+        if let Some(homeurl) = mi.homeurl {
+            map.insert("craftmanurl".to_string(), homeurl);
+        }
+    }
+    map
 }
 
 #[derive(serde::Serialize, Clone)]

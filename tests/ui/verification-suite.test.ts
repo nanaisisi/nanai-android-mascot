@@ -164,4 +164,26 @@ describe("Verification Suite (Phase B3/B4 & Bundled Ghost)", () => {
 		assert.ok(css.includes(".modal-drag-handle"));
 		assert.ok(css.includes("touch-action: none"));
 	});
+
+	it("B6: ModalManager coalesces drag via rAF and releases loop on blur/touchcancel (#316)", async () => {
+		const fs = await import("node:fs");
+		const modalTs = fs.readFileSync("ui/ts/ui/modal/modal.ts", "utf8");
+		const bannerRs = fs.readFileSync(
+			"src-tauri/src/commands/window/loading_banner_window.rs",
+			"utf8",
+		);
+		assert.ok(modalTs.includes("requestAnimationFrame"));
+		assert.ok(modalTs.includes("cancelAnimationFrame"));
+		assert.ok(modalTs.includes('"blur"'));
+		assert.ok(modalTs.includes('"touchcancel"'));
+		assert.ok(bannerRs.includes("work_area()"));
+		assert.ok(bannerRs.includes("scale_factor()"));
+	});
+
+	it("B7: Ghost info view supports metainfo-standard license field (#311)", async () => {
+		const fs = await import("node:fs");
+		const ts = fs.readFileSync("ui/ts/core/actions/ghost-actions.ts", "utf8");
+		assert.ok(ts.includes("license"));
+		assert.ok(ts.includes("craftman_url"));
+	});
 });

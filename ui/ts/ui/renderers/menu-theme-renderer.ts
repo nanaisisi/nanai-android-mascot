@@ -8,7 +8,7 @@ import {
 import {
 	resolveSidebarAlignment,
 	resolveSidebarEdgeDataUrl,
-} from "../menu/sidebar-extension.js";
+} from "./sidebar-extension.js";
 
 export interface ShellMenuTheme {
 	background_color?: string;

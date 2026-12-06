@@ -11,7 +11,7 @@ import {
 import {
 	resolveSidebarAlignment,
 	resolveSidebarEdgeDataUrl,
-} from "./sidebar-extension.js";
+} from "../renderers/sidebar-extension.js";
 
 let applySubmenuThemeSeq = 0;
 const lastSubmenuShellKeyByCategory = new Map<string, string | null>();

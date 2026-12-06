@@ -4,14 +4,14 @@
  */
 
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { createModalDialogControllerInstance } from "../core/events/ui-bridge.js";
+import { createModalDialogControllerInstance } from "../../core/events/ui-bridge.js";
 import {
 	emit,
 	invoke,
 	isTauriAvailable,
 	listen,
-} from "../core/tauri-helper.js";
-import { processChromaKey } from "../surface/surface-compositor.js";
+} from "../../core/tauri-helper.js";
+import { processChromaKey } from "../../surface/surface-compositor.js";
 
 interface InputBoxCommandPayload {
 	scopeId?: number;

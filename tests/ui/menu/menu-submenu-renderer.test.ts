@@ -321,3 +321,16 @@ test("applyShellMenuTheme waits for sidebar preload before marking menu-theme-re
 		});
 	}
 });
+
+test("createSyncRevisionGuard rejects stale out-of-order sync revisions (#328)", async () => {
+	const { createSyncRevisionGuard } = await import(
+		"../../../ui/ts/ui/menu/context-menu-sync.js"
+	);
+	const guard = createSyncRevisionGuard();
+	assert.equal(guard.accept(1), true);
+	assert.equal(guard.accept(3), true);
+	assert.equal(guard.accept(2), false, "older revision must be rejected");
+	assert.equal(guard.accept(3), true, "equal follow-up revision is accepted");
+	assert.equal(guard.accept(4), true);
+	assert.equal(guard.current(), 4);
+});

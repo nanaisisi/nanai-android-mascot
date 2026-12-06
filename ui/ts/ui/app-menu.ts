@@ -296,12 +296,15 @@ export const menuMethods = {
 				10,
 			) || 100;
 
+		let menuSyncRevision = 0;
 		const dispatchSyncPayload = (
 			shioriMenuTheme?: Record<string, string>,
 			isFollowUp = false,
 		) => {
+			const syncRevision = ++menuSyncRevision;
 			if (isTauriAvailable() && isNativeMultiWindow()) {
 				emit("sync-ghosts", {
+					sync_revision: syncRevision,
 					ghosts: lightweightGhosts,
 					currentGhost: gc.currentGhost?.name || gc.currentGhost,
 					shells: fullShells,
@@ -342,6 +345,7 @@ export const menuMethods = {
 				win.postMessage(
 					{
 						type: "sync-ghosts",
+						sync_revision: syncRevision,
 						ghosts: lightweightGhosts,
 						currentGhost: gc.currentGhost,
 						shells: fullShells,

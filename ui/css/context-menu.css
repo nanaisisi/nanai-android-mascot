@@ -105,10 +105,15 @@ body:not(.subchar-mode) .subchar-only {
 	min-width: var(--menu-sidebar-min-width, 20px);
 	align-self: stretch;
 	background-color: var(--menu-sidebar-bg, #334155);
-	background-image: var(--menu-sidebar-image, none);
-	background-repeat: no-repeat;
-	background-position: var(--menu-sidebar-position, left bottom);
-	background-size: 100% auto;
+	background-image:
+		var(--menu-sidebar-image, none), var(--menu-sidebar-edge-image, none);
+	background-repeat: var(--menu-sidebar-repeat, no-repeat), repeat-y;
+	background-position:
+		var(--menu-sidebar-position, left bottom),
+		left top;
+	background-size:
+		100% auto,
+		100% 1px;
 	border-inline-end: 1px solid rgba(255, 255, 255, 0.12);
 	box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.35);
 	flex-shrink: 0;
@@ -157,7 +162,9 @@ body:not(.subchar-mode) .subchar-only {
 body.has-sidebar .menu-sidebar {
 	display: block;
 	background-color: var(--menu-sidebar-bg, transparent);
-	background-size: 100% auto;
+	background-size:
+		100% auto,
+		100% 1px;
 	border-inline-end: none;
 	box-shadow: none;
 	width: var(--menu-sidebar-width, 28px);
@@ -196,8 +203,12 @@ body.subchar-mode .menu-sidebar-label {
 
 body.subchar-mode.has-sidebar .menu-sidebar {
 	overflow: hidden;
-	background-position: var(--menu-sidebar-position, left bottom);
-	background-size: 100% auto;
+	background-position:
+		var(--menu-sidebar-position, left bottom),
+		left top;
+	background-size:
+		100% auto,
+		100% 1px;
 }
 
 .submenu-container::-webkit-scrollbar {

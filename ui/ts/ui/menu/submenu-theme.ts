@@ -8,6 +8,10 @@ import {
 	type MenuShellItem,
 	mergeShioriMenuTheme,
 } from "../renderers/menu-theme-renderer.js";
+import {
+	resolveSidebarAlignment,
+	resolveSidebarEdgeDataUrl,
+} from "./sidebar-extension.js";
 
 let applySubmenuThemeSeq = 0;
 const lastSubmenuShellKeyByCategory = new Map<string, string | null>();
@@ -150,35 +154,47 @@ export function applyShellMenuTheme(
 		rootStyle.removeProperty("--menu-fg-repeat");
 	}
 
+	if (theme?.sidebar_color) {
+		rootStyle.setProperty("--menu-sidebar-bg", theme.sidebar_color);
+	} else {
+		rootStyle.removeProperty("--menu-sidebar-bg");
+	}
+
 	if (sideUrl) {
 		rootStyle.setProperty("--menu-sidebar-image", `url("${sideUrl}")`);
-		const sideAlign = String(
-			theme?.sidebar_alignment || "bottom",
-		).toLowerCase();
-		const sidePos = sideAlign.includes("top")
-			? "left top"
-			: sideAlign.includes("center")
-				? "left center"
-				: "left bottom";
-		rootStyle.setProperty("--menu-sidebar-position", sidePos);
+		const sideStyle = resolveSidebarAlignment(theme?.sidebar_alignment);
+		rootStyle.setProperty("--menu-sidebar-position", sideStyle.position);
+		rootStyle.setProperty("--menu-sidebar-repeat", sideStyle.repeat);
+		const applySidebarImageMetrics = (img: HTMLImageElement | null) => {
+			if (img && img.naturalWidth > 0) {
+				rootStyle.setProperty("--menu-sidebar-width", `${img.naturalWidth}px`);
+			}
+			if (!theme?.sidebar_color && sideStyle.repeat === "no-repeat") {
+				resolveSidebarEdgeDataUrl(img, sideUrl, sideStyle.edge, (edgeUrl) => {
+					if (seq !== applySubmenuThemeSeq) return;
+					if (edgeUrl) {
+						rootStyle.setProperty(
+							"--menu-sidebar-edge-image",
+							`url("${edgeUrl}")`,
+						);
+					} else {
+						rootStyle.removeProperty("--menu-sidebar-edge-image");
+					}
+				});
+			} else {
+				rootStyle.removeProperty("--menu-sidebar-edge-image");
+			}
+		};
 		const cachedImg = assetCache.get(sideUrl, cacheCategory);
 		if (cachedImg && cachedImg.naturalWidth > 0) {
-			rootStyle.setProperty(
-				"--menu-sidebar-width",
-				`${cachedImg.naturalWidth}px`,
-			);
+			applySidebarImageMetrics(cachedImg);
 			document.body.classList.add("menu-theme-ready");
 		} else {
 			document.body.classList.remove("menu-theme-ready");
 			return Promise.race([
 				preloadImage(sideUrl, cacheCategory).then((loadedImg) => {
 					if (seq !== applySubmenuThemeSeq) return;
-					if (loadedImg && loadedImg.naturalWidth > 0) {
-						rootStyle.setProperty(
-							"--menu-sidebar-width",
-							`${loadedImg.naturalWidth}px`,
-						);
-					}
+					applySidebarImageMetrics(loadedImg);
 					document.body.classList.add("menu-theme-ready");
 				}),
 				new Promise<void>((resolve) => {
@@ -193,7 +209,9 @@ export function applyShellMenuTheme(
 		}
 	} else {
 		rootStyle.removeProperty("--menu-sidebar-image");
+		rootStyle.removeProperty("--menu-sidebar-edge-image");
 		rootStyle.removeProperty("--menu-sidebar-position");
+		rootStyle.removeProperty("--menu-sidebar-repeat");
 		rootStyle.removeProperty("--menu-sidebar-width");
 		document.body.classList.add("menu-theme-ready");
 	}

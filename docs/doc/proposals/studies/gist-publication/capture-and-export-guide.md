@@ -78,7 +78,7 @@ function prompt { "> " }; Clear-Host
 
 ## 4. Mermaid 構成図・グラフの書き出し手順
 
-対象ソース: [architecture-diagrams.md](./architecture-diagrams.md)（`DIAG-01`〜`DIAG-08`）  
+対象ソース: [architecture-diagrams.md](./architecture-diagrams.md)（`DIAG-01`〜`DIAG-09`）  
 対象台帳: [04-architecture-and-diagram-exports.md](./images/04-architecture-and-diagram-exports.md) / [05-history-and-metrics-visuals.md](./images/05-history-and-metrics-visuals.md)
 
 ### 4.1 基本方針（GitHub Gist ネイティブ描画）

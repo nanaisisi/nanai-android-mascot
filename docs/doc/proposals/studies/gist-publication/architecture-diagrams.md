@@ -9,115 +9,85 @@
 
 ---
 
-## DIAG-01: 全体 3 層ハイブリッド構成図
+## DIAG-01: 全体構成図（WebView × Rust × OS 連携）
 
 * **配置先**: `# ソフトウェアとその開発について` / `## 本ベースウェアの非SSP特徴（AIの翻案を改変）。`
-* **狙い**: なぜブラウザ単体や Electron ではなく「Tauri 2 + Pure Rust WASM + OS 固有ブリッジ」の構成を採ったのかを一目で示す。
-
-```mermaid
-flowchart TB
-    subgraph FE["Frontend Layer (ui/ - Vanilla TS & Multi-Window HTML)"]
-        HTML["Window HTMLs (character.html, balloon.html, index.html)"]
-        UI["UI Logic (character.ts, balloon-window.ts, command-palette.ts)"]
-        WASM["Pure Rust WASM (crates/nam-wasm)"]
-        HELPER["3-Mode IPC Adapter (tauri-helper.ts)"]
-        HTML --> UI
-        UI --> WASM
-        UI --> HELPER
-    end
-
-    subgraph HOST["Native Host Layer (src-tauri & Core Crates)"]
-        IPC["Tauri IPC / tauri-specta (ui/bindings.ts)"]
-        OVIPC["Overlay Dispatcher (android_overlay_ipc.rs)"]
-        CORE["Core Crates (nam-engine, nam-surface, nam-vfs OverlayVfs)"]
-        SHIORI["SHIORI Layer (nam-shiori-vm + C++ submodules)"]
-        IPC --> CORE
-        OVIPC --> CORE
-        CORE --> SHIORI
-    end
-
-    subgraph OS["Platform-Specific Bridges"]
-        WIN["Windows Native (shiori-host32 32-bit DLL, DWM Preview, JumpList, win_icon)"]
-        AND["Android Native (AndroidOverlayPlugin.kt, ForegroundService, TYPE_APPLICATION_OVERLAY)"]
-    end
-
-    HELPER -->|"Desktop Tauri"| IPC
-    HELPER -->|"Android Overlay JSON"| OVIPC
-    SHIORI -->|"Windows 32-bit DLL"| WIN
-    OVIPC -->|"JNI / Plugin"| AND
-```
-
----
-
-## DIAG-02: Windows 32-bit SHIORI DLL 隔離 & `stdout` パイプ退避シーケンス
-
-* **配置先**: `# ソフトウェアとその開発について`（技術的実態・互換ハック節）
-* **狙い**: 64-bit 本体から 32-bit 既存 SHIORI DLL を安全に呼び出す仕組みと、DLL の `printf` 出力によるバイナリ IPC 破壊を防ぐ `isolate_ipc_stdout()` の工夫を示す。
-
-```mermaid
-sequenceDiagram
-    participant App as "src-tauri (64-bit Host)"
-    participant Host32 as "shiori-host32.exe (32-bit Process)"
-    participant Win32 as "Win32 / CRT Handles"
-    participant DLL as "32-bit SHIORI DLL (satori.dll etc.)"
-
-    App->>Host32: "Spawn process with stdin/stdout pipes"
-    Host32->>Win32: "DuplicateHandle(STD_OUTPUT_HANDLE) -> ipc_stdout"
-    Host32->>Win32: "Redirect STD_OUTPUT_HANDLE & FD 1 -> NUL"
-    Host32->>DLL: "SetDllDirectoryW + load(HGLOBAL)"
-    DLL-->>Win32: "Optional printf/cout (safely discarded to NUL)"
-    App->>Host32: "Write binary frame (SHIORI/3.0 Request)"
-    Host32->>DLL: "request(HGLOBAL, &len)"
-    DLL-->>Host32: "Return response HGLOBAL"
-    Host32-->>App: "Write binary frame to ipc_stdout (status + len + payload)"
-```
-
----
-
-## DIAG-03: Android オーバーレイ独自 IPC ブリッジ構成図
-
-* **配置先**: `# ソフトウェアとその開発について`（Android 常駐・技術的実態節）
-* **狙い**: Tauri 標準 IPC が届かない `TYPE_APPLICATION_OVERLAY` 上の WebView を、独自 JSON ブリッジとイベントバッファで本体 Rust コマンドへ繋ぐ仕組みを示す。
-
-```mermaid
-sequenceDiagram
-    participant Web as "Overlay WebView (tauri-helper.ts)"
-    participant KT as "AndroidOverlayPlugin.kt (Kotlin)"
-    participant RS as "android_overlay_ipc.rs (Rust)"
-    participant CMD as "src-tauri Commands & AppState"
-
-    Web->>KT: "__NANAI_OVERLAY_IPC__.invoke(reqId, cmd, argsJson)"
-    KT->>RS: "Forward command via JNI / Plugin bridge"
-    RS->>CMD: "dispatch_overlay_command(app_handle, cmd, args)"
-    CMD-->>RS: "Result<Value, String>"
-    RS-->>KT: "Callback response payload"
-    KT-->>Web: "__NANAI_OVERLAY_IPC_RESOLVE__(reqId, ok, payloadJson)"
-
-    Note over Web,KT: "Push events go through __NANAI_OVERLAY_EVENT_DISPATCH__ (up to 20 buffered)"
-```
-
----
-
-## DIAG-04: 開発タイムライン & 仕様駆動・品質ゲート構成図
-
-* **配置先**: `# ここ数年ぐらいの話`
-* **狙い**: 初期の迷走・休止から `2026-10-24` の仕様駆動再開、AI 高密度開発を支える多層品質ゲート、そして `v0.1.0`〜`v0.3.0` への流れを俯瞰させる。
+* **狙い**: 細かいファイル名を省き、「WebView（画面＋WASM）」と「Rust 本体」から Windows / Android へ分岐する全体像を 3 秒で伝える。
 
 ```mermaid
 flowchart LR
-    P1["2025-04 init (Dioxus / Prototype)"] --> P2["2025-05 to 2026-08 (Pause, History Cleanup, GPUI / Bevy / Reactor)"]
-    P2 --> P3["2026-10-24 Restart (ukadoc & C++ Submodules, AI Parallel Dev)"]
-
-    subgraph GATES["Automated Quality Gates"]
-        G1["Frontend: biome / markuplint / tsc / vitest"]
-        G2["Rust Structure: cargo-coupling / deslop-please"]
-        G3["Spec Audit: verify:spec (2515 items / L0-L4)"]
+    subgraph WEB["画面側 (WebView)"]
+        UI["HTML / TypeScript (キャラ・バルーン・UI)"]
+        WASM["Rust WASM (スクリプト解析・描画計算)"]
+        UI <--> WASM
     end
 
-    P3 --> GATES
-    GATES --> R1["2026-12-04: v0.1.0 / v0.1.1"]
-    R1 --> R2["2026-12-05: v0.2.0 / v0.2.1 / v0.2.2"]
-    R2 --> R3["Next Target: v0.3.0 (27 Open Issues Triage)"]
+    subgraph HOST["本体側 (Tauri 2 / Rust)"]
+        CORE["コア機能 (ゴースト管理・VFS・SHIORI 実行)"]
+    end
+
+    WIN["Windows (32bit DLL 隔離実行・デスクトップ連携)"]
+    AND["Android (システムオーバーレイ常駐・タッチ操作)"]
+
+    WEB <-->|"IPC 通信"| HOST
+    HOST --> WIN
+    HOST --> AND
+```
+
+---
+
+## DIAG-02: Windows 32bit SHIORI DLL の隔離実行イメージ
+
+* **配置先**: `# ソフトウェアとその開発について`（補足・別記事枠）
+* **狙い**: 64bit 本体から古い 32bit DLL を別プロセスで安全に動かしつつ、DLL が出す標準出力で通信が壊れないよう逃がす仕組みを簡潔に示す。
+
+```mermaid
+sequenceDiagram
+    participant App as "本体 (64bit Rust)"
+    participant Host as "32bit ブリッジ (shiori-host32)"
+    participant DLL as "SHIORI DLL (32bit)"
+
+    App->>Host: "別プロセスとして起動"
+    Note over Host: "通信用パイプを退避し、DLL の標準出力は NUL へ逃がす"
+    App->>Host: "SHIORI/3.0 リクエスト送信"
+    Host->>DLL: "request() 呼び出し"
+    DLL-->>Host: "レスポンス返却"
+    Host-->>App: "バイナリ通信で返却"
+```
+
+---
+
+## DIAG-03: Android オーバーレイの通信ブリッジ
+
+* **配置先**: `# ソフトウェアとその開発について`（補足・別記事枠）
+* **狙い**: 通常のアプリ画面とは別枠で動く Android オーバーレイ上の WebView を、Kotlin プラグイン経由で本体 Rust へ繋ぐ流れを示す。
+
+```mermaid
+sequenceDiagram
+    participant Web as "オーバーレイ画面 (WebView)"
+    participant KT as "Android プラグイン (Kotlin)"
+    participant Rust as "本体コマンド (Rust)"
+
+    Web->>KT: "JSON でコマンド要求"
+    KT->>Rust: "JNI 経由で転送"
+    Rust-->>KT: "実行結果を返却"
+    KT-->>Web: "コールバックで画面へ反映"
+```
+
+---
+
+## DIAG-04: 開発の歩みと品質チェックの流れ
+
+* **配置先**: `# ここ数年ぐらいの話`
+* **狙い**: 初期の休止から 2026年10月の再開、自動チェックを挟んだリリースまでの流れをひと目で伝える。
+
+```mermaid
+flowchart LR
+    P1["2025年春: 開始 (試作・休止)"] --> P2["2026年夏: 他 GUI を経験"]
+    P2 --> P3["2026年10月: 再開 (ukadoc 連携・AI 開発)"]
+    P3 --> G["自動チェック (Lint / テスト / 仕様監査)"]
+    G --> R1["12/4-5: v0.1.0 - v0.2.2"]
+    R1 --> R2["次期目標: v0.3.0"]
 ```
 
 ---
@@ -159,28 +129,15 @@ xychart-beta
 
 ```mermaid
 flowchart LR
-    subgraph DESK["Desktop Basewares"]
-        WIN["Windows: SSP (Reference)"]
-        LNX["Linux: ninix-kagari, ninixw"]
-        MAC["macOS: Utatane, Ourin"]
-        NEW["Custom GUI: areka"]
-    end
+    DESK["デスクトップ系 (SSP / ninix / Utatane / Ourin / areka)"]
+    MOB["モバイル系 (pono-droid / Ukadroid / まめフラスコ等)"]
+    WEB["Web 系 (Engawa / Ikagaka)"]
 
-    subgraph MOB["Mobile Basewares"]
-        AND_OLD["Android Legacy: Nanidroid, Androidの伺か"]
-        AND_CUR["Android Active: pono-droid, Ukadroid"]
-        IOS["iOS: まめフラスコ"]
-    end
+    NAM["Nanai Android Mascot (Tauri 2 + WebView + Rust)"]
 
-    subgraph WEB["Web / JS Basewares"]
-        WEB_BW["Browser / Electron: Engawa, Ikagaka"]
-    end
-
-    NAM["Nanai Android Mascot (Tauri 2 + Rust + WebView + WASM)"]
-
-    WIN -. "SSP Spec & Config Interop" .-> NAM
-    AND_CUR -. "Android Overlay Ecosystem" .-> NAM
-    WEB_BW -. "WebView / WASM Tech Overlap" .-> NAM
+    DESK -. "SSP 互換・設定変換" .-> NAM
+    MOB -. "Android 常駐表示" .-> NAM
+    WEB -. "WebView / WASM 技術" .-> NAM
 ```
 
 ---

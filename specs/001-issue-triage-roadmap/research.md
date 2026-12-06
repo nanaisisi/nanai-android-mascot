@@ -34,9 +34,9 @@ OPEN 状態の全 27 件を 3 区分（実行済み検証候補 7 件 / 実行�
 
 ### 2.3 `#328` Improve menu change between shell
 
-- **Decision**: 複数キャラクター（`\0` / `\1` / マルチシェル）間でメニューを開いた際、対象キャラの切替・サブメニュー同期（`ui/ts/ui/menu/context-menu.ts`, `context-menu-sync.ts`, `submenu-renderer.ts`, `menu-action-dispatcher.ts`）を一貫化し、現在フォーカス中・クリック対象キャラに紐づくメニュー項目・シェル切替状態が即時反映されるようにする。
-- **Rationale**: メニューウィンドウとサブメニューウィンドウが分離された構成では、対象キャラ切替時に旧キャラのメニュー状態が残存しやすい。`context-menu-sync.ts` の同期イベントにスコープ（対象キャラ ID / シェル識別子）を明示することで不整合を防げる。
-- **Alternatives Considered**: メニュー開閉のたびにウィンドウを破棄・再生成する案は描画ちらつきと起動遅延が増えるため却下。
+- **Decision**: シェル切替時およびメニュー表示要求時（`ui/ts/ui/menu/context-menu.ts`, `context-menu-sync.ts`, `submenu-theme.ts`, `submenu-renderer.ts`, `src-tauri/src/commands/window/menu_window.rs`）に、新シェルのメニュー背景画像（`menu.background.*` / `menu.foreground.*` / `menu.sidebar.*`）のプリロード・自然サイズ確定・ウィンドウサイズ計算を**表示開始（ウィンドウ可視化）の前**に完了させる。あわせて、シェル切替時に旧シェルの背景画像・サイズキャッシュを原子的に差し替え、`sync_revision` で古い同期イベントを破棄する。
+- **Rationale**: 現状ではメニューの表示開始後に背景画像の読み込みとサイズ切り替えが走るため、表示直後に背景サイズ・レイアウトがガクッと切り替わる視覚的チラつきが生じる。シェル切替完了時または可視化前の事前解決（プリロード＋キャッシュ）へ移すことで、表示開始時点から正しい背景とサイズで描画できる。
+- **Alternatives Considered**: メニュー開閉のたびにウィンドウを破棄・再生成する案は起動遅延が増えるため却下。表示開始後に CSS トランジションで誤魔化す案は初期フレームの不整合自体を解消できないため却下。
 
 ### 2.4 `#317` Add menu finish after wait for ghost finish event
 
@@ -66,8 +66,9 @@ OPEN 状態の全 27 件を 3 区分（実行済み検証候補 7 件 / 実行�
 
 ### 4.1 `#295` Android tray image reuse, persistent notifications & in-app menu buttons
 
-- **Decision**: `src-tauri/src/tray/` およびゴーストのトレイアイコン資産を Android 側常駐通知（Foreground Service Notification）アイコン・アクションへ再利用するインターフェースを定義し、アプリ画面上（インアプリ表示時）にもメニュー起動ボタンを常設する。Kotlin 側（`AndroidOverlayPlugin.kt`）の未実装範囲は実装完了までスタブ／実機未検証として明確に記録する。
-- **Rationale**: Android ではデスクトップのシステムトレイが存在しないため、常駐通知＋アプリ内メニューボタンが操作導線の代替となる。
+- **Decision**: すでにデスクトップ向けに整備されているトレイ画像資産（`src-tauri/src/tray/` およびゴーストのトレイアイコン定義）を Android でも無駄なく活用する共通アセット解決パスを用意し、(1) Android 常駐通知（Foreground Service Notification）のアイコン／ラージアイコン、(2) 既存のアプリ画面上メニュー起動ボタンの置き換え（現在の汎用的なメニュー起動ボタンをトレイ画像ベースのボタンへ刷新・フォールバック付き）の両方へ再利用する。Kotlin 側（`AndroidOverlayPlugin.kt`）の未実装範囲は実装完了までスタブ／実機未検証として明確に記録する。
+- **Rationale**: Android にはシステムトレイが存在しないためトレイ画像資産が死蔵されがちだが、既存のアプリ内メニュー起動ボタンの置き換えと常駐通知に再利用することで、ゴーストごとの個性と操作導線を統一的に活かせる。
+- **Alternatives Considered**: Android 専用に別アイコン資産を別途用意・管理する案は二重管理になり既存トレイ資産を活かせないため却下。新規ボタンを既存メニューボタンと並存させる案は画面が煩雑になるため置き換え方式を採用。
 
 ### 4.2 `#319` Continuity between in-app and overlay displays
 

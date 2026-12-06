@@ -86,10 +86,10 @@ src-tauri/src/
 ├── commands/
 │   ├── android.rs                                              # #295, #319, #324 Android コマンド層
 │   └── window/
-│       ├── menu_window.rs                                      # #327, #328 メニューウィンドウ制御
+│       ├── menu_window.rs                                      # #327, #328 メニュー可視化前サイズ確定・制御
 │       └── loading_banner_window.rs                            # #316 補助ウィンドウ制御参照
 ├── invoke/android_overlay_ipc.rs                               # #319 オーバーレイ IPC 連携
-└── tray/                                                       # #295 トレイアイコン資産連携
+└── tray/                                                       # #295 トレイ画像資産（Android 通知・メニューボタン再利用元）
 
 ui/
 ├── css/
@@ -106,10 +106,10 @@ ui/
     ├── surface/interaction/transparency.ts                     # #315, #325 フロント透過処理連携
     └── ui/
         ├── menu/
-        │   ├── context-menu.ts                                 # #327, #328 メニュー表示・シェル切替
-        │   ├── context-menu-sync.ts                            # #328 シェル間メニュー状態同期
+        │   ├── context-menu.ts                                 # #327, #328 メニュー表示前背景・サイズ確定
+        │   ├── context-menu-sync.ts                            # #328 シェル切替時の背景・メニュー状態同期
         │   ├── submenu-renderer.ts                             # #328 サブメニュー再描画
-        │   └── submenu-theme.ts                                # #327 サイドバーテーマ適用
+        │   └── submenu-theme.ts                                # #327 サイドバー比率・#328 背景事前プリロード
         └── modal/                                              # #311 情報表示・#316 ユーティリティウィンドウ
 
 tests/

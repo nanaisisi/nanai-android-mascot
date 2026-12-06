@@ -59,7 +59,9 @@
 | `scope_id` | Integer | メニュー起点キャラクターのスコープ（`0` = 本体、`1` = 相方、など） |
 | `shell_id` | String | 現在のシェル識別子 |
 | `available_shells` | Array[String] | 切替可能シェル一覧 |
-| `sync_revision` | Integer | メニュー本体とサブメニュー間の状態同期バージョン（古いイベントを破棄） |
+| `background_asset_state` | Enum | `idle` / `preloading` / `ready` / `fallback`（`ready` または `fallback` になるまで可視化しない） |
+| `resolved_background_size` | `{ width: Number, height: Number }` / Null | 表示開始前に確定したメニュー背景画像の自然サイズ・目標ウィンドウサイズ |
+| `sync_revision` | Integer | メニュー本体とサブメニュー間の状態同期バージョン（古いイベント・旧シェル背景の上書きを破棄） |
 
 ### 2.4 `GracefulQuitSession` (`#317`)
 
@@ -109,5 +111,5 @@ idle
 
 | Entity | Key Fields | Validation / Invariant |
 | :----- | :--------- | :--------------------- |
-| `AndroidDisplayContinuitySnapshot` | `mode` (`in_app` / `overlay`), `char_positions_ratio` (`[0..1]`), `surface_ids`, `dressup_state`, `active_balloon_text`, `balloon_visible`, `tray_icon_uri` | 画面サイズ・向き変化に耐えるため座標はワークエリア比率で引き継ぎ、Android ネイティブ側未実装時は `unimplemented_stub` として明示 |
+| `AndroidDisplayContinuitySnapshot` | `mode` (`in_app` / `overlay`), `char_positions_ratio` (`[0..1]`), `surface_ids`, `dressup_state`, `active_balloon_text`, `balloon_visible`, `tray_icon_uri`, `in_app_menu_button_source` (`ghost_tray` / `app_default_tray`) | 画面サイズ・向き変化に耐えるため座標はワークエリア比率で引き継ぎ、トレイ画像資産を常駐通知と既存インアプリメニューボタン置き換えの双方で共有。Android ネイティブ側未実装時は `unimplemented_stub` として明示 |
 | `AndroidBackgroundAudioPolicy` | `allow_background_audio` (Boolean), `audio_focus_state` (`gain` / `loss_transient` / `loss_duck` / `loss`), `foreground_service_active` (Boolean) | OS オーディオフォーカス喪失時は一時停止・ダッキングし、`onTrimMemory` 時にデコード済み音声バッファを解放 |

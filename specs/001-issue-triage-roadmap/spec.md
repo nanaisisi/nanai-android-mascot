@@ -101,11 +101,11 @@
 | :--- | :---- | :------- | :--- | :----------------- |
 | Wave 1 | `#315` | Fix marker from shiori | Win / Android | SHIORI `Marker` ヘッダー制御・配置補正は実装済み。追加要件として**マーカー画像のクロマキー透過改善**を仕様化・実装して完了させる |
 | Wave 1 | `#327` | Improve menu sidebar aspect ratio | 共通 | 視認性に直結する UI 不具合。サイドバー画像のアスペクト比維持仕様を定義し最優先で修正 |
-| Wave 1 | `#328` | Improve menu change between shell | Win / Android | シェル（キャラクター）切替・複数キャラ間のメニュー操作性を改善 |
+| Wave 1 | `#328` | Improve menu change between shell | Win / Android | シェル切替後のメニュー表示開始時に背景画像の読み込み・サイズ切り替えが後から走るチラつきを解消し、表示前にサイズ・背景を確定させて滑らかに切り替える |
 | Wave 1 | `#317` | Add menu finish after wait for ghost finish event. | Win / Android | メニューからの終了時にゴーストの終了イベント完了を待機する安全な終了フロー（タイムアウト含む）を定義・実装 |
 | Wave 1 | `#316` | Improve util window design and move | Win / Android | ユーティリティウィンドウの見た目とドラッグ移動体験を改善 |
 | Wave 2 | `#311` | Support metainfo-standard | 共通 | `ukatech/metainfo-standard` に準拠したメタ情報読み取り・表示方針を仕様化し実装 |
-| Wave 3 | `#295` | Add android reusing tray img, persistent notifications and menu buttons at app display. | Android | Android の常駐通知アイコンへのトレイ画像再利用と、アプリ画面上のメニューボタン整備 |
+| Wave 3 | `#295` | Add android reusing tray img, persistent notifications and menu buttons at app display. | Android | デスクトップ向けトレイ画像資産を Android でも活用し、常駐通知と既存のアプリ内メニュー起動ボタン（既存ボタンの置き換え）へ再利用する |
 | Wave 3 | `#319` | Consider ensure continuity for both in-app and overlay displays. | Android | アプリ内表示とオーバーレイ表示を切り替える際の位置・サーフェス・トーク状態の連続性を設計・実装 |
 | Wave 3 | `#324` | Consider Android background sound | Android | Android バックグラウンド／オーバーレイ稼働時の音声再生・ライフサイクル制御を設計・実装 |
 

@@ -122,10 +122,10 @@ xychart-beta
 
 ---
 
-## DIAG-07: 先人ベースウェア群から得た設計発想マップ（`IMG-HIS-03` 対応）
+## DIAG-07: 先達ベースウェア群からの設計発想・参照マップ（`IMG-HIS-03` 対応）
 
 * **配置先**: `# ソフトウェアとその開発について` または `# ここ数年ぐらいの話`
-* **狙い**: 実装そのものを広く参考にしたわけではない（例: `shiori-host32` は開発の流れで作成）が、「Web でできること」「モバイルでできること」「非 Windows OS でもできること」という**発想**を先人ベースウェア群からもらっている点を、各ベースウェア名を改行列挙して明示する。
+* **狙い**: 実装そのものを広く参考にしたわけではない（例: `shiori-host32` は開発の流れで作成）が、「Web でできること」「モバイルでできること」の発想に加え、**非 Windows 環境での SHIORI 代替読込み**という核心アプローチを `ninixw` / `Ourin` といった先達ベースウェアから参照・着想している点を明示する。並行開発の `areka` や直接影響を受けていない周辺プロジェクトを含めた総合俯瞰は次項 `DIAG-08` に切り分ける。なお、本作は 1次開発期（2025年春〜夏）と 2次開発期（2026年10月〜）の期間差も大きく、各ベースウェアとの時期感・前後関係は概算であり実際とは異なる可能性がある。
 
 ```mermaid
 flowchart LR
@@ -133,22 +133,16 @@ flowchart LR
 ・SSP"]
 
     WEB["Web でできることの発想
-・Engawa
 ・Ikagaka"]
 
     MOB["モバイルでできることの発想
 ・Androidの伺か
-・Nanidroid
-・Ukadroid
-・pono-droid
-・まめフラスコ"]
+・Ukadroid"]
 
-    NONWIN["非 Windows OS でもできることの発想
-・ninix-kagari
+    SHIORI["非 Windows での SHIORI 代替読込み
+(参照・発想)
 ・ninixw
-・Utatane
-・Ourin
-・areka"]
+・Ourin"]
 
     NAM["Nanai Android Mascot
 (Tauri 2 / WebView / Rust)"]
@@ -156,12 +150,52 @@ flowchart LR
     SSP -->|"基準"| NAM
     WEB -. "発想" .-> NAM
     MOB -. "発想" .-> NAM
-    NONWIN -. "発想" .-> NAM
+    SHIORI -. "参照・発想" .-> NAM
 ```
 
 ---
 
-## DIAG-08: 大規模ソースファイル Top 10 重心チャート（`IMG-HIS-04` 対応）
+## DIAG-08: 似た立ち位置の互換ベースウェア群の俯瞰図（先達込み・`IMG-HIS-04` 対応）
+
+* **配置先**: `# ソフトウェアとその開発について` または `# ここ数年ぐらいの話`（`DIAG-07` と対比する総合俯瞰図）
+* **狙い**: `DIAG-07` で挙げた先達も含め、開発当時に知らなかったベースウェアや、1次・2次開発期と割と同時期・並行して進められていたベースウェア（`areka` を含む）を「非 Windows / モバイル / Web 等へ広がる同系の互換ベースウェア群」として総合的に並列俯瞰する。本作は 1次開発期（2025年春〜夏）と 2次開発期（2026年10月〜）の違いも大きいため、時期感や先達・並行の前後関係は概算であり、実際の公開・開発時期とは異なる可能性があることを明記する。
+
+```mermaid
+flowchart TB
+    subgraph SAME["非 Windows / モバイル / Web 向けの同系互換ベースウェア群（先達・並行・未認知込み）"]
+        direction LR
+        MOB_O["モバイル (Android / iOS)
+・Androidの伺か
+・Ukadroid
+・Nanidroid (当時知らなかった)
+・まめフラスコ (当時知らなかった)
+・pono-droid (割と同時期)"]
+
+        WEB_O["Web
+・Ikagaka
+・Engawa (割と並行)"]
+
+        OS_O["Linux / macOS / 独自 GUI 等
+・ninixw
+・Ourin
+・ninix-kagari (リメイク割と並行)
+・Utatane (割と並行)
+・areka (並行)"]
+
+        NAM_O["本作 (Windows / Android)
+・Nanai Android Mascot
+(Tauri 2 / WebView / Rust)"]
+    end
+
+    NOTE["注: 本作は 1次開発期 (2025年春-夏) と 2次開発期 (2026年10月-) の差も大きく、
+各ベースウェアとの時期感・前後関係 (先達/並行 等) は概算のため実際と異なる場合があります"]
+
+    SAME -.- NOTE
+```
+
+---
+
+## DIAG-09: 大規模ソースファイル Top 10 重心チャート（`IMG-HIS-05` 対応）
 
 * **配置先**: `# ソフトウェアとその開発について`（1.2 DOM・手続きコード肥大化のトレードオフ）
 * **狙い**: コード量が「Vanilla TS の UI/イベント制御」と「OS 互換エッジケース（DWM プレビュー、Android オーバーレイ IPC、設定プロファイル）」に集中している実態を数値で示す（単位: KB、テスト・成果物除外）。

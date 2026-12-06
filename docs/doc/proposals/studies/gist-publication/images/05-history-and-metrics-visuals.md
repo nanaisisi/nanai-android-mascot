@@ -12,7 +12,8 @@
 * **推奨フォーマット**: PNG または SVG（幅 1200px〜1600px、コントラスト明瞭な配色）。
 * **事実整合性ルール**:
   * 図内に記載するコミット数・仕様項目数・バージョン番号は、必ず基準日（例: `2026-12-06` 時点）を明記する。
-  * 既存ベースウェア群については「実装の参考」ではなく「発想をもらった先人（Web / モバイル / 非 Windows OS でできること）」として改行列挙で敬意を持って言及する。
+  * 既存ベースウェア群については「実装全般の参考」ではなく、発想・参照先（Web の Ikagaka、モバイルの Androidの伺か / Ukadroid、および非 Windows での SHIORI 代替読込みの ninixw / Ourin）として改行列挙で敬意を持って言及する（`DIAG-07`）。
+  * 開発当時に知らなかったもの（Nanidroid / まめフラスコ）や割と同時期・並行していたもの（pono-droid / Engawa / ninix-kagari リメイク / Utatane / areka）は、先達も含めた同系互換ベースウェア群の総合俯瞰図（`DIAG-08`）として別図にまとめ、1次開発期と 2次開発期の差も含め時期感・前後関係は概算で実際とは異なる可能性がある旨を注記する。
 
 ---
 
@@ -22,5 +23,6 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `IMG-HIS-01` | 2.2 開発再開・AI ツール遍歴 | 2025-04〜2026-12 のコミット推移グラフ（全 2,670 件中 10/24 以降 2,609 件の集中を可視化） | `git log` 統計 | PNG / SVG | `TBD (external host)` | 未生成 |
 | `IMG-HIS-02` | 2.2 仕様駆動化と品質ゲート | `verify:spec` レイヤー到達率（2,515 項目・44.37% 実装・L0〜L4 分布）のサマリー図 | `scripts/verify_spec_compliance.py` | PNG / SVG | `TBD (external host)` | 未生成 |
-| `IMG-HIS-03` | 1.1 / 2.2 先人から得た発想 | 先人ベースウェア群を改行列挙し、「Web / モバイル / 非 Windows OS でできること」の発想源を示すマップ（`DIAG-07`） | `architecture-diagrams.md` | PNG / SVG | `TBD (external host)` | 未生成 |
-| `IMG-HIS-04` | 1.2 設計上の疑問（DOM・肥大化） | ソースファイルサイズ Top 15 による「TS 制御 vs OS 互換エッジケース」重心チャート | `codebase-insights-catalog.md` | PNG / SVG | `TBD (external host)` | 未生成 |
+| `IMG-HIS-03` | 1.1 / 2.2 先達からの設計発想・参照 | 発想・参照元の先達ベースウェア群（Ikagaka / Androidの伺か / Ukadroid、および SHIORI 代替読込みの ninixw / Ourin）を示すマップ（`DIAG-07`） | `architecture-diagrams.md` | PNG / SVG | `TBD (external host)` | 未生成 |
+| `IMG-HIS-04` | 1.1 / 2.2 同系互換ベースウェア群（先達込み） | 先達も含め、未認知・並行のベースウェア群（Nanidroid / まめフラスコ / pono-droid / Engawa / ninix-kagari / Utatane / areka 等と本作）を総合的に並列俯瞰する図（`DIAG-08`、1次/2次開発期の差・概算注記付き） | `architecture-diagrams.md` | PNG / SVG | `TBD (external host)` | 未生成 |
+| `IMG-HIS-05` | 1.2 設計上の疑問（DOM・肥大化） | ソースファイルサイズ Top 10 による「TS 制御 vs OS 互換エッジケース」重心チャート（`DIAG-09`） | `codebase-insights-catalog.md` | PNG / SVG | `TBD (external host)` | 未生成 |

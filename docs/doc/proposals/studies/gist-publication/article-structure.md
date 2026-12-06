@@ -18,7 +18,7 @@
 | :--- | :--- | :--- |
 | **記事原稿の完成度** | 開発動機・独自機能メモ・AI ツール遍歴・素朴な疑問（ブラウザ/Electron/DOM）が並んだ初稿段階 | 読者（伺かユーザー・開発者）が「WebView 型 Android ベースウェア × Google Gemini 開発」の全体像と面白さを追える構成図・画像付き完成記事 |
 | **ソフトウェア実装** | `v0.2.2` リリース済み（Windows/Android 対応、オーバーレイ修正完了、`verify:spec` 44.37% 実装、ネットワーク更新不可、`dpi` パッチ廃止済み） | `v0.3.0` に向けた OPEN Issue 27 件のトリアージ推進、Web 型プラグイン拡張の方向性判断（廃止、または Firefox Mobile / VS Code を参考にした再設計）、UI 保守性の改善 |
-| **アセット・運用** | 構成図 4 本（Mermaid）と外部画像種別台帳 5 本を定義済み、実機・画面スクショは未撮影 | 他アプリ背景・AVD 併用で壁紙非露出の画像を揃え、Secret Gist プレビューを経て公開日に Public Gist 公開 |
+| **アセット・運用** | 構成図 9 本（Mermaid）と外部画像種別台帳 5 本を定義済み、実機・画面スクショは未撮影 | 他アプリ背景・AVD 併用で壁紙非露出の画像を揃え、Secret Gist プレビューを経て公開日に Public Gist 公開 |
 
 ---
 
@@ -85,9 +85,10 @@
   * `2026-10-24` の再開、`ukadoc` サブモジュール化、Google Jules / Opencode Free / Android Studio / Antigravity 等の使用感、`pono_droid` の認知・紹介、GitHub Issues・MCP 導入が列挙されている。
 * **目標（To-Be）**:
   * タイトルの「Google Gemini と作っている話」の核として、Gemini 系の進化（Jules Gemini 3.8 15 並列 → Android Studio 旧世代モデル → Antigravity Gemini 4 Hydrogen / Argon / Neon・`/swarm`）と、**AI 大量生成（再開後 2,609 コミット / 全体の 97.7%）を支えた品質ゲート（`.coupling.toml`, `.deslop-please.allow`, `verify:spec`）** を対比して語る。
-  * 実装自体を広く参考にしたわけではない（例: `shiori-host32` は開発の流れで実装）が、「Web でできること（Engawa / Ikagaka）」「モバイルでできること（Androidの伺か / Nanidroid / Ukadroid / pono-droid / まめフラスコ）」「非 Windows OS でもできること（ninix-kagari / ninixw / Utatane / Ourin / areka）」という**発想をもらっている点**を重視し、先人ベースウェア群を挙げて言及する（`pono_droid` の認知・紹介経緯含む）。
+  * 実装自体を広く参考にしたわけではない（例: `shiori-host32` は開発の流れで実装）が、「Web でできること（Ikagaka）」「モバイルでできること（Androidの伺か / Ukadroid）」の発想に加え、**非 Windows 環境での SHIORI 代替読込み（ninixw / Ourin）**の参照・着想を得ている点を明示する（`DIAG-07`）。
+  * 一方で、開発当時に知らなかったもの（Nanidroid / まめフラスコ）や、1次・2次開発期と割と同時期・並行して進められていたもの（pono-droid / Engawa / ninix-kagari リメイク / Utatane / areka）は直接の影響源から切り分け、先達も含めた総合的な同系互換ベースウェア群として別図（`DIAG-08`）で俯瞰する（`pono_droid` の認知・紹介経緯含む。1次開発期［2025年春〜夏］と 2次開発期［2026年10月〜］の差も大きく、時期や前後関係の認識は概算で実際とは異なる可能性がある旨も添える）。
 * **挿入予定アセット**:
-  * 外部画像: `IMG-HIS-01` コミット密度・推移グラフ、`IMG-HIS-02` `verify:spec` 監査サマリー、`IMG-HIS-03` 先人ベースウェア群からの設計発想マップ（[05-history-and-metrics-visuals.md](./images/05-history-and-metrics-visuals.md)）
+  * 外部画像: `IMG-HIS-01` コミット密度・推移グラフ、`IMG-HIS-02` `verify:spec` 監査サマリー、`IMG-HIS-03` 先達ベースウェア群からの設計発想・参照マップ、`IMG-HIS-04` 似た立ち位置の互換ベースウェア群の俯瞰図（先達込み）（[05-history-and-metrics-visuals.md](./images/05-history-and-metrics-visuals.md)）
 
 ### 2.3 リリース経緯（現状）と `v0.3.0` 以降の展望（目標）
 

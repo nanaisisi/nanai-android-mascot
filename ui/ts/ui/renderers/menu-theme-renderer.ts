@@ -5,6 +5,10 @@ import {
 	isAndroidMobile,
 	isTauriAvailable,
 } from "../../core/tauri-helper.js";
+import {
+	resolveSidebarAlignment,
+	resolveSidebarEdgeDataUrl,
+} from "../menu/sidebar-extension.js";
 
 export interface ShellMenuTheme {
 	background_color?: string;
@@ -396,13 +400,9 @@ export const menuThemeRenderer = {
 				const hasActiveSidebarImage = Boolean(sideUrl) && !sideLoadFailed;
 				if (hasActiveSidebarImage && sideUrl) {
 					rootStyle.setProperty("--menu-sidebar-image", `url("${sideUrl}")`);
-					const sideAlign = String(mt.sidebar_alignment || "top").toLowerCase();
-					const sidePos = sideAlign.includes("bottom")
-						? "left bottom"
-						: sideAlign.includes("center")
-							? "left center"
-							: "left top";
-					rootStyle.setProperty("--menu-sidebar-position", sidePos);
+					const sideStyle = resolveSidebarAlignment(mt.sidebar_alignment);
+					rootStyle.setProperty("--menu-sidebar-position", sideStyle.position);
+					rootStyle.setProperty("--menu-sidebar-repeat", sideStyle.repeat);
 					document.body.classList.add("has-sidebar");
 					document.body.classList.remove("has-sidebar-custom");
 					const cachedImg = assetCache.get(sideUrl, cacheCategory);
@@ -416,9 +416,31 @@ export const menuThemeRenderer = {
 					} else {
 						rootStyle.setProperty("--menu-sidebar-width", "28px");
 					}
+					if (!mt.sidebar_color && sideStyle.repeat === "no-repeat") {
+						resolveSidebarEdgeDataUrl(
+							cachedImg,
+							sideUrl,
+							sideStyle.edge,
+							(edgeUrl) => {
+								if (seq !== applyThemeSeq) return;
+								if (edgeUrl) {
+									rootStyle.setProperty(
+										"--menu-sidebar-edge-image",
+										`url("${edgeUrl}")`,
+									);
+								} else {
+									rootStyle.removeProperty("--menu-sidebar-edge-image");
+								}
+							},
+						);
+					} else {
+						rootStyle.removeProperty("--menu-sidebar-edge-image");
+					}
 				} else {
 					rootStyle.removeProperty("--menu-sidebar-image");
+					rootStyle.removeProperty("--menu-sidebar-edge-image");
 					rootStyle.removeProperty("--menu-sidebar-position");
+					rootStyle.removeProperty("--menu-sidebar-repeat");
 					document.body.classList.remove("has-sidebar");
 					if (explicitSidebarWidth) {
 						rootStyle.setProperty("--menu-sidebar-width", explicitSidebarWidth);
@@ -564,7 +586,9 @@ export const menuThemeRenderer = {
 			rootStyle.removeProperty("--menu-fg-position");
 			rootStyle.removeProperty("--menu-fg-repeat");
 			rootStyle.removeProperty("--menu-sidebar-image");
+			rootStyle.removeProperty("--menu-sidebar-edge-image");
 			rootStyle.removeProperty("--menu-sidebar-position");
+			rootStyle.removeProperty("--menu-sidebar-repeat");
 			rootStyle.removeProperty("--menu-sidebar-width");
 			rootStyle.removeProperty("--menu-sidebar-bg");
 			rootStyle.removeProperty("--menu-sidebar-color");

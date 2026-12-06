@@ -215,12 +215,16 @@ test("context-menu.css preserves sidebar image aspect ratio (#327)", async () =>
 	const match = css.match(/body\.has-sidebar\s+\.menu-sidebar\s*\{[^}]*\}/);
 	assert.ok(match, "body.has-sidebar .menu-sidebar rule should exist");
 	assert.ok(
-		match[0].includes("background-size: 100% auto"),
+		/background-size:\s*100%\s+auto/.test(match[0]),
 		"sidebar background-size must preserve aspect ratio (100% auto, not 100% 100%)",
 	);
 	assert.ok(
-		!match[0].includes("background-size: 100% 100%"),
+		!/background-size:\s*100%\s+100%/.test(match[0]),
 		"sidebar background-size must not stretch vertically",
+	);
+	assert.ok(
+		css.includes("--menu-sidebar-edge-image"),
+		"sidebar should layer edge extension image behind the main sidebar image",
 	);
 });
 

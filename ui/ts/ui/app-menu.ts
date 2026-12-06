@@ -235,8 +235,7 @@ export const menuMethods = {
 			sidebar_width: manifestDescript["menu.sidebar.width"] || "",
 			background_alignment:
 				manifestDescript["menu.background.alignment"] || "top,left",
-			sidebar_alignment:
-				manifestDescript["menu.sidebar.alignment"] || "top,left",
+			sidebar_alignment: manifestDescript["menu.sidebar.alignment"] || "bottom",
 		};
 
 		const fullShells = (

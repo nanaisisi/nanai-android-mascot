@@ -16,5 +16,8 @@
   - `ghost/emily4/shell/master/menu/sidebar.png`
 - **フォールバック**:
   - 定義および画像が存在しない場合、ベースウェア標準のメニューデザイン・色設定が適用されます。
+- **サイドバー画像のアスペクト比維持（#327）**:
+  - `menu/sidebar.png`（`menu.sidebar.bitmap.filename`）はメニュー項目数による高さ変動や HiDPI スケール変更時でも元画像の縦横比（`naturalWidth / naturalHeight`）を引き伸ばさず維持します。
+  - コンテナ高さと画像高さに差がある場合は、配置基準（`top` / `bottom` / `center`）と余白背景または自然なクリッピングで処理します。
 
 ---

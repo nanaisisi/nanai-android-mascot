@@ -104,7 +104,7 @@ export function setupContextMenuSync(
 							s !== null &&
 							s.name === data.currentShell,
 					) || data.shells?.[0];
-				renderer.applyShellTheme(
+				const themePromise = renderer.applyShellTheme(
 					activeShell,
 					data.shioriMenuTheme,
 					data.scope ?? dispatcher.currentScope,
@@ -125,7 +125,16 @@ export function setupContextMenuSync(
 					shellScale: data.shellScale,
 					balloonScale: data.balloonScale,
 				});
-				onContentUpdate?.();
+				if (
+					themePromise &&
+					typeof (themePromise as Promise<unknown>).then === "function"
+				) {
+					void themePromise.then(() => {
+						onContentUpdate?.();
+					});
+				} else {
+					onContentUpdate?.();
+				}
 			}
 		});
 		listen("sync-menu-captions", (rawEvent) => {

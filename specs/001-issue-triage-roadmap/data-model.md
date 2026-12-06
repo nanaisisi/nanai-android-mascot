@@ -59,7 +59,7 @@
 | `scope_id` | Integer | メニュー起点キャラクターのスコープ（`0` = 本体、`1` = 相方、など） |
 | `shell_id` | String | 現在のシェル識別子 |
 | `available_shells` | Array[String] | 切替可能シェル一覧 |
-| `background_asset_state` | Enum | `idle` / `preloading` / `ready` / `fallback`（`ready` または `fallback` になるまで可視化しない） |
+| `background_asset_state` | Enum | `idle` / `preloading` / `ready` / `fallback`（`ready` または読込失敗・`1000ms` 上限超過時の `fallback` になるまで可視化しない） |
 | `resolved_background_size` | `{ width: Number, height: Number }` / Null | 表示開始前に確定したメニュー背景画像の自然サイズ・目標ウィンドウサイズ |
 | `sync_revision` | Integer | メニュー本体とサブメニュー間の状態同期バージョン（古いイベント・旧シェル背景の上書きを破棄） |
 
@@ -70,7 +70,7 @@
 | `state` | Enum | `idle` → `dispatching_on_close` → `waiting_script_end` → `terminating` |
 | `reason` | Enum | `user` / `system` / `menu`（`OnClose` Reference0 へ渡す終了理由） |
 | `started_at_ms` | Integer | 終了要求開始時刻 |
-| `timeout_ms` | Integer | ハング防止用の上限待機時間（例: 8000〜15000ms の設定可能値、タイムアウト時は安全終了） |
+| `timeout_ms` | Integer | ハング防止用の上限待機時間（既定値 `10000`ms、許容範囲 `5000`〜`30000`ms、タイムアウト時は安全終了） |
 | `force_exit_requested` | Boolean | 待機中に再度の終了操作があった場合は即座に `terminating` へ遷移 |
 
 State Transitions:
@@ -105,7 +105,7 @@ idle
 | `version` | String / Null | バージョン文字列 |
 | `license` | String / Null | ライセンス識別子または表記 |
 | `homeurl` | String / Null | 配布・更新元 URL |
-| `source_priority` | Enum | `metainfo_overlay_on_descript`（既存 `descript.txt` を破壊せず補完） |
+| `source_priority` | Enum | `metainfo_overlay_on_descript`（非空フィールドは `metainfo` を優先表示し、未定義・空フィールドは既存 `descript.txt` へフォールバック。`descript.txt` 解析自体は破壊しない） |
 
 ### 2.7 `AndroidDisplayContinuitySnapshot` (`#295`, `#319`) & `AndroidBackgroundAudioPolicy` (`#324`)
 

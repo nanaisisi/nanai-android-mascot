@@ -57,7 +57,7 @@ test("MenuSubmenuRenderer covers all rendering methods and theme applications", 
 	assert.ok(true);
 });
 
-test("renderSubmenuContent renders headlines submenu and dispatches headline-sense", async () => {
+test("renderSubmenuContent renders headlines submenu and dispatches headline-sense (variant 1)", async () => {
 	const { renderSubmenuContent } = await import(
 		"../../../ui/ts/ui/menu/submenu-renderer.js"
 	);
@@ -133,7 +133,7 @@ test("renderSubmenuContent renders headlines submenu and dispatches headline-sen
 	}
 });
 
-test("renderSubmenuContent renders headlines submenu and dispatches headline-sense", async () => {
+test("renderSubmenuContent renders headlines submenu and dispatches headline-sense (variant 2)", async () => {
 	const { renderSubmenuContent } = await import(
 		"../../../ui/ts/ui/menu/submenu-renderer.js"
 	);
@@ -192,7 +192,9 @@ test("renderSubmenuContent renders headlines submenu and dispatches headline-sen
 		});
 
 		const siteBtn = container.children.find(
-			(c) => c.tagName === "BUTTON" && c.children.some((s) => s.textContent === "NewsSite"),
+			(c) =>
+				c.tagName === "BUTTON" &&
+				c.children.some((s) => s.textContent === "NewsSite"),
 		);
 		assert.ok(siteBtn);
 		siteBtn.click();
@@ -204,5 +206,114 @@ test("renderSubmenuContent renders headlines submenu and dispatches headline-sen
 		]);
 	} finally {
 		globalThis.document.createElement = origCreate;
+	}
+});
+
+test("context-menu.css preserves sidebar image aspect ratio (#327)", async () => {
+	const fs = await import("node:fs");
+	const css = fs.readFileSync("ui/css/context-menu.css", "utf8");
+	const match = css.match(/body\.has-sidebar\s+\.menu-sidebar\s*\{[^}]*\}/);
+	assert.ok(match, "body.has-sidebar .menu-sidebar rule should exist");
+	assert.ok(
+		match[0].includes("background-size: 100% auto"),
+		"sidebar background-size must preserve aspect ratio (100% auto, not 100% 100%)",
+	);
+	assert.ok(
+		!match[0].includes("background-size: 100% 100%"),
+		"sidebar background-size must not stretch vertically",
+	);
+});
+
+test("applyShellMenuTheme waits for sidebar preload before marking menu-theme-ready and supports center alignment (#327/#328)", async () => {
+	const { assetCache } = await import("../../../ui/ts/core/asset-cache.js");
+	const { applyShellMenuTheme } = await import(
+		"../../../ui/ts/ui/menu/submenu-theme.js"
+	);
+
+	const origPreload = assetCache.preload.bind(assetCache);
+	const origGet = assetCache.get.bind(assetCache);
+	const origSetProperty = document.documentElement.style.setProperty.bind(
+		document.documentElement.style,
+	);
+	const origGetPropertyValue =
+		document.documentElement.style.getPropertyValue?.bind(
+			document.documentElement.style,
+		);
+	const styleMap = new Map<string, string>();
+	document.documentElement.style.setProperty = (k: string, v: string) => {
+		styleMap.set(k, v);
+		origSetProperty(k, v);
+	};
+	document.documentElement.style.getPropertyValue = (k: string) =>
+		styleMap.get(k) ?? origGetPropertyValue?.(k) ?? "";
+
+	const origClassList = document.body.classList;
+	const classes = new Set<string>(["menu-theme-ready"]);
+	Object.defineProperty(document.body, "classList", {
+		value: {
+			add: (c: string) => classes.add(c),
+			remove: (c: string) => classes.delete(c),
+			toggle: (c: string, force?: boolean) => {
+				if (force === undefined) {
+					if (classes.has(c)) classes.delete(c);
+					else classes.add(c);
+				} else if (force) classes.add(c);
+				else classes.delete(c);
+			},
+			contains: (c: string) => classes.has(c),
+		},
+		configurable: true,
+	});
+
+	const preloadHolder: { fn: ((img: HTMLImageElement | null) => void) | null } =
+		{ fn: null };
+	assetCache.get = () => null;
+	assetCache.preload = () =>
+		new Promise<HTMLImageElement | null>((resolve) => {
+			preloadHolder.fn = resolve;
+		});
+
+	try {
+		const promise = applyShellMenuTheme(
+			{
+				name: "shell-b",
+				path: "C:/ghost/test/shell/b",
+				menu_theme: {
+					sidebar_bitmap: "menu_sidebar.png",
+					sidebar_alignment: "center",
+				},
+			},
+			null,
+			0,
+		);
+		assert.equal(
+			document.documentElement.style.getPropertyValue(
+				"--menu-sidebar-position",
+			),
+			"left center",
+		);
+		assert.equal(
+			classes.has("menu-theme-ready"),
+			false,
+			"menu-theme-ready must wait until preload finishes",
+		);
+		preloadHolder.fn?.({ naturalWidth: 36 } as HTMLImageElement);
+		await promise;
+		assert.equal(
+			document.documentElement.style.getPropertyValue("--menu-sidebar-width"),
+			"36px",
+		);
+		assert.equal(classes.has("menu-theme-ready"), true);
+	} finally {
+		assetCache.preload = origPreload;
+		assetCache.get = origGet;
+		document.documentElement.style.setProperty = origSetProperty;
+		if (origGetPropertyValue) {
+			document.documentElement.style.getPropertyValue = origGetPropertyValue;
+		}
+		Object.defineProperty(document.body, "classList", {
+			value: origClassList,
+			configurable: true,
+		});
 	}
 });

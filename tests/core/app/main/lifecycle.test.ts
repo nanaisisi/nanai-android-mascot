@@ -125,3 +125,66 @@ test("NanaiAndroidMascotApp.init awaits backend profile sync before autoLoadGhos
 		delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__;
 	}
 });
+
+test("NanaiAndroidMascotApp.closeApp waits for OnClose playback finish and supports repeated force exit (#317)", async () => {
+	setupMainDomGlobals();
+	const invoked: string[] = [];
+	(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ =
+		createTauriInternals(async (cmd: string) => {
+			invoked.push(cmd);
+			return null;
+		});
+
+	try {
+		// 1. Normal finish wait: waits until sakuraPlayer.isPlaying becomes false
+		const app = new NanaiAndroidMascotApp();
+		let onCloseReason: unknown = null;
+		app.hideMenu = () => {};
+		app.modalManager = { hide: () => {} } as unknown as typeof app.modalManager;
+		app.ghostController = {
+			stopSecondChangeTimer: () => {},
+			sendShioriEvent: async (_ev: string, refs?: unknown[]) => {
+				if (_ev === "OnClose") {
+					onCloseReason = refs?.[0];
+				}
+				app.sakuraPlayer.isPlaying = true;
+				setTimeout(() => {
+					app.sakuraPlayer.isPlaying = false;
+				}, 80);
+			},
+		} as unknown as typeof app.ghostController;
+		app.sakuraPlayer = {
+			isPlaying: false,
+		} as unknown as typeof app.sakuraPlayer;
+
+		await app.closeApp("menu");
+		assert.equal(onCloseReason, "menu");
+		assert.ok(invoked.includes("close_ghost"));
+
+		// 2. Repeated closeApp during wait triggers immediate force exit
+		invoked.length = 0;
+		const app2 = new NanaiAndroidMascotApp();
+		app2.hideMenu = () => {};
+		app2.modalManager = {
+			hide: () => {},
+		} as unknown as typeof app2.modalManager;
+		app2.ghostController = {
+			stopSecondChangeTimer: () => {},
+			sendShioriEvent: async () => {
+				app2.sakuraPlayer.isPlaying = true;
+			},
+		} as unknown as typeof app2.ghostController;
+		app2.sakuraPlayer = {
+			isPlaying: false,
+		} as unknown as typeof app2.sakuraPlayer;
+
+		const pendingClose = app2.closeApp("user");
+		await new Promise((r) => setTimeout(r, 20));
+		assert.equal(invoked.includes("close_ghost"), false);
+		await app2.closeApp("user");
+		await pendingClose;
+		assert.ok(invoked.includes("close_ghost"));
+	} finally {
+		delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__;
+	}
+});

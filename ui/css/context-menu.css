@@ -157,7 +157,7 @@ body:not(.subchar-mode) .subchar-only {
 body.has-sidebar .menu-sidebar {
 	display: block;
 	background-color: var(--menu-sidebar-bg, transparent);
-	background-size: 100% 100%;
+	background-size: 100% auto;
 	border-inline-end: none;
 	box-shadow: none;
 	width: var(--menu-sidebar-width, 28px);
@@ -196,7 +196,7 @@ body.subchar-mode .menu-sidebar-label {
 
 body.subchar-mode.has-sidebar .menu-sidebar {
 	overflow: hidden;
-	background-position: left bottom;
+	background-position: var(--menu-sidebar-position, left bottom);
 	background-size: 100% auto;
 }
 

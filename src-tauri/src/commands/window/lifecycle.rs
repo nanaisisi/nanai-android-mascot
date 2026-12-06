@@ -74,12 +74,31 @@ pub async fn show_modal_window(
         let app_handle = _app_handle;
         let should_skip_taskbar = skip_taskbar.unwrap_or(false);
         if let Some(win) = app_handle.get_webview_window("main") {
+            let logical_w = 640.0_f64;
+            let logical_h = 560.0_f64;
             let _ = win.set_size(tauri::Size::Logical(tauri::LogicalSize {
-                width: 640.0,
-                height: 560.0,
+                width: logical_w,
+                height: logical_h,
             }));
             let _ = win.set_skip_taskbar(should_skip_taskbar);
-            let _ = win.center();
+            let mut positioned = false;
+            if let Ok(Some(monitor)) = win.current_monitor().or_else(|_| win.primary_monitor()) {
+                let scale = monitor.scale_factor();
+                let wa = monitor.work_area();
+                let phys_w = (logical_w * scale).round() as i32;
+                let phys_h = (logical_h * scale).round() as i32;
+                let x = wa.position.x + ((wa.size.width as i32 - phys_w).max(0) / 2);
+                let y = wa.position.y + ((wa.size.height as i32 - phys_h).max(0) / 2);
+                if win
+                    .set_position(tauri::Position::Physical(tauri::PhysicalPosition { x, y }))
+                    .is_ok()
+                {
+                    positioned = true;
+                }
+            }
+            if !positioned {
+                let _ = win.center();
+            }
             let _ = win.unminimize();
             let _ = win.show();
             let _ = win.set_focus();

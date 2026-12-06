@@ -269,6 +269,20 @@ body.dark-mode .android-menu-separator {
 	max-width: min(94vw, 960px);
 }
 
+.modal.is-dragging {
+	user-select: none;
+	transition: none;
+}
+
+.modal h2,
+.modal .modal-header,
+.modal-drag-handle {
+	cursor: move;
+	user-select: none;
+	touch-action: none;
+	padding-inline-end: 2.5rem;
+}
+
 @keyframes modalFadeIn {
 	from {
 		opacity: 0;

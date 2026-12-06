@@ -158,6 +158,7 @@ export class NanaiAndroidMascotApp {
 	balloonThemeManager: BalloonThemeManager;
 	internalWindowManager: InternalWindowManager;
 	_isExiting?: boolean;
+	_forceExitFn?: (() => Promise<void>) | null;
 	_isBooted?: boolean;
 
 	constructor() {
@@ -350,11 +351,30 @@ export class NanaiAndroidMascotApp {
 		initUIEnvironment(this);
 	}
 
-	async closeApp() {
-		if (this._isExiting) return;
+	async closeApp(
+		reason: "user" | "system" | "menu" = "user",
+		timeoutMs = 10000,
+	) {
+		if (this._isExiting) {
+			if (this._forceExitFn) {
+				await this._forceExitFn();
+			}
+			return;
+		}
 		this._isExiting = true;
 
+		const clampedTimeoutMs = Math.min(30000, Math.max(5000, timeoutMs));
+		let exited = false;
+		let forceExitTimer: ReturnType<typeof setTimeout> | null = null;
+
 		const exit = async () => {
+			if (exited) return;
+			exited = true;
+			if (forceExitTimer !== null) {
+				clearTimeout(forceExitTimer);
+				forceExitTimer = null;
+			}
+			this._forceExitFn = null;
 			this.ghostController?.stopSecondChangeTimer?.();
 			if (isTauriAvailable()) {
 				try {
@@ -376,23 +396,27 @@ export class NanaiAndroidMascotApp {
 			globalThis.window?.close();
 		};
 
-		const forceExitTimer = setTimeout(exit, 2000);
+		this._forceExitFn = exit;
+		forceExitTimer = setTimeout(() => {
+			void exit();
+		}, clampedTimeoutMs);
 
 		try {
 			this.hideMenu?.();
 			this.modalManager?.hide?.();
 			try {
 				await Promise.race([
-					this.ghostController?.sendShioriEvent?.("OnClose"),
-					new Promise((resolve) => setTimeout(resolve, 1000)),
+					this.ghostController?.sendShioriEvent?.("OnClose", [reason]),
+					new Promise((resolve) => setTimeout(resolve, clampedTimeoutMs)),
 				]);
 			} catch (_e) {}
-			clearTimeout(forceExitTimer);
-			const exitDelay = this.sakuraPlayer?.isPlaying ? 1000 : 200;
-			setTimeout(exit, exitDelay);
+
+			while (!exited && this.sakuraPlayer?.isPlaying) {
+				await new Promise((resolve) => setTimeout(resolve, 50));
+			}
+			await exit();
 		} catch (_err) {
-			clearTimeout(forceExitTimer);
-			exit();
+			await exit();
 		}
 	}
 }

@@ -156,4 +156,12 @@ describe("Verification Suite (Phase B3/B4 & Bundled Ghost)", () => {
 		assert.ok(notify?.includes("ID: OnSecondChange"));
 		assert.ok(notify?.includes("Reference0: 0"));
 	});
+
+	it("B5: menu-modal.css defines consistent modal drag handle and dragging state (#316)", async () => {
+		const fs = await import("node:fs");
+		const css = fs.readFileSync("ui/css/menu-modal.css", "utf8");
+		assert.ok(css.includes(".modal.is-dragging"));
+		assert.ok(css.includes(".modal-drag-handle"));
+		assert.ok(css.includes("touch-action: none"));
+	});
 });

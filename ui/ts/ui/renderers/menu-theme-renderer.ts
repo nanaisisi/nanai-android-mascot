@@ -397,10 +397,12 @@ export const menuThemeRenderer = {
 				if (hasActiveSidebarImage && sideUrl) {
 					rootStyle.setProperty("--menu-sidebar-image", `url("${sideUrl}")`);
 					const sideAlign = String(mt.sidebar_alignment || "top").toLowerCase();
-					rootStyle.setProperty(
-						"--menu-sidebar-position",
-						sideAlign.includes("bottom") ? "left bottom" : "left top",
-					);
+					const sidePos = sideAlign.includes("bottom")
+						? "left bottom"
+						: sideAlign.includes("center")
+							? "left center"
+							: "left top";
+					rootStyle.setProperty("--menu-sidebar-position", sidePos);
 					document.body.classList.add("has-sidebar");
 					document.body.classList.remove("has-sidebar-custom");
 					const cachedImg = assetCache.get(sideUrl, cacheCategory);
@@ -431,7 +433,20 @@ export const menuThemeRenderer = {
 				}
 			};
 
-			// 即時適用
+			const needsPreload = Boolean(bgUrl || fgUrl || sideUrl);
+			const allCached =
+				(!bgUrl || Boolean(assetCache.get(bgUrl, cacheCategory))) &&
+				(!fgUrl || Boolean(assetCache.get(fgUrl, cacheCategory))) &&
+				(!sideUrl || Boolean(assetCache.get(sideUrl, cacheCategory)));
+
+			if (!needsPreload || allCached) {
+				applyStyles(false);
+				document.body.classList.add("menu-theme-ready");
+				return;
+			}
+
+			// 未キャッシュ画像がある場合は可視化確定前にプリロード（上限 1000ms でフォールバック確定）
+			document.body.classList.remove("menu-theme-ready");
 			applyStyles(false);
 
 			const resolveTauriBitmap = async (
@@ -462,8 +477,7 @@ export const menuThemeRenderer = {
 				}
 			};
 
-			// 事前ロード完了時に幅の再計算と確定適用
-			void (async () => {
+			const preloadAll = async () => {
 				if (isAndroidMobile() && isTauriAvailable()) {
 					const [bgData, fgData, sideData] = await Promise.all([
 						resolveTauriBitmap(mt.background_bitmap),
@@ -520,7 +534,19 @@ export const menuThemeRenderer = {
 					typeof Image !== "undefined" &&
 					(!sideImg || sideImg.naturalWidth <= 0);
 				applyStyles(sideLoadFailed);
-			})();
+				document.body.classList.add("menu-theme-ready");
+			};
+
+			const timeoutFallback = new Promise<void>((resolve) => {
+				setTimeout(() => {
+					if (seq === applyThemeSeq) {
+						document.body.classList.add("menu-theme-ready");
+					}
+					resolve();
+				}, 1000);
+			});
+
+			return Promise.race([preloadAll(), timeoutFallback]);
 		} else {
 			rootStyle.removeProperty("--balloon-bg");
 			rootStyle.removeProperty("--balloon-highlight-bg");

@@ -17,6 +17,7 @@ vi.mock("../../ui/ts/core/wasm/wasm-sakura.js", () => ({
 	stepSakuraPlayerWasm: vi.fn(() => null),
 }));
 
+import { applyMarkerChromaKey } from "../../ui/ts/core/actions/balloon-descript/assets.js";
 import { applyPositionProperties } from "../../ui/ts/core/actions/balloon-descript/layout/position.js";
 import { updateBalloonMarkerTextElement } from "../../ui/ts/ghost/balloon-marker-dom.js";
 import { SakuraScriptPlayer } from "../../ui/ts/ghost/sakura-script.js";
@@ -130,5 +131,62 @@ describe("SHIORI Marker header support", () => {
 		assert.equal(vars["--balloon-sstpmessage-x"], "28px");
 		assert.equal(vars["--balloon-sstpmessage-y"], "auto");
 		assert.equal(vars["--balloon-sstpmessage-yb"], "21px");
+	});
+
+	it("applyMarkerChromaKey keys out opaque top-left color and preserves existing alpha", async () => {
+		const origImage = globalThis.Image;
+		const origDoc = globalThis.document;
+
+		const runWithPixels = async (pixels: Uint8ClampedArray) => {
+			let putPixels: Uint8ClampedArray | null = null;
+			(globalThis as { Image?: unknown }).Image = class {
+				naturalWidth = 2;
+				naturalHeight = 1;
+				onload: (() => void) | null = null;
+				set src(_: string) {
+					queueMicrotask(() => this.onload?.());
+				}
+			};
+			(globalThis as { document?: unknown }).document = {
+				createElement() {
+					return {
+						width: 0,
+						height: 0,
+						getContext() {
+							return {
+								drawImage: vi.fn(),
+								getImageData: () => ({ data: pixels }),
+								putImageData: (imgData: { data: Uint8ClampedArray }) => {
+									putPixels = imgData.data;
+								},
+							};
+						},
+						toDataURL: () => "data:image/png;base64,KEYED",
+					};
+				},
+			};
+			const result = await applyMarkerChromaKey("data:image/png;base64,ORIG");
+			return { result, putPixels };
+		};
+
+		try {
+			// Opaque BMP/PNG: pixel 0 = (255,0,255,255) -> keyed to alpha 0; pixel 1 = (10,20,30,255) -> kept
+			const opaque = new Uint8ClampedArray([255, 0, 255, 255, 10, 20, 30, 255]);
+			const resOpaque = await runWithPixels(opaque);
+			assert.equal(resOpaque.result, "data:image/png;base64,KEYED");
+			assert.equal(resOpaque.putPixels?.[3], 0);
+			assert.equal(resOpaque.putPixels?.[7], 255);
+
+			// Transparent PNG / PNA-composited: pixel 0 has alpha < 255 -> preserved as-is
+			const alphaImg = new Uint8ClampedArray([
+				255, 0, 255, 128, 10, 20, 30, 255,
+			]);
+			const resAlpha = await runWithPixels(alphaImg);
+			assert.equal(resAlpha.result, "data:image/png;base64,ORIG");
+			assert.equal(resAlpha.putPixels, null);
+		} finally {
+			(globalThis as { Image?: unknown }).Image = origImage;
+			(globalThis as { document?: unknown }).document = origDoc;
+		}
 	});
 });

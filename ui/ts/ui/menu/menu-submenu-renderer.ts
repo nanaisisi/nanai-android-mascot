@@ -84,8 +84,12 @@ export class MenuSubmenuRenderer {
 		activeShell: MenuShellItem | string | null | undefined,
 		shioriResources?: Record<string, string> | null,
 		scope = 0,
-	) {
-		menuThemeRenderer.applyShellTheme(activeShell, shioriResources, scope);
+	): Promise<void> | undefined {
+		return menuThemeRenderer.applyShellTheme(
+			activeShell,
+			shioriResources,
+			scope,
+		);
 	}
 
 	applyCaptions(

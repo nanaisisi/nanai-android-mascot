@@ -74,3 +74,20 @@ npm test
 ```powershell
 gh issue list --state open --limit 100 --json number,title,labels
 ```
+
+## 6. Verification Log (2026-12-06)
+
+- **Phase 1 Baseline**:
+  - `gh issue list --state open`: 27 件確認（`spec.md` と完全一致）
+  - `npm run verify:spec`: PASS（List Files: 265, Corrupted Table Rows: 0, Broken `.md` Links: 0, Unlisted Leaf Specs: 0, Missing Impl Paths: 0）
+  - `npm run typecheck`: PASS
+  - `cargo check --tests --manifest-path src-tauri/Cargo.toml`: PASS
+- **US1 Automated Suites (`T008`–`T013`)**:
+  - `tests/surface/surface-collision-detection.test.ts` (`#248`): 11/11 passed
+  - `tests/ui/modal/modal-dialog/inputs-hardening.test.ts` (`#285`): 11/11 passed
+  - `tests/ui/modal/calendar-modal.test.ts` (`#296`): 4/4 passed
+  - `tests/ui/menu/bind-menu.test.ts` (`#322`): 2/2 passed
+  - `tests/balloon/balloon-events.test.ts` + `tests/balloon/balloon-window/gesture.test.ts` (`#326`): 3/3 + 5/5 passed
+  - Total: **6 test files passed, 36/36 tests passed**
+- **Android Guard (`T014`)**:
+  - `#321` は Android 実機リリースビルドでの確認完了まで `android_device_pending` として OPEN 維持。

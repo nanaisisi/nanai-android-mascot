@@ -103,6 +103,46 @@ function resolveBalloonAssetUrl(fullPath: string): string {
 		: fullPath;
 }
 
+export function applyMarkerChromaKey(dataUrl: string): Promise<string> {
+	return new Promise((resolve) => {
+		if (typeof Image === "undefined" || typeof document === "undefined") {
+			resolve(dataUrl);
+			return;
+		}
+		const img = new Image();
+		img.onerror = () => resolve(dataUrl);
+		img.onload = () => {
+			try {
+				const w = img.naturalWidth || img.width;
+				const h = img.naturalHeight || img.height;
+				if (!w || !h) return resolve(dataUrl);
+				const canvas = document.createElement("canvas");
+				canvas.width = w;
+				canvas.height = h;
+				const ctx = canvas.getContext("2d", { willReadFrequently: true });
+				if (!ctx) return resolve(dataUrl);
+				ctx.drawImage(img, 0, 0);
+				const imgData = ctx.getImageData(0, 0, w, h);
+				const d = imgData.data;
+				for (let i = 3; i < d.length; i += 4) {
+					if (d[i] < 255) return resolve(dataUrl);
+				}
+				const [kr, kg, kb] = [d[0], d[1], d[2]];
+				for (let i = 0; i < d.length; i += 4) {
+					if (d[i] === kr && d[i + 1] === kg && d[i + 2] === kb) {
+						d[i + 3] = 0;
+					}
+				}
+				ctx.putImageData(imgData, 0, 0);
+				resolve(canvas.toDataURL("image/png"));
+			} catch {
+				resolve(dataUrl);
+			}
+		};
+		img.src = dataUrl;
+	});
+}
+
 export function applyAssetProperties(
 	root: HTMLElement,
 	props: Record<string, string>,
@@ -174,33 +214,58 @@ export function applyAssetProperties(
 		img.src = cleanUrl;
 	};
 
+	// 透過情報を持たない画像 (BMP / 不透明 PNG) は、UKADOC 規定どおり左上 (0,0) の
+	// ピクセルと同色の画素を透過扱いにする。アルファを持つ画像はそのまま使う。
+	const applyTopLeftKey = (dataUrl: string): Promise<string> =>
+		applyMarkerChromaKey(dataUrl);
+
 	const setFallbackAsset = (
 		theme: string,
 		file: string,
 		cssVarName: string,
+		applyChromaKey = false,
 	) => {
 		const url = resolveBalloonAssetUrl(`assets/balloon/${theme}/${file}`);
+		if (applyChromaKey) {
+			void applyTopLeftKey(url).then((keyed) => {
+				preloadBalloonAsset(keyed);
+				root.style.setProperty(cssVarName, `url("${keyed}")`);
+			});
+			return;
+		}
 		preloadBalloonAsset(url);
 		root.style.setProperty(cssVarName, `url("${url}")`);
 	};
 
-	const setBalloonImage = (propName: string, cssVarName: string) => {
+	const setBalloonImage = (
+		propName: string,
+		cssVarName: string,
+		options?: { applyChromaKey?: boolean },
+	) => {
 		const filename = p[propName];
+		const applyChromaKey = Boolean(options?.applyChromaKey);
 		if (filename) {
 			const themeName = (instance?.currentBalloonTheme as string) || "default";
 			if (typeof invoke === "function") {
 				void invoke("load_balloon_image", { name: themeName, file: filename })
 					.then((dataUrl) => {
 						if (dataUrl) {
-							preloadBalloonAsset(dataUrl as string);
-							root.style.setProperty(cssVarName, `url("${dataUrl}")`);
+							if (applyChromaKey) {
+								void applyTopLeftKey(dataUrl as string).then((keyed) => {
+									preloadBalloonAsset(keyed);
+									root.style.setProperty(cssVarName, `url("${keyed}")`);
+								});
+							} else {
+								preloadBalloonAsset(dataUrl as string);
+								root.style.setProperty(cssVarName, `url("${dataUrl}")`);
+							}
 						}
 					})
 					.catch(() => {
-						setFallbackAsset(themeName, filename, cssVarName);
+						setFallbackAsset(themeName, filename, cssVarName, applyChromaKey);
 					});
 			} else {
-				setFallbackAsset(themeName, filename, cssVarName);
+				setFallbackAsset(themeName, filename, cssVarName, applyChromaKey);
 			}
 		}
 	};
@@ -276,7 +341,9 @@ export function applyAssetProperties(
 	setBalloonImage("arrow.filename", "--balloon-arrow-image");
 	// [clickwaitmarker.filename,ファイル名]:
 	if (p["clickwaitmarker.filename"]) {
-		setBalloonImage("clickwaitmarker.filename", "--balloon-clickwait-image");
+		setBalloonImage("clickwaitmarker.filename", "--balloon-clickwait-image", {
+			applyChromaKey: true,
+		});
 	} else if (typeof invoke === "function") {
 		void invoke("load_balloon_ui_asset", {
 			name: themeName,
@@ -285,11 +352,13 @@ export function applyAssetProperties(
 		})
 			.then((dataUrl) => {
 				if (dataUrl) {
-					preloadBalloonAsset(dataUrl as string);
-					root.style.setProperty(
-						"--balloon-clickwait-image",
-						`url("${dataUrl}")`,
-					);
+					void applyTopLeftKey(dataUrl as string).then((keyed) => {
+						preloadBalloonAsset(keyed);
+						root.style.setProperty(
+							"--balloon-clickwait-image",
+							`url("${keyed}")`,
+						);
+					});
 				}
 			})
 			.catch(() => {});
@@ -326,45 +395,6 @@ export function applyAssetProperties(
 				? `markerp${scopeId}def.png`
 				: "markers.png";
 
-	// 透過情報を持たない画像 (BMP / 不透明 PNG) は、UKADOC 規定どおり左上 (0,0) の
-	// ピクセルと同色の画素を透過扱いにする。アルファを持つ画像はそのまま使う。
-	const applyTopLeftKey = (dataUrl: string): Promise<string> =>
-		new Promise((resolve) => {
-			if (typeof Image === "undefined" || typeof document === "undefined") {
-				resolve(dataUrl);
-				return;
-			}
-			const img = new Image();
-			img.onerror = () => resolve(dataUrl);
-			img.onload = () => {
-				try {
-					const w = img.naturalWidth || img.width;
-					const h = img.naturalHeight || img.height;
-					if (!w || !h) return resolve(dataUrl);
-					const canvas = document.createElement("canvas");
-					canvas.width = w;
-					canvas.height = h;
-					const ctx = canvas.getContext("2d", { willReadFrequently: true });
-					if (!ctx) return resolve(dataUrl);
-					ctx.drawImage(img, 0, 0);
-					const imgData = ctx.getImageData(0, 0, w, h);
-					const d = imgData.data;
-					for (let i = 3; i < d.length; i += 4) {
-						if (d[i] < 255) return resolve(dataUrl);
-					}
-					const [kr, kg, kb] = [d[0], d[1], d[2]];
-					for (let i = 0; i < d.length; i += 4) {
-						if (d[i] === kr && d[i + 1] === kg && d[i + 2] === kb) d[i + 3] = 0;
-					}
-					ctx.putImageData(imgData, 0, 0);
-					resolve(canvas.toDataURL("image/png"));
-				} catch {
-					resolve(dataUrl);
-				}
-			};
-			img.src = dataUrl;
-		});
-
 	const resolveAssetChain = (candidates: string[], cssVar: string) => {
 		const uniqueCandidates = [...new Set(candidates.filter(Boolean))];
 		const tryNext = (index: number) => {
@@ -386,7 +416,7 @@ export function applyAssetProperties(
 						tryNext(index + 1);
 					});
 			} else {
-				setFallbackAsset(themeName, file, cssVar);
+				setFallbackAsset(themeName, file, cssVar, true);
 			}
 		};
 		tryNext(0);
@@ -399,7 +429,9 @@ export function applyAssetProperties(
 
 	// [onlinemarker.filename,ファイル名] または UKADOC 標準オンラインマーカー (`online0.png`, `online00.png`, `online.png`):
 	if (p["onlinemarker.filename"]) {
-		setBalloonImage("onlinemarker.filename", "--balloon-online-image");
+		setBalloonImage("onlinemarker.filename", "--balloon-online-image", {
+			applyChromaKey: true,
+		});
 	} else {
 		resolveAssetChain(
 			["online0.png", "online00.png", "online.png"],

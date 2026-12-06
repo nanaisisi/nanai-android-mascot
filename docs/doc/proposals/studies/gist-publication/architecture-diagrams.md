@@ -186,11 +186,6 @@ flowchart TB
 ・Nanai Android Mascot
 (Tauri 2 / WebView / Rust)"]
     end
-
-    NOTE["注: 本作は 1次開発期 (2025年春-夏) と 2次開発期 (2026年10月-) の差も大きく、
-各ベースウェアとの時期感・前後関係 (先達/並行 等) は概算のため実際と異なる場合があります"]
-
-    SAME -.- NOTE
 ```
 
 ---

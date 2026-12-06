@@ -113,7 +113,65 @@ pub fn load_balloon_image(
     };
 
     println!("✅ [Balloon] load_balloon_image 成功: path={:?}", path);
-    Ok(encode_image_data_url(&path))
+    if is_balloon_marker_or_ui_image(&path) {
+        Ok(encode_image_data_url_with_corner_chromakey(&path))
+    } else {
+        Ok(encode_image_data_url(&path))
+    }
+}
+
+fn is_balloon_marker_or_ui_image(path: &Path) -> bool {
+    let Some(stem) = path
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .map(|s| s.to_ascii_lowercase())
+    else {
+        return false;
+    };
+    stem.starts_with("marker")
+        || stem.starts_with("sstp")
+        || stem.starts_with("online")
+        || stem.starts_with("clickwait")
+        || stem.starts_with("arrow")
+        || stem.starts_with("ok_button")
+        || stem.starts_with("cancel_button")
+        || stem.starts_with("mode_button")
+}
+
+pub fn encode_image_data_url_with_corner_chromakey(path: &Path) -> Option<String> {
+    if find_sibling_pna(path).is_some() {
+        return encode_image_data_url(path);
+    }
+    let ext = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|s| s.to_ascii_lowercase());
+    if !matches!(ext.as_deref(), Some("png" | "bmp")) {
+        return encode_image_data_url(path);
+    }
+
+    let rgba = image::open(path).ok()?.to_rgba8();
+    let (w, h) = rgba.dimensions();
+    if w == 0 || h == 0 {
+        return encode_image_data_url(path);
+    }
+    let raw = rgba.into_raw();
+    if raw.chunks_exact(4).any(|px| px[3] < 255) {
+        return encode_image_data_url(path);
+    }
+
+    let mut fb = nam_surface::SurfaceFrameBuffer::from_rgba(w, h, raw).ok()?;
+    fb.apply_corner_chromakey();
+    let keyed_img = image::RgbaImage::from_raw(w, h, fb.data().to_vec())?;
+    let mut out = Vec::new();
+    let mut cursor = std::io::Cursor::new(&mut out);
+    image::DynamicImage::ImageRgba8(keyed_img)
+        .write_to(&mut cursor, image::ImageFormat::Png)
+        .ok()?;
+    Some(format!(
+        "data:image/png;base64,{}",
+        base64::engine::general_purpose::STANDARD.encode(out)
+    ))
 }
 
 pub fn find_sibling_pna(path: &Path) -> Option<PathBuf> {
@@ -204,7 +262,7 @@ pub fn load_balloon_ui_asset(
     let Some(path) = resolve_balloon_ui_asset(&dir, &stem, scope_id) else {
         return Ok(None);
     };
-    Ok(encode_image_data_url(&path))
+    Ok(encode_image_data_url_with_corner_chromakey(&path))
 }
 
 pub fn resolve_balloon_ui_asset(dir: &Path, stem: &str, scope_id: i32) -> Option<PathBuf> {

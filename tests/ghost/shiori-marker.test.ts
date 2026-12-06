@@ -177,13 +177,22 @@ describe("SHIORI Marker header support", () => {
 			assert.equal(resOpaque.putPixels?.[3], 0);
 			assert.equal(resOpaque.putPixels?.[7], 255);
 
-			// Transparent PNG / PNA-composited: pixel 0 has alpha < 255 -> preserved as-is
+			// Transparent PNG / PNA-composited: pixel 0 has alpha < 255 -> preserved without keying
 			const alphaImg = new Uint8ClampedArray([
 				255, 0, 255, 128, 10, 20, 30, 255,
 			]);
 			const resAlpha = await runWithPixels(alphaImg);
-			assert.equal(resAlpha.result, "data:image/png;base64,ORIG");
-			assert.equal(resAlpha.putPixels, null);
+			assert.equal(resAlpha.putPixels?.[3], 128);
+			assert.equal(resAlpha.putPixels?.[7], 255);
+
+			// Pure-green tolerance: top-left (0,255,0) keys out near-green (15,240,15)
+			const greenImg = new Uint8ClampedArray([
+				0, 255, 0, 255, 15, 240, 15, 255, 100, 100, 100, 255,
+			]);
+			const resGreen = await runWithPixels(greenImg);
+			assert.equal(resGreen.putPixels?.[3], 0);
+			assert.equal(resGreen.putPixels?.[7], 0);
+			assert.equal(resGreen.putPixels?.[11], 255);
 		} finally {
 			(globalThis as { Image?: unknown }).Image = origImage;
 			(globalThis as { document?: unknown }).document = origDoc;

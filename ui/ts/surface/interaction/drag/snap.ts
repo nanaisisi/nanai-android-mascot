@@ -334,6 +334,7 @@ export function resolveOtherCharacterSnapRect(
 export function computeOpaqueImageBounds(
 	img: HTMLImageElement | null,
 	physicalScale: number,
+	useRenderedRect = false,
 ): CharacterSnapBounds | null {
 	const imgW = img ? img.naturalWidth || img.width : 0;
 	const imgH = img ? img.naturalHeight || img.height : 0;
@@ -370,11 +371,24 @@ export function computeOpaqueImageBounds(
 			}
 		}
 		if (maxX >= minX && maxY >= minY) {
+			const rect =
+				useRenderedRect && typeof img.getBoundingClientRect === "function"
+					? img.getBoundingClientRect()
+					: null;
+			const hasLayout = Boolean(rect && rect.width > 0 && rect.height > 0);
+			const scaleX =
+				hasLayout && rect ? (rect.width / imgW) * physicalScale : physicalScale;
+			const scaleY =
+				hasLayout && rect
+					? (rect.height / imgH) * physicalScale
+					: physicalScale;
+			const baseOffsetX = hasLayout && rect ? rect.left * physicalScale : 0;
+			const baseOffsetY = hasLayout && rect ? rect.top * physicalScale : 0;
 			return {
-				x: Math.round(minX * physicalScale),
-				y: Math.round(minY * physicalScale),
-				width: Math.round((maxX - minX + 1) * physicalScale),
-				height: Math.round((maxY - minY + 1) * physicalScale),
+				x: Math.round(baseOffsetX + minX * scaleX),
+				y: Math.round(baseOffsetY + minY * scaleY),
+				width: Math.round((maxX - minX + 1) * scaleX),
+				height: Math.round((maxY - minY + 1) * scaleY),
 			};
 		}
 	} catch {}

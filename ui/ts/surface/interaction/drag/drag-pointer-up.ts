@@ -428,9 +428,19 @@ async function snapMainWindowOnDragEnd(
 				if (r) otherWindows.push(r);
 			}
 		}
+		const imgEl =
+			target.tagName === "IMG"
+				? (target as HTMLImageElement)
+				: (target.querySelector("img") ??
+					(typeof document !== "undefined"
+						? (document.querySelector(
+								"#ghost-img, .ghost-container img",
+							) as HTMLImageElement | null)
+						: null));
 		const charBounds = computeOpaqueImageBounds(
-			target.querySelector("img"),
+			imgEl,
 			workArea.scaleFactor,
+			true,
 		);
 		saveCharacterBoundsForSnap(currentWin.label, charBounds);
 		const snapThreshold = Math.max(1, Math.round(12 * workArea.scaleFactor));

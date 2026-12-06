@@ -398,26 +398,55 @@ export function applyAssetProperties(
 	}
 
 	if (typeof invoke === "function") {
-		const uiButtonAssets: ReadonlyArray<readonly [string, string]> = [
-			["ok_button", "--balloon-ok-button-image"],
-			["cancel_button", "--balloon-cancel-button-image"],
-			["mode_button", "--balloon-mode-button-image"],
+		const uiButtonAssets: ReadonlyArray<{
+			stems: readonly string[];
+			prefix: string;
+		}> = [
+			{ stems: ["ok_button", "ok_up"], prefix: "--balloon-ok-button" },
+			{
+				stems: ["cancel_button", "cancel_up"],
+				prefix: "--balloon-cancel-button",
+			},
+			{ stems: ["mode_button", "mode_up"], prefix: "--balloon-mode-button" },
 		];
-		for (const [stem, cssVar] of uiButtonAssets) {
-			void invoke("load_balloon_ui_asset", {
-				name: themeName,
-				stem,
-				scopeId,
-			})
-				.then((dataUrl) => {
-					if (dataUrl) {
-						void applyTopLeftKey(dataUrl as string).then((keyed) => {
-							preloadBalloonAsset(keyed);
-							root.style.setProperty(cssVar, `url("${keyed}")`);
-						});
+		const resolveButtonAsset = async (
+			stems: readonly string[],
+			prefix: string,
+		) => {
+			for (const stem of stems) {
+				try {
+					const dataUrl = await invoke<string | null>("load_balloon_ui_asset", {
+						name: themeName,
+						stem,
+						scopeId,
+					});
+					if (!dataUrl) continue;
+					const keyed = await applyTopLeftKey(dataUrl);
+					preloadBalloonAsset(keyed);
+					root.style.setProperty(`${prefix}-image`, `url("${keyed}")`);
+					root.style.setProperty(`${prefix}-text-color`, "transparent");
+					if (typeof Image !== "undefined") {
+						const dimImg = new Image();
+						dimImg.onload = () => {
+							const w = dimImg.naturalWidth || dimImg.width;
+							const h = dimImg.naturalHeight || dimImg.height;
+							if (w > 0 && h > 0) {
+								root.style.setProperty(`${prefix}-width`, `${w}px`);
+								root.style.setProperty(`${prefix}-height`, `${h}px`);
+							}
+						};
+						dimImg.src = keyed;
 					}
-				})
-				.catch(() => {});
+					return;
+				} catch {}
+			}
+			root.style.removeProperty?.(`${prefix}-image`);
+			root.style.removeProperty?.(`${prefix}-width`);
+			root.style.removeProperty?.(`${prefix}-height`);
+			root.style.removeProperty?.(`${prefix}-text-color`);
+		};
+		for (const { stems, prefix } of uiButtonAssets) {
+			void resolveButtonAsset(stems, prefix);
 		}
 	}
 

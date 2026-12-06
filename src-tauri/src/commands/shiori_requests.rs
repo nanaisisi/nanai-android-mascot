@@ -4,6 +4,7 @@ use crate::common::state::AppState;
 use crate::ui_adapter::shiori::{
     ShioriRequest, ShioriResponse, build_standard_capability_references,
 };
+use tauri::Manager;
 
 #[derive(PartialEq, PartialOrd, Clone, Copy)]
 enum LogLevel {
@@ -26,9 +27,10 @@ fn log_level() -> LogLevel {
 
 /// エンジンへのリクエスト委譲（main / 個別ゴースト共通）
 pub(super) fn dispatch_request(
-    state: &tauri::State<'_, AppState>,
+    state: &AppState,
     request: &str,
     ghost_id: &str,
+    try_lock_only: bool,
 ) -> Result<String, String> {
     if !ghost_id.is_empty() && ghost_id != "main" {
         {
@@ -42,7 +44,16 @@ pub(super) fn dispatch_request(
             return Err("Ghost engine not found".to_string());
         }
     }
-    let engine_lock = state.shiori_engine.lock();
+    let engine_lock = if try_lock_only {
+        match state.shiori_engine.try_lock() {
+            Some(guard) => guard,
+            None => {
+                return Ok("SHIORI/3.0 204 No Content\r\nCharset: UTF-8\r\n\r\n".to_string());
+            }
+        }
+    } else {
+        state.shiori_engine.lock()
+    };
     if let Some(ref engine) = *engine_lock {
         engine.request(request)
     } else {
@@ -50,10 +61,24 @@ pub(super) fn dispatch_request(
     }
 }
 
+pub(super) async fn dispatch_request_blocking(
+    app_handle: tauri::AppHandle,
+    request: String,
+    ghost_id: String,
+    try_lock_only: bool,
+) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app_handle.state::<AppState>();
+        dispatch_request(&state, &request, &ghost_id, try_lock_only)
+    })
+    .await
+    .map_err(|e| format!("SHIORI task join error: {e}"))?
+}
+
 /// SHIORIにリクエストを送信（SHIORI/3.0 プロトコル準拠）
 #[tauri::command]
 pub(crate) async fn send_shiori_request(
-    state: tauri::State<'_, AppState>,
+    app_handle: tauri::AppHandle,
     request: String,
     ghost_id: Option<String>,
 ) -> Result<String, String> {
@@ -61,6 +86,7 @@ pub(crate) async fn send_shiori_request(
 
     let level = log_level();
     let noisy = request.contains("ID: OnSecondChange");
+    let try_lock_only = noisy || request.contains("ID: OnMouseMove");
     if level >= LogLevel::Trace && !noisy {
         println!(
             "📤 [Rust] SHIORI request (ghost: {}):\n{}",
@@ -69,7 +95,7 @@ pub(crate) async fn send_shiori_request(
         );
     }
 
-    let result = dispatch_request(&state, &request, &gid);
+    let result = dispatch_request_blocking(app_handle, request, gid.clone(), try_lock_only).await;
 
     match &result {
         Ok(res) => {
@@ -117,7 +143,7 @@ impl SendShioriEventParams {
 /// SHIORIにイベントを送信（簡易版・パラメータ指定対応）
 #[tauri::command]
 pub(crate) async fn send_shiori_event(
-    state: tauri::State<'_, AppState>,
+    app_handle: tauri::AppHandle,
     params: SendShioriEventParams,
 ) -> Result<String, String> {
     let mut req = ShioriRequest::get(
@@ -126,7 +152,7 @@ pub(crate) async fn send_shiori_event(
     );
     req = req.with_sender("NanaiMascot");
     send_shiori_request(
-        state,
+        app_handle,
         req.build(),
         params.ghost_id().map(ToString::to_string),
     )
@@ -151,7 +177,7 @@ impl SendShioriNotifyParams {
 /// SHIORIへ NOTIFY コマンドで情報を通知（UKADOC notify イベント群）
 #[tauri::command]
 pub(crate) async fn send_shiori_notify(
-    state: tauri::State<'_, AppState>,
+    app_handle: tauri::AppHandle,
     event: String,
     references: Option<Vec<String>>,
     #[allow(non_snake_case)] ghostId: Option<String>,
@@ -164,26 +190,26 @@ pub(crate) async fn send_shiori_notify(
     }
     let mut req = ShioriRequest::notify(&event, &refs);
     req = req.with_sender("NanaiMascot");
-    send_shiori_request(state, req.build(), gid).await
+    send_shiori_request(app_handle, req.build(), gid).await
 }
 
 /// SHIORI へ UKADOC 準拠の capability Notify イベントを送信
 #[allow(dead_code)]
 #[tauri::command]
 pub(super) async fn send_shiori_capability(
-    state: tauri::State<'_, AppState>,
+    app_handle: tauri::AppHandle,
     ghost_id: Option<String>,
 ) -> Result<String, String> {
     let refs = build_standard_capability_references();
     let mut req = ShioriRequest::capability(&refs);
     req = req.with_sender("NanaiMascot");
-    send_shiori_request(state, req.build(), ghost_id).await
+    send_shiori_request(app_handle, req.build(), ghost_id).await
 }
 
 /// SHIORI イベントを送信し、解析済み `ShioriResponse` オブジェクトで返す
 #[tauri::command]
 pub(crate) async fn send_shiori_event_typed(
-    state: tauri::State<'_, AppState>,
+    app_handle: tauri::AppHandle,
     event: String,
     references: Option<Vec<String>>,
     ghost_name: Option<String>,
@@ -197,13 +223,14 @@ pub(crate) async fn send_shiori_event_typed(
     req = req.with_sender("NanaiMascot");
 
     let text = req.build();
-    if event != "OnSecondChange" && event != "OnMouseMove" {
+    let try_lock_only = event == "OnSecondChange" || event == "OnMouseMove";
+    if !try_lock_only {
         println!(
             "🔍 [Rust] dispatch_request for event '{}' with gid '{}'",
             event, gid
         );
     }
-    let raw = dispatch_request(&state, &text, &gid)?;
+    let raw = dispatch_request_blocking(app_handle, text, gid, try_lock_only).await?;
     let parsed = ShioriResponse::parse(&raw)?;
     let is_no_content = parsed.value().unwrap_or("").is_empty();
     if event != "OnSecondChange" && !(event == "OnMouseMove" && is_no_content) {

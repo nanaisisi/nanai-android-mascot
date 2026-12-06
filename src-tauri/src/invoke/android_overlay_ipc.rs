@@ -308,13 +308,20 @@ pub(crate) async fn dispatch_overlay_command(
             let request: String = parse_arg(&args, "request")?;
             let ghost_id: Option<String> =
                 parse_opt_arg(&args, "ghostId").or_else(|| parse_opt_arg(&args, "ghost_id"));
-            to_json(commands::shiori_requests::send_shiori_request(state, request, ghost_id).await)
+            to_json(
+                commands::shiori_requests::send_shiori_request(
+                    app_handle.clone(),
+                    request,
+                    ghost_id,
+                )
+                .await,
+            )
         }
         "send_shiori_event" => {
             let params: commands::shiori_requests::SendShioriEventParams =
                 serde_json::from_value(args.get("params").cloned().unwrap_or_else(|| args.clone()))
                     .map_err(|e| format!("invalid send_shiori_event params: {}", e))?;
-            to_json(commands::shiori_requests::send_shiori_event(state, params).await)
+            to_json(commands::shiori_requests::send_shiori_event(app_handle.clone(), params).await)
         }
         "send_shiori_event_typed" => {
             let event: String = parse_arg(&args, "event")?;
@@ -325,7 +332,11 @@ pub(crate) async fn dispatch_overlay_command(
                 parse_opt_arg(&args, "ghostId").or_else(|| parse_opt_arg(&args, "ghost_id"));
             to_json(
                 commands::shiori_requests::send_shiori_event_typed(
-                    state, event, references, ghost_name, ghost_id,
+                    app_handle.clone(),
+                    event,
+                    references,
+                    ghost_name,
+                    ghost_id,
                 )
                 .await,
             )
@@ -337,7 +348,11 @@ pub(crate) async fn dispatch_overlay_command(
             let (event, references, ghost_id) = params.into_parts();
             to_json(
                 commands::shiori_requests::send_shiori_notify(
-                    state, event, references, None, ghost_id,
+                    app_handle.clone(),
+                    event,
+                    references,
+                    None,
+                    ghost_id,
                 )
                 .await,
             )
@@ -346,7 +361,10 @@ pub(crate) async fn dispatch_overlay_command(
             let script: String = parse_arg(&args, "script")?;
             let ghost_id: Option<String> =
                 parse_opt_arg(&args, "ghostId").or_else(|| parse_opt_arg(&args, "ghost_id"));
-            to_json(commands::shiori_events::send_on_translate(state, script, ghost_id).await)
+            to_json(
+                commands::shiori_events::send_on_translate(app_handle.clone(), script, ghost_id)
+                    .await,
+            )
         }
         "on_mouse_click" => to_json(commands::shiori_events::on_mouse_click().await),
         "on_second_change" => to_json(commands::shiori_events::on_second_change().await),

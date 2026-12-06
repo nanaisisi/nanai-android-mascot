@@ -187,6 +187,9 @@ html[data-overlay="1"] .balloon-window-container {
 .balloon-inputbox-form {
 	flex-wrap: wrap;
 	align-items: center;
+	background-image: var(--balloon-inputbox-bg-image, none);
+	background-repeat: no-repeat;
+	background-size: 100% 100%;
 }
 
 .balloon-input {
@@ -393,12 +396,15 @@ html[data-overlay="1"] .balloon-window-container {
 	margin: 0 2px;
 }
 
-/* バルーンボタン画像 (ok_button, cancel_button, mode_button) */
+/* バルーンボタン画像 (ok_button / ok_up, cancel_button / cancel_up, mode_button) */
 .balloon-ok-btn {
 	background-image: var(--balloon-ok-button-image, none);
 	background-repeat: no-repeat;
 	background-position: center;
 	background-size: contain;
+	min-width: var(--balloon-ok-button-width, auto);
+	min-height: var(--balloon-ok-button-height, auto);
+	color: var(--balloon-ok-button-text-color, inherit);
 }
 
 .balloon-cancel-btn {
@@ -406,6 +412,9 @@ html[data-overlay="1"] .balloon-window-container {
 	background-repeat: no-repeat;
 	background-position: center;
 	background-size: contain;
+	min-width: var(--balloon-cancel-button-width, auto);
+	min-height: var(--balloon-cancel-button-height, auto);
+	color: var(--balloon-cancel-button-text-color, inherit);
 }
 
 .balloon-mode-btn {
@@ -413,6 +422,9 @@ html[data-overlay="1"] .balloon-window-container {
 	background-repeat: no-repeat;
 	background-position: center;
 	background-size: contain;
+	min-width: var(--balloon-mode-button-width, auto);
+	min-height: var(--balloon-mode-button-height, auto);
+	color: var(--balloon-mode-button-text-color, inherit);
 }
 
 /* SSTPマーカー (sstpmarker.filename) */
@@ -445,12 +457,15 @@ html[data-overlay="1"] .balloon-window-container {
 	z-index: 95;
 }
 
-/* バルーンボタン画像 (ok_button, cancel_button, mode_button) */
+/* バルーンボタン画像 (ok_button / ok_up, cancel_button / cancel_up, mode_button) */
 .balloon-ok-btn {
 	background-image: var(--balloon-ok-button-image, none);
 	background-repeat: no-repeat;
 	background-position: center;
 	background-size: contain;
+	min-width: var(--balloon-ok-button-width, auto);
+	min-height: var(--balloon-ok-button-height, auto);
+	color: var(--balloon-ok-button-text-color, inherit);
 }
 
 .balloon-cancel-btn {
@@ -458,6 +473,9 @@ html[data-overlay="1"] .balloon-window-container {
 	background-repeat: no-repeat;
 	background-position: center;
 	background-size: contain;
+	min-width: var(--balloon-cancel-button-width, auto);
+	min-height: var(--balloon-cancel-button-height, auto);
+	color: var(--balloon-cancel-button-text-color, inherit);
 }
 
 .balloon-mode-btn {
@@ -465,6 +483,9 @@ html[data-overlay="1"] .balloon-window-container {
 	background-repeat: no-repeat;
 	background-position: center;
 	background-size: contain;
+	min-width: var(--balloon-mode-button-width, auto);
+	min-height: var(--balloon-mode-button-height, auto);
+	color: var(--balloon-mode-button-text-color, inherit);
 }
 
 /* コミュニケートボックス (communicatebox.*) */

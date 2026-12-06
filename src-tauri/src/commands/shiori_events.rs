@@ -1,7 +1,6 @@
 //! 特殊イベント (MouseClick, SecondChange, OnTranslate, GhostCall) コマンド
 
-use super::shiori_requests::dispatch_request;
-use crate::common::state::AppState;
+use super::shiori_requests::dispatch_request_blocking;
 use crate::ui_adapter::shiori::{ShioriRequest, ShioriResponse};
 
 /// マウスクリックイベントを送信（簡易版）
@@ -22,7 +21,7 @@ pub(crate) async fn on_second_change() -> Result<String, String> {
 /// SHIORI へ OnTranslate イベントを送信し、ゴースト側で翻訳されたさくらスクリプトを取得する (UKADOC 規格準拠)
 #[tauri::command]
 pub(crate) async fn send_on_translate(
-    state: tauri::State<'_, AppState>,
+    app_handle: tauri::AppHandle,
     script: String,
     ghost_id: Option<String>,
 ) -> Result<String, String> {
@@ -30,7 +29,7 @@ pub(crate) async fn send_on_translate(
     req = req.with_sender("NanaiMascot");
     let gid = ghost_id.unwrap_or_else(|| "main".to_string());
 
-    match dispatch_request(&state, &req.build(), &gid) {
+    match dispatch_request_blocking(app_handle, req.build(), gid, false).await {
         Ok(raw) => {
             let parsed = ShioriResponse::parse(&raw);
             if let Ok(res) = parsed
@@ -80,11 +79,11 @@ impl SendGhostCallEventParams {
 /// ゴースト間呼び出し/切り替え関連のイベントを送信する (UKADOC 規格準拠)
 #[tauri::command]
 pub(crate) async fn send_ghost_call_event(
-    state: tauri::State<'_, AppState>,
+    app_handle: tauri::AppHandle,
     params: SendGhostCallEventParams,
 ) -> Result<String, String> {
     let mut req = ShioriRequest::get(params.event(), &[params.target_ghost_name().to_string()]);
     req = req.with_sender("NanaiMascot");
-    let gid = params.ghost_id().unwrap_or("main");
-    dispatch_request(&state, &req.build(), gid)
+    let gid = params.ghost_id().unwrap_or("main").to_string();
+    dispatch_request_blocking(app_handle, req.build(), gid, false).await
 }

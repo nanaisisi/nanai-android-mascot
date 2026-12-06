@@ -91,3 +91,9 @@ gh issue list --state open --limit 100 --json number,title,labels
   - Total: **6 test files passed, 36/36 tests passed**
 - **Android Guard (`T014`)**:
   - `#321` は Android 実機リリースビルドでの確認完了まで `android_device_pending` として OPEN 維持。
+- **Wave 1〜3 Implementation & Final Quality Gates (`T005`–`T007`, `T016`–`T043`)**:
+  - Wave 1 (`#315` Rust `image.rs`/`surface_image.rs` + `assets.ts` クロマキー統一・Emily 実機確認 OK、`#327` サイドバー比率、`#328` 表示前プリロード、`#317` `OnClose` 待機・強制終了、`#316` `work_area()` 配置・`rAF` ドラッグ移動): **実装・Vitest 18/18 PASS**
+  - Wave 2 (`#311` `metainfo.json` 非破壊オーバーレイ・不正時フォールバック・ゴースト情報ライセンス表示・Rust 単体テスト): **実装・`cargo check --tests` PASS**
+  - Wave 3 (`#295` トレイ画像再利用・既存アプリ内メニューボタン置換、`#319` 連続性スナップショット IPC、`#324` バックグラウンド音声ポリシー): **Rust / TS / Kotlin プラグインコマンド実装済み（Android 実機での通知ビットマップ・AudioManager・オーバーレイ切替は実機未検証）**
+  - Final Gates: `npx @biomejs/biome check` PASS / `npm run typecheck` PASS / `cargo check --tests` PASS / `cargo fmt --check` PASS / `npm run lint:coupling` Grade A (Critical 0 / High 0 / Cycles 0) PASS / `npm run verify:spec` PASS（テーブル破損 0 / リンク切れ 0 / 未登録仕様 0）
+  - GitHub Issue クローズ・ラベル整理: オーナー判断により `v0.3.0` リリース確認まで OPEN 維持。

@@ -37,6 +37,7 @@ pub async fn get_ghost_info(
         makoto: manifest.makoto().map(ToString::to_string),
         craftman: manifest.craftman().map(ToString::to_string),
         craftman_url: manifest.craftman_url().map(ToString::to_string),
+        license: manifest.license().map(ToString::to_string),
         shells,
         group: manifest.group().map(ToString::to_string),
         install_date: None,

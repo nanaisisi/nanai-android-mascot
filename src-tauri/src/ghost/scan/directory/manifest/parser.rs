@@ -19,12 +19,22 @@ pub fn parse_ghost_manifest(path: &Path, dir_name: &str) -> GhostManifest {
         }
     }
 
-    let display_name = meta_map
+    let metainfo = read_metainfo_overlay(path);
+
+    let display_name = metainfo
         .as_ref()
-        .and_then(|m| m.get("name").cloned().or_else(|| m.get("title").cloned()))
+        .and_then(|mi| mi.name.clone())
+        .or_else(|| {
+            meta_map
+                .as_ref()
+                .and_then(|m| m.get("name").cloned().or_else(|| m.get("title").cloned()))
+        })
         .unwrap_or_else(|| dir_name.to_string());
 
-    let version = meta_map.as_ref().and_then(|m| m.get("version").cloned());
+    let version = metainfo
+        .as_ref()
+        .and_then(|mi| mi.version.clone())
+        .or_else(|| meta_map.as_ref().and_then(|m| m.get("version").cloned()));
     let sakura_name = meta_map.as_ref().and_then(|m| {
         m.get("sakura.name")
             .cloned()
@@ -51,16 +61,27 @@ pub fn parse_ghost_manifest(path: &Path, dir_name: &str) -> GhostManifest {
 
     let shiori = meta_map.as_ref().and_then(|m| m.get("shiori").cloned());
     let makoto = meta_map.as_ref().and_then(|m| m.get("makoto").cloned());
-    let craftman = meta_map.as_ref().and_then(|m| {
-        m.get("craftman")
-            .cloned()
-            .or_else(|| m.get("craftmanw").cloned())
-    });
-    let craftman_url = meta_map.as_ref().and_then(|m| {
-        m.get("craftmanurl")
-            .cloned()
-            .or_else(|| m.get("homeurl").cloned())
-    });
+    let craftman = metainfo
+        .as_ref()
+        .and_then(|mi| mi.author.clone())
+        .or_else(|| {
+            meta_map.as_ref().and_then(|m| {
+                m.get("craftman")
+                    .cloned()
+                    .or_else(|| m.get("craftmanw").cloned())
+            })
+        });
+    let craftman_url = metainfo
+        .as_ref()
+        .and_then(|mi| mi.homeurl.clone())
+        .or_else(|| {
+            meta_map.as_ref().and_then(|m| {
+                m.get("craftmanurl")
+                    .cloned()
+                    .or_else(|| m.get("homeurl").cloned())
+            })
+        });
+    let license = metainfo.as_ref().and_then(|mi| mi.license.clone());
 
     let group = meta_map.as_ref().and_then(|m| m.get("group").cloned());
 
@@ -208,6 +229,7 @@ pub fn parse_ghost_manifest(path: &Path, dir_name: &str) -> GhostManifest {
         makoto,
         craftman,
         craftman_url,
+        license,
         group,
         recommended_balloon,
         recommended_balloon_path,
@@ -241,6 +263,77 @@ fn non_empty_value(v: Option<&String>) -> Option<String> {
     v.map(|s| s.trim())
         .filter(|s| !s.is_empty())
         .map(str::to_string)
+}
+
+#[derive(Debug, Clone, Default)]
+struct MetainfoOverlay {
+    name: Option<String>,
+    author: Option<String>,
+    version: Option<String>,
+    license: Option<String>,
+    homeurl: Option<String>,
+}
+
+fn json_non_empty_str(val: Option<&serde_json::Value>) -> Option<String> {
+    val.and_then(|v| v.as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+}
+
+/// `ukatech/metainfo-standard` (`metainfo.json`) を読み取り、非空フィールドのみ抽出する。
+/// 構文不正・読込失敗時は警告ログのみ出力して `None` を返し、`descript.txt` フォールバックを保証する。
+fn read_metainfo_overlay(path: &Path) -> Option<MetainfoOverlay> {
+    let candidates = [
+        path.join("metainfo.json"),
+        path.join("ghost").join("master").join("metainfo.json"),
+    ];
+    for cand in &candidates {
+        if !cand.is_file() {
+            continue;
+        }
+        let Ok(raw) = std::fs::read_to_string(cand) else {
+            continue;
+        };
+        let parsed: serde_json::Value = match serde_json::from_str(&raw) {
+            Ok(v) => v,
+            Err(err) => {
+                log::warn!(
+                    "[metainfo-standard] malformed metainfo.json at {:?}: {} (falling back to descript.txt)",
+                    cand,
+                    err
+                );
+                return None;
+            }
+        };
+        let obj = parsed.as_object()?;
+        let name =
+            json_non_empty_str(obj.get("name")).or_else(|| json_non_empty_str(obj.get("title")));
+        let author = json_non_empty_str(obj.get("author"))
+            .or_else(|| json_non_empty_str(obj.get("craftman")))
+            .or_else(|| {
+                obj.get("authors")
+                    .and_then(|a| a.as_array())
+                    .and_then(|arr| arr.first())
+                    .and_then(|v| v.as_str())
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_string)
+            });
+        let version = json_non_empty_str(obj.get("version"));
+        let license = json_non_empty_str(obj.get("license"));
+        let homeurl = json_non_empty_str(obj.get("homeurl"))
+            .or_else(|| json_non_empty_str(obj.get("homepage")))
+            .or_else(|| json_non_empty_str(obj.get("url")));
+        return Some(MetainfoOverlay {
+            name,
+            author,
+            version,
+            license,
+            homeurl,
+        });
+    }
+    None
 }
 
 fn path_leaf(v: Option<&String>) -> Option<String> {

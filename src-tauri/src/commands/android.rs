@@ -86,6 +86,69 @@ pub async fn trim_memory_command(level: u32) -> Result<u32, String> {
     Ok(level)
 }
 
+/// Android常駐通知・アプリ内メニューボタン向けトレイ画像再利用更新コマンド (#295)
+#[tauri::command]
+pub async fn update_android_notification_tray_icon(
+    app_handle: tauri::AppHandle,
+    tray_icon_uri: Option<String>,
+    ghost_name: Option<String>,
+    in_app_menu_button_source: Option<String>,
+) -> Result<(), String> {
+    let source = in_app_menu_button_source.unwrap_or_else(|| {
+        if tray_icon_uri.is_some() {
+            "ghost_tray".to_string()
+        } else {
+            "app_default_tray".to_string()
+        }
+    });
+    app_handle
+        .android_overlay()
+        .update_notification_tray_icon(
+            tauri_plugin_android_overlay::UpdateNotificationTrayIconRequest {
+                tray_icon_uri,
+                ghost_name,
+                in_app_menu_button_source: source,
+            },
+        )
+        .map_err(|e| e.to_string())
+}
+
+/// Androidインアプリ表示⇔オーバーレイ表示の連続性スナップショット同期コマンド (#319)
+#[tauri::command]
+pub async fn sync_android_display_continuity(
+    app_handle: tauri::AppHandle,
+    mode: String,
+    snapshot_json: String,
+) -> Result<(), String> {
+    app_handle
+        .android_overlay()
+        .sync_display_continuity(
+            tauri_plugin_android_overlay::DisplayContinuitySnapshotRequest {
+                mode,
+                snapshot_json,
+            },
+        )
+        .map_err(|e| e.to_string())
+}
+
+/// Androidバックグラウンド／オーバーレイ音声ポリシー設定コマンド (#324)
+#[tauri::command]
+pub async fn set_android_background_audio_policy(
+    app_handle: tauri::AppHandle,
+    allow_background_audio: bool,
+    audio_focus_state: Option<String>,
+    foreground_service_active: Option<bool>,
+) -> Result<(), String> {
+    app_handle
+        .android_overlay()
+        .set_background_audio_policy(tauri_plugin_android_overlay::BackgroundAudioPolicyRequest {
+            allow_background_audio,
+            audio_focus_state: audio_focus_state.unwrap_or_else(|| "gain".to_string()),
+            foreground_service_active: foreground_service_active.unwrap_or(false),
+        })
+        .map_err(|e| e.to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

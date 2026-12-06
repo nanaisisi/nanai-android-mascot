@@ -212,4 +212,25 @@ impl<R: Runtime> AndroidOverlay<R> {
         )?;
         Ok(())
     }
+
+    pub fn update_notification_tray_icon(
+        &self,
+        req: UpdateNotificationTrayIconRequest,
+    ) -> Result<()> {
+        self.0
+            .run_mobile_plugin::<serde_json::Value>("updateNotificationTrayIcon", req)?;
+        Ok(())
+    }
+
+    pub fn sync_display_continuity(&self, req: DisplayContinuitySnapshotRequest) -> Result<()> {
+        self.0
+            .run_mobile_plugin::<serde_json::Value>("syncDisplayContinuity", req)?;
+        Ok(())
+    }
+
+    pub fn set_background_audio_policy(&self, req: BackgroundAudioPolicyRequest) -> Result<()> {
+        self.0
+            .run_mobile_plugin::<serde_json::Value>("setBackgroundAudioPolicy", req)?;
+        Ok(())
+    }
 }

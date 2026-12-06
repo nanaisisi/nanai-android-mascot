@@ -21,6 +21,33 @@ type MenuAppContext = NanaiAndroidMascotApp & {
 };
 
 /** メニュー/クイックパネル関連メソッド (NanaiAndroidMascotApp に mixin) */
+export function applyTrayIconToInAppMenuButton(
+	trayIconDataUrl: string | null | undefined,
+	ghostName?: string | null,
+): "ghost_tray" | "app_default_tray" {
+	const btn = document.getElementById?.("android-menu-btn") as
+		| HTMLButtonElement
+		| undefined
+		| null;
+	if (!btn) {
+		return trayIconDataUrl ? "ghost_tray" : "app_default_tray";
+	}
+	if (trayIconDataUrl) {
+		btn.classList?.add?.("has-tray-icon");
+		btn.style.backgroundImage = `url("${trayIconDataUrl}")`;
+		btn.textContent = "";
+		if (ghostName) {
+			btn.title = `${ghostName} - Android用メニュー`;
+		}
+		return "ghost_tray";
+	}
+	btn.classList?.remove?.("has-tray-icon");
+	btn.style.backgroundImage = "";
+	btn.textContent = "📱";
+	btn.title = "Android用メニュー";
+	return "app_default_tray";
+}
+
 export const menuMethods = {
 	toggleMenu(
 		screenX: number | null = null,

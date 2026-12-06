@@ -85,3 +85,26 @@ pub struct DispatchOverlayEventRequest {
     pub event_name: String,
     pub payload_json: String,
 }
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateNotificationTrayIconRequest {
+    pub tray_icon_uri: Option<String>,
+    pub ghost_name: Option<String>,
+    pub in_app_menu_button_source: String,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DisplayContinuitySnapshotRequest {
+    pub mode: String,
+    pub snapshot_json: String,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BackgroundAudioPolicyRequest {
+    pub allow_background_audio: bool,
+    pub audio_focus_state: String,
+    pub foreground_service_active: bool,
+}

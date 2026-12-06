@@ -249,4 +249,37 @@ class AndroidOverlayPlugin(private val activity: Activity) : Plugin(activity) {
         hostBridge?.dispatchOverlayEvent(args.eventName, args.payloadJson)
         invoke.resolve()
     }
+
+    // Wave 3 (#295, #319, #324): latest state cached in plugin; full ForegroundService / AudioManager
+    // integration remains pending Android physical-device verification.
+    @Volatile
+    private var lastTrayIconUri: String? = null
+    @Volatile
+    private var lastContinuityMode: String = "in_app"
+    @Volatile
+    private var lastContinuitySnapshotJson: String = "{}"
+    @Volatile
+    private var allowBackgroundAudio: Boolean = true
+
+    @Command
+    fun updateNotificationTrayIcon(invoke: Invoke) {
+        val obj = invoke.getArgs()
+        lastTrayIconUri = obj.getString("trayIconUri")
+        invoke.resolve()
+    }
+
+    @Command
+    fun syncDisplayContinuity(invoke: Invoke) {
+        val obj = invoke.getArgs()
+        lastContinuityMode = obj.getString("mode") ?: lastContinuityMode
+        lastContinuitySnapshotJson = obj.getString("snapshotJson") ?: lastContinuitySnapshotJson
+        invoke.resolve()
+    }
+
+    @Command
+    fun setBackgroundAudioPolicy(invoke: Invoke) {
+        val obj = invoke.getArgs()
+        allowBackgroundAudio = obj.getBoolean("allowBackgroundAudio", true)
+        invoke.resolve()
+    }
 }

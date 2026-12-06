@@ -54,6 +54,7 @@ export const ghostActions = {
         ${row("SHIORI", ghost.shiori)}
         ${row("作者", ghost.craftman)}
         ${row("作者 URL", ghost.craftman_url)}
+        ${(ghost as { license?: string }).license ? row("ライセンス", (ghost as { license?: string }).license) : ""}
         ${row("インストール先", ghost.path)}
       </div>
       <div class="form-section" style="text-align: right;">

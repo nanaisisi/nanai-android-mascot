@@ -19,6 +19,11 @@ Android オーバーレイで、メイン (scope 0) とサブキャラを 1 つ�
 
 - [android-window-architecture.md](../proposals/sensitive/android-window-architecture.md) - Android ウインドウアーキテクチャおよびオーバーレイ提供計画（個別／統合モードの位置づけ、ネイティブオーバーレイ構成、ワークエリア基準、メニュー維持方針）
 
+## インアプリ表示⇔オーバーレイ表示の連続性（#319）
+
+- インアプリ表示とオーバーレイ表示を切り替える際、最小状態スナップショット（`mode`, `char_positions_ratio`, `surface_ids`, `dressup_state`, `active_balloon_text`, `balloon_visible`, `tray_icon_uri`, `in_app_menu_button_source`）を IPC 経由で引き継ぐ。
+- 画面サイズ・向き変化に耐えるため座標はワークエリア比率（`0.0`〜`1.0`）で保持し、モード切替時に不必要な SHIORI `OnBoot` 再発火を起こさずに直前の表示状態を復元する。
+
 ## 未実装・注意
 
-- `resize_overlay_window` のネイティブ側（`OverlayWindowController` / `CharacterOverlayWindow` による統合レイアウト反映）は計画段階であり、実機での動作確認は未実施。
+- `resize_overlay_window` および `#319` 連続性スナップショットのネイティブ側反映は、Android 実機での動作確認が未実施（実機検証待ち）。

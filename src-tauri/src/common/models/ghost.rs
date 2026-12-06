@@ -27,6 +27,8 @@ pub struct GhostInfo {
     pub(crate) makoto: Option<String>,
     pub(crate) craftman: Option<String>,
     pub(crate) craftman_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) license: Option<String>,
     pub(crate) shells: Vec<ShellInfo>,
     pub(crate) group: Option<String>,
     pub(crate) install_date: Option<String>,
@@ -95,6 +97,9 @@ impl GhostInfo {
     }
     pub fn craftman_url(&self) -> Option<&str> {
         self.craftman_url.as_deref()
+    }
+    pub fn license(&self) -> Option<&str> {
+        self.license.as_deref()
     }
     pub fn shells(&self) -> &[ShellInfo] {
         &self.shells

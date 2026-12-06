@@ -269,6 +269,9 @@ export class GhostController {
 				} catch (_e) {}
 			}
 		}
+		if (isTauriAvailable()) {
+			void invoke("hide_inputbox_window").catch(() => {});
+		}
 
 		const startTime = Date.now();
 

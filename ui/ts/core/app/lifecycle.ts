@@ -384,6 +384,9 @@ export class NanaiAndroidMascotApp {
 					await invoke("hide_menu_window");
 				} catch (_e) {}
 				try {
+					await invoke("hide_inputbox_window");
+				} catch (_e) {}
+				try {
 					await invoke("unload_current_ghost");
 				} catch (_e) {}
 				try {

@@ -428,7 +428,8 @@ export class SakuraScriptPlayer {
 				if (cmd === "marker" || cmd === "*") {
 					this.appendMarkerToBalloon(app, scope);
 				} else if (cmd && app?.sakuraCommandHandler?.runCommand) {
-					void app.sakuraCommandHandler.runCommand([cmd, ...args]);
+					const commandArgs = args[0] === cmd ? args : [cmd, ...args];
+					void app.sakuraCommandHandler.runCommand(commandArgs);
 				}
 				break;
 			}

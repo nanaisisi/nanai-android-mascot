@@ -2,6 +2,7 @@
 
 use crate::shiori::error::ShioriError;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 #[cfg(all(not(windows), not(target_os = "android")))]
 use super::host::Hglobal;
@@ -23,6 +24,7 @@ pub struct ShioriDynamicEngine {
     pub(crate) is_loadu: bool,
     #[cfg(not(target_os = "android"))]
     pub(crate) host: Option<std::sync::Mutex<HostProc>>,
+    pub(crate) use_shift_jis: AtomicBool,
     pub(crate) is_loaded: bool,
 }
 
@@ -50,6 +52,7 @@ impl ShioriDynamicEngine {
                 fns: None,
                 is_loadu: false,
                 host: Some(std::sync::Mutex::new(host)),
+                use_shift_jis: AtomicBool::new(false),
                 is_loaded: false,
             });
         }
@@ -101,6 +104,7 @@ impl ShioriDynamicEngine {
             fns: Some((load_fn, unload_fn, request_fn)),
             is_loadu,
             host: None,
+            use_shift_jis: AtomicBool::new(false),
             is_loaded: false,
         })
     }
@@ -115,6 +119,28 @@ impl ShioriDynamicEngine {
 
     #[cfg(not(target_os = "android"))]
     pub fn load_engine(&mut self, dir_path: &Path) -> Result<(), String> {
+        if let Ok(raw) = std::fs::read(dir_path.join("descript.txt")) {
+            let text = String::from_utf8_lossy(&raw);
+            for line in text.lines() {
+                if let Some((key, val)) = line.split_once(',') {
+                    let key_trimmed = key.trim().to_ascii_lowercase();
+                    if key_trimmed == "charset" || key_trimmed == "shiori.charset" {
+                        let v = val.trim().to_ascii_lowercase();
+                        if v.contains("shift_jis")
+                            || v.contains("shift-jis")
+                            || v == "sjis"
+                            || v == "cp932"
+                            || v == "ms932"
+                        {
+                            self.use_shift_jis.store(true, Ordering::Relaxed);
+                        } else if v.contains("utf-8") || v == "utf8" {
+                            self.use_shift_jis.store(false, Ordering::Relaxed);
+                        }
+                    }
+                }
+            }
+        }
+
         let path_str = dir_path.to_string_lossy();
         let encoded_bytes: Vec<u8> = {
             #[cfg(windows)]

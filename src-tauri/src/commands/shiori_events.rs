@@ -1,7 +1,7 @@
 //! 特殊イベント (MouseClick, SecondChange, OnTranslate, GhostCall) コマンド
 
 use super::shiori_requests::dispatch_request_blocking;
-use crate::ui_adapter::shiori::{ShioriRequest, ShioriResponse};
+use crate::ui_adapter::shiori::{SecurityLevel, ShioriRequest, ShioriResponse};
 
 /// マウスクリックイベントを送信（簡易版）
 #[tauri::command]
@@ -26,7 +26,9 @@ pub(crate) async fn send_on_translate(
     ghost_id: Option<String>,
 ) -> Result<String, String> {
     let mut req = ShioriRequest::get("OnTranslate", std::slice::from_ref(&script));
-    req = req.with_sender("NanaiMascot");
+    req = req
+        .with_sender("NanaiMascot")
+        .with_security_level(SecurityLevel::Local);
     let gid = ghost_id.unwrap_or_else(|| "main".to_string());
 
     match dispatch_request_blocking(app_handle, req.build(), gid, false).await {
@@ -83,7 +85,9 @@ pub(crate) async fn send_ghost_call_event(
     params: SendGhostCallEventParams,
 ) -> Result<String, String> {
     let mut req = ShioriRequest::get(params.event(), &[params.target_ghost_name().to_string()]);
-    req = req.with_sender("NanaiMascot");
+    req = req
+        .with_sender("NanaiMascot")
+        .with_security_level(SecurityLevel::Local);
     let gid = params.ghost_id().unwrap_or("main").to_string();
     dispatch_request_blocking(app_handle, req.build(), gid, false).await
 }

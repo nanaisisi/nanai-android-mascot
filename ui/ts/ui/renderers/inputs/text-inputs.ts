@@ -95,33 +95,53 @@ export function openInputBox(
 		}
 	};
 
+	const playResponseScript = async (res: unknown) => {
+		const obj = res as
+			| { value?: unknown; headers?: { value?: unknown } }
+			| string
+			| null
+			| undefined;
+		const rawScript =
+			typeof obj === "string"
+				? obj
+				: typeof obj?.value === "string"
+					? obj.value
+					: typeof obj?.headers?.value === "string"
+						? obj.headers.value
+						: "";
+		if (rawScript.trim().length > 0) {
+			const playable = this.app as unknown as {
+				playSakuraScript?: (script: string) => unknown;
+			};
+			await Promise.resolve(playable?.playSakuraScript?.(rawScript));
+		}
+	};
+
 	const submit = async () => {
 		const val = input.value;
 		cleanup();
-		if (opts.id.startsWith("On")) {
-			await this.app?.ghostController?.sendShioriEvent?.(opts.id, [
-				val,
-				"",
-				...opts.references,
-			]);
-		} else {
-			await this.app?.ghostController?.sendShioriEvent?.("OnUserInput", [
-				opts.id,
-				val,
-				"",
-				...opts.references,
-			]);
-		}
+		const res = opts.id.startsWith("On")
+			? await this.app?.ghostController?.sendShioriEvent?.(opts.id, [
+					val,
+					"",
+					...opts.references,
+				])
+			: await this.app?.ghostController?.sendShioriEvent?.("OnUserInput", [
+					opts.id,
+					val,
+					"",
+					...opts.references,
+				]);
+		await playResponseScript(res);
 	};
 
 	const cancel = async (reason = "close") => {
 		cleanup(true);
-		await this.app?.ghostController?.sendShioriEvent?.("OnUserInputCancel", [
-			opts.id,
-			reason,
-			"",
-			...opts.references,
-		]);
+		const res = await this.app?.ghostController?.sendShioriEvent?.(
+			"OnUserInputCancel",
+			[opts.id, reason, "", ...opts.references],
+		);
+		await playResponseScript(res);
 	};
 
 	if (toggleBtn) {
@@ -311,23 +331,44 @@ export function openTextAreaBox(
 		}
 	};
 
+	const playResponseScript = async (res: unknown) => {
+		const obj = res as
+			| { value?: unknown; headers?: { value?: unknown } }
+			| string
+			| null
+			| undefined;
+		const rawScript =
+			typeof obj === "string"
+				? obj
+				: typeof obj?.value === "string"
+					? obj.value
+					: typeof obj?.headers?.value === "string"
+						? obj.headers.value
+						: "";
+		if (rawScript.trim().length > 0) {
+			const playable = this.app as unknown as {
+				playSakuraScript?: (script: string) => unknown;
+			};
+			await Promise.resolve(playable?.playSakuraScript?.(rawScript));
+		}
+	};
+
 	const submit = async () => {
 		const val = textarea.value.replace(/\r?\n/g, "\u0001");
 		cleanup();
-		if (opts.id.startsWith("On")) {
-			await this.app?.ghostController?.sendShioriEvent?.(opts.id, [
-				val,
-				"",
-				...opts.references,
-			]);
-		} else {
-			await this.app?.ghostController?.sendShioriEvent?.("OnTextAreaInput", [
-				opts.id,
-				val,
-				"",
-				...opts.references,
-			]);
-		}
+		const res = opts.id.startsWith("On")
+			? await this.app?.ghostController?.sendShioriEvent?.(opts.id, [
+					val,
+					"",
+					...opts.references,
+				])
+			: await this.app?.ghostController?.sendShioriEvent?.("OnTextAreaInput", [
+					opts.id,
+					val,
+					"",
+					...opts.references,
+				]);
+		await playResponseScript(res);
 	};
 
 	const cancel = async (reason = "close") => {

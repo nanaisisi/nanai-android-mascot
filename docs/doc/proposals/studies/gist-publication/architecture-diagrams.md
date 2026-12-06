@@ -12,26 +12,23 @@
 ## DIAG-01: 全体構成図（WebView × Rust × OS 連携）
 
 * **配置先**: `# ソフトウェアとその開発について` / `## 本ベースウェアの非SSP特徴（AIの翻案を改変）。`
-* **狙い**: 細かいファイル名を省き、「WebView（画面＋WASM）」と「Rust 本体」から Windows / Android へ分岐する全体像を 3 秒で伝える。
+* **狙い**: 通常画面（Windows / Android 前景）は Tauri 標準 IPC で直接 Rust 本体へ繋がり、Android オーバーレイ画面は常駐サービスを挟んで JNI / プラグインで本体と双方向連携する全体像を横向きでシンプルに示す。
 
 ```mermaid
 flowchart LR
-    subgraph WEB["画面側 (WebView)"]
-        UI["HTML / TypeScript (キャラ・バルーン・UI)"]
-        WASM["Rust WASM (スクリプト解析・描画計算)"]
-        UI <--> WASM
+    subgraph WEB["画面 (HTML / TS + Rust WASM)"]
+        APP_UI["通常画面 (Win / Android 前景 WebView)"]
+        OV_UI["Android オーバーレイ WebView"]
     end
 
-    subgraph HOST["本体側 (Tauri 2 / Rust)"]
-        CORE["コア機能 (ゴースト管理・VFS・SHIORI 実行)"]
-    end
+    SVC["Android 常駐サービス (オーバーレイ管理)"]
+    HOST["本体 (Tauri 2 / Rust: コア・VFS・SHIORI)"]
+    WIN["Windows 固有 (32bit DLL 隔離・シェル連携)"]
 
-    WIN["Windows (32bit DLL 隔離実行・デスクトップ連携)"]
-    AND["Android (システムオーバーレイ常駐・タッチ操作)"]
-
-    WEB <-->|"IPC 通信"| HOST
-    HOST --> WIN
-    HOST --> AND
+    APP_UI <-->|"Tauri IPC"| HOST
+    OV_UI <--> SVC
+    SVC <-->|"JNI / プラグイン"| HOST
+    HOST <--> WIN
 ```
 
 ---
@@ -60,18 +57,21 @@ sequenceDiagram
 ## DIAG-03: Android オーバーレイの通信ブリッジ
 
 * **配置先**: `# ソフトウェアとその開発について`（補足・別記事枠）
-* **狙い**: 通常のアプリ画面とは別枠で動く Android オーバーレイ上の WebView を、Kotlin プラグイン経由で本体 Rust へ繋ぐ流れを示す。
+* **狙い**: オーバーレイ WebView を抱える `NanaiForegroundService` が、JNI 経由で Rust 本体（コマンド実行・アセット供給）と直接通信し、本体からの制御・イベント配信がプラグイン経由で戻る双方向構造を示す。
 
 ```mermaid
 sequenceDiagram
     participant Web as "オーバーレイ画面 (WebView)"
-    participant KT as "Android プラグイン (Kotlin)"
-    participant Rust as "本体コマンド (Rust)"
+    participant Svc as "常駐サービス (NanaiForegroundService)"
+    participant Rust as "本体 (Rust / Tauri 2)"
+    participant Plg as "Android プラグイン"
 
-    Web->>KT: "JSON でコマンド要求"
-    KT->>Rust: "JNI 経由で転送"
-    Rust-->>KT: "実行結果を返却"
-    KT-->>Web: "コールバックで画面へ反映"
+    Web->>Svc: "アセット読込 / JSON コマンド要求"
+    Svc->>Rust: "JNI 呼出 (nativeOverlayLoadAsset / Invoke)"
+    Rust-->>Svc: "JNI 返却 (アセット / resolveOverlayIpc)"
+    Svc-->>Web: "描画・コールバック反映"
+    Rust->>Plg: "表示制御・イベント配信"
+    Plg->>Svc: "OverlayHostBridge 経由で反映"
 ```
 
 ---

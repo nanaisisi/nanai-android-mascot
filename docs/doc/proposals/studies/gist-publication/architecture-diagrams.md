@@ -36,7 +36,7 @@ flowchart LR
 ## DIAG-02: Windows 32bit SHIORI DLL の隔離実行イメージ
 
 * **配置先**: `# ソフトウェアとその開発について`（補足・別記事枠）
-* **狙い**: 64bit 本体から古い 32bit DLL を別プロセスで安全に動かしつつ、DLL が出す標準出力で通信が壊れないよう逃がす仕組みを簡潔に示す。
+* **狙い**: 64bit 本体から古い 32bit DLL を別プロセスで安全に動かしつつ、DLL が出す標準出力で通信が壊れないよう逃がす仕組みを簡潔に示す（他ベースウェアの実装を参考にしたものではなく、開発の流れで生まれた仕組み）。
 
 ```mermaid
 sequenceDiagram
@@ -122,22 +122,41 @@ xychart-beta
 
 ---
 
-## DIAG-07: 既存 14 ベースウェア系譜・ポジショニング図（`IMG-HIS-03` 対応）
+## DIAG-07: 先人ベースウェア群から得た設計発想マップ（`IMG-HIS-03` 対応）
 
-* **配置先**: `# ここ数年ぐらいの話`（2.2 `pono_droid` と本作の立ち位置）
-* **狙い**: Windows / Linux / macOS / Android / iOS / Web の既存系譜の中で、Tauri 2 + Rust + WebView + WASM による本作の横断ポジションを可視化する。
+* **配置先**: `# ソフトウェアとその開発について` または `# ここ数年ぐらいの話`
+* **狙い**: 実装そのものを広く参考にしたわけではない（例: `shiori-host32` は開発の流れで作成）が、「Web でできること」「モバイルでできること」「非 Windows OS でもできること」という**発想**を先人ベースウェア群からもらっている点を、各ベースウェア名を改行列挙して明示する。
 
 ```mermaid
 flowchart LR
-    DESK["デスクトップ系 (SSP / ninix / Utatane / Ourin / areka)"]
-    MOB["モバイル系 (pono-droid / Ukadroid / まめフラスコ等)"]
-    WEB["Web 系 (Engawa / Ikagaka)"]
+    SSP["仕様・挙動の基準
+・SSP"]
 
-    NAM["Nanai Android Mascot (Tauri 2 + WebView + Rust)"]
+    WEB["Web でできることの発想
+・Engawa
+・Ikagaka"]
 
-    DESK -. "SSP 互換・設定変換" .-> NAM
-    MOB -. "Android 常駐表示" .-> NAM
-    WEB -. "WebView / WASM 技術" .-> NAM
+    MOB["モバイルでできることの発想
+・Androidの伺か
+・Nanidroid
+・Ukadroid
+・pono-droid
+・まめフラスコ"]
+
+    NONWIN["非 Windows OS でもできることの発想
+・ninix-kagari
+・ninixw
+・Utatane
+・Ourin
+・areka"]
+
+    NAM["Nanai Android Mascot
+(Tauri 2 / WebView / Rust)"]
+
+    SSP -->|"基準"| NAM
+    WEB -. "発想" .-> NAM
+    MOB -. "発想" .-> NAM
+    NONWIN -. "発想" .-> NAM
 ```
 
 ---

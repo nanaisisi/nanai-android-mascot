@@ -32,12 +32,15 @@ pub async fn minimize_app(app_handle: tauri::AppHandle) -> Result<(), String> {
 /// アプリケーション終了時の一括クリーンアップ
 pub fn shutdown_application(app_handle: &tauri::AppHandle) {
     let state = app_handle.state::<crate::common::state::AppState>();
-    if let Some(mut engine) = state.shiori_engine.lock().take() {
+    if let Some(mut guard) = state.shiori_engine.try_lock()
+        && let Some(mut engine) = guard.take()
+    {
         let _ = engine.unload();
     }
-    let mut engines = state.ghost_engines.lock();
-    for (_, mut engine) in engines.drain() {
-        let _ = engine.unload();
+    if let Some(mut engines) = state.ghost_engines.try_lock() {
+        for (_, mut engine) in engines.drain() {
+            let _ = engine.unload();
+        }
     }
 
     if let Some(hook) = ON_SHUTDOWN_HOOK.get() {

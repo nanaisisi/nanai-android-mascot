@@ -1128,7 +1128,7 @@ export const setupMethods = {
 			);
 		});
 
-		await listen("balloon-dialog-shiori-event", (event: unknown) => {
+		await listen("balloon-dialog-shiori-event", async (event: unknown) => {
 			const payload = (
 				event as {
 					payload?: {
@@ -1139,12 +1139,29 @@ export const setupMethods = {
 				}
 			)?.payload;
 			if (!payload?.event) return;
-			void app.ghostController
-				?.sendShioriEvent?.(
+			try {
+				const res = await app.ghostController?.sendShioriEvent?.(
 					payload.event,
 					Array.isArray(payload.refs) ? payload.refs : [],
-				)
-				?.catch(() => {});
+				);
+				const obj = res as
+					| { value?: unknown; headers?: { value?: unknown } }
+					| string
+					| null
+					| undefined;
+				const rawScript =
+					typeof obj === "string"
+						? obj
+						: typeof obj?.value === "string"
+							? obj.value
+							: typeof obj?.headers?.value === "string"
+								? obj.headers.value
+								: "";
+				if (rawScript.trim().length > 0) {
+					const choiceApp = app as unknown as BalloonChoiceApp;
+					await Promise.resolve(choiceApp.playSakuraScript?.(rawScript));
+				}
+			} catch (_e) {}
 		});
 
 		await listen("balloon-dialog-shiori-request", async (event: unknown) => {

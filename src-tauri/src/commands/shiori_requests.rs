@@ -2,7 +2,7 @@
 
 use crate::common::state::AppState;
 use crate::ui_adapter::shiori::{
-    ShioriRequest, ShioriResponse, build_standard_capability_references,
+    SecurityLevel, ShioriRequest, ShioriResponse, build_standard_capability_references,
 };
 use tauri::Manager;
 
@@ -150,7 +150,9 @@ pub(crate) async fn send_shiori_event(
         params.event(),
         &params.references().cloned().unwrap_or_default(),
     );
-    req = req.with_sender("NanaiMascot");
+    req = req
+        .with_sender("NanaiMascot")
+        .with_security_level(SecurityLevel::Local);
     send_shiori_request(
         app_handle,
         req.build(),
@@ -189,7 +191,9 @@ pub(crate) async fn send_shiori_notify(
         println!("🔔 SHIORI Notify '{}' refs={:?}", event, refs);
     }
     let mut req = ShioriRequest::notify(&event, &refs);
-    req = req.with_sender("NanaiMascot");
+    req = req
+        .with_sender("NanaiMascot")
+        .with_security_level(SecurityLevel::Local);
     send_shiori_request(app_handle, req.build(), gid).await
 }
 
@@ -202,7 +206,9 @@ pub(super) async fn send_shiori_capability(
 ) -> Result<String, String> {
     let refs = build_standard_capability_references();
     let mut req = ShioriRequest::capability(&refs);
-    req = req.with_sender("NanaiMascot");
+    req = req
+        .with_sender("NanaiMascot")
+        .with_security_level(SecurityLevel::Local);
     send_shiori_request(app_handle, req.build(), ghost_id).await
 }
 
@@ -220,7 +226,9 @@ pub(crate) async fn send_shiori_event_typed(
         .unwrap_or_else(|| "main".to_string());
     let refs = references.unwrap_or_default();
     let mut req = ShioriRequest::get(&event, &refs);
-    req = req.with_sender("NanaiMascot");
+    req = req
+        .with_sender("NanaiMascot")
+        .with_security_level(SecurityLevel::Local);
 
     let text = req.build();
     let try_lock_only = event == "OnSecondChange" || event == "OnMouseMove";

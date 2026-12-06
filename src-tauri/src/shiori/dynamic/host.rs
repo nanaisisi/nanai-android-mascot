@@ -31,7 +31,7 @@ pub(crate) const GMEM_FIXED: u32 = 0x0000;
 pub(crate) struct HostProc {
     child: std::process::Child,
     stdin: std::process::ChildStdin,
-    stdout: std::process::ChildStdout,
+    reply_rx: std::sync::mpsc::Receiver<Result<(i32, Vec<u8>), String>>,
 }
 
 #[cfg(not(windows))]
@@ -85,8 +85,19 @@ impl HostProc {
 
         let mut child = cmd.spawn().map_err(|e| format!("host spawn failed: {e}"))?;
         let stdin = child.stdin.take().ok_or("no stdin")?;
-        let stdout = child.stdout.take().ok_or("no stdout")?;
+        let mut stdout = child.stdout.take().ok_or("no stdout")?;
         let stderr = child.stderr.take();
+
+        let (reply_tx, reply_rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            loop {
+                let res = read_reply_stream(&mut stdout);
+                let is_err = res.is_err();
+                if reply_tx.send(res).is_err() || is_err {
+                    break;
+                }
+            }
+        });
 
         if let Some(stderr) = stderr {
             std::thread::spawn(move || {
@@ -109,27 +120,47 @@ impl HostProc {
         let mut h = HostProc {
             child,
             stdin,
-            stdout,
+            reply_rx,
         };
         // 起動通知 (ready) を待つ
-        h.read_reply()
+        h.read_reply_timeout(std::time::Duration::from_secs(10))
             .map_err(|e| format!("host did not start (DLL load failed?): {e}"))?;
         Ok(h)
     }
 
-    fn read_reply(&mut self) -> Result<(i32, Vec<u8>), String> {
-        read_reply_stream(&mut self.stdout)
+    fn read_reply_timeout(
+        &mut self,
+        timeout: std::time::Duration,
+    ) -> Result<(i32, Vec<u8>), String> {
+        match self.reply_rx.recv_timeout(timeout) {
+            Ok(res) => res,
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
+                let _ = self.child.kill();
+                Err(format!(
+                    "SHIORI host timed out after {}s",
+                    timeout.as_secs()
+                ))
+            }
+            Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
+                Err("SHIORI host process disconnected".to_string())
+            }
+        }
     }
 
     pub(crate) fn call(&mut self, cmd: u8, payload: &[u8]) -> Result<(i32, Vec<u8>), String> {
         use std::io::Write;
+        let timeout = match cmd {
+            1 => std::time::Duration::from_secs(15),
+            3 => std::time::Duration::from_secs(3),
+            _ => std::time::Duration::from_secs(5),
+        };
         let mut msg = Vec::with_capacity(5 + payload.len());
         msg.push(cmd);
         msg.extend_from_slice(&(payload.len() as u32).to_le_bytes());
         msg.extend_from_slice(payload);
         self.stdin.write_all(&msg).map_err(|e| e.to_string())?;
         self.stdin.flush().map_err(|e| e.to_string())?;
-        self.read_reply()
+        self.read_reply_timeout(timeout)
     }
 }
 

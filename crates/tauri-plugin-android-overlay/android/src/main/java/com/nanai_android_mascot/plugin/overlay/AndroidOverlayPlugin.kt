@@ -1,8 +1,13 @@
 package com.nanai_android_mascot.plugin.overlay
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
@@ -101,6 +106,10 @@ class AndroidOverlayPlugin(private val activity: Activity) : Plugin(activity) {
         fun showSubchar(scopeId: Int, width: Double, height: Double)
         fun hideSubchar(scopeId: Int)
         fun dispatchOverlayEvent(eventName: String, payloadJson: String)
+        fun updateNotificationTrayIcon(trayIconUri: String?) {}
+        fun syncDisplayContinuity(mode: String, snapshotJson: String, restoreWithoutBoot: Boolean) {}
+        fun setBackgroundAudioPolicy(allowBackgroundAudio: Boolean) {}
+        fun onTrimMemory(level: Int) {}
     }
 
     companion object {
@@ -250,8 +259,8 @@ class AndroidOverlayPlugin(private val activity: Activity) : Plugin(activity) {
         invoke.resolve()
     }
 
-    // Wave 3 (#295, #319, #324): latest state cached in plugin; full ForegroundService / AudioManager
-    // integration remains pending Android physical-device verification.
+    // Wave 3 (#295, #319, #324): plugin state + AudioManager focus + hostBridge delegation;
+    // end-to-end Android physical-device verification remains pending.
     @Volatile
     private var lastTrayIconUri: String? = null
     @Volatile
@@ -260,11 +269,69 @@ class AndroidOverlayPlugin(private val activity: Activity) : Plugin(activity) {
     private var lastContinuitySnapshotJson: String = "{}"
     @Volatile
     private var allowBackgroundAudio: Boolean = true
+    @Volatile
+    private var audioFocusState: String = "gained"
+
+    private val audioManager: AudioManager? by lazy {
+        activity.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    }
+
+    private val audioFocusListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
+        val state = when (focusChange) {
+            AudioManager.AUDIOFOCUS_LOSS, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> "paused"
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> "ducked"
+            AudioManager.AUDIOFOCUS_GAIN -> "gained"
+            else -> audioFocusState
+        }
+        audioFocusState = state
+        val payload = JSObject()
+        payload.put("state", state)
+        payload.put("allowBackgroundAudio", allowBackgroundAudio)
+        trigger("android-audio-focus-changed", payload)
+    }
+
+    private var activeFocusRequest: AudioFocusRequest? = null
+
+    private fun updateAudioFocusSubscription(shouldRequest: Boolean) {
+        val am = audioManager ?: return
+        if (shouldRequest) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build()
+                    )
+                    .setOnAudioFocusChangeListener(audioFocusListener)
+                    .build()
+                activeFocusRequest = req
+                am.requestAudioFocus(req)
+            } else {
+                @Suppress("DEPRECATION")
+                am.requestAudioFocus(
+                    audioFocusListener,
+                    AudioManager.STREAM_MUSIC,
+                    AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+                )
+            }
+        } else {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                activeFocusRequest?.let { am.abandonAudioFocusRequest(it) }
+                activeFocusRequest = null
+            } else {
+                @Suppress("DEPRECATION")
+                am.abandonAudioFocus(audioFocusListener)
+            }
+            audioFocusState = "muted"
+        }
+    }
 
     @Command
     fun updateNotificationTrayIcon(invoke: Invoke) {
         val obj = invoke.getArgs()
         lastTrayIconUri = obj.getString("trayIconUri")
+        hostBridge?.updateNotificationTrayIcon(lastTrayIconUri)
         invoke.resolve()
     }
 
@@ -273,6 +340,7 @@ class AndroidOverlayPlugin(private val activity: Activity) : Plugin(activity) {
         val obj = invoke.getArgs()
         lastContinuityMode = obj.getString("mode") ?: lastContinuityMode
         lastContinuitySnapshotJson = obj.getString("snapshotJson") ?: lastContinuitySnapshotJson
+        hostBridge?.syncDisplayContinuity(lastContinuityMode, lastContinuitySnapshotJson, true)
         invoke.resolve()
     }
 
@@ -280,6 +348,15 @@ class AndroidOverlayPlugin(private val activity: Activity) : Plugin(activity) {
     fun setBackgroundAudioPolicy(invoke: Invoke) {
         val obj = invoke.getArgs()
         allowBackgroundAudio = obj.getBoolean("allowBackgroundAudio", true)
+        updateAudioFocusSubscription(allowBackgroundAudio)
+        hostBridge?.setBackgroundAudioPolicy(allowBackgroundAudio)
         invoke.resolve()
+    }
+
+    fun dispatchTrimMemory(level: Int) {
+        hostBridge?.onTrimMemory(level)
+        val payload = JSObject()
+        payload.put("level", level)
+        trigger("android-trim-memory", payload)
     }
 }

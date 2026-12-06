@@ -25,7 +25,10 @@ import type {
 	MenuGhostItem,
 	MenuShellInput,
 } from "../renderers/menu-ghost-shell-renderer.js";
-import type { SubmenuSyncStatePatch } from "./context-menu-sync.js";
+import {
+	createSyncRevisionGuard,
+	type SubmenuSyncStatePatch,
+} from "./context-menu-sync.js";
 import {
 	type HeadlineMenuItem,
 	type PluginMenuItem,
@@ -243,11 +246,13 @@ if (isTauriAvailable()) {
 		}
 	});
 
+	const submenuRevisionGuard = createSyncRevisionGuard();
 	listen("sync-ghosts", (rawEvent) => {
-		const event =
-			rawEvent as TauriSubmenuEvent<SubmenuSyncGhostsPayload | null>;
+		const event = rawEvent as TauriSubmenuEvent<
+			(SubmenuSyncGhostsPayload & { sync_revision?: number }) | null
+		>;
 		const data = event.payload;
-		if (data) {
+		if (data && submenuRevisionGuard.accept(data.sync_revision)) {
 			const currentGhostName =
 				typeof data.currentGhost === "string"
 					? data.currentGhost

@@ -19,7 +19,7 @@ vi.mock("../../ui/ts/core/wasm/wasm-sakura.js", () => ({
 
 import { applyMarkerChromaKey } from "../../ui/ts/core/actions/balloon-descript/assets.js";
 import { applyPositionProperties } from "../../ui/ts/core/actions/balloon-descript/layout/position.js";
-import { updateBalloonMarkerTextElement } from "../../ui/ts/ghost/balloon-marker-dom.js";
+import { updateBalloonMarkerTextElement } from "../../ui/ts/ghost/balloon-window/balloon-marker-dom.js";
 import { SakuraScriptPlayer } from "../../ui/ts/ghost/sakura-script.js";
 import { fromRustResponse } from "../../ui/ts/ghost/shiori/shiori-protocol.js";
 

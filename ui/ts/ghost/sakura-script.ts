@@ -24,7 +24,7 @@ import {
 	dispatchBalloonAnchor,
 	dispatchBalloonChoice,
 } from "./balloon-choice-dispatch.js";
-import { updateBalloonMarkerTextElement } from "./balloon-marker-dom.js";
+import { updateBalloonMarkerTextElement } from "./balloon-window/balloon-marker-dom.js";
 
 export interface SyncObjectManagerLike {
 	set: (name: string) => void;

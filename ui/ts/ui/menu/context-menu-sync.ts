@@ -35,6 +35,7 @@ interface TauriSyncEvent<T> {
 }
 
 interface SyncGhostsPayload {
+	sync_revision?: number;
 	ghosts?: MenuGhostInput[];
 	currentGhost?: MenuGhostItem | string | null;
 	shells?: MenuShellInput[];
@@ -54,6 +55,25 @@ const syncGlobal = globalThis as typeof globalThis & {
 	_lastBalloons?: BalloonMenuItem[] | null;
 };
 
+export function createSyncRevisionGuard() {
+	let latestRevision = 0;
+	return {
+		accept(revision?: number): boolean {
+			if (typeof revision !== "number" || !Number.isFinite(revision)) {
+				return true;
+			}
+			if (revision < latestRevision) {
+				return false;
+			}
+			latestRevision = revision;
+			return true;
+		},
+		current(): number {
+			return latestRevision;
+		},
+	};
+}
+
 export function setupContextMenuSync(
 	dispatcher: MenuDispatcher,
 	renderer: MenuSubmenuRenderer,
@@ -61,6 +81,7 @@ export function setupContextMenuSync(
 	onContentUpdate?: () => void,
 	onDataSync?: (patch: SubmenuSyncStatePatch) => void,
 ) {
+	const revisionGuard = createSyncRevisionGuard();
 	if (isTauriAvailable()) {
 		listen("sync-menu-scope", (rawEvent) => {
 			const event = rawEvent as TauriSyncEvent<number | string>;
@@ -79,7 +100,8 @@ export function setupContextMenuSync(
 		listen("sync-ghosts", (rawEvent) => {
 			const event = rawEvent as TauriSyncEvent<SyncGhostsPayload | null>;
 			const data = event.payload;
-			if (data) {
+			if (data && revisionGuard.accept(data.sync_revision)) {
+				const syncRev = data.sync_revision;
 				const ghostName =
 					typeof data.currentGhost === "string"
 						? data.currentGhost
@@ -130,6 +152,12 @@ export function setupContextMenuSync(
 					typeof (themePromise as Promise<unknown>).then === "function"
 				) {
 					void themePromise.then(() => {
+						if (
+							typeof syncRev === "number" &&
+							syncRev < revisionGuard.current()
+						) {
+							return;
+						}
 						onContentUpdate?.();
 					});
 				} else {
@@ -189,7 +217,10 @@ export function setupContextMenuSync(
 				renderer.renderDressupSubmenu(null, scope);
 				onDataSync?.({ dressupScope: scope });
 			}
-		} else if (event.data?.type === "sync-ghosts") {
+		} else if (
+			event.data?.type === "sync-ghosts" &&
+			revisionGuard.accept(event.data.sync_revision)
+		) {
 			const ghostName =
 				typeof event.data.currentGhost === "string"
 					? event.data.currentGhost

@@ -16,7 +16,7 @@ import {
 	isTauriAvailable,
 	listen,
 } from "../core/tauri-helper.js";
-import { updateBalloonMarkerTextElement } from "./balloon-marker-dom.js";
+import { updateBalloonMarkerTextElement } from "./balloon-window/balloon-marker-dom.js";
 import { setupWindowGestures } from "./balloon-window/gesture.js";
 import { setupInteractiveElements } from "./balloon-window/interactive.js";
 import { updateBalloonWindowScale } from "./balloon-window/scale.js";

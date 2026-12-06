@@ -21,14 +21,20 @@ pub async fn show_loading_banner_window(
         let win_width = 300.0;
         let win_height = 90.0;
 
-        // メニューが右下寄りに表示されるため、左右反対側（左下側）に配置する
+        // メニューが右下寄りに表示されるため、左右反対側（左下側）に配置する（work_area + HiDPI 論理座標基準）
         let (target_x, target_y) = if let Ok(Some(monitor)) = app_handle.primary_monitor() {
-            let screen_size = monitor.size();
-            let screen_pos = monitor.position();
-            // 左端 + 24px, 画面下端 - バナー高さ - 24px
+            let scale = monitor.scale_factor().max(0.5);
+            let work = monitor.work_area();
+            let work_x = work.position.x as f64 / scale;
+            let work_y = work.position.y as f64 / scale;
+            let work_w = work.size.width as f64 / scale;
+            let work_h = work.size.height as f64 / scale;
+            let max_x = (work_x + work_w - win_width).max(work_x);
+            let max_y = (work_y + work_h - win_height).max(work_y);
+            // 左端 + 24px, ワークスペース下端 - バナー高さ - 24px
             (
-                (screen_pos.x as f64) + 24.0,
-                (screen_pos.y + screen_size.height as i32) as f64 - win_height - 48.0,
+                (work_x + 24.0).clamp(work_x, max_x),
+                (work_y + work_h - win_height - 24.0).clamp(work_y, max_y),
             )
         } else {
             (24.0, 100.0)

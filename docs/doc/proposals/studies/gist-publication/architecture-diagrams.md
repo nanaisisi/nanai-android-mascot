@@ -128,12 +128,8 @@ xychart-beta
 * **狙い**: 実装そのものを広く参考にしたわけではない（例: `shiori-host32` は開発の流れで作成）が、Web・モバイル・Linux/macOS の互換ベースウェアは基本的にどれも **「他 OS での SHIORI 代替読込み」** によって伺かを動かしており、そのアプローチ自体が本作の設計発想の源（`Ourin` は参照も含む）になっていることを示す。並行開発の `areka` や直接影響を受けていない周辺プロジェクトを含めた総合俯瞰は次項 `DIAG-08` に切り分ける。なお、本作は 1次開発期（2025年春〜夏）と 2次開発期（2026年10月〜）の期間差も大きく、各ベースウェアとの時期感・前後関係は概算であり実際とは異なる可能性がある。
 
 ```mermaid
-flowchart TB
-    SSP["仕様・挙動の基準
-・SSP"]
-
+flowchart LR
     subgraph ALT["他 OS での SHIORI 代替読込み等の発想"]
-        direction LR
         WEB["Web
 ・Ikagaka"]
 
@@ -146,11 +142,14 @@ flowchart TB
 ・Ourin (割と並行・参照)"]
     end
 
+    subgraph BASE["仕様・挙動の基準"]
+        SSP["SSP"]
+    end
+
     NAM["Nanai Android Mascot
 (Tauri 2 / WebView / Rust)"]
 
-    SSP ~~~ ALT
-    SSP -->|"基準"| NAM
+    BASE -->|"基準"| NAM
     ALT -. "発想" .-> NAM
 ```
 

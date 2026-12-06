@@ -418,6 +418,7 @@ html[data-overlay="1"] .balloon-window-container {
 /* SSTPマーカー (sstpmarker.filename) */
 .sstp-marker {
 	display: inline-block;
+	position: absolute;
 	left: var(--balloon-sstpmarker-x, auto);
 	top: var(--balloon-sstpmarker-y, auto);
 	width: var(--balloon-sstpmarker-width, 16px);

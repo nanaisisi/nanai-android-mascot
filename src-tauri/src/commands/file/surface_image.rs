@@ -198,24 +198,32 @@ pub fn load_ghost_image(
     for candidate in search_paths {
         if let Some(target) = find_file_case_insensitive(&candidate)
             && target.is_file()
-            && let Ok(bytes) = fs::read(&target)
         {
-            let ext = target
-                .extension()
-                .and_then(|e| e.to_str())
-                .map(|s| s.to_lowercase())
-                .unwrap_or_default();
-            let mime = match ext.as_str() {
-                "png" => "image/png",
-                "jpg" | "jpeg" => "image/jpeg",
-                "gif" => "image/gif",
-                "webp" => "image/webp",
-                "bmp" => "image/bmp",
-                "svg" => "image/svg+xml",
-                _ => "application/octet-stream",
-            };
-            let b64 = base64::engine::general_purpose::STANDARD.encode(&bytes);
-            return Ok(Some(format!("data:{};base64,{}", mime, b64)));
+            if let Some(data_url) =
+                crate::commands::shell::balloon::encode_image_data_url_with_corner_chromakey(
+                    &target,
+                )
+            {
+                return Ok(Some(data_url));
+            }
+            if let Ok(bytes) = fs::read(&target) {
+                let ext = target
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .map(|s| s.to_lowercase())
+                    .unwrap_or_default();
+                let mime = match ext.as_str() {
+                    "png" => "image/png",
+                    "jpg" | "jpeg" => "image/jpeg",
+                    "gif" => "image/gif",
+                    "webp" => "image/webp",
+                    "bmp" => "image/bmp",
+                    "svg" => "image/svg+xml",
+                    _ => "application/octet-stream",
+                };
+                let b64 = base64::engine::general_purpose::STANDARD.encode(&bytes);
+                return Ok(Some(format!("data:{};base64,{}", mime, b64)));
+            }
         }
     }
 

@@ -103,7 +103,11 @@ function resolveBalloonAssetUrl(fullPath: string): string {
 		: fullPath;
 }
 
-export function applyMarkerChromaKey(dataUrl: string): Promise<string> {
+export function applyMarkerChromaKey(
+	dataUrl: string,
+	options: { useSelfAlpha?: boolean } = {},
+): Promise<string> {
+	const useSelfAlpha = Boolean(options.useSelfAlpha);
 	return new Promise((resolve) => {
 		if (typeof Image === "undefined" || typeof document === "undefined") {
 			resolve(dataUrl);
@@ -124,13 +128,37 @@ export function applyMarkerChromaKey(dataUrl: string): Promise<string> {
 				ctx.drawImage(img, 0, 0);
 				const imgData = ctx.getImageData(0, 0, w, h);
 				const d = imgData.data;
-				for (let i = 3; i < d.length; i += 4) {
-					if (d[i] < 255) return resolve(dataUrl);
-				}
-				const [kr, kg, kb] = [d[0], d[1], d[2]];
-				for (let i = 0; i < d.length; i += 4) {
-					if (d[i] === kr && d[i + 1] === kg && d[i + 2] === kb) {
-						d[i + 3] = 0;
+				const bytes = new Uint8Array(d.buffer);
+				const wasmSuccess = wasmBridge.processChromaKey(
+					bytes,
+					w,
+					h,
+					null,
+					useSelfAlpha,
+					false,
+				);
+				if (!wasmSuccess) {
+					let hasTransparentPixels = false;
+					for (let i = 3; i < d.length; i += 4) {
+						if (d[i] < 255) {
+							hasTransparentPixels = true;
+							break;
+						}
+					}
+					if (!useSelfAlpha && !hasTransparentPixels && d.length >= 4) {
+						const [kr, kg, kb] = [d[0], d[1], d[2]];
+						const isPureGreenCorner = kr === 0 && kg >= 220 && kb === 0;
+						for (let i = 0; i < d.length; i += 4) {
+							const r = d[i];
+							const g = d[i + 1];
+							const b = d[i + 2];
+							if (
+								(r === kr && g === kg && b === kb) ||
+								(isPureGreenCorner && r <= 35 && g >= 220 && b <= 35)
+							) {
+								d[i + 3] = 0;
+							}
+						}
 					}
 				}
 				ctx.putImageData(imgData, 0, 0);
@@ -214,10 +242,13 @@ export function applyAssetProperties(
 		img.src = cleanUrl;
 	};
 
+	const markerUseSelfAlpha =
+		p.use_self_alpha === "1" || p.use_self_alpha?.toLowerCase() === "true";
+
 	// 透過情報を持たない画像 (BMP / 不透明 PNG) は、UKADOC 規定どおり左上 (0,0) の
 	// ピクセルと同色の画素を透過扱いにする。アルファを持つ画像はそのまま使う。
 	const applyTopLeftKey = (dataUrl: string): Promise<string> =>
-		applyMarkerChromaKey(dataUrl);
+		applyMarkerChromaKey(dataUrl, { useSelfAlpha: markerUseSelfAlpha });
 
 	const setFallbackAsset = (
 		theme: string,
@@ -294,9 +325,11 @@ export function applyAssetProperties(
 			void invoke("load_balloon_image", { name: themeName, file })
 				.then((dataUrl) => {
 					if (dataUrl) {
-						preloadBalloonAsset(dataUrl as string);
-						root.style.setProperty(cssVar, `url("${dataUrl}")`);
-						root.style.setProperty("--balloon-arrow-display", "block");
+						void applyTopLeftKey(dataUrl as string).then((keyed) => {
+							preloadBalloonAsset(keyed);
+							root.style.setProperty(cssVar, `url("${keyed}")`);
+							root.style.setProperty("--balloon-arrow-display", "block");
+						});
 					} else if (fallbackFile && fallbackFile !== file) {
 						resolveAndSetArrow(fallbackFile, cssVar);
 					}
@@ -378,8 +411,10 @@ export function applyAssetProperties(
 			})
 				.then((dataUrl) => {
 					if (dataUrl) {
-						preloadBalloonAsset(dataUrl as string);
-						root.style.setProperty(cssVar, `url("${dataUrl}")`);
+						void applyTopLeftKey(dataUrl as string).then((keyed) => {
+							preloadBalloonAsset(keyed);
+							root.style.setProperty(cssVar, `url("${keyed}")`);
+						});
 					}
 				})
 				.catch(() => {});

@@ -11,5 +11,5 @@
 | [dependency-licenses.md](./dependency-licenses.md)                       | 依存ライセンス調査報告書 (Dependency License Audit)                                   |
 | [dll-to-wasm-packaging-research.md](./dll-to-wasm-packaging-research.md) | DLLのWASMパッケージングおよびAndroid動的ロード検討書 (DLL to WASM Packaging Research) |
 | [open-issues.md](./open-issues.md)                                       | Nanai Android Mascot - 課題・残タスク一覧 (Open Issues)                               |
-| [web-system-pros-cons.md](./web-system-pros-cons.md)                     | Web システムの Pros / Cons 整理（一般論および NAM への適用観点）                      |
+| [web-system-pros-cons.md](./web-system-pros-cons.md)                     | Web システムの Pros / Cons 整理（一般論および NAM 現行採用の評価）                    |
 | [web-hybrid-system-pros-cons.md](./web-hybrid-system-pros-cons.md)       | Web ハイブリッドシステムの Pros / Cons 整理（一般論および NAM への適用観点）          |

@@ -16,6 +16,12 @@ import {
 	isTauriAvailable,
 	listen,
 } from "../core/tauri-helper.js";
+import { buildAlphaMaskFromImageUrl } from "../surface/interaction/alpha-hit-mask.js";
+import {
+	collectVisibleElementRects,
+	readConfiguredAlphaThreshold,
+	syncBalloonHitMask,
+} from "../surface/interaction/window-hit-sync.js";
 import { updateBalloonMarkerTextElement } from "./balloon-window/balloon-marker-dom.js";
 import { setupWindowGestures } from "./balloon-window/gesture.js";
 import { setupInteractiveElements } from "./balloon-window/interactive.js";
@@ -59,6 +65,86 @@ function readSavedBalloonScale(): number {
 }
 let currentUserScale = readSavedBalloonScale();
 let _isBalloonDontMove = false;
+let balloonHitSyncRafId: number | null = null;
+
+export function extractBalloonBgUrl(balloonBox: HTMLElement | null): string {
+	if (!balloonBox) return "";
+	let raw = readCssVar(balloonBox, "--balloon-bg-image");
+	if (!raw && typeof document !== "undefined") {
+		raw = readCssVar(document.documentElement, "--balloon-bg-image");
+	}
+	if (!raw && typeof globalThis.getComputedStyle === "function") {
+		try {
+			const cs = globalThis.getComputedStyle(balloonBox);
+			raw =
+				cs.getPropertyValue("--balloon-bg-image").trim() ||
+				cs.backgroundImage?.trim() ||
+				"";
+		} catch {
+			// ignore
+		}
+	}
+	if (!raw || raw === "none") return "";
+	const match = /url\(\s*(['"]?)(.*?)\1\s*\)/i.exec(raw);
+	return match?.[2] ?? "";
+}
+
+export function scheduleBalloonHitMaskSync(
+	balloonBox: HTMLElement | null,
+): void {
+	if (!balloonBox || !isTauriAvailable() || isOverlayWindow()) return;
+	const run = async () => {
+		balloonHitSyncRafId = null;
+		const useInputAlpha = balloonBox.dataset?.useInputAlpha === "1";
+		const boxRect = balloonBox.getBoundingClientRect?.();
+		const containedRect = {
+			x: boxRect?.left ?? 0,
+			y: boxRect?.top ?? 0,
+			width: boxRect?.width ?? 0,
+			height: boxRect?.height ?? 0,
+		};
+		if (!useInputAlpha) {
+			await syncBalloonHitMask({
+				mask: null,
+				containedRect,
+				protectedRects: [],
+				enabled: false,
+			});
+			return;
+		}
+		const bgUrl = extractBalloonBgUrl(balloonBox);
+		const mask = bgUrl
+			? await buildAlphaMaskFromImageUrl(bgUrl, readConfiguredAlphaThreshold())
+			: null;
+		const protectedRects = collectVisibleElementRects(balloonBox, [
+			".balloon-choice-btn",
+			".balloon-anchor",
+			"#balloon-text",
+			".balloon-scroll-arrow",
+			"#coord-popup",
+		]);
+		await syncBalloonHitMask({
+			mask,
+			containedRect,
+			protectedRects,
+			enabled: Boolean(mask),
+		});
+	};
+	if (typeof globalThis.requestAnimationFrame === "function") {
+		if (balloonHitSyncRafId !== null) return;
+		let executed = false;
+		const id = globalThis.requestAnimationFrame(() => {
+			executed = true;
+			balloonHitSyncRafId = null;
+			void run();
+		});
+		if (!executed) {
+			balloonHitSyncRafId = id;
+		}
+	} else {
+		void run();
+	}
+}
 
 function isValidBalloonSide(side: unknown): side is BalloonSide {
 	return (
@@ -373,6 +459,7 @@ export async function applyBalloonDescript(
 				currentUserScale,
 				currentDpiScale,
 			);
+			scheduleBalloonHitMaskSync(boxEl);
 		}
 		return;
 	}
@@ -405,6 +492,7 @@ export async function applyBalloonDescript(
 					boxEl,
 					document.getElementById("balloon-text"),
 				);
+				scheduleBalloonHitMaskSync(boxEl);
 			}
 		}
 	} catch (_e) {
@@ -590,6 +678,7 @@ export function initBalloonWindow() {
 						? targetText.scrollHeight
 						: 0;
 				updateBalloonScrollArrows(balloonBox, targetText);
+				scheduleBalloonHitMaskSync(balloonBox);
 			}
 		}
 	};
@@ -853,6 +942,7 @@ export function initBalloonWindow() {
 					currentUserScale,
 					currentDpiScale,
 				);
+				scheduleBalloonHitMaskSync(balloonBox);
 			}
 		}
 	});
@@ -867,6 +957,7 @@ export function initBalloonWindow() {
 				currentUserScale,
 				currentDpiScale,
 			);
+			scheduleBalloonHitMaskSync(balloonBox);
 		}
 	});
 

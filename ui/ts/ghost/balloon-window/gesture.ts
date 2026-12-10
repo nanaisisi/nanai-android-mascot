@@ -11,6 +11,7 @@ import {
 	isTauriAvailable,
 	startDraggingWindow,
 } from "../../core/tauri-helper.js";
+import { setWindowHitLock } from "../../surface/interaction/window-hit-sync.js";
 import { updateBalloonWindowScale } from "./scale.js";
 
 const boundGestureBoxes = new WeakSet<object>();
@@ -235,6 +236,7 @@ export function setupWindowGestures(
 		const didMove = hasMouseDragged;
 		isDragging = false;
 		hasMouseDragged = false;
+		void setWindowHitLock(false);
 		dragStartBalloonPos = null;
 		lastRenderedOffset = null;
 		stopCoordLoop();
@@ -308,6 +310,7 @@ export function setupWindowGestures(
 		if (e && e.button === 0 && !getIsBalloonDontMove()) {
 			isDragging = true;
 			hasMouseDragged = false;
+			void setWindowHitLock(true);
 			mouseDownX = e.clientX ?? 0;
 			mouseDownY = e.clientY ?? 0;
 			dragStartBalloonPos = null;
@@ -405,6 +408,7 @@ export function setupWindowGestures(
 				hasTouchMoved = false;
 				if (!getIsBalloonDontMove()) {
 					isTouchDragging = true;
+					void setWindowHitLock(true);
 					dragStartBalloonPos = null;
 					lastRenderedOffset = null;
 					void updateCoordPopup();
@@ -471,6 +475,7 @@ export function setupWindowGestures(
 				touchStartDistance = 0;
 				if (isTouchDragging) {
 					isTouchDragging = false;
+					void setWindowHitLock(false);
 					dragStartBalloonPos = null;
 					lastRenderedOffset = null;
 					stopCoordLoop();
@@ -500,6 +505,7 @@ export function setupWindowGestures(
 			touchStartDistance = 0;
 			if (isTouchDragging) {
 				isTouchDragging = false;
+				void setWindowHitLock(false);
 				dragStartBalloonPos = null;
 				lastRenderedOffset = null;
 				stopCoordLoop();

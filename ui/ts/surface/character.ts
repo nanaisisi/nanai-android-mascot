@@ -30,6 +30,10 @@ import {
 	renderCollisionOverlay,
 } from "./collision-overlay-renderer.js";
 import {
+	getOrBuildImageAlphaMask,
+	isImagePixelTransparent,
+} from "./interaction/alpha-hit-mask.js";
+import {
 	calculateCharacterSnap,
 	computeOpaqueImageBounds,
 	formatSnapTooltipText,
@@ -43,6 +47,12 @@ import {
 	saveCharacterBoundsForSnap,
 } from "./interaction/drag/snap.js";
 import { resolveContainedImageRect } from "./interaction/transparency.js";
+import {
+	clearWindowHitMask,
+	readConfiguredAlphaThreshold,
+	setWindowHitLock,
+	syncCharacterHitMask,
+} from "./interaction/window-hit-sync.js";
 import {
 	collisionContains,
 	collisionRecord,
@@ -232,47 +242,10 @@ function isTransparentPixel(
 	clientX: number,
 	clientY: number,
 ) {
-	const rawRect = img.getBoundingClientRect();
-	if (
-		!rawRect.width ||
-		!rawRect.height ||
-		!img.naturalWidth ||
-		!img.naturalHeight
-	) {
-		return false;
-	}
-
-	const rect = resolveContainedImageRect(
-		{
-			left: rawRect.left ?? 0,
-			top: rawRect.top ?? 0,
-			width: rawRect.width,
-			height: rawRect.height,
-		},
-		img.naturalWidth,
-		img.naturalHeight,
-		"bottom",
-	);
-
-	const x = Math.floor((clientX - rect.left) * (img.naturalWidth / rect.width));
-	const y = Math.floor(
-		(clientY - rect.top) * (img.naturalHeight / rect.height),
-	);
-	if (x < 0 || y < 0 || x >= img.naturalWidth || y >= img.naturalHeight) {
-		return true;
-	}
-
-	const canvas = document.createElement("canvas");
-	canvas.width = 1;
-	canvas.height = 1;
-	const ctx = canvas.getContext("2d", { willReadFrequently: true });
-	if (!ctx) return false;
-	try {
-		ctx.drawImage(img, x, y, 1, 1, 0, 0, 1, 1);
-		return ctx.getImageData(0, 0, 1, 1).data[3] === 0;
-	} catch (_e) {
-		return false;
-	}
+	return isImagePixelTransparent(img, clientX, clientY, {
+		alignY: "bottom",
+		threshold: readConfiguredAlphaThreshold(),
+	});
 }
 
 function openCharacterMenu(
@@ -441,6 +414,13 @@ function initCharacterWindow() {
 				(img.naturalWidth || img.width) > 0 &&
 				typeof document.createElement === "function"
 			) {
+				const cached = getOrBuildImageAlphaMask(
+					img,
+					readConfiguredAlphaThreshold(),
+				);
+				if (cached?.opaqueBounds) {
+					return cached.opaqueBounds;
+				}
 				try {
 					const tmp = document.createElement("canvas");
 					tmp.width = baseW;
@@ -498,6 +478,34 @@ function initCharacterWindow() {
 		}
 	};
 
+	let hitMaskSyncRafId: number | null = null;
+	const scheduleCharacterHitMaskSync = () => {
+		if (!img || img.style.display === "none") return;
+		const run = () => {
+			hitMaskSyncRafId = null;
+			if (!img || img.style.display === "none") return;
+			void syncCharacterHitMask(img, {
+				alignY: "bottom",
+				threshold: readConfiguredAlphaThreshold(),
+				protectedElements: coordPopupEl ? [coordPopupEl] : [],
+				enabled: true,
+			});
+		};
+		if (typeof globalThis.requestAnimationFrame === "function") {
+			if (hitMaskSyncRafId !== null) return;
+			let executed = false;
+			const id = globalThis.requestAnimationFrame(() => {
+				executed = true;
+				run();
+			});
+			if (!executed) {
+				hitMaskSyncRafId = id;
+			}
+		} else {
+			run();
+		}
+	};
+
 	const syncCharacterWindowSize = (naturalW: number, naturalH: number) => {
 		if (naturalW <= 0 || naturalH <= 0) return;
 		lastNaturalWidth = naturalW;
@@ -524,6 +532,7 @@ function initCharacterWindow() {
 			img.height = targetH;
 		}
 		renderSubcharCollisionCanvas();
+		scheduleCharacterHitMaskSync();
 		if (
 			isTauriAvailable() &&
 			(targetW !== lastSyncedWidth || targetH !== lastSyncedHeight)
@@ -774,6 +783,7 @@ function initCharacterWindow() {
 					if (width > 0 && height > 0) {
 						syncCharacterWindowSize(width, height);
 					}
+					scheduleCharacterHitMaskSync();
 				};
 
 				if (typeof Image !== "undefined") {
@@ -805,18 +815,21 @@ function initCharacterWindow() {
 						if (img.naturalWidth > 0 && img.naturalHeight > 0) {
 							syncCharacterWindowSize(img.naturalWidth, img.naturalHeight);
 						}
+						scheduleCharacterHitMaskSync();
 					};
 					img.src = src;
 					img.style.visibility = "visible";
 					img.style.display = "block";
 					if (img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
 						syncCharacterWindowSize(img.naturalWidth, img.naturalHeight);
+						scheduleCharacterHitMaskSync();
 					}
 				}
 			} else if (img) {
 				lastNaturalWidth = 0;
 				lastNaturalHeight = 0;
 				img.style.display = "none";
+				void clearWindowHitMask();
 				if (collisionCanvas?.style) {
 					collisionCanvas.style.display = "none";
 				}
@@ -1401,6 +1414,7 @@ function initCharacterWindow() {
 			rightDrag.hasMoved = false;
 			rightDrag.gestureSent = false;
 			rightDrag.device = device;
+			void setWindowHitLock(true);
 			const rect = getImageRect(img, root);
 			emitGhostMouseEvent({
 				type: "mousedown",
@@ -1429,6 +1443,7 @@ function initCharacterWindow() {
 				startY: clientY,
 				device,
 			};
+			void setWindowHitLock(true);
 			emitGhostMouseEvent({
 				type: "mousedown-ex",
 				clientX,
@@ -1465,6 +1480,7 @@ function initCharacterWindow() {
 		isInteracting = true;
 		hasMoved = false;
 		longPressTriggered = false;
+		void setWindowHitLock(true);
 		startX = clientX;
 		startY = clientY;
 		lastX = clientX;
@@ -1540,12 +1556,14 @@ function initCharacterWindow() {
 				snapYType,
 			);
 			coordPopupEl.style.display = "block";
+			scheduleCharacterHitMaskSync();
 		}
 	}
 	function hideCoordPopup() {
 		lastCoordPopupKey = null;
 		if (coordPopupEl) {
 			coordPopupEl.style.display = "none";
+			scheduleCharacterHitMaskSync();
 		}
 	}
 
@@ -1773,6 +1791,7 @@ function initCharacterWindow() {
 			rightDrag.active = false;
 			rightDrag.hasMoved = false;
 			rightDrag.gestureSent = false;
+			void setWindowHitLock(false);
 			const endX = e?.clientX ?? startXVal;
 			const endY = e?.clientY ?? startYVal;
 			const dx = endX - startXVal;
@@ -1895,6 +1914,7 @@ function initCharacterWindow() {
 		) {
 			const ex = activeExPress;
 			activeExPress = null;
+			void setWindowHitLock(false);
 			const clientX =
 				e?.clientX ??
 				e?.changedTouches?.[0]?.clientX ??
@@ -2007,6 +2027,7 @@ function initCharacterWindow() {
 		snapContextPromise = null;
 
 		isInteracting = false;
+		void setWindowHitLock(false);
 		hideCoordPopup();
 		stopDragFollowLoop();
 
@@ -2254,6 +2275,7 @@ function initCharacterWindow() {
 		rightDrag.active = false;
 		rightDrag.hasMoved = false;
 		rightDrag.gestureSent = false;
+		void setWindowHitLock(false);
 	};
 
 	if (typeof img?.addEventListener === "function") {

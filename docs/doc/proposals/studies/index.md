@@ -12,3 +12,4 @@
 | [calendar-enhancement-study.md](./calendar-enhancement-study.md)                                         | カレンダー専用ウィンドウ化・スキン・機能強化方針の検討                  |
 | [high-load-ghost-optimization-study.md](./high-load-ghost-optimization-study.md)                         | `CLDSP2+` / `ssp_doom` 目標の高負荷ゴースト最適化・SSP 学習方針の検討   |
 | [shell-mouse-shiori-integration-study.md](./shell-mouse-shiori-integration-study.md)                     | シェルマウス操作と SHIORI 応答・状態連携強化方針の検討                  |
+| [hit-test-transparency-improvement-study.md](./hit-test-transparency-improvement-study.md)               | 判定透過（クリックスルー / Alpha ヒットテスト）の段階的改善案の検討     |

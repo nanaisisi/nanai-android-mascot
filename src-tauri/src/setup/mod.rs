@@ -110,6 +110,9 @@ pub fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>>
             std::println!("🟢 システムトレイのセットアップが完了しました");
         }
 
+        #[cfg(desktop)]
+        commands::window::click_through::start_hit_test_monitor(app.handle().clone());
+
         // バルーン・メニュー等の補助ウィンドウを先行キャッシュ（起動時のもたつき解消）およびキャラクターウィンドウの自動表示
         let app_handle_preload = app.handle().clone();
         let opts_for_startup = startup_opts.clone();

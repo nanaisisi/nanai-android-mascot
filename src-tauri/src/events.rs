@@ -74,6 +74,10 @@ pub fn handle_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
         }
     }
 
+    if let tauri::WindowEvent::Destroyed = event {
+        crate::commands::window::click_through::remove_window_hit_mask(window.label());
+    }
+
     if let tauri::WindowEvent::Focused(false) = event {
         let label = window.label().to_string();
         if label == "menu_window" || label == "submenu_window" {

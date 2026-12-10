@@ -2,6 +2,7 @@ pub mod balloon_window;
 pub mod character_scale;
 pub mod character_surface;
 pub mod character_window;
+pub mod click_through;
 pub mod frontend_log;
 pub mod inputbox_window;
 pub mod lifecycle;

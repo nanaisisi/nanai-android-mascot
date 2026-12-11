@@ -102,7 +102,7 @@ body:not(.subchar-mode) .subchar-only {
 	justify-content: flex-end;
 	align-items: center;
 	width: var(--menu-sidebar-width, 20px);
-	min-width: var(--menu-sidebar-min-width, 20px);
+	min-width: var(--menu-sidebar-min-width, 0);
 	align-self: stretch;
 	background-color: var(--menu-sidebar-bg, #334155);
 	background-image:
@@ -112,7 +112,7 @@ body:not(.subchar-mode) .subchar-only {
 		var(--menu-sidebar-position, left bottom),
 		left top;
 	background-size:
-		100% auto,
+		auto,
 		100% 1px;
 	border-inline-end: 1px solid rgba(255, 255, 255, 0.12);
 	box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.35);
@@ -163,12 +163,12 @@ body.has-sidebar .menu-sidebar {
 	display: block;
 	background-color: var(--menu-sidebar-bg, transparent);
 	background-size:
-		100% auto,
+		auto,
 		100% 1px;
 	border-inline-end: none;
 	box-shadow: none;
 	width: var(--menu-sidebar-width, 28px);
-	min-width: var(--menu-sidebar-min-width, 28px);
+	min-width: var(--menu-sidebar-min-width, 0);
 }
 
 body.has-sidebar .menu-sidebar-content {
@@ -207,7 +207,7 @@ body.subchar-mode.has-sidebar .menu-sidebar {
 		var(--menu-sidebar-position, left bottom),
 		left top;
 	background-size:
-		100% auto,
+		auto,
 		100% 1px;
 }
 

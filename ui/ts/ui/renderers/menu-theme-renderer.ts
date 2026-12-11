@@ -347,7 +347,13 @@ export const menuThemeRenderer = {
 			const sidebarLabelEl = document.getElementById?.("menu-sidebar-label");
 			const customSidebarText = mt.sidebar_text?.trim() || "";
 
-			const applyStyles = (sideLoadFailed = false) => {
+			const applyStyles = (
+				sideLoadFailed = false,
+				loadedImages?: {
+					bgImg?: HTMLImageElement | null;
+					sideImg?: HTMLImageElement | null;
+				},
+			) => {
 				if (bgUrl) {
 					rootStyle.setProperty("--menu-bg-image", `url("${bgUrl}")`);
 					applyAlignment(mt.background_alignment, "menu-bg");
@@ -355,7 +361,8 @@ export const menuThemeRenderer = {
 						!mt.background_color &&
 						rootStyle.getPropertyValue?.("--menu-bg-repeat") !== "repeat"
 					) {
-						const cachedBg = assetCache.get(bgUrl, cacheCategory);
+						const cachedBg =
+							loadedImages?.bgImg ?? assetCache.get(bgUrl, cacheCategory);
 						if (cachedBg) {
 							const edgeColor = extractEdgeColorFromImage(
 								cachedBg,
@@ -405,7 +412,8 @@ export const menuThemeRenderer = {
 					rootStyle.setProperty("--menu-sidebar-repeat", sideStyle.repeat);
 					document.body.classList.add("has-sidebar");
 					document.body.classList.remove("has-sidebar-custom");
-					const cachedImg = assetCache.get(sideUrl, cacheCategory);
+					const cachedImg =
+						loadedImages?.sideImg ?? assetCache.get(sideUrl, cacheCategory);
 					if (explicitSidebarWidth) {
 						rootStyle.setProperty("--menu-sidebar-width", explicitSidebarWidth);
 					} else if (cachedImg && cachedImg.naturalWidth > 0) {
@@ -555,7 +563,7 @@ export const menuThemeRenderer = {
 					Boolean(sideUrl) &&
 					typeof Image !== "undefined" &&
 					(!sideImg || sideImg.naturalWidth <= 0);
-				applyStyles(sideLoadFailed);
+				applyStyles(sideLoadFailed, { bgImg, sideImg });
 				document.body.classList.add("menu-theme-ready");
 			};
 

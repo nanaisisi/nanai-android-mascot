@@ -215,16 +215,33 @@ test("context-menu.css preserves sidebar image aspect ratio (#327)", async () =>
 	const match = css.match(/body\.has-sidebar\s+\.menu-sidebar\s*\{[^}]*\}/);
 	assert.ok(match, "body.has-sidebar .menu-sidebar rule should exist");
 	assert.ok(
-		/background-size:\s*100%\s+auto/.test(match[0]),
-		"sidebar background-size must preserve aspect ratio (100% auto, not 100% 100%)",
+		/background-size:\s*auto\s*,/.test(match[0]),
+		"sidebar background-size must render at intrinsic size (auto, not stretched)",
 	);
 	assert.ok(
 		!/background-size:\s*100%\s+100%/.test(match[0]),
 		"sidebar background-size must not stretch vertically",
 	);
 	assert.ok(
+		/min-width:\s*var\(--menu-sidebar-min-width,\s*0\)/.test(match[0]),
+		"sidebar min-width must not force-expand images narrower than 28px",
+	);
+	assert.ok(
 		css.includes("--menu-sidebar-edge-image"),
 		"sidebar should layer edge extension image behind the main sidebar image",
+	);
+
+	const submenuCss = fs.readFileSync("ui/css/submenu-window.css", "utf8");
+	const submenuMatch = submenuCss.match(
+		/body\.has-sidebar\s+\.menu-sidebar\s*\{[^}]*\}/,
+	);
+	assert.ok(
+		submenuMatch,
+		"submenu-window.css body.has-sidebar .menu-sidebar rule should exist",
+	);
+	assert.ok(
+		/min-width:\s*var\(--menu-sidebar-min-width,\s*0\)/.test(submenuMatch[0]),
+		"submenu sidebar min-width must not force-expand images narrower than 28px",
 	);
 });
 

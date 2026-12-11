@@ -124,7 +124,7 @@ body {
 		var(--menu-sidebar-position, left bottom),
 		left top;
 	background-size:
-		100% auto,
+		auto,
 		100% 1px;
 	flex-shrink: 0;
 	margin-right: 0;
@@ -137,5 +137,5 @@ body {
 body.has-sidebar .menu-sidebar {
 	display: block;
 	width: var(--menu-sidebar-width, 28px);
-	min-width: var(--menu-sidebar-min-width, 28px);
+	min-width: var(--menu-sidebar-min-width, 0);
 }

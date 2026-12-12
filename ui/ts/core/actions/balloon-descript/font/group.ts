@@ -59,16 +59,7 @@ export function applyGroupProperties(
 		props[fontColorKey2] ||
 		props[fontColorKey];
 	if (col) {
-		const cleanCol = col.replaceAll(" ", "");
-		const isWhite =
-			cleanCol === "rgb(255,255,255)" ||
-			cleanCol.toLowerCase() === "#ffffff" ||
-			cleanCol.toLowerCase() === "white";
-		const isExplicitFontColor =
-			Boolean(props[fontColorKey]) || Boolean(props[fontColorKey2]);
-		if (!isWhite || isExplicitFontColor) {
-			root.style.setProperty(`${cssPrefix}-color`, col);
-		}
+		root.style.setProperty(`${cssPrefix}-color`, col);
 	}
 
 	// [anchor.font.name / cursor.font.name / *.font.name]:

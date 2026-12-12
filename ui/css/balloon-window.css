@@ -161,8 +161,8 @@ html[data-overlay="1"] .balloon-window-container {
 
 .balloon-box-hrule {
 	-webkit-text-fill-color: transparent;
-	background: linear-gradient(currentColor, currentColor) no-repeat center /
-		100% 1px;
+	background:
+		linear-gradient(currentColor, currentColor) no-repeat center / 100% 1px;
 }
 
 .balloon-box-hrule-heavy {
@@ -172,9 +172,9 @@ html[data-overlay="1"] .balloon-window-container {
 .balloon-box-hrule-double {
 	background:
 		linear-gradient(currentColor, currentColor) no-repeat center
-			calc(50% - 1.5px) / 100% 1px,
+		calc(50% - 1.5px) / 100% 1px,
 		linear-gradient(currentColor, currentColor) no-repeat center
-			calc(50% + 1.5px) / 100% 1px;
+		calc(50% + 1.5px) / 100% 1px;
 }
 
 .balloon-text,
@@ -226,45 +226,22 @@ html[data-overlay="1"] .balloon-window-container {
 	-webkit-writing-mode: inherit;
 	color: var(
 		--balloon-cursor-notselect-color,
-		var(--balloon-cursor-color, var(--balloon-text-color, #111111))
+		var(--balloon-text-color, #111111)
 	);
 	text-decoration: var(
 		--balloon-cursor-notselect-text-decoration,
 		var(--balloon-cursor-text-decoration, underline)
 	);
-	background: transparent;
+	background: var(--balloon-cursor-notselect-brush-color, transparent);
 	border: none;
+	border-radius: 2px;
 	box-shadow: none;
 	cursor: var(--balloon-cursor-hand, pointer);
 	user-select: none;
 	-webkit-user-select: none;
-}
-
-.balloon-choice-btn::before {
-	content: var(--balloon-select-marker, "▸");
-	display: inline-block;
-	margin-right: 0.25em;
-	opacity: 0;
-	pointer-events: none;
-}
-
-.balloon-choice-btn:hover::before,
-.balloon-choice-btn:focus::before,
-.balloon-choice-btn:focus-visible::before,
-.balloon-choice-btn.is-selected::before,
-.balloon-choice-btn[aria-selected="true"]::before {
-	opacity: 1;
-}
-
-[data-has-balloon-marker="1"] .balloon-choice-btn::before {
-	content: "";
-	width: var(--balloon-marker-width, 10px);
-	height: var(--balloon-marker-height, 10px);
-	background-image: var(--balloon-marker-image, none);
-	background-repeat: no-repeat;
-	background-position: center;
-	background-size: contain;
-	vertical-align: middle;
+	transition:
+		background-color 0.12s ease,
+		color 0.12s ease;
 }
 
 .balloon-inputbox-form {
@@ -292,29 +269,29 @@ html[data-overlay="1"] .balloon-window-container {
 .balloon-choice-btn:hover,
 .balloon-choice-btn:focus {
 	font-family: var(
-		--balloon-cursor-notselect-font-family,
-		var(--balloon-cursor-font-family, inherit)
+		--balloon-cursor-font-family,
+		var(--balloon-cursor-notselect-font-family, inherit)
 	);
 	font-size: var(
-		--balloon-cursor-notselect-font-size,
-		var(--balloon-cursor-font-size, inherit)
+		--balloon-cursor-font-size,
+		var(--balloon-cursor-notselect-font-size, inherit)
 	);
 	font-weight: var(
-		--balloon-cursor-notselect-font-weight,
-		var(--balloon-cursor-font-weight, inherit)
+		--balloon-cursor-font-weight,
+		var(--balloon-cursor-notselect-font-weight, inherit)
 	);
 	font-style: var(
-		--balloon-cursor-notselect-font-style,
-		var(--balloon-cursor-font-style, inherit)
+		--balloon-cursor-font-style,
+		var(--balloon-cursor-notselect-font-style, inherit)
 	);
-	background: transparent;
-	color: var(
-		--balloon-cursor-notselect-color,
-		var(--balloon-cursor-color, var(--balloon-text-color, #111111))
+	background: var(
+		--balloon-cursor-brush-color,
+		var(--balloon-highlight-bg, rgba(0, 120, 215, 0.15))
 	);
+	color: var(--balloon-cursor-color, var(--balloon-highlight-text, #0056b3));
 	text-decoration: var(
-		--balloon-cursor-notselect-text-decoration,
-		var(--balloon-cursor-text-decoration, underline)
+		--balloon-cursor-text-decoration,
+		var(--balloon-cursor-notselect-text-decoration, underline)
 	);
 	outline: none;
 }

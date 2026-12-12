@@ -233,7 +233,23 @@ pub async fn load_calendar_skin_image(
         return Ok(None);
     };
     let skin_dir = PathBuf::from(&skin.path);
-    let target = skin_dir.join(trimmed);
+    let normalized = trimmed.replace('\\', "/");
+    let mut target = skin_dir.join(&normalized);
+    if !target.is_file() {
+        let lower = normalized.to_ascii_lowercase();
+        if !lower.ends_with(".png")
+            && !lower.ends_with(".jpg")
+            && !lower.ends_with(".jpeg")
+            && !lower.ends_with(".bmp")
+            && !lower.ends_with(".gif")
+            && !lower.ends_with(".webp")
+        {
+            let with_png = skin_dir.join(format!("{normalized}.png"));
+            if with_png.is_file() {
+                target = with_png;
+            }
+        }
+    }
     let Ok(canon_dir) = fs::canonicalize(&skin_dir) else {
         return Ok(None);
     };

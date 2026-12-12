@@ -194,11 +194,13 @@ export class ModalManager implements ModalManagerHost {
 		globalThis.addEventListener("touchcancel", this.endDrag);
 	}
 
-	showWindowIfNeeded(skipTaskbar = false) {
+	showWindowIfNeeded(skipTaskbar = false, width?: number, height?: number) {
 		if (isTauriAvailable()) {
-			invoke("show_modal_window", { skipTaskbar }).catch((e) =>
-				console.warn("show_modal_window failed:", e),
-			);
+			invoke("show_modal_window", {
+				skipTaskbar,
+				width,
+				height,
+			}).catch((e) => console.warn("show_modal_window failed:", e));
 		}
 	}
 
@@ -216,7 +218,12 @@ export class ModalManager implements ModalManagerHost {
 		this.endDrag();
 		this.applyDragTransform(0, 0);
 		this.overlay.style.display = "flex";
-		this.showWindowIfNeeded(contentId === "calendar-modal-content");
+		const isCalendar = contentId === "calendar-modal-content";
+		this.showWindowIfNeeded(
+			isCalendar,
+			isCalendar ? 300 : undefined,
+			isCalendar ? 240 : undefined,
+		);
 		this.setupListeners(contentId);
 		applyI18nToDom(this.content);
 	}

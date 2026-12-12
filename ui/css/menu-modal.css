@@ -1272,13 +1272,18 @@ body.dark-mode .script-log-row.is-selected {
 	background: rgba(56, 189, 248, 0.24);
 }
 
-/* SSP Calendar Modifiable Window */
+/* SSP Calendar Modifiable Window (Ghost/Balloon-like chromeless skin surface) */
 body .modal:has(.calendar-window) {
-	max-width: min(95vw, 560px);
+	max-width: min(96vw, 480px);
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	padding: 0;
 	overflow: visible;
 }
 
 body .modal:has(.calendar-window) #modal-content {
+	padding: 0;
 	overflow: visible;
 }
 
@@ -1287,17 +1292,24 @@ body .modal:has(.calendar-window) #modal-content {
 	position: relative;
 	display: flex;
 	flex-direction: column;
-	gap: 0.5rem;
-	font-size: calc(0.875rem * var(--calendar-scale));
+	gap: 0;
+	padding: 0;
+	font-size: 0.875rem;
 	overflow: visible;
 	background-color: var(--cal-skin-bg, transparent);
-	background-image: var(--cal-skin-bg-image, none);
-	background-size: cover;
-	background-position: center;
 	color: var(--cal-skin-color, inherit);
 	font-family: var(--cal-skin-font, inherit);
-	border: var(--cal-skin-border, none);
-	border-radius: 0.4rem;
+}
+
+.calendar-stage {
+	position: relative;
+	line-height: 0;
+	user-select: none;
+	touch-action: none;
+}
+
+.calendar-canvas {
+	display: block;
 }
 
 .calendar-titlebar {
@@ -1358,7 +1370,8 @@ body .modal:has(.calendar-window) #modal-content {
 }
 
 .calendar-context-menu[hidden],
-.calendar-editor-form[hidden] {
+.calendar-editor-form[hidden],
+.calendar-schedule-section[hidden] {
 	display: none;
 }
 
@@ -1582,9 +1595,10 @@ body .modal:has(.calendar-window) #modal-content {
 
 .calendar-day {
 	position: relative;
-	min-height: 2.2rem;
+	min-height: 1.55rem;
+	font-size: 0.82em;
 	border: 1px solid rgba(0, 0, 0, 0.1);
-	border-radius: 0.3rem;
+	border-radius: 2px;
 	background: rgba(255, 255, 255, 0.85);
 	cursor: pointer;
 	display: flex;
@@ -1593,10 +1607,27 @@ body .modal:has(.calendar-window) #modal-content {
 	color: inherit;
 }
 
-.calendar-day-empty {
-	border: none;
+.calendar-day-empty,
+.calendar-day-other {
+	border-color: transparent;
 	background: transparent;
 	cursor: default;
+}
+
+.calendar-day-other {
+	opacity: 0.35;
+}
+
+.calendar-day.has-schedule::after {
+	content: "";
+	position: absolute;
+	bottom: 2px;
+	left: 50%;
+	width: 0.45rem;
+	height: 2px;
+	transform: translateX(-50%);
+	border-radius: 1px;
+	background: var(--cal-skin-today-color, #2563eb);
 }
 
 .calendar-day.is-today {
@@ -1747,14 +1778,27 @@ body.is-desktop-modal-window .modal-overlay {
 	padding: 0.75rem;
 }
 
+body.is-desktop-modal-window .modal-overlay:has(.calendar-window) {
+	padding: 0;
+}
+
 body.is-desktop-modal-window .modal,
-body.is-desktop-modal-window .modal:has(.script-log-dialog),
-body.is-desktop-modal-window .modal:has(.calendar-window) {
+body.is-desktop-modal-window .modal:has(.script-log-dialog) {
 	max-width: 100%;
 	max-height: 100%;
 	height: 100%;
 	box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.28);
 	border: 1px solid rgba(0, 0, 0, 0.16);
+}
+
+body.is-desktop-modal-window .modal:has(.calendar-window) {
+	width: auto;
+	height: auto;
+	max-width: 100%;
+	max-height: 100%;
+	background: transparent;
+	border: none;
+	box-shadow: none;
 }
 
 body.is-desktop-modal-window.dark-mode .modal {

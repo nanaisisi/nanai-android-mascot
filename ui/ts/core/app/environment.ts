@@ -53,6 +53,9 @@ export async function scanCalendarAssets(appContext: {
 			const infoMap: Record<string, CalendarSkinScanItem> = {};
 			for (const s of skins) {
 				infoMap[s.name] = s;
+				if (s.dir_name && !infoMap[s.dir_name]) {
+					infoMap[s.dir_name] = s;
+				}
 			}
 			appContext.calendarSkinInfoMap = infoMap;
 		}

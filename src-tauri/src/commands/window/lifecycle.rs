@@ -77,14 +77,16 @@ pub async fn exit_app(app_handle: tauri::AppHandle) -> Result<(), String> {
 pub async fn show_modal_window(
     _app_handle: tauri::AppHandle,
     skip_taskbar: Option<bool>,
+    width: Option<f64>,
+    height: Option<f64>,
 ) -> Result<(), String> {
     #[cfg(desktop)]
     {
         let app_handle = _app_handle;
         let should_skip_taskbar = skip_taskbar.unwrap_or(false);
         if let Some(win) = app_handle.get_webview_window("main") {
-            let logical_w = 640.0_f64;
-            let logical_h = 560.0_f64;
+            let logical_w = width.unwrap_or(640.0).clamp(220.0, 1200.0);
+            let logical_h = height.unwrap_or(560.0).clamp(200.0, 900.0);
             let _ = win.set_size(tauri::Size::Logical(tauri::LogicalSize {
                 width: logical_w,
                 height: logical_h,

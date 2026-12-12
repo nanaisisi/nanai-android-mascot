@@ -4,6 +4,10 @@ import path from "node:path";
 import { describe, it } from "vitest";
 import { renderSubmenuContent } from "../../../ui/ts/ui/menu/submenu-renderer.js";
 import {
+	hitTestSspCalendar,
+	parseSspCalendarSkinSpec,
+} from "../../../ui/ts/ui/modal/calendar-skin-renderer.js";
+import {
 	applyCalendarSkinDescript,
 	type CalendarScheduleItem,
 	filterSchedulesForDmyag,
@@ -13,21 +17,71 @@ import {
 import { modalTemplates } from "../../../ui/ts/ui/modal/modal-templates.js";
 
 describe("SSP Calendar modifiable window & DMYAG schedule operations", () => {
-	it("provides calendar-modal-content template with SSP header, controls, and context menu", () => {
+	it("provides calendar-modal-content template as chromeless SSP skin stage with context menu", () => {
 		const html = (modalTemplates as Record<string, string>)[
 			"calendar-modal-content"
 		];
 		assert.ok(html);
-		assert.ok(html.includes("SSP"));
-		assert.ok(html.includes("LightSpeed MATERIA-Compatib"));
-		assert.ok(html.includes('data-cal-action="prev-month"'));
-		assert.ok(html.includes('data-cal-action="next-month"'));
-		assert.ok(html.includes('data-cal-action="this-month"'));
-		assert.ok(html.includes('id="calendar-menu-open-btn"'));
+		assert.ok(html.includes('id="calendar-window"'));
+		assert.ok(html.includes('id="calendar-stage"'));
+		assert.ok(html.includes('id="calendar-canvas"'));
+		assert.ok(html.includes('id="calendar-schedule-section"'));
 		assert.ok(html.includes('id="calendar-context-menu"'));
-		assert.equal(html.includes('data-cal-skin="lightspeed"'), false);
-		assert.equal(html.includes('data-cal-skin="materia"'), false);
+		assert.equal(html.includes("calendar-titlebar"), false);
 		assert.equal(html.includes("calendar-menubar"), false);
+	});
+
+	it("parses SSP calendar descript.txt coordinates and hit-tests prev/next/days", () => {
+		const spec = parseSspCalendarSkinSpec({
+			"background.filename": "base\\bg",
+			"table.left": "25",
+			"table.top": "82",
+			"table.right": "375",
+			"table.bottom": "292",
+			"day.filename": "num\\num",
+			"prev.left": "349",
+			"prev.top": "26",
+			"prev.right": "360",
+			"prev.bottom": "38",
+			"next.left": "364",
+			"next.top": "26",
+			"next.right": "375",
+			"next.bottom": "38",
+		});
+		assert.equal(spec.backgroundFilename, "base\\bg");
+		assert.equal(spec.day.filename, "num\\num");
+		assert.deepEqual(hitTestSspCalendar(spec, 355, 32, 2026, 11), {
+			kind: "prev",
+		});
+		assert.deepEqual(hitTestSspCalendar(spec, 370, 32, 2026, 11), {
+			kind: "next",
+		});
+		// 2026-12-01 is Tuesday (col 2, row 0)
+		const cellW = (375 - 25) / 7;
+		const cellH = (292 - 82) / 6;
+		const hit = hitTestSspCalendar(
+			spec,
+			25 + cellW * 2.5,
+			82 + cellH * 0.5,
+			2026,
+			11,
+		);
+		assert.deepEqual(hit, {
+			kind: "day",
+			day: 1,
+			dateStr: "2026-12-01",
+		});
+	});
+
+	it("bundles standard SSP calendar skin files under assets/calendar/skin/default", () => {
+		const baseDir = path.resolve("assets/calendar/skin/default");
+		assert.ok(fs.existsSync(path.join(baseDir, "descript.txt")));
+		assert.ok(fs.existsSync(path.join(baseDir, "bg.png")));
+		assert.ok(fs.existsSync(path.join(baseDir, "num0.png")));
+		assert.ok(fs.existsSync(path.join(baseDir, "month1.png")));
+		assert.ok(fs.existsSync(path.join(baseDir, "today.png")));
+		assert.ok(fs.existsSync(path.join(baseDir, "current.png")));
+		assert.ok(fs.existsSync(path.join(baseDir, "evt0.png")));
 	});
 
 	it("normalizes date keys and formats YMD", () => {

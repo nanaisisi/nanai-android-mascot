@@ -124,9 +124,10 @@ pub fn record_ghost_loaded(
         }
     }
 
-    if let Ok(serialized) = toml::to_string_pretty(&toml_val) {
-        fs::write(&local_path, serialized)
-            .map_err(|e| format!("Failed to save config.local.toml: {}", e))?;
+    if let Ok(serialized) = toml::to_string_pretty(&toml_val)
+        && let Err(e) = fs::write(&local_path, serialized)
+    {
+        eprintln!("⚠️ Failed to save config.local.toml (non-fatal): {}", e);
     }
 
     if let Ok(data_root) = crate::common::paths::resolve_user_data_root(&app_handle) {

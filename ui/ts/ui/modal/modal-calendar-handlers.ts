@@ -184,7 +184,6 @@ export function setupCalendarListeners(
 	const editCancelBtn = root.querySelector<HTMLButtonElement>(
 		"#calendar-edit-cancel",
 	);
-	const dragHandle = root.querySelector<HTMLElement>("#calendar-drag-handle");
 	const closeTopBtn = root.querySelector<HTMLButtonElement>(
 		"#calendar-close-top",
 	);
@@ -203,8 +202,6 @@ export function setupCalendarListeners(
 	let editingId: string | null = null;
 	let schedules: CalendarScheduleItem[] = [];
 	const prefs = loadCalendarPrefs();
-	let offsetX = 0;
-	let offsetY = 0;
 
 	const setStatus = (msg: string) => {
 		if (statusEl) statusEl.textContent = msg;
@@ -225,15 +222,8 @@ export function setupCalendarListeners(
 			calWin.style.setProperty("--calendar-scale", String(prefs.scale));
 		}
 		const modalEl = modalHost.overlay?.querySelector<HTMLElement>(".modal");
-		if (modalEl) {
-			if (prefs.alwaysCenter) {
-				offsetX = 0;
-				offsetY = 0;
-			}
-			modalEl.style.transform =
-				offsetX !== 0 || offsetY !== 0
-					? `translate(${offsetX}px, ${offsetY}px)`
-					: "";
+		if (modalEl && prefs.alwaysCenter) {
+			modalEl.style.transform = "";
 		}
 		if (modalHost.overlay) {
 			modalHost.overlay.style.zIndex = prefs.alwaysOnTop ? "10000" : "";
@@ -633,56 +623,14 @@ export function setupCalendarListeners(
 		setStatus("予定を保存しました");
 	});
 
-	// タイトルバーのドラッグ移動
-	dragHandle?.addEventListener("mousedown", (e: MouseEvent) => {
-		if (e.button !== 0 || (e.target as HTMLElement)?.closest("button")) return;
-		const modalEl = modalHost.overlay?.querySelector<HTMLElement>(".modal");
-		if (!modalEl) return;
-		const startX = e.clientX - offsetX;
-		const startY = e.clientY - offsetY;
-
-		const onMove = (moveEv: MouseEvent) => {
-			if (prefs.alwaysCenter) {
-				prefs.alwaysCenter = false;
-				saveCalendarPrefs(prefs);
-				applyPrefsToUi();
-			}
-			offsetX = moveEv.clientX - startX;
-			offsetY = moveEv.clientY - startY;
-			modalEl.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
-		};
-		const onUp = () => {
-			document.removeEventListener("mousemove", onMove);
-			document.removeEventListener("mouseup", onUp);
-		};
-		document.addEventListener("mousemove", onMove);
-		document.addEventListener("mouseup", onUp);
-	});
-
-	// 右クリック／メニューボタン共通のポップアップメニュー（ベースウェア標準メニューシステム準拠）
+	// 右クリック／メニューボタン共通のカレンダー専用ポップアップメニュー
 	const openCalendarMenuAt = (clientX: number, clientY: number) => {
 		if (!contextMenuEl) return;
 		contextMenuEl.replaceChildren();
-		contextMenuEl.className = "calendar-context-menu calendar-baseware-menu";
-
-		const sidebar = document.createElement("div");
-		sidebar.className = "menu-sidebar calendar-baseware-sidebar";
-		sidebar.dataset.sidebarSource = "baseware";
-		sidebar.setAttribute("aria-hidden", "true");
-		const sidebarContent = document.createElement("div");
-		sidebarContent.className = "menu-sidebar-content";
-		const sidebarBadge = document.createElement("span");
-		sidebarBadge.className = "menu-sidebar-badge";
-		sidebarBadge.textContent = "SSP";
-		const sidebarLabel = document.createElement("span");
-		sidebarLabel.className = "menu-sidebar-label";
-		sidebarLabel.textContent = "LightSpeed MATERIA-Compatib";
-		sidebarContent.appendChild(sidebarBadge);
-		sidebarContent.appendChild(sidebarLabel);
-		sidebar.appendChild(sidebarContent);
+		contextMenuEl.className = "calendar-context-menu";
 
 		const container = document.createElement("div");
-		container.className = "menu-container calendar-baseware-container";
+		container.className = "calendar-context-list";
 		container.setAttribute("role", "menu");
 
 		const addMenuBtn = (
@@ -692,19 +640,16 @@ export function setupCalendarListeners(
 		) => {
 			const btn = document.createElement("button");
 			btn.type = "button";
-			btn.className = "menu-item";
+			btn.className = "calendar-context-item";
 			btn.setAttribute("role", "menuitem");
-			const span = document.createElement("span");
-			span.className = "menu-item-label";
-			span.textContent = label;
-			btn.appendChild(span);
+			btn.textContent = label;
 			btn.addEventListener("click", onClick);
 			parent.appendChild(btn);
 		};
 
 		const addSep = () => {
 			const hr = document.createElement("hr");
-			hr.className = "menu-separator";
+			hr.className = "calendar-submenu-sep";
 			container.appendChild(hr);
 		};
 
@@ -716,16 +661,13 @@ export function setupCalendarListeners(
 			wrap.className = "calendar-menu-item-wrap";
 			const btn = document.createElement("button");
 			btn.type = "button";
-			btn.className = "menu-item has-submenu";
+			btn.className = "calendar-context-item has-submenu";
 			btn.setAttribute("role", "menuitem");
 			btn.setAttribute("aria-haspopup", "true");
-			const span = document.createElement("span");
-			span.className = "menu-item-label";
-			span.textContent = label;
-			btn.appendChild(span);
+			btn.textContent = label;
 
 			const sub = document.createElement("div");
-			sub.className = "menu-container calendar-nested-submenu";
+			sub.className = "calendar-nested-submenu";
 			sub.setAttribute("role", "menu");
 			sub.hidden = true;
 			buildChildren(sub);
@@ -837,17 +779,14 @@ export function setupCalendarListeners(
 				});
 			}
 		});
-		addNestedMenu("スケジュールセンサ(S)", (sub) => {
+		addNestedMenu("スケジュールセンサ(P)", (sub) => {
 			const sensors = modalHost.app?.calendarPlugins ?? [];
 			if (sensors.length === 0) {
 				const emptyBtn = document.createElement("button");
 				emptyBtn.type = "button";
-				emptyBtn.className = "menu-item is-disabled";
+				emptyBtn.className = "calendar-context-item is-disabled";
 				emptyBtn.disabled = true;
-				const span = document.createElement("span");
-				span.className = "menu-item-label";
-				span.textContent = "empty";
-				emptyBtn.appendChild(span);
+				emptyBtn.textContent = "empty";
 				sub.appendChild(emptyBtn);
 			} else {
 				for (const sensor of sensors) {
@@ -868,12 +807,14 @@ export function setupCalendarListeners(
 			void executeAction("close");
 		});
 
-		contextMenuEl.appendChild(sidebar);
 		contextMenuEl.appendChild(container);
-		const vw = typeof window !== "undefined" ? window.innerWidth : 800;
-		const vh = typeof window !== "undefined" ? window.innerHeight : 600;
-		const clampedLeft = Math.max(8, Math.min(clientX, vw - 230));
-		const clampedTop = Math.max(8, Math.min(clientY, vh - 320));
+		const winRect = calWin?.getBoundingClientRect();
+		const relX = winRect ? clientX - winRect.left : clientX;
+		const relY = winRect ? clientY - winRect.top : clientY;
+		const maxW = winRect ? Math.max(8, winRect.width - 210) : 300;
+		const maxH = winRect ? Math.max(8, winRect.height - 260) : 240;
+		const clampedLeft = Math.max(8, Math.min(relX, maxW));
+		const clampedTop = Math.max(8, Math.min(relY, maxH));
 		contextMenuEl.style.left = `${clampedLeft}px`;
 		contextMenuEl.style.top = `${clampedTop}px`;
 		contextMenuEl.hidden = false;

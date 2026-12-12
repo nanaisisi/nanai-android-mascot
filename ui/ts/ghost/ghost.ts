@@ -19,6 +19,7 @@ import {
 } from "../core/tauri-helper.js";
 import { ghostSurfaceMethods } from "../surface/ghost-surface.js";
 import { ghostShioriMethods } from "./ghost-shiori.js";
+import { sendAndPlaySwitchEvent } from "./ghost-switch-helpers.js";
 import { resolveShellIdentity } from "./shiori-notify/ghost-lifecycle/boot.js";
 import { shioriNotifyMethods } from "./shiori-notify.js";
 
@@ -134,6 +135,12 @@ export class GhostController {
 	_secondTimerId?: unknown;
 	_secondSending?: boolean;
 	_previousGhostName?: string;
+	_previousGhostInfo?: {
+		name: string;
+		sakuraName: string;
+		path: string;
+	};
+	_lastGhostChangingScript?: string;
 	_currentLoadToken?: unknown;
 	_scanGhostsPromise?: Promise<GhostInfo[]>;
 	[key: string]: unknown;
@@ -253,66 +260,38 @@ export class GhostController {
 		}
 	}
 
-	private async waitForGhostChangingEvent(
-		nextGhostName: string,
-		prevGhostName: string,
-	): Promise<void> {
-		const EVENT_TIMEOUT_MS = 5000;
-		const PLAYBACK_TIMEOUT_MS = 10000;
+	private async waitForGhostChangingEvent(nextGhost: GhostInfo): Promise<void> {
+		const nextSakuraName =
+			typeof nextGhost.sakura_name === "string" && nextGhost.sakura_name
+				? nextGhost.sakura_name
+				: nextGhost.name;
+		const refs = [
+			nextSakuraName,
+			"manual",
+			nextGhost.name,
+			nextGhost.path || "",
+		];
 
-		if (this.sendShioriEvent) {
-			try {
-				const res = (await Promise.race([
-					this.sendShioriEvent("OnGhostChanging", [
-						nextGhostName,
-						"manual",
-						prevGhostName,
-					]),
-					new Promise((resolve) => setTimeout(resolve, EVENT_TIMEOUT_MS)),
-				])) as
-					| {
-							status?: number;
-							value?: unknown;
-							script?: unknown;
-							headers?: { value?: unknown };
-					  }
-					| null
-					| undefined;
+		let playedScript = await sendAndPlaySwitchEvent(
+			this,
+			"OnGhostChanging",
+			refs,
+			{ waitPlayback: true },
+		);
 
-				const status = res?.status;
-				const rawScript =
-					typeof res?.value === "string"
-						? res.value
-						: typeof res?.headers?.value === "string"
-							? res.headers.value
-							: typeof res?.script === "string"
-								? res.script
-								: "";
-				const scriptText = rawScript.trim();
-				if (status !== 204 && scriptText) {
-					const playFn = (
-						this.app as { playSakuraScript?: (script: string) => unknown }
-					)?.playSakuraScript;
-					if (typeof playFn === "function") {
-						await Promise.resolve(playFn.call(this.app, scriptText));
-					}
-				}
-			} catch (_e) {}
+		if (!playedScript) {
+			playedScript = await sendAndPlaySwitchEvent(this, "OnClose", ["manual"], {
+				waitPlayback: true,
+			});
 		}
 
-		const startedAt = Date.now();
-		while (
-			(this.app as { sakuraPlayer?: { isPlaying?: boolean } })?.sakuraPlayer
-				?.isPlaying &&
-			Date.now() - startedAt < PLAYBACK_TIMEOUT_MS
-		) {
-			await new Promise((resolve) => setTimeout(resolve, 50));
-		}
+		this._lastGhostChangingScript = playedScript;
 	}
 
 	async selectGhost(ghostName: string) {
 		console.log("👻 [selectGhost called for]:", ghostName);
-		const prevGhostName = this.currentGhost?.name || "";
+		const prevGhost = this.currentGhost;
+		const prevGhostName = prevGhost?.name || "";
 		const ghost = this.ghosts.find((g) => g.name === ghostName) || {
 			name: ghostName,
 			path: `${AppConfig.paths.defaultGhostDir}/${ghostName}`,
@@ -325,7 +304,15 @@ export class GhostController {
 
 		if (prevGhostName && prevGhostName !== ghost.name) {
 			this.lastGhostName = prevGhostName;
-			await this.waitForGhostChangingEvent(ghost.name, prevGhostName);
+			this._previousGhostInfo = {
+				name: prevGhostName,
+				sakuraName:
+					typeof prevGhost?.sakura_name === "string" && prevGhost.sakura_name
+						? prevGhost.sakura_name
+						: prevGhostName,
+				path: prevGhost?.path || "",
+			};
+			await this.waitForGhostChangingEvent(ghost);
 			(
 				this as { stopSecondChangeTimer?: () => void }
 			).stopSecondChangeTimer?.();
@@ -580,6 +567,30 @@ export class GhostController {
 
 	async selectShell(shellName: string) {
 		const prevShell = this.currentShell || "";
+		const isShellChanging = Boolean(
+			this.currentGhost && prevShell && prevShell !== shellName,
+		);
+		const shellManagerApp = this.app as {
+			surfaceManager?: {
+				shellManifest?: { name?: string; directory?: string } | null;
+			};
+		};
+		const toIdentityBefore = isShellChanging
+			? resolveShellIdentity(this.currentGhost ?? undefined, shellName)
+			: null;
+		const fromIdentity = isShellChanging
+			? resolveShellIdentity(this.currentGhost ?? undefined, prevShell)
+			: null;
+
+		if (isShellChanging && toIdentityBefore && fromIdentity) {
+			await sendAndPlaySwitchEvent(
+				this,
+				"OnShellChanging",
+				[toIdentityBefore.name, fromIdentity.name, toIdentityBefore.path],
+				{ waitPlayback: true },
+			);
+		}
+
 		this.currentShell = shellName;
 		this.clearSurfaceAssetCache?.();
 		if (this.currentGhost?.name) {
@@ -613,35 +624,23 @@ export class GhostController {
 			} catch (_e) {}
 			await this.updateSurface(0, 0);
 			await this.updateSurface(10, 1);
-			if (prevShell && prevShell !== shellName) {
+			if (isShellChanging) {
 				await this.applyBalloonForShellChange(prevShell, shellName);
 				try {
 					await (
 						this as unknown as { sendSelfInfoNotify?: () => Promise<unknown> }
 					).sendSelfInfoNotify?.();
 				} catch (_e) {}
-			}
-			if (prevShell && prevShell !== shellName && this.sendShioriEvent) {
-				try {
-					const toIdentity = resolveShellIdentity(
-						this.currentGhost,
-						shellName,
-						this.app as {
-							surfaceManager?: {
-								shellManifest?: { name?: string; directory?: string } | null;
-							};
-						},
-					);
-					const fromIdentity = resolveShellIdentity(
-						this.currentGhost,
-						prevShell,
-					);
-					await this.sendShioriEvent("OnShellChanged", [
-						toIdentity.name,
-						fromIdentity.name,
-						toIdentity.path,
-					]);
-				} catch (_e) {}
+				const toIdentityAfter = resolveShellIdentity(
+					this.currentGhost,
+					shellName,
+					shellManagerApp,
+				);
+				await sendAndPlaySwitchEvent(this, "OnShellChanged", [
+					toIdentityAfter.name,
+					this.currentGhost.name || "",
+					toIdentityAfter.path,
+				]);
 			}
 			(
 				this.app as { syncMenuGhosts?: (scope?: number) => unknown }

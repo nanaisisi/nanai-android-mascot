@@ -130,6 +130,7 @@ export class NanaiAndroidMascotApp {
 		device?: string,
 	) => unknown;
 	declare handleMenuAction: (action: string, payload?: unknown) => unknown;
+	declare playSakuraScript: (script: string) => Promise<void> | void;
 	declare syncMenuGhosts: (
 		reqScope?: unknown,
 		options?: { resetSubmenu?: boolean },
@@ -367,6 +368,7 @@ export class NanaiAndroidMascotApp {
 	async closeApp(
 		reason: "user" | "system" | "menu" = "user",
 		timeoutMs = 10000,
+		options?: { closeAll?: boolean },
 	) {
 		if (this._isExiting) {
 			if (this._forceExitFn) {
@@ -375,10 +377,30 @@ export class NanaiAndroidMascotApp {
 			return;
 		}
 		this._isExiting = true;
+		this.ghostController?.stopSecondChangeTimer?.();
 
 		const clampedTimeoutMs = Math.min(30000, Math.max(5000, timeoutMs));
 		let exited = false;
 		let forceExitTimer: ReturnType<typeof setTimeout> | null = null;
+
+		const extractCloseScript = (res: unknown): string => {
+			if (typeof res === "string") return res;
+			if (!res || typeof res !== "object") return "";
+			const obj = res as {
+				value?: unknown;
+				headers?: { value?: unknown };
+			};
+			if (typeof obj.value === "string" && obj.value.length > 0) {
+				return obj.value;
+			}
+			if (
+				typeof obj.headers?.value === "string" &&
+				obj.headers.value.length > 0
+			) {
+				return obj.headers.value;
+			}
+			return "";
+		};
 
 		const exit = async () => {
 			if (exited) return;
@@ -389,6 +411,7 @@ export class NanaiAndroidMascotApp {
 			}
 			this._forceExitFn = null;
 			this.ghostController?.stopSecondChangeTimer?.();
+			(this.sakuraPlayer as { stop?: () => void } | null | undefined)?.stop?.();
 			try {
 				await (
 					this.ghostController as
@@ -425,15 +448,45 @@ export class NanaiAndroidMascotApp {
 			void exit();
 		}, clampedTimeoutMs);
 
+		const sendCloseEvent = async (eventId: "OnClose" | "OnCloseAll") => {
+			if (exited) return undefined;
+			return await Promise.race([
+				this.ghostController?.sendShioriEvent?.(eventId, [reason]),
+				new Promise<undefined>((resolve) =>
+					setTimeout(() => resolve(undefined), clampedTimeoutMs),
+				),
+			]);
+		};
+
 		try {
 			this.hideMenu?.();
 			this.modalManager?.hide?.();
-			try {
-				await Promise.race([
-					this.ghostController?.sendShioriEvent?.("OnClose", [reason]),
-					new Promise((resolve) => setTimeout(resolve, clampedTimeoutMs)),
-				]);
-			} catch (_e) {}
+			let closeScript = "";
+			if (options?.closeAll) {
+				try {
+					closeScript = extractCloseScript(await sendCloseEvent("OnCloseAll"));
+				} catch (_e) {}
+			}
+			if (!exited && !closeScript) {
+				try {
+					closeScript = extractCloseScript(await sendCloseEvent("OnClose"));
+				} catch (_e) {}
+			}
+
+			if (
+				!exited &&
+				closeScript.trim().length > 0 &&
+				typeof this.playSakuraScript === "function"
+			) {
+				try {
+					await Promise.race([
+						Promise.resolve(this.playSakuraScript(closeScript)),
+						new Promise<void>((resolve) =>
+							setTimeout(resolve, clampedTimeoutMs),
+						),
+					]);
+				} catch (_e) {}
+			}
 
 			while (!exited && this.sakuraPlayer?.isPlaying) {
 				await new Promise((resolve) => setTimeout(resolve, 50));

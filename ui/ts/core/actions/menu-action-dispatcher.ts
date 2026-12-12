@@ -99,7 +99,11 @@ export interface MenuActionContext {
 	}>;
 	applyShellScaleAction?: (action: string) => unknown;
 	applyBalloonScaleAction?: (action: string) => unknown;
-	closeApp?: () => unknown;
+	closeApp?: (
+		reason?: "user" | "system" | "menu",
+		timeoutMs?: number,
+		options?: { closeAll?: boolean },
+	) => unknown;
 	minimizeApp?: () => unknown;
 	callGhost?: (name: string) => unknown;
 	handleDressupToggle?: (payload: unknown) => unknown;
@@ -682,9 +686,28 @@ export async function handleMenuActionImpl(
 		}, 50);
 		return;
 	}
-	if (action === "close" || action === "exit") return context.closeApp?.();
-	if (action === "close-all" || action === "exit-all")
-		return context.closeApp?.();
+	if (action === "close" || action === "exit") {
+		const rawReason =
+			payload && typeof payload === "object"
+				? (payload as { reason?: unknown }).reason
+				: undefined;
+		const reason =
+			rawReason === "system" || rawReason === "menu" || rawReason === "user"
+				? rawReason
+				: "user";
+		return context.closeApp?.(reason);
+	}
+	if (action === "close-all" || action === "exit-all") {
+		const rawReason =
+			payload && typeof payload === "object"
+				? (payload as { reason?: unknown }).reason
+				: undefined;
+		const reason =
+			rawReason === "system" || rawReason === "menu" || rawReason === "user"
+				? rawReason
+				: "user";
+		return context.closeApp?.(reason, undefined, { closeAll: true });
+	}
 	if (action === "close-menu") return;
 	if (action === "minimize") return context.minimizeApp?.();
 	if ((action === "switch-to-ghost" || action === "switch-ghost") && payload) {

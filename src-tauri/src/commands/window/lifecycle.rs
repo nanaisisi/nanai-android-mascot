@@ -1,9 +1,15 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::Manager;
 
 static ON_SHUTDOWN_HOOK: std::sync::OnceLock<fn()> = std::sync::OnceLock::new();
+static SHUTDOWN_EXECUTED: AtomicBool = AtomicBool::new(false);
 
 pub(crate) fn register_shutdown_hook(hook: fn()) {
     let _ = ON_SHUTDOWN_HOOK.set(hook);
+}
+
+pub(crate) fn is_shutdown_executed() -> bool {
+    SHUTDOWN_EXECUTED.load(Ordering::SeqCst)
 }
 
 /// デバッグ用のテストコマンド
@@ -30,6 +36,9 @@ pub async fn minimize_app(app_handle: tauri::AppHandle) -> Result<(), String> {
 
 /// アプリケーション終了時の一括クリーンアップ
 pub fn shutdown_application(app_handle: &tauri::AppHandle) {
+    if SHUTDOWN_EXECUTED.swap(true, Ordering::SeqCst) {
+        return;
+    }
     let lock_timeout = std::time::Duration::from_millis(1500);
     let state = app_handle.state::<crate::common::state::AppState>();
     if let Some(mut guard) = state.shiori_engine.try_lock_for(lock_timeout)

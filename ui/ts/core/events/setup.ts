@@ -965,6 +965,17 @@ export const setupMethods = {
 		};
 		await listen("menu-action", forward);
 		await listen("native-menu-action", forward);
+		await listen("modal-close-requested", () => {
+			app.modalManager?.hide?.();
+			const devPalette = document.getElementById("nanai-dev-palette-window");
+			if (devPalette) {
+				devPalette.remove();
+			}
+			const cmdPalette = document.getElementById("nanai-command-palette");
+			if (cmdPalette) {
+				cmdPalette.remove();
+			}
+		});
 		await listen("mcp-play-script", (event: unknown) => {
 			const script = (event as { payload?: { script?: unknown } })?.payload
 				?.script;

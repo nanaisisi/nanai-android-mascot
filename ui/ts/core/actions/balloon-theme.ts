@@ -212,8 +212,11 @@ export class BalloonThemeManager implements BalloonThemeManagerInterface {
 	/**
 	 * バルーンテーマの設定
 	 */
-	async setTheme(themeName?: string): Promise<void> {
-		return setBalloonThemeImpl(this, themeName);
+	async setTheme(
+		themeName?: string,
+		options?: { notifyShiori?: boolean },
+	): Promise<void> {
+		return setBalloonThemeImpl(this, themeName, options);
 	}
 
 	async loadSkinImages(
@@ -302,14 +305,22 @@ export const balloonThemeActions = {
 		(this as unknown as BalloonThemeActionContext)._balloonThemeManager = mgr;
 	},
 
-	async setTheme(this: BalloonThemeActionContext, themeName?: string) {
+	async setTheme(
+		this: BalloonThemeActionContext,
+		themeName?: string,
+		options?: { notifyShiori?: boolean },
+	) {
 		const mgr = getOrInitBalloonThemeManager(this);
-		return mgr.setTheme(themeName);
+		return mgr.setTheme(themeName, options);
 	},
 
-	async setBalloonTheme(this: BalloonThemeActionContext, themeName?: string) {
+	async setBalloonTheme(
+		this: BalloonThemeActionContext,
+		themeName?: string,
+		options?: { notifyShiori?: boolean },
+	) {
 		const mgr = getOrInitBalloonThemeManager(this);
-		return mgr.setTheme(themeName);
+		return mgr.setTheme(themeName, options);
 	},
 
 	cycleTheme(this: BalloonThemeActionContext) {

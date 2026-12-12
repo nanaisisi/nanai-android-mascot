@@ -65,6 +65,10 @@ Windows タスクバー上に複数キャラクターや補助ウィンドウが
 4. **最小化・復元連携**:
    - `subchar_window_0` が最小化された際、`events.rs` のウィンドウイベントハンドラが連動して他の `subchar_window_*` および `balloon_window_*` を非表示（`hide`）にする。
    - トレイアイコンクリックまたはアプリ最小化コマンド（`minimize_app`）による最小化／復元時は `AppState.is_minimized` で状態を一元管理する。
+5. **終了イベント連携（タスクバー `×` / `Alt+F4` / ネイティブ終了）**:
+   - タスクバープレビューの `×` ボタン・タスクバー右クリックの「ウィンドウを閉じる」・`Alt+F4` 等で `subchar_window_*` または `balloon_window_*` に `CloseRequested` が届いた場合、即座にウィンドウを破棄せず `prevent_close()` で抑止し、オーケストレーター (`main`) へ終了要求（`reason: "user"`）を転送して SHIORI `OnClose` シーケンスを実行する。
+   - `main` ウィンドウが独立ダイアログ・ビューワー（設定・エクスプローラー等）として表示中に `CloseRequested` を受けた場合は、アプリ全体を終了せず `prevent_close()` の上でモーダルを非表示化（`skip_taskbar(true)` 復帰）する。非表示待機中の `main` へ `CloseRequested` が届いた場合や OS 由来の `ExitRequested`（終了コードなし）では `OnClose`（`reason: "system"`）経路へ委譲する。
+   - 終了処理待機中に再度終了要求を受けた場合は、フロントエンドの強制終了フォールバックへ再送すると同時に、応答不能時でも安全終了できるガードを発動する。
 
 ---
 

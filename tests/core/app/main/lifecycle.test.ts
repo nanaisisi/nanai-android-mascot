@@ -184,6 +184,78 @@ test("NanaiAndroidMascotApp.closeApp waits for OnClose playback finish and suppo
 		await app2.closeApp("user");
 		await pendingClose;
 		assert.ok(invoked.includes("close_ghost"));
+
+		// 3. Plays SakuraScript returned by OnClose and waits until playback completes
+		invoked.length = 0;
+		const app3 = new NanaiAndroidMascotApp();
+		const playedScripts: string[] = [];
+		let playbackDoneBeforeExit = false;
+		app3.hideMenu = () => {};
+		app3.modalManager = {
+			hide: () => {},
+		} as unknown as typeof app3.modalManager;
+		app3.sakuraPlayer = {
+			isPlaying: false,
+			stop: () => {
+				app3.sakuraPlayer.isPlaying = false;
+			},
+		} as unknown as typeof app3.sakuraPlayer;
+		app3.playSakuraScript = async (script: string) => {
+			playedScripts.push(script);
+			app3.sakuraPlayer.isPlaying = true;
+			setTimeout(() => {
+				playbackDoneBeforeExit = true;
+				app3.sakuraPlayer.isPlaying = false;
+			}, 60);
+		};
+		app3.ghostController = {
+			stopSecondChangeTimer: () => {},
+			sendShioriEvent: async (ev: string) => {
+				if (ev === "OnClose") {
+					return { status: 200, value: "\\0\\s[0]またね！\\w9\\-" };
+				}
+				return { status: 204, value: "" };
+			},
+		} as unknown as typeof app3.ghostController;
+
+		await app3.closeApp("user");
+		assert.deepEqual(playedScripts, ["\\0\\s[0]またね！\\w9\\-"]);
+		assert.equal(playbackDoneBeforeExit, true);
+		assert.ok(invoked.includes("close_ghost"));
+
+		// 4. closeAll tries OnCloseAll first and falls back to OnClose on 204/empty
+		invoked.length = 0;
+		const app4 = new NanaiAndroidMascotApp();
+		const sentEvents: Array<{ ev: string; reason: unknown }> = [];
+		const playedFallbackScripts: string[] = [];
+		app4.hideMenu = () => {};
+		app4.modalManager = {
+			hide: () => {},
+		} as unknown as typeof app4.modalManager;
+		app4.sakuraPlayer = {
+			isPlaying: false,
+		} as unknown as typeof app4.sakuraPlayer;
+		app4.playSakuraScript = async (script: string) => {
+			playedFallbackScripts.push(script);
+		};
+		app4.ghostController = {
+			stopSecondChangeTimer: () => {},
+			sendShioriEvent: async (ev: string, refs?: unknown[]) => {
+				sentEvents.push({ ev, reason: refs?.[0] });
+				if (ev === "OnCloseAll") {
+					return { status: 204, value: "" };
+				}
+				return { status: 200, value: "\\0バイバイ\\-" };
+			},
+		} as unknown as typeof app4.ghostController;
+
+		await app4.closeApp("menu", 10000, { closeAll: true });
+		assert.deepEqual(sentEvents, [
+			{ ev: "OnCloseAll", reason: "menu" },
+			{ ev: "OnClose", reason: "menu" },
+		]);
+		assert.deepEqual(playedFallbackScripts, ["\\0バイバイ\\-"]);
+		assert.ok(invoked.includes("close_ghost"));
 	} finally {
 		delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__;
 	}

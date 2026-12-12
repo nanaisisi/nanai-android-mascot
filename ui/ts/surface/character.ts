@@ -1883,6 +1883,17 @@ function initCharacterWindow() {
 				action: "script-log",
 				payload: { scope: scopeId },
 			});
+		} else if (
+			(e?.ctrlKey || e?.metaKey) &&
+			!e?.shiftKey &&
+			!e?.altKey &&
+			(key === "w" || key === "q")
+		) {
+			e.preventDefault?.();
+			void emit("menu-action", {
+				action: "close",
+				payload: { scope: scopeId, reason: "user" },
+			});
 		}
 	};
 

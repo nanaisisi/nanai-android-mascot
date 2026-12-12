@@ -2,6 +2,14 @@
    Nanai Android Mascot - 独立バルーンウィンドウ専用スタイル
    === */
 
+@font-face {
+	font-family: "NanaiBoxDrawing";
+	src:
+		local("MS Gothic"), local("ＭＳ ゴシック"), local("Consolas"),
+		local("DejaVu Sans Mono"), local("Courier New");
+	unicode-range: U+2500-257F;
+}
+
 html,
 body {
 	margin: 0;
@@ -60,13 +68,15 @@ html[data-overlay="1"] .balloon-window-container {
 	flex-direction: column;
 	overflow-wrap: break-word;
 	word-break: normal;
-	font-family: var(
-		--balloon-font-family,
-		"MS PGothic",
-		"ＭＳ Ｐゴシック",
-		"Meiryo",
-		sans-serif
-	);
+	font-family:
+		"NanaiBoxDrawing",
+		var(
+			--balloon-font-family,
+			"MS PGothic",
+			"ＭＳ Ｐゴシック",
+			"Meiryo",
+			sans-serif
+		);
 	color: var(--balloon-text-color, #111111);
 	cursor: grab;
 	touch-action: pan-y;
@@ -107,8 +117,16 @@ html[data-overlay="1"] .balloon-window-container {
 	word-break: normal;
 	line-break: strict;
 	color: var(--balloon-text-color, #111111);
-	font-size: calc(var(--balloon-font-size, 12px) * 0.9);
-	font-family: var(--balloon-font-family, inherit);
+	font-size: round(nearest, calc(var(--balloon-font-size, 12px) * 0.92), 1px);
+	font-family:
+		"NanaiBoxDrawing",
+		var(
+			--balloon-font-family,
+			"MS PGothic",
+			"ＭＳ Ｐゴシック",
+			"Meiryo",
+			sans-serif
+		);
 	font-weight: var(--balloon-font-weight, normal);
 	font-style: var(--balloon-font-style, normal);
 	line-height: 1.35;
@@ -202,6 +220,17 @@ html[data-overlay="1"] .balloon-window-container {
 .balloon-choice-btn.is-selected::before,
 .balloon-choice-btn[aria-selected="true"]::before {
 	opacity: 1;
+}
+
+html[data-has-balloon-marker="1"] .balloon-choice-btn::before {
+	content: "";
+	width: var(--balloon-marker-width, 14px);
+	height: var(--balloon-marker-height, 14px);
+	background-image: var(--balloon-marker-image, none);
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: contain;
+	vertical-align: middle;
 }
 
 .balloon-inputbox-form {

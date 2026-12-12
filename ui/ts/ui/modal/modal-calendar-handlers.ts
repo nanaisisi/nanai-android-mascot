@@ -157,10 +157,15 @@ async function persistDeleteSchedule(id: string): Promise<void> {
 	setProfileState(CALENDAR_FALLBACK_SCHEDULES_KEY, JSON.stringify(next));
 }
 
+let activeCalendarAbort: AbortController | null = null;
+
 export function setupCalendarListeners(
 	modalHost: ModalManagerHost,
 	root: HTMLElement,
 ): void {
+	activeCalendarAbort?.abort();
+	activeCalendarAbort = new AbortController();
+	const { signal } = activeCalendarAbort;
 	const calWin = root.querySelector<HTMLElement>("#calendar-window");
 	const gridEl = root.querySelector<HTMLElement>("#calendar-grid");
 	const monthLabelEl = root.querySelector<HTMLElement>("#calendar-month-label");
@@ -532,96 +537,112 @@ export function setupCalendarListeners(
 		}
 	};
 
-	root.addEventListener("click", (e: MouseEvent) => {
-		const target = e.target as HTMLElement | null;
-		if (!target) return;
+	root.addEventListener(
+		"click",
+		(e: MouseEvent) => {
+			const target = e.target as HTMLElement | null;
+			if (!target) return;
 
-		const submenuTrigger = target.closest<HTMLElement>("[data-cal-submenu]");
-		if (submenuTrigger) {
-			e.stopPropagation();
-			const id = `cal-submenu-${submenuTrigger.dataset.calSubmenu}`;
-			const menu = root.querySelector<HTMLElement>(`#${id}`);
-			const wasHidden = menu?.hidden ?? true;
-			closeAllSubmenus();
-			if (menu) menu.hidden = !wasHidden;
-			return;
-		}
+			const submenuTrigger = target.closest<HTMLElement>("[data-cal-submenu]");
+			if (submenuTrigger) {
+				e.stopPropagation();
+				const id = `cal-submenu-${submenuTrigger.dataset.calSubmenu}`;
+				const menu = root.querySelector<HTMLElement>(`#${id}`);
+				const wasHidden = menu?.hidden ?? true;
+				closeAllSubmenus();
+				if (menu) menu.hidden = !wasHidden;
+				return;
+			}
 
-		const dmyagBtn = target.closest<HTMLElement>("[data-cal-dmyag]");
-		if (dmyagBtn) {
-			closeAllSubmenus();
-			const mode = dmyagBtn.dataset.calDmyag as DmyagMode | undefined;
-			if (mode) void handleDmyagDelete(mode);
-			return;
-		}
+			const dmyagBtn = target.closest<HTMLElement>("[data-cal-dmyag]");
+			if (dmyagBtn) {
+				closeAllSubmenus();
+				const mode = dmyagBtn.dataset.calDmyag as DmyagMode | undefined;
+				if (mode) void handleDmyagDelete(mode);
+				return;
+			}
 
-		const scaleBtn = target.closest<HTMLElement>("[data-cal-scale]");
-		if (scaleBtn) {
-			closeAllSubmenus();
-			const nextScale = Number(scaleBtn.dataset.calScale || "1");
-			if (Number.isFinite(nextScale) && nextScale > 0) {
-				prefs.scale = nextScale;
+			const scaleBtn = target.closest<HTMLElement>("[data-cal-scale]");
+			if (scaleBtn) {
+				closeAllSubmenus();
+				const nextScale = Number(scaleBtn.dataset.calScale || "1");
+				if (Number.isFinite(nextScale) && nextScale > 0) {
+					prefs.scale = nextScale;
+					saveCalendarPrefs(prefs);
+					applyPrefsToUi();
+				}
+				return;
+			}
+
+			const skinBtn = target.closest<HTMLElement>("[data-cal-skin]");
+			if (skinBtn) {
+				closeAllSubmenus();
+				prefs.skin = skinBtn.dataset.calSkin || "default";
 				saveCalendarPrefs(prefs);
 				applyPrefsToUi();
+				return;
 			}
-			return;
-		}
 
-		const skinBtn = target.closest<HTMLElement>("[data-cal-skin]");
-		if (skinBtn) {
-			closeAllSubmenus();
-			prefs.skin = skinBtn.dataset.calSkin || "default";
-			saveCalendarPrefs(prefs);
-			applyPrefsToUi();
-			return;
-		}
+			const actionBtn = target.closest<HTMLElement>("[data-cal-action]");
+			if (actionBtn?.dataset.calAction) {
+				void executeAction(actionBtn.dataset.calAction);
+				return;
+			}
 
-		const actionBtn = target.closest<HTMLElement>("[data-cal-action]");
-		if (actionBtn?.dataset.calAction) {
-			void executeAction(actionBtn.dataset.calAction);
-			return;
-		}
+			if (
+				!target.closest(".calendar-menu-dropdown") &&
+				!target.closest("#calendar-context-menu") &&
+				!target.closest("#calendar-menu-open-btn")
+			) {
+				closeAllSubmenus();
+			}
+		},
+		{ signal },
+	);
 
-		if (
-			!target.closest(".calendar-menu-dropdown") &&
-			!target.closest("#calendar-context-menu") &&
-			!target.closest("#calendar-menu-open-btn")
-		) {
-			closeAllSubmenus();
-		}
-	});
+	closeTopBtn?.addEventListener(
+		"click",
+		() => {
+			modalHost.hide();
+		},
+		{ signal },
+	);
 
-	closeTopBtn?.addEventListener("click", () => {
-		modalHost.hide();
-	});
+	editCancelBtn?.addEventListener(
+		"click",
+		() => {
+			editingId = null;
+			if (editorForm) editorForm.hidden = true;
+		},
+		{ signal },
+	);
 
-	editCancelBtn?.addEventListener("click", () => {
-		editingId = null;
-		if (editorForm) editorForm.hidden = true;
-	});
-
-	editorForm?.addEventListener("submit", async (e: SubmitEvent) => {
-		e.preventDefault();
-		const title = editTitleEl?.value?.trim() || "";
-		if (!title) return;
-		const item: CalendarScheduleItem = {
-			id: editingId || `sch_${Date.now()}`,
-			date: selectedDate,
-			time: editTimeEl?.value || "12:00",
-			title,
-			memo: editMemoEl?.value?.trim() || "",
-			notified: false,
-			ghost: modalHost.app?.ghostController?.currentGhost?.name ?? null,
-		};
-		await persistAddSchedule(item);
-		schedules = schedules.filter((s) => s.id !== item.id);
-		schedules.push(item);
-		editingId = null;
-		editorForm.hidden = true;
-		renderCalendarGrid();
-		renderScheduleList();
-		setStatus("予定を保存しました");
-	});
+	editorForm?.addEventListener(
+		"submit",
+		async (e: SubmitEvent) => {
+			e.preventDefault();
+			const title = editTitleEl?.value?.trim() || "";
+			if (!title) return;
+			const item: CalendarScheduleItem = {
+				id: editingId || `sch_${Date.now()}`,
+				date: selectedDate,
+				time: editTimeEl?.value || "12:00",
+				title,
+				memo: editMemoEl?.value?.trim() || "",
+				notified: false,
+				ghost: modalHost.app?.ghostController?.currentGhost?.name ?? null,
+			};
+			await persistAddSchedule(item);
+			schedules = schedules.filter((s) => s.id !== item.id);
+			schedules.push(item);
+			editingId = null;
+			editorForm.hidden = true;
+			renderCalendarGrid();
+			renderScheduleList();
+			setStatus("予定を保存しました");
+		},
+		{ signal },
+	);
 
 	// 右クリック／メニューボタン共通のカレンダー専用ポップアップメニュー
 	const openCalendarMenuAt = (clientX: number, clientY: number) => {
@@ -820,21 +841,29 @@ export function setupCalendarListeners(
 		contextMenuEl.hidden = false;
 	};
 
-	menuOpenBtn?.addEventListener("click", (e: MouseEvent) => {
-		e.stopPropagation();
-		if (contextMenuEl && !contextMenuEl.hidden) {
-			contextMenuEl.hidden = true;
-			return;
-		}
-		const rect = menuOpenBtn.getBoundingClientRect();
-		openCalendarMenuAt(rect.left, rect.bottom + 4);
-	});
+	menuOpenBtn?.addEventListener(
+		"click",
+		(e: MouseEvent) => {
+			e.stopPropagation();
+			if (contextMenuEl && !contextMenuEl.hidden) {
+				contextMenuEl.hidden = true;
+				return;
+			}
+			const rect = menuOpenBtn.getBoundingClientRect();
+			openCalendarMenuAt(rect.left, rect.bottom + 4);
+		},
+		{ signal },
+	);
 
-	calWin?.addEventListener("contextmenu", (e: MouseEvent) => {
-		if ((e.target as HTMLElement)?.closest("input, textarea")) return;
-		e.preventDefault();
-		openCalendarMenuAt(e.clientX, e.clientY);
-	});
+	calWin?.addEventListener(
+		"contextmenu",
+		(e: MouseEvent) => {
+			if ((e.target as HTMLElement)?.closest("input, textarea")) return;
+			e.preventDefault();
+			openCalendarMenuAt(e.clientX, e.clientY);
+		},
+		{ signal },
+	);
 
 	populateDynamicMenus();
 	applyPrefsToUi();

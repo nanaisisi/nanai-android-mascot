@@ -459,6 +459,9 @@ export function applyAssetProperties(
 				? `markerp${scopeId}def.png`
 				: "markers.png";
 
+	if (root.dataset) {
+		delete root.dataset.hasBalloonMarker;
+	}
 	const resolveAssetChain = (candidates: string[], cssVar: string) => {
 		const uniqueCandidates = [...new Set(candidates.filter(Boolean))];
 		const tryNext = (index: number) => {
@@ -471,6 +474,13 @@ export function applyAssetProperties(
 							void applyTopLeftKey(dataUrl as string).then((keyed) => {
 								preloadBalloonAsset(keyed);
 								root.style.setProperty(cssVar, `url("${keyed}")`);
+								if (
+									cssVar === "--balloon-marker-image" &&
+									file !== "sstp.png" &&
+									root.dataset
+								) {
+									root.dataset.hasBalloonMarker = "1";
+								}
 							});
 						} else {
 							tryNext(index + 1);

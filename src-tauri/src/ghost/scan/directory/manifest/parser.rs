@@ -1,6 +1,6 @@
 //! ゴーストマニフェスト解析処理
 
-use super::super::super::descript::read_descript_file;
+use super::super::super::descript::{read_descript_file, read_metainfo_overlay};
 use super::types::GhostManifest;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -19,12 +19,22 @@ pub fn parse_ghost_manifest(path: &Path, dir_name: &str) -> GhostManifest {
         }
     }
 
-    let display_name = meta_map
+    let metainfo = read_metainfo_overlay(path);
+
+    let display_name = metainfo
         .as_ref()
-        .and_then(|m| m.get("name").cloned().or_else(|| m.get("title").cloned()))
+        .and_then(|mi| mi.name.clone())
+        .or_else(|| {
+            meta_map
+                .as_ref()
+                .and_then(|m| m.get("name").cloned().or_else(|| m.get("title").cloned()))
+        })
         .unwrap_or_else(|| dir_name.to_string());
 
-    let version = meta_map.as_ref().and_then(|m| m.get("version").cloned());
+    let version = metainfo
+        .as_ref()
+        .and_then(|mi| mi.version.clone())
+        .or_else(|| meta_map.as_ref().and_then(|m| m.get("version").cloned()));
     let sakura_name = meta_map.as_ref().and_then(|m| {
         m.get("sakura.name")
             .cloned()
@@ -51,16 +61,27 @@ pub fn parse_ghost_manifest(path: &Path, dir_name: &str) -> GhostManifest {
 
     let shiori = meta_map.as_ref().and_then(|m| m.get("shiori").cloned());
     let makoto = meta_map.as_ref().and_then(|m| m.get("makoto").cloned());
-    let craftman = meta_map.as_ref().and_then(|m| {
-        m.get("craftman")
-            .cloned()
-            .or_else(|| m.get("craftmanw").cloned())
-    });
-    let craftman_url = meta_map.as_ref().and_then(|m| {
-        m.get("craftmanurl")
-            .cloned()
-            .or_else(|| m.get("homeurl").cloned())
-    });
+    let craftman = metainfo
+        .as_ref()
+        .and_then(|mi| mi.author.clone())
+        .or_else(|| {
+            meta_map.as_ref().and_then(|m| {
+                m.get("craftman")
+                    .cloned()
+                    .or_else(|| m.get("craftmanw").cloned())
+            })
+        });
+    let craftman_url = metainfo
+        .as_ref()
+        .and_then(|mi| mi.homeurl.clone())
+        .or_else(|| {
+            meta_map.as_ref().and_then(|m| {
+                m.get("craftmanurl")
+                    .cloned()
+                    .or_else(|| m.get("homeurl").cloned())
+            })
+        });
+    let license = metainfo.as_ref().and_then(|mi| mi.license.clone());
 
     let group = meta_map.as_ref().and_then(|m| m.get("group").cloned());
 
@@ -208,6 +229,7 @@ pub fn parse_ghost_manifest(path: &Path, dir_name: &str) -> GhostManifest {
         makoto,
         craftman,
         craftman_url,
+        license,
         group,
         recommended_balloon,
         recommended_balloon_path,

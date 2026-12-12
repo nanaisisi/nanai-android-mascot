@@ -54,7 +54,8 @@ export interface AppModalManager {
 
 export interface AppFactories {
 	createGhostController: (app: unknown) => AppGhostController;
-	createSakuraPlayer: () => AppSakuraPlayer;
+	createSakuraPlayer: (app?: unknown) => AppSakuraPlayer;
+	createSakuraCommandHandler?: (player: unknown) => unknown;
 	createInteractionManager: (app: unknown) => AppInteractionManager;
 	createSurfaceManager: () => AppSurfaceManager;
 	createModalManager: (app: unknown) => AppModalManager;

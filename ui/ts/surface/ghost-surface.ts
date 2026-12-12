@@ -18,6 +18,7 @@ import { AppConfig } from "../core/config.js";
 import { requestBalloonContextMenu } from "../core/events/ui-bridge.js";
 import {
 	convertFileSrc,
+	emit,
 	invoke,
 	isNativeMultiWindow,
 	isOverlayWindow,
@@ -27,17 +28,17 @@ import {
 	updateCurrentGhostDisplay,
 	updateGhostCharacter,
 } from "./ghost-surface/ghost-surface-char.js";
+import { applySurfaceImageToDom } from "./ghost-surface/ghost-surface-dom.js";
 import { ghostSurfaceLoaderMethods } from "./ghost-surface/ghost-surface-loader.js";
 import { notifySurfaceChangeEvents } from "./ghost-surface/ghost-surface-notify.js";
-import { applySurfaceImageToDom } from "./ghost-surface-dom.js";
 import { defaultSurfaceIdFallback } from "./shell-manifest.js";
 
 export {
 	updateCurrentGhostDisplay,
 	updateGhostCharacter,
 } from "./ghost-surface/ghost-surface-char.js";
+export { applySurfaceImageToDom } from "./ghost-surface/ghost-surface-dom.js";
 export { notifySurfaceChangeEvents } from "./ghost-surface/ghost-surface-notify.js";
-export { applySurfaceImageToDom } from "./ghost-surface-dom.js";
 
 const byId = (id) => document.getElementById(id);
 
@@ -213,12 +214,36 @@ export const ghostSurfaceMethods = {
 				surfaceId;
 
 			if (surfaceId === -1 || surfaceId === "-1") {
+				this.app?.surfaceManager?.stopAnimations?.(scopeId);
+				this.app?.surfaceManager?.setSurfaceId?.(-1, scopeId);
+				this.currentSurfaces?.delete?.(scopeId);
 				if (slot) slot.style.display = "none";
 				if (container) container.style.visibility = "hidden";
-				// ウィンドウ自体は隠さず、画像要素のみ非表示にする
+				if (
+					isTauriAvailable() &&
+					isNativeMultiWindow() &&
+					!(isOverlayWindow() && scopeId === 0)
+				) {
+					void emit(`update-subchar-image-${scopeId}`, {
+						src: "",
+						collisions: [],
+					}).catch(() => {});
+					void invoke("set_taskbar_preview_image", {
+						scopeId,
+						scope_id: scopeId,
+						src: "",
+					}).catch(() => {});
+					if (scopeId >= 1) {
+						await invoke("hide_subchar_window", {
+							scopeId,
+							scope_id: scopeId,
+						}).catch(() => {});
+					}
+				}
 				return;
 			}
 
+			this.app?.surfaceManager?.stopAnimations?.(scopeId);
 			this.app?.surfaceManager?.setSurfaceId?.(surfaceId, scopeId);
 		} else if (surfaceId === -1 || surfaceId === "-1") {
 			return;
@@ -238,7 +263,11 @@ export const ghostSurfaceMethods = {
 			// ここでサイズなしのshow_subchar_windowを呼ぶことによる一瞬のデフォルトサイズ縮小・チラつきを防ぐ
 			const isExistingSurface = Boolean(this.currentSurfaces?.has(scopeId));
 			if (!isAnimationFrame && (!isExistingSurface || scopeId >= 1)) {
-				await invoke("show_subchar_window", { scopeId }).catch(() => {});
+				await invoke("show_subchar_window", {
+					scopeId,
+					scope_id: scopeId,
+				}).catch(() => {});
+				if (isStale()) return null;
 			}
 		} else {
 			if (slot && slot.style.display === "none") slot.style.display = "flex";
@@ -366,17 +395,33 @@ export const ghostSurfaceMethods = {
 					}
 				}
 			}
-			if (!useMultiWindow) {
-				await notifySurfaceChangeEvents(
-					this,
-					scopeId,
-					surfaceId,
-					img,
-					isAnimationFrame,
+			await notifySurfaceChangeEvents(
+				this,
+				scopeId,
+				surfaceId,
+				img,
+				isAnimationFrame,
+			);
+			if (this.currentGhost) {
+				this.currentGhost.currentSurface = surfaceId;
+			}
+			if (!isAnimationFrame && !isStale()) {
+				const sm = this.app?.surfaceManager as
+					| {
+							setAnimationFrameCallback?: (
+								cb: (
+									sid: number | string,
+									sId: number,
+									layers: unknown[],
+								) => void,
+							) => void;
+							startAnimations?: (sid: number | string, sId: number) => void;
+					  }
+					| undefined;
+				sm?.setAnimationFrameCallback?.((sid, sId, layers) =>
+					this.updateSurface(sid, sId, layers),
 				);
-				if (this.currentGhost) {
-					this.currentGhost.currentSurface = surfaceId;
-				}
+				sm?.startAnimations?.(surfaceId, scopeId);
 			}
 			return tauriResult;
 		}

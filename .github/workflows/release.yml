@@ -48,7 +48,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: wasm32-unknown-unknown, i686-pc-windows-msvc
+          targets: wasm32-unknown-unknown, i686-pc-windows-msvc, aarch64-pc-windows-msvc
 
       - name: Rust Cache (Windows)
         uses: Swatinem/rust-cache@v2
@@ -145,8 +145,17 @@ jobs:
             echo "Error: nanai-android-mascot.exe not found in target/release or src-tauri/target/release" >&2
             exit 1
           fi
-          if [ -f target_shiori_host/i686-pc-windows-msvc/release/shiori-host32.exe ]; then
-            cp target_shiori_host/i686-pc-windows-msvc/release/shiori-host32.exe "$PORTABLE_DIR/"
+          if [ -f target_shiori_host/i686-pc-windows-msvc/release/nam-shiori-host.exe ]; then
+            cp target_shiori_host/i686-pc-windows-msvc/release/nam-shiori-host.exe "$PORTABLE_DIR/nam-shiori-host.x86.exe"
+          fi
+          if [ -f target_shiori_host/x86_64-pc-windows-msvc/release/nam-shiori-host.exe ]; then
+            cp target_shiori_host/x86_64-pc-windows-msvc/release/nam-shiori-host.exe "$PORTABLE_DIR/nam-shiori-host.x64.exe"
+          fi
+          if [ -f target_shiori_host/aarch64-pc-windows-msvc/release/nam-shiori-host.exe ]; then
+            cp target_shiori_host/aarch64-pc-windows-msvc/release/nam-shiori-host.exe "$PORTABLE_DIR/nam-shiori-host.arm64.exe"
+          fi
+          if [ -f target_mcp_bridge/release/nam-mcp-bridge.exe ]; then
+            cp target_mcp_bridge/release/nam-mcp-bridge.exe "$PORTABLE_DIR/nam-mcp-bridge.exe"
           fi
           cp -r assets/ghost/mock_nanai "$PORTABLE_DIR/ghost/"
           cp -r assets/balloon/nam "$PORTABLE_DIR/balloon/"
@@ -420,9 +429,26 @@ jobs:
           (cd release_assets && sha256sum * > SHA256SUMS.txt)
           ls -la release_assets/
 
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+
+      - name: Run dependency audits (npm & cargo)
+        shell: bash
+        run: |
+          npm audit --package-lock-only --json > npm-audit.json || true
+          cargo audit --json > cargo-audit.json || true
+
       - name: Generate release notes
         shell: bash
-        run: node scripts/generate-release-notes.mjs --tag "$GITHUB_REF_NAME" --assets-dir release_assets --out release_notes.md
+        run: >-
+          node scripts/generate-release-notes.mjs
+          --tag "$GITHUB_REF_NAME"
+          --assets-dir release_assets
+          --npm-audit-json npm-audit.json
+          --cargo-audit-json cargo-audit.json
+          --out release_notes.md
 
       - name: Detect prerelease tag
         id: tag_meta

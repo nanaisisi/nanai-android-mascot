@@ -13,6 +13,8 @@ interface MockSettingsElement {
 		toggle: (_c: string) => boolean;
 	};
 	addEventListener: (type: string, cb: (event?: unknown) => void) => void;
+	replaceChildren: () => void;
+	appendChild: () => void;
 	click: () => void;
 	querySelector: () => { textContent: string };
 }
@@ -60,6 +62,8 @@ const getEl = (id: string): MockSettingsElement => {
 				this._listeners = this._listeners || {};
 				this._listeners[type] = cb;
 			},
+			replaceChildren() {},
+			appendChild() {},
 			click() {
 				this._listeners?.click?.({});
 			},
@@ -83,6 +87,10 @@ globalThis.document = {
 		({
 			href: "",
 			download: "",
+			dataset: {},
+			style: {},
+			appendChild() {},
+			addEventListener() {},
 			click() {},
 		}) as unknown as HTMLElement,
 } as unknown as Document;

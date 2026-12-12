@@ -105,7 +105,8 @@ pub fn extract_ghost_archive_from_reader<R: std::io::Read + std::io::Seek>(
     }
     crate::commands::shell::balloon::invalidate_balloon_cache();
 
-    let info = build_extracted_ghost_info(&target_dir, inspection.safe_dir_name());
+    let mut info = build_extracted_ghost_info(&target_dir, inspection.safe_dir_name());
+    info.install_kind = Some(inspection.kind().to_string());
     Ok(info)
 }
 

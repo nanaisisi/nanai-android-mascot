@@ -1,4 +1,8 @@
-import { getProfileState } from "../../core/app-settings.js";
+import {
+	applyUiThemeToDocument,
+	getProfileState,
+	hydrateProfileSettingsLocal,
+} from "../../core/app-settings.js";
 import { isTauriAvailable, listen } from "../../core/tauri-helper.js";
 import type {
 	BalloonMenuItem,
@@ -12,7 +16,13 @@ import type {
 } from "../renderers/menu-ghost-shell-renderer.js";
 import type { MenuDispatcher } from "./menu-dispatcher.js";
 import type { MenuSubmenuRenderer } from "./menu-submenu-renderer.js";
-import type { PluginMenuItem } from "./submenu-renderer.js";
+import type {
+	CalendarMenuState,
+	HeadlineMenuItem,
+	PluginMenuItem,
+} from "./submenu-renderer.js";
+
+export type { CalendarMenuState };
 
 export interface SubmenuSyncStatePatch {
 	ghosts?: MenuGhostInput[];
@@ -25,8 +35,10 @@ export interface SubmenuSyncStatePatch {
 	currentBalloonTheme?: string | null;
 	recentGhosts?: RecentGhostInput[];
 	plugins?: PluginMenuItem[];
+	headlines?: HeadlineMenuItem[];
 	shellScale?: number;
 	balloonScale?: number;
+	calendar?: CalendarMenuState;
 }
 
 interface TauriSyncEvent<T> {
@@ -34,6 +46,7 @@ interface TauriSyncEvent<T> {
 }
 
 interface SyncGhostsPayload {
+	sync_revision?: number;
 	ghosts?: MenuGhostInput[];
 	currentGhost?: MenuGhostItem | string | null;
 	shells?: MenuShellInput[];
@@ -43,6 +56,7 @@ interface SyncGhostsPayload {
 	dressup?: DressupMenuPayload | null;
 	recentGhosts?: RecentGhostInput[];
 	plugins?: PluginMenuItem[];
+	headlines?: HeadlineMenuItem[];
 	captions?: Record<string, string>;
 	shellScale?: number;
 	balloonScale?: number;
@@ -52,6 +66,25 @@ const syncGlobal = globalThis as typeof globalThis & {
 	_lastBalloons?: BalloonMenuItem[] | null;
 };
 
+export function createSyncRevisionGuard() {
+	let latestRevision = 0;
+	return {
+		accept(revision?: number): boolean {
+			if (typeof revision !== "number" || !Number.isFinite(revision)) {
+				return true;
+			}
+			if (revision < latestRevision) {
+				return false;
+			}
+			latestRevision = revision;
+			return true;
+		},
+		current(): number {
+			return latestRevision;
+		},
+	};
+}
+
 export function setupContextMenuSync(
 	dispatcher: MenuDispatcher,
 	renderer: MenuSubmenuRenderer,
@@ -59,6 +92,7 @@ export function setupContextMenuSync(
 	onContentUpdate?: () => void,
 	onDataSync?: (patch: SubmenuSyncStatePatch) => void,
 ) {
+	const revisionGuard = createSyncRevisionGuard();
 	if (isTauriAvailable()) {
 		listen("sync-menu-scope", (rawEvent) => {
 			const event = rawEvent as TauriSyncEvent<number | string>;
@@ -69,15 +103,28 @@ export function setupContextMenuSync(
 			if (!Number.isNaN(scope)) {
 				dispatcher.setScope(scope);
 				onScopeSync?.();
+				if (scope < 0) {
+					return;
+				}
 				renderer.renderDressupSubmenu(null, scope);
 				onDataSync?.({ dressupScope: scope });
 				dispatcher.dispatchAction("request-sync");
 			}
 		});
+		listen("sync-calendar-menu", (rawEvent) => {
+			const event = rawEvent as TauriSyncEvent<CalendarMenuState | null>;
+			if (event.payload) {
+				onDataSync?.({ calendar: event.payload });
+			}
+		});
 		listen("sync-ghosts", (rawEvent) => {
 			const event = rawEvent as TauriSyncEvent<SyncGhostsPayload | null>;
 			const data = event.payload;
-			if (data) {
+			if (dispatcher.currentScope < 0) {
+				return;
+			}
+			if (data && revisionGuard.accept(data.sync_revision)) {
+				const syncRev = data.sync_revision;
 				const ghostName =
 					typeof data.currentGhost === "string"
 						? data.currentGhost
@@ -102,7 +149,7 @@ export function setupContextMenuSync(
 							s !== null &&
 							s.name === data.currentShell,
 					) || data.shells?.[0];
-				renderer.applyShellTheme(
+				const themePromise = renderer.applyShellTheme(
 					activeShell,
 					data.shioriMenuTheme,
 					data.scope ?? dispatcher.currentScope,
@@ -119,10 +166,26 @@ export function setupContextMenuSync(
 					dressupScope: dispatcher.currentScope,
 					recentGhosts: data.recentGhosts || [],
 					plugins: data.plugins,
+					headlines: data.headlines,
 					shellScale: data.shellScale,
 					balloonScale: data.balloonScale,
 				});
-				onContentUpdate?.();
+				if (
+					themePromise &&
+					typeof (themePromise as Promise<unknown>).then === "function"
+				) {
+					void themePromise.then(() => {
+						if (
+							typeof syncRev === "number" &&
+							syncRev < revisionGuard.current()
+						) {
+							return;
+						}
+						onContentUpdate?.();
+					});
+				} else {
+					onContentUpdate?.();
+				}
 			}
 		});
 		listen("sync-menu-captions", (rawEvent) => {
@@ -136,6 +199,9 @@ export function setupContextMenuSync(
 		});
 		listen("sync-theme", (rawEvent) => {
 			const event = rawEvent as TauriSyncEvent<string | null | undefined>;
+			if (dispatcher.currentScope < 0) {
+				return;
+			}
 			renderer.applyTheme(event.payload ?? "");
 			const theme =
 				event.payload ||
@@ -161,6 +227,23 @@ export function setupContextMenuSync(
 				currentBalloonTheme: theme,
 			});
 		});
+		listen("sync-ui-theme", (rawEvent) => {
+			const event = rawEvent as TauriSyncEvent<{
+				darkModeOpt?: unknown;
+				darkMode?: unknown;
+			} | null>;
+			const payload = event.payload;
+			if (!payload) return;
+			const resolved = applyUiThemeToDocument(
+				payload.darkModeOpt,
+				payload.darkMode,
+			);
+			hydrateProfileSettingsLocal({
+				darkModeOpt: resolved.mode,
+				darkMode: resolved.isDark,
+			});
+			onContentUpdate?.();
+		});
 	}
 
 	globalThis.addEventListener("message", (event) => {
@@ -177,7 +260,10 @@ export function setupContextMenuSync(
 				renderer.renderDressupSubmenu(null, scope);
 				onDataSync?.({ dressupScope: scope });
 			}
-		} else if (event.data?.type === "sync-ghosts") {
+		} else if (
+			event.data?.type === "sync-ghosts" &&
+			revisionGuard.accept(event.data.sync_revision)
+		) {
 			const ghostName =
 				typeof event.data.currentGhost === "string"
 					? event.data.currentGhost
@@ -231,6 +317,7 @@ export function setupContextMenuSync(
 				dressupScope: event.data.scope ?? dispatcher.currentScope,
 				recentGhosts: event.data.recentGhosts || [],
 				plugins: event.data.plugins,
+				headlines: event.data.headlines,
 				shellScale: event.data.shellScale,
 				balloonScale: event.data.balloonScale,
 			});
@@ -297,6 +384,16 @@ export function setupContextMenuSync(
 				balloons: event.data.balloons || [],
 				currentBalloonTheme: theme,
 			});
+		} else if (event.data?.type === "sync-ui-theme") {
+			const resolved = applyUiThemeToDocument(
+				event.data.darkModeOpt,
+				event.data.darkMode,
+			);
+			hydrateProfileSettingsLocal({
+				darkModeOpt: resolved.mode,
+				darkMode: resolved.isDark,
+			});
+			onContentUpdate?.();
 		}
 	});
 }

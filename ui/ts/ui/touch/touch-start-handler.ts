@@ -47,6 +47,7 @@ export function handleTouchStartEvent(
 		recognizer._strokeTriggered = false;
 		recognizer._longPressTriggered = false;
 		recognizer._isPinching = false;
+		recognizer._twoFingerSpent = false;
 
 		startLongPressTimer(recognizer, e);
 	} else if (touches.length === 2) {
@@ -62,6 +63,7 @@ export function handleTouchStartEvent(
 
 		recognizer._twoFingerStartTime = Date.now();
 		recognizer._twoFingerMoved = false;
+		recognizer._twoFingerSpent = false;
 		recognizer._twoFingerCenter = getTouchCenter(t1, t2);
 	} else if (touches.length > 2) {
 		recognizer._clearLongPressTimer();

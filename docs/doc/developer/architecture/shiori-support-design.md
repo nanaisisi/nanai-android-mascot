@@ -171,3 +171,18 @@ Nanai Android Mascot における SHIORI（および SAORI / MAKOTO）の実行�
 | **Phase 2** | 里々（`mock_nanai`）垂直貫通 PoC           | `satoriya-shiori` と `ssu` シムを Windows 上で「DLL を使わず内蔵エンジン経由」で動作させ、`OnBoot`・ランダムトーク・メニューを通す。その後 Android NDK（`libsatori.so`）へ展開 |
 | **Phase 3** | YAYA / 華和梨展開と Android 実機検証       | `libyaya.so` / `libkawari.so` の統合、ケースインセンシティブ VFS とセーブデータ永続化の実機検証                                                                                |
 | **Phase 4** | 蒼空・Pasta・湊 / WebView V8 WASM ブリッジ | Tier 2 エンジン（蒼空（Aosora）/ Pasta / 湊）対応および WebView V8 上の `WebAssembly.instantiate` 実行ブリッジを接続し、外部 WASM SHIORI / Web ターゲットへ拡張                |
+
+---
+
+## 9. ローカル MCP 連携（`nam-mcp-bridge`）
+
+外部の MCP クライアント（Claude Desktop 等）から起動中の本アプリを操作するためのローカル MCP サーバーおよび stdio ブリッジ構成を定義します。
+
+- **ローカルサーバー（本体側）**: デスクトップ起動時に `127.0.0.1:0` で TCP リスナーを起動し、アプリローカルデータディレクトリ配下の `mcp.port` にポート番号を書き出します（終了時に削除）。
+- **stdio ブリッジ（`crates/nam-mcp-bridge` → `nam-mcp-bridge.exe`）**: 標準入出力（NDJSON 形式の JSON-RPC 2.0）とローカル TCP サーバー間を双方向中継します。環境変数 `NAM_MCP_PORT` または `mcp.port` ファイルから接続先ポートを解決します。
+- **公開ツール（5種）**:
+  - `speak`: さくらスクリプトを発話再生する
+  - `get_ghost_status`: 起動中ゴースト・SHIORI 状態を取得する
+  - `send_shiori_event`: SHIORI イベントを送信して応答を取得する
+  - `change_surface`: キャラクターのサーフェスを切り替える
+  - `list_ghosts`: 利用可能なゴースト一覧を取得する

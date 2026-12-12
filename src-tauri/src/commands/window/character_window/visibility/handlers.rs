@@ -264,6 +264,7 @@ pub(crate) async fn hide_extra_character_windows(
                 let _ = win.hide();
             }
         }
+        crate::commands::window::taskbar_preview::clear_extra_preview_images();
         crate::commands::window::taskbar_preview::invalidate_taskbar_preview(&app_handle);
     }
     #[cfg(target_os = "android")]

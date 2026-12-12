@@ -58,9 +58,15 @@ html[data-overlay="1"] .balloon-window-container {
 	overflow: hidden;
 	display: flex;
 	flex-direction: column;
-	overflow-wrap: anywhere;
-	word-break: break-word;
-	font-family: var(--balloon-font-family, sans-serif);
+	overflow-wrap: break-word;
+	word-break: normal;
+	font-family: var(
+		--balloon-font-family,
+		"MS PGothic",
+		"ＭＳ Ｐゴシック",
+		"Meiryo",
+		sans-serif
+	);
 	color: var(--balloon-text-color, #111111);
 	cursor: grab;
 	touch-action: pan-y;
@@ -96,14 +102,22 @@ html[data-overlay="1"] .balloon-window-container {
 	overflow-x: hidden;
 	scrollbar-width: none;
 	box-sizing: border-box;
-	overflow-wrap: anywhere;
-	word-break: break-word;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+	word-break: normal;
+	line-break: strict;
 	color: var(--balloon-text-color, #111111);
-	font-size: var(--balloon-font-size, 0.85rem);
-	font-family: var(--balloon-font-family, inherit);
+	font-size: calc(var(--balloon-font-size, 12px) * 0.9);
+	font-family: var(
+		--balloon-font-family,
+		"MS PGothic",
+		"ＭＳ Ｐゴシック",
+		"Meiryo",
+		sans-serif
+	);
 	font-weight: var(--balloon-font-weight, normal);
 	font-style: var(--balloon-font-style, normal);
-	line-height: 1.5;
+	line-height: 1.35;
 	margin: 0;
 	text-align: left;
 	text-decoration: var(--balloon-text-decoration, none);
@@ -115,6 +129,52 @@ html[data-overlay="1"] .balloon-window-container {
 
 .balloon-text::-webkit-scrollbar {
 	display: none;
+}
+
+.balloon-box-line {
+	display: inline-block;
+	max-width: 100%;
+	overflow: hidden;
+	white-space: nowrap;
+	vertical-align: baseline;
+	font-family: "MS Gothic", "ＭＳ ゴシック", "Consolas", monospace;
+	letter-spacing: -0.12em;
+}
+
+.balloon-box-hrule {
+	-webkit-text-fill-color: transparent;
+	background:
+		linear-gradient(currentColor, currentColor) no-repeat center / 100% 1px;
+}
+
+.balloon-box-hrule-heavy {
+	background-size: 100% 2px;
+}
+
+.balloon-box-hrule-double {
+	background:
+		linear-gradient(currentColor, currentColor) no-repeat center
+		calc(50% - 1.5px) / 100% 1px,
+		linear-gradient(currentColor, currentColor) no-repeat center
+		calc(50% + 1.5px) / 100% 1px;
+}
+
+.balloon-box-hrule {
+	-webkit-text-fill-color: transparent;
+	background:
+		linear-gradient(currentColor, currentColor) no-repeat center / 100% 1px;
+}
+
+.balloon-box-hrule-heavy {
+	background-size: 100% 2px;
+}
+
+.balloon-box-hrule-double {
+	background:
+		linear-gradient(currentColor, currentColor) no-repeat center
+		calc(50% - 1.5px) / 100% 1px,
+		linear-gradient(currentColor, currentColor) no-repeat center
+		calc(50% + 1.5px) / 100% 1px;
 }
 
 .balloon-text,
@@ -166,7 +226,7 @@ html[data-overlay="1"] .balloon-window-container {
 	-webkit-writing-mode: inherit;
 	color: var(
 		--balloon-cursor-notselect-color,
-		var(--balloon-cursor-color, var(--balloon-text-color, #111111))
+		var(--balloon-text-color, #111111)
 	);
 	text-decoration: var(
 		--balloon-cursor-notselect-text-decoration,
@@ -184,9 +244,26 @@ html[data-overlay="1"] .balloon-window-container {
 		color 0.12s ease;
 }
 
+.balloon-inputbox-form {
+	flex-wrap: wrap;
+	align-items: center;
+}
+
 .balloon-input {
+	min-width: 0;
+	box-sizing: border-box;
 	touch-action: manipulation;
 	-webkit-tap-highlight-color: transparent;
+}
+
+.balloon-textarea {
+	resize: vertical;
+	min-height: 3.5rem;
+}
+
+.balloon-password-toggle-btn {
+	flex-shrink: 0;
+	white-space: nowrap;
 }
 
 .balloon-choice-btn:hover,
@@ -211,7 +288,7 @@ html[data-overlay="1"] .balloon-window-container {
 		--balloon-cursor-brush-color,
 		var(--balloon-highlight-bg, rgba(0, 120, 215, 0.15))
 	);
-	color: var(--balloon-highlight-text, var(--balloon-cursor-color, #0056b3));
+	color: var(--balloon-cursor-color, var(--balloon-highlight-text, #0056b3));
 	text-decoration: var(
 		--balloon-cursor-text-decoration,
 		var(--balloon-cursor-notselect-text-decoration, underline)
@@ -367,8 +444,8 @@ html[data-overlay="1"] .balloon-window-container {
 /* バルーンマーカー (marker.filename) */
 .balloon-marker {
 	display: inline-block;
-	width: var(--balloon-marker-width, 16px);
-	height: var(--balloon-marker-height, 16px);
+	width: var(--balloon-marker-width, 10px);
+	height: var(--balloon-marker-height, 10px);
 	background-image: var(--balloon-marker-image, none);
 	background-repeat: no-repeat;
 	background-size: contain;
@@ -376,12 +453,15 @@ html[data-overlay="1"] .balloon-window-container {
 	margin: 0 2px;
 }
 
-/* バルーンボタン画像 (ok_button, cancel_button, mode_button) */
+/* バルーンボタン画像 (ok_button / ok_up, cancel_button / cancel_up, mode_button) */
 .balloon-ok-btn {
 	background-image: var(--balloon-ok-button-image, none);
 	background-repeat: no-repeat;
 	background-position: center;
 	background-size: contain;
+	min-width: var(--balloon-ok-button-width, auto);
+	min-height: var(--balloon-ok-button-height, auto);
+	color: var(--balloon-ok-button-text-color, inherit);
 }
 
 .balloon-cancel-btn {
@@ -389,6 +469,9 @@ html[data-overlay="1"] .balloon-window-container {
 	background-repeat: no-repeat;
 	background-position: center;
 	background-size: contain;
+	min-width: var(--balloon-cancel-button-width, auto);
+	min-height: var(--balloon-cancel-button-height, auto);
+	color: var(--balloon-cancel-button-text-color, inherit);
 }
 
 .balloon-mode-btn {
@@ -396,20 +479,28 @@ html[data-overlay="1"] .balloon-window-container {
 	background-repeat: no-repeat;
 	background-position: center;
 	background-size: contain;
+	min-width: var(--balloon-mode-button-width, auto);
+	min-height: var(--balloon-mode-button-height, auto);
+	color: var(--balloon-mode-button-text-color, inherit);
 }
 
 /* SSTPマーカー (sstpmarker.filename) */
 .sstp-marker {
 	display: inline-block;
-	left: var(--balloon-sstpmarker-x, auto);
+	position: absolute;
+	left: var(--balloon-sstpmarker-x, 12px);
+	right: var(--balloon-sstpmarker-xr, auto);
 	top: var(--balloon-sstpmarker-y, auto);
-	width: var(--balloon-sstpmarker-width, 16px);
-	height: var(--balloon-sstpmarker-height, 16px);
+	bottom: var(--balloon-sstpmarker-yb, 4px);
+	width: var(--balloon-sstpmarker-width, 10px);
+	height: var(--balloon-sstpmarker-height, 10px);
 	background-image: var(--balloon-sstpmarker-image, none);
 	background-repeat: no-repeat;
 	background-size: contain;
 	vertical-align: middle;
 	margin: 0 2px;
+	pointer-events: none;
+	z-index: 95;
 }
 
 /* オンラインマーカー (onlinemarker.filename) */
@@ -427,12 +518,15 @@ html[data-overlay="1"] .balloon-window-container {
 	z-index: 95;
 }
 
-/* バルーンボタン画像 (ok_button, cancel_button, mode_button) */
+/* バルーンボタン画像 (ok_button / ok_up, cancel_button / cancel_up, mode_button) */
 .balloon-ok-btn {
 	background-image: var(--balloon-ok-button-image, none);
 	background-repeat: no-repeat;
 	background-position: center;
 	background-size: contain;
+	min-width: var(--balloon-ok-button-width, auto);
+	min-height: var(--balloon-ok-button-height, auto);
+	color: var(--balloon-ok-button-text-color, inherit);
 }
 
 .balloon-cancel-btn {
@@ -440,6 +534,9 @@ html[data-overlay="1"] .balloon-window-container {
 	background-repeat: no-repeat;
 	background-position: center;
 	background-size: contain;
+	min-width: var(--balloon-cancel-button-width, auto);
+	min-height: var(--balloon-cancel-button-height, auto);
+	color: var(--balloon-cancel-button-text-color, inherit);
 }
 
 .balloon-mode-btn {
@@ -447,6 +544,9 @@ html[data-overlay="1"] .balloon-window-container {
 	background-repeat: no-repeat;
 	background-position: center;
 	background-size: contain;
+	min-width: var(--balloon-mode-button-width, auto);
+	min-height: var(--balloon-mode-button-height, auto);
+	color: var(--balloon-mode-button-text-color, inherit);
 }
 
 /* コミュニケートボックス (communicatebox.*) */
@@ -483,10 +583,14 @@ html[data-overlay="1"] .balloon-window-container {
 /* SSTP メッセージ (sstpmessage.*) */
 .sstp-message {
 	position: absolute;
-	left: var(--balloon-sstpmessage-x, auto);
+	left: var(--balloon-sstpmessage-x, 12px);
 	right: var(--balloon-sstpmessage-xr, auto);
 	top: var(--balloon-sstpmessage-y, auto);
-	bottom: var(--balloon-sstpmessage-yb, auto);
+	bottom: var(--balloon-sstpmessage-yb, 4px);
+	max-width: calc(100% - 24px);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 	color: var(--balloon-sstp-font-color, var(--balloon-text-color, #111111));
 	font-family: var(
 		--balloon-sstp-font-family,
@@ -494,6 +598,7 @@ html[data-overlay="1"] .balloon-window-container {
 	);
 	font-size: var(--balloon-sstp-font-size, 0.75rem);
 	pointer-events: none;
+	z-index: 10;
 }
 
 /* バルーン番号 (number.*) */

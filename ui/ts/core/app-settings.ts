@@ -144,6 +144,7 @@ function splitCommonAndOsSettings(settings: Record<string, unknown>): {
 	const common: Record<string, unknown> = {};
 	const osEntries: Record<string, unknown> = {};
 	for (const [k, v] of Object.entries(settings)) {
+		if (v === undefined || v === null) continue;
 		if (OS_SPECIFIC_SETTING_KEYS.has(k)) {
 			osEntries[k] = v;
 		} else {
@@ -262,6 +263,22 @@ function hydrateProfileStoreFromBackend(
 	}
 }
 
+function buildProfileSavePayload(
+	appOverride?: import("../../main.js").NanaiAndroidMascotApp | null,
+): {
+	settings: Record<string, unknown>;
+	state: Record<string, unknown>;
+	osSpecific: Record<string, unknown>;
+} {
+	const targetApp = appOverride ?? activeAppRef;
+	const mergedSettings: Record<string, unknown> =
+		(targetApp?.settings as Record<string, unknown> | undefined) ??
+		profileSettingsStore;
+	const { common, osSpecific } = splitCommonAndOsSettings(mergedSettings);
+	const state = buildProfileStatePayload();
+	return { settings: common, state, osSpecific };
+}
+
 function flushProfileToBackend(
 	appOverride?: import("../../main.js").NanaiAndroidMascotApp | null,
 ): void {
@@ -270,17 +287,21 @@ function flushProfileToBackend(
 		profileFlushTimer = null;
 	}
 	if (!isTauriAvailable()) return;
-	const targetApp = appOverride ?? activeAppRef;
-	const mergedSettings: Record<string, unknown> =
-		(targetApp?.settings as Record<string, unknown> | undefined) ??
-		profileSettingsStore;
-	const { common, osSpecific } = splitCommonAndOsSettings(mergedSettings);
-	const state = buildProfileStatePayload();
-	void invoke("save_active_config_profile", {
-		settings: common,
-		state,
-		osSpecific,
-	}).catch(() => {});
+	const payload = buildProfileSavePayload(appOverride);
+	void invoke("save_active_config_profile", payload).catch(() => {});
+}
+
+/** プロファイル設定・状態を即座にバックエンドへフラッシュ保存する */
+export async function flushProfileToBackendNow(
+	appOverride?: import("../../main.js").NanaiAndroidMascotApp | null,
+): Promise<void> {
+	if (profileFlushTimer !== null) {
+		clearTimeout(profileFlushTimer);
+		profileFlushTimer = null;
+	}
+	if (!isTauriAvailable()) return;
+	const payload = buildProfileSavePayload(appOverride);
+	await invoke("save_active_config_profile", payload).catch(() => {});
 }
 
 function scheduleProfileFlush(): void {
@@ -292,6 +313,64 @@ function scheduleProfileFlush(): void {
 		profileFlushTimer = null;
 		flushProfileToBackend();
 	}, PROFILE_FLUSH_DEBOUNCE_MS);
+}
+
+/** プロファイル設定キャッシュをローカルのみ更新する（セカンダリウィンドウの同期用・バックエンド保存なし） */
+export function hydrateProfileSettingsLocal(
+	partial: Record<string, unknown>,
+): void {
+	Object.assign(profileSettingsStore, partial);
+	if (activeAppRef?.settings) {
+		Object.assign(activeAppRef.settings, partial);
+	}
+}
+
+export type DarkModeOption = "auto" | "light" | "dark";
+
+/** 後方互換性を維持しつつダークモード設定を解決する */
+export function resolveDarkModeState(
+	darkModeOpt?: unknown,
+	legacyDarkMode?: unknown,
+): { mode: DarkModeOption; isDark: boolean } {
+	const mode: DarkModeOption =
+		darkModeOpt === "light" || darkModeOpt === "dark" || darkModeOpt === "auto"
+			? darkModeOpt
+			: legacyDarkMode === true
+				? "dark"
+				: "auto";
+	let isDark = false;
+	if (mode === "dark") {
+		isDark = true;
+	} else if (mode === "light") {
+		isDark = false;
+	} else if (
+		typeof window !== "undefined" &&
+		typeof window.matchMedia === "function"
+	) {
+		isDark = Boolean(window.matchMedia("(prefers-color-scheme: dark)").matches);
+	}
+	return { mode, isDark };
+}
+
+/** DOM へライト/ダークテーマクラスと属性を適用する */
+export function applyUiThemeToDocument(
+	darkModeOpt?: unknown,
+	legacyDarkMode?: unknown,
+): { mode: DarkModeOption; isDark: boolean } {
+	const resolved = resolveDarkModeState(darkModeOpt, legacyDarkMode);
+	if (typeof document !== "undefined") {
+		if (typeof document.body?.classList?.toggle === "function") {
+			document.body.classList.toggle("dark-mode", resolved.isDark);
+			document.body.classList.toggle("light-mode", !resolved.isDark);
+		}
+		if (typeof document.documentElement?.setAttribute === "function") {
+			document.documentElement.setAttribute(
+				"data-theme",
+				resolved.isDark ? "dark" : "light",
+			);
+		}
+	}
+	return resolved;
 }
 
 /** プロファイル設定値を取得する（Tauri時はメモリ/バックエンド優先、非Tauri時はlocalStorageフォールバック） */
@@ -406,7 +485,7 @@ export function getAllProfileStateKeys(): string[] {
 }
 
 export const settingsMethods = {
-	loadSettings() {
+	async loadSettings() {
 		const app =
 			this as unknown as import("../../main.js").NanaiAndroidMascotApp;
 		activeAppRef = app;
@@ -415,8 +494,8 @@ export const settingsMethods = {
 				if (app.settings) {
 					Object.assign(profileSettingsStore, app.settings);
 				}
-				void this.syncSettingsFromProfileBackend();
 				this.setupProfileAutoFlush?.();
+				await this.syncSettingsFromProfileBackend();
 			} else if (typeof localStorage !== "undefined") {
 				const saved = localStorage.getItem(PROFILE_SETTINGS_FALLBACK_KEY);
 				let parsed: Record<string, unknown> | null = null;
@@ -595,25 +674,26 @@ export const settingsMethods = {
 		applyI18nToDom();
 
 		// ダークモード設定の適用 (OS自動/ダーク/ライト)
-		const dmOpt =
-			(app.settings?.darkModeOpt as string) ||
-			(app.settings?.darkMode ? "dark" : "auto");
-		let isDark = false;
-		if (dmOpt === "dark") {
-			isDark = true;
-		} else if (dmOpt === "light") {
-			isDark = false;
-		} else if (
-			typeof window !== "undefined" &&
-			typeof window.matchMedia === "function"
-		) {
-			isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+		const { mode: dmOpt, isDark } = applyUiThemeToDocument(
+			app.settings?.darkModeOpt,
+			app.settings?.darkMode,
+		);
+		if (isTauriAvailable()) {
+			void emit("sync-ui-theme", {
+				darkModeOpt: dmOpt,
+				darkMode: isDark,
+			}).catch(() => {});
 		}
-		if (typeof document !== "undefined" && document.body) {
-			document.body.classList.toggle("dark-mode", isDark);
-			document.documentElement?.setAttribute(
-				"data-theme",
-				isDark ? "dark" : "light",
+		if (
+			typeof document !== "undefined" &&
+			typeof document.getElementById === "function"
+		) {
+			const menuWin = (
+				document.getElementById("menu-iframe") as HTMLIFrameElement | null
+			)?.contentWindow;
+			menuWin?.postMessage(
+				{ type: "sync-ui-theme", darkModeOpt: dmOpt, darkMode: isDark },
+				"*",
 			);
 		}
 
@@ -622,6 +702,16 @@ export const settingsMethods = {
 			(app.settings?.shellScale as string | number) ?? "100";
 		const scalePercent = parseInt(String(shellScaleVal), 10) || 100;
 		applyCharacterScaleToDom(app, scalePercent);
+
+		// Android バックグラウンド音声ポリシー同期 (#324)
+		if (isTauriAvailable()) {
+			const allowBgAudio =
+				(app.settings?.allowBackgroundAudio as boolean | undefined) ?? true;
+			void invoke("set_android_background_audio_policy", {
+				allowBackgroundAudio: Boolean(allowBgAudio),
+				allow_background_audio: Boolean(allowBgAudio),
+			}).catch(() => {});
+		}
 		if (isTauriAvailable()) {
 			invoke("set_character_scale", {
 				scale_percent: scalePercent,
@@ -799,9 +889,63 @@ export const settingsMethods = {
 		if (balloonText) {
 			balloonText.innerHTML = "";
 			balloonText.textContent = "";
+			balloonText.scrollTop = 0;
+		}
+		balloonDisplay
+			?.querySelectorAll?.(".balloon-pos-image, .clickwait-marker")
+			?.forEach?.((el) => {
+				el.remove();
+			});
+		const markerEl = balloonDisplay?.querySelector?.(".balloon-marker-text");
+		if (markerEl) {
+			markerEl.textContent = "";
+			(markerEl as HTMLElement).style.display = "none";
 		}
 		if (balloonDisplay && isSinglePageUi() && !isOverlayWindow()) {
 			balloonDisplay.style.display = "none";
+		}
+		const player = app.sakuraPlayer as
+			| {
+					isPlaying?: boolean;
+					stop?: () => void;
+					clearBalloonTimeoutTimer?: () => void;
+			  }
+			| undefined;
+		player?.clearBalloonTimeoutTimer?.();
+		if (reason !== "silent") {
+			if (player?.isPlaying) {
+				player.stop?.();
+			}
+			const mdc = app.modalDialogController as
+				| {
+						choiceTimeoutTimer?: ReturnType<typeof setTimeout> | null;
+						closeInputBox?: (
+							id?: string,
+							scope?: number,
+							notify?: boolean,
+						) => void;
+						closeTextAreaBox?: (
+							id?: string,
+							scope?: number,
+							notify?: boolean,
+						) => void;
+						closeTeachBox?: (notify?: boolean) => void;
+						closeCommunicateBox?: (notify?: boolean) => void;
+				  }
+				| null
+				| undefined;
+			if (mdc) {
+				if (mdc.choiceTimeoutTimer) {
+					clearTimeout(mdc.choiceTimeoutTimer);
+					mdc.choiceTimeoutTimer = null;
+				}
+				mdc.closeInputBox?.(undefined, scopeId, false);
+				mdc.closeTextAreaBox?.(undefined, scopeId, false);
+				if (scopeId === 0) {
+					mdc.closeTeachBox?.(false);
+					mdc.closeCommunicateBox?.(false);
+				}
+			}
 		}
 		if (isNativeMultiWindow()) {
 			invoke("hide_balloon_window", {
@@ -835,6 +979,19 @@ export const settingsMethods = {
 					lastScript,
 					String(scopeId),
 				]);
+			}
+		} else if (reason === "timeout") {
+			const lastScript = app.sakuraPlayer?.lastScript || "";
+			const gc = app.ghostController as
+				| {
+						sendBalloonTimeoutNotify?: (
+							script?: string,
+							scopeId?: number | string,
+						) => unknown;
+				  }
+				| undefined;
+			if (gc?.sendBalloonTimeoutNotify) {
+				void gc.sendBalloonTimeoutNotify(lastScript, scopeId);
 			}
 		}
 	},
@@ -915,8 +1072,9 @@ export const settingsMethods = {
 			if (document.visibilityState === "visible") {
 				const app =
 					this as unknown as import("../../main.js").NanaiAndroidMascotApp;
-				app.loadSettings?.();
-				app.applySettings?.();
+				void Promise.resolve(app.loadSettings?.()).then(() => {
+					app.applySettings?.();
+				});
 				if (isOverlayWindow() && app.elements?.ghostDisplay) {
 					const fitW = Math.round(
 						Number.parseFloat(app.elements.ghostDisplay.style.width) || 180,

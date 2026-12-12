@@ -42,6 +42,11 @@ impl ShioriRequest {
         self
     }
 
+    pub fn with_security_level(mut self, level: SecurityLevel) -> Self {
+        self.security_level = Some(level);
+        self
+    }
+
     pub fn with_method(mut self, method: ShioriMethod) -> Self {
         self.method = method;
         self

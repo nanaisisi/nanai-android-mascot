@@ -169,7 +169,7 @@ export function createNativeDragSession() {
 				winHeight: size?.height ?? 400,
 				monitors,
 				otherWindows,
-				charBounds: computeOpaqueImageBounds(img, scaleFactor),
+				charBounds: computeOpaqueImageBounds(img, scaleFactor, true),
 			};
 		} catch {}
 	};

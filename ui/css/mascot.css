@@ -394,10 +394,11 @@ body.is-android-overlay .balloon {
 	overflow-y: auto;
 	overflow-x: hidden;
 	box-sizing: border-box;
+	white-space: pre-wrap;
 	overflow-wrap: anywhere;
-	color: var(--balloon-text-color);
+	color: var(--balloon-text-color, #111111);
 	font-family: inherit;
-	font-size: var(--balloon-font-size);
+	font-size: var(--balloon-font-size, 12px);
 	text-align: left;
 	margin: 0;
 	line-height: 1.5;
@@ -407,6 +408,28 @@ body.is-android-overlay .balloon {
 }
 
 /* バルーン内の選択肢ボタン */
+.balloon-inputbox-form {
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+.balloon-input {
+	min-width: 0;
+	box-sizing: border-box;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.balloon-textarea {
+	resize: vertical;
+	min-height: 3.5rem;
+}
+
+.balloon-password-toggle-btn {
+	flex-shrink: 0;
+	white-space: nowrap;
+}
+
 .balloon-choice-btn {
 	appearance: none;
 	-webkit-appearance: none;
@@ -439,7 +462,7 @@ body.is-android-overlay .balloon {
 	text-align: left;
 	color: var(
 		--balloon-cursor-notselect-color,
-		var(--balloon-cursor-color, var(--balloon-text-color, #111111))
+		var(--balloon-text-color, #111111)
 	);
 	text-decoration: var(
 		--balloon-cursor-notselect-text-decoration,
@@ -736,10 +759,66 @@ body.is-android-overlay .balloon {
 	margin-left: 4px;
 }
 
+.balloon-box-line {
+	display: inline-block;
+	max-width: 100%;
+	overflow: hidden;
+	white-space: nowrap;
+	vertical-align: baseline;
+	font-family: "MS Gothic", "ＭＳ ゴシック", "Consolas", monospace;
+	letter-spacing: -0.12em;
+}
+
+.balloon-box-hrule {
+	-webkit-text-fill-color: transparent;
+	background:
+		linear-gradient(currentColor, currentColor) no-repeat center / 100% 1px;
+}
+
+.balloon-box-hrule-heavy {
+	background-size: 100% 2px;
+}
+
+.balloon-box-hrule-double {
+	background:
+		linear-gradient(currentColor, currentColor) no-repeat center
+		calc(50% - 1.5px) / 100% 1px,
+		linear-gradient(currentColor, currentColor) no-repeat center
+		calc(50% + 1.5px) / 100% 1px;
+}
+
+.balloon-box-line {
+	display: inline-block;
+	max-width: 100%;
+	overflow: hidden;
+	white-space: nowrap;
+	vertical-align: baseline;
+	font-family: "MS Gothic", "ＭＳ ゴシック", "Consolas", monospace;
+	letter-spacing: -0.12em;
+}
+
+.balloon-box-hrule {
+	-webkit-text-fill-color: transparent;
+	background:
+		linear-gradient(currentColor, currentColor) no-repeat center / 100% 1px;
+}
+
+.balloon-box-hrule-heavy {
+	background-size: 100% 2px;
+}
+
+.balloon-box-hrule-double {
+	background:
+		linear-gradient(currentColor, currentColor) no-repeat center
+		calc(50% - 1.5px) / 100% 1px,
+		linear-gradient(currentColor, currentColor) no-repeat center
+		calc(50% + 1.5px) / 100% 1px;
+}
+
 .balloon-marker {
 	display: inline-block;
-	width: var(--balloon-marker-width, 16px);
-	height: var(--balloon-marker-height, 16px);
+	width: var(--balloon-marker-width, 10px);
+	height: var(--balloon-marker-height, 10px);
 	background-image: var(--balloon-marker-image, none);
 	background-repeat: no-repeat;
 	background-size: contain;
@@ -749,13 +828,33 @@ body.is-android-overlay .balloon {
 
 .sstp-marker {
 	display: inline-block;
-	width: var(--balloon-sstpmarker-width, 16px);
-	height: var(--balloon-sstpmarker-height, 16px);
+	width: var(--balloon-sstpmarker-width, 10px);
+	height: var(--balloon-sstpmarker-height, 10px);
 	background-image: var(--balloon-sstpmarker-image, none);
 	background-repeat: no-repeat;
 	background-size: contain;
 	vertical-align: middle;
 	margin: 0 2px;
+}
+
+.sstp-message {
+	position: absolute;
+	left: var(--balloon-sstpmessage-x, 12px);
+	right: var(--balloon-sstpmessage-xr, auto);
+	top: var(--balloon-sstpmessage-y, auto);
+	bottom: var(--balloon-sstpmessage-yb, 4px);
+	max-width: calc(100% - 24px);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--balloon-sstp-font-color, var(--balloon-text-color, #111111));
+	font-family: var(
+		--balloon-sstp-font-family,
+		var(--balloon-font-family, inherit)
+	);
+	font-size: var(--balloon-sstp-font-size, 0.75rem);
+	pointer-events: none;
+	z-index: 10;
 }
 
 .balloon-inline-image {

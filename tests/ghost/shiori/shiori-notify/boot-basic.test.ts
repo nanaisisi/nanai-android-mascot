@@ -81,7 +81,15 @@ describe("SHIORI Boot & Basic Notify Communication", () => {
 		await controller.sendCapabilityNotify();
 		assert.equal(calls.length, 1);
 		assert.equal(calls[0].args.event, "capability");
-		assert.ok(calls[0].args.references?.includes("request.status"));
-		assert.ok(calls[0].args.references?.includes("response.value"));
+		const refs = calls[0].args.references ?? [];
+		assert.ok(refs.every((r) => r === r.toLowerCase()));
+		assert.equal(new Set(refs).size, refs.length);
+		assert.ok(refs.includes("request.charset"));
+		assert.ok(refs.includes("request.status"));
+		assert.ok(refs.includes("request.reference"));
+		assert.ok(refs.includes("response.value"));
+		assert.ok(refs.includes("response.securitylevel"));
+		assert.ok(refs.includes("response.marker"));
+		assert.ok(refs.includes("response.reference"));
 	});
 });

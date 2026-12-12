@@ -1,17 +1,10 @@
 import { invoke, isTauriAvailable } from "../tauri-helper.js";
-import { pickAndInstallGhostArchive } from "./ghost-install-action.js";
+import {
+	type GhostInstallContext,
+	installGhostFromMenuImpl,
+} from "./ghost-install-action.js";
 
-export interface SystemMenuActionContext {
-	modalManager?: {
-		show?: (contentId: string) => unknown;
-	};
-	showBalloon?: (message: string) => unknown;
-	hideBalloon?: () => unknown;
-	ghostController?: {
-		scanGhosts?: () => Promise<unknown>;
-		selectGhost?: (name: string) => Promise<unknown>;
-	};
-}
+export type SystemMenuActionContext = GhostInstallContext;
 
 export function handleSystemMenuAction(
 	context: SystemMenuActionContext,
@@ -106,25 +99,7 @@ export function handleSystemMenuAction(
 		return true;
 	}
 	if (action === "open-file") {
-		if (isTauriAvailable()) {
-			pickAndInstallGhostArchive()
-				.then((result: unknown) => {
-					if (result) {
-						const ghostName = (result as { name?: string })?.name || "";
-						context.showBalloon?.(`ゴースト「${ghostName}」を導入しました`);
-						setTimeout(() => context.hideBalloon?.(), 2000);
-						context.ghostController?.scanGhosts?.();
-						if (ghostName) {
-							context.ghostController?.selectGhost?.(ghostName);
-						}
-					}
-				})
-				.catch((e) => {
-					console.error("Failed to pick and install archive:", e);
-				});
-		} else {
-			context.modalManager?.show?.("install-modal-content");
-		}
+		void installGhostFromMenuImpl(context);
 		return true;
 	}
 	if (

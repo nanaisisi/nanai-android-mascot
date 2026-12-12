@@ -10,11 +10,15 @@ pub(crate) async fn close_ghost(
     let target_id = ghost_id.unwrap_or_else(|| "main".to_string());
     println!("❌ Closing ghost instance: {}", target_id);
 
-    if let Some(mut engine) = state.ghost_engines.lock().remove(&target_id) {
+    let lock_timeout = std::time::Duration::from_millis(1500);
+    if let Some(mut engines) = state.ghost_engines.try_lock_for(lock_timeout)
+        && let Some(mut engine) = engines.remove(&target_id)
+    {
         let _ = engine.unload();
     }
     if target_id == "main"
-        && let Some(mut engine) = state.shiori_engine.lock().take()
+        && let Some(mut guard) = state.shiori_engine.try_lock_for(lock_timeout)
+        && let Some(mut engine) = guard.take()
     {
         let _ = engine.unload();
     }
@@ -43,7 +47,10 @@ pub(crate) async fn unload_current_ghost(
     state: tauri::State<'_, AppState>,
     app_handle: tauri::AppHandle,
 ) -> Result<(), String> {
-    if let Some(mut engine) = state.shiori_engine.lock().take() {
+    let lock_timeout = std::time::Duration::from_millis(1500);
+    if let Some(mut guard) = state.shiori_engine.try_lock_for(lock_timeout)
+        && let Some(mut engine) = guard.take()
+    {
         let _ = engine.unload();
     }
     if let Ok(mut cache) = nam_surface::GLOBAL_SURFACE_CACHE.lock() {

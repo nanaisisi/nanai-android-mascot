@@ -45,11 +45,18 @@ fn test_mock_shiori_engine_suspend_and_resume() {
 fn test_build_standard_capability_references() {
     let refs = build_standard_capability_references();
     assert!(!refs.is_empty());
+    assert!(refs.iter().all(|r| r == &r.to_lowercase()));
+    let unique: std::collections::BTreeSet<&String> = refs.iter().collect();
+    assert_eq!(unique.len(), refs.len());
+    assert!(refs.iter().any(|r| r == "request.charset"));
     assert!(refs.iter().any(|r| r == "request.status"));
     assert!(refs.iter().any(|r| r == "request.securitylevel"));
+    assert!(refs.iter().any(|r| r == "request.reference"));
     assert!(refs.iter().any(|r| r == "response.value"));
     assert!(refs.iter().any(|r| r == "response.valuenotify"));
+    assert!(refs.iter().any(|r| r == "response.securitylevel"));
     assert!(refs.iter().any(|r| r == "response.marker"));
+    assert!(refs.iter().any(|r| r == "response.reference"));
     assert!(refs.iter().any(|r| r == "response.x-sstp-passthru"));
 }
 

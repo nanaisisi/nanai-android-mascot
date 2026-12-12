@@ -187,45 +187,47 @@ export async function processChromaKey(
 		);
 
 		if (!wasmSuccess) {
-			if (!useSelfAlpha) {
-				// 左上 (0,0) ピクセルの背景色を取得
-				const targetR = data[0];
-				const targetG = data[1];
-				const targetB = data[2];
-
-				// 右上 (width-1, 0) ピクセルの背景色を取得
-				const trIdx = (width - 1) * 4;
-				const trR = data[trIdx];
-				const trG = data[trIdx + 1];
-				const trB = data[trIdx + 2];
-
+			if (pnaData) {
+				// PNA アルファマスクが指定されている場合はクロマキーを適用せず、PNA のルマ値をアルファとして合成
 				for (let i = 0; i < data.length; i += 4) {
-					const r = data[i];
-					const g = data[i + 1];
-					const b = data[i + 2];
-
-					const isMatchTopLeft =
-						r === targetR && g === targetG && b === targetB;
-					const isMatchTopRight = r === trR && g === trG && b === trB;
-					const isGreenBg = g > 130 && g > r * 1.15 && g > b * 1.15;
-
-					if (isMatchTopLeft || isMatchTopRight || isGreenBg) {
-						if (paintBlack) {
-							data[i] = 0;
-							data[i + 1] = 0;
-							data[i + 2] = 0;
-						} else {
-							data[i + 3] = 0;
-						}
+					data[i + 3] = pnaData[i];
+				}
+			} else {
+				let hasTransparentPixels = false;
+				for (let i = 3; i < data.length; i += 4) {
+					if (data[i] < 255) {
+						hasTransparentPixels = true;
+						break;
 					}
 				}
-			}
 
-			// PNA アルファチャネルの合成
-			if (pnaData) {
-				for (let i = 0; i < data.length; i += 4) {
-					const alpha = pnaData[i];
-					data[i + 3] = alpha;
+				if (!useSelfAlpha && !hasTransparentPixels && data.length >= 4) {
+					// 左上 (0,0) ピクセルの背景色を取得
+					const targetR = data[0];
+					const targetG = data[1];
+					const targetB = data[2];
+					const isPureGreenCorner =
+						targetR === 0 && targetG >= 220 && targetB === 0;
+
+					for (let i = 0; i < data.length; i += 4) {
+						const r = data[i];
+						const g = data[i + 1];
+						const b = data[i + 2];
+
+						const isMatch =
+							(r === targetR && g === targetG && b === targetB) ||
+							(isPureGreenCorner && r <= 35 && g >= 220 && b <= 35);
+
+						if (isMatch) {
+							if (paintBlack) {
+								data[i] = 0;
+								data[i + 1] = 0;
+								data[i + 2] = 0;
+							} else {
+								data[i + 3] = 0;
+							}
+						}
+					}
 				}
 			}
 		}

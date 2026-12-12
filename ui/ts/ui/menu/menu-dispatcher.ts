@@ -14,10 +14,15 @@ export class MenuDispatcher {
 
 	setScope(scope: number) {
 		this.currentScope = scope;
-		if (scope > 0) {
+		if (scope < 0) {
+			document.body.classList.add("calendar-mode");
+			document.body.classList.remove("subchar-mode");
+		} else if (scope > 0) {
 			document.body.classList.add("subchar-mode");
+			document.body.classList.remove("calendar-mode");
 		} else {
 			document.body.classList.remove("subchar-mode");
+			document.body.classList.remove("calendar-mode");
 		}
 	}
 
@@ -58,17 +63,20 @@ export class MenuDispatcher {
 		}
 
 		if (isTauriAvailable()) {
+			let emitted = false;
 			try {
 				await emit("menu-action", { action, payload: finalPayload });
+				emitted = true;
 			} catch (_error) {
 				// ウィンドウ非表示タイミング等で参照が解除された場合は安全に無視
 			}
 
 			if (
-				action === "close" ||
-				action === "exit" ||
-				action === "close-all" ||
-				action === "exit-all"
+				!emitted &&
+				(action === "close" ||
+					action === "exit" ||
+					action === "close-all" ||
+					action === "exit-all")
 			) {
 				try {
 					await invoke("exit_app");

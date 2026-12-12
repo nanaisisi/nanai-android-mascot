@@ -44,6 +44,7 @@ body {
 	max-height: 100%;
 	object-fit: contain;
 	object-position: center bottom;
+	cursor: inherit;
 	touch-action: none;
 	pointer-events: auto;
 	user-select: none;

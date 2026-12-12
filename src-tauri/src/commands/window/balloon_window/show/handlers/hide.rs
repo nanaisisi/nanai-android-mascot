@@ -17,7 +17,10 @@ pub async fn execute_hide_balloon_window(
         use tauri::Manager;
         let label = format!("balloon_window_{}", target_scope);
         if let Some(balloon_win) = app_handle.get_webview_window(&label) {
-            let _ = balloon_win.hide();
+            let _ = balloon_win.set_ignore_cursor_events(false);
+            if balloon_win.is_visible().unwrap_or(true) {
+                let _ = balloon_win.hide();
+            }
         }
     }
     #[cfg(target_os = "android")]

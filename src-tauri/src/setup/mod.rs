@@ -1,6 +1,8 @@
 //! Tauri アプリケーション起動時初期化 (setup hook) 処理
 
 pub mod cli;
+#[cfg(desktop)]
+pub(crate) mod mcp;
 
 use crate::commands;
 use crate::common::state::AppState;
@@ -109,6 +111,12 @@ pub fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>>
             app.manage(tray);
             std::println!("🟢 システムトレイのセットアップが完了しました");
         }
+
+        #[cfg(desktop)]
+        commands::window::click_through::start_hit_test_monitor(app.handle().clone());
+
+        #[cfg(desktop)]
+        mcp::start_mcp_server(app.handle().clone());
 
         // バルーン・メニュー等の補助ウィンドウを先行キャッシュ（起動時のもたつき解消）およびキャラクターウィンドウの自動表示
         let app_handle_preload = app.handle().clone();

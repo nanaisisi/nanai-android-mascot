@@ -21,6 +21,30 @@ pub(crate) fn detect_shiori_engine_name(shiori_spec: Option<&str>) -> &'static s
     }
 }
 
+#[cfg(not(target_os = "android"))]
+fn expand_arch_dll_candidates(path: &Path) -> Vec<PathBuf> {
+    #[cfg(windows)]
+    {
+        if let Some(name) = path.file_name().and_then(|n| n.to_str())
+            && let Some(stem) = name
+                .strip_suffix(".dll")
+                .or_else(|| name.strip_suffix(".DLL"))
+            && let Some(parent) = path.parent()
+        {
+            let mut out = Vec::with_capacity(3);
+            if cfg!(target_arch = "aarch64") {
+                out.push(parent.join(format!("{stem}.arm64.dll")));
+                out.push(parent.join(format!("{stem}.x64.dll")));
+            } else if cfg!(target_arch = "x86_64") {
+                out.push(parent.join(format!("{stem}.x64.dll")));
+            }
+            out.push(path.to_path_buf());
+            return out;
+        }
+    }
+    vec![path.to_path_buf()]
+}
+
 /// ゴーストの `ghost/master` から動的ライブラリまたは静的/フォールバック SHIORI エンジンをロードする。
 /// 戻り値の `bool` は動的ネイティブライブラリがロードされた場合 `true`、静的/フォールバック接続の場合 `false`。
 pub(crate) fn resolve_and_load_shiori_engine(
@@ -38,7 +62,7 @@ pub(crate) fn resolve_and_load_shiori_engine(
     {
         let mut candidates = Vec::new();
         if let Some(ref rel_path) = shiori_spec {
-            candidates.push(ghost_master_dir.join(rel_path));
+            candidates.extend(expand_arch_dll_candidates(&ghost_master_dir.join(rel_path)));
             #[cfg(not(windows))]
             if let Some(stem) = rel_path.strip_suffix(".dll") {
                 let so_name = format!("{}.so", stem);
@@ -49,13 +73,17 @@ pub(crate) fn resolve_and_load_shiori_engine(
 
         #[cfg(windows)]
         {
-            candidates.push(ghost_master_dir.join("yaya.dll"));
-            candidates.push(ghost_master_dir.join("satori.dll"));
-            candidates.push(ghost_master_dir.join("kawari.dll"));
-            candidates.push(ghost_master_dir.join("shiori.dll"));
-            candidates.push(ghost_master_dir.join("satoriya.dll"));
-            candidates.push(ghost_master_dir.join("aya5.dll"));
-            candidates.push(ghost_master_dir.join("aya.dll"));
+            for name in [
+                "yaya.dll",
+                "satori.dll",
+                "kawari.dll",
+                "shiori.dll",
+                "satoriya.dll",
+                "aya5.dll",
+                "aya.dll",
+            ] {
+                candidates.extend(expand_arch_dll_candidates(&ghost_master_dir.join(name)));
+            }
         }
         #[cfg(not(windows))]
         {

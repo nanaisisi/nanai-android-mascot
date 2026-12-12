@@ -319,7 +319,7 @@ export function collisionRecord(
 ): NormalizedCollisionRecord {
 	const shape = area?.shape;
 	const id = area?.id != null ? Number(area.id) : undefined;
-	const name = String(area?.name ?? "").toLowerCase();
+	const name = String(area?.name ?? "");
 	let kind = "rect";
 	let coords: CollisionShapeCoords = {};
 

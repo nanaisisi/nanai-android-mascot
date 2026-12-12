@@ -59,16 +59,7 @@ export function applyGroupProperties(
 		props[fontColorKey2] ||
 		props[fontColorKey];
 	if (col) {
-		const cleanCol = col.replaceAll(" ", "");
-		const isWhite =
-			cleanCol === "rgb(255,255,255)" ||
-			cleanCol.toLowerCase() === "#ffffff" ||
-			cleanCol.toLowerCase() === "white";
-		const isExplicitFontColor =
-			Boolean(props[fontColorKey]) || Boolean(props[fontColorKey2]);
-		if (!isWhite || isExplicitFontColor) {
-			root.style.setProperty(`${cssPrefix}-color`, col);
-		}
+		root.style.setProperty(`${cssPrefix}-color`, col);
 	}
 
 	// [anchor.font.name / cursor.font.name / *.font.name]:
@@ -82,12 +73,18 @@ export function applyGroupProperties(
 	}
 
 	// [anchor.font.height / cursor.font.height / *.font.height]:
-	const fontHeightVal =
-		props[`${prefix}.font.height`] || props[`${prefix}.font.size`];
-	if (fontHeightVal) {
-		const fh = parseInt(fontHeightVal, 10);
+	const rawHeight = props[`${prefix}.font.height`];
+	const rawSize = props[`${prefix}.font.size`];
+	if (rawHeight) {
+		const fh = parseInt(rawHeight, 10);
 		if (!Number.isNaN(fh) && fh > 0) {
 			root.style.setProperty(`${cssPrefix}-font-size`, `${fh}px`);
+		}
+	} else if (rawSize) {
+		const fs = parseInt(rawSize, 10);
+		if (!Number.isNaN(fs) && fs > 0) {
+			const pxSize = Math.round((fs * 96) / 72);
+			root.style.setProperty(`${cssPrefix}-font-size`, `${pxSize}px`);
 		}
 	}
 

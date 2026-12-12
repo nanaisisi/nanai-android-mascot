@@ -168,8 +168,8 @@ describe("menu-theme-renderer SHIORI Resource priority & edge-color fallback", (
 		);
 	});
 
-	it("clears previous shell menu images when switching to a shell without menu_theme and marks menu-theme-ready", () => {
-		menuThemeRenderer.applyShellTheme({
+	it("clears previous shell menu images when switching to a shell without menu_theme and marks menu-theme-ready", async () => {
+		await menuThemeRenderer.applyShellTheme({
 			path: "C:/ghosts/mock_nanai/shell/master",
 			menu_theme: {
 				background_bitmap: "menu_background.png",
@@ -187,7 +187,7 @@ describe("menu-theme-renderer SHIORI Resource priority & edge-color fallback", (
 		expect(Array.from(mockDoc.body.classList)).toContain("menu-theme-ready");
 
 		// メニューテーマを持たない別ゴースト/シェルへ切り替えた場合、前の画像が引き継がれないこと
-		menuThemeRenderer.applyShellTheme({
+		await menuThemeRenderer.applyShellTheme({
 			path: "C:/ghosts/other_ghost/shell/master",
 			menu_theme: null,
 		});

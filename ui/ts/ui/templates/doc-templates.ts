@@ -8,6 +8,15 @@ export { licenseModalContent } from "./license-template.js";
 export const docTemplates = {
 	"help-modal-content": `
     <h2>❓ ヘルプ</h2>
+    <div class="help-section help-version-section">
+      <h3>アプリ情報</h3>
+      <div class="help-version-banner" role="img" aria-label="Nanai Android Mascot"></div>
+      <div class="help-version-meta">
+        <span>Nanai Android Mascot <strong id="help-app-version">v0.2.2</strong></span>
+        <span class="help-version-sep">|</span>
+        <span>Tauri: <span id="help-tauri-version">取得中...</span></span>
+      </div>
+    </div>
     <div class="help-section">
       <h3>使い方</h3>
       <p>

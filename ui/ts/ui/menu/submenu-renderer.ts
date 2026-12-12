@@ -1,4 +1,8 @@
-import { getProfileSetting, getProfileState } from "../../core/app-settings.js";
+import {
+	getProfileSetting,
+	getProfileState,
+	resolveDarkModeState,
+} from "../../core/app-settings.js";
 import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
 import type {
 	BalloonMenuItem,
@@ -10,7 +14,19 @@ import type {
 	MenuShellInput,
 } from "../renderers/menu-ghost-shell-renderer.js";
 
+export interface CalendarMenuState {
+	alwaysOnTop: boolean;
+	alwaysCenter: boolean;
+	scale: number;
+	skin: string;
+	skins: string[];
+	sensors: string[];
+}
+
 export type PluginMenuItem = string | { name?: string; id?: string };
+export type HeadlineMenuItem =
+	| string
+	| { name?: string; title?: string; url?: string; id?: string };
 
 export interface SubmenuRenderOptions {
 	currentSubmenuType: string;
@@ -24,12 +40,14 @@ export interface SubmenuRenderOptions {
 	currentBalloonTheme: string | null;
 	cachedRecentGhosts: RecentGhostInput[];
 	cachedPlugins?: PluginMenuItem[];
+	cachedHeadlines?: HeadlineMenuItem[];
 	container?: HTMLElement | null;
 	skipDirectInvoke?: boolean;
 	hasSyncedBalloons?: boolean;
 	hasSyncedShells?: boolean;
 	currentShellScale?: number;
 	currentBalloonScale?: number;
+	calendarState?: CalendarMenuState;
 	dispatchSubmenuAction: (action: string, payload?: unknown) => void;
 }
 
@@ -119,12 +137,14 @@ export function renderSubmenuContent({
 	currentBalloonTheme,
 	cachedRecentGhosts,
 	cachedPlugins = [],
+	cachedHeadlines = [],
 	container: customContainer,
 	skipDirectInvoke = false,
 	hasSyncedBalloons = false,
 	hasSyncedShells = false,
 	currentShellScale,
 	currentBalloonScale,
+	calendarState,
 	dispatchSubmenuAction,
 }: SubmenuRenderOptions) {
 	const container =
@@ -333,74 +353,110 @@ export function renderSubmenuContent({
 		const utilityItems = [
 			{
 				action: "command-palette",
-				label: "コマンドパレット (P)",
+				label: "コマンドパレット (<u>P</u>)",
 				shortcut: "Ctrl+Shift+P",
 			},
-			{ action: "calendar", label: "カレンダー (C)", shortcut: "Ctrl+D" },
-			{ action: "sspim", label: "SSPメッセンジャ (M)", shortcut: "Ctrl+M" },
-			{ action: "sntp", label: "時刻合わせ (N)", shortcut: "" },
-			{ action: "explorer", label: "エクスプローラ (E)", shortcut: "Ctrl+E" },
+			{
+				action: "calendar",
+				label: "カレンダー (<u>C</u>)",
+				shortcut: "Ctrl+D",
+			},
+			{
+				action: "sspim",
+				label: "SSPメッセンジャ (<u>M</u>)",
+				shortcut: "Ctrl+M",
+			},
+			{ action: "sntp", label: "時刻合わせ (<u>N</u>)", shortcut: "" },
+			{
+				action: "explorer",
+				label: "エクスプローラ (<u>E</u>)",
+				shortcut: "Ctrl+E",
+			},
 			{ action: "pictureviewer", label: "画像ビューワ", shortcut: "" },
 			{ action: "archiveviewer", label: "アーカイブビューワ", shortcut: "" },
 			{ action: "backlog", label: "バックログ/発言履歴", shortcut: "Ctrl+B" },
-			{ action: "updatecheck", label: "本体更新をチェック (U)", shortcut: "" },
+			{
+				action: "updatecheck",
+				label: "本体更新をチェック (<u>U</u>)",
+				shortcut: "",
+			},
 			{ type: "separator" },
 			{ action: "speech-recognition", label: "音声認識", shortcut: "" },
-			{ action: "speech-synthesis", label: "音声合成 (V)", shortcut: "" },
+			{
+				action: "speech-synthesis",
+				label: "音声合成 (<u>V</u>)",
+				shortcut: "",
+			},
 			{ type: "separator" },
 			{
 				action: "addressbar",
-				label: "アドレスバー (A)",
+				label: "アドレスバー (<u>A</u>)",
 				shortcut: "Ctrl+Shift+U",
 			},
-			{ action: "open-file", label: "ファイルを開く (1)", shortcut: "Ctrl+O" },
+			{
+				action: "open-file",
+				label: "ファイルを開く (<u>I</u>)",
+				shortcut: "Ctrl+O",
+			},
 			{
 				action: "open-folder",
-				label: "フォルダを選択する (S)",
+				label: "フォルダを選択する (<u>S</u>)",
 				shortcut: "Ctrl+F",
 			},
 			{ type: "separator" },
 			{
 				action: "script-log",
-				label: "スクリプトログ (L)",
+				label: "スクリプトログ (<u>L</u>)",
 				shortcut: "Ctrl+L",
 				isDevOnly: true,
 			},
 			{
 				action: "dev-palette",
-				label: "開発用パレット (D)",
+				label: "開発用パレット (<u>D</u>)",
 				shortcut: "Ctrl+Shift+D",
 				isDevOnly: true,
 			},
 			{ type: "separator" },
 			{
 				action: "clear-cache",
-				label: "ゴーストキャッシュ開放 (G)",
+				label: "ゴーストキャッシュ開放 (<u>G</u>)",
 				shortcut: "Ctrl+F",
 			},
-			{ action: "update-fmo", label: "FMOの整理/更新 (E)", shortcut: "" },
-			{ action: "reload-info", label: "動作情報再読み込み (R)", shortcut: "" },
+			{
+				action: "update-fmo",
+				label: "FMOの整理/更新 (<u>E</u>)",
+				shortcut: "",
+			},
+			{
+				action: "reload-info",
+				label: "動作情報再読み込み (<u>R</u>)",
+				shortcut: "",
+			},
 			{ type: "separator" },
-			{ action: "reload-ghost", label: "ゴースト再読み込み (○)", shortcut: "" },
+			{
+				action: "reload-ghost",
+				label: "ゴースト再読み込み (<u>O</u>)",
+				shortcut: "",
+			},
 			{
 				action: "keep-temporary-ghost",
-				label: "一時起動ゴーストを保持 (K)",
+				label: "一時起動ゴーストを保持 (<u>K</u>)",
 				shortcut: "Ctrl+K",
 			},
 			{ type: "separator" },
 			{
 				action: "reset-shell-position",
-				label: "シェル位置初期化 (H)",
+				label: "シェル位置初期化 (<u>H</u>)",
 				shortcut: "Ctrl+Shift+F12",
 			},
 			{
 				action: "reset-balloon-position",
-				label: "バルーン位置初期化 (N)",
+				label: "バルーン位置初期化 (<u>N</u>)",
 				shortcut: "Ctrl+Shift+F10",
 			},
 			{
 				action: "close-balloon",
-				label: "バルーンを消す (B)",
+				label: "バルーンを消す (<u>B</u>)",
 				shortcut: "Ctrl+Shift+Del",
 			},
 		];
@@ -519,8 +575,8 @@ export function renderSubmenuContent({
 		currentSubmenuType === "preferences"
 	) {
 		const settingsItems = [
-			{ action: "settings-main", label: "本体設定...(P)" },
-			{ action: "settings-ghost", label: "ゴーストごとの設定...(G)" },
+			{ action: "settings-main", label: "本体設定...(<u>P</u>)" },
+			{ action: "settings-ghost", label: "ゴーストごとの設定...(<u>G</u>)" },
 			{ action: "check-app-update", label: "NAM本体の更新確認..." },
 			{ type: "separator" },
 			{
@@ -533,8 +589,11 @@ export function renderSubmenuContent({
 				label: "ウインドウモード - ゴーストごと",
 				checked: false,
 			},
-			{ action: "toggle-proxy", label: "プロキシサーバを有効にする(X)" },
-			{ action: "charset-settings", label: "文字コード設定(C)" },
+			{
+				action: "toggle-proxy",
+				label: "プロキシサーバを有効にする(<u>X</u>)",
+			},
+			{ action: "charset-settings", label: "文字コード設定(<u>C</u>)" },
 			{ type: "separator" },
 			{
 				label: "[旧互換機能]",
@@ -543,15 +602,43 @@ export function renderSubmenuContent({
 			},
 			{
 				action: "talk-interval-ghost-choice",
-				label: "　話すタイミングをゴースト任せ(L)",
+				label: "　話すタイミングをゴースト任せ(<u>L</u>)",
 				checked: true,
 			},
 			{
 				action: "legacy-spec-support",
-				label: "　旧仕様サポート(0)",
+				label: "　旧仕様サポート(<u>O</u>)",
+				disabled: true,
+			},
+			{ type: "separator" },
+			{
+				label: "[NAMオリジナル]",
+				isHeader: true,
 				disabled: true,
 			},
 		];
+
+		const { mode: currentDarkModeOpt } = resolveDarkModeState(
+			getProfileSetting("darkModeOpt"),
+			getProfileSetting("darkMode"),
+		);
+		settingsItems.push(
+			{
+				action: "theme-mode-auto",
+				label: "　テーマ: 自動 (OS設定)",
+				checked: currentDarkModeOpt === "auto",
+			},
+			{
+				action: "theme-mode-light",
+				label: "　テーマ: ライトモード",
+				checked: currentDarkModeOpt === "light",
+			},
+			{
+				action: "theme-mode-dark",
+				label: "　テーマ: ダークモード",
+				checked: currentDarkModeOpt === "dark",
+			},
+		);
 
 		renderActionMenuItems(container, settingsItems, dispatchSubmenuAction);
 	} else if (currentSubmenuType === "biff") {
@@ -559,7 +646,7 @@ export function renderSubmenuContent({
 		renderActionMenuItems(
 			container,
 			[
-				{ action: "biff", label: "メールチェック (M)" },
+				{ action: "biff", label: "メールチェック (<u>M</u>)" },
 				{ action: "biff-all", label: "全ゴーストメールチェック" },
 				{ type: "separator" },
 				{
@@ -578,11 +665,11 @@ export function renderSubmenuContent({
 		renderActionMenuItems(
 			container,
 			[
-				{ action: "inquire", label: "バージョン情報 / ヘルプ (A)" },
+				{ action: "inquire", label: "バージョン情報 / ヘルプ (<u>A</u>)" },
 				{ action: "license", label: "著作権・ライセンス" },
 				{ type: "separator" },
 				{ action: "ghost-info", label: "ゴースト情報" },
-				{ action: "reload-info", label: "動作情報再読み込み (R)" },
+				{ action: "reload-info", label: "動作情報再読み込み (<u>R</u>)" },
 			],
 			dispatchSubmenuAction,
 		);
@@ -608,6 +695,68 @@ export function renderSubmenuContent({
 					payload: "en",
 					label: "English (英語)",
 					checked: currentLang === "en",
+				},
+			],
+			dispatchSubmenuAction,
+		);
+	} else if (
+		currentSubmenuType === "headlines" ||
+		currentSubmenuType === "headline"
+	) {
+		const autoHeadline = Boolean(getProfileSetting("autoHeadlineEnabled"));
+		renderActionMenuItems(
+			container,
+			[
+				{ action: "headlines", label: "すべてヘッドラインセンス (<u>H</u>)" },
+				{ type: "separator" },
+			],
+			dispatchSubmenuAction,
+		);
+		if (!cachedHeadlines || cachedHeadlines.length === 0) {
+			const empty = document.createElement("div");
+			empty.className = "menu-item is-disabled";
+			const indicator = document.createElement("span");
+			indicator.className = "menu-item-indicator";
+			const label = document.createElement("span");
+			label.className = "menu-item-label";
+			label.textContent = "(ヘッドラインなし)";
+			empty.appendChild(indicator);
+			empty.appendChild(label);
+			container.appendChild(empty);
+		} else {
+			cachedHeadlines.forEach((headlineItem) => {
+				const headlineName =
+					typeof headlineItem === "string"
+						? headlineItem
+						: headlineItem?.title ||
+							headlineItem?.name ||
+							headlineItem?.id ||
+							"";
+				if (!headlineName) return;
+				const btn = document.createElement("button");
+				btn.type = "button";
+				btn.className = "menu-item";
+				const indicator = document.createElement("span");
+				indicator.className = "menu-item-indicator";
+				const label = document.createElement("span");
+				label.className = "menu-item-label";
+				label.textContent = headlineName;
+				btn.appendChild(indicator);
+				btn.appendChild(label);
+				btn.addEventListener("click", () => {
+					dispatchSubmenuAction("headline-sense", headlineItem);
+				});
+				container.appendChild(btn);
+			});
+		}
+		renderActionMenuItems(
+			container,
+			[
+				{ type: "separator" },
+				{
+					action: "toggle-auto-headline",
+					label: "自動ヘッドラインセンス",
+					checked: autoHeadline,
 				},
 			],
 			dispatchSubmenuAction,
@@ -653,5 +802,95 @@ export function renderSubmenuContent({
 			dispatchSubmenuAction("plugins");
 		});
 		container.appendChild(manageBtn);
+	} else if (currentSubmenuType === "cal-delete") {
+		const modes: Array<{ label: string; mode: string }> = [
+			{ label: "D: この日の予定を削除", mode: "D" },
+			{ label: "M: この月の予定を削除", mode: "M" },
+			{ label: "Y: この年の予定を削除", mode: "Y" },
+			{ label: "B: この日より前全てを削除", mode: "B" },
+			{ label: "A: すべての予定を削除", mode: "A" },
+			{ label: "G: このゴーストの予定を削除", mode: "G" },
+		];
+		for (const entry of modes) {
+			const btn = document.createElement("button");
+			btn.type = "button";
+			btn.className = "menu-item";
+			btn.innerHTML = `<span class="menu-item-indicator"></span><span class="menu-item-label">${entry.label}</span>`;
+			btn.addEventListener("click", () => {
+				dispatchSubmenuAction("calendar-dmyag", { mode: entry.mode });
+			});
+			container.appendChild(btn);
+		}
+	} else if (currentSubmenuType === "cal-view") {
+		const viewItems = [
+			{
+				label: "常に手前に表示",
+				checked: Boolean(calendarState?.alwaysOnTop),
+				action: "calendar-toggle-always-top",
+			},
+			{
+				label: "常に画面中央に表示",
+				checked: Boolean(calendarState?.alwaysCenter),
+				action: "calendar-toggle-always-center",
+			},
+		];
+		for (const item of viewItems) {
+			const btn = document.createElement("button");
+			btn.type = "button";
+			btn.className = `menu-item${item.checked ? " is-current" : ""}`;
+			btn.innerHTML = `<span class="menu-item-indicator">${item.checked ? "✓" : ""}</span><span class="menu-item-label">${item.label}</span>`;
+			btn.addEventListener("click", () => {
+				dispatchSubmenuAction(item.action);
+			});
+			container.appendChild(btn);
+		}
+	} else if (currentSubmenuType === "cal-scale") {
+		const curScale = calendarState?.scale ?? 1;
+		for (const s of [0.75, 1, 1.25, 1.5, 2]) {
+			const isCurrent = curScale === s;
+			const btn = document.createElement("button");
+			btn.type = "button";
+			btn.className = `menu-item${isCurrent ? " is-current" : ""}`;
+			btn.innerHTML = `<span class="menu-item-indicator">${isCurrent ? "✓" : ""}</span><span class="menu-item-label">${Math.round(s * 100)}%</span>`;
+			btn.addEventListener("click", () => {
+				dispatchSubmenuAction("calendar-scale", { scale: s });
+			});
+			container.appendChild(btn);
+		}
+	} else if (currentSubmenuType === "cal-skin") {
+		const curSkin = calendarState?.skin ?? "default";
+		const skinList = Array.from(
+			new Set(["default", ...(calendarState?.skins ?? [])]),
+		);
+		for (const skin of skinList) {
+			const isCurrent = curSkin === skin;
+			const btn = document.createElement("button");
+			btn.type = "button";
+			btn.className = `menu-item${isCurrent ? " is-current" : ""}`;
+			btn.innerHTML = `<span class="menu-item-indicator">${isCurrent ? "✓" : ""}</span><span class="menu-item-label">${skin}</span>`;
+			btn.addEventListener("click", () => {
+				dispatchSubmenuAction("calendar-skin", { skin });
+			});
+			container.appendChild(btn);
+		}
+	} else if (currentSubmenuType === "cal-sensor") {
+		const sensors = calendarState?.sensors ?? [];
+		if (sensors.length === 0) {
+			const empty = document.createElement("div");
+			empty.className = "menu-item is-disabled";
+			empty.innerHTML = `<span class="menu-item-indicator"></span><span class="menu-item-label">(スケジュールセンサなし)</span>`;
+			container.appendChild(empty);
+		} else {
+			for (const sensor of sensors) {
+				const btn = document.createElement("button");
+				btn.type = "button";
+				btn.className = "menu-item";
+				btn.innerHTML = `<span class="menu-item-indicator"></span><span class="menu-item-label">${sensor}</span>`;
+				btn.addEventListener("click", () => {
+					dispatchSubmenuAction("calendar-sensor", { sensor });
+				});
+				container.appendChild(btn);
+			}
+		}
 	}
 }

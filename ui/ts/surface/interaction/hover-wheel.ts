@@ -11,21 +11,39 @@ export interface HoverWheelOptions {
 		clientY: number,
 		rect: DOMRect,
 		delta: number,
+		device?: string,
 	) => void;
-	onGhostHover?: (clientX: number, clientY: number, rect: DOMRect) => void;
+	onGhostHover?: (
+		clientX: number,
+		clientY: number,
+		rect: DOMRect,
+		device?: string,
+	) => void;
 	onGhostMouseEnter?: (
 		clientX: number,
 		clientY: number,
 		rect: DOMRect,
 		isWindow: boolean,
+		device?: string,
 	) => void;
 	onGhostMouseLeave?: (
 		clientX: number,
 		clientY: number,
 		rect: DOMRect,
 		isWindow: boolean,
+		device?: string,
 	) => void;
-	onGhostStroke?: (clientX: number, clientY: number, rect: DOMRect) => void;
+	onGhostStroke?: (
+		clientX: number,
+		clientY: number,
+		rect: DOMRect,
+		device?: string,
+	) => void;
+	resolveCollisionPart?: (
+		clientX: number,
+		clientY: number,
+		rect: DOMRect,
+	) => string | undefined;
 	[key: string]: unknown;
 }
 
@@ -43,6 +61,7 @@ export function setupHoverAndWheel(
 		onGhostMouseEnter,
 		onGhostMouseLeave,
 		onGhostStroke,
+		resolveCollisionPart,
 	} = options;
 	const delayMs = Number(hoverDelay || 300);
 
@@ -56,7 +75,8 @@ export function setupHoverAndWheel(
 			const clientX = e.clientX ?? 0;
 			const clientY = e.clientY ?? 0;
 			const rect = target.getBoundingClientRect();
-			const delta = Math.round(Number(e.deltaY ?? 0));
+			const rawDelta = Number(e.deltaY ?? 0);
+			const delta = Number.isFinite(rawDelta) ? -Math.round(rawDelta) || 0 : 0;
 			onGhostWheel(clientX, clientY, rect, delta);
 		}
 	};
@@ -83,6 +103,12 @@ export function setupHoverAndWheel(
 		}
 		const clientX = e?.clientX ?? 0;
 		const clientY = e?.clientY ?? 0;
+
+		if (resolveCollisionPart && target.style) {
+			const rect = target.getBoundingClientRect();
+			const part = resolveCollisionPart(clientX, clientY, rect);
+			target.style.cursor = part ? "pointer" : "";
+		}
 
 		if (onGhostStroke) {
 			if (lastX !== null && lastY !== null) {
@@ -131,6 +157,9 @@ export function setupHoverAndWheel(
 			hoverTimer = null;
 		}
 		resetStrokeState();
+		if (resolveCollisionPart && target.style) {
+			target.style.cursor = "";
+		}
 		if (onGhostMouseLeave) {
 			const clientX = e?.clientX ?? 0;
 			const clientY = e?.clientY ?? 0;

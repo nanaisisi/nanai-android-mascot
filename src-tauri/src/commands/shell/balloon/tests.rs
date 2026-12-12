@@ -131,3 +131,40 @@ fn test_merge_balloon_option_files_overrides_descript() {
 
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn test_balloon_descript_map_metainfo_overlay_and_fallback() {
+    let d = std::env::temp_dir().join(format!("nam_balloon_mi_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(
+        d.join("descript.txt"),
+        "name,FallbackBalloon\ncraftman,LegacyAuthor\n",
+    )
+    .unwrap();
+    std::fs::write(
+        d.join("metainfo.json"),
+        r#"{"name":"MetainfoBalloon","license":"MIT","homeurl":"https://example.com/balloon"}"#,
+    )
+    .unwrap();
+
+    let overlaid = super::info::balloon_descript_map(&d);
+    assert_eq!(
+        overlaid.get("name").map(String::as_str),
+        Some("MetainfoBalloon")
+    );
+    assert_eq!(
+        overlaid.get("craftman").map(String::as_str),
+        Some("LegacyAuthor")
+    );
+    assert_eq!(overlaid.get("license").map(String::as_str), Some("MIT"));
+
+    std::fs::write(d.join("metainfo.json"), "{ invalid").unwrap();
+    let fallback = super::info::balloon_descript_map(&d);
+    assert_eq!(
+        fallback.get("name").map(String::as_str),
+        Some("FallbackBalloon")
+    );
+
+    let _ = std::fs::remove_dir_all(&d);
+}

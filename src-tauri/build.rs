@@ -1,8 +1,9 @@
 use std::path::Path;
 
 fn main() {
-    // 32bit SHIORI ホスト (tauri_build が bundle resources を検証する前に用意する)
-    build_shiori_host32();
+    // SHIORI プロキシ / MCP ブリッジ (tauri_build が bundle resources を検証する前に用意する)
+    build_shiori_proxy();
+    build_mcp_bridge();
 
     // Tauri build
     tauri_build::build();
@@ -16,29 +17,74 @@ fn main() {
     }
 }
 
-/// Windows 64bit ターゲット時のみ、32bit DLL 用ヘルパー shiori-host32.exe をビルドする
-fn build_shiori_host32() {
-    println!("cargo:rerun-if-changed=../crates/shiori-host32/src");
-    println!("cargo:rerun-if-changed=../crates/shiori-host32/Cargo.toml");
+/// Windows 64bit / ARM64 ターゲット時、x86 / x64 / arm64 SHIORI DLL 用ホスト nam-shiori-host.exe をビルドする
+fn build_shiori_proxy() {
+    println!("cargo:rerun-if-changed=../crates/nam-shiori-host/src");
+    println!("cargo:rerun-if-changed=../crates/nam-shiori-host/Cargo.toml");
 
     let target = std::env::var("TARGET").unwrap_or_default();
-    if !target.contains("windows") || !target.starts_with("x86_64") {
+    if !target.contains("windows")
+        || (!target.starts_with("x86_64") && !target.starts_with("aarch64"))
+    {
         return;
     }
 
-    // デッドロック(ファイルロック待ち)回避のため独立した target-dir を使用
-    let status = std::process::Command::new(std::env::var("CARGO").unwrap_or("cargo".into()))
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+    let proxy_targets = [
+        ("x86_64-pc-windows-msvc", "64bit"),
+        ("i686-pc-windows-msvc", "32bit"),
+        ("aarch64-pc-windows-msvc", "arm64"),
+    ];
+
+    for (proxy_target, label) in proxy_targets {
+        // デッドロック(ファイルロック待ち)回避のため独立した target-dir を使用
+        let status = std::process::Command::new(&cargo)
+            .args([
+                "build",
+                "--release",
+                "--target",
+                proxy_target,
+                "--target-dir",
+                "../target_shiori_host",
+                "--manifest-path",
+                "../crates/nam-shiori-host/Cargo.toml",
+            ])
+            // 親ビルドの設定を引き継がない
+            .env_remove("CARGO_ENCODED_RUSTFLAGS")
+            .env_remove("RUSTFLAGS")
+            .env_remove("CARGO_BUILD_TARGET")
+            .env_remove("TARGET")
+            .status();
+
+        match status {
+            Ok(s) if s.success() => {}
+            _ => println!(
+                "cargo:warning=nam-shiori-host ({label}) のビルドに失敗: `rustup target add {proxy_target}` を実行してください ({label} SHIORI DLL ホストが使えません)"
+            ),
+        }
+    }
+}
+
+/// Windows デスクトップターゲット時、stdio-to-TCP MCP ブリッジ nam-mcp-bridge.exe をビルドする
+fn build_mcp_bridge() {
+    println!("cargo:rerun-if-changed=../crates/nam-mcp-bridge/src");
+    println!("cargo:rerun-if-changed=../crates/nam-mcp-bridge/Cargo.toml");
+
+    let target = std::env::var("TARGET").unwrap_or_default();
+    if !target.contains("windows") {
+        return;
+    }
+
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+    let status = std::process::Command::new(&cargo)
         .args([
             "build",
             "--release",
-            "--target",
-            "i686-pc-windows-msvc",
             "--target-dir",
-            "../target_shiori_host",
+            "../target_mcp_bridge",
             "--manifest-path",
-            "../crates/shiori-host32/Cargo.toml",
+            "../crates/nam-mcp-bridge/Cargo.toml",
         ])
-        // 親ビルドの設定を引き継がない
         .env_remove("CARGO_ENCODED_RUSTFLAGS")
         .env_remove("RUSTFLAGS")
         .env_remove("CARGO_BUILD_TARGET")
@@ -47,9 +93,7 @@ fn build_shiori_host32() {
 
     match status {
         Ok(s) if s.success() => {}
-        _ => println!(
-            "cargo:warning=shiori-host32 のビルドに失敗: `rustup target add i686-pc-windows-msvc` を実行してください (32bit SHIORI DLL が使えません)"
-        ),
+        _ => println!("cargo:warning=nam-mcp-bridge のビルドに失敗しました"),
     }
 }
 

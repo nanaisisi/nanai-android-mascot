@@ -1,4 +1,8 @@
-import { getProfileState } from "../../core/app-settings.js";
+import {
+	applyUiThemeToDocument,
+	getProfileSetting,
+	getProfileState,
+} from "../../core/app-settings.js";
 import {
 	getOverlayWindowOrigin,
 	invoke,
@@ -316,6 +320,10 @@ document.querySelectorAll(".menu-item-wrapper").forEach((wrapper) => {
 // 初期化時に親ウィンドウへ同期リクエスト & 保存済みテーマの即時適用
 function initContextMenu() {
 	syncInlineSubmenuModeClass();
+	applyUiThemeToDocument(
+		getProfileSetting("darkModeOpt"),
+		getProfileSetting("darkMode"),
+	);
 	const savedTheme = getProfileState("nanai_balloon_theme");
 	if (savedTheme) {
 		renderer.applyTheme(savedTheme);

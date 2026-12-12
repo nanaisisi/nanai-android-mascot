@@ -85,8 +85,7 @@ describe("core-coverage-boost: app-events edge cases", () => {
 	it("listens to request-subchar-image and emits updated subchar surface image", async () => {
 		globalThis.window = globalThis as unknown as Window & typeof globalThis;
 		globalThis.addEventListener = () => {};
-		let emittedEvent: string | null = null;
-		let emittedPayload: unknown = null;
+		const emittedEvents: Array<{ event: string | null; payload: unknown }> = [];
 		let subcharHandler:
 			| ((ev: { event: string; payload: { scopeId: number } }) => void)
 			| null = null;
@@ -109,8 +108,10 @@ describe("core-coverage-boost: app-events edge cases", () => {
 					}
 				}
 				if (cmd === "plugin:event|emit") {
-					emittedEvent = args.event ?? null;
-					emittedPayload = args.payload ?? null;
+					emittedEvents.push({
+						event: args.event ?? null,
+						payload: args.payload ?? null,
+					});
 				}
 			},
 			transformCallback: (cb: unknown) => cb,
@@ -140,8 +141,11 @@ describe("core-coverage-boost: app-events edge cases", () => {
 			payload: { scopeId: 1 },
 		});
 
-		assert.equal(emittedEvent, "update-subchar-image-1");
-		assert.deepEqual(emittedPayload, { src: "asset://subchar1.png" });
+		const imageEv = emittedEvents.find(
+			(e) => e.event === "update-subchar-image-1",
+		);
+		assert.ok(imageEv);
+		assert.deepEqual(imageEv.payload, { src: "asset://subchar1.png" });
 		delete (globalThis as { __TAURI_INTERNALS__?: unknown })
 			.__TAURI_INTERNALS__;
 	});
@@ -353,7 +357,7 @@ describe("core-coverage-boost: app-events edge cases", () => {
 			ghostMouseHandler({ payload: {} });
 
 			const rect = { left: 10, top: 20, width: 200, height: 300 };
-			ghostMouseHandler({
+			await ghostMouseHandler({
 				payload: { type: "click", scopeId: 1, clientX: 11, clientY: 22, rect },
 			});
 			ghostMouseHandler({
@@ -455,13 +459,13 @@ describe("core-coverage-boost: app-events edge cases", () => {
 			});
 
 			assert.deepEqual(calls, [
-				{ fn: "onGhostClick", args: [11, 22, rect, 1, "single"] },
-				{ fn: "onGhostClick", args: [12, 23, rect, 0, "double"] },
+				{ fn: "onGhostClick", args: [11, 22, rect, 1, "single", "mouse", 0] },
+				{ fn: "onGhostClick", args: [12, 23, rect, 0, "double", "mouse", 0] },
 				{
 					fn: "onGhostMultipleClick",
 					args: [13, 24, rect, 4, "middle", "touch", 1, true],
 				},
-				{ fn: "onGhostStroke", args: [14, 25, rect, 0] },
+				{ fn: "onGhostStroke", args: [14, 25, rect, 0, "mouse"] },
 				{ fn: "onGhostMouseDown", args: [15, 26, rect, 0, "mouse", 0] },
 				{ fn: "onGhostMouseUp", args: [16, 27, rect, 0, "mouse", 0] },
 				{
@@ -476,15 +480,26 @@ describe("core-coverage-boost: app-events edge cases", () => {
 					fn: "onGhostMouseClickEx",
 					args: [19, 30, rect, "xbutton2", "mouse", 0, true],
 				},
-				{ fn: "onGhostWheel", args: [20, 31, rect, -120, 0] },
-				{ fn: "onGhostDragStart", args: [21, 32, rect, 0] },
-				{ fn: "onGhostDragEnd", args: [22, 33, rect, 0] },
-				{ fn: "onGhostHover", args: [23, 34, rect, 0] },
-				{ fn: "onGhostMouseEnter", args: [24, 35, rect, 1, true] },
-				{ fn: "onGhostMouseLeave", args: [25, 36, rect, 0, false] },
+				{ fn: "onGhostWheel", args: [20, 31, rect, -120, 0, "mouse"] },
+				{ fn: "onGhostDragStart", args: [21, 32, rect, 0, 0, "mouse"] },
+				{ fn: "onGhostDragEnd", args: [22, 33, rect, 0, 0, "mouse"] },
+				{ fn: "onGhostHover", args: [23, 34, rect, 0, "mouse"] },
+				{ fn: "onGhostMouseEnter", args: [24, 35, rect, 1, true, "mouse"] },
+				{ fn: "onGhostMouseLeave", args: [25, 36, rect, 0, false, "mouse"] },
 				{
 					fn: "onGhostGesture",
-					args: [110, 220, "Face", 180, 290, "Head", "right_down", 1],
+					args: [
+						110,
+						220,
+						"Face",
+						180,
+						290,
+						"Head",
+						"right_down",
+						1,
+						undefined,
+						"mouse",
+					],
 				},
 			]);
 
@@ -509,8 +524,8 @@ describe("core-coverage-boost: app-events edge cases", () => {
 
 			assert.deepEqual(calls, [
 				{ fn: "onGhostClick", args: [5, 6, rect, 1, "single"] },
-				{ fn: "onGhostMouseEnter", args: [5, 6, rect, 1, false] },
-				{ fn: "onGhostMouseLeave", args: [5, 6, rect, 1, false] },
+				{ fn: "onGhostMouseEnter", args: [5, 6, rect, 1, false, undefined] },
+				{ fn: "onGhostMouseLeave", args: [5, 6, rect, 1, false, undefined] },
 				{
 					fn: "onGhostMouseEx",
 					args: ["down", 5, 6, rect, "middle", "mouse", 1],
@@ -525,7 +540,18 @@ describe("core-coverage-boost: app-events edge cases", () => {
 				},
 				{
 					fn: "onGhostGesture",
-					args: [110, 220, "Face", 180, 290, "Head", "down", 1],
+					args: [
+						110,
+						220,
+						"Face",
+						180,
+						290,
+						"Head",
+						"down",
+						1,
+						undefined,
+						"mouse",
+					],
 				},
 			]);
 		} finally {
@@ -534,7 +560,7 @@ describe("core-coverage-boost: app-events edge cases", () => {
 		}
 	});
 
-	it("forwards optional coordinates and clickType for menu action talk", () => {
+	it("forwards optional coordinates and clickType for menu action talk", async () => {
 		const calls: unknown[][] = [];
 		const ctx = {
 			onGhostClick: (...args: unknown[]) => {
@@ -542,18 +568,18 @@ describe("core-coverage-boost: app-events edge cases", () => {
 			},
 		};
 		const rect = { left: 0, top: 0, width: 100, height: 200 };
-		handleMenuActionImpl(ctx, "talk", {
+		await handleMenuActionImpl(ctx, "talk", {
 			scope: 1,
 			clientX: 40,
 			clientY: 60,
 			rect,
 			clickType: "single",
 		});
-		handleMenuActionImpl(ctx, "talk", { scope: 0 });
+		await handleMenuActionImpl(ctx, "talk", { scope: 0 });
 
 		assert.deepEqual(calls, [
-			[40, 60, rect, 1, "single"],
-			[undefined, undefined, undefined, 0, undefined],
+			[40, 60, rect, 1, "single", undefined, undefined],
+			[undefined, undefined, undefined, 0, undefined, undefined, undefined],
 		]);
 	});
 
@@ -772,11 +798,14 @@ describe("core-coverage-boost: app-events edge cases", () => {
 
 			assert.deepEqual(sent, [
 				{ evt: "OnMouseEnter", args: [50, 40, 0, 0, "Head", 0, "mouse"] },
+				{ evt: "OnMouseMove", args: [50, 40, 0, 0, "Head", 0, "mouse"] },
 				{ evt: "OnMouseLeave", args: [50, 140, 0, 0, "Head", 0, "mouse"] },
 				{ evt: "OnMouseEnter", args: [50, 140, 0, 0, "Face", 0, "mouse"] },
+				{ evt: "OnMouseMove", args: [50, 140, 0, 0, "Face", 0, "mouse"] },
 				{ evt: "OnMouseLeave", args: [50, 140, 0, 0, "Face", 0, "mouse"] },
 				{ evt: "OnMouseLeaveAll", args: [50, 140, 0, 0, "Face", 0, "mouse"] },
 				{ evt: "OnMouseEnter", args: [50, 40, 0, 0, "Head", 0, "mouse"] },
+				{ evt: "OnMouseMove", args: [50, 40, 0, 0, "Head", 0, "mouse"] },
 			]);
 		} finally {
 			delete (globalThis as { __TAURI_INTERNALS__?: unknown })
@@ -990,10 +1019,10 @@ describe("core-coverage-boost: app-events edge cases", () => {
 
 		assert.deepEqual(sent, [
 			{ evt: "OnMouseEnter", args: [10, 20, 0, 0, "Head", 0, "mouse"] },
-			{ evt: "OnMouseMove", args: [10, 20, 0, 0, "Head"] },
+			{ evt: "OnMouseMove", args: [10, 20, 0, 0, "Head", 0, "mouse"] },
 			{ evt: "OnMouseLeave", args: [10, 150, 0, 0, "Head", 0, "mouse"] },
 			{ evt: "OnMouseEnter", args: [10, 150, 0, 0, "Face", 0, "mouse"] },
-			{ evt: "OnMouseHover", args: [10, 150, 0, 0, "Face"] },
+			{ evt: "OnMouseHover", args: [10, 150, 0, 0, "Face", 0, "mouse"] },
 			{ evt: "OnMouseLeave", args: [10, 150, 0, 0, "Face", 0, "mouse"] },
 			{ evt: "OnMouseLeaveAll", args: [10, 150, 0, 0, "Face", 0, "mouse"] },
 		]);
@@ -1022,11 +1051,12 @@ describe("core-coverage-boost: app-events edge cases", () => {
 
 		await gc.selectShell("winter");
 		assert.deepEqual(callOrder, [
+			'shiori:OnShellChanging:["winter","master","/ghosts/test/shell/winter"]',
 			"loadSurfacesTxt:/ghosts/test:winter",
 			"loadSurfaceAsset",
 			"updateSurface:0:0",
 			"updateSurface:10:1",
-			'shiori:OnShellChanged:["winter","master"]',
+			'shiori:OnShellChanged:["winter","test","/ghosts/test/shell/winter"]',
 		]);
 	});
 

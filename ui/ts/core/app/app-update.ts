@@ -154,7 +154,8 @@ export const updateMethods = {
 					gc,
 					"OnUpdateComplete",
 					buildUpdateArgs("none"),
-					"✨ 最新の状態です。更新ファイルはありません。",
+					checkResult.message ||
+						"✨ 最新の状態です。更新ファイルはありません。",
 				);
 				await app.sendUpdateResultSummary(ghostName, true, 0, null);
 				return;

@@ -5,6 +5,10 @@ import {
 	isAndroidMobile,
 	isTauriAvailable,
 } from "../../core/tauri-helper.js";
+import {
+	resolveSidebarAlignment,
+	resolveSidebarEdgeDataUrl,
+} from "./sidebar-extension.js";
 
 export interface ShellMenuTheme {
 	background_color?: string;
@@ -218,7 +222,7 @@ export const menuThemeRenderer = {
 					(mt.background_font_color || mt.font_color) ?? "",
 				);
 			} else {
-				rootStyle.removeProperty("--balloon-text-color");
+				rootStyle.setProperty("--balloon-text-color", "#111111");
 			}
 
 			if (mt.foreground_font_color)
@@ -226,7 +230,7 @@ export const menuThemeRenderer = {
 					"--balloon-highlight-text",
 					mt.foreground_font_color,
 				);
-			else rootStyle.removeProperty("--balloon-highlight-text");
+			else rootStyle.setProperty("--balloon-highlight-text", "#ffffff");
 
 			if (mt.disable_font_color)
 				rootStyle.setProperty("--balloon-disable-text", mt.disable_font_color);
@@ -343,7 +347,13 @@ export const menuThemeRenderer = {
 			const sidebarLabelEl = document.getElementById?.("menu-sidebar-label");
 			const customSidebarText = mt.sidebar_text?.trim() || "";
 
-			const applyStyles = (sideLoadFailed = false) => {
+			const applyStyles = (
+				sideLoadFailed = false,
+				loadedImages?: {
+					bgImg?: HTMLImageElement | null;
+					sideImg?: HTMLImageElement | null;
+				},
+			) => {
 				if (bgUrl) {
 					rootStyle.setProperty("--menu-bg-image", `url("${bgUrl}")`);
 					applyAlignment(mt.background_alignment, "menu-bg");
@@ -351,7 +361,8 @@ export const menuThemeRenderer = {
 						!mt.background_color &&
 						rootStyle.getPropertyValue?.("--menu-bg-repeat") !== "repeat"
 					) {
-						const cachedBg = assetCache.get(bgUrl, cacheCategory);
+						const cachedBg =
+							loadedImages?.bgImg ?? assetCache.get(bgUrl, cacheCategory);
 						if (cachedBg) {
 							const edgeColor = extractEdgeColorFromImage(
 								cachedBg,
@@ -363,7 +374,7 @@ export const menuThemeRenderer = {
 						}
 					}
 				} else {
-					rootStyle.removeProperty("--menu-bg-image");
+					rootStyle.setProperty("--menu-bg-image", "none");
 					rootStyle.removeProperty("--menu-bg-position");
 					rootStyle.removeProperty("--menu-bg-repeat");
 				}
@@ -372,7 +383,7 @@ export const menuThemeRenderer = {
 					rootStyle.setProperty("--menu-fg-image", `url("${fgUrl}")`);
 					applyAlignment(mt.foreground_alignment, "menu-fg");
 				} else {
-					rootStyle.removeProperty("--menu-fg-image");
+					rootStyle.setProperty("--menu-fg-image", "none");
 					rootStyle.removeProperty("--menu-fg-position");
 					rootStyle.removeProperty("--menu-fg-repeat");
 				}
@@ -396,14 +407,13 @@ export const menuThemeRenderer = {
 				const hasActiveSidebarImage = Boolean(sideUrl) && !sideLoadFailed;
 				if (hasActiveSidebarImage && sideUrl) {
 					rootStyle.setProperty("--menu-sidebar-image", `url("${sideUrl}")`);
-					const sideAlign = String(mt.sidebar_alignment || "top").toLowerCase();
-					rootStyle.setProperty(
-						"--menu-sidebar-position",
-						sideAlign.includes("bottom") ? "left bottom" : "left top",
-					);
+					const sideStyle = resolveSidebarAlignment(mt.sidebar_alignment);
+					rootStyle.setProperty("--menu-sidebar-position", sideStyle.position);
+					rootStyle.setProperty("--menu-sidebar-repeat", sideStyle.repeat);
 					document.body.classList.add("has-sidebar");
 					document.body.classList.remove("has-sidebar-custom");
-					const cachedImg = assetCache.get(sideUrl, cacheCategory);
+					const cachedImg =
+						loadedImages?.sideImg ?? assetCache.get(sideUrl, cacheCategory);
 					if (explicitSidebarWidth) {
 						rootStyle.setProperty("--menu-sidebar-width", explicitSidebarWidth);
 					} else if (cachedImg && cachedImg.naturalWidth > 0) {
@@ -414,9 +424,31 @@ export const menuThemeRenderer = {
 					} else {
 						rootStyle.setProperty("--menu-sidebar-width", "28px");
 					}
+					if (!mt.sidebar_color && sideStyle.repeat === "no-repeat") {
+						resolveSidebarEdgeDataUrl(
+							cachedImg,
+							sideUrl,
+							sideStyle.edge,
+							(edgeUrl) => {
+								if (seq !== applyThemeSeq) return;
+								if (edgeUrl) {
+									rootStyle.setProperty(
+										"--menu-sidebar-edge-image",
+										`url("${edgeUrl}")`,
+									);
+								} else {
+									rootStyle.removeProperty("--menu-sidebar-edge-image");
+								}
+							},
+						);
+					} else {
+						rootStyle.removeProperty("--menu-sidebar-edge-image");
+					}
 				} else {
 					rootStyle.removeProperty("--menu-sidebar-image");
+					rootStyle.removeProperty("--menu-sidebar-edge-image");
 					rootStyle.removeProperty("--menu-sidebar-position");
+					rootStyle.removeProperty("--menu-sidebar-repeat");
 					document.body.classList.remove("has-sidebar");
 					if (explicitSidebarWidth) {
 						rootStyle.setProperty("--menu-sidebar-width", explicitSidebarWidth);
@@ -431,7 +463,20 @@ export const menuThemeRenderer = {
 				}
 			};
 
-			// 即時適用
+			const needsPreload = Boolean(bgUrl || fgUrl || sideUrl);
+			const allCached =
+				(!bgUrl || Boolean(assetCache.get(bgUrl, cacheCategory))) &&
+				(!fgUrl || Boolean(assetCache.get(fgUrl, cacheCategory))) &&
+				(!sideUrl || Boolean(assetCache.get(sideUrl, cacheCategory)));
+
+			if (!needsPreload || allCached) {
+				applyStyles(false);
+				document.body.classList.add("menu-theme-ready");
+				return;
+			}
+
+			// 未キャッシュ画像がある場合は可視化確定前にプリロード（上限 1000ms でフォールバック確定）
+			document.body.classList.remove("menu-theme-ready");
 			applyStyles(false);
 
 			const resolveTauriBitmap = async (
@@ -462,8 +507,7 @@ export const menuThemeRenderer = {
 				}
 			};
 
-			// 事前ロード完了時に幅の再計算と確定適用
-			void (async () => {
+			const preloadAll = async () => {
 				if (isAndroidMobile() && isTauriAvailable()) {
 					const [bgData, fgData, sideData] = await Promise.all([
 						resolveTauriBitmap(mt.background_bitmap),
@@ -519,8 +563,20 @@ export const menuThemeRenderer = {
 					Boolean(sideUrl) &&
 					typeof Image !== "undefined" &&
 					(!sideImg || sideImg.naturalWidth <= 0);
-				applyStyles(sideLoadFailed);
-			})();
+				applyStyles(sideLoadFailed, { bgImg, sideImg });
+				document.body.classList.add("menu-theme-ready");
+			};
+
+			const timeoutFallback = new Promise<void>((resolve) => {
+				setTimeout(() => {
+					if (seq === applyThemeSeq) {
+						document.body.classList.add("menu-theme-ready");
+					}
+					resolve();
+				}, 1000);
+			});
+
+			return Promise.race([preloadAll(), timeoutFallback]);
 		} else {
 			rootStyle.removeProperty("--balloon-bg");
 			rootStyle.removeProperty("--balloon-highlight-bg");
@@ -538,7 +594,9 @@ export const menuThemeRenderer = {
 			rootStyle.removeProperty("--menu-fg-position");
 			rootStyle.removeProperty("--menu-fg-repeat");
 			rootStyle.removeProperty("--menu-sidebar-image");
+			rootStyle.removeProperty("--menu-sidebar-edge-image");
 			rootStyle.removeProperty("--menu-sidebar-position");
+			rootStyle.removeProperty("--menu-sidebar-repeat");
 			rootStyle.removeProperty("--menu-sidebar-width");
 			rootStyle.removeProperty("--menu-sidebar-bg");
 			rootStyle.removeProperty("--menu-sidebar-color");

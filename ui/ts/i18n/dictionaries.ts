@@ -27,6 +27,7 @@ export const I18N_DICTIONARIES: Record<
 		"settings.tab.folder": "フォルダ",
 		"settings.tab.dev": "開発/その他",
 		"settings.tab.i18n": "国際化",
+		"settings.tab.experiments": "実験的機能",
 		"settings.i18n.heading": "国際化: 言語・省略時の文字コード設定 (SSP 準拠)",
 		"settings.i18n.uiLanguageLegend": "表示言語 (UI Language)",
 		"settings.i18n.uiLanguageLabel": "アプリの表示言語:",
@@ -101,6 +102,7 @@ export const I18N_DICTIONARIES: Record<
 		"settings.tab.folder": "Folder",
 		"settings.tab.dev": "Dev / Other",
 		"settings.tab.i18n": "i18n",
+		"settings.tab.experiments": "Experiments",
 		"settings.i18n.heading":
 			"Internationalization: Language & Default Charset (SSP Compat)",
 		"settings.i18n.uiLanguageLegend": "Display Language (UI Language)",

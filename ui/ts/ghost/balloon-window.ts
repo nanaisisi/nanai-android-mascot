@@ -16,6 +16,13 @@ import {
 	isTauriAvailable,
 	listen,
 } from "../core/tauri-helper.js";
+import { buildAlphaMaskFromImageUrl } from "../surface/interaction/alpha-hit-mask.js";
+import {
+	collectVisibleElementRects,
+	readConfiguredAlphaThreshold,
+	syncBalloonHitMask,
+} from "../surface/interaction/window-hit-sync.js";
+import { updateBalloonMarkerTextElement } from "./balloon-window/balloon-marker-dom.js";
 import { setupWindowGestures } from "./balloon-window/gesture.js";
 import { setupInteractiveElements } from "./balloon-window/interactive.js";
 import { updateBalloonWindowScale } from "./balloon-window/scale.js";
@@ -27,6 +34,66 @@ import {
 } from "./balloon-window/theme.js";
 
 type BalloonSide = "left" | "right" | "top" | "auto";
+
+const BOX_DRAWING_RUN_RE = /[\u2500-\u257f]{2,}/g;
+
+function wrapBoxDrawingRuns(root: HTMLElement): void {
+	if (
+		typeof document === "undefined" ||
+		typeof document.createTreeWalker !== "function"
+	) {
+		return;
+	}
+	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+	const textNodes: Text[] = [];
+	let node: Node | null = walker.nextNode();
+	while (node) {
+		if (
+			node.nodeValue &&
+			BOX_DRAWING_RUN_RE.test(node.nodeValue) &&
+			!node.parentElement?.classList?.contains("balloon-box-line")
+		) {
+			textNodes.push(node as Text);
+		}
+		BOX_DRAWING_RUN_RE.lastIndex = 0;
+		node = walker.nextNode();
+	}
+	for (const textNode of textNodes) {
+		const raw = textNode.nodeValue || "";
+		BOX_DRAWING_RUN_RE.lastIndex = 0;
+		const frag = document.createDocumentFragment();
+		let lastIdx = 0;
+		let match: RegExpExecArray | null = BOX_DRAWING_RUN_RE.exec(raw);
+		while (match) {
+			if (match.index > lastIdx) {
+				frag.appendChild(
+					document.createTextNode(raw.slice(lastIdx, match.index)),
+				);
+			}
+			const span = document.createElement("span");
+			const runText = match[0];
+			if (/^\u2500{2,}$/.test(runText)) {
+				span.className = "balloon-box-line balloon-box-hrule";
+			} else if (/^\u2501{2,}$/.test(runText)) {
+				span.className =
+					"balloon-box-line balloon-box-hrule balloon-box-hrule-heavy";
+			} else if (/^\u2550{2,}$/.test(runText)) {
+				span.className =
+					"balloon-box-line balloon-box-hrule balloon-box-hrule-double";
+			} else {
+				span.className = "balloon-box-line";
+			}
+			span.textContent = runText;
+			frag.appendChild(span);
+			lastIdx = match.index + match[0].length;
+			match = BOX_DRAWING_RUN_RE.exec(raw);
+		}
+		if (lastIdx < raw.length) {
+			frag.appendChild(document.createTextNode(raw.slice(lastIdx)));
+		}
+		textNode.replaceWith(frag);
+	}
+}
 
 const urlParams = new URLSearchParams(globalThis.location?.search || "");
 const scopeId = parseInt(urlParams.get("scope") || "0", 10);
@@ -58,6 +125,86 @@ function readSavedBalloonScale(): number {
 }
 let currentUserScale = readSavedBalloonScale();
 let _isBalloonDontMove = false;
+let balloonHitSyncRafId: number | null = null;
+
+export function extractBalloonBgUrl(balloonBox: HTMLElement | null): string {
+	if (!balloonBox) return "";
+	let raw = readCssVar(balloonBox, "--balloon-bg-image");
+	if (!raw && typeof document !== "undefined") {
+		raw = readCssVar(document.documentElement, "--balloon-bg-image");
+	}
+	if (!raw && typeof globalThis.getComputedStyle === "function") {
+		try {
+			const cs = globalThis.getComputedStyle(balloonBox);
+			raw =
+				cs.getPropertyValue("--balloon-bg-image").trim() ||
+				cs.backgroundImage?.trim() ||
+				"";
+		} catch {
+			// ignore
+		}
+	}
+	if (!raw || raw === "none") return "";
+	const match = /url\(\s*(['"]?)(.*?)\1\s*\)/i.exec(raw);
+	return match?.[2] ?? "";
+}
+
+export function scheduleBalloonHitMaskSync(
+	balloonBox: HTMLElement | null,
+): void {
+	if (!balloonBox || !isTauriAvailable() || isOverlayWindow()) return;
+	const run = async () => {
+		balloonHitSyncRafId = null;
+		const useInputAlpha = balloonBox.dataset?.useInputAlpha === "1";
+		const boxRect = balloonBox.getBoundingClientRect?.();
+		const containedRect = {
+			x: boxRect?.left ?? 0,
+			y: boxRect?.top ?? 0,
+			width: boxRect?.width ?? 0,
+			height: boxRect?.height ?? 0,
+		};
+		if (!useInputAlpha) {
+			await syncBalloonHitMask({
+				mask: null,
+				containedRect,
+				protectedRects: [],
+				enabled: false,
+			});
+			return;
+		}
+		const bgUrl = extractBalloonBgUrl(balloonBox);
+		const mask = bgUrl
+			? await buildAlphaMaskFromImageUrl(bgUrl, readConfiguredAlphaThreshold())
+			: null;
+		const protectedRects = collectVisibleElementRects(balloonBox, [
+			".balloon-choice-btn",
+			".balloon-anchor",
+			"#balloon-text",
+			".balloon-scroll-arrow",
+			"#coord-popup",
+		]);
+		await syncBalloonHitMask({
+			mask,
+			containedRect,
+			protectedRects,
+			enabled: Boolean(mask),
+		});
+	};
+	if (typeof globalThis.requestAnimationFrame === "function") {
+		if (balloonHitSyncRafId !== null) return;
+		let executed = false;
+		const id = globalThis.requestAnimationFrame(() => {
+			executed = true;
+			balloonHitSyncRafId = null;
+			void run();
+		});
+		if (!executed) {
+			balloonHitSyncRafId = id;
+		}
+	} else {
+		void run();
+	}
+}
 
 function isValidBalloonSide(side: unknown): side is BalloonSide {
 	return (
@@ -348,6 +495,27 @@ export function handleBalloonWindowKeydown(e: KeyboardEvent): boolean {
 		}
 		return true;
 	}
+	if (
+		!e?.ctrlKey &&
+		!e?.shiftKey &&
+		!e?.altKey &&
+		!e?.metaKey &&
+		!e?.repeat &&
+		key === "escape"
+	) {
+		const target = e?.target as HTMLElement | null | undefined;
+		const tag = target?.tagName;
+		if (
+			tag === "INPUT" ||
+			tag === "TEXTAREA" ||
+			tag === "SELECT" ||
+			target?.isContentEditable
+		) {
+			return false;
+		}
+		void emit("balloon-close-requested", { scopeId, reason: "escape" });
+		return true;
+	}
 	return false;
 }
 
@@ -372,6 +540,7 @@ export async function applyBalloonDescript(
 				currentUserScale,
 				currentDpiScale,
 			);
+			scheduleBalloonHitMaskSync(boxEl);
 		}
 		return;
 	}
@@ -404,6 +573,7 @@ export async function applyBalloonDescript(
 					boxEl,
 					document.getElementById("balloon-text"),
 				);
+				scheduleBalloonHitMaskSync(boxEl);
 			}
 		}
 	} catch (_e) {
@@ -509,8 +679,10 @@ export function initBalloonWindow() {
 		side?: BalloonSide;
 		isSstp?: boolean;
 		sstp?: boolean;
+		marker?: string;
 	}) => {
-		const { html, theme, balloonId, side, isSstp, sstp } = payload || {};
+		const { html, theme, balloonId, side, isSstp, sstp, marker } =
+			payload || {};
 		const hasTheme = typeof theme === "string" && theme.length > 0;
 		const hasBalloonId = typeof balloonId === "number" || balloonId === null;
 		const hasSide = isValidBalloonSide(side);
@@ -536,6 +708,7 @@ export function initBalloonWindow() {
 				currentBalloonId = null;
 				appliedBalloonId = null;
 				setBalloonMarkerVisible(balloonBox, "sstp-marker", false);
+				updateBalloonMarkerTextElement(balloonBox, "");
 				targetText.innerHTML = "";
 				targetText.scrollTop = 0;
 				if (balloonBox?.style) {
@@ -558,23 +731,40 @@ export function initBalloonWindow() {
 					scopeId,
 				}).catch(() => {});
 			} else {
-				if (isSstp !== undefined || sstp !== undefined) {
-					setBalloonMarkerVisible(
-						balloonBox,
-						"sstp-marker",
-						Boolean(isSstp ?? sstp),
-					);
+				if (
+					isSstp !== undefined ||
+					sstp !== undefined ||
+					marker !== undefined
+				) {
+					const showSstpMarker =
+						isSstp !== undefined || sstp !== undefined
+							? Boolean(isSstp ?? sstp)
+							: typeof marker === "string" && marker.length > 0;
+					setBalloonMarkerVisible(balloonBox, "sstp-marker", showSstpMarker);
+				}
+				if (marker !== undefined) {
+					updateBalloonMarkerTextElement(balloonBox, marker);
 				}
 				if (balloonBox?.style && balloonBox.style.display === "none") {
 					balloonBox.style.display = "";
 				}
+				const activeDialogForms = Array.from(
+					targetText.querySelectorAll(
+						".balloon-inputbox-form, .balloon-teachbox-form, .balloon-communicatebox-form, .balloon-textareabox-form, .balloon-slider-form, .balloon-date-form, .balloon-time-form, .balloon-ip-form",
+					),
+				);
 				targetText.innerHTML = html;
+				wrapBoxDrawingRuns(targetText);
 				setupInteractiveElements(targetText, scopeId);
+				for (const formEl of activeDialogForms) {
+					targetText.appendChild(formEl);
+				}
 				targetText.scrollTop =
 					typeof targetText.scrollHeight === "number"
 						? targetText.scrollHeight
 						: 0;
 				updateBalloonScrollArrows(balloonBox, targetText);
+				scheduleBalloonHitMaskSync(balloonBox);
 			}
 		}
 	};
@@ -588,6 +778,7 @@ export function initBalloonWindow() {
 				side?: BalloonSide;
 				isSstp?: boolean;
 				sstp?: boolean;
+				marker?: string;
 			};
 		};
 		applyBalloonContentUpdate(ev.payload);
@@ -607,11 +798,68 @@ export function initBalloonWindow() {
 				},
 				ghostController: {
 					sendShioriEvent: async (eventName: string, refs: unknown[] = []) => {
+						if (eventName === "inputbox.autocomplete") {
+							const requestId = `${scopeId}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+							return await new Promise<unknown>((resolve) => {
+								let settled = false;
+								let unlistenFn: (() => void) | null = null;
+								const timer = setTimeout(() => {
+									if (settled) return;
+									settled = true;
+									unlistenFn?.();
+									resolve(null);
+								}, 1500);
+								void listen(
+									`balloon-dialog-shiori-response-${requestId}`,
+									(respEvent: unknown) => {
+										if (settled) return;
+										settled = true;
+										clearTimeout(timer);
+										unlistenFn?.();
+										const payload = (
+											respEvent as { payload?: { result?: unknown } }
+										)?.payload;
+										resolve(payload?.result ?? null);
+									},
+								)
+									.then((unlisten) => {
+										unlistenFn = unlisten;
+										if (settled) {
+											unlisten();
+											return;
+										}
+										return emit("balloon-dialog-shiori-request", {
+											requestId,
+											scopeId,
+											event: eventName,
+											refs,
+										});
+									})
+									.catch(() => {
+										if (settled) return;
+										settled = true;
+										clearTimeout(timer);
+										resolve(null);
+									});
+							});
+						}
 						await emit("balloon-dialog-shiori-event", {
 							scopeId,
 							event: eventName,
 							refs,
 						});
+						return undefined;
+					},
+					sendTeachInput: (val: string) => {
+						void emit("balloon-dialog-teach-input", {
+							scopeId,
+							value: val,
+						}).catch(() => {});
+					},
+					clearTeachHistory: () => {
+						void emit("balloon-dialog-clear-teach", {
+							scopeId,
+						}).catch(() => {});
 					},
 				},
 			};
@@ -636,6 +884,13 @@ export function initBalloonWindow() {
 		const controller = getBalloonDialogController();
 		const fn = controller?.[payload.method];
 		if (typeof fn === "function") {
+			if (
+				payload.method.startsWith("open") &&
+				balloonBox?.style &&
+				balloonBox.style.display === "none"
+			) {
+				balloonBox.style.display = "";
+			}
 			void Promise.resolve(
 				fn.apply(controller, Array.isArray(payload.args) ? payload.args : []),
 			).finally(() => {
@@ -662,6 +917,7 @@ export function initBalloonWindow() {
 				side?: BalloonSide;
 				isSstp?: boolean;
 				sstp?: boolean;
+				marker?: string;
 			};
 		};
 		const payload = ev.payload;
@@ -772,6 +1028,7 @@ export function initBalloonWindow() {
 					currentUserScale,
 					currentDpiScale,
 				);
+				scheduleBalloonHitMaskSync(balloonBox);
 			}
 		}
 	});
@@ -786,6 +1043,7 @@ export function initBalloonWindow() {
 				currentUserScale,
 				currentDpiScale,
 			);
+			scheduleBalloonHitMaskSync(balloonBox);
 		}
 	});
 

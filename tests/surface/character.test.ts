@@ -383,7 +383,7 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 		expect(
 			normalizeDevice({ changedTouches: [{ clientX: 1, clientY: 2 }] }),
 		).toBe("touch");
-		expect(normalizeDevice({ pointerType: "pen" })).toBe("touch");
+		expect(normalizeDevice({ pointerType: "pen" })).toBe("pen");
 		expect(normalizeDevice({ pointerType: "touch" })).toBe("touch");
 		expect(normalizeDevice({ pointerType: "mouse" })).toBe("mouse");
 		expect(normalizeDevice({})).toBe("mouse");
@@ -442,7 +442,14 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 		});
 		expect(getMenuActions()).toContainEqual({
 			action: "talk",
-			payload: { scope: 1, clientX: 20, clientY: 20, rect: expectedRect },
+			payload: {
+				scope: 1,
+				clientX: 20,
+				clientY: 20,
+				rect: expectedRect,
+				device: "mouse",
+				button: 0,
+			},
 		});
 
 		// Second click within 350ms -> dblclick
@@ -497,6 +504,8 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			clientX: 25,
 			clientY: 25,
 			rect: expectedRect,
+			button: 0,
+			device: "mouse",
 		});
 		globalListeners.mouseup?.({ button: 0, clientX: 25, clientY: 25 });
 		expect(getGhostEvents()).toContainEqual({
@@ -505,6 +514,8 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			clientX: 25,
 			clientY: 25,
 			rect: expectedRect,
+			button: 0,
+			device: "mouse",
 		});
 		expect(getMenuActions()).toHaveLength(0);
 
@@ -706,6 +717,20 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			endY: 10,
 			rect: expectedRect,
 			direction: "right_up",
+			angle: 45,
+			device: "mouse",
+		});
+		expect(getGhostEvents()).toContainEqual({
+			type: "gesture",
+			scopeId: 1,
+			startX: 20,
+			startY: 50,
+			endX: 60,
+			endY: 10,
+			rect: expectedRect,
+			direction: "end",
+			angle: 0,
+			device: "mouse",
 		});
 
 		// Immediate contextmenu is suppressed across bubbled listeners
@@ -744,12 +769,123 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			],
 		);
 
+		// Right-drag fires gesture during mousemove once > 20px and emits end on mouseup
+		emittedEvents.length = 0;
+		rootEl._listeners?.mousedown?.({ button: 2, clientX: 50, clientY: 80 });
+		globalListeners.mousemove?.({
+			button: 2,
+			buttons: 2,
+			clientX: 50,
+			clientY: 40,
+		});
+		expect(getGhostEvents()).toContainEqual({
+			type: "gesture",
+			scopeId: 1,
+			startX: 50,
+			startY: 80,
+			endX: 50,
+			endY: 40,
+			rect: expectedRect,
+			direction: "up",
+			angle: 90,
+			device: "mouse",
+		});
+		emittedEvents.length = 0;
+		globalListeners.mouseup?.({ button: 2, clientX: 50, clientY: 40 });
+		expect(getGhostEvents().filter((e) => e.type === "gesture")).toEqual([
+			{
+				type: "gesture",
+				scopeId: 1,
+				startX: 50,
+				startY: 80,
+				endX: 50,
+				endY: 40,
+				rect: expectedRect,
+				direction: "end",
+				angle: 0,
+				device: "mouse",
+			},
+		]);
+		vi.advanceTimersByTime(110);
+
+		// Short right-click emits mousedown, mouseup, and click with button=1
+		emittedEvents.length = 0;
+		rootEl._listeners?.mousedown?.({ button: 2, clientX: 25, clientY: 35 });
+		globalListeners.mouseup?.({ button: 2, clientX: 25, clientY: 35 });
+		expect(getGhostEvents()).toContainEqual({
+			type: "mousedown",
+			scopeId: 1,
+			clientX: 25,
+			clientY: 35,
+			rect: expectedRect,
+			button: 1,
+			device: "mouse",
+		});
+		expect(getGhostEvents()).toContainEqual({
+			type: "mouseup",
+			scopeId: 1,
+			clientX: 25,
+			clientY: 35,
+			rect: expectedRect,
+			button: 1,
+			device: "mouse",
+		});
+		expect(getGhostEvents()).toContainEqual({
+			type: "click",
+			scopeId: 1,
+			clientX: 25,
+			clientY: 35,
+			rect: expectedRect,
+			button: 1,
+			device: "mouse",
+		});
+
+		// Middle button drag (> 20px) emits gesture and end
+		emittedEvents.length = 0;
+		rootEl._listeners?.mousedown?.({ button: 1, clientX: 10, clientY: 50 });
+		globalListeners.mouseup?.({ button: 1, clientX: 50, clientY: 50 });
+		expect(getGhostEvents()).toContainEqual({
+			type: "gesture",
+			scopeId: 1,
+			startX: 10,
+			startY: 50,
+			endX: 50,
+			endY: 50,
+			rect: expectedRect,
+			direction: "right",
+			angle: 0,
+			device: "mouse",
+		});
+		expect(getGhostEvents()).toContainEqual({
+			type: "gesture",
+			scopeId: 1,
+			startX: 10,
+			startY: 50,
+			endX: 50,
+			endY: 50,
+			rect: expectedRect,
+			direction: "end",
+			angle: 0,
+			device: "mouse",
+		});
+
 		// Short right-drag (<= 20px) does not emit gesture or suppress contextmenu
 		emittedEvents.length = 0;
 		invokedCommands.length = 0;
 		rootEl._listeners?.mousedown?.({ button: 2, clientX: 50, clientY: 50 });
 		globalListeners.mouseup?.({ button: 2, clientX: 55, clientY: 55 });
-		expect(getGhostEvents()).toHaveLength(0);
+		expect(getGhostEvents().filter((e) => e.type === "gesture")).toHaveLength(
+			0,
+		);
+		expect(getGhostEvents()).toContainEqual({
+			type: "click",
+			scopeId: 1,
+			clientX: 55,
+			clientY: 55,
+			rect: expectedRect,
+			button: 1,
+			device: "mouse",
+		});
 
 		const normalMenuEvt = {
 			preventDefault: vi.fn(),
@@ -762,6 +898,41 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 		expect(
 			invokedCommands.filter((c) => c.cmd === "show_menu_window"),
 		).toHaveLength(1);
+
+		// Transparent pixel right-click or nocontextmenu collision suppresses show_menu_window
+		invokedCommands.length = 0;
+		transparentAlpha = 0;
+		globalListeners.contextmenu?.({
+			preventDefault: vi.fn(),
+			clientX: 30,
+			clientY: 30,
+			screenX: 130,
+			screenY: 130,
+		});
+		expect(
+			invokedCommands.filter((c) => c.cmd === "show_menu_window"),
+		).toHaveLength(0);
+		transparentAlpha = 255;
+
+		listenCallbacks["update-subchar-collisions-1"]?.({
+			payload: {
+				visible: false,
+				collisions: [
+					{ shape: "rect", x1: 0, y1: 0, x2: 5, y2: 5, name: "face" },
+				],
+				nocontextmenuParts: ["face"],
+			},
+		});
+		globalListeners.contextmenu?.({
+			preventDefault: vi.fn(),
+			clientX: 20,
+			clientY: 20,
+			screenX: 120,
+			screenY: 120,
+		});
+		expect(
+			invokedCommands.filter((c) => c.cmd === "show_menu_window"),
+		).toHaveLength(0);
 
 		// Safety timeout (100ms) resets suppression even if no contextmenu fired right away
 		invokedCommands.length = 0;
@@ -848,6 +1019,37 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			naturalWidth: 10,
 			naturalHeight: 10,
 		};
+
+		// Collision hover sets pointer cursor and tooltip, then resets outside or on mouseleave
+		listenCallbacks["update-subchar-collisions-1"]?.({
+			payload: {
+				visible: false,
+				collisions: [
+					{ shape: "rect", x1: 0, y1: 0, x2: 5, y2: 5, name: "head" },
+				],
+				tooltips: { head: "頭を撫でる" },
+			},
+		});
+		globalListeners.mousemove?.({ clientX: 20, clientY: 20 });
+		expect(rootEl.style.cursor).toBe("pointer");
+		expect((rootEl as { title?: string }).title).toBe("頭を撫でる");
+		globalListeners.mousemove?.({ clientX: 80, clientY: 80 });
+		expect(rootEl.style.cursor).toBe("");
+		expect((rootEl as { title?: string }).title).toBe("");
+
+		// Custom cursor mapping from surfaces.txt cursor metadata
+		listenCallbacks["update-subchar-collisions-1"]?.({
+			payload: {
+				visible: false,
+				collisions: [
+					{ shape: "rect", x1: 0, y1: 0, x2: 5, y2: 5, name: "head" },
+				],
+				cursors: { head: "system:cross" },
+			},
+		});
+		globalListeners.mousemove?.({ clientX: 20, clientY: 20 });
+		expect(rootEl.style.cursor).toBe("crosshair");
+		rootEl._listeners?.mouseleave?.({ clientX: 80, clientY: 80 });
 
 		// mouseenter
 		rootEl._listeners?.mouseenter?.({ clientX: 10, clientY: 15 });
@@ -956,7 +1158,7 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			clientX: 50,
 			clientY: 50,
 			rect: expectedRect,
-			delta: 120,
+			delta: -120,
 		});
 
 		invokedCommands.length = 0;
@@ -973,7 +1175,7 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			clientX: 50,
 			clientY: 50,
 			rect: expectedRect,
-			delta: -120,
+			delta: 120,
 		});
 	});
 
@@ -999,14 +1201,14 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			},
 		]);
 
-		// Sub-4px move within 50ms is throttled
+		// Sub-4px move within 16ms is throttled
 		emittedEvents.length = 0;
-		vi.advanceTimersByTime(20);
+		vi.advanceTimersByTime(10);
 		globalListeners.mousemove?.({ clientX: 12, clientY: 11 });
 		expect(getGhostEvents().filter((e) => e.type === "mousemove")).toEqual([]);
 
-		// Move >= 4px from last emitted position emits immediately even within 50ms
-		vi.advanceTimersByTime(10);
+		// Move >= 4px from last emitted position emits immediately even within 16ms
+		vi.advanceTimersByTime(2);
 		globalListeners.mousemove?.({ clientX: 15, clientY: 10 });
 		expect(getGhostEvents().filter((e) => e.type === "mousemove")).toEqual([
 			{
@@ -1597,7 +1799,7 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			});
 			imgEl.onload?.();
 
-			await listenCallbacks["update-subchar-collisions-1"]?.({
+			listenCallbacks["update-subchar-collisions-1"]?.({
 				payload: {
 					visible: true,
 					collisions: [
@@ -1647,7 +1849,7 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 
 			// Empty part collisions with visible: true still keeps window boundary visible
 			drawOps.strokeRects.length = 0;
-			await listenCallbacks["update-subchar-collisions-1"]?.({
+			listenCallbacks["update-subchar-collisions-1"]?.({
 				payload: { visible: true, collisions: [] },
 			});
 			assert.equal(canvas.style.display, "block");
@@ -1658,7 +1860,7 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			]);
 
 			// Hiding collisions hides the canvas cleanly
-			await listenCallbacks["update-subchar-collisions-1"]?.({
+			listenCallbacks["update-subchar-collisions-1"]?.({
 				payload: { visible: false, collisions: [] },
 			});
 			assert.equal(canvas.style.display, "none");
@@ -1741,61 +1943,5 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 			naturalWidth: 100,
 			naturalHeight: 100,
 		});
-	});
-
-	test("renderCollisionOverlayForScope uses scope 1 img natural dimensions instead of scope 0 baseHeight", async () => {
-		const { renderCollisionOverlayForScope } = await import(
-			"../../ui/ts/surface/ghost-surface-dom.js"
-		);
-		const origDoc = globalThis.document;
-		const canvas = {
-			className: "collision-overlay-canvas",
-			width: 0,
-			height: 0,
-			style: {} as Record<string, string>,
-		};
-		const container = {
-			clientWidth: 255,
-			clientHeight: 161,
-			querySelector: (sel: string) => {
-				if (sel === ".collision-overlay-canvas") return canvas;
-				if (sel === "img") return { naturalWidth: 255, naturalHeight: 161 };
-				return null;
-			},
-			appendChild: () => {},
-		};
-		globalThis.document = {
-			getElementById: (id: string) =>
-				id === "kero-display" ? container : null,
-			querySelector: () => null,
-		} as unknown as Document;
-
-		let renderedSize: { w: number; h: number } | null = null;
-		try {
-			renderCollisionOverlayForScope(
-				{
-					app: {
-						showCollisionArea: true,
-						surfaceManager: {
-							baseWidth: 253,
-							baseHeight: 385,
-							currentSurfaceIds: { 1: 10 },
-							renderCollisionOverlayCanvas: (c: {
-								width: number;
-								height: number;
-							}) => {
-								renderedSize = { w: c.width, h: c.height };
-							},
-						},
-					},
-				} as unknown as Parameters<typeof renderCollisionOverlayForScope>[0],
-				1,
-				10,
-				container as unknown as HTMLElement,
-			);
-			assert.deepEqual(renderedSize, { w: 255, h: 161 });
-		} finally {
-			globalThis.document = origDoc;
-		}
 	});
 });

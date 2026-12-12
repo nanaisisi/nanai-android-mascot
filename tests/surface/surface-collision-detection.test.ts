@@ -171,15 +171,15 @@ describe("SurfaceManager & surfaceCollisionMethods", () => {
 
 		const rect = { left: 0, top: 0, width: 200, height: 400 };
 		// Rect hit & miss
-		expect(sm.detectCollision(50, 40, rect, 0).name).toBe("head");
+		expect(sm.detectCollision(50, 40, rect, 0).name).toBe("Head");
 		// Circle hit & miss (outside circle radius 20 from 150,150)
-		expect(sm.detectCollision(160, 150, rect, 0).name).toBe("eyecircle");
+		expect(sm.detectCollision(160, 150, rect, 0).name).toBe("EyeCircle");
 		expect(sm.detectCollision(168, 168, rect, 0).name).toBe("");
 		// Ellipse hit & miss
-		expect(sm.detectCollision(175, 250, rect, 0).name).toBe("cheekellipse");
+		expect(sm.detectCollision(175, 250, rect, 0).name).toBe("CheekEllipse");
 		expect(sm.detectCollision(150, 270, rect, 0).name).toBe("");
 		// Polygon hit & miss
-		expect(sm.detectCollision(30, 320, rect, 0).name).toBe("tripoly");
+		expect(sm.detectCollision(30, 320, rect, 0).name).toBe("TriPoly");
 		expect(sm.detectCollision(5, 350, rect, 0).name).toBe("");
 	});
 
@@ -405,8 +405,8 @@ Face,顔領域
 		await smFallback.parseSurfacesTxt(sampleTxt);
 		expect(smFallback.collisionSort).toBe("descend");
 		expect(smFallback.collisions["0"]?.length).toBe(4);
-		expect(smFallback.detectCollision(50, 50, rect, 0).name).toBe("nose");
-		expect(smFallback.detectCollision(50, 110, rect, 0).name).toBe("jaw");
+		expect(smFallback.detectCollision(50, 50, rect, 0).name).toBe("Nose");
+		expect(smFallback.detectCollision(50, 110, rect, 0).name).toBe("Jaw");
 	});
 
 	it("resolveSurfaceNumber resolves names, scope-isolated aliases, and numeric pass-through", () => {
@@ -508,7 +508,7 @@ Face,顔領域
 
 		const smTauri = new SurfaceManager();
 		await smTauri.loadSurfacesTxt("/ghosts/emily/shell/custom");
-		expect(smTauri.collisions["0"]?.[0]?.name).toBe("head");
+		expect(smTauri.collisions["0"]?.[0]?.name).toBe("Head");
 
 		// Tauri shell_manifest returns null -> falls back to open_file -> parse_surfaces_text
 		g.__TAURI_INTERNALS__ = {
@@ -539,7 +539,7 @@ Face,顔領域
 		};
 		const smOpenFile = new SurfaceManager();
 		await smOpenFile.loadSurfacesTxt("/ghosts/emily", "master");
-		expect(smOpenFile.collisions["0"]?.[0]?.name).toBe("face");
+		expect(smOpenFile.collisions["0"]?.[0]?.name).toBe("Face");
 
 		// Non-Tauri fetch fallback
 		clearTauriGlobals();

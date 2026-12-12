@@ -16,6 +16,7 @@ import {
 	invoke,
 	isOverlayWindow,
 	isTauriAvailable,
+	showAppMessageDialog,
 } from "../tauri-helper.js";
 import {
 	type GhostInstallContext,
@@ -54,6 +55,7 @@ export const ghostActions = {
         ${row("SHIORI", ghost.shiori)}
         ${row("作者", ghost.craftman)}
         ${row("作者 URL", ghost.craftman_url)}
+        ${(ghost as { license?: string }).license ? row("ライセンス", (ghost as { license?: string }).license) : ""}
         ${row("インストール先", ghost.path)}
       </div>
       <div class="form-section" style="text-align: right;">
@@ -73,26 +75,60 @@ export const ghostActions = {
 		).ghostController;
 		const name = gc.currentGhost?.name;
 		if (!name) return;
-		if (!isTauriAvailable()) {
-			const message = `ゴースト「${name}」をアンインストールしますか？\nゴーストのファイルはすべて削除されます（復元できません）。`;
-			await confirmAppDialog(message, "ゴーストのアンインストール");
+		const vanishedSakuraName =
+			(gc.currentGhost?.sakura_name as string | undefined) ||
+			(gc.currentGhost?.sakuraName as string | undefined) ||
+			name;
+
+		const emitVanishEvent = async (
+			event: string,
+			refs: Array<string | number> = [],
+		) => {
+			if (!gc.sendShioriEvent) return;
+			try {
+				await Promise.race([
+					gc.sendShioriEvent(event, refs),
+					new Promise((resolve) => setTimeout(resolve, 2000)),
+				]);
+			} catch (e) {
+				console.warn(`${event} event failed:`, e);
+			}
+		};
+
+		await emitVanishEvent("OnVanishSelecting");
+		const message = `ゴースト「${name}」をアンインストールしますか？\nゴーストのファイルはすべて削除されます（復元できません）。`;
+		const confirmed = await confirmAppDialog(message, "アンインストール確認");
+		if (!confirmed) {
+			await emitVanishEvent("OnVanishCancel");
 			return;
 		}
+
+		await emitVanishEvent("OnVanishSelected");
+		if (!isTauriAvailable()) {
+			return;
+		}
+
 		try {
-			const removed = await invoke("uninstall_ghost", { ghostName: name });
+			const removed = await invoke("uninstall_ghost", {
+				ghostName: name,
+				skipConfirm: true,
+			});
 			if (!removed) return;
 			frontendLog(`🗑️ ゴーストアンインストール: ${name} (removed=${removed})`);
 			await gc.scanGhosts?.();
 			const next = (gc.ghosts || []).find(
 				(g: { name?: string }) => g.name !== name,
 			);
-			if (next?.name) {
-				await gc.selectGhost?.(next.name);
-			} else {
-				await gc.selectGhost?.(AppConfig.paths.fallbackGhostName);
-			}
+			const nextName = next?.name || AppConfig.paths.fallbackGhostName;
+			await gc.selectGhost?.(nextName);
+			await emitVanishEvent("OnVanished", [vanishedSakuraName, name]);
 		} catch (err) {
 			frontendLog(`🗑️ アンインストール失敗: ${err}`, "error");
+			await showAppMessageDialog(
+				`ゴースト「${name}」のアンインストールに失敗しました:\n${err}`,
+				"アンインストールエラー",
+				"error",
+			);
 		}
 	},
 
@@ -122,9 +158,11 @@ export const ghostActions = {
 		part: string;
 		scope?: number;
 	}) {
-		const sm = (
-			this as unknown as import("../../../main.js").NanaiAndroidMascotApp
-		).surfaceManager;
+		const app =
+			this as unknown as import("../../../main.js").NanaiAndroidMascotApp & {
+				syncMenuState?: () => Promise<void> | void;
+			};
+		const sm = app.surfaceManager;
 		if (!sm || !payload?.category) return;
 		const scopeId = Number.isFinite(payload.scope)
 			? (payload.scope as number)
@@ -147,14 +185,28 @@ export const ghostActions = {
 			options = cat?.options ?? [];
 			siblingParts = (cat?.parts ?? []) as { part: string }[];
 		}
+		if (!willOn && options.includes("mustselect")) {
+			return;
+		}
 		if (willOn && options.includes("mustselect")) {
 			for (const p of siblingParts) {
 				if (p.part === part) continue;
-				sm.bindDressup(category, p.part, "0", scopeId);
+				if (
+					sm.dressupState.get(`${scopeId}__${category}__${p.part}`) === true
+				) {
+					await sm.bindDressup(category, p.part, "0", scopeId);
+				}
 			}
 		}
 
-		return sm.bindDressup(category, part, willOn ? "1" : "0", scopeId);
+		const result = await sm.bindDressup(
+			category,
+			part,
+			willOn ? "1" : "0",
+			scopeId,
+		);
+		await app.syncMenuState?.();
+		return result;
 	},
 
 	switchToNextGhost() {

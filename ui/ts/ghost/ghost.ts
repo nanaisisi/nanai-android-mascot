@@ -19,8 +19,8 @@ import {
 } from "../core/tauri-helper.js";
 import { ghostSurfaceMethods } from "../surface/ghost-surface.js";
 import { ghostShioriMethods } from "./ghost-shiori.js";
-import { sendAndPlaySwitchEvent } from "./ghost-switch-helpers.js";
 import { resolveShellIdentity } from "./shiori-notify/ghost-lifecycle/boot.js";
+import { sendAndPlaySwitchEvent } from "./shiori-notify/ghost-lifecycle/switch-helpers.js";
 import { shioriNotifyMethods } from "./shiori-notify.js";
 
 export type { GhostAssets };

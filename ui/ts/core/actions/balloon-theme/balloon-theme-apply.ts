@@ -1,6 +1,11 @@
 // @ts-nocheck
 import { setProfileSetting, setProfileState } from "../../app-settings.js";
-import { emit, invoke, isTauriAvailable } from "../../tauri-helper.js";
+import {
+	emit,
+	extractShioriScriptText,
+	invoke,
+	isTauriAvailable,
+} from "../../tauri-helper.js";
 import {
 	BALLOON_SCALE_MAP,
 	MAX_BALLOON_SCALE,
@@ -477,22 +482,8 @@ export async function setBalloonThemeImpl(
 				]),
 			)
 			.then((res: unknown) => {
-				if (
-					res &&
-					typeof res === "object" &&
-					(res as { status?: number }).status === 204
-				) {
-					return;
-				}
-				const script =
-					typeof res === "string"
-						? res
-						: (res as { value?: string; headers?: { value?: string } } | null)
-								?.value ||
-							(res as { value?: string; headers?: { value?: string } } | null)
-								?.headers?.value ||
-							"";
-				if (script && typeof script === "string") {
+				const script = extractShioriScriptText(res);
+				if (script) {
 					(
 						manager.app as {
 							playSakuraScript?: (s: string) => unknown;

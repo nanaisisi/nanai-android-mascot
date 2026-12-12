@@ -1,7 +1,11 @@
 /**
- * @file ghost-switch-helpers.ts
- * @brief ゴースト・シェル・バルーン切り替えイベントの応答抽出および再生待機ヘルパー
+ * @file switch-helpers.ts
+ * @brief ゴースト・シェル・バルーン切り替え・終了イベントの応答抽出および再生待機ヘルパー
  */
+
+import { extractShioriScriptText } from "../../../core/tauri-helper.js";
+
+export { extractShioriScriptText };
 
 export interface SwitchEventAppLike {
 	playSakuraScript?: (script: string) => unknown;
@@ -13,35 +17,6 @@ export interface SwitchEventAppLike {
 export interface SwitchEventContextLike {
 	sendShioriEvent?: (event: string, refs?: unknown[]) => Promise<unknown>;
 	app?: SwitchEventAppLike;
-}
-
-type ShioriResponseLike = {
-	status?: number;
-	value?: unknown;
-	script?: unknown;
-	headers?: { value?: unknown };
-};
-
-export function extractShioriScriptText(res: unknown): string {
-	if (typeof res === "string") {
-		return res.trim();
-	}
-	if (!res || typeof res !== "object") {
-		return "";
-	}
-	const obj = res as ShioriResponseLike;
-	if (obj.status === 204) {
-		return "";
-	}
-	const raw =
-		typeof obj.value === "string"
-			? obj.value
-			: typeof obj.headers?.value === "string"
-				? obj.headers.value
-				: typeof obj.script === "string"
-					? obj.script
-					: "";
-	return raw.trim();
 }
 
 export async function waitForSakuraPlaybackFinish(

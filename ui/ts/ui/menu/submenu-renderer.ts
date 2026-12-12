@@ -342,74 +342,110 @@ export function renderSubmenuContent({
 		const utilityItems = [
 			{
 				action: "command-palette",
-				label: "コマンドパレット (P)",
+				label: "コマンドパレット (<u>P</u>)",
 				shortcut: "Ctrl+Shift+P",
 			},
-			{ action: "calendar", label: "カレンダー (C)", shortcut: "Ctrl+D" },
-			{ action: "sspim", label: "SSPメッセンジャ (M)", shortcut: "Ctrl+M" },
-			{ action: "sntp", label: "時刻合わせ (N)", shortcut: "" },
-			{ action: "explorer", label: "エクスプローラ (E)", shortcut: "Ctrl+E" },
+			{
+				action: "calendar",
+				label: "カレンダー (<u>C</u>)",
+				shortcut: "Ctrl+D",
+			},
+			{
+				action: "sspim",
+				label: "SSPメッセンジャ (<u>M</u>)",
+				shortcut: "Ctrl+M",
+			},
+			{ action: "sntp", label: "時刻合わせ (<u>N</u>)", shortcut: "" },
+			{
+				action: "explorer",
+				label: "エクスプローラ (<u>E</u>)",
+				shortcut: "Ctrl+E",
+			},
 			{ action: "pictureviewer", label: "画像ビューワ", shortcut: "" },
 			{ action: "archiveviewer", label: "アーカイブビューワ", shortcut: "" },
 			{ action: "backlog", label: "バックログ/発言履歴", shortcut: "Ctrl+B" },
-			{ action: "updatecheck", label: "本体更新をチェック (U)", shortcut: "" },
+			{
+				action: "updatecheck",
+				label: "本体更新をチェック (<u>U</u>)",
+				shortcut: "",
+			},
 			{ type: "separator" },
 			{ action: "speech-recognition", label: "音声認識", shortcut: "" },
-			{ action: "speech-synthesis", label: "音声合成 (V)", shortcut: "" },
+			{
+				action: "speech-synthesis",
+				label: "音声合成 (<u>V</u>)",
+				shortcut: "",
+			},
 			{ type: "separator" },
 			{
 				action: "addressbar",
-				label: "アドレスバー (A)",
+				label: "アドレスバー (<u>A</u>)",
 				shortcut: "Ctrl+Shift+U",
 			},
-			{ action: "open-file", label: "ファイルを開く (1)", shortcut: "Ctrl+O" },
+			{
+				action: "open-file",
+				label: "ファイルを開く (<u>I</u>)",
+				shortcut: "Ctrl+O",
+			},
 			{
 				action: "open-folder",
-				label: "フォルダを選択する (S)",
+				label: "フォルダを選択する (<u>S</u>)",
 				shortcut: "Ctrl+F",
 			},
 			{ type: "separator" },
 			{
 				action: "script-log",
-				label: "スクリプトログ (L)",
+				label: "スクリプトログ (<u>L</u>)",
 				shortcut: "Ctrl+L",
 				isDevOnly: true,
 			},
 			{
 				action: "dev-palette",
-				label: "開発用パレット (D)",
+				label: "開発用パレット (<u>D</u>)",
 				shortcut: "Ctrl+Shift+D",
 				isDevOnly: true,
 			},
 			{ type: "separator" },
 			{
 				action: "clear-cache",
-				label: "ゴーストキャッシュ開放 (G)",
+				label: "ゴーストキャッシュ開放 (<u>G</u>)",
 				shortcut: "Ctrl+F",
 			},
-			{ action: "update-fmo", label: "FMOの整理/更新 (E)", shortcut: "" },
-			{ action: "reload-info", label: "動作情報再読み込み (R)", shortcut: "" },
+			{
+				action: "update-fmo",
+				label: "FMOの整理/更新 (<u>E</u>)",
+				shortcut: "",
+			},
+			{
+				action: "reload-info",
+				label: "動作情報再読み込み (<u>R</u>)",
+				shortcut: "",
+			},
 			{ type: "separator" },
-			{ action: "reload-ghost", label: "ゴースト再読み込み (○)", shortcut: "" },
+			{
+				action: "reload-ghost",
+				label: "ゴースト再読み込み (<u>O</u>)",
+				shortcut: "",
+			},
 			{
 				action: "keep-temporary-ghost",
-				label: "一時起動ゴーストを保持 (K)",
+				label: "一時起動ゴーストを保持 (<u>K</u>)",
 				shortcut: "Ctrl+K",
 			},
 			{ type: "separator" },
 			{
 				action: "reset-shell-position",
-				label: "シェル位置初期化 (H)",
+				label: "シェル位置初期化 (<u>H</u>)",
 				shortcut: "Ctrl+Shift+F12",
 			},
 			{
 				action: "reset-balloon-position",
-				label: "バルーン位置初期化 (N)",
+				label: "バルーン位置初期化 (<u>N</u>)",
 				shortcut: "Ctrl+Shift+F10",
 			},
 			{
 				action: "close-balloon",
-				label: "バルーンを消す (B)",
+				label: "バルーンを消す (<u>B</u>)",
 				shortcut: "Ctrl+Shift+Del",
 			},
 		];
@@ -528,8 +564,8 @@ export function renderSubmenuContent({
 		currentSubmenuType === "preferences"
 	) {
 		const settingsItems = [
-			{ action: "settings-main", label: "本体設定...(P)" },
-			{ action: "settings-ghost", label: "ゴーストごとの設定...(G)" },
+			{ action: "settings-main", label: "本体設定...(<u>P</u>)" },
+			{ action: "settings-ghost", label: "ゴーストごとの設定...(<u>G</u>)" },
 			{ action: "check-app-update", label: "NAM本体の更新確認..." },
 			{ type: "separator" },
 			{
@@ -542,8 +578,11 @@ export function renderSubmenuContent({
 				label: "ウインドウモード - ゴーストごと",
 				checked: false,
 			},
-			{ action: "toggle-proxy", label: "プロキシサーバを有効にする(X)" },
-			{ action: "charset-settings", label: "文字コード設定(C)" },
+			{
+				action: "toggle-proxy",
+				label: "プロキシサーバを有効にする(<u>X</u>)",
+			},
+			{ action: "charset-settings", label: "文字コード設定(<u>C</u>)" },
 			{ type: "separator" },
 			{
 				label: "[旧互換機能]",
@@ -552,12 +591,12 @@ export function renderSubmenuContent({
 			},
 			{
 				action: "talk-interval-ghost-choice",
-				label: "　話すタイミングをゴースト任せ(L)",
+				label: "　話すタイミングをゴースト任せ(<u>L</u>)",
 				checked: true,
 			},
 			{
 				action: "legacy-spec-support",
-				label: "　旧仕様サポート(0)",
+				label: "　旧仕様サポート(<u>O</u>)",
 				disabled: true,
 			},
 		];
@@ -568,7 +607,7 @@ export function renderSubmenuContent({
 		renderActionMenuItems(
 			container,
 			[
-				{ action: "biff", label: "メールチェック (M)" },
+				{ action: "biff", label: "メールチェック (<u>M</u>)" },
 				{ action: "biff-all", label: "全ゴーストメールチェック" },
 				{ type: "separator" },
 				{
@@ -587,11 +626,11 @@ export function renderSubmenuContent({
 		renderActionMenuItems(
 			container,
 			[
-				{ action: "inquire", label: "バージョン情報 / ヘルプ (A)" },
+				{ action: "inquire", label: "バージョン情報 / ヘルプ (<u>A</u>)" },
 				{ action: "license", label: "著作権・ライセンス" },
 				{ type: "separator" },
 				{ action: "ghost-info", label: "ゴースト情報" },
-				{ action: "reload-info", label: "動作情報再読み込み (R)" },
+				{ action: "reload-info", label: "動作情報再読み込み (<u>R</u>)" },
 			],
 			dispatchSubmenuAction,
 		);
@@ -629,7 +668,7 @@ export function renderSubmenuContent({
 		renderActionMenuItems(
 			container,
 			[
-				{ action: "headlines", label: "すべてヘッドラインセンス (H)" },
+				{ action: "headlines", label: "すべてヘッドラインセンス (<u>H</u>)" },
 				{ type: "separator" },
 			],
 			dispatchSubmenuAction,

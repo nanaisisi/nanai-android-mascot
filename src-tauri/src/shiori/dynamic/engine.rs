@@ -282,3 +282,9 @@ impl ShioriDynamicEngine {
         }
     }
 }
+
+impl Drop for ShioriDynamicEngine {
+    fn drop(&mut self) {
+        let _ = self.unload_engine();
+    }
+}

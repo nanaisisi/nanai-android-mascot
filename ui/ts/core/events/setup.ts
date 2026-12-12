@@ -822,8 +822,11 @@ export const setupMethods = {
 					".ghost-display, .character-slot, .ghost-character, #ghost-display, #kero-display, [id^='char-display-']",
 				),
 			);
-			if (isCharacterTarget) {
-				e.preventDefault?.();
+			const isCalendarTarget = Boolean(
+				target?.closest?.("#calendar-window, .calendar-window"),
+			);
+			if (isCharacterTarget || isCalendarTarget) {
+				if (isCharacterTarget) e.preventDefault?.();
 				return;
 			}
 			if (!isInput) {

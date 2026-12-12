@@ -1,5 +1,9 @@
 import { fetchBalloonPolicy } from "../core/actions/balloon-recommend-guard.js";
-import { getProfileState, setProfileState } from "../core/app-settings.js";
+import {
+	flushProfileToBackendNow,
+	getProfileState,
+	setProfileState,
+} from "../core/app-settings.js";
 import { AppConfig } from "../core/config.js";
 import {
 	type GhostAssets,
@@ -158,11 +162,18 @@ export class GhostController {
 			}
 
 			const lastGhostRaw = getProfileState(AppConfig.storageKeys.lastGhost);
+			let savedLastGhostName: string | null = null;
+			if (lastGhostRaw) {
+				try {
+					savedLastGhostName = JSON.parse(lastGhostRaw)?.name || null;
+				} catch (_e) {}
+			}
 			const targetGhostName =
 				this.app.initialGhostName ||
 				activeGhostName ||
+				savedLastGhostName ||
 				AppConfig.state?.last_ghost ||
-				(lastGhostRaw ? JSON.parse(lastGhostRaw)?.name : null);
+				null;
 
 			if (targetGhostName) {
 				const found = this.ghosts.find((g) => g.name === targetGhostName);
@@ -229,6 +240,63 @@ export class GhostController {
 		}
 	}
 
+	private async waitForGhostChangingEvent(
+		nextGhostName: string,
+		prevGhostName: string,
+	): Promise<void> {
+		const EVENT_TIMEOUT_MS = 5000;
+		const PLAYBACK_TIMEOUT_MS = 10000;
+
+		if (this.sendShioriEvent) {
+			try {
+				const res = (await Promise.race([
+					this.sendShioriEvent("OnGhostChanging", [
+						nextGhostName,
+						"manual",
+						prevGhostName,
+					]),
+					new Promise((resolve) => setTimeout(resolve, EVENT_TIMEOUT_MS)),
+				])) as
+					| {
+							status?: number;
+							value?: unknown;
+							script?: unknown;
+							headers?: { value?: unknown };
+					  }
+					| null
+					| undefined;
+
+				const status = res?.status;
+				const rawScript =
+					typeof res?.value === "string"
+						? res.value
+						: typeof res?.headers?.value === "string"
+							? res.headers.value
+							: typeof res?.script === "string"
+								? res.script
+								: "";
+				const scriptText = rawScript.trim();
+				if (status !== 204 && scriptText) {
+					const playFn = (
+						this.app as { playSakuraScript?: (script: string) => unknown }
+					)?.playSakuraScript;
+					if (typeof playFn === "function") {
+						await Promise.resolve(playFn.call(this.app, scriptText));
+					}
+				}
+			} catch (_e) {}
+		}
+
+		const startedAt = Date.now();
+		while (
+			(this.app as { sakuraPlayer?: { isPlaying?: boolean } })?.sakuraPlayer
+				?.isPlaying &&
+			Date.now() - startedAt < PLAYBACK_TIMEOUT_MS
+		) {
+			await new Promise((resolve) => setTimeout(resolve, 50));
+		}
+	}
+
 	async selectGhost(ghostName: string) {
 		console.log("👻 [selectGhost called for]:", ghostName);
 		const prevGhostName = this.currentGhost?.name || "";
@@ -238,14 +306,18 @@ export class GhostController {
 		};
 		console.log("👻 [selectGhost resolved ghost path]:", ghost.path);
 
-		if (prevGhostName && prevGhostName !== ghost.name && this.sendShioriEvent) {
+		if (prevGhostName && prevGhostName !== ghost.name) {
+			this.lastGhostName = prevGhostName;
+			await this.waitForGhostChangingEvent(ghost.name, prevGhostName);
+			(
+				this as { stopSecondChangeTimer?: () => void }
+			).stopSecondChangeTimer?.();
 			try {
-				await this.sendShioriEvent("OnGhostChanging", [
-					ghost.name,
-					"manual",
-					prevGhostName,
-				]);
+				await (
+					this as { sendDestroy?: () => Promise<unknown> }
+				).sendDestroy?.();
 			} catch (_e) {}
+			await flushProfileToBackendNow(this.app);
 		}
 
 		// 前のゴーストのバルーン・選択肢・入力欄・再生中スクリプトを閉じる
@@ -293,6 +365,14 @@ export class GhostController {
 				AppConfig.storageKeys.lastGhost,
 				JSON.stringify({ name: ghost.name }),
 			);
+			if (AppConfig.state && typeof AppConfig.state === "object") {
+				(AppConfig.state as Record<string, unknown>).last_ghost = ghost.name;
+			}
+			if (isTauriAvailable()) {
+				void invoke("record_ghost_loaded", { ghostName: ghost.name }).catch(
+					() => {},
+				);
+			}
 		} catch (_e) {}
 
 		this.currentGhost = ghost;
@@ -342,7 +422,11 @@ export class GhostController {
 			}
 		}
 
-		this.currentShell = this.shells[0] || AppConfig.paths.fallbackShellName;
+		const savedShell = getProfileState(`ghost_shell_${ghost.name}`);
+		this.currentShell =
+			savedShell && this.shells.includes(savedShell)
+				? savedShell
+				: this.shells[0] || AppConfig.paths.fallbackShellName;
 		console.log("👻 [selectGhost] currentShell selected:", this.currentShell);
 
 		// 【フェーズ 2: シェル表示 & SHIORI 初期化のパラレル実行 (Atomic Reveal)】
@@ -477,6 +561,11 @@ export class GhostController {
 		const prevShell = this.currentShell || "";
 		this.currentShell = shellName;
 		this.clearSurfaceAssetCache?.();
+		if (this.currentGhost?.name) {
+			try {
+				setProfileState(`ghost_shell_${this.currentGhost.name}`, shellName);
+			} catch (_e) {}
+		}
 		if (this.currentGhost) {
 			try {
 				await (

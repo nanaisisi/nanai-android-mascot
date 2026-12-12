@@ -6,6 +6,24 @@ use super::super::helpers::{
 };
 use crate::commands::update::dau::*;
 
+/// 更新定義ファイル (`updates2.dau` / `updates.txt`) のバイト列を UTF-8 / Shift_JIS 自動判定でデコードする
+fn decode_update_definition_bytes(bytes: &[u8]) -> String {
+    let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
+    if let Ok(utf8_str) = std::str::from_utf8(bytes) {
+        let lower_head: String = utf8_str
+            .lines()
+            .take(5)
+            .collect::<Vec<_>>()
+            .join("\n")
+            .to_ascii_lowercase();
+        if !lower_head.contains("charset,shift_jis") && !lower_head.contains("charset,cp932") {
+            return utf8_str.to_string();
+        }
+    }
+    let (decoded, _, _) = encoding_rs::SHIFT_JIS.decode(bytes);
+    decoded.to_string()
+}
+
 /// 更新定義ファイルの候補 URL を優先順（ゴーストルート優先、旧仕様 `ghost/master/` フォールバック）に生成する
 fn build_update_candidate_urls(homeurl: &str) -> Vec<String> {
     let base = homeurl.trim_end_matches('/');
@@ -50,8 +68,7 @@ pub(super) async fn check_dir_update(
             && resp.status().is_success()
             && let Ok(bytes) = resp.bytes().await
         {
-            let (decoded, _, _) = encoding_rs::SHIFT_JIS.decode(&bytes);
-            update_content = Some(decoded.to_string());
+            update_content = Some(decode_update_definition_bytes(&bytes));
             break;
         }
     }
@@ -66,7 +83,11 @@ pub(super) async fn check_dir_update(
     let noupdate_patterns = read_noupdate_patterns(target_dir);
     let entries: Vec<_> = parse_update_definition(&content)
         .into_iter()
-        .filter(|entry| !is_noupdate_excluded(entry.path(), &noupdate_patterns))
+        .filter(|entry| {
+            !entry.is_ignore()
+                && !entry.is_ignore_flag()
+                && !is_noupdate_excluded(entry.path(), &noupdate_patterns)
+        })
         .collect();
     for entry in &entries {
         validate_update_path(entry.path())?;
@@ -80,7 +101,12 @@ pub(super) async fn check_dir_update(
             let local_file_path = target_dir.join(entry.path());
             let mut needs_update = false;
 
-            if !local_file_path.exists() {
+            if entry.is_delete() || entry.is_delete_flag() {
+                needs_update = local_file_path.exists();
+            } else if (entry.is_readonly() || entry.is_readonly_flag()) && local_file_path.exists()
+            {
+                needs_update = false;
+            } else if !local_file_path.exists() {
                 needs_update = true;
             } else if !entry.md5().is_empty() {
                 if let Some(local_md5) = calculate_file_md5(&local_file_path) {
@@ -149,7 +175,20 @@ pub async fn check_ghost_update(
 
 #[cfg(test)]
 mod tests {
-    use super::build_update_candidate_urls;
+    use super::{build_update_candidate_urls, decode_update_definition_bytes};
+
+    #[test]
+    fn test_decode_update_definition_bytes_utf8_and_shift_jis() {
+        let utf8_with_bom = "\u{FEFF}ghost/master/辞書.txt\x01abc\n".as_bytes();
+        assert_eq!(
+            decode_update_definition_bytes(utf8_with_bom),
+            "ghost/master/辞書.txt\x01abc\n"
+        );
+
+        let (sjis_bytes, _, _) =
+            encoding_rs::SHIFT_JIS.encode("charset,Shift_JIS\nghost/master/辞書.txt\x01abc\n");
+        assert!(decode_update_definition_bytes(&sjis_bytes).contains("ghost/master/辞書.txt"));
+    }
 
     #[test]
     fn test_build_update_candidate_urls_with_trailing_slash() {

@@ -303,7 +303,7 @@ pub unsafe extern "C" fn request(h: *mut c_void, len: *mut std::ffi::c_long) -> 
         let payload = concat!(
             "GET SHIORI/3.0\r\n",
             "Charset: UTF-8\r\n",
-            "Sender: NanaiMascot\r\n",
+            "Sender: NAM\r\n",
             "ID: OnChoiceSelectEx\r\n",
             "Reference0: なんか話して\r\n",
             "Reference1: AITALK\r\n\r\n"

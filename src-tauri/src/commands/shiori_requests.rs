@@ -151,7 +151,7 @@ pub(crate) async fn send_shiori_event(
         &params.references().cloned().unwrap_or_default(),
     );
     req = req
-        .with_sender("NanaiMascot")
+        .with_sender("NAM")
         .with_security_level(SecurityLevel::Local);
     send_shiori_request(
         app_handle,
@@ -192,7 +192,7 @@ pub(crate) async fn send_shiori_notify(
     }
     let mut req = ShioriRequest::notify(&event, &refs);
     req = req
-        .with_sender("NanaiMascot")
+        .with_sender("NAM")
         .with_security_level(SecurityLevel::Local);
     send_shiori_request(app_handle, req.build(), gid).await
 }
@@ -207,7 +207,7 @@ pub(super) async fn send_shiori_capability(
     let refs = build_standard_capability_references();
     let mut req = ShioriRequest::capability(&refs);
     req = req
-        .with_sender("NanaiMascot")
+        .with_sender("NAM")
         .with_security_level(SecurityLevel::Local);
     send_shiori_request(app_handle, req.build(), ghost_id).await
 }
@@ -227,7 +227,7 @@ pub(crate) async fn send_shiori_event_typed(
     let refs = references.unwrap_or_default();
     let mut req = ShioriRequest::get(&event, &refs);
     req = req
-        .with_sender("NanaiMascot")
+        .with_sender("NAM")
         .with_security_level(SecurityLevel::Local);
 
     let text = req.build();

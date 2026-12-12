@@ -71,8 +71,19 @@ function wrapBoxDrawingRuns(root: HTMLElement): void {
 				);
 			}
 			const span = document.createElement("span");
-			span.className = "balloon-box-line";
-			span.textContent = match[0];
+			const runText = match[0];
+			if (/^\u2500{2,}$/.test(runText)) {
+				span.className = "balloon-box-line balloon-box-hrule";
+			} else if (/^\u2501{2,}$/.test(runText)) {
+				span.className =
+					"balloon-box-line balloon-box-hrule balloon-box-hrule-heavy";
+			} else if (/^\u2550{2,}$/.test(runText)) {
+				span.className =
+					"balloon-box-line balloon-box-hrule balloon-box-hrule-double";
+			} else {
+				span.className = "balloon-box-line";
+			}
+			span.textContent = runText;
 			frag.appendChild(span);
 			lastIdx = match.index + match[0].length;
 			match = BOX_DRAWING_RUN_RE.exec(raw);

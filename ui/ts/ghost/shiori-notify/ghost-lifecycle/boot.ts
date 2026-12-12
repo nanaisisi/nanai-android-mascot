@@ -4,7 +4,12 @@
  */
 
 import { getProfileState } from "../../../core/app-settings.js";
-import { invoke, isTauriAvailable } from "../../../core/tauri-helper.js";
+import {
+	FALLBACK_APP_VERSION,
+	getAppVersionInfo,
+	invoke,
+	isTauriAvailable,
+} from "../../../core/tauri-helper.js";
 
 export interface ShellMetaLike {
 	name?: string;
@@ -245,8 +250,14 @@ export const shioriNotifyBoot = {
 				: ["assets/balloon/default"];
 		await this.sendShioriNotify("balloonpathlist", balloonPaths);
 
+		const { appVersion } = await getAppVersionInfo().catch(() => ({
+			appVersion: FALLBACK_APP_VERSION,
+			tauriVersion: null,
+		}));
 		await this.sendShioriNotify("basewareversion", [
-			"Nanai Android Mascot 1.0.0",
+			appVersion || FALLBACK_APP_VERSION,
+			"NAM",
+			"Nanai Android Mascot",
 		]);
 
 		const dirName = (ghost.path || "")

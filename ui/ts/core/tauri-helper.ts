@@ -262,14 +262,19 @@ export const FALLBACK_APP_VERSION = "0.2.2";
 export async function getAppVersionInfo(): Promise<AppVersionInfo> {
 	if (isTauriAvailable()) {
 		try {
-			const appApi = await import("@tauri-apps/api/app");
 			const [appVersion, tauriVersion] = await Promise.all([
-				appApi.getVersion().catch(() => FALLBACK_APP_VERSION),
-				appApi.getTauriVersion().catch(() => null),
+				invoke<string>("plugin:app|version").catch(() => FALLBACK_APP_VERSION),
+				invoke<string>("plugin:app|tauri_version").catch(() => null),
 			]);
 			return {
-				appVersion: appVersion || FALLBACK_APP_VERSION,
-				tauriVersion: tauriVersion || null,
+				appVersion:
+					typeof appVersion === "string" && appVersion
+						? appVersion
+						: FALLBACK_APP_VERSION,
+				tauriVersion:
+					typeof tauriVersion === "string" && tauriVersion
+						? tauriVersion
+						: null,
 			};
 		} catch (_err) {}
 	}

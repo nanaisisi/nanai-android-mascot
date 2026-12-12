@@ -137,6 +137,12 @@ test("eventMethods covers 100% of event listeners, buttons, external menus, and 
 				addEventListener(type: string, cb: MockEventCallback) {
 					listeners[`kero_${type}`] = cb;
 				},
+				getBoundingClientRect: () => ({
+					left: 0,
+					top: 0,
+					right: 100,
+					bottom: 50,
+				}),
 			},
 			menuBtn: {
 				getBoundingClientRect: () => ({
@@ -304,7 +310,7 @@ test("eventMethods covers 100% of event listeners, buttons, external menus, and 
 	// Check Reference parameters of OnMouseWheel
 	const wheelEv = eventsSent.find((e) => e.ev === "OnMouseWheel");
 	assert.ok(wheelEv);
-	assert.deepEqual(wheelEv.args, [10, 20, 120, 0, "Head"]);
+	assert.deepEqual(wheelEv.args, [10, 20, 120, 0, "Head", 0, "mouse"]);
 
 	// 7. Test interactionManager setup options invocation
 	const ghostOpts = mockApp.elements.ghostDisplay._options;
@@ -404,11 +410,11 @@ test("balloon-ready listener re-emits current balloon HTML for requested scope",
 		assert.deepEqual(emitted, [
 			{
 				event: "update-balloon-content-0",
-				payload: { html: "<span>Hello</span>", theme: "nam" },
+				payload: { html: "<span>Hello</span>", marker: "", theme: "nam" },
 			},
 			{
 				event: "update-balloon-content-1",
-				payload: { html: "<span>Kero</span>", theme: "nam" },
+				payload: { html: "<span>Kero</span>", marker: "", theme: "nam" },
 			},
 		]);
 	} finally {

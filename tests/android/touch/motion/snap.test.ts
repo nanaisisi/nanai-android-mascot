@@ -1,6 +1,8 @@
 import { assert, describe, it } from "vitest";
 import {
+	calculateCharacterSnap,
 	calculateWindowSnap,
+	computeOpaqueImageBounds,
 	formatSnapTooltipText,
 	pickMonitorWorkArea,
 } from "../../../../ui/ts/surface/interaction/drag/snap.js";
@@ -219,5 +221,66 @@ describe("Window Snapping & SSP Tooltip", () => {
 			coordsOnly: true,
 		});
 		assert.equal(text, "1363,842");
+	});
+
+	it("computeOpaqueImageBounds uses rendered rect scale and top offset for \\0 Taskbar Snap Y", () => {
+		const origDoc = globalThis.document;
+		// 100x200 natural image, opaque from y=20..180, rendered at 50% scale (50x100) at top=10, DPI=1.5
+		const pixels = new Uint8ClampedArray(100 * 200 * 4);
+		for (let y = 20; y < 180; y++) {
+			for (let x = 10; x < 90; x++) {
+				pixels[(y * 100 + x) * 4 + 3] = 255;
+			}
+		}
+		(globalThis as { document?: unknown }).document = {
+			createElement: () => ({
+				width: 0,
+				height: 0,
+				getContext: () => ({
+					drawImage: () => {},
+					getImageData: () => ({ data: pixels }),
+				}),
+			}),
+		};
+		try {
+			const mockImg = {
+				complete: true,
+				naturalWidth: 100,
+				naturalHeight: 200,
+				width: 100,
+				height: 200,
+				getBoundingClientRect: () => ({
+					left: 4,
+					top: 10,
+					width: 50,
+					height: 100,
+				}),
+			} as unknown as HTMLImageElement;
+
+			const bounds = computeOpaqueImageBounds(mockImg, 1.5, true);
+			assert.ok(bounds);
+			// top=10 + minY=20*(100/200)=10 -> 20 logical * 1.5 = 30 physical
+			assert.equal(bounds.y, 30);
+			// height=160*(100/200)=80 logical * 1.5 = 120 physical
+			assert.equal(bounds.height, 120);
+
+			// Dragging window so character feet (y + 30 + 120 = y + 150) are 5px from taskbar bottom (1032)
+			const snap = calculateCharacterSnap(
+				500,
+				877,
+				200,
+				300,
+				bounds,
+				[],
+				{ x: 0, y: 0, width: 1920, height: 1032 },
+				null,
+				false,
+				18,
+			);
+			assert.equal(snap.snapYType, "Monitor");
+			assert.equal(snap.y, 1032 - 150);
+		} finally {
+			(globalThis as { document?: unknown }).document = origDoc;
+		}
 	});
 });

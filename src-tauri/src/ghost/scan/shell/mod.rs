@@ -60,6 +60,21 @@ fn scan_shells_from_ghost_inner(ghost_dir: &Path, include_menu_theme: bool) -> V
                             merged.insert(k.clone(), v.clone());
                         }
                     }
+                    if let Some(mi) = super::descript::read_metainfo_overlay(&path) {
+                        if let Some(mi_name) = mi.name {
+                            display_name = Some(mi_name.clone());
+                            merged.insert("name".to_string(), mi_name);
+                        }
+                        if let Some(mi_author) = mi.author {
+                            merged.insert("craftman".to_string(), mi_author);
+                        }
+                        if let Some(mi_homeurl) = mi.homeurl {
+                            merged.insert("craftmanurl".to_string(), mi_homeurl);
+                        }
+                        if let Some(mi_license) = mi.license {
+                            merged.insert("license".to_string(), mi_license);
+                        }
+                    }
 
                     if include_menu_theme && !merged.is_empty() {
                         menu_theme =

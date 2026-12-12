@@ -98,8 +98,20 @@ export interface DragOptions {
 		button: number,
 		device: string,
 	) => unknown;
-	onGhostDragStart?: (x: number, y: number, rect: unknown) => unknown;
-	onGhostDragEnd?: (x: number, y: number, rect: unknown) => unknown;
+	onGhostDragStart?: (
+		x: number,
+		y: number,
+		rect: unknown,
+		button?: number,
+		device?: string,
+	) => unknown;
+	onGhostDragEnd?: (
+		x: number,
+		y: number,
+		rect: unknown,
+		button?: number,
+		device?: string,
+	) => unknown;
 	isNoDragAtPoint?: (x: number, y: number, rect: unknown) => boolean;
 	onGhostMouseEx?: (
 		type: "down" | "up",
@@ -133,6 +145,8 @@ export interface DragOptions {
 		endY: number,
 		direction: string,
 		rect: unknown,
+		angle?: number,
+		device?: string,
 	) => void;
 	enableDocking?: boolean;
 	[key: string]: unknown;
@@ -201,6 +215,19 @@ function detectGestureDirection(dx: number, dy: number): string {
 	return GESTURE_DIRECTIONS[sector] ?? "right";
 }
 
+function computeGestureAngle(
+	startX: number,
+	startY: number,
+	endX: number,
+	endY: number,
+): number {
+	const dx = endX - startX;
+	const dy = endY - startY;
+	if (dx === 0 && dy === 0) return 0;
+	const deg = (Math.atan2(-dy, dx) * 180) / Math.PI;
+	return Math.round(((deg % 360) + 360) % 360) % 360;
+}
+
 /**
  * ゴースト本体のドラッグ移動、スナップ退避、および部位撫で（Stroke）判定のセットアップ
  */
@@ -245,8 +272,11 @@ export function setupGhostDragging(
 	let initialTop = 0;
 	let rafPending = false;
 	let lastTouchTimestamp = 0;
+	let startDevice = "mouse";
+	let suppressContextMenuUntil = 0;
 
 	const leftClickTracker = createClickTracker(350, 10);
+	const rightClickTracker = createClickTracker(350, 10);
 	const exClickTracker = createClickTracker(350, 10);
 
 	let activeExPress: {
@@ -261,6 +291,8 @@ export function setupGhostDragging(
 		active: false,
 		startX: 0,
 		startY: 0,
+		hasMoved: false,
+		device: "mouse",
 	};
 
 	const nativeDrag = createNativeDragSession();
@@ -269,6 +301,7 @@ export function setupGhostDragging(
 	const longPress = createLongPressController({
 		delay: LONG_PRESS_DELAY,
 		onTrigger: () => {
+			leftClickTracker.reset();
 			context.toggleMenu?.();
 		},
 	});
@@ -276,6 +309,7 @@ export function setupGhostDragging(
 	const strokeTracker = createStrokeTracker({
 		threshold: STROKE_THRESHOLD,
 		onStroke: (clientX: unknown, clientY: unknown) => {
+			leftClickTracker.reset();
 			if (typeof onGhostStroke === "function") {
 				const rect = getInteractionRect(target);
 				(onGhostStroke as (x: unknown, y: unknown, rect: unknown) => unknown)(
@@ -339,9 +373,19 @@ export function setupGhostDragging(
 			if (img && checkTransparency(img, clientX, clientY)) {
 				return;
 			}
+			const device = normalizePointerDevice(e);
 			rightDragState.active = true;
 			rightDragState.startX = clientX;
 			rightDragState.startY = clientY;
+			rightDragState.hasMoved = false;
+			rightDragState.device = device;
+			onGhostMouseDown?.(
+				clientX,
+				clientY,
+				getInteractionRect(target),
+				1,
+				device,
+			);
 			return;
 		}
 
@@ -372,6 +416,7 @@ export function setupGhostDragging(
 		startScreenY = Number(e.screenY ?? clientY);
 		lastX = clientX;
 		lastY = clientY;
+		startDevice = normalizePointerDevice(e);
 
 		const rect = getInteractionRect(target);
 		const moveTarget = resolveMoveTarget(target);
@@ -440,6 +485,28 @@ export function setupGhostDragging(
 			}
 		}
 
+		if (rightDragState.active && !rightDragState.hasMoved) {
+			const rX = Number(
+				e.clientX ?? e.touches?.[0]?.clientX ?? rightDragState.startX,
+			);
+			const rY = Number(
+				e.clientY ?? e.touches?.[0]?.clientY ?? rightDragState.startY,
+			);
+			if (
+				Math.hypot(rX - rightDragState.startX, rY - rightDragState.startY) >
+				DRAG_MIN_MOVE
+			) {
+				rightDragState.hasMoved = true;
+				onGhostDragStart?.(
+					rX,
+					rY,
+					getInteractionRect(target),
+					1,
+					rightDragState.device,
+				);
+			}
+		}
+
 		if (!dragInternalState.isInteracting) return;
 
 		const clientX = Number(e.clientX ?? e.touches?.[0]?.clientX ?? 0);
@@ -454,6 +521,9 @@ export function setupGhostDragging(
 		lastY = clientY;
 
 		const minMove = isTouchEvt ? DRAG_MIN_MOVE_TOUCH : DRAG_MIN_MOVE;
+		if (Math.hypot(deltaX, deltaY) > 4) {
+			longPress.cancel();
+		}
 		if (!dragInternalState.hasMoved && Math.hypot(deltaX, deltaY) > minMove) {
 			dragInternalState.hasMoved = true;
 			longPress.cancel();
@@ -485,7 +555,7 @@ export function setupGhostDragging(
 				}
 				if (onGhostDragStart) {
 					const rect = getInteractionRect(target);
-					onGhostDragStart(clientX, clientY, rect);
+					onGhostDragStart(clientX, clientY, rect, 0, startDevice);
 				}
 			}
 
@@ -612,11 +682,11 @@ export function setupGhostDragging(
 					: press.device;
 			onGhostMouseEx?.("up", clientX, clientY, rect, press.buttonName, device);
 
-			if (
-				!press.hasMoved &&
-				Math.hypot(clientX - press.startX, clientY - press.startY) <=
-					DRAG_MIN_MOVE
-			) {
+			const dx = clientX - press.startX;
+			const dy = clientY - press.startY;
+			const dist = Math.hypot(dx, dy);
+
+			if (!press.hasMoved && dist <= DRAG_MIN_MOVE) {
 				const count = exClickTracker.registerClick(
 					clientX,
 					clientY,
@@ -642,6 +712,34 @@ export function setupGhostDragging(
 						count === 2,
 					);
 				}
+			} else if (press.buttonName === "middle" && dist > 20) {
+				const direction = detectGestureDirection(dx, dy);
+				const angle = computeGestureAngle(
+					press.startX,
+					press.startY,
+					clientX,
+					clientY,
+				);
+				onGhostGesture?.(
+					press.startX,
+					press.startY,
+					clientX,
+					clientY,
+					direction,
+					rect,
+					angle,
+					device,
+				);
+				onGhostGesture?.(
+					press.startX,
+					press.startY,
+					clientX,
+					clientY,
+					"end",
+					rect,
+					0,
+					device,
+				);
 			}
 			return;
 		}
@@ -649,15 +747,61 @@ export function setupGhostDragging(
 		if (e.button === 2 && rightDragState.active) {
 			const startX = rightDragState.startX;
 			const startY = rightDragState.startY;
+			const wasMoved = rightDragState.hasMoved;
+			const device =
+				e.changedTouches || e.touches || e.pointerType
+					? normalizePointerDevice(e)
+					: rightDragState.device;
 			rightDragState.active = false;
+			rightDragState.hasMoved = false;
 			const endX = Number(e.clientX ?? startX);
 			const endY = Number(e.clientY ?? startY);
 			const dx = endX - startX;
 			const dy = endY - startY;
+			const rect = getInteractionRect(target);
+
+			if (wasMoved) {
+				suppressContextMenuUntil = Date.now() + 150;
+				rightClickTracker.reset();
+				onGhostDragEnd?.(endX, endY, rect, 1, device);
+			}
+
 			if (Math.hypot(dx, dy) > 20) {
+				suppressContextMenuUntil = Date.now() + 150;
+				rightClickTracker.reset();
 				const direction = detectGestureDirection(dx, dy);
-				const rect = target.getBoundingClientRect();
-				onGhostGesture?.(startX, startY, endX, endY, direction, rect);
+				const angle = computeGestureAngle(startX, startY, endX, endY);
+				onGhostGesture?.(
+					startX,
+					startY,
+					endX,
+					endY,
+					direction,
+					rect,
+					angle,
+					device,
+				);
+				onGhostGesture?.(startX, startY, endX, endY, "end", rect, 0, device);
+			} else {
+				onGhostMouseUp?.(endX, endY, rect, 1, device);
+				if (!wasMoved) {
+					const count = rightClickTracker.registerClick(endX, endY, 1);
+					if (count >= 3) {
+						onGhostMultipleClick?.(endX, endY, rect, count, 1, device, false);
+					} else if (typeof onGhostClick === "function") {
+						const clickType = count === 2 ? "double" : "single";
+						(
+							onGhostClick as (
+								x: number,
+								y: number,
+								r: unknown,
+								clickType?: "single" | "double",
+								device?: string,
+								button?: number,
+							) => unknown
+						)(endX, endY, rect, clickType, device, 1);
+					}
+				}
 			}
 			return;
 		}
@@ -686,6 +830,24 @@ export function setupGhostDragging(
 		);
 	};
 
+	const onInteractionCancel = () => {
+		rafPending = false;
+		overlayDragStarted = false;
+		dragInternalState.isInteracting = false;
+		dragInternalState.isDragging = false;
+		dragInternalState.hasMoved = false;
+		activeExPress = null;
+		rightDragState.active = false;
+		rightDragState.hasMoved = false;
+		longPress.cancel();
+		strokeTracker.reset();
+		nativeDrag.reset();
+		leftClickTracker.reset();
+		rightClickTracker.reset();
+		exClickTracker.reset();
+		target.classList.remove("is-dragging");
+	};
+
 	target.addEventListener("mousedown", onPointerDown as EventListener);
 	globalThis.addEventListener("mousemove", onPointerMove as EventListener);
 	globalThis.addEventListener("mouseup", onPointerUp as EventListener);
@@ -697,14 +859,20 @@ export function setupGhostDragging(
 		passive: false,
 	});
 	globalThis.addEventListener("touchend", onPointerUp as EventListener);
-	globalThis.addEventListener("touchcancel", onPointerUp as EventListener);
+	globalThis.addEventListener(
+		"touchcancel",
+		onInteractionCancel as EventListener,
+	);
+	globalThis.addEventListener("blur", onInteractionCancel as EventListener);
 
 	const cleanup = () => {
 		longPress.cleanup();
 		leftClickTracker.reset();
+		rightClickTracker.reset();
 		exClickTracker.reset();
 		activeExPress = null;
 		rightDragState.active = false;
+		rightDragState.hasMoved = false;
 		overlayDragStarted = false;
 		target.removeEventListener("mousedown", onPointerDown as EventListener);
 		globalThis.removeEventListener("mousemove", onPointerMove as EventListener);
@@ -713,12 +881,20 @@ export function setupGhostDragging(
 		target.removeEventListener("touchstart", onPointerDown as EventListener);
 		globalThis.removeEventListener("touchmove", onPointerMove as EventListener);
 		globalThis.removeEventListener("touchend", onPointerUp as EventListener);
-		globalThis.removeEventListener("touchcancel", onPointerUp as EventListener);
+		globalThis.removeEventListener(
+			"touchcancel",
+			onInteractionCancel as EventListener,
+		);
+		globalThis.removeEventListener(
+			"blur",
+			onInteractionCancel as EventListener,
+		);
 	};
 
 	return {
 		isInteractingOrDragging: () =>
 			dragInternalState.isInteracting || dragInternalState.isDragging,
+		shouldSuppressContextMenu: () => Date.now() < suppressContextMenuUntil,
 		cleanup,
 	};
 }

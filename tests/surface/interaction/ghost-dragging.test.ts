@@ -436,9 +436,10 @@ describe("ghost-dragging interaction submodule", () => {
 					clientX: 100 + dx,
 					clientY: 100 + dy,
 				});
-				assert.equal(gestures[gestures.length - 1].direction, expected);
+				assert.equal(gestures[gestures.length - 2].direction, expected);
+				assert.equal(gestures[gestures.length - 1].direction, "end");
 			}
-			assert.equal(gestures.length, 8);
+			assert.equal(gestures.length, 16);
 
 			// Short right-drag (<= 20px) does not fire gesture
 			harness.emitTarget("mousedown", {
@@ -451,7 +452,7 @@ describe("ghost-dragging interaction submodule", () => {
 				clientX: 115,
 				clientY: 100,
 			});
-			assert.equal(gestures.length, 8);
+			assert.equal(gestures.length, 16);
 		} finally {
 			cleanup();
 			harness.restoreGlobals();
@@ -534,6 +535,63 @@ describe("ghost-dragging interaction submodule", () => {
 		} finally {
 			cleanup();
 			harness.restoreGlobals();
+		}
+	});
+
+	test("suppresses single click when OnMouseUp handles script, but still fires 2nd+ multi-click", () => {
+		vi.useFakeTimers();
+		vi.setSystemTime(1000);
+		const harness = createMockHarness(false);
+
+		const clicks: Array<{ clickType?: string }> = [];
+		const multiClicks: Array<{ count: number }> = [];
+
+		const { cleanup } = setupGhostDragging(
+			harness.mockTarget,
+			(_x: number, _y: number, _rect: unknown, clickType?: string) => {
+				clicks.push({ clickType });
+			},
+			() => {},
+			{
+				onGhostMouseUp: () => ({ status: 200, value: "handled" }),
+				onGhostMultipleClick: (_x, _y, _rect, count) => {
+					multiClicks.push({ count });
+				},
+			},
+			{ isPixelTransparent: harness.isPixelTransparent },
+		);
+
+		try {
+			const clickOnce = () => {
+				harness.emitTarget("mousedown", {
+					type: "mousedown",
+					button: 0,
+					clientX: 30,
+					clientY: 30,
+				});
+				harness.emitGlobal("mouseup", {
+					button: 0,
+					clientX: 30,
+					clientY: 30,
+				});
+			};
+
+			clickOnce();
+			assert.equal(clicks.length, 0);
+
+			vi.advanceTimersByTime(100);
+			clickOnce();
+			assert.equal(clicks.length, 1);
+			assert.equal(clicks[0].clickType, "double");
+
+			vi.advanceTimersByTime(100);
+			clickOnce();
+			assert.equal(multiClicks.length, 1);
+			assert.equal(multiClicks[0].count, 3);
+		} finally {
+			cleanup();
+			harness.restoreGlobals();
+			vi.useRealTimers();
 		}
 	});
 });

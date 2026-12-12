@@ -24,6 +24,7 @@ import {
 	dispatchBalloonAnchor,
 	dispatchBalloonChoice,
 } from "./balloon-choice-dispatch.js";
+import { updateBalloonMarkerTextElement } from "./balloon-window/balloon-marker-dom.js";
 
 export interface SyncObjectManagerLike {
 	set: (name: string) => void;
@@ -119,10 +120,15 @@ export class SakuraScriptPlayer {
 	public timeCritical = false;
 	public currentScope = 0;
 	private timerId: ReturnType<typeof setTimeout> | null = null;
+	private balloonTimeoutTimerId: ReturnType<typeof setTimeout> | null = null;
 	private isLoopRunning = false;
 	private isWaitingForClick = false;
+	private isWaitingForChoice = false;
 	private clickWaitScope = 0;
 	private scopeBalloonIds = new Map<number, number>();
+	private pendingShioriMarker = "";
+	private activeShioriMarker = "";
+	private tagBalloonMarkers = new Map<number, string>();
 	public app: CommandHandlerApp | null = null;
 	public choiceTimeout?: number;
 	public balloonTimeout?: number;
@@ -147,8 +153,105 @@ export class SakuraScriptPlayer {
 		return true;
 	}
 
+	public setShioriMarker(marker: string): void {
+		this.pendingShioriMarker = typeof marker === "string" ? marker : "";
+	}
+
+	public setTagBalloonMarker(scope: number, marker: string): void {
+		const normalized = typeof marker === "string" ? marker : "";
+		if (normalized.length > 0) {
+			this.tagBalloonMarkers.set(scope, normalized);
+		} else {
+			this.tagBalloonMarkers.delete(scope);
+		}
+		const app = this.getApp();
+		const { textEl, dispEl } = this.getBalloonElements(app, scope);
+		const htmlContent = textEl
+			? textEl.innerHTML || textEl.textContent || ""
+			: "";
+		const isBlank = this.isBalloonContentBlank(htmlContent, textEl);
+		const effectiveMarker = isBlank ? "" : this.getBalloonMarker(scope);
+		this.syncSinglePageMarkerDom(dispEl, textEl, effectiveMarker);
+		void emit(`update-balloon-content-${scope}`, {
+			html: isBlank ? "" : htmlContent,
+			theme: app?.currentBalloonTheme || "default",
+			balloonId: this.scopeBalloonIds.get(scope) ?? null,
+			marker: effectiveMarker,
+		});
+	}
+
+	public getBalloonMarker(scope: number): string {
+		if (this.activeShioriMarker.length > 0) {
+			return this.activeShioriMarker;
+		}
+		return this.tagBalloonMarkers.get(scope) ?? "";
+	}
+
+	private syncSinglePageMarkerDom(
+		dispEl: HTMLElement | null | undefined,
+		textEl: HTMLElement | null | undefined,
+		markerText: string,
+	): void {
+		const container =
+			(dispEl && typeof dispEl.querySelector === "function"
+				? (dispEl.querySelector(".balloon") as HTMLElement | null)
+				: null) ||
+			(textEl?.parentElement as HTMLElement | null | undefined) ||
+			dispEl;
+		updateBalloonMarkerTextElement(container, markerText);
+	}
+
+	private emitBalloonContentUpdate(
+		scope: number,
+		app: CommandHandlerApp | null,
+		html: string,
+		isBlank = false,
+	): void {
+		const theme = app?.currentBalloonTheme || "default";
+		const balloonId = this.scopeBalloonIds.get(scope) ?? null;
+		const marker = isBlank ? "" : this.getBalloonMarker(scope);
+		void emit(`update-balloon-content-${scope}`, {
+			html,
+			theme,
+			balloonId,
+			marker,
+		});
+	}
+
 	public get isPlaying(): boolean {
 		return this.playerInstance !== null || this.isLoopRunning;
+	}
+
+	public get isChoiceWaiting(): boolean {
+		return this.isWaitingForChoice;
+	}
+
+	public clearBalloonTimeoutTimer(): void {
+		if (this.balloonTimeoutTimerId) {
+			clearTimeout(this.balloonTimeoutTimerId);
+			this.balloonTimeoutTimerId = null;
+		}
+	}
+
+	private scheduleBalloonTimeoutIfConfigured(scope: number): void {
+		this.clearBalloonTimeoutTimer();
+		const timeoutMs = this.balloonTimeout;
+		if (
+			typeof timeoutMs !== "number" ||
+			!Number.isFinite(timeoutMs) ||
+			timeoutMs <= 0
+		) {
+			return;
+		}
+		this.balloonTimeoutTimerId = setTimeout(() => {
+			this.balloonTimeoutTimerId = null;
+			const app = this.getApp() as
+				| (CommandHandlerApp & {
+						hideBalloon?: (scopeId?: number, reason?: string) => void;
+				  })
+				| null;
+			app?.hideBalloon?.(scope, "timeout");
+		}, timeoutMs);
 	}
 
 	public getGhostEnvMetadata(): {
@@ -174,6 +277,7 @@ export class SakuraScriptPlayer {
 	}
 
 	public loadScript(script: string): void {
+		this.clearBalloonTimeoutTimer();
 		this.stop();
 		this.currentScript = script;
 		this.lastScript = script;
@@ -183,6 +287,8 @@ export class SakuraScriptPlayer {
 		this.currentScope = 0;
 		this.scopeBalloonIds.clear();
 		this.clearAllBalloons();
+		this.activeShioriMarker = this.pendingShioriMarker;
+		this.pendingShioriMarker = "";
 		this.playerInstance = createSakuraPlayerWasm(script);
 	}
 
@@ -243,7 +349,9 @@ export class SakuraScriptPlayer {
 			stepRes.action === "Halt" ||
 			stepRes.action === "None"
 		) {
+			const finishedScope = this.currentScope;
 			this.stop();
+			this.scheduleBalloonTimeoutIfConfigured(finishedScope);
 			return;
 		}
 
@@ -259,6 +367,7 @@ export class SakuraScriptPlayer {
 				frontendLog(
 					`💬 [SakuraScript Player] TextAppend: scope=${scope}, text=${text}`,
 				);
+				this.ensureDefaultScopeSurface(app, scope);
 				this.appendTextToBalloon(app, scope, text);
 				break;
 			}
@@ -287,26 +396,7 @@ export class SakuraScriptPlayer {
 				break;
 			}
 			case "ScopeChange": {
-				this.currentScope = scope;
-				if (scope >= 1) {
-					void invoke("show_subchar_window", { scopeId: scope }).catch(
-						() => {},
-					);
-					if (
-						scope >= 2 &&
-						app?.ghostController &&
-						!app.ghostController.currentSurfaces?.has(scope)
-					) {
-						const defaultSurf =
-							app.surfaceManager?.resolveDefaultSurfaceId?.(
-								scope,
-								app.ghostController.currentGhost,
-							) ?? -1;
-						if (defaultSurf >= 0 && app.ghostController.updateSurface) {
-							void app.ghostController.updateSurface(defaultSurf, scope);
-						}
-					}
-				}
+				this.applyScopeChange(app, scope);
 				break;
 			}
 			case "Choice": {
@@ -318,6 +408,7 @@ export class SakuraScriptPlayer {
 			case "ChoiceWait": {
 				// Pause auto-stepping until user choice input
 				this.isLoopRunning = false;
+				this.isWaitingForChoice = true;
 				return;
 			}
 			case "ClickWait": {
@@ -357,7 +448,8 @@ export class SakuraScriptPlayer {
 				if (cmd === "marker" || cmd === "*") {
 					this.appendMarkerToBalloon(app, scope);
 				} else if (cmd && app?.sakuraCommandHandler?.runCommand) {
-					void app.sakuraCommandHandler.runCommand([cmd, ...args]);
+					const commandArgs = args[0] === cmd ? args : [cmd, ...args];
+					void app.sakuraCommandHandler.runCommand(commandArgs);
 				}
 				break;
 			}
@@ -368,6 +460,34 @@ export class SakuraScriptPlayer {
 		if (this.isLoopRunning && this.playerInstance) {
 			this.scheduleNextStep(nextDelayMs);
 		}
+	}
+
+	private ensureDefaultScopeSurface(
+		app: CommandHandlerApp | null,
+		scope: number,
+	): void {
+		if (
+			scope >= 2 &&
+			app?.ghostController &&
+			!app.ghostController.currentSurfaces?.has(scope) &&
+			app.surfaceManager?.currentSurfaceIdFor?.(scope) !== -1
+		) {
+			const defaultSurf =
+				app.surfaceManager?.resolveDefaultSurfaceId?.(
+					scope,
+					app.ghostController.currentGhost,
+				) ?? -1;
+			if (defaultSurf >= 0 && app.ghostController.updateSurface) {
+				void app.ghostController.updateSurface(defaultSurf, scope);
+			}
+		}
+	}
+
+	private applyScopeChange(
+		_app: CommandHandlerApp | null,
+		scope: number,
+	): void {
+		this.currentScope = scope;
 	}
 
 	private getDocElement(id: string): HTMLElement | null {
@@ -543,21 +663,24 @@ export class SakuraScriptPlayer {
 			if (dispEl?.style) {
 				dispEl.style.display = "none";
 			}
+			this.syncSinglePageMarkerDom(dispEl, textEl, "");
 			void invoke("hide_balloon_window", {
 				params: { scope_id: targetScope },
 				scope_id: targetScope,
 				scopeId: targetScope,
 			}).catch(() => {});
-			void emit(`update-balloon-content-${targetScope}`, {
-				html: "",
-				theme,
-			});
+			this.emitBalloonContentUpdate(targetScope, app, "", true);
 			return;
 		}
 
 		if (dispEl?.style && isSinglePageUi() && !isOverlayWindow()) {
 			dispEl.style.display = "block";
 		}
+		this.syncSinglePageMarkerDom(
+			dispEl,
+			textEl,
+			this.getBalloonMarker(targetScope),
+		);
 
 		frontendLog(
 			`💬 [SakuraScript] スコープ別独立バルーン表示要求: scope=${targetScope}, textLength=${text.length}`,
@@ -580,11 +703,7 @@ export class SakuraScriptPlayer {
 				"error",
 			);
 		});
-		void emit(`update-balloon-content-${targetScope}`, {
-			html: htmlContent,
-			theme,
-			balloonId: this.scopeBalloonIds.get(targetScope) ?? null,
-		});
+		this.emitBalloonContentUpdate(targetScope, app, htmlContent);
 	}
 
 	private applyBalloonSurfaceChange(
@@ -663,6 +782,7 @@ export class SakuraScriptPlayer {
 
 	public clearAllBalloons(app?: CommandHandlerApp | null): void {
 		const targetApp = app || this.getApp();
+		this.activeShioriMarker = "";
 		for (let s = 0; s < 8; s++) {
 			this.clearBalloon(targetApp, s);
 		}
@@ -682,6 +802,7 @@ export class SakuraScriptPlayer {
 		dispEl?.querySelectorAll?.(".balloon-pos-image")?.forEach?.((el) => {
 			el.remove();
 		});
+		this.syncSinglePageMarkerDom(dispEl, textEl, "");
 		if (dispEl?.style) {
 			dispEl.style.display = "none";
 		}
@@ -691,10 +812,7 @@ export class SakuraScriptPlayer {
 			scope_id: targetScope,
 			scopeId: targetScope,
 		}).catch(() => {});
-		void emit(`update-balloon-content-${targetScope}`, {
-			html: "",
-			theme: app?.currentBalloonTheme || "default",
-		});
+		this.emitBalloonContentUpdate(targetScope, app, "", true);
 	}
 
 	private addChoiceToBalloon(
@@ -724,7 +842,12 @@ export class SakuraScriptPlayer {
 					title,
 				);
 			});
+			const setSelected = (selected: boolean) => {
+				btn.classList?.toggle?.("is-selected", selected);
+				btn.setAttribute?.("aria-selected", selected ? "true" : "false");
+			};
 			btn.addEventListener("mouseenter", () => {
+				setSelected(true);
 				if (app?.ghostController?.sendShioriEvent) {
 					void app.ghostController.sendShioriEvent("OnChoiceEnter", [
 						id,
@@ -733,9 +856,16 @@ export class SakuraScriptPlayer {
 				}
 			});
 			btn.addEventListener("mouseleave", () => {
+				setSelected(false);
 				if (app?.ghostController?.sendShioriEvent) {
 					void app.ghostController.sendShioriEvent("OnChoiceEnter", ["", ""]);
 				}
+			});
+			btn.addEventListener("focus", () => {
+				setSelected(true);
+			});
+			btn.addEventListener("blur", () => {
+				setSelected(false);
 			});
 			textEl.appendChild(btn);
 		}
@@ -743,14 +873,9 @@ export class SakuraScriptPlayer {
 		if (dispEl?.style && isSinglePageUi() && !isOverlayWindow()) {
 			dispEl.style.display = "block";
 		}
+		this.syncSinglePageMarkerDom(dispEl, textEl, this.getBalloonMarker(scope));
 
-		const theme = app?.currentBalloonTheme || "default";
-		const targetScope = scope;
-		void emit(`update-balloon-content-${targetScope}`, {
-			html: textEl ? textEl.innerHTML : "",
-			theme,
-			balloonId: this.scopeBalloonIds.get(targetScope) ?? null,
-		});
+		this.emitBalloonContentUpdate(scope, app, textEl ? textEl.innerHTML : "");
 	}
 
 	private appendBalloonImageToBalloon(
@@ -813,11 +938,12 @@ export class SakuraScriptPlayer {
 					balloonId,
 				}).catch(() => {});
 			}
-			void emit(`update-balloon-content-${scope}`, {
-				html: htmlContent,
-				theme,
-				balloonId,
-			});
+			this.syncSinglePageMarkerDom(
+				dispEl,
+				textEl,
+				this.getBalloonMarker(scope),
+			);
+			this.emitBalloonContentUpdate(scope, app, htmlContent);
 		}
 
 		if (!isTauriAvailable()) return;
@@ -848,14 +974,7 @@ export class SakuraScriptPlayer {
 				img.src = dataUrl;
 				if (data.inline && textEl) {
 					textEl.scrollTop = textEl.scrollHeight;
-					const htmlContent = textEl.innerHTML;
-					const theme = app?.currentBalloonTheme || "default";
-					const balloonId = this.scopeBalloonIds.get(scope) ?? null;
-					void emit(`update-balloon-content-${scope}`, {
-						html: htmlContent,
-						theme,
-						balloonId,
-					});
+					this.emitBalloonContentUpdate(scope, app, textEl.innerHTML);
 				}
 			})
 			.catch(() => {
@@ -885,13 +1004,9 @@ export class SakuraScriptPlayer {
 		if (dispEl?.style && isSinglePageUi() && !isOverlayWindow()) {
 			dispEl.style.display = "block";
 		}
+		this.syncSinglePageMarkerDom(dispEl, textEl, this.getBalloonMarker(scope));
 
-		const theme = app?.currentBalloonTheme || "default";
-		void emit(`update-balloon-content-${scope}`, {
-			html: textEl ? textEl.innerHTML : "",
-			theme,
-			balloonId: this.scopeBalloonIds.get(scope) ?? null,
-		});
+		this.emitBalloonContentUpdate(scope, app, textEl ? textEl.innerHTML : "");
 	}
 
 	private clearClickWaitMarker(
@@ -907,12 +1022,7 @@ export class SakuraScriptPlayer {
 		for (const el of markers) {
 			el.remove();
 		}
-		const theme = app?.currentBalloonTheme || "default";
-		void emit(`update-balloon-content-${scope}`, {
-			html: textEl.innerHTML,
-			theme,
-			balloonId: this.scopeBalloonIds.get(scope) ?? null,
-		});
+		this.emitBalloonContentUpdate(scope, app, textEl.innerHTML);
 	}
 
 	private addAnchorToBalloon(
@@ -961,14 +1071,9 @@ export class SakuraScriptPlayer {
 		if (dispEl?.style && isSinglePageUi() && !isOverlayWindow()) {
 			dispEl.style.display = "block";
 		}
+		this.syncSinglePageMarkerDom(dispEl, textEl, this.getBalloonMarker(scope));
 
-		const theme = app?.currentBalloonTheme || "default";
-		const targetScope = scope;
-		void emit(`update-balloon-content-${targetScope}`, {
-			html: textEl ? textEl.innerHTML : "",
-			theme,
-			balloonId: this.scopeBalloonIds.get(targetScope) ?? null,
-		});
+		this.emitBalloonContentUpdate(scope, app, textEl ? textEl.innerHTML : "");
 	}
 
 	private appendMarkerToBalloon(
@@ -990,14 +1095,9 @@ export class SakuraScriptPlayer {
 		if (dispEl?.style && isSinglePageUi() && !isOverlayWindow()) {
 			dispEl.style.display = "block";
 		}
+		this.syncSinglePageMarkerDom(dispEl, textEl, this.getBalloonMarker(scope));
 
-		const theme = app?.currentBalloonTheme || "default";
-		const targetScope = scope;
-		void emit(`update-balloon-content-${targetScope}`, {
-			html: textEl ? textEl.innerHTML : "",
-			theme,
-			balloonId: this.scopeBalloonIds.get(targetScope) ?? null,
-		});
+		this.emitBalloonContentUpdate(scope, app, textEl ? textEl.innerHTML : "");
 	}
 
 	public step(): unknown | null {
@@ -1028,6 +1128,7 @@ export class SakuraScriptPlayer {
 			const app = this.getApp();
 
 			if (stepRes.action === "TextAppend") {
+				this.ensureDefaultScopeSurface(app, scope);
 				this.appendTextToBalloon(app, scope, stepRes.data?.text || "");
 			} else if (stepRes.action === "Clear") {
 				this.clearBalloon(app, scope);
@@ -1038,6 +1139,8 @@ export class SakuraScriptPlayer {
 						scope,
 					);
 				}
+			} else if (stepRes.action === "ScopeChange") {
+				this.applyScopeChange(app, scope);
 			} else if (stepRes.action === "BalloonChange") {
 				this.applyBalloonSurfaceChange(
 					app,
@@ -1074,11 +1177,14 @@ export class SakuraScriptPlayer {
 				return;
 			}
 		}
+		const finishedScope = this.currentScope;
 		this.stop();
+		this.scheduleBalloonTimeoutIfConfigured(finishedScope);
 	}
 
 	public stop(): void {
 		this.isLoopRunning = false;
+		this.isWaitingForChoice = false;
 		if (this.isWaitingForClick) {
 			this.clearClickWaitMarker(this.getApp(), this.clickWaitScope);
 			this.isWaitingForClick = false;

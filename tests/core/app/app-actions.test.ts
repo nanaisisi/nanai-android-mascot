@@ -66,15 +66,15 @@ test("actionMethods.handleMenuAction covers all branches including Tauri folder 
 	const handle = actionMethods.handleMenuAction.bind(mockApp);
 
 	// Empty action branch
-	assert.equal(handle(""), undefined);
+	assert.equal(await handle(""), undefined);
 
-	assert.equal(handle("talk", { scope: 1 }), "talk-result");
-	assert.equal(handle("talk"), "talk-result");
+	assert.equal(await handle("talk", { scope: 1 }), "talk-result");
+	assert.equal(await handle("talk"), "talk-result");
 	await handle("update");
 	await handle("updatecheck");
 	await handle("ghost-info");
-	assert.equal(handle("explorer"), undefined);
-	assert.equal(handle("backlog"), undefined);
+	assert.equal(await handle("explorer"), undefined);
+	assert.equal(await handle("backlog"), undefined);
 
 	// reload-ghost with currentGhost present
 	await handle("reload-ghost");

@@ -9,9 +9,36 @@
 	--menu-font-size: 0.7rem;
 	--menu-text-color: #111111;
 	--menu-bg: #f4f8fc;
-	--menu-highlight-bg: #0078d7;
+	--menu-highlight-bg: #000000;
 	--menu-highlight-text: #ffffff;
 	--menu-separator-color: #b0c4de;
+	--menu-default-bg-image: url("../assets/menu_background.svg");
+	--menu-default-fg-image: url("../assets/menu_foreground.svg");
+	--menu-default-text-color: #000000;
+	--menu-default-highlight-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--menu-default-bg-image: url("../assets/menu_background_dark.svg");
+		--menu-default-fg-image: url("../assets/menu_foreground_dark.svg");
+		--menu-default-text-color: #ffffff;
+		--menu-default-highlight-text: #000000;
+	}
+}
+
+body.dark-mode {
+	--menu-default-bg-image: url("../assets/menu_background_dark.svg");
+	--menu-default-fg-image: url("../assets/menu_foreground_dark.svg");
+	--menu-default-text-color: #ffffff;
+	--menu-default-highlight-text: #000000;
+}
+
+body.light-mode {
+	--menu-default-bg-image: url("../assets/menu_background.svg");
+	--menu-default-fg-image: url("../assets/menu_foreground.svg");
+	--menu-default-text-color: #000000;
+	--menu-default-highlight-text: #ffffff;
 }
 
 * {
@@ -82,9 +109,12 @@ body:not(.subchar-mode) .subchar-only {
 	overflow-x: visible;
 	overscroll-behavior: none;
 	touch-action: none;
-	background-color: #ffffff;
-	color: #111111;
-	background-image: var(--menu-bg-image, var(--balloon-pattern, none));
+	background-color: var(--balloon-bg, #ffffff);
+	color: var(--menu-default-text-color);
+	background-image: var(
+		--menu-bg-image,
+		var(--balloon-pattern, var(--menu-default-bg-image))
+	);
 	background-repeat: var(--menu-bg-repeat, repeat);
 	background-position: var(--menu-bg-position, left top);
 	background-size: auto;
@@ -102,13 +132,18 @@ body:not(.subchar-mode) .subchar-only {
 	justify-content: flex-end;
 	align-items: center;
 	width: var(--menu-sidebar-width, 20px);
-	min-width: var(--menu-sidebar-min-width, 20px);
+	min-width: var(--menu-sidebar-min-width, 0);
 	align-self: stretch;
 	background-color: var(--menu-sidebar-bg, #334155);
-	background-image: var(--menu-sidebar-image, none);
-	background-repeat: no-repeat;
-	background-position: var(--menu-sidebar-position, left bottom);
-	background-size: 100% auto;
+	background-image:
+		var(--menu-sidebar-image, none), var(--menu-sidebar-edge-image, none);
+	background-repeat: var(--menu-sidebar-repeat, no-repeat), repeat-y;
+	background-position:
+		var(--menu-sidebar-position, left bottom),
+		left top;
+	background-size:
+		auto,
+		100% 1px;
 	border-inline-end: 1px solid rgba(255, 255, 255, 0.12);
 	box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.35);
 	flex-shrink: 0;
@@ -157,11 +192,13 @@ body:not(.subchar-mode) .subchar-only {
 body.has-sidebar .menu-sidebar {
 	display: block;
 	background-color: var(--menu-sidebar-bg, transparent);
-	background-size: 100% 100%;
+	background-size:
+		auto,
+		100% 1px;
 	border-inline-end: none;
 	box-shadow: none;
 	width: var(--menu-sidebar-width, 28px);
-	min-width: var(--menu-sidebar-min-width, 28px);
+	min-width: var(--menu-sidebar-min-width, 0);
 }
 
 body.has-sidebar .menu-sidebar-content {
@@ -196,8 +233,12 @@ body.subchar-mode .menu-sidebar-label {
 
 body.subchar-mode.has-sidebar .menu-sidebar {
 	overflow: hidden;
-	background-position: left bottom;
-	background-size: 100% auto;
+	background-position:
+		var(--menu-sidebar-position, left bottom),
+		left top;
+	background-size:
+		auto,
+		100% 1px;
 }
 
 .submenu-container::-webkit-scrollbar {
@@ -222,7 +263,7 @@ body.subchar-mode.has-sidebar .menu-sidebar {
 	cursor: pointer;
 	font-family: inherit;
 	font-size: var(--menu-font-size, 0.7rem);
-	color: var(--menu-text-color, #111111);
+	color: var(--balloon-text-color, var(--menu-default-text-color));
 	display: flex;
 	align-items: center;
 	justify-content: flex-start;
@@ -267,12 +308,12 @@ body.subchar-mode.has-sidebar .menu-sidebar {
 
 .menu-item:hover,
 .menu-item:focus {
-	background-color: var(--balloon-highlight-bg, #0078d7);
-	background-image: var(--menu-fg-image, none);
+	background-color: var(--balloon-highlight-bg, #000000);
+	background-image: var(--menu-fg-image, var(--menu-default-fg-image));
 	background-repeat: var(--menu-fg-repeat, no-repeat);
 	background-position: var(--menu-fg-position, left top);
 	background-size: cover;
-	color: var(--balloon-highlight-text, #ffffff);
+	color: var(--balloon-highlight-text, var(--menu-default-highlight-text));
 	outline: none;
 	border-radius: 0;
 	transform: none;
@@ -297,7 +338,7 @@ body.subchar-mode.has-sidebar .menu-sidebar {
 }
 
 .menu-item:hover.has-submenu::after {
-	color: var(--menu-highlight-text, #ffffff);
+	color: var(--balloon-highlight-text, var(--menu-default-highlight-text));
 }
 
 .menu-separator {
@@ -313,7 +354,7 @@ body.subchar-mode.has-sidebar .menu-sidebar {
 }
 
 .menu-item:focus-visible {
-	outline: 2px solid var(--balloon-highlight-bg, #0078d7);
+	outline: 2px solid var(--balloon-highlight-bg, #000000);
 	outline-offset: -2px;
 }
 
@@ -359,15 +400,6 @@ body.subchar-mode.has-sidebar .menu-sidebar {
 	display: none;
 }
 
-.inline-submenu-panel .menu-item.is-current {
-	background-color: var(--balloon-highlight-bg, #0078d7);
-	background-image: var(--menu-fg-image, none);
-	background-repeat: var(--menu-fg-repeat, no-repeat);
-	background-position: var(--menu-fg-position, left top);
-	background-size: cover;
-	color: var(--balloon-highlight-text, #ffffff);
-}
-
 .inline-submenu-panel::-webkit-scrollbar {
 	width: 4px;
 }
@@ -392,4 +424,64 @@ body.inline-submenu-mode .menu-container {
 	overflow: hidden;
 	cursor: default;
 	border-color: var(--balloon-border-color, #cccccc);
+}
+
+/* カレンダー専用メニュー (Scope -1 / ベースウェアデザイン) */
+.calendar-only {
+	display: none;
+}
+
+body.calendar-mode .menu-container > :not(.calendar-only) {
+	display: none;
+}
+
+body.calendar-mode .menu-container > .calendar-only {
+	display: flex;
+}
+
+body.calendar-mode .menu-container > hr.calendar-only {
+	display: block;
+}
+
+body.calendar-mode .menu-sidebar:not(.has-custom-override) {
+	display: flex;
+	width: 24px;
+	min-width: 24px;
+	background-color: #1e293b;
+	background-image:
+		url("../assets/menu_sidebar.svg"),
+		linear-gradient(180deg, #1e293b 0%, #334155 100%);
+	background-repeat: no-repeat;
+	background-position: left bottom;
+	background-size: cover;
+}
+
+body.calendar-mode .menu-sidebar-content:not(.has-custom-override) {
+	display: flex;
+}
+
+body.calendar-mode .menu-container {
+	background-color: #ffffff;
+	background-image: var(--menu-default-bg-image);
+	background-repeat: repeat;
+	background-position: left top;
+	background-size: auto;
+	color: var(--menu-default-text-color);
+}
+
+body.calendar-mode .menu-item {
+	color: var(--menu-default-text-color);
+}
+
+body.calendar-mode .menu-item:hover,
+body.calendar-mode .menu-item:focus {
+	background-color: #000000;
+	background-image: var(--menu-default-fg-image);
+	background-repeat: repeat;
+	background-position: left top;
+	color: var(--menu-default-highlight-text);
+}
+
+body.calendar-mode .menu-separator {
+	background-color: #b0c4de;
 }

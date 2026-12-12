@@ -13,6 +13,7 @@ pub struct GhostManifest {
     pub(crate) makoto: Option<String>,
     pub(crate) craftman: Option<String>,
     pub(crate) craftman_url: Option<String>,
+    pub(crate) license: Option<String>,
     pub(crate) group: Option<String>,
     pub(crate) recommended_balloon: Option<String>,
     pub(crate) recommended_balloon_path: Option<String>,
@@ -69,6 +70,9 @@ impl GhostManifest {
     }
     pub fn craftman_url(&self) -> Option<&str> {
         self.craftman_url.as_deref()
+    }
+    pub fn license(&self) -> Option<&str> {
+        self.license.as_deref()
     }
     pub fn group(&self) -> Option<&str> {
         self.group.as_deref()

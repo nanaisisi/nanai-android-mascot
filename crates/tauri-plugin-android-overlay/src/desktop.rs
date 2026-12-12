@@ -115,4 +115,25 @@ impl<R: Runtime> AndroidOverlay<R> {
     pub fn dispatch_overlay_event(&self, _event_name: &str, _payload_json: &str) -> Result<()> {
         Ok(())
     }
+
+    pub fn update_notification_tray_icon(
+        &self,
+        _req: crate::models::UpdateNotificationTrayIconRequest,
+    ) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn sync_display_continuity(
+        &self,
+        _req: crate::models::DisplayContinuitySnapshotRequest,
+    ) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn set_background_audio_policy(
+        &self,
+        _req: crate::models::BackgroundAudioPolicyRequest,
+    ) -> Result<()> {
+        Ok(())
+    }
 }

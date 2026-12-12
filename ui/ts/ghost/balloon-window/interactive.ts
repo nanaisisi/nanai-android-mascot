@@ -20,6 +20,14 @@ export function setupInteractiveElements(
 		const btnEl = btn as HTMLElement;
 		if (btnEl.dataset?.choiceBound === "1") return;
 		if (btnEl.dataset) btnEl.dataset.choiceBound = "1";
+		const setSelected = (selected: boolean) => {
+			btnEl.classList?.toggle?.("is-selected", selected);
+			btnEl.setAttribute?.("aria-selected", selected ? "true" : "false");
+		};
+		btn.addEventListener("mouseenter", () => setSelected(true));
+		btn.addEventListener("mouseleave", () => setSelected(false));
+		btn.addEventListener("focus", () => setSelected(true));
+		btn.addEventListener("blur", () => setSelected(false));
 		btn.addEventListener("click", (e: Event) => {
 			e.stopPropagation();
 			const choiceId =

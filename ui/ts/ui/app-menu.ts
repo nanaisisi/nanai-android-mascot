@@ -1,5 +1,9 @@
 import type { NanaiAndroidMascotApp } from "../../main.js";
-import { getProfileSetting, getProfileState } from "../core/app-settings.js";
+import {
+	getProfileSetting,
+	getProfileState,
+	resolveDarkModeState,
+} from "../core/app-settings.js";
 import { AppConfig } from "../core/config.js";
 import {
 	emit,
@@ -21,6 +25,33 @@ type MenuAppContext = NanaiAndroidMascotApp & {
 };
 
 /** メニュー/クイックパネル関連メソッド (NanaiAndroidMascotApp に mixin) */
+export function applyTrayIconToInAppMenuButton(
+	trayIconDataUrl: string | null | undefined,
+	ghostName?: string | null,
+): "ghost_tray" | "app_default_tray" {
+	const btn = document.getElementById?.("android-menu-btn") as
+		| HTMLButtonElement
+		| undefined
+		| null;
+	if (!btn) {
+		return trayIconDataUrl ? "ghost_tray" : "app_default_tray";
+	}
+	if (trayIconDataUrl) {
+		btn.classList?.add?.("has-tray-icon");
+		btn.style.backgroundImage = `url("${trayIconDataUrl}")`;
+		btn.textContent = "";
+		if (ghostName) {
+			btn.title = `${ghostName} - Android用メニュー`;
+		}
+		return "ghost_tray";
+	}
+	btn.classList?.remove?.("has-tray-icon");
+	btn.style.backgroundImage = "";
+	btn.textContent = "📱";
+	btn.title = "Android用メニュー";
+	return "app_default_tray";
+}
+
 export const menuMethods = {
 	toggleMenu(
 		screenX: number | null = null,
@@ -208,8 +239,7 @@ export const menuMethods = {
 			sidebar_width: manifestDescript["menu.sidebar.width"] || "",
 			background_alignment:
 				manifestDescript["menu.background.alignment"] || "top,left",
-			sidebar_alignment:
-				manifestDescript["menu.sidebar.alignment"] || "top,left",
+			sidebar_alignment: manifestDescript["menu.sidebar.alignment"] || "bottom",
 		};
 
 		const fullShells = (
@@ -270,12 +300,15 @@ export const menuMethods = {
 				10,
 			) || 100;
 
+		let menuSyncRevision = 0;
 		const dispatchSyncPayload = (
 			shioriMenuTheme?: Record<string, string>,
 			isFollowUp = false,
 		) => {
+			const syncRevision = ++menuSyncRevision;
 			if (isTauriAvailable() && isNativeMultiWindow()) {
 				emit("sync-ghosts", {
+					sync_revision: syncRevision,
 					ghosts: lightweightGhosts,
 					currentGhost: gc.currentGhost?.name || gc.currentGhost,
 					shells: fullShells,
@@ -285,12 +318,23 @@ export const menuMethods = {
 					dressup,
 					recentGhosts,
 					plugins: app.availablePlugins || [],
+					headlines:
+						(app as unknown as { availableHeadlines?: unknown[] })
+							.availableHeadlines || [],
 					captions: app.cachedMenuCaptions || {},
 					shellScale,
 					balloonScale,
 				});
 				if (!isFollowUp) {
 					emit("sync-theme", app.currentBalloonTheme);
+					const uiTheme = resolveDarkModeState(
+						app.settings?.darkModeOpt,
+						app.settings?.darkMode,
+					);
+					emit("sync-ui-theme", {
+						darkModeOpt: uiTheme.mode,
+						darkMode: uiTheme.isDark,
+					});
 					if (app.availableBalloons) {
 						emit("sync-balloons", app.availableBalloons);
 					}
@@ -313,6 +357,7 @@ export const menuMethods = {
 				win.postMessage(
 					{
 						type: "sync-ghosts",
+						sync_revision: syncRevision,
 						ghosts: lightweightGhosts,
 						currentGhost: gc.currentGhost,
 						shells: fullShells,
@@ -322,6 +367,9 @@ export const menuMethods = {
 						dressup,
 						recentGhosts,
 						plugins: app.availablePlugins || [],
+						headlines:
+							(app as unknown as { availableHeadlines?: unknown[] })
+								.availableHeadlines || [],
 						captions: app.cachedMenuCaptions || {},
 						shellScale,
 						balloonScale,
@@ -343,6 +391,18 @@ export const menuMethods = {
 						{
 							type: "sync-theme",
 							theme: app.currentBalloonTheme,
+						},
+						"*",
+					);
+					const uiTheme = resolveDarkModeState(
+						app.settings?.darkModeOpt,
+						app.settings?.darkMode,
+					);
+					win.postMessage(
+						{
+							type: "sync-ui-theme",
+							darkModeOpt: uiTheme.mode,
+							darkMode: uiTheme.isDark,
 						},
 						"*",
 					);

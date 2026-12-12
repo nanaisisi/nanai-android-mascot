@@ -138,6 +138,7 @@ export function onGhostMouseEnter(
 	rect?: unknown,
 	scopeId: number = 0,
 	isWindow: boolean = false,
+	device: string = "mouse",
 ) {
 	const eventName = isWindow ? "OnMouseEnterAll" : "OnMouseEnter";
 	return dispatchCollisionMouseEvent(
@@ -147,7 +148,7 @@ export function onGhostMouseEnter(
 		rect,
 		scopeId,
 		eventName,
-		(col) => [col.canvasX, col.canvasY, 0, scopeId, col.name || "", 0, "mouse"],
+		(col) => [col.canvasX, col.canvasY, 0, scopeId, col.name || "", 0, device],
 	);
 }
 
@@ -158,6 +159,7 @@ export function onGhostMouseLeave(
 	rect?: unknown,
 	scopeId: number = 0,
 	isWindow: boolean = false,
+	device: string = "mouse",
 ) {
 	const eventName = isWindow ? "OnMouseLeaveAll" : "OnMouseLeave";
 	return dispatchCollisionMouseEvent(
@@ -167,7 +169,7 @@ export function onGhostMouseLeave(
 		rect,
 		scopeId,
 		eventName,
-		(col) => [col.canvasX, col.canvasY, 0, scopeId, col.name || "", 0, "mouse"],
+		(col) => [col.canvasX, col.canvasY, 0, scopeId, col.name || "", 0, device],
 	);
 }
 
@@ -177,6 +179,7 @@ export function onGhostHover(
 	clientY?: number,
 	rect?: unknown,
 	scopeId: number = 0,
+	device: string = "mouse",
 ) {
 	return dispatchCollisionMouseEvent(
 		this,
@@ -185,6 +188,6 @@ export function onGhostHover(
 		rect,
 		scopeId,
 		"OnMouseHover",
-		(col) => [col.canvasX, col.canvasY, 0, scopeId, col.name || ""],
+		(col) => [col.canvasX, col.canvasY, 0, scopeId, col.name || "", 0, device],
 	);
 }

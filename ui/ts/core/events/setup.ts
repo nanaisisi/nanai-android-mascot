@@ -18,6 +18,7 @@ import {
 	requestDispatchBalloonAnchor,
 	requestDispatchBalloonChoice,
 } from "./ghost-bridge.js";
+import { extractShioriScript } from "./mouse/click.js";
 import {
 	clearPartTracking,
 	resetPartTracking,
@@ -36,6 +37,8 @@ type SetupAppContext = import("../../../main.js").NanaiAndroidMascotApp & {
 		rect?: unknown,
 		scopeId?: number,
 		clickType?: "single" | "double",
+		device?: string,
+		button?: number,
 	) => unknown;
 	onGhostMouseEnter?: (
 		x?: number,
@@ -43,6 +46,7 @@ type SetupAppContext = import("../../../main.js").NanaiAndroidMascotApp & {
 		rect?: unknown,
 		scopeId?: number,
 		isWindow?: boolean,
+		device?: string,
 	) => unknown;
 	onGhostMouseLeave?: (
 		x?: number,
@@ -50,6 +54,7 @@ type SetupAppContext = import("../../../main.js").NanaiAndroidMascotApp & {
 		rect?: unknown,
 		scopeId?: number,
 		isWindow?: boolean,
+		device?: string,
 	) => unknown;
 	onGhostMouseEx?: (
 		type: string,
@@ -88,6 +93,8 @@ type SetupAppContext = import("../../../main.js").NanaiAndroidMascotApp & {
 		endPart: string,
 		direction: string,
 		scopeId?: number,
+		angle?: number,
+		device?: string,
 	) => unknown;
 	getCollisionInfo?: (
 		x?: number,
@@ -115,6 +122,7 @@ interface GhostMouseEventPayload {
 	endX?: number;
 	endY?: number;
 	direction?: string;
+	angle?: number;
 }
 
 function dispatchGestureWithCollision(
@@ -126,6 +134,8 @@ function dispatchGestureWithCollision(
 	direction: string,
 	rect: unknown,
 	scopeId: number,
+	angle?: number,
+	device: string = "mouse",
 ) {
 	const startCol = app.getCollisionInfo?.(startX, startY, rect, scopeId);
 	const endCol = app.getCollisionInfo?.(endX, endY, rect, scopeId);
@@ -138,6 +148,8 @@ function dispatchGestureWithCollision(
 		endCol?.name || "",
 		direction,
 		scopeId,
+		angle,
+		device,
 	);
 }
 
@@ -201,8 +213,16 @@ function handleBalloonTapAction(
 		if (isInteractiveBalloonClickTarget(target)) return;
 		const resolvedEl = balloonEl ?? resolveBalloonElementFromTarget(target);
 		if (resolvedEl?.dataset?.justDragged === "1") return;
+		if (resolvedEl?.querySelector?.(".balloon-inputbox-form")) return;
 		handledBalloonClickEvents.add(event);
 	}
+	const activeBoxes = (
+		appContext.modalDialogController as
+			| { activeBoxes?: Map<string, unknown> }
+			| null
+			| undefined
+	)?.activeBoxes;
+	if (activeBoxes && activeBoxes.size > 0) return;
 	if (appContext.sakuraPlayer?.isPlaying) {
 		appContext.sakuraPlayer.skip?.();
 	} else {
@@ -246,7 +266,7 @@ export const setupMethods = {
 		const bind = (el: HTMLElement | null | undefined, scopeId: number) => {
 			if (!el || !app.interactionManager || boundElements.has(el)) return;
 			boundElements.add(el);
-			app.interactionManager.setupDragging(
+			const dragResult = app.interactionManager.setupDragging(
 				el,
 				(
 					x: number,
@@ -254,13 +274,16 @@ export const setupMethods = {
 					rect: unknown,
 					clickType?: "single" | "double",
 					device?: string,
+					button?: number,
 				) =>
-					device !== undefined
-						? app.onGhostClick(x, y, rect, scopeId, clickType, device)
-						: app.onGhostClick(x, y, rect, scopeId, clickType),
-				(x: number, y: number, rect: unknown) => {
+					button !== undefined
+						? app.onGhostClick(x, y, rect, scopeId, clickType, device, button)
+						: device !== undefined
+							? app.onGhostClick(x, y, rect, scopeId, clickType, device)
+							: app.onGhostClick(x, y, rect, scopeId, clickType),
+				(x: number, y: number, rect: unknown, device?: string) => {
 					void trackPartTransition(app, x, y, rect, scopeId);
-					return app.onGhostStroke(x, y, rect, scopeId);
+					return app.onGhostStroke(x, y, rect, scopeId, device);
 				},
 				{
 					onGhostMouseDown: (
@@ -321,35 +344,64 @@ export const setupMethods = {
 							scopeId,
 							isEx,
 						),
-					onGhostWheel: (x: number, y: number, rect: unknown, delta: number) =>
-						app.onGhostWheel(x, y, rect, delta, scopeId),
+					onGhostWheel: (
+						x: number,
+						y: number,
+						rect: unknown,
+						delta: number,
+						device?: string,
+					) => app.onGhostWheel(x, y, rect, delta, scopeId, device),
 					scopeId,
-					onGhostDragStart: (x: number, y: number, rect: unknown) =>
-						app.onGhostDragStart(x, y, rect, scopeId),
-					onGhostDragEnd: (x: number, y: number, rect: unknown) =>
-						app.onGhostDragEnd(x, y, rect, scopeId),
-					onGhostHover: (x: number, y: number, rect: unknown) => {
+					onGhostDragStart: (
+						x: number,
+						y: number,
+						rect: unknown,
+						button?: number,
+						device?: string,
+					) => app.onGhostDragStart(x, y, rect, scopeId, button, device),
+					onGhostDragEnd: (
+						x: number,
+						y: number,
+						rect: unknown,
+						button?: number,
+						device?: string,
+					) => app.onGhostDragEnd(x, y, rect, scopeId, button, device),
+					onGhostHover: (
+						x: number,
+						y: number,
+						rect: unknown,
+						device?: string,
+					) => {
 						void trackPartTransition(app, x, y, rect, scopeId);
-						return app.onGhostHover(x, y, rect, scopeId);
+						return app.onGhostHover(x, y, rect, scopeId, device);
 					},
 					onGhostMouseEnter: (
 						x: number,
 						y: number,
 						rect: unknown,
 						isWindow?: boolean,
-					) => app.onGhostMouseEnter?.(x, y, rect, scopeId, isWindow),
+						device?: string,
+					) => app.onGhostMouseEnter?.(x, y, rect, scopeId, isWindow, device),
 					onGhostMouseLeave: (
 						x: number,
 						y: number,
 						rect: unknown,
 						isWindow?: boolean,
+						device?: string,
 					) => {
 						if (isWindow) {
 							void resetPartTracking(app, scopeId, x, y, rect);
 						} else {
 							clearPartTracking(app, scopeId);
 						}
-						return app.onGhostMouseLeave?.(x, y, rect, scopeId, isWindow);
+						return app.onGhostMouseLeave?.(
+							x,
+							y,
+							rect,
+							scopeId,
+							isWindow,
+							device,
+						);
 					},
 					onGhostGesture: (
 						startX: number,
@@ -358,6 +410,8 @@ export const setupMethods = {
 						endY: number,
 						direction: string,
 						rect: unknown,
+						angle?: number,
+						device?: string,
 					) =>
 						dispatchGestureWithCollision(
 							app,
@@ -368,12 +422,65 @@ export const setupMethods = {
 							direction,
 							rect,
 							scopeId,
+							angle,
+							device,
 						),
+					resolveCollisionPart: (x: number, y: number, rect: DOMRect) =>
+						app.getCollisionInfo?.(x, y, rect, scopeId)?.name || undefined,
+					isNoDragAtPoint: (x: number, y: number, rect: unknown) => {
+						const part = app.getCollisionInfo?.(x, y, rect, scopeId)?.name;
+						if (!part) return false;
+						const sm = app.surfaceManager as unknown as
+							| {
+									isNoDragCollision?: (
+										scopeId: number,
+										part: string,
+									) => boolean;
+							  }
+							| undefined;
+						return Boolean(sm?.isNoDragCollision?.(scopeId, part));
+					},
 				},
 			);
 			el.addEventListener("contextmenu", (e: MouseEvent) => {
 				e.preventDefault();
 				e.stopPropagation();
+				const suppress = (
+					dragResult as
+						| { shouldSuppressContextMenu?: () => boolean }
+						| undefined
+				)?.shouldSuppressContextMenu?.();
+				if (suppress) return;
+				const img = el.querySelector?.("img") as HTMLElement | null;
+				if (
+					img &&
+					app.interactionManager?.isPixelTransparent?.(
+						img,
+						e.clientX,
+						e.clientY,
+					)
+				) {
+					return;
+				}
+				const rect =
+					img?.getBoundingClientRect?.() ?? el.getBoundingClientRect();
+				const part = app.getCollisionInfo?.(
+					e.clientX,
+					e.clientY,
+					rect,
+					scopeId,
+				)?.name;
+				const sm = app.surfaceManager as unknown as
+					| {
+							isNoContextMenuCollision?: (
+								scopeId: number,
+								part: string,
+							) => boolean;
+					  }
+					| undefined;
+				if (part && sm?.isNoContextMenuCollision?.(scopeId, part)) {
+					return;
+				}
 				app.toggleMenu(e.screenX, e.screenY, scopeId);
 			});
 		};
@@ -710,6 +817,42 @@ export const setupMethods = {
 				(target.tagName === "INPUT" ||
 					target.tagName === "TEXTAREA" ||
 					target.isContentEditable);
+			const isCharacterTarget = Boolean(
+				target?.closest?.(
+					".ghost-display, .character-slot, .ghost-character, #ghost-display, #kero-display, [id^='char-display-']",
+				),
+			);
+			const isCalendarTarget = Boolean(
+				target?.closest?.("#calendar-window, .calendar-window"),
+			);
+			const calendarWin =
+				!isCalendarTarget &&
+				target?.closest?.(".modal-overlay, .modal") &&
+				typeof document !== "undefined" &&
+				typeof document.querySelector === "function"
+					? document.querySelector("#calendar-window")
+					: null;
+			if (calendarWin) {
+				e.preventDefault?.();
+				e.stopPropagation?.();
+				if (typeof MouseEvent === "function") {
+					calendarWin.dispatchEvent(
+						new MouseEvent("contextmenu", {
+							bubbles: true,
+							cancelable: true,
+							clientX: e.clientX,
+							clientY: e.clientY,
+							screenX: e.screenX,
+							screenY: e.screenY,
+						}),
+					);
+				}
+				return;
+			}
+			if (isCharacterTarget || isCalendarTarget) {
+				if (isCharacterTarget) e.preventDefault?.();
+				return;
+			}
 			if (!isInput) {
 				e.preventDefault?.();
 				e.stopPropagation?.();
@@ -781,6 +924,11 @@ export const setupMethods = {
 				(
 					this as unknown as import("../../../main.js").NanaiAndroidMascotApp
 				).handleMenuAction?.("command-palette");
+			} else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && key === "i") {
+				e.preventDefault();
+				(
+					this as unknown as import("../../../main.js").NanaiAndroidMascotApp
+				).handleMenuAction?.("minimize");
 			} else if ((e.ctrlKey || e.metaKey) && (key === "w" || key === "q")) {
 				e.preventDefault();
 				(
@@ -817,6 +965,28 @@ export const setupMethods = {
 		};
 		await listen("menu-action", forward);
 		await listen("native-menu-action", forward);
+		await listen("modal-close-requested", () => {
+			app.modalManager?.hide?.();
+			const devPalette = document.getElementById("nanai-dev-palette-window");
+			if (devPalette) {
+				devPalette.remove();
+			}
+			const cmdPalette = document.getElementById("nanai-command-palette");
+			if (cmdPalette) {
+				cmdPalette.remove();
+			}
+		});
+		await listen("mcp-play-script", (event: unknown) => {
+			const script = (event as { payload?: { script?: unknown } })?.payload
+				?.script;
+			if (typeof script === "string" && script.length > 0) {
+				void (
+					app as unknown as {
+						playSakuraScript?: (s: string) => unknown;
+					}
+				).playSakuraScript?.(script);
+			}
+		});
 
 		await listen("character-scale-changed", (event: unknown) => {
 			const payload = (
@@ -956,14 +1126,37 @@ export const setupMethods = {
 			const scopeId =
 				(event as { payload?: { scopeId?: number } })?.payload?.scopeId ?? 0;
 			const clickApp = app as SetupAppContext & {
-				sakuraPlayer?: { isPlaying?: boolean; skip?: () => void };
+				sakuraPlayer?: {
+					isPlaying?: boolean;
+					isChoiceWaiting?: boolean;
+					skip?: () => void;
+				};
 				hideBalloon?: (scopeId?: number, reason?: string) => void;
 			};
+			const activeBoxes = (
+				clickApp.modalDialogController as
+					| { activeBoxes?: Map<string, unknown> }
+					| null
+					| undefined
+			)?.activeBoxes;
+			if (activeBoxes && activeBoxes.size > 0) return;
 			if (clickApp.sakuraPlayer?.isPlaying) {
+				if (clickApp.sakuraPlayer.isChoiceWaiting) return;
 				clickApp.sakuraPlayer.skip?.();
 			} else {
 				clickApp.hideBalloon?.(scopeId, "close");
 			}
+		});
+
+		await listen("balloon-close-requested", (event: unknown) => {
+			const scopeId =
+				(event as { payload?: { scopeId?: number } })?.payload?.scopeId ?? 0;
+			const closeApp = app as SetupAppContext & {
+				sakuraPlayer?: { isPlaying?: boolean };
+				hideBalloon?: (scopeId?: number, reason?: string) => void;
+			};
+			const reason = closeApp.sakuraPlayer?.isPlaying ? "break" : "close";
+			closeApp.hideBalloon?.(scopeId, reason);
 		});
 
 		await listen("balloon-choice-selected", (event: unknown) => {
@@ -1000,7 +1193,7 @@ export const setupMethods = {
 			);
 		});
 
-		await listen("balloon-dialog-shiori-event", (event: unknown) => {
+		await listen("balloon-dialog-shiori-event", async (event: unknown) => {
 			const payload = (
 				event as {
 					payload?: {
@@ -1011,12 +1204,76 @@ export const setupMethods = {
 				}
 			)?.payload;
 			if (!payload?.event) return;
-			void app.ghostController
-				?.sendShioriEvent?.(
+			try {
+				const res = await app.ghostController?.sendShioriEvent?.(
 					payload.event,
 					Array.isArray(payload.refs) ? payload.refs : [],
-				)
-				?.catch(() => {});
+				);
+				const obj = res as
+					| { value?: unknown; headers?: { value?: unknown } }
+					| string
+					| null
+					| undefined;
+				const rawScript =
+					typeof obj === "string"
+						? obj
+						: typeof obj?.value === "string"
+							? obj.value
+							: typeof obj?.headers?.value === "string"
+								? obj.headers.value
+								: "";
+				if (rawScript.trim().length > 0) {
+					const choiceApp = app as unknown as BalloonChoiceApp;
+					await Promise.resolve(choiceApp.playSakuraScript?.(rawScript));
+				}
+			} catch (_e) {}
+		});
+
+		await listen("balloon-dialog-shiori-request", async (event: unknown) => {
+			const payload = (
+				event as {
+					payload?: {
+						requestId?: string;
+						event?: string;
+						refs?: unknown[];
+					};
+				}
+			)?.payload;
+			if (!payload?.requestId || !payload?.event) return;
+			let result: unknown = null;
+			try {
+				result = await app.ghostController?.sendShioriEvent?.(
+					payload.event,
+					Array.isArray(payload.refs) ? payload.refs : [],
+				);
+			} catch {
+				result = null;
+			}
+			await emit(`balloon-dialog-shiori-response-${payload.requestId}`, {
+				result,
+			}).catch(() => {});
+		});
+
+		await listen("balloon-dialog-teach-input", (event: unknown) => {
+			const payload = (
+				event as {
+					payload?: {
+						value?: string;
+					};
+				}
+			)?.payload;
+			if (typeof payload?.value !== "string") return;
+			void (
+				app.ghostController as
+					| { sendTeachInput?: (val: string) => unknown }
+					| undefined
+			)?.sendTeachInput?.(payload.value);
+		});
+
+		await listen("balloon-dialog-clear-teach", () => {
+			(
+				app.ghostController as { clearTeachHistory?: () => unknown } | undefined
+			)?.clearTeachHistory?.();
 		});
 
 		await listen("balloon-ready", (event: unknown) => {
@@ -1042,9 +1299,16 @@ export const setupMethods = {
 							: null;
 			const html = textEl?.innerHTML || textEl?.textContent || "";
 			if (html.trim().length > 0) {
+				const marker =
+					(
+						app.sakuraPlayer as
+							| { getBalloonMarker?: (scope: number) => string }
+							| undefined
+					)?.getBalloonMarker?.(scopeId) ?? "";
 				void emit(`update-balloon-content-${scopeId}`, {
 					html,
 					theme: app.currentBalloonTheme || "default",
+					marker,
 				});
 			}
 		});
@@ -1057,27 +1321,51 @@ export const setupMethods = {
 				if (cachedSrc) {
 					emit(`update-subchar-image-${scopeId}`, { src: cachedSrc });
 				}
-				const showCollisionArea = Boolean(
-					app.settings?.showCollisionArea ||
-						(app as unknown as { showCollisionArea?: boolean })
-							.showCollisionArea,
-				);
-				if (showCollisionArea) {
-					const controller: CollisionOverlayController =
-						(app.ghostController as unknown as CollisionOverlayController) ?? {
+				const gc = app.ghostController as unknown as
+					| CollisionOverlayController
+					| undefined;
+				const controller: CollisionOverlayController = gc
+					? {
+							...gc,
+							app:
+								gc.app ?? (app as unknown as CollisionOverlayController["app"]),
+						}
+					: {
 							app: app as unknown as CollisionOverlayController["app"],
 						};
-					requestRenderCollisionOverlayForScope(
-						controller,
-						scopeId,
-						null,
-						null,
-					);
-				}
+				requestRenderCollisionOverlayForScope(controller, scopeId, null, null);
 			}
 		});
 
-		await listen("ghost-mouse-event", (event: unknown) => {
+		const pendingMouseUpByKey = new Map<
+			string,
+			{ time: number; promise: Promise<boolean> }
+		>();
+		(
+			app as unknown as {
+				_pendingMouseUpByKey?: Map<
+					string,
+					{ time: number; promise: Promise<boolean> }
+				>;
+			}
+		)._pendingMouseUpByKey = pendingMouseUpByKey;
+
+		const trackMouseUpResult = (key: string, res: unknown) => {
+			const promise = Promise.resolve(res)
+				.then((r) => Boolean(extractShioriScript(r)))
+				.catch(() => false);
+			pendingMouseUpByKey.set(key, { time: Date.now(), promise });
+		};
+
+		const consumeMouseUpSuppressed = async (key: string): Promise<boolean> => {
+			const entry = pendingMouseUpByKey.get(key);
+			if (!entry) return false;
+			pendingMouseUpByKey.delete(key);
+			if (Date.now() - entry.time > 1000) return false;
+			return await entry.promise;
+		};
+
+		await listen("ghost-mouse-event", async (event: unknown) => {
 			const p = (
 				event as { payload?: GhostMouseEventPayload } | null | undefined
 			)?.payload;
@@ -1085,11 +1373,30 @@ export const setupMethods = {
 			const scopeId = p.scopeId ?? 0;
 
 			switch (p.type) {
-				case "click":
-					app.onGhostClick?.(p.clientX, p.clientY, p.rect, scopeId, "single");
+				case "click": {
+					const btn = typeof p.button === "number" ? p.button : 0;
+					if (await consumeMouseUpSuppressed(`std:${scopeId}:${btn}`)) break;
+					app.onGhostClick?.(
+						p.clientX,
+						p.clientY,
+						p.rect,
+						scopeId,
+						"single",
+						p.device ?? "mouse",
+						btn,
+					);
 					break;
+				}
 				case "dblclick":
-					app.onGhostClick?.(p.clientX, p.clientY, p.rect, scopeId, "double");
+					app.onGhostClick?.(
+						p.clientX,
+						p.clientY,
+						p.rect,
+						scopeId,
+						"double",
+						p.device ?? "mouse",
+						typeof p.button === "number" ? p.button : 0,
+					);
 					break;
 				case "multipleclick":
 					app.onGhostMultipleClick?.(
@@ -1105,10 +1412,24 @@ export const setupMethods = {
 					break;
 				case "mousemove":
 					void trackPartTransition(app, p.clientX, p.clientY, p.rect, scopeId);
+					app.onGhostStroke?.(
+						p.clientX,
+						p.clientY,
+						p.rect,
+						scopeId,
+						p.device ?? "mouse",
+						true,
+					);
 					break;
 				case "stroke":
 					void trackPartTransition(app, p.clientX, p.clientY, p.rect, scopeId);
-					app.onGhostStroke?.(p.clientX, p.clientY, p.rect, scopeId);
+					app.onGhostStroke?.(
+						p.clientX,
+						p.clientY,
+						p.rect,
+						scopeId,
+						p.device ?? "mouse",
+					);
 					break;
 				case "mousedown":
 					app.onGhostMouseDown?.(
@@ -1120,16 +1441,19 @@ export const setupMethods = {
 						scopeId,
 					);
 					break;
-				case "mouseup":
-					app.onGhostMouseUp?.(
+				case "mouseup": {
+					const btn = (p.button ?? 0) as number;
+					const res = app.onGhostMouseUp?.(
 						p.clientX,
 						p.clientY,
 						p.rect,
-						(p.button ?? 0) as number,
+						btn,
 						p.device ?? "mouse",
 						scopeId,
 					);
+					trackMouseUpResult(`std:${scopeId}:${btn}`, res);
 					break;
+				}
 				case "mousedown-ex":
 					app.onGhostMouseEx?.(
 						"down",
@@ -1141,28 +1465,39 @@ export const setupMethods = {
 						scopeId,
 					);
 					break;
-				case "mouseup-ex":
-					app.onGhostMouseEx?.(
+				case "mouseup-ex": {
+					const btn = p.button ?? "middle";
+					const res = app.onGhostMouseEx?.(
 						"up",
 						p.clientX,
 						p.clientY,
 						p.rect,
-						p.button ?? "middle",
+						btn,
 						p.device ?? "mouse",
 						scopeId,
 					);
+					trackMouseUpResult(`ex:${scopeId}:${String(btn)}`, res);
 					break;
-				case "click-ex":
+				}
+				case "click-ex": {
+					const btn = p.button ?? "middle";
+					if (
+						!p.isDouble &&
+						(await consumeMouseUpSuppressed(`ex:${scopeId}:${String(btn)}`))
+					) {
+						break;
+					}
 					app.onGhostMouseClickEx?.(
 						p.clientX,
 						p.clientY,
 						p.rect,
-						p.button ?? "middle",
+						btn,
 						p.device ?? "mouse",
 						scopeId,
 						Boolean(p.isDouble),
 					);
 					break;
+				}
 				case "wheel":
 					app.onGhostWheel?.(
 						p.clientX,
@@ -1170,17 +1505,38 @@ export const setupMethods = {
 						p.rect,
 						p.delta ?? 0,
 						scopeId,
+						p.device ?? "mouse",
 					);
 					break;
 				case "dragstart":
-					app.onGhostDragStart?.(p.clientX, p.clientY, p.rect, scopeId);
+					app.onGhostDragStart?.(
+						p.clientX,
+						p.clientY,
+						p.rect,
+						scopeId,
+						typeof p.button === "number" ? p.button : 0,
+						p.device ?? "mouse",
+					);
 					break;
 				case "dragend":
-					app.onGhostDragEnd?.(p.clientX, p.clientY, p.rect, scopeId);
+					app.onGhostDragEnd?.(
+						p.clientX,
+						p.clientY,
+						p.rect,
+						scopeId,
+						typeof p.button === "number" ? p.button : 0,
+						p.device ?? "mouse",
+					);
 					break;
 				case "hover":
 					void trackPartTransition(app, p.clientX, p.clientY, p.rect, scopeId);
-					app.onGhostHover?.(p.clientX, p.clientY, p.rect, scopeId);
+					app.onGhostHover?.(
+						p.clientX,
+						p.clientY,
+						p.rect,
+						scopeId,
+						p.device ?? "mouse",
+					);
 					break;
 				case "mouseenter":
 					app.onGhostMouseEnter?.(
@@ -1189,6 +1545,7 @@ export const setupMethods = {
 						p.rect,
 						scopeId,
 						Boolean(p.isWindow ?? true),
+						p.device ?? "mouse",
 					);
 					break;
 				case "mouseleave":
@@ -1199,6 +1556,7 @@ export const setupMethods = {
 						p.rect,
 						scopeId,
 						Boolean(p.isWindow ?? true),
+						p.device ?? "mouse",
 					);
 					break;
 				case "gesture":
@@ -1211,6 +1569,8 @@ export const setupMethods = {
 						p.direction || "",
 						p.rect,
 						scopeId,
+						p.angle,
+						p.device ?? "mouse",
 					);
 					break;
 			}

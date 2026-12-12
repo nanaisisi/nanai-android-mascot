@@ -12,9 +12,17 @@ import { fromRustResponse } from "./shiori/shiori-protocol.js";
 
 export interface GhostShioriContext {
 	sendShioriEvent: (event: string, refs?: unknown[]) => Promise<unknown>;
+	sendBootNotifyEvents?: () => Promise<unknown>;
 	startSecondChangeTimer: () => void;
 	stopSecondChangeTimer: () => void;
 	_previousGhostName?: string;
+	_previousGhostInfo?: {
+		name: string;
+		sakuraName: string;
+		path: string;
+	};
+	_lastGhostChangingScript?: string;
+	currentShell?: string;
 	uptimeSeconds?: number;
 	_secondTimerId?: ReturnType<typeof setInterval> | null;
 	_secondSending?: boolean;
@@ -22,7 +30,10 @@ export interface GhostShioriContext {
 	app?: {
 		playSakuraScript?: (script: string) => void;
 		availablePlugins?: Array<{ name?: string }>;
-		sakuraPlayer?: { isPlaying?: boolean };
+		sakuraPlayer?: {
+			isPlaying?: boolean;
+			setShioriMarker?: (marker: string) => void;
+		};
 		[key: string]: unknown;
 	};
 	[key: string]: unknown;
@@ -47,6 +58,15 @@ export const ghostShioriMethods = {
 				`👻 [Init step 2] load_ghost completed, hiding loading banner`,
 			);
 
+			if (typeof this.sendBootNotifyEvents === "function") {
+				try {
+					await this.sendBootNotifyEvents();
+				} catch (e) {
+					frontendLog(`⚠️ sendBootNotifyEvents error: ${e}`, "warn");
+				}
+				if (!isCurrentLoad()) return;
+			}
+
 			try {
 				await requestHideLoadingBanner();
 			} catch (e) {
@@ -69,7 +89,8 @@ export const ghostShioriMethods = {
 					value?: string;
 					headers?: { value?: string };
 				} | null;
-				const prevGhost = this._previousGhostName || "";
+				const prevGhostInfo = this._previousGhostInfo;
+				const prevGhost = prevGhostInfo?.name || this._previousGhostName || "";
 				let bootRes: ShioriResponse = null;
 				const ghostKey = `ghost_first_boot_${ghost?.name || "default"}`;
 				let isFirstBoot = false;
@@ -79,11 +100,21 @@ export const ghostShioriMethods = {
 
 				if (prevGhost && prevGhost !== ghost?.name) {
 					frontendLog(`👻 [Init step 4a] sending OnGhostChanged`);
+					const prevSakuraName = prevGhostInfo?.sakuraName || prevGhost;
+					const prevChangingScript = this._lastGhostChangingScript || "";
+					const prevPath = prevGhostInfo?.path || "";
+					const nextShellName = this.currentShell || "master";
 					const res = await this.sendShioriEvent("OnGhostChanged", [
-						ghost?.name,
-						"manual",
+						prevSakuraName,
+						prevChangingScript,
 						prevGhost,
+						prevPath,
+						"",
+						"",
+						"",
+						nextShellName,
 					]);
+					this._lastGhostChangingScript = "";
 					bootRes = res as ShioriResponse;
 				} else if (isFirstBoot) {
 					frontendLog(`👻 [Init step 4a] sending OnFirstBoot (UKADOC Spec)`);
@@ -138,8 +169,17 @@ export const ghostShioriMethods = {
 						appInst.playSakuraScript(scriptText);
 					} else {
 						try {
-							const player = new SakuraScriptPlayer(scriptText, appInst);
-							player.play();
+							const bootMarker =
+								typeof (bootRes as { marker?: unknown })?.marker === "string"
+									? ((bootRes as { marker?: string }).marker ?? "")
+									: typeof (bootRes as { headers?: { marker?: unknown } })
+												?.headers?.marker === "string"
+										? ((bootRes as { headers?: { marker?: string } }).headers
+												?.marker ?? "")
+										: "";
+							const player = new SakuraScriptPlayer("", appInst);
+							player.setShioriMarker(bootMarker);
+							player.play(scriptText);
 							appInst.sakuraPlayer = player;
 							frontendLog(
 								"✨ [GhostShiori] SakuraScriptPlayer fallback successfully played script",
@@ -267,6 +307,15 @@ export const ghostShioriMethods = {
 			const statusNum = parsed?.status ?? 0;
 			const statusText = parsed?.status ?? "unknown";
 			const valueText = typeof parsed?.value === "string" ? parsed.value : "";
+			if (statusNum === 200 || valueText.trim().length > 0) {
+				const markerText =
+					typeof parsed?.marker === "string"
+						? parsed.marker
+						: typeof parsed?.headers?.marker === "string"
+							? parsed.headers.marker
+							: "";
+				this.app?.sakuraPlayer?.setShioriMarker?.(markerText);
+			}
 			if (statusNum >= 400) {
 				recordScriptLog(
 					"error",
@@ -305,7 +354,7 @@ export const ghostShioriMethods = {
 			const ghostName = this.currentGhost?.name || undefined;
 			const request = [
 				"GET SHIORI/3.0",
-				"Sender: Nanai",
+				"Sender: NAM",
 				"Charset: UTF-8",
 				`ID: ${resource}`,
 				"",

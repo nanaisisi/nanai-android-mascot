@@ -9,5 +9,6 @@ export interface AppSettings {
 	ghostSize: string;
 	debugLevel: string;
 	autoSwitchBalloonWithGhost: boolean;
+	experimentalFlags?: Record<string, "default" | "enabled" | "disabled">;
 	[key: string]: unknown;
 }

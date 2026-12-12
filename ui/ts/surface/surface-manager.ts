@@ -13,6 +13,11 @@ import {
 	seedDressupDefaults,
 } from "./bind-menu.js";
 import {
+	type SerikoAnimationRecord,
+	SerikoAnimator,
+	type SerikoFrameCallback,
+} from "./seriko-animator.js";
+import {
 	collisionRecord,
 	defaultSurfaceIdFallback,
 	getAlignmentToDesktop,
@@ -755,6 +760,7 @@ export class SurfaceManager {
 		number,
 		{ version: number; ids: number[] }
 	>;
+	private animator = new SerikoAnimator();
 
 	constructor(app: unknown = null) {
 		this.app = app;
@@ -1211,7 +1217,6 @@ export class SurfaceManager {
 		scopeId = 0,
 		frameLayers: SurfaceLayerInput[] | null = null,
 	): Promise<string> {
-		if (!baseImgSrc) return baseImgSrc || "";
 		const sid = String(surfaceId);
 		const numericSid = Number(surfaceId);
 
@@ -1242,8 +1247,9 @@ export class SurfaceManager {
 			: elementList
 					.filter(
 						(el) =>
+							!baseImgSrc ||
 							String(el.type ?? el.method ?? "overlay").toLowerCase() !==
-							"base",
+								"base",
 					)
 					.map((el) => ({
 						file: el.file,
@@ -1274,26 +1280,30 @@ export class SurfaceManager {
 
 		try {
 			const [baseImg, ...layerImgs] = await Promise.all([
-				loadLayerImage(baseImgSrc),
+				baseImgSrc ? loadLayerImage(baseImgSrc) : Promise.resolve(null),
 				...allLayers.map((layer) =>
 					resolveImagePath(layer.file).then((resolved) =>
 						resolved ? loadLayerImage(resolved) : null,
 					),
 				),
 			]);
-			if (!baseImg) return baseImgSrc;
+			const firstLayerImg = layerImgs.find(Boolean) ?? null;
+			const sizeRefImg = baseImg || firstLayerImg;
+			if (!sizeRefImg) return baseImgSrc || "";
 
 			const width =
-				baseImg.naturalWidth || baseImg.width || this.baseWidth || 200;
+				sizeRefImg.naturalWidth || sizeRefImg.width || this.baseWidth || 200;
 			const height =
-				baseImg.naturalHeight || baseImg.height || this.baseHeight || 400;
+				sizeRefImg.naturalHeight || sizeRefImg.height || this.baseHeight || 400;
 			const canvas = document.createElement("canvas");
 			canvas.width = width;
 			canvas.height = height;
 			const ctx = canvas.getContext("2d");
-			if (!ctx) return baseImgSrc;
+			if (!ctx) return baseImgSrc || "";
 
-			ctx.drawImage(baseImg, 0, 0);
+			if (baseImg) {
+				ctx.drawImage(baseImg, 0, 0);
+			}
 			for (let i = 0; i < allLayers.length; i++) {
 				const img = layerImgs[i];
 				if (img) {
@@ -1303,7 +1313,7 @@ export class SurfaceManager {
 			return canvas.toDataURL("image/png");
 		} catch (err) {
 			console.warn("⚠️ [SurfaceManager] composeSurfaceElements エラー:", err);
-			return baseImgSrc;
+			return baseImgSrc || "";
 		}
 	}
 
@@ -1328,7 +1338,12 @@ export class SurfaceManager {
 		this.planCache.clear();
 		this.baseCanvasCache.clear();
 
-		const app = this.app as AppSurfaceHost | null | undefined;
+		const app = this.app as
+			| (AppSurfaceHost & {
+					syncMenuState?: () => Promise<void> | void;
+			  })
+			| null
+			| undefined;
 		if (app?.ghostController?.updateSurface) {
 			await app.ghostController.updateSurface(
 				this.currentSurfaceIdFor(scopeId),
@@ -1345,6 +1360,7 @@ export class SurfaceManager {
 				])
 				.catch(() => {});
 		}
+		await app?.syncMenuState?.();
 	}
 
 	setScale(scaleX: number, scaleY: number = scaleX, scopeId = 0): void {
@@ -1367,21 +1383,40 @@ export class SurfaceManager {
 		return this.baseMoveOffsets.get(scopeId) ?? { x: 0, y: 0 };
 	}
 
-	stopAnimations(_scopeId = 0): void {}
+	setAnimationFrameCallback(cb: SerikoFrameCallback | null): void {
+		this.animator.setFrameCallback(cb);
+	}
 
-	startAnimations(_surfaceId: number | string, _scopeId = 0): void {}
+	stopAnimations(scopeId = 0): void {
+		this.animator.stopScope(scopeId);
+	}
+
+	startAnimations(surfaceId: number | string, scopeId = 0): void {
+		const sid = String(surfaceId);
+		const rawAnims = this.animations[sid];
+		const list: SerikoAnimationRecord[] = Array.isArray(rawAnims)
+			? (rawAnims as SerikoAnimationRecord[])
+			: rawAnims && typeof rawAnims === "object"
+				? (Object.values(rawAnims) as SerikoAnimationRecord[])
+				: [];
+		this.animator.startScope(surfaceId, scopeId, list);
+	}
 
 	playAnimationById(
-		_animId: number | string,
-		_scopeId = 0,
+		animId: number | string,
+		scopeId = 0,
 		_waitForComplete = false,
-	): void {}
+	): void {
+		this.animator.playById(animId, scopeId);
+	}
 
 	pauseAnimationById(_animId: number | string, _scopeId = 0): void {}
 
 	resumeAnimationById(_animId: number | string, _scopeId = 0): void {}
 
-	stopAnimationById(_animId: number | string, _scopeId = 0): void {}
+	stopAnimationById(animId: number | string, scopeId = 0): void {
+		this.animator.stopById(animId, scopeId);
+	}
 
 	setAnimationOffset(
 		_animId: number | string,

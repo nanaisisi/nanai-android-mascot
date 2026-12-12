@@ -11,6 +11,7 @@ import {
 	isTauriAvailable,
 	startDraggingWindow,
 } from "../../core/tauri-helper.js";
+import { setWindowHitLock } from "../../surface/interaction/window-hit-sync.js";
 import { updateBalloonWindowScale } from "./scale.js";
 
 const boundGestureBoxes = new WeakSet<object>();
@@ -222,15 +223,29 @@ export function setupWindowGestures(
 		});
 	}
 
+	const MOUSE_DRAG_THRESHOLD_PX = 4;
+	const TOUCH_DRAG_THRESHOLD_PX = 6;
+	let hasMouseDragged = false;
+	let mouseDownX = 0;
+	let mouseDownY = 0;
+	let suppressClickUntil = 0;
+	let lastTouchEmitClickAt = 0;
+
 	function finishMouseDrag() {
 		const wasDragging = isDragging;
+		const didMove = hasMouseDragged;
 		isDragging = false;
+		hasMouseDragged = false;
+		void setWindowHitLock(false);
 		dragStartBalloonPos = null;
 		lastRenderedOffset = null;
 		stopCoordLoop();
 		activeDragCleanup?.();
 		activeDragCleanup = null;
 		hideCoordPopup();
+		if (didMove) {
+			suppressClickUntil = Date.now() + 250;
+		}
 		if (wasDragging && isTauriAvailable()) {
 			void invoke("save_balloon_offset_from_position", { scopeId });
 		}
@@ -238,8 +253,19 @@ export function setupWindowGestures(
 
 	// バルーン本体のクリックでスキップまたは改ページ通知
 	balloonBox.addEventListener("click", (e?: MouseEvent) => {
+		const now = Date.now();
+		if (now < suppressClickUntil) return;
+		if (now - lastTouchEmitClickAt < 400) return;
 		if (isInteractiveBalloonTarget(e?.target)) return;
+		if (balloonBox.querySelector?.(".balloon-inputbox-form")) return;
 		void emit("balloon-clicked", { scopeId });
+	});
+
+	// バルーン本体のダブルクリックで即座に閉じる
+	balloonBox.addEventListener("dblclick", (e?: MouseEvent) => {
+		if (isInteractiveBalloonTarget(e?.target)) return;
+		if (balloonBox.querySelector?.(".balloon-inputbox-form")) return;
+		void emit("balloon-close-requested", { scopeId, reason: "dblclick" });
 	});
 
 	// バルーン右クリックで WebView2 デフォルトメニューを阻止しバルーンコンテキストメニューを表示
@@ -285,18 +311,30 @@ export function setupWindowGestures(
 		);
 	}
 
-	// ドラッグ移動 (Tauri v2 startDragging)
+	// ドラッグ移動 (Tauri v2 startDragging は移動閾値超過時のみ開始し、クリックで閉じる操作を阻害しない)
 	balloonBox.addEventListener("mousedown", (e?: MouseEvent) => {
 		if (isInteractiveBalloonTarget(e?.target)) return;
 		if (e && e.button === 0 && !getIsBalloonDontMove()) {
 			isDragging = true;
+			hasMouseDragged = false;
+			void setWindowHitLock(true);
+			mouseDownX = e.clientX ?? 0;
+			mouseDownY = e.clientY ?? 0;
 			dragStartBalloonPos = null;
 			lastRenderedOffset = null;
-			void startDraggingWindow();
 			void updateCoordPopup();
 			scheduleCoordUpdate();
-			const onMove = () => {
-				if (isDragging) scheduleCoordUpdate();
+			const onMove = (moveEv?: MouseEvent) => {
+				if (!isDragging) return;
+				if (!hasMouseDragged && moveEv) {
+					const dx = (moveEv.clientX ?? mouseDownX) - mouseDownX;
+					const dy = (moveEv.clientY ?? mouseDownY) - mouseDownY;
+					if (Math.hypot(dx, dy) >= MOUSE_DRAG_THRESHOLD_PX) {
+						hasMouseDragged = true;
+						void startDraggingWindow();
+					}
+				}
+				scheduleCoordUpdate();
 			};
 			const winTarget =
 				typeof window !== "undefined" &&
@@ -314,11 +352,11 @@ export function setupWindowGestures(
 			};
 			activeDragCleanup?.();
 			activeDragCleanup = () => {
-				winTarget?.removeEventListener?.("mousemove", onMove);
+				winTarget?.removeEventListener?.("mousemove", onMove as EventListener);
 				winTarget?.removeEventListener?.("mouseup", onUp);
 				winTarget?.removeEventListener?.("blur", onBlur);
 			};
-			winTarget?.addEventListener?.("mousemove", onMove);
+			winTarget?.addEventListener?.("mousemove", onMove as EventListener);
 			winTarget?.addEventListener?.("mouseup", onUp);
 			winTarget?.addEventListener?.("blur", onBlur);
 		}
@@ -342,6 +380,9 @@ export function setupWindowGestures(
 	let touchStartDistance = 0;
 	let lastTouchTapTime = 0;
 	let pinchInitialScale = 1;
+	let touchStartX = 0;
+	let touchStartY = 0;
+	let hasTouchMoved = false;
 
 	balloonBox.addEventListener(
 		"touchstart",
@@ -369,11 +410,14 @@ export function setupWindowGestures(
 					return;
 				}
 				lastTouchTapTime = now;
+				touchStartX = e.touches[0].clientX ?? 0;
+				touchStartY = e.touches[0].clientY ?? 0;
+				hasTouchMoved = false;
 				if (!getIsBalloonDontMove()) {
 					isTouchDragging = true;
+					void setWindowHitLock(true);
 					dragStartBalloonPos = null;
 					lastRenderedOffset = null;
-					void startDraggingWindow();
 					void updateCoordPopup();
 					scheduleCoordUpdate();
 				}
@@ -391,7 +435,14 @@ export function setupWindowGestures(
 	balloonBox.addEventListener(
 		"touchmove",
 		(e: TouchEvent) => {
-			if (e.touches.length === 2 && touchStartDistance > 0) {
+			if (e.touches.length === 1 && isTouchDragging && !hasTouchMoved) {
+				const dx = (e.touches[0].clientX ?? touchStartX) - touchStartX;
+				const dy = (e.touches[0].clientY ?? touchStartY) - touchStartY;
+				if (Math.hypot(dx, dy) >= TOUCH_DRAG_THRESHOLD_PX) {
+					hasTouchMoved = true;
+					void startDraggingWindow();
+				}
+			} else if (e.touches.length === 2 && touchStartDistance > 0) {
 				const dx = e.touches[0].clientX - e.touches[1].clientX;
 				const dy = e.touches[0].clientY - e.touches[1].clientY;
 				const currentDistance = Math.hypot(dx, dy);
@@ -427,9 +478,11 @@ export function setupWindowGestures(
 						userScale: finalScale,
 					});
 				}
+				const wasPinching = touchStartDistance > 0;
 				touchStartDistance = 0;
 				if (isTouchDragging) {
 					isTouchDragging = false;
+					void setWindowHitLock(false);
 					dragStartBalloonPos = null;
 					lastRenderedOffset = null;
 					stopCoordLoop();
@@ -438,6 +491,16 @@ export function setupWindowGestures(
 						void invoke("save_balloon_offset_from_position", { scopeId });
 					}
 				}
+				if (
+					!wasPinching &&
+					!hasTouchMoved &&
+					!isInteractiveBalloonTarget(e.target) &&
+					!balloonBox.querySelector?.(".balloon-inputbox-form")
+				) {
+					lastTouchEmitClickAt = Date.now();
+					void emit("balloon-clicked", { scopeId });
+				}
+				hasTouchMoved = false;
 			}
 		},
 		{ passive: true },
@@ -449,6 +512,7 @@ export function setupWindowGestures(
 			touchStartDistance = 0;
 			if (isTouchDragging) {
 				isTouchDragging = false;
+				void setWindowHitLock(false);
 				dragStartBalloonPos = null;
 				lastRenderedOffset = null;
 				stopCoordLoop();

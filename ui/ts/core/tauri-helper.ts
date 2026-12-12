@@ -249,6 +249,41 @@ export async function getOsInfo(): Promise<AppOsInfo> {
 	};
 }
 
+export interface AppVersionInfo {
+	appVersion: string;
+	tauriVersion: string | null;
+}
+
+export const FALLBACK_APP_VERSION = "0.2.2";
+
+/**
+ * アプリバージョン・Tauri バージョンを取得する（非 Tauri 環境ではフォールバック）
+ */
+export async function getAppVersionInfo(): Promise<AppVersionInfo> {
+	if (isTauriAvailable()) {
+		try {
+			const [appVersion, tauriVersion] = await Promise.all([
+				invoke<string>("plugin:app|version").catch(() => FALLBACK_APP_VERSION),
+				invoke<string>("plugin:app|tauri_version").catch(() => null),
+			]);
+			return {
+				appVersion:
+					typeof appVersion === "string" && appVersion
+						? appVersion
+						: FALLBACK_APP_VERSION,
+				tauriVersion:
+					typeof tauriVersion === "string" && tauriVersion
+						? tauriVersion
+						: null,
+			};
+		} catch (_err) {}
+	}
+	return {
+		appVersion: FALLBACK_APP_VERSION,
+		tauriVersion: null,
+	};
+}
+
 if (isTauriAvailable()) {
 	void getOsInfo().catch(() => {});
 }
@@ -778,6 +813,33 @@ if (
 	void import("@tauri-apps/plugin-log")
 		.then(({ attachConsole }) => attachConsole())
 		.catch(() => {});
+}
+
+export function extractShioriScriptText(res: unknown): string {
+	if (typeof res === "string") {
+		return res.trim();
+	}
+	if (!res || typeof res !== "object") {
+		return "";
+	}
+	const obj = res as {
+		status?: number;
+		value?: unknown;
+		script?: unknown;
+		headers?: { value?: unknown };
+	};
+	if (obj.status === 204) {
+		return "";
+	}
+	const raw =
+		typeof obj.value === "string"
+			? obj.value
+			: typeof obj.headers?.value === "string"
+				? obj.headers.value
+				: typeof obj.script === "string"
+					? obj.script
+					: "";
+	return raw.trim();
 }
 
 (globalThis as unknown as Record<string, unknown>).__NANAI_IPC_QUEUE_STATS__ =

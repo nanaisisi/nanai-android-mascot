@@ -39,10 +39,26 @@ export function applyPositionProperties(
 	const sstpYB = parseInt(props["sstpmessage.yb"], 10);
 	if (!Number.isNaN(sstpX))
 		root.style.setProperty("--balloon-sstpmessage-x", `${sstpX}px`);
-	if (!Number.isNaN(sstpY))
-		root.style.setProperty("--balloon-sstpmessage-y", `${sstpY}px`);
-	if (!Number.isNaN(sstpXR))
+	if (!Number.isNaN(sstpY)) {
+		if (sstpY < 0 && Number.isNaN(sstpYB)) {
+			root.style.setProperty("--balloon-sstpmessage-y", "auto");
+			root.style.setProperty(
+				"--balloon-sstpmessage-yb",
+				`${Math.abs(sstpY)}px`,
+			);
+		} else {
+			root.style.setProperty("--balloon-sstpmessage-y", `${sstpY}px`);
+			if (Number.isNaN(sstpYB)) {
+				root.style.setProperty("--balloon-sstpmessage-yb", "auto");
+			}
+		}
+	}
+	if (!Number.isNaN(sstpXR)) {
 		root.style.setProperty("--balloon-sstpmessage-xr", `${sstpXR}px`);
+		if (Number.isNaN(sstpX)) {
+			root.style.setProperty("--balloon-sstpmessage-x", "auto");
+		}
+	}
 	if (!Number.isNaN(sstpYB))
 		root.style.setProperty("--balloon-sstpmessage-yb", `${sstpYB}px`);
 

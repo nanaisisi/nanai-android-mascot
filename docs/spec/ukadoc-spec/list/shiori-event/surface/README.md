@@ -4,6 +4,7 @@
 
 | 項目                                            | 検索語               |  対応状況   |
 | :---------------------------------------------- | :------------------- | :---------: |
+| [OnMoveComplete](OnMoveComplete.md)             | OnMoveComplete       |  ❌ 未実装  |
 | [OnOtherSurfaceChange](OnOtherSurfaceChange.md) | OnOtherSurfaceChange |  ✅ 実装済  |
 | [OnSurfaceChange](OnSurfaceChange.md)           | OnSurfaceChange      |  ✅ 実装済  |
 | [OnSurfaceRestore](OnSurfaceRestore.md)         | OnSurfaceRestore     | ⚠️ 一部対応 |

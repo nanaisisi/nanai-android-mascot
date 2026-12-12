@@ -6,6 +6,8 @@ interface MockModalElement {
 	style: Record<string, string>;
 	innerHTML: string;
 	_listeners?: Record<string, (event?: unknown) => void>;
+	replaceChildren: () => void;
+	appendChild: () => void;
 	querySelectorAll: () => NodeListOf<Element>;
 	addEventListener: (type: string, cb: (event?: unknown) => void) => void;
 	click: () => void;
@@ -28,6 +30,8 @@ globalThis.document = {
 			elements[id] = {
 				style: {},
 				innerHTML: "<div>Mock Content</div>",
+				replaceChildren() {},
+				appendChild() {},
 				querySelectorAll: () => [] as unknown as NodeListOf<Element>,
 				addEventListener(type: string, cb: (event?: unknown) => void) {
 					this._listeners = this._listeners || {};

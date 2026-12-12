@@ -1,7 +1,7 @@
 import { BalloonThemeManager } from "../actions/balloon-theme.js";
 import { DictationManager } from "../actions/dictation.js";
 import { actionMethods } from "../app-actions.js";
-import { settingsMethods } from "../app-settings.js";
+import { flushProfileToBackendNow, settingsMethods } from "../app-settings.js";
 import { AppConfig, loadAppConfig } from "../config.js";
 import {
 	type AppGhostController,
@@ -13,6 +13,7 @@ import {
 } from "../events/app-bridge.js";
 import { InternalWindowManager } from "../internal-window-manager.js";
 import {
+	extractShioriScriptText,
 	invoke,
 	isOverlayWindow,
 	isTauriAvailable,
@@ -21,12 +22,17 @@ import {
 import { wasmBridge } from "../wasm-bridge.js";
 import { eventMethods } from "./app-events.js";
 import { updateMethods } from "./app-update.js";
-import { initUIEnvironment, scanBalloons, scanPlugins } from "./environment.js";
+import {
+	type CalendarSkinScanItem,
+	initUIEnvironment,
+	scanBalloons,
+	scanPlugins,
+} from "./environment.js";
 import type { AppSettings } from "./types.js";
 import { checkAppUpdate } from "./updater.js";
 
 export class NanaiAndroidMascotApp {
-	declare loadSettings: () => void;
+	declare loadSettings: () => Promise<void> | void;
 	declare setupEventListeners: () => Promise<void>;
 	declare setupGhostInteractions: (
 		targetEl?: HTMLElement | null,
@@ -67,12 +73,15 @@ export class NanaiAndroidMascotApp {
 		scopeId?: number,
 		clickType?: "single" | "double",
 		device?: string,
+		button?: number,
 	) => unknown;
 	declare onGhostStroke: (
 		x?: number,
 		y?: number,
 		rect?: unknown,
 		scopeId?: number,
+		device?: string,
+		silent?: boolean,
 	) => unknown;
 	declare onGhostMouseDown: (
 		x?: number,
@@ -96,26 +105,33 @@ export class NanaiAndroidMascotApp {
 		rect?: unknown,
 		delta?: number,
 		scopeId?: number,
+		device?: string,
 	) => unknown;
 	declare onGhostDragStart: (
 		x?: number,
 		y?: number,
 		rect?: unknown,
 		scopeId?: number,
+		button?: number,
+		device?: string,
 	) => unknown;
 	declare onGhostDragEnd: (
 		x?: number,
 		y?: number,
 		rect?: unknown,
 		scopeId?: number,
+		button?: number,
+		device?: string,
 	) => unknown;
 	declare onGhostHover: (
 		x?: number,
 		y?: number,
 		rect?: unknown,
 		scopeId?: number,
+		device?: string,
 	) => unknown;
 	declare handleMenuAction: (action: string, payload?: unknown) => unknown;
+	declare playSakuraScript: (script: string) => Promise<void> | void;
 	declare syncMenuGhosts: (
 		reqScope?: unknown,
 		options?: { resetSubmenu?: boolean },
@@ -136,11 +152,17 @@ export class NanaiAndroidMascotApp {
 	interactionManager: AppInteractionManager;
 	surfaceManager: AppSurfaceManager;
 	sakuraPlayer: AppSakuraPlayer;
+	sakuraCommandHandler: unknown;
 	modalManager: AppModalManager | null;
 	modalDialogController: unknown;
 	elements: Record<string, HTMLElement | null>;
 	availableBalloons?: unknown[];
 	availablePlugins?: unknown[];
+	calendarSkins?: string[];
+	calendarSkinPaths?: string[];
+	calendarSkinInfoMap?: Record<string, CalendarSkinScanItem>;
+	calendarPlugins?: string[];
+	calendarPluginPaths?: string[];
 	balloonUserScale?: number;
 	balloonDpiScale?: number;
 	balloonDontMove?: boolean;
@@ -149,6 +171,7 @@ export class NanaiAndroidMascotApp {
 	balloonThemeManager: BalloonThemeManager;
 	internalWindowManager: InternalWindowManager;
 	_isExiting?: boolean;
+	_forceExitFn?: (() => Promise<void>) | null;
 	_isBooted?: boolean;
 
 	constructor() {
@@ -183,7 +206,9 @@ export class NanaiAndroidMascotApp {
 			? factories.createInteractionManager(this)
 			: {};
 		this.surfaceManager = factories ? factories.createSurfaceManager() : {};
-		this.sakuraPlayer = factories ? factories.createSakuraPlayer() : {};
+		this.sakuraPlayer = factories ? factories.createSakuraPlayer(this) : {};
+		this.sakuraCommandHandler =
+			factories?.createSakuraCommandHandler?.(this.sakuraPlayer) ?? null;
 		this.internalWindowManager = new InternalWindowManager();
 		this.modalManager = null;
 		this.modalDialogController =
@@ -235,7 +260,7 @@ export class NanaiAndroidMascotApp {
 		const factories = getAppFactories();
 		this.modalManager = factories ? factories.createModalManager(this) : null;
 		try {
-			this.loadSettings?.();
+			await this.loadSettings?.();
 		} catch (_e) {}
 
 		if (typeof this.setupEventListeners === "function") {
@@ -276,7 +301,7 @@ export class NanaiAndroidMascotApp {
 		if (isTauriAvailable()) {
 			void listen("overlay-sync-ghost", async () => {
 				try {
-					this.loadSettings?.();
+					await this.loadSettings?.();
 					this.applySettings?.();
 					if (isOverlayWindow() && this.elements?.ghostDisplay) {
 						const fitW = Math.round(
@@ -341,15 +366,48 @@ export class NanaiAndroidMascotApp {
 		initUIEnvironment(this);
 	}
 
-	async closeApp() {
-		if (this._isExiting) return;
+	async closeApp(
+		reason: "user" | "system" | "menu" = "user",
+		timeoutMs = 10000,
+		options?: { closeAll?: boolean },
+	) {
+		if (this._isExiting) {
+			if (this._forceExitFn) {
+				await this._forceExitFn();
+			}
+			return;
+		}
 		this._isExiting = true;
+		this.ghostController?.stopSecondChangeTimer?.();
+
+		const clampedTimeoutMs = Math.min(30000, Math.max(5000, timeoutMs));
+		let exited = false;
+		let forceExitTimer: ReturnType<typeof setTimeout> | null = null;
 
 		const exit = async () => {
+			if (exited) return;
+			exited = true;
+			if (forceExitTimer !== null) {
+				clearTimeout(forceExitTimer);
+				forceExitTimer = null;
+			}
+			this._forceExitFn = null;
 			this.ghostController?.stopSecondChangeTimer?.();
+			(this.sakuraPlayer as { stop?: () => void } | null | undefined)?.stop?.();
+			try {
+				await (
+					this.ghostController as
+						| { sendDestroy?: () => Promise<unknown> }
+						| undefined
+				)?.sendDestroy?.();
+			} catch (_e) {}
+			await flushProfileToBackendNow(this);
 			if (isTauriAvailable()) {
 				try {
 					await invoke("hide_menu_window");
+				} catch (_e) {}
+				try {
+					await invoke("hide_inputbox_window");
 				} catch (_e) {}
 				try {
 					await invoke("unload_current_ghost");
@@ -367,23 +425,61 @@ export class NanaiAndroidMascotApp {
 			globalThis.window?.close();
 		};
 
-		const forceExitTimer = setTimeout(exit, 2000);
+		this._forceExitFn = exit;
+		forceExitTimer = setTimeout(() => {
+			void exit();
+		}, clampedTimeoutMs);
+
+		const sendCloseEvent = async (eventId: "OnClose" | "OnCloseAll") => {
+			if (exited) return undefined;
+			return await Promise.race([
+				this.ghostController?.sendShioriEvent?.(eventId, [reason]),
+				new Promise<undefined>((resolve) =>
+					setTimeout(() => resolve(undefined), clampedTimeoutMs),
+				),
+			]);
+		};
 
 		try {
 			this.hideMenu?.();
 			this.modalManager?.hide?.();
-			try {
-				await Promise.race([
-					this.ghostController?.sendShioriEvent?.("OnClose"),
-					new Promise((resolve) => setTimeout(resolve, 1000)),
-				]);
-			} catch (_e) {}
-			clearTimeout(forceExitTimer);
-			const exitDelay = this.sakuraPlayer?.isPlaying ? 1000 : 200;
-			setTimeout(exit, exitDelay);
+			let closeScript = "";
+			if (options?.closeAll) {
+				try {
+					closeScript = extractShioriScriptText(
+						await sendCloseEvent("OnCloseAll"),
+					);
+				} catch (_e) {}
+			}
+			if (!exited && !closeScript) {
+				try {
+					closeScript = extractShioriScriptText(
+						await sendCloseEvent("OnClose"),
+					);
+				} catch (_e) {}
+			}
+
+			if (
+				!exited &&
+				closeScript.trim().length > 0 &&
+				typeof this.playSakuraScript === "function"
+			) {
+				try {
+					await Promise.race([
+						Promise.resolve(this.playSakuraScript(closeScript)),
+						new Promise<void>((resolve) =>
+							setTimeout(resolve, clampedTimeoutMs),
+						),
+					]);
+				} catch (_e) {}
+			}
+
+			while (!exited && this.sakuraPlayer?.isPlaying) {
+				await new Promise((resolve) => setTimeout(resolve, 50));
+			}
+			await exit();
 		} catch (_err) {
-			clearTimeout(forceExitTimer);
-			exit();
+			await exit();
 		}
 	}
 }

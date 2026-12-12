@@ -1,0 +1,12 @@
+[package]
+name = "nam-mcp-bridge"
+version = "0.1.0"
+edition = "2021"
+description = "stdio-to-TCP bridge for Nanai Android Mascot MCP server"
+
+# ルートワークスペースから独立してビルド
+[workspace]
+
+[profile.release]
+opt-level = "s"
+strip = true

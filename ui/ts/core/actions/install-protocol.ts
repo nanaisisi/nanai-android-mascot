@@ -27,6 +27,8 @@ export const INSTALL_IDENTIFIERS = Object.freeze([
 	"shell with balloon",
 	"package",
 	"language",
+	"calendar skin",
+	"calendar plugin",
 	"calendar.skin",
 	"calendar.plugin",
 	"profile",

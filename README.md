@@ -20,7 +20,7 @@
 > **ご意見・ご指摘の募集（特に著作権・ライセンス回り、管理体制について）**:  
 > 著作権表記・ライセンス遵守・権利関係（本体ライセンス、組み込み SHIORI・各種仕様リファレンス・サードパーティ依存のクレジットや同梱方法）や、プロジェクト・リポジトリ・ドキュメント等の **管理体制** についてのご意見・ご指摘を投げていただけると楽しく読めるので大歓迎です。ただし、個人開発のため **内容を確認できるか・対応できるかはお約束できません**（見れるか／対応できるかすら分からないスタンスで気楽に [GitHub Issues](https://github.com/nanaisisi/nanai-android-mascot/issues) や [Discussions](https://github.com/nanaisisi/nanai-android-mascot/discussions) へ投げていただければ幸いです）。
 
-## 🌟 主な特徴(目標と現実)
+## 🌟 主な特徴(目標と現状)
 
 - 🤖 **AI 駆動開発** - GitHub Copilot / Antigravity との緊密な協調による設計・実装
 - 📱 **クロスプラットフォーム** - Android OS向け互換ベースウェアとして、Windows デスクトップ検証（Windows First）から段階的に Android 環境へ適応

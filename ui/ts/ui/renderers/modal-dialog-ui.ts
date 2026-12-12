@@ -13,6 +13,7 @@ export interface BoxOptions {
 	limit: number;
 	noClose: boolean;
 	noClear: boolean;
+	isPassword?: boolean;
 	references: string[];
 }
 
@@ -66,7 +67,11 @@ export interface ModalDialogControllerContext extends ModalDialogContext {
 		currentScope?: number,
 		notifyCancel?: boolean,
 	) => void;
-	closeTextAreaBox: (id?: string, currentScope?: number) => void;
+	closeTextAreaBox: (
+		id?: string,
+		currentScope?: number,
+		notifyCancel?: boolean,
+	) => void;
 	closeTeachBox: (notifyCancel?: boolean) => void;
 	closeCommunicateBox: (notifyCancel?: boolean) => void;
 }

@@ -1,3 +1,8 @@
+import {
+	type CalendarPluginScanItem,
+	type CalendarSkinScanItem,
+	scanCalendarAssets,
+} from "../actions/ghost-install-action.js";
 import { actionMethods } from "../app-actions.js";
 import {
 	getProfileState,
@@ -11,6 +16,9 @@ import {
 	isTauriAvailable,
 } from "../tauri-helper.js";
 
+export type { CalendarPluginScanItem, CalendarSkinScanItem };
+export { scanCalendarAssets };
+
 export async function scanBalloons(appContext: {
 	scanBalloons?: () => Promise<unknown[]>;
 }): Promise<unknown[]> {
@@ -23,8 +31,14 @@ export async function scanBalloons(appContext: {
 
 export async function scanPlugins(appContext: {
 	availablePlugins?: unknown[];
+	calendarSkins?: string[];
+	calendarSkinPaths?: string[];
+	calendarSkinInfoMap?: Record<string, CalendarSkinScanItem>;
+	calendarPlugins?: string[];
+	calendarPluginPaths?: string[];
 }): Promise<void> {
 	if (!isTauriAvailable()) return;
+	await scanCalendarAssets(appContext);
 	try {
 		const plugins = await invoke<string[]>("scan_plugins");
 		if (Array.isArray(plugins) && plugins.length > 0) {

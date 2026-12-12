@@ -4,18 +4,18 @@
 
 | 規格 (ukadoc-spec / ukadoc-ssp 層 + 1階層) | ✅ 実装済 | ⚠️ 一部対応 | ❌ 未実装 | ❓ 未確認 | 合計 |
 | :--- | --------: | ----------: | --------: | --------: | ---: |
-| ukadoc-spec/descript                 |       382 |         179 |        52 |         0 |  613 |
+| ukadoc-spec/descript                 |       386 |         178 |        53 |         0 |  617 |
 | ukadoc-spec/dev                      |        18 |          18 |        14 |         0 |   50 |
-| ukadoc-spec/list                     |       483 |         581 |       202 |         1 | 1267 |
+| ukadoc-spec/list                     |       485 |         580 |       212 |         1 | 1278 |
 | ukadoc-spec/manual                   |        69 |          17 |         0 |         0 |   86 |
 | ukadoc-spec/memo                     |         8 |           1 |         1 |         0 |   10 |
-| ukadoc-spec/spec                     |        31 |          35 |        56 |         0 |  122 |
+| ukadoc-spec/spec                     |        34 |          32 |        56 |         0 |  122 |
 | ukadoc-ssp/about                     |         3 |           0 |         2 |         0 |    5 |
-| ukadoc-ssp/config                    |        62 |           9 |        19 |         0 |   90 |
+| ukadoc-ssp/config                    |        62 |          13 |        15 |         0 |   90 |
 | ukadoc-ssp/dev                       |        34 |           0 |        33 |         0 |   67 |
 | ukadoc-ssp/functions                 |        10 |           5 |       124 |         0 |  139 |
 | ukadoc-ssp/howto                     |         7 |          28 |        31 |         0 |   66 |
-| **合計** |      1107 |         873 |       534 |         1 | 2515 |
+| **合計** |      1116 |         872 |       541 |         1 | 2530 |
 
 ## 注意
 

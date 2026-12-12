@@ -9,8 +9,18 @@ import {
 	subscribeScriptLogs,
 } from "../../core/diagnostics/script-log.js";
 import {
+	countModifiedExperiments,
+	EXPERIMENT_CATEGORY_LABELS,
+	EXPERIMENT_FLAGS,
+	type ExperimentFlagState,
+	filterExperimentFlags,
+	normalizeExperimentalFlags,
+} from "../../core/experiments.js";
+import {
 	confirmAppDialog,
 	copyTextToClipboard,
+	getAppVersionInfo,
+	getOsInfo,
 	invoke,
 	isAndroidMobile,
 	isTauriAvailable,
@@ -94,6 +104,13 @@ export class ModalSettingsHandlers {
 			devTabBtn.style.display = isDevMode ? "inline-block" : "none";
 		}
 
+		const settingsVersionEl = document.getElementById("settings-app-version");
+		if (settingsVersionEl) {
+			void getAppVersionInfo().then((info) => {
+				settingsVersionEl.textContent = `v${info.appVersion}`;
+			});
+		}
+
 		// フォームエレメント取得ヘルパー
 		const getCheck = (id: string) =>
 			document.getElementById(id) as HTMLInputElement | null;
@@ -145,7 +162,7 @@ export class ModalSettingsHandlers {
 				}
 			})();
 		}
-		// 統合オーバーレイ設定チェックボックス (テンプレートに無ければ動的挿入)
+		// 統合オーバーレイ設定・バックグラウンド音声チェックボックス (テンプレートに無ければ動的挿入)
 		if (
 			!document.getElementById("android-overlay-unified") &&
 			typeof document.createElement === "function"
@@ -160,7 +177,22 @@ export class ModalSettingsHandlers {
 				devLabel.parentElement.insertBefore(label, devLabel);
 			}
 		}
+		if (
+			!document.getElementById("android-allow-background-audio") &&
+			typeof document.createElement === "function"
+		) {
+			const devLabel = document
+				.getElementById("developer-mode-enabled")
+				?.closest("label");
+			if (devLabel?.parentElement) {
+				const bgAudioLabel = document.createElement("label");
+				bgAudioLabel.innerHTML =
+					'<input type="checkbox" id="android-allow-background-audio" checked /> Androidバックグラウンド/オーバーレイ中の音声再生を許可';
+				devLabel.parentElement.insertBefore(bgAudioLabel, devLabel);
+			}
+		}
 		const androidOverlayUnified = getCheck("android-overlay-unified");
+		const allowBackgroundAudio = getCheck("android-allow-background-audio");
 		const developerModeEnabled = getCheck("developer-mode-enabled");
 		const userName = getText("user-name");
 		const userNickname = getText("user-nickname");
@@ -186,6 +218,160 @@ export class ModalSettingsHandlers {
 		const cacheHashCalculation = getCheck("cache-hash-calculation");
 		const narCustomDirPath = getText("nar-custom-dir-path");
 
+		// Experiments / Flags タブ状態・描画
+		let draftExperimentalFlags: Record<string, ExperimentFlagState> =
+			normalizeExperimentalFlags(s.experimentalFlags);
+		const expSearchInput = document.getElementById(
+			"experiments-search-input",
+		) as HTMLInputElement | null;
+		const expCategorySelect = document.getElementById(
+			"experiments-category-filter",
+		) as HTMLSelectElement | null;
+		const expResetAllBtn = document.getElementById(
+			"experiments-reset-all-btn",
+		) as HTMLButtonElement | null;
+		const expCountBadge = document.getElementById("experiments-count-badge");
+		const expFlagsList = document.getElementById("experiments-flags-list");
+
+		const updateExperimentsCountBadge = (shownCount: number) => {
+			if (!expCountBadge) return;
+			const modifiedCount = countModifiedExperiments(draftExperimentalFlags);
+			expCountBadge.textContent = `${shownCount} / ${EXPERIMENT_FLAGS.length} 件表示（変更: ${modifiedCount} 件）`;
+		};
+
+		const renderExperimentsList = () => {
+			if (!expFlagsList || typeof document.createElement !== "function") {
+				return;
+			}
+			const query = expSearchInput?.value ?? "";
+			const category = expCategorySelect?.value || "all";
+			const filtered = filterExperimentFlags(query, category);
+			updateExperimentsCountBadge(filtered.length);
+			expFlagsList.replaceChildren();
+
+			if (filtered.length === 0) {
+				const emptyEl = document.createElement("div");
+				emptyEl.className = "experiments-empty";
+				emptyEl.textContent = "条件に一致する実験的フラグはありません";
+				expFlagsList.appendChild(emptyEl);
+				return;
+			}
+
+			for (const flag of filtered) {
+				const currentState: ExperimentFlagState =
+					draftExperimentalFlags[flag.id] ?? "default";
+				const isModified = currentState !== "default";
+
+				const row = document.createElement("div");
+				row.className = `experiment-flag-item${isModified ? " is-modified" : ""}`;
+
+				const info = document.createElement("div");
+				info.className = "experiment-flag-info";
+
+				const header = document.createElement("div");
+				header.className = "experiment-flag-header";
+
+				const titleEl = document.createElement("span");
+				titleEl.className = "experiment-flag-title";
+				titleEl.textContent = flag.title;
+				header.appendChild(titleEl);
+
+				const idEl = document.createElement("code");
+				idEl.className = "experiment-flag-id";
+				idEl.textContent = `#${flag.id}`;
+				header.appendChild(idEl);
+
+				const catBadge = document.createElement("span");
+				catBadge.className = "experiment-flag-badge";
+				catBadge.textContent = EXPERIMENT_CATEGORY_LABELS[flag.category];
+				header.appendChild(catBadge);
+
+				if (flag.requiresRestart) {
+					const restartBadge = document.createElement("span");
+					restartBadge.className = "experiment-flag-badge is-warn";
+					restartBadge.textContent = "要再起動";
+					header.appendChild(restartBadge);
+				}
+
+				const modBadge = document.createElement("span");
+				modBadge.className = "experiment-flag-badge is-modified";
+				modBadge.textContent = "変更済";
+				modBadge.hidden = !isModified;
+				header.appendChild(modBadge);
+
+				const descEl = document.createElement("p");
+				descEl.className = "experiment-flag-desc";
+				descEl.textContent = flag.description;
+
+				info.appendChild(header);
+				info.appendChild(descEl);
+
+				const select = document.createElement("select");
+				select.className = "experiment-flag-select";
+				select.dataset.experimentFlag = flag.id;
+
+				const optDefault = document.createElement("option");
+				optDefault.value = "default";
+				optDefault.textContent = `既定 (${flag.defaultEnabled ? "有効" : "無効"})`;
+				const optEnabled = document.createElement("option");
+				optEnabled.value = "enabled";
+				optEnabled.textContent = "有効 (Enabled)";
+				const optDisabled = document.createElement("option");
+				optDisabled.value = "disabled";
+				optDisabled.textContent = "無効 (Disabled)";
+
+				select.appendChild(optDefault);
+				select.appendChild(optEnabled);
+				select.appendChild(optDisabled);
+				select.value = currentState;
+
+				select.addEventListener("change", () => {
+					const nextVal = select.value as ExperimentFlagState;
+					if (nextVal === "enabled" || nextVal === "disabled") {
+						draftExperimentalFlags[flag.id] = nextVal;
+					} else {
+						delete draftExperimentalFlags[flag.id];
+					}
+					const nextModified = nextVal === "enabled" || nextVal === "disabled";
+					row.classList.toggle("is-modified", nextModified);
+					modBadge.hidden = !nextModified;
+
+					if (
+						flag.settingKey === "androidOverlayUnified" &&
+						androidOverlayUnified
+					) {
+						androidOverlayUnified.checked =
+							nextVal === "default"
+								? flag.defaultEnabled
+								: nextVal === "enabled";
+					} else if (
+						flag.settingKey === "includeBetaOnAutoupdate" &&
+						includeBetaOnAutoupdate
+					) {
+						includeBetaOnAutoupdate.checked =
+							nextVal === "default"
+								? flag.defaultEnabled
+								: nextVal === "enabled";
+					}
+					updateExperimentsCountBadge(filtered.length);
+				});
+
+				row.appendChild(info);
+				row.appendChild(select);
+				expFlagsList.appendChild(row);
+			}
+		};
+
+		expSearchInput?.addEventListener("input", renderExperimentsList);
+		expCategorySelect?.addEventListener("change", renderExperimentsList);
+		expResetAllBtn?.addEventListener("click", () => {
+			draftExperimentalFlags = {};
+			if (androidOverlayUnified) androidOverlayUnified.checked = false;
+			if (includeBetaOnAutoupdate) includeBetaOnAutoupdate.checked = false;
+			renderExperimentsList();
+		});
+		renderExperimentsList();
+
 		// 初期設定値のフォームへのセット
 		if (this.app?.settings) {
 			const s = this.app.settings as Record<string, unknown>;
@@ -208,6 +394,9 @@ export class ModalSettingsHandlers {
 			if (androidOverlayUnified)
 				androidOverlayUnified.checked =
 					(s.androidOverlayUnified as boolean) ?? false;
+			if (allowBackgroundAudio)
+				allowBackgroundAudio.checked =
+					(s.allowBackgroundAudio as boolean) ?? true;
 			if (virusCheckEnabled)
 				virusCheckEnabled.checked = (s.virusCheckEnabled as boolean) ?? true;
 			if (developerModeEnabled) {
@@ -357,6 +546,23 @@ export class ModalSettingsHandlers {
 						typeof window.matchMedia === "function" &&
 						Boolean(window.matchMedia("(prefers-color-scheme: dark)").matches));
 
+				const normalizedExperimentalFlags = normalizeExperimentalFlags(
+					draftExperimentalFlags,
+				);
+				const resolvedAndroidOverlay =
+					normalizedExperimentalFlags["android-overlay-unified"] === "enabled"
+						? true
+						: normalizedExperimentalFlags["android-overlay-unified"] ===
+								"disabled"
+							? false
+							: (androidOverlayUnified?.checked ?? false);
+				const resolvedIncludeBeta =
+					normalizedExperimentalFlags["beta-update-channel"] === "enabled"
+						? true
+						: normalizedExperimentalFlags["beta-update-channel"] === "disabled"
+							? false
+							: (includeBetaOnAutoupdate?.checked ?? false);
+
 				this.app.settings = {
 					...this.app.settings,
 					autoUpdateCheck: autoUpdateCheck?.checked ?? true,
@@ -367,7 +573,8 @@ export class ModalSettingsHandlers {
 					registerHotkeys: registerHotkeys?.checked ?? false,
 					showStatusWindow: showStatusWindow?.checked ?? false,
 					virusCheckEnabled: virusCheckEnabled?.checked ?? true,
-					androidOverlayUnified: androidOverlayUnified?.checked ?? false,
+					androidOverlayUnified: resolvedAndroidOverlay,
+					allowBackgroundAudio: allowBackgroundAudio?.checked ?? true,
 					developerModeEnabled: developerModeEnabled?.checked ?? false,
 					// 開発/その他タブ本物互換項目
 					changeFmoName: changeFmoName?.checked ?? false,
@@ -382,7 +589,8 @@ export class ModalSettingsHandlers {
 					useVcsForUpdate: useVcsForUpdate?.checked ?? false,
 					notifyWarningError: notifyWarningError?.checked ?? true,
 					useExceptionHandler: useExceptionHandler?.checked ?? true,
-					includeBetaOnAutoupdate: includeBetaOnAutoupdate?.checked ?? false,
+					includeBetaOnAutoupdate: resolvedIncludeBeta,
+					experimentalFlags: normalizedExperimentalFlags,
 					makeUpdates2Dau: makeUpdates2Dau?.checked ?? true,
 					makeUpdatesTxt: makeUpdatesTxt?.checked ?? true,
 					alwaysUtf8Charset:
@@ -447,7 +655,12 @@ export class ModalSettingsHandlers {
 				if (typeof window !== "undefined" && window.dispatchEvent) {
 					window.dispatchEvent(
 						new CustomEvent("nam:android:overlay-unified-request", {
-							detail: { enabled: androidOverlayUnified?.checked ?? false },
+							detail: { enabled: resolvedAndroidOverlay },
+						}),
+					);
+					window.dispatchEvent(
+						new CustomEvent("nam:experiments-changed", {
+							detail: { flags: normalizedExperimentalFlags },
 						}),
 					);
 				}
@@ -471,6 +684,7 @@ export class ModalSettingsHandlers {
 						shellScale: "100",
 						balloonScale: "100",
 						debugLevel: "info",
+						experimentalFlags: {},
 					};
 					this.app.applySettings?.();
 				}
@@ -878,6 +1092,34 @@ export class ModalSettingsHandlers {
 	}
 
 	setupDebugListeners() {
+		const osInfoEl = document.getElementById("os-info");
+		const appVersionEl = document.getElementById("app-version");
+		const tauriVersionEl = document.getElementById("tauri-version");
+
+		if (osInfoEl) {
+			void getOsInfo().then((osInfo) => {
+				const parts = [
+					osInfo.osType || osInfo.platform,
+					osInfo.version,
+					osInfo.arch,
+				].filter(Boolean);
+				osInfoEl.textContent = parts.join(" ") || "unknown";
+			});
+		}
+
+		if (appVersionEl || tauriVersionEl) {
+			void getAppVersionInfo().then((verInfo) => {
+				if (appVersionEl) {
+					appVersionEl.textContent = `v${verInfo.appVersion}`;
+				}
+				if (tauriVersionEl) {
+					tauriVersionEl.textContent = verInfo.tauriVersion
+						? `v${verInfo.tauriVersion}`
+						: "WebView / Browser";
+				}
+			});
+		}
+
 		document.getElementById("clear-logs")?.addEventListener("click", () => {
 			const output = document.getElementById("log-output");
 			if (output)

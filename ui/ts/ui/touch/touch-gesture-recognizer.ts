@@ -91,6 +91,11 @@ export class TouchGestureRecognizer {
 	_lastTapTime: number;
 	_lastTapX: number;
 	_lastTapY: number;
+	_tapCount: number;
+	_twoFingerTapCount: number;
+	_lastTwoFingerTapTime: number;
+	_lastTwoFingerTapCenter: { x: number; y: number };
+	_twoFingerSpent: boolean;
 	_rafId: number | null;
 	_pendingMoveEvent: TouchEvent | TouchEventLike | null;
 	_boundTouchStart: EventListener;
@@ -151,10 +156,15 @@ export class TouchGestureRecognizer {
 		this._twoFingerMoved = false;
 		this._twoFingerCenter = { x: 0, y: 0 };
 
-		// ダブルタップ管理
+		// ダブル/マルチタップ管理
 		this._lastTapTime = 0;
 		this._lastTapX = 0;
 		this._lastTapY = 0;
+		this._tapCount = 0;
+		this._twoFingerTapCount = 0;
+		this._lastTwoFingerTapTime = 0;
+		this._lastTwoFingerTapCenter = { x: 0, y: 0 };
+		this._twoFingerSpent = false;
 
 		// RAFスロットル管理
 		this._rafId = null;
@@ -329,6 +339,11 @@ export class TouchGestureRecognizer {
 		this._vy = 0;
 		this._twoFingerStartTime = 0;
 		this._twoFingerMoved = false;
+		this._tapCount = 0;
+		this._lastTapTime = 0;
+		this._twoFingerTapCount = 0;
+		this._lastTwoFingerTapTime = 0;
+		this._twoFingerSpent = false;
 		this._activeTouches.clear();
 	}
 

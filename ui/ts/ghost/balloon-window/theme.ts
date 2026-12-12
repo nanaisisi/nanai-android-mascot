@@ -320,71 +320,104 @@ export async function loadBalloonSkinImages(
 		? await processChromaKey(bgImageRaw, pnaImage, undefined, chromaOptions)
 		: null;
 
-	// オプションアセット (balloonc, arrow0/1, sstp, online) のロード試行
-	const [ballooncRaw] = await Promise.all([
-		invoke("load_balloon_image", {
-			name: theme,
-			file: "balloonc0.png",
-		}).catch(() => null) as Promise<string | null>,
-		invoke("load_balloon_image", { name: theme, file: "arrow0.png" }).catch(
-			() => null,
-		),
-		invoke("load_balloon_image", { name: theme, file: "arrow1.png" }).catch(
-			() => null,
-		),
-		invoke("load_balloon_image", { name: theme, file: "sstp.png" }).catch(
-			() => null,
-		),
-		invoke("load_balloon_image", { name: theme, file: "sstp_new.png" }).catch(
-			() => null,
-		),
-		invoke("load_balloon_image", { name: theme, file: "sstp_newk.png" }).catch(
-			() => null,
-		),
-		invoke("load_balloon_image", {
-			name: theme,
-			file: "online0.png",
-		}).catch(() => null),
-		invoke("load_balloon_image", { name: theme, file: "markers.png" }).catch(
-			() => null,
-		),
-		invoke("load_balloon_image", { name: theme, file: "markerk.png" }).catch(
-			() => null,
-		),
-		invoke("load_balloon_image", { name: theme, file: "marker.png" }).catch(
-			() => null,
-		),
-	]);
+	// オプションアセット (balloonc0-c5, arrow0/1, sstp, online) のロード試行
+	const [balloonc0Raw, balloonc1Raw, balloonc2Raw, balloonc3Raw, balloonc5Raw] =
+		await Promise.all([
+			invoke("load_balloon_image", {
+				name: theme,
+				file: "balloonc0.png",
+			}).catch(() => null) as Promise<string | null>,
+			invoke("load_balloon_image", {
+				name: theme,
+				file: "balloonc1.png",
+			}).catch(() => null) as Promise<string | null>,
+			invoke("load_balloon_image", {
+				name: theme,
+				file: "balloonc2.png",
+			}).catch(() => null) as Promise<string | null>,
+			invoke("load_balloon_image", {
+				name: theme,
+				file: "balloonc3.png",
+			}).catch(() => null) as Promise<string | null>,
+			invoke("load_balloon_image", {
+				name: theme,
+				file: "balloonc5.png",
+			}).catch(() => null) as Promise<string | null>,
+			invoke("load_balloon_image", { name: theme, file: "arrow0.png" }).catch(
+				() => null,
+			),
+			invoke("load_balloon_image", { name: theme, file: "arrow1.png" }).catch(
+				() => null,
+			),
+			invoke("load_balloon_image", { name: theme, file: "sstp.png" }).catch(
+				() => null,
+			),
+			invoke("load_balloon_image", { name: theme, file: "sstp_new.png" }).catch(
+				() => null,
+			),
+			invoke("load_balloon_image", {
+				name: theme,
+				file: "sstp_newk.png",
+			}).catch(() => null),
+			invoke("load_balloon_image", {
+				name: theme,
+				file: "online0.png",
+			}).catch(() => null),
+			invoke("load_balloon_image", { name: theme, file: "markers.png" }).catch(
+				() => null,
+			),
+			invoke("load_balloon_image", { name: theme, file: "markerk.png" }).catch(
+				() => null,
+			),
+			invoke("load_balloon_image", { name: theme, file: "marker.png" }).catch(
+				() => null,
+			),
+		]);
 
-	if (ballooncRaw) {
-		const isBallooncSvg = ballooncRaw.startsWith("data:image/svg+xml");
-		let ballooncPna: string | null = null;
-		if (!isBallooncSvg) {
-			ballooncPna =
-				((await invoke("load_balloon_image", {
-					name: theme,
-					file: "balloonc0.pna",
-				}).catch(() => null)) as string | null) ??
-				((await invoke("load_balloon_image", {
+	const resolveBallooncImage = async (
+		raw: string | null,
+		index: number,
+	): Promise<string | null> => {
+		if (!raw) return null;
+		const isSvg = raw.startsWith("data:image/svg+xml");
+		let pna: string | null = null;
+		if (!isSvg) {
+			pna = (await invoke("load_balloon_image", {
+				name: theme,
+				file: `balloonc${index}.pna`,
+			}).catch(() => null)) as string | null;
+			if (!pna && index === 0) {
+				pna = (await invoke("load_balloon_image", {
 					name: theme,
 					file: "balloonc.pna",
-				}).catch(() => null)) as string | null);
+				}).catch(() => null)) as string | null;
+			}
 		}
-		const ballooncImage = await processChromaKey(
-			ballooncRaw,
-			ballooncPna,
-			undefined,
-			chromaOptions,
-		);
-		if (typeof document !== "undefined") {
-			setCssProperty(
-				document.documentElement,
-				"--balloon-inputbox-bg-image",
-				`url("${ballooncImage}")`,
-			);
-		}
-	} else if (typeof document !== "undefined") {
-		clearCssProperty(document.documentElement, "--balloon-inputbox-bg-image");
+		return await processChromaKey(raw, pna, undefined, chromaOptions);
+	};
+
+	const [c0Img, c1Img, c2Img, c3Img, c5Img] = await Promise.all([
+		resolveBallooncImage(balloonc0Raw, 0),
+		resolveBallooncImage(balloonc1Raw, 1),
+		resolveBallooncImage(balloonc2Raw, 2),
+		resolveBallooncImage(balloonc3Raw, 3),
+		resolveBallooncImage(balloonc5Raw, 5),
+	]);
+
+	if (typeof document !== "undefined") {
+		const applyOrClear = (cssVar: string, img: string | null) => {
+			if (img) {
+				setCssProperty(document.documentElement, cssVar, `url("${img}")`);
+			} else {
+				clearCssProperty(document.documentElement, cssVar);
+			}
+		};
+		// c0: Send, c1: Communicate, c2: Teach, c3: Input, c5: Textarea (未設定時はバルーン本体画像)
+		applyOrClear("--balloon-sendbox-bg-image", c0Img);
+		applyOrClear("--balloon-communicatebox-bg-image", c1Img ?? c0Img);
+		applyOrClear("--balloon-teachbox-bg-image", c2Img ?? c0Img);
+		applyOrClear("--balloon-inputbox-bg-image", c3Img ?? c0Img);
+		applyOrClear("--balloon-textareabox-bg-image", c5Img ?? bgImage);
 	}
 
 	return bgImage;
@@ -674,7 +707,12 @@ export async function applyBalloonDescript({
 								name: theme,
 								file: pnaFile,
 							}).catch(() => null)) as string | null;
-							const processed = await processChromaKey(raw, pna);
+							const processed = await processChromaKey(raw, pna, undefined, {
+								useSelfAlpha:
+									readCssProperty(root, "--balloon-use-self-alpha") === "1",
+								paintTransparentRegionBlack:
+									readCssProperty(root, "--balloon-paint-black") === "1",
+							});
 							if (processed) {
 								const arrowDims = await getImageDimensions(processed);
 								const cssUrl = `url("${processed}")`;

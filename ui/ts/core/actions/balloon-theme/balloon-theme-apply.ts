@@ -1,6 +1,11 @@
 // @ts-nocheck
 import { setProfileSetting, setProfileState } from "../../app-settings.js";
-import { emit, invoke, isTauriAvailable } from "../../tauri-helper.js";
+import {
+	emit,
+	extractShioriScriptText,
+	invoke,
+	isTauriAvailable,
+} from "../../tauri-helper.js";
 import {
 	BALLOON_SCALE_MAP,
 	MAX_BALLOON_SCALE,
@@ -231,6 +236,7 @@ export function applyBalloonImageDimensions(
 export async function setBalloonThemeImpl(
 	manager: BalloonThemeManagerInterface,
 	themeName: string | undefined,
+	options?: { notifyShiori?: boolean },
 ) {
 	console.log(
 		`💬 [BalloonTheme] setBalloonThemeImpl called with theme: ${themeName}, current: ${manager.currentTheme}`,
@@ -291,7 +297,19 @@ export async function setBalloonThemeImpl(
 	manager.resetDescript();
 	// OnBalloonChange の Reference0 は descript.txt の name (ディレクトリ名ではない)
 	let balloonDisplayName = themeName;
+	let balloonPath = "";
 	if (isTauriAvailable()) {
+		try {
+			const id = (await invoke("get_balloon_identity", {
+				name: themeName,
+			})) as { name?: string; path?: string } | null;
+			if (typeof id?.name === "string" && id.name.trim()) {
+				balloonDisplayName = id.name.trim();
+			}
+			if (typeof id?.path === "string") {
+				balloonPath = id.path;
+			}
+		} catch (_e) {}
 		try {
 			const props = (await invoke("balloon_manifest", {
 				name: themeName,
@@ -453,21 +471,19 @@ export async function setBalloonThemeImpl(
 
 	// UKADOC 準拠: OnBalloonChange イベント送信
 	const gc = manager.app?.ghostController;
-	if (gc?.sendShioriEvent) {
+	if (options?.notifyShiori !== false && gc?.sendShioriEvent) {
 		// NOTIFY OnNotifySelfInfo (Reference5/6 = 新しいバルーン名/パス) を先に送る
 		void Promise.resolve(gc.sendSelfInfoNotify?.())
 			.catch(() => {})
-			.then(() => gc.sendShioriEvent?.("OnBalloonChange", [balloonDisplayName]))
+			.then(() =>
+				gc.sendShioriEvent?.("OnBalloonChange", [
+					balloonDisplayName,
+					balloonPath,
+				]),
+			)
 			.then((res: unknown) => {
-				const script =
-					typeof res === "string"
-						? res
-						: (res as { value?: string; headers?: { value?: string } } | null)
-								?.value ||
-							(res as { value?: string; headers?: { value?: string } } | null)
-								?.headers?.value ||
-							"";
-				if (script && typeof script === "string") {
+				const script = extractShioriScriptText(res);
+				if (script) {
 					(
 						manager.app as {
 							playSakuraScript?: (s: string) => unknown;

@@ -10,7 +10,24 @@ export interface AppModalTarget {
 		scanGhosts?: () => Promise<unknown>;
 		selectGhost?: (name: string) => Promise<unknown>;
 		sendShioriEvent?: (event: string, args?: unknown[]) => Promise<unknown>;
+		sendShioriNotify?: (
+			event: string,
+			references?: unknown[],
+		) => Promise<unknown>;
 	} | null;
+	calendarSkins?: string[];
+	calendarSkinPaths?: string[];
+	calendarSkinInfoMap?: Record<
+		string,
+		{
+			name: string;
+			dir_name: string;
+			path: string;
+			descript?: Record<string, string>;
+		}
+	>;
+	calendarPlugins?: string[];
+	calendarPluginPaths?: string[];
 	currentBalloonTheme?: string | null;
 	availableBalloons?: Array<{ name?: string; dir_name?: string }> | null;
 	settings?: {

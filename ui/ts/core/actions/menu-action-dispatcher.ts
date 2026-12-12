@@ -1,4 +1,9 @@
-import { removeProfileState } from "../app-settings.js";
+import {
+	getProfileSetting,
+	removeProfileState,
+	resolveDarkModeState,
+	setProfileSetting,
+} from "../app-settings.js";
 import { AppConfig } from "../config.js";
 import {
 	type CollisionOverlayController,
@@ -24,6 +29,10 @@ export interface MenuActionContext {
 	ghostController?: {
 		currentGhost?: { name?: string; isTemporary?: boolean };
 		sendShioriEvent?: (event: string, args?: unknown[]) => Promise<unknown>;
+		sendShioriNotify?: (
+			event: string,
+			references?: unknown[],
+		) => Promise<unknown>;
 		selectGhost?: (name: string) => Promise<unknown>;
 		selectShell?: (name: string) => Promise<unknown>;
 		scanGhosts?: () => Promise<unknown>;
@@ -34,6 +43,8 @@ export interface MenuActionContext {
 		arg2?: unknown,
 		scopeId?: number,
 		clickType?: "single" | "double",
+		device?: string,
+		button?: number,
 	) => unknown;
 	startNetworkUpdate?: (
 		target?: string | null,
@@ -76,6 +87,7 @@ export interface MenuActionContext {
 	};
 	checkEmail?: () => unknown;
 	syncMenuGhosts?: () => unknown;
+	syncMenuState?: () => unknown;
 	uninstallCurrentGhost?: () => unknown;
 	installGhostFromMenu?: () => unknown;
 	cycleBalloonTheme?: () => unknown;
@@ -87,7 +99,11 @@ export interface MenuActionContext {
 	}>;
 	applyShellScaleAction?: (action: string) => unknown;
 	applyBalloonScaleAction?: (action: string) => unknown;
-	closeApp?: () => unknown;
+	closeApp?: (
+		reason?: "user" | "system" | "menu",
+		timeoutMs?: number,
+		options?: { closeAll?: boolean },
+	) => unknown;
 	minimizeApp?: () => unknown;
 	callGhost?: (name: string) => unknown;
 	handleDressupToggle?: (payload: unknown) => unknown;
@@ -108,10 +124,12 @@ interface NamedPayload {
 	clientY?: number;
 	rect?: unknown;
 	clickType?: "single" | "double";
+	device?: string;
+	button?: number;
 	[key: string]: unknown;
 }
 
-export function handleMenuActionImpl(
+export async function handleMenuActionImpl(
 	context: MenuActionContext,
 	action: string,
 	payload: unknown = null,
@@ -125,12 +143,31 @@ export function handleMenuActionImpl(
 				? (payload as NamedPayload)
 				: undefined;
 		const scopeId = p?.scope ?? 0;
+		const button = typeof p?.button === "number" ? p.button : 0;
+		const pendingMap = (
+			context as unknown as {
+				_pendingMouseUpByKey?: Map<
+					string,
+					{ time: number; promise: Promise<boolean> }
+				>;
+			}
+		)._pendingMouseUpByKey;
+		const key = `std:${scopeId}:${button}`;
+		const entry = pendingMap?.get(key);
+		if (entry) {
+			pendingMap?.delete(key);
+			if (Date.now() - entry.time <= 1000 && (await entry.promise)) {
+				return;
+			}
+		}
 		return context.onGhostClick?.(
 			p?.clientX,
 			p?.clientY,
 			p?.rect,
 			scopeId,
 			p?.clickType,
+			p?.device,
+			p?.button,
 		);
 	}
 
@@ -194,7 +231,10 @@ export function handleMenuActionImpl(
 				? ((payload as NamedPayload).scope ?? 0)
 				: 0;
 		if (isTauriAvailable()) {
-			void invoke("show_subchar_window", { scopeId }).catch(() => {});
+			void invoke("show_subchar_window", {
+				scopeId,
+				scope_id: scopeId,
+			}).catch(() => {});
 		}
 		return context.onGhostClick?.(undefined, undefined, undefined, scopeId);
 	}
@@ -205,7 +245,10 @@ export function handleMenuActionImpl(
 				? ((payload as NamedPayload).scope ?? 1)
 				: 1;
 		if (isTauriAvailable()) {
-			void invoke("hide_subchar_window", { scopeId }).catch(() => {});
+			void invoke("hide_subchar_window", {
+				scopeId,
+				scope_id: scopeId,
+			}).catch(() => {});
 		}
 		return;
 	}
@@ -265,6 +308,30 @@ export function handleMenuActionImpl(
 			const s = context.app.settings as Record<string, unknown>;
 			s.legacySpecSupport = !s.legacySpecSupport;
 		}
+		return;
+	}
+	if (
+		action === "theme-mode-auto" ||
+		action === "theme-mode-light" ||
+		action === "theme-mode-dark"
+	) {
+		const darkModeOpt =
+			action === "theme-mode-light"
+				? "light"
+				: action === "theme-mode-dark"
+					? "dark"
+					: "auto";
+		const { isDark } = resolveDarkModeState(darkModeOpt);
+		if (context.app?.settings) {
+			const s = context.app.settings as Record<string, unknown>;
+			s.darkModeOpt = darkModeOpt;
+			s.darkMode = isDark;
+		} else {
+			setProfileSetting("darkModeOpt", darkModeOpt);
+			setProfileSetting("darkMode", isDark);
+		}
+		context.app?.applySettings?.();
+		context.app?.saveSettings?.();
 		return;
 	}
 	if (action === "script-log" || action === "show-script-log") {
@@ -367,6 +434,26 @@ export function handleMenuActionImpl(
 
 	if (action === "headlines" || action === "headline") {
 		gc?.sendShioriEvent?.("OnHeadline");
+		return;
+	}
+	if (action === "headline-sense") {
+		const item =
+			payload && typeof payload === "object"
+				? (payload as { name?: string; title?: string; url?: string })
+				: null;
+		const siteName =
+			typeof payload === "string" ? payload : item?.title || item?.name || "";
+		const siteUrl = item?.url || "";
+		if (siteName) {
+			void gc?.sendShioriNotify?.("OnHeadlinesenseBegin", [siteName, siteUrl]);
+		}
+		gc?.sendShioriEvent?.("OnHeadline", siteName ? [siteName, siteUrl] : []);
+		return;
+	}
+	if (action === "toggle-auto-headline") {
+		const next = !getProfileSetting("autoHeadlineEnabled");
+		setProfileSetting("autoHeadlineEnabled", next);
+		context.syncMenuState?.();
 		return;
 	}
 
@@ -599,9 +686,27 @@ export function handleMenuActionImpl(
 		}, 50);
 		return;
 	}
-	if (action === "close" || action === "exit") return context.closeApp?.();
-	if (action === "close-all" || action === "exit-all")
-		return context.closeApp?.();
+	if (
+		action === "close" ||
+		action === "exit" ||
+		action === "close-all" ||
+		action === "exit-all"
+	) {
+		const rawReason =
+			payload && typeof payload === "object"
+				? (payload as { reason?: unknown }).reason
+				: undefined;
+		const reason =
+			rawReason === "system" || rawReason === "menu" || rawReason === "user"
+				? rawReason
+				: "user";
+		const isCloseAll = action === "close-all" || action === "exit-all";
+		return context.closeApp?.(
+			reason,
+			undefined,
+			isCloseAll ? { closeAll: true } : undefined,
+		);
+	}
 	if (action === "close-menu") return;
 	if (action === "minimize") return context.minimizeApp?.();
 	if ((action === "switch-to-ghost" || action === "switch-ghost") && payload) {

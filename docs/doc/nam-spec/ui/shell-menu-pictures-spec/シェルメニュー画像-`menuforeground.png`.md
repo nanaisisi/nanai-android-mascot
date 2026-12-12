@@ -16,5 +16,8 @@
   - `ghost/emily4/shell/master/menu/sidebar.png`
 - **フォールバック**:
   - 定義および画像が存在しない場合、ベースウェア標準のメニューデザイン・色設定が適用されます。
+- **サイドバー画像のアスペクト比維持・端延長（#327）**:
+  - `menu/sidebar.png`（`menu.sidebar.bitmap.filename`）はメニュー項目数による高さ変動や HiDPI スケール変更時でも元画像の縦横比（`naturalWidth / naturalHeight`）を引き伸ばさず維持します。
+  - `menu.sidebar.alignment` の既定値は `bottom`（下端寄せ）とし、`top`（上端寄せ）・`center`・`+repeat-y` に対応します。`+repeat-y` 指定時は縦方向へタイリングし、通常時は画像端の 1px 行（`bottom` 時は上端、`top` 時は下端）を背景へ延長して描画します（`menu.sidebar.color` 明示時は単色背景を優先）。
 
 ---

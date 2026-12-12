@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "vitest";
-import { BalloonDragManager } from "../../ui/ts/surface/balloon-drag.js";
+import { BalloonDragManager } from "../../ui/ts/surface/interaction/drag/balloon-drag.js";
 
 describe("BalloonDragManager --balloon-dontmove", () => {
 	const origDocument = globalThis.document;

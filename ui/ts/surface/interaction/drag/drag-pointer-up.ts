@@ -124,6 +124,9 @@ export function createClickTracker(
 
 export function normalizePointerDevice(e: unknown): string {
 	const ev = (e || {}) as PointerEventLike;
+	if (ev.pointerType === "pen") {
+		return "pen";
+	}
 	if (
 		ev.changedTouches ||
 		ev.touches ||
@@ -142,6 +145,7 @@ function dispatchLeftClick(
 	clickTracker: ClickTrackerState | undefined,
 	onGhostClick: unknown,
 	onGhostMultipleClick: PointerUpOptionsLike["onGhostMultipleClick"],
+	skipSingleIfMouseUpHandled: boolean = false,
 ) {
 	const clickCount = clickTracker
 		? clickTracker.registerClick(
@@ -151,6 +155,10 @@ function dispatchLeftClick(
 				device === "touch" ? 24 : undefined,
 			)
 		: 1;
+
+	if (skipSingleIfMouseUpHandled && clickCount === 1) {
+		return;
+	}
 
 	if (clickCount >= 3) {
 		onGhostMultipleClick?.(
@@ -216,15 +224,20 @@ export function handleGhostPointerUp(
 	const device = normalizePointerDevice(ev);
 
 	if (wasDragging && typeof onGhostDragEnd === "function") {
-		(onGhostDragEnd as (x: number, y: number, r: unknown) => unknown)(
-			clientX,
-			clientY,
-			rect,
-		);
+		(
+			onGhostDragEnd as (
+				x: number,
+				y: number,
+				r: unknown,
+				b?: number,
+				d?: string,
+			) => unknown
+		)(clientX, clientY, rect, button, device);
 	}
 
+	let mouseUpResult: unknown;
 	if (typeof onGhostMouseUp === "function") {
-		(
+		mouseUpResult = (
 			onGhostMouseUp as (
 				x: number,
 				y: number,
@@ -236,11 +249,12 @@ export function handleGhostPointerUp(
 	}
 
 	if (lp.isTriggered() || st.isTriggered()) {
+		clickTracker?.reset();
 		return true;
 	}
 
-	if (nd.hasStarted()) {
-		if (!state.hasMoved && button === 0) {
+	const runClick = (mouseUpHandled: boolean) => {
+		if (button === 0) {
 			dispatchLeftClick(
 				clientX,
 				clientY,
@@ -249,13 +263,38 @@ export function handleGhostPointerUp(
 				clickTracker,
 				onGhostClick,
 				opts.onGhostMultipleClick,
+				mouseUpHandled,
 			);
+		}
+	};
+
+	const isScriptHandled = (res: unknown): boolean => {
+		if (!res || typeof res !== "object") return false;
+		const r = res as { status?: number; value?: unknown; script?: unknown };
+		return Boolean((r.status === 200 && r.value) || r.script);
+	};
+
+	if (nd.hasStarted()) {
+		if (!state.hasMoved && button === 0) {
+			if (
+				mouseUpResult &&
+				typeof (mouseUpResult as Promise<unknown>).then === "function"
+			) {
+				void (mouseUpResult as Promise<unknown>).then((r) => {
+					runClick(isScriptHandled(r));
+				});
+			} else {
+				runClick(isScriptHandled(mouseUpResult));
+			}
+		} else if (state.hasMoved) {
+			clickTracker?.reset();
 		}
 		target.classList.remove("is-dragging");
 		return true;
 	}
 
 	if (state.isDragging) {
+		clickTracker?.reset();
 		if (!isTauriAvailable()) {
 			applyDockingSnap(dockTarget, globalThis.innerWidth);
 		} else {
@@ -272,16 +311,15 @@ export function handleGhostPointerUp(
 			return true;
 		}
 
-		if (button === 0) {
-			dispatchLeftClick(
-				clientX,
-				clientY,
-				rect,
-				device,
-				clickTracker,
-				onGhostClick,
-				opts.onGhostMultipleClick,
-			);
+		if (
+			mouseUpResult &&
+			typeof (mouseUpResult as Promise<unknown>).then === "function"
+		) {
+			void (mouseUpResult as Promise<unknown>).then((r) => {
+				runClick(isScriptHandled(r));
+			});
+		} else {
+			runClick(isScriptHandled(mouseUpResult));
 		}
 	}
 	return true;
@@ -396,9 +434,19 @@ async function snapMainWindowOnDragEnd(
 				if (r) otherWindows.push(r);
 			}
 		}
+		const imgEl =
+			target.tagName === "IMG"
+				? (target as HTMLImageElement)
+				: (target.querySelector("img") ??
+					(typeof document !== "undefined"
+						? (document.querySelector(
+								"#ghost-img, .ghost-container img",
+							) as HTMLImageElement | null)
+						: null));
 		const charBounds = computeOpaqueImageBounds(
-			target.querySelector("img"),
+			imgEl,
 			workArea.scaleFactor,
+			true,
 		);
 		saveCharacterBoundsForSnap(currentWin.label, charBounds);
 		const snapThreshold = Math.max(1, Math.round(12 * workArea.scaleFactor));

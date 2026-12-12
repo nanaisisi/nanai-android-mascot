@@ -4,7 +4,10 @@
  */
 
 import {
+	applyUiThemeToDocument,
+	getProfileSetting,
 	getProfileState,
+	hydrateProfileSettingsLocal,
 	setProfileSetting,
 	setProfileState,
 } from "../../core/app-settings.js";
@@ -25,8 +28,13 @@ import type {
 	MenuGhostItem,
 	MenuShellInput,
 } from "../renderers/menu-ghost-shell-renderer.js";
-import type { SubmenuSyncStatePatch } from "./context-menu-sync.js";
 import {
+	type CalendarMenuState,
+	createSyncRevisionGuard,
+	type SubmenuSyncStatePatch,
+} from "./context-menu-sync.js";
+import {
+	type HeadlineMenuItem,
 	type PluginMenuItem,
 	renderSubmenuContent,
 } from "./submenu-renderer.js";
@@ -45,6 +53,7 @@ interface SubmenuSyncGhostsPayload {
 	shioriMenuTheme?: Record<string, string> | null;
 	recentGhosts?: RecentGhostInput[];
 	plugins?: PluginMenuItem[];
+	headlines?: HeadlineMenuItem[];
 	dressup?: DressupMenuPayload | null;
 	scope?: number;
 	shellScale?: number;
@@ -112,6 +121,11 @@ async function dispatchSubmenuAction(action: string, payload: unknown = null) {
 }
 
 function renderContent(options: { syncShow?: boolean } = {}) {
+	const isCalendarSubmenu = currentSubmenuType.startsWith("cal-");
+	document.body?.classList?.toggle?.("calendar-mode", isCalendarSubmenu);
+	if (isCalendarSubmenu) {
+		applyShellMenuTheme(null);
+	}
 	const state = submenuStore.getState();
 	let currentBalloonTheme = state.currentBalloonTheme;
 	if (!currentBalloonTheme) {
@@ -133,8 +147,10 @@ function renderContent(options: { syncShow?: boolean } = {}) {
 		currentBalloonTheme,
 		cachedRecentGhosts: state.recentGhosts,
 		cachedPlugins: state.plugins,
+		cachedHeadlines: state.headlines,
 		currentShellScale: state.shellScale,
 		currentBalloonScale: state.balloonScale,
+		calendarState: state.calendar,
 		dispatchSubmenuAction,
 	});
 	if (options.syncShow) {
@@ -212,7 +228,37 @@ if (isTauriAvailable()) {
 		if (event.payload?.type) {
 			currentSubmenuType = event.payload.type;
 			renderContent({ syncShow: true });
-			if (
+			if (currentSubmenuType.startsWith("cal-")) {
+				void emit("menu-action", { action: "request-calendar-sync" });
+				if (!submenuStore.getState().calendar) {
+					void Promise.all([
+						invoke<Array<{ name: string }>>("scan_calendar_skins").catch(
+							() => [],
+						),
+						invoke<Array<{ name: string }>>("scan_calendar_plugins").catch(
+							() => [],
+						),
+					]).then(([skins, plugins]) => {
+						if (!submenuStore.getState().calendar) {
+							submenuStore.update({
+								calendar: {
+									alwaysOnTop: false,
+									alwaysCenter: false,
+									scale: 1,
+									skin: "default",
+									skins: Array.isArray(skins) ? skins.map((s) => s.name) : [],
+									sensors: Array.isArray(plugins)
+										? plugins.map((p) => p.name)
+										: [],
+								},
+							});
+							if (currentSubmenuType.startsWith("cal-")) {
+								renderContent();
+							}
+						}
+					});
+				}
+			} else if (
 				(currentSubmenuType === "ghost" ||
 					currentSubmenuType === "call-ghost") &&
 				submenuStore.getState().ghosts.length === 0
@@ -240,11 +286,23 @@ if (isTauriAvailable()) {
 		}
 	});
 
+	listen("sync-calendar-menu", (rawEvent) => {
+		const event = rawEvent as TauriSubmenuEvent<CalendarMenuState | null>;
+		if (event.payload) {
+			submenuStore.update({ calendar: event.payload });
+			if (currentSubmenuType.startsWith("cal-")) {
+				renderContent();
+			}
+		}
+	});
+
+	const submenuRevisionGuard = createSyncRevisionGuard();
 	listen("sync-ghosts", (rawEvent) => {
-		const event =
-			rawEvent as TauriSubmenuEvent<SubmenuSyncGhostsPayload | null>;
+		const event = rawEvent as TauriSubmenuEvent<
+			(SubmenuSyncGhostsPayload & { sync_revision?: number }) | null
+		>;
 		const data = event.payload;
-		if (data) {
+		if (data && submenuRevisionGuard.accept(data.sync_revision)) {
 			const currentGhostName =
 				typeof data.currentGhost === "string"
 					? data.currentGhost
@@ -258,6 +316,9 @@ if (isTauriAvailable()) {
 			};
 			if (Array.isArray(data.plugins)) {
 				patch.plugins = data.plugins;
+			}
+			if (Array.isArray(data.headlines)) {
+				patch.headlines = data.headlines;
 			}
 			if (typeof data.scope === "number") {
 				patch.dressupScope = data.scope;
@@ -343,9 +404,37 @@ if (isTauriAvailable()) {
 			}
 		}
 	});
+
+	listen("sync-ui-theme", (rawEvent) => {
+		const event = rawEvent as TauriSubmenuEvent<{
+			darkModeOpt?: unknown;
+			darkMode?: unknown;
+		} | null>;
+		const payload = event.payload;
+		if (!payload) return;
+		const resolved = applyUiThemeToDocument(
+			payload.darkModeOpt,
+			payload.darkMode,
+		);
+		hydrateProfileSettingsLocal({
+			darkModeOpt: resolved.mode,
+			darkMode: resolved.isDark,
+		});
+		if (
+			currentSubmenuType === "settings" ||
+			currentSubmenuType === "settings-root" ||
+			currentSubmenuType === "preferences"
+		) {
+			renderContent();
+		}
+	});
 }
 
 globalThis.addEventListener("DOMContentLoaded", () => {
+	applyUiThemeToDocument(
+		getProfileSetting("darkModeOpt"),
+		getProfileSetting("darkMode"),
+	);
 	const savedTheme = getProfileState("nanai_balloon_theme");
 	if (savedTheme) {
 		document.documentElement.setAttribute("data-balloon-theme", savedTheme);

@@ -21,6 +21,7 @@
 		"verify:conformance": "vitest run tests/ghost/conformance-ghost.test.ts",
 		"verify:submodules": "node scripts/check-submodules.mjs",
 		"verify:ui": "vitest run tests/ui/verification-suite.test.ts tests/ui/menu/test-menu.test.ts",
+		"precommit": "node scripts/pre-commit.mjs",
 		"generate:licenses": "node scripts/generate-licenses.mjs",
 		"tauri": "tauri"
 	},

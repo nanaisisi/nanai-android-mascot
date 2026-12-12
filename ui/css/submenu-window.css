@@ -17,6 +17,36 @@ body {
 	-webkit-user-select: none;
 }
 
+:root {
+	--menu-default-bg-image: url("../assets/menu_background.svg");
+	--menu-default-fg-image: url("../assets/menu_foreground.svg");
+	--menu-default-text-color: #000000;
+	--menu-default-highlight-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--menu-default-bg-image: url("../assets/menu_background_dark.svg");
+		--menu-default-fg-image: url("../assets/menu_foreground_dark.svg");
+		--menu-default-text-color: #ffffff;
+		--menu-default-highlight-text: #000000;
+	}
+}
+
+body.dark-mode {
+	--menu-default-bg-image: url("../assets/menu_background_dark.svg");
+	--menu-default-fg-image: url("../assets/menu_foreground_dark.svg");
+	--menu-default-text-color: #ffffff;
+	--menu-default-highlight-text: #000000;
+}
+
+body.light-mode {
+	--menu-default-bg-image: url("../assets/menu_background.svg");
+	--menu-default-fg-image: url("../assets/menu_foreground.svg");
+	--menu-default-text-color: #000000;
+	--menu-default-highlight-text: #ffffff;
+}
+
 .submenu-window-container {
 	width: max-content;
 	min-width: 120px;
@@ -83,14 +113,13 @@ body {
 }
 
 .submenu-window-container .menu-item:hover,
-.submenu-window-container .menu-item:focus,
-.submenu-window-container .menu-item.is-current {
-	background-color: var(--balloon-highlight-bg, #0078d7);
-	background-image: var(--menu-fg-image, none);
-	background-repeat: var(--menu-fg-repeat, no-repeat);
+.submenu-window-container .menu-item:focus {
+	background-color: var(--balloon-highlight-bg, #000000);
+	background-image: var(--menu-fg-image, var(--menu-default-fg-image));
+	background-repeat: var(--menu-fg-repeat, repeat);
 	background-position: var(--menu-fg-position, left top);
 	background-size: cover;
-	color: var(--balloon-highlight-text, #ffffff);
+	color: var(--balloon-highlight-text, var(--menu-default-highlight-text));
 	outline: none;
 	border-radius: 0;
 }
@@ -116,20 +145,85 @@ body {
 	width: 0;
 	min-width: 0;
 	align-self: stretch;
-	background: transparent;
-	background-image: var(--menu-sidebar-image, none);
-	background-repeat: no-repeat;
-	background-position: var(--menu-sidebar-position, left top);
-	background-size: 100% 100%;
+	background-color: var(--menu-sidebar-bg, transparent);
+	background-image:
+		var(--menu-sidebar-image, none), var(--menu-sidebar-edge-image, none);
+	background-repeat: var(--menu-sidebar-repeat, no-repeat), repeat-y;
+	background-position:
+		var(--menu-sidebar-position, left bottom),
+		left top;
+	background-size:
+		auto,
+		100% 1px;
 	flex-shrink: 0;
 	margin-right: 0;
 	padding-right: 0;
 	z-index: 10;
 	position: relative;
+	overflow: hidden;
 }
 
 body.has-sidebar .menu-sidebar {
 	display: block;
 	width: var(--menu-sidebar-width, 28px);
-	min-width: var(--menu-sidebar-min-width, 28px);
+	min-width: var(--menu-sidebar-min-width, 0);
+}
+
+/* カレンダー専用サブメニュー (ベースウェアデザイン) */
+body.calendar-mode .menu-sidebar {
+	display: none;
+	width: 0;
+	min-width: 0;
+}
+
+body.calendar-mode :root {
+	--menu-default-bg-image: url("../assets/menu_background.svg");
+	--menu-default-fg-image: url("../assets/menu_foreground.svg");
+	--menu-default-text-color: #000000;
+	--menu-default-highlight-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--menu-default-bg-image: url("../assets/menu_background_dark.svg");
+		--menu-default-fg-image: url("../assets/menu_foreground_dark.svg");
+		--menu-default-text-color: #ffffff;
+		--menu-default-highlight-text: #000000;
+	}
+}
+
+body.dark-mode {
+	--menu-default-bg-image: url("../assets/menu_background_dark.svg");
+	--menu-default-fg-image: url("../assets/menu_foreground_dark.svg");
+	--menu-default-text-color: #ffffff;
+	--menu-default-highlight-text: #000000;
+}
+
+body.light-mode {
+	--menu-default-bg-image: url("../assets/menu_background.svg");
+	--menu-default-fg-image: url("../assets/menu_foreground.svg");
+	--menu-default-text-color: #000000;
+	--menu-default-highlight-text: #ffffff;
+}
+
+.submenu-window-container {
+	background-color: #ffffff;
+	background-image: none;
+	color: #111111;
+	border-color: #cccccc;
+}
+
+body.calendar-mode .submenu-window-container .menu-item {
+	color: #111111;
+}
+
+body.calendar-mode .submenu-window-container .menu-item:hover,
+body.calendar-mode .submenu-window-container .menu-item:focus {
+	background-color: #0078d7;
+	background-image: none;
+	color: #ffffff;
+}
+
+body.calendar-mode .submenu-window-container .menu-separator {
+	background-color: #b0c4de;
 }

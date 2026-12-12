@@ -471,3 +471,89 @@ test("setupWindowGestures coalesces rAF updates, deduplicates unchanged offsets,
 		docAny.getElementById = origGetElementById;
 	}
 });
+
+test("setupWindowGestures defers startDragging until drag threshold and emits balloon-clicked cleanly on click/tap", async () => {
+	const env = setupBalloonMockEnvironment();
+	const internals = (
+		globalThis as unknown as {
+			__TAURI_INTERNALS__: {
+				invoke: (cmd: string, args?: unknown) => Promise<unknown>;
+			};
+		}
+	).__TAURI_INTERNALS__;
+	const origInvoke = internals.invoke;
+	let startDraggingCount = 0;
+	internals.invoke = async (cmd: string, args?: unknown) => {
+		if (cmd === "plugin:window|start_dragging") {
+			startDraggingCount++;
+			return;
+		}
+		return origInvoke(cmd, args);
+	};
+
+	try {
+		const mockGestureBox = {
+			style: { transform: "", transformOrigin: "" },
+			listeners: {} as Record<string, (e?: unknown) => void>,
+			addEventListener(ev: string, cb: (e?: unknown) => void) {
+				this.listeners[ev] = cb;
+			},
+		};
+
+		setupWindowGestures(mockGestureBox as unknown as HTMLElement, {
+			scopeId: 0,
+			getIsBalloonDontMove: () => false,
+			getUserScale: () => 1.0,
+			getDpiScale: () => 1.0,
+			onUserScaleChange: () => {},
+		});
+
+		// 1. Click without moving past threshold does NOT start dragging and emits balloon-clicked
+		mockGestureBox.listeners.mousedown({ button: 0, clientX: 50, clientY: 50 });
+		(
+			env.docListeners.mousemove as unknown as
+				| ((e: unknown) => void)
+				| undefined
+		)?.({
+			clientX: 51,
+			clientY: 51,
+		});
+		mockGestureBox.listeners.mouseup();
+		mockGestureBox.listeners.click({});
+		assert.strictEqual(startDraggingCount, 0);
+		assert.strictEqual(
+			env.emittedEvents.filter((e) => e.event === "balloon-clicked").length,
+			1,
+		);
+
+		// 2. Dragging past threshold calls startDragging and suppresses the immediate post-drag click
+		mockGestureBox.listeners.mousedown({ button: 0, clientX: 50, clientY: 50 });
+		(
+			env.docListeners.mousemove as unknown as
+				| ((e: unknown) => void)
+				| undefined
+		)?.({
+			clientX: 60,
+			clientY: 50,
+		});
+		assert.strictEqual(startDraggingCount, 1);
+		mockGestureBox.listeners.mouseup();
+		mockGestureBox.listeners.click({});
+		assert.strictEqual(
+			env.emittedEvents.filter((e) => e.event === "balloon-clicked").length,
+			1,
+		);
+
+		// 3. Single tap (touchstart + touchend without moving) emits balloon-clicked
+		mockGestureBox.listeners.touchstart({
+			touches: [{ clientX: 20, clientY: 20 }],
+		});
+		mockGestureBox.listeners.touchend({ touches: [] });
+		assert.strictEqual(
+			env.emittedEvents.filter((e) => e.event === "balloon-clicked").length,
+			2,
+		);
+	} finally {
+		internals.invoke = origInvoke;
+	}
+});

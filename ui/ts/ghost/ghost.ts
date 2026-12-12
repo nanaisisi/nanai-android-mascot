@@ -1,5 +1,9 @@
 import { fetchBalloonPolicy } from "../core/actions/balloon-recommend-guard.js";
-import { getProfileState, setProfileState } from "../core/app-settings.js";
+import {
+	flushProfileToBackendNow,
+	getProfileState,
+	setProfileState,
+} from "../core/app-settings.js";
 import { AppConfig } from "../core/config.js";
 import {
 	type GhostAssets,
@@ -15,6 +19,9 @@ import {
 } from "../core/tauri-helper.js";
 import { ghostSurfaceMethods } from "../surface/ghost-surface.js";
 import { ghostShioriMethods } from "./ghost-shiori.js";
+import { resolveShellIdentity } from "./shiori-notify/ghost-lifecycle/boot.js";
+import { sendAndPlaySwitchEvent } from "./shiori-notify/ghost-lifecycle/switch-helpers.js";
+import { shioriNotifyMethods } from "./shiori-notify.js";
 
 export type { GhostAssets };
 
@@ -128,6 +135,12 @@ export class GhostController {
 	_secondTimerId?: unknown;
 	_secondSending?: boolean;
 	_previousGhostName?: string;
+	_previousGhostInfo?: {
+		name: string;
+		sakuraName: string;
+		path: string;
+	};
+	_lastGhostChangingScript?: string;
 	_currentLoadToken?: unknown;
 	_scanGhostsPromise?: Promise<GhostInfo[]>;
 	[key: string]: unknown;
@@ -156,11 +169,31 @@ export class GhostController {
 			}
 
 			const lastGhostRaw = getProfileState(AppConfig.storageKeys.lastGhost);
-			const targetGhostName =
+			let savedLastGhostName: string | null = null;
+			if (lastGhostRaw) {
+				try {
+					const parsedName = JSON.parse(lastGhostRaw)?.name;
+					savedLastGhostName =
+						typeof parsedName === "string" && parsedName ? parsedName : null;
+				} catch (_e) {}
+			}
+			const profileLastGhostRaw = getProfileState("last_ghost");
+			const profileLastGhostName =
+				typeof profileLastGhostRaw === "string" && profileLastGhostRaw
+					? profileLastGhostRaw
+					: null;
+			const configLastGhost =
+				typeof AppConfig.state?.last_ghost === "string" &&
+				AppConfig.state.last_ghost
+					? AppConfig.state.last_ghost
+					: null;
+			const targetGhostName: string | null =
 				this.app.initialGhostName ||
 				activeGhostName ||
-				AppConfig.state?.last_ghost ||
-				(lastGhostRaw ? JSON.parse(lastGhostRaw)?.name : null);
+				savedLastGhostName ||
+				profileLastGhostName ||
+				configLastGhost ||
+				null;
 
 			if (targetGhostName) {
 				const found = this.ghosts.find((g) => g.name === targetGhostName);
@@ -227,23 +260,93 @@ export class GhostController {
 		}
 	}
 
+	private async waitForGhostChangingEvent(nextGhost: GhostInfo): Promise<void> {
+		const nextSakuraName =
+			typeof nextGhost.sakura_name === "string" && nextGhost.sakura_name
+				? nextGhost.sakura_name
+				: nextGhost.name;
+		const refs = [
+			nextSakuraName,
+			"manual",
+			nextGhost.name,
+			nextGhost.path || "",
+		];
+
+		let playedScript = await sendAndPlaySwitchEvent(
+			this,
+			"OnGhostChanging",
+			refs,
+			{ waitPlayback: true },
+		);
+
+		if (!playedScript) {
+			playedScript = await sendAndPlaySwitchEvent(this, "OnClose", ["manual"], {
+				waitPlayback: true,
+			});
+		}
+
+		this._lastGhostChangingScript = playedScript;
+	}
+
 	async selectGhost(ghostName: string) {
 		console.log("👻 [selectGhost called for]:", ghostName);
-		const prevGhostName = this.currentGhost?.name || "";
+		const prevGhost = this.currentGhost;
+		const prevGhostName = prevGhost?.name || "";
 		const ghost = this.ghosts.find((g) => g.name === ghostName) || {
 			name: ghostName,
 			path: `${AppConfig.paths.defaultGhostDir}/${ghostName}`,
 		};
 		console.log("👻 [selectGhost resolved ghost path]:", ghost.path);
 
-		if (prevGhostName && prevGhostName !== ghost.name && this.sendShioriEvent) {
+		const loadId = {};
+		this._currentLoadToken = loadId;
+		const isCurrentLoad = () => this._currentLoadToken === loadId;
+
+		if (prevGhostName && prevGhostName !== ghost.name) {
+			this.lastGhostName = prevGhostName;
+			this._previousGhostInfo = {
+				name: prevGhostName,
+				sakuraName:
+					typeof prevGhost?.sakura_name === "string" && prevGhost.sakura_name
+						? prevGhost.sakura_name
+						: prevGhostName,
+				path: prevGhost?.path || "",
+			};
+			await this.waitForGhostChangingEvent(ghost);
+			(
+				this as { stopSecondChangeTimer?: () => void }
+			).stopSecondChangeTimer?.();
 			try {
-				await this.sendShioriEvent("OnGhostChanging", [
-					ghost.name,
-					"manual",
-					prevGhostName,
-				]);
+				await (
+					this as { sendDestroy?: () => Promise<unknown> }
+				).sendDestroy?.();
 			} catch (_e) {}
+			await flushProfileToBackendNow(this.app);
+		}
+
+		// 前のゴーストのバルーン・選択肢・入力欄・再生中スクリプトを閉じる
+		const hideBalloon = (
+			this.app as {
+				hideBalloon?: (scopeId?: number, reason?: string) => unknown;
+			}
+		)?.hideBalloon;
+		if (typeof hideBalloon === "function") {
+			const scopesToHide = new Set<number>([0, 1]);
+			if (this.currentSurfaces instanceof Map) {
+				for (const scopeId of this.currentSurfaces.keys()) {
+					if (Number.isFinite(scopeId) && scopeId >= 0) {
+						scopesToHide.add(scopeId);
+					}
+				}
+			}
+			for (const scopeId of scopesToHide) {
+				try {
+					hideBalloon.call(this.app, scopeId, "close");
+				} catch (_e) {}
+			}
+		}
+		if (isTauriAvailable()) {
+			void invoke("hide_inputbox_window").catch(() => {});
 		}
 
 		const startTime = Date.now();
@@ -255,6 +358,7 @@ export class GhostController {
 		} catch (e) {
 			console.warn("⚠️ show_loading_banner_window warning:", e);
 		}
+		if (!isCurrentLoad()) return;
 
 		// バックグラウンドアセット先行プリロード
 		const preloadSurfacesPromise = this.app.surfaceManager?.loadSurfacesTxt?.(
@@ -266,6 +370,16 @@ export class GhostController {
 				AppConfig.storageKeys.lastGhost,
 				JSON.stringify({ name: ghost.name }),
 			);
+			setProfileState("last_ghost", ghost.name);
+			if (AppConfig.state && typeof AppConfig.state === "object") {
+				(AppConfig.state as Record<string, unknown>).last_ghost = ghost.name;
+			}
+			if (isTauriAvailable()) {
+				void flushProfileToBackendNow(this.app);
+				void invoke("record_ghost_loaded", { ghostName: ghost.name }).catch(
+					() => {},
+				);
+			}
 		} catch (_e) {}
 
 		this.currentGhost = ghost;
@@ -314,15 +428,18 @@ export class GhostController {
 				}
 			}
 		}
+		if (!isCurrentLoad()) return;
 
-		this.currentShell = this.shells[0] || AppConfig.paths.fallbackShellName;
+		const savedShell = getProfileState(`ghost_shell_${ghost.name}`);
+		this.currentShell =
+			savedShell && this.shells.includes(savedShell)
+				? savedShell
+				: this.shells[0] || AppConfig.paths.fallbackShellName;
 		console.log("👻 [selectGhost] currentShell selected:", this.currentShell);
 
 		// 【フェーズ 2: シェル表示 & SHIORI 初期化のパラレル実行 (Atomic Reveal)】
 		await this.clearExtraCharacterScopes();
-		const loadId = {};
-		this._currentLoadToken = loadId;
-		const isCurrentLoad = () => this._currentLoadToken === loadId;
+		if (!isCurrentLoad()) return;
 
 		console.log(
 			"👻 [selectGhost] starting Promise.all for selectShell and initializeGhostSHIORI",
@@ -333,6 +450,7 @@ export class GhostController {
 				.then(() => this.selectShell(this.currentShell)),
 			this.initializeGhostSHIORI(ghost, preloadSurfacesPromise, isCurrentLoad),
 		]);
+		if (!isCurrentLoad()) return;
 		console.log("👻 [selectGhost] Promise.all completed successfully");
 
 		// レンダリングフレーム完了の待機 (トリプル rAF による GPU 描画・コンポジット完全確定。テスト環境フォールバック付)
@@ -351,6 +469,7 @@ export class GhostController {
 		if (elapsed < 800) {
 			await new Promise((resolve) => setTimeout(resolve, 800 - elapsed));
 		}
+		if (!isCurrentLoad()) return;
 
 		// アトミック反映完了後にバナー非表示化 (完全待機)
 		(
@@ -448,8 +567,37 @@ export class GhostController {
 
 	async selectShell(shellName: string) {
 		const prevShell = this.currentShell || "";
+		const isShellChanging = Boolean(
+			this.currentGhost && prevShell && prevShell !== shellName,
+		);
+		const shellManagerApp = this.app as {
+			surfaceManager?: {
+				shellManifest?: { name?: string; directory?: string } | null;
+			};
+		};
+		const toIdentityBefore = isShellChanging
+			? resolveShellIdentity(this.currentGhost ?? undefined, shellName)
+			: null;
+		const fromIdentity = isShellChanging
+			? resolveShellIdentity(this.currentGhost ?? undefined, prevShell)
+			: null;
+
+		if (isShellChanging && toIdentityBefore && fromIdentity) {
+			await sendAndPlaySwitchEvent(
+				this,
+				"OnShellChanging",
+				[toIdentityBefore.name, fromIdentity.name, toIdentityBefore.path],
+				{ waitPlayback: true },
+			);
+		}
+
 		this.currentShell = shellName;
 		this.clearSurfaceAssetCache?.();
+		if (this.currentGhost?.name) {
+			try {
+				setProfileState(`ghost_shell_${this.currentGhost.name}`, shellName);
+			} catch (_e) {}
+		}
 		if (this.currentGhost) {
 			try {
 				await (
@@ -476,18 +624,23 @@ export class GhostController {
 			} catch (_e) {}
 			await this.updateSurface(0, 0);
 			await this.updateSurface(10, 1);
-			if (prevShell && prevShell !== shellName) {
+			if (isShellChanging) {
 				await this.applyBalloonForShellChange(prevShell, shellName);
 				try {
 					await (
 						this as unknown as { sendSelfInfoNotify?: () => Promise<unknown> }
 					).sendSelfInfoNotify?.();
 				} catch (_e) {}
-			}
-			if (prevShell && prevShell !== shellName && this.sendShioriEvent) {
-				try {
-					await this.sendShioriEvent("OnShellChanged", [shellName, prevShell]);
-				} catch (_e) {}
+				const toIdentityAfter = resolveShellIdentity(
+					this.currentGhost,
+					shellName,
+					shellManagerApp,
+				);
+				await sendAndPlaySwitchEvent(this, "OnShellChanged", [
+					toIdentityAfter.name,
+					this.currentGhost.name || "",
+					toIdentityAfter.path,
+				]);
 			}
 			(
 				this.app as { syncMenuGhosts?: (scope?: number) => unknown }
@@ -525,5 +678,6 @@ export class GhostController {
 	}
 }
 
+Object.assign(GhostController.prototype, shioriNotifyMethods);
 Object.assign(GhostController.prototype, ghostShioriMethods);
 Object.assign(GhostController.prototype, ghostSurfaceMethods);

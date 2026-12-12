@@ -58,7 +58,7 @@ globalThis.addEventListener = ((type: string, cb: (e?: unknown) => void) => {
 }) as unknown as typeof globalThis.addEventListener;
 
 const { BalloonDragManager } = await import(
-	"../../ui/ts/surface/balloon-drag.js"
+	"../../ui/ts/surface/interaction/drag/balloon-drag.js"
 );
 
 test("BalloonDragManager covers restore, follow, dragging, and persistence", () => {

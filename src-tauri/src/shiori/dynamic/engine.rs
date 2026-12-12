@@ -2,13 +2,16 @@
 
 use crate::shiori::error::ShioriError;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 #[cfg(all(not(windows), not(target_os = "android")))]
 use super::host::Hglobal;
-#[cfg(not(target_os = "android"))]
-use super::host::{DllDirectoryGuard, HostProc, ShioriLoadFn, ShioriRequestFn, ShioriUnloadFn};
 #[cfg(all(windows, not(target_os = "android")))]
-use super::host::{GMEM_FIXED, GlobalAlloc, GlobalFree, is_x86_dll};
+use super::host::{DllArch, GMEM_FIXED, GlobalAlloc, GlobalFree, detect_dll_arch};
+#[cfg(not(target_os = "android"))]
+use super::host::{
+    DllDirectoryGuard, HostProc, ShioriAbiMode, ShioriLoadFn, ShioriRequestFn, ShioriUnloadFn,
+};
 #[cfg(not(target_os = "android"))]
 use libloading::Library;
 
@@ -22,7 +25,10 @@ pub struct ShioriDynamicEngine {
     #[cfg(not(target_os = "android"))]
     pub(crate) is_loadu: bool,
     #[cfg(not(target_os = "android"))]
+    pub(crate) abi_mode: ShioriAbiMode,
+    #[cfg(not(target_os = "android"))]
     pub(crate) host: Option<std::sync::Mutex<HostProc>>,
+    pub(crate) use_shift_jis: AtomicBool,
     pub(crate) is_loaded: bool,
 }
 
@@ -38,20 +44,85 @@ impl ShioriDynamicEngine {
         let _guard = DllDirectoryGuard::enter(dll_path);
 
         #[cfg(windows)]
-        if cfg!(target_pointer_width = "64") && is_x86_dll(dll_path) {
-            let host = HostProc::spawn(dll_path).map_err(ShioriError::HostProcess)?;
-            println!(
-                "🧩 32bit SHIORI DLL を shiori-host32 経由でロード: {:?}",
-                dll_path
-            );
-            return Ok(Self {
-                _lib: None,
-                dll_path: dll_path.to_path_buf(),
-                fns: None,
-                is_loadu: false,
-                host: Some(std::sync::Mutex::new(host)),
-                is_loaded: false,
-            });
+        match detect_dll_arch(dll_path) {
+            DllArch::X86 if cfg!(target_pointer_width = "64") => {
+                let host =
+                    HostProc::spawn(dll_path, DllArch::X86).map_err(ShioriError::HostProcess)?;
+                let is_loadu = host.is_loadu();
+                let abi_mode = host.abi_mode();
+                println!(
+                    "🧩 32bit SHIORI DLL を nam-shiori-host.x86.exe 経由でロード: {:?}",
+                    dll_path
+                );
+                return Ok(Self {
+                    _lib: None,
+                    dll_path: dll_path.to_path_buf(),
+                    fns: None,
+                    is_loadu,
+                    abi_mode,
+                    host: Some(std::sync::Mutex::new(host)),
+                    use_shift_jis: AtomicBool::new(false),
+                    is_loaded: false,
+                });
+            }
+            DllArch::X64 if cfg!(target_pointer_width = "32") => {
+                return Err(ShioriError::HostProcess(
+                    "64bit SHIORI DLL cannot be loaded in a 32bit process".to_string(),
+                ));
+            }
+            DllArch::X64 if cfg!(target_pointer_width = "64") => {
+                if HostProc::find_exe(DllArch::X64).is_some() {
+                    let host = HostProc::spawn(dll_path, DllArch::X64)
+                        .map_err(ShioriError::HostProcess)?;
+                    let is_loadu = host.is_loadu();
+                    let abi_mode = host.abi_mode();
+                    println!(
+                        "🧩 64bit SHIORI DLL を nam-shiori-host.x64.exe 経由でロード: {:?}",
+                        dll_path
+                    );
+                    return Ok(Self {
+                        _lib: None,
+                        dll_path: dll_path.to_path_buf(),
+                        fns: None,
+                        is_loadu,
+                        abi_mode,
+                        host: Some(std::sync::Mutex::new(host)),
+                        use_shift_jis: AtomicBool::new(false),
+                        is_loaded: false,
+                    });
+                }
+                println!(
+                    "🧩 64bit SHIORI DLL をインプロセスでロード (nam-shiori-host.x64.exe 未検出): {:?}",
+                    dll_path
+                );
+            }
+            DllArch::Arm64 => {
+                if HostProc::find_exe(DllArch::Arm64).is_some() {
+                    let host = HostProc::spawn(dll_path, DllArch::Arm64)
+                        .map_err(ShioriError::HostProcess)?;
+                    let is_loadu = host.is_loadu();
+                    let abi_mode = host.abi_mode();
+                    println!(
+                        "🧩 ARM64 SHIORI DLL を nam-shiori-host.arm64.exe 経由でロード: {:?}",
+                        dll_path
+                    );
+                    return Ok(Self {
+                        _lib: None,
+                        dll_path: dll_path.to_path_buf(),
+                        fns: None,
+                        is_loadu,
+                        abi_mode,
+                        host: Some(std::sync::Mutex::new(host)),
+                        use_shift_jis: AtomicBool::new(false),
+                        is_loaded: false,
+                    });
+                } else if cfg!(not(target_arch = "aarch64")) {
+                    return Err(ShioriError::HostProcess(
+                        "ARM64 SHIORI DLL requires nam-shiori-host.arm64.exe".to_string(),
+                    ));
+                }
+            }
+            _ => {}
         }
 
         let lib = unsafe {
@@ -95,12 +166,20 @@ impl ShioriDynamicEngine {
                 })?
         };
 
+        let abi_mode = if is_loadu {
+            ShioriAbiMode::Shiori3Loadu
+        } else {
+            ShioriAbiMode::Shiori3Load
+        };
+
         Ok(Self {
             _lib: Some(lib),
             dll_path: dll_path.to_path_buf(),
             fns: Some((load_fn, unload_fn, request_fn)),
             is_loadu,
+            abi_mode,
             host: None,
+            use_shift_jis: AtomicBool::new(false),
             is_loaded: false,
         })
     }
@@ -115,6 +194,36 @@ impl ShioriDynamicEngine {
 
     #[cfg(not(target_os = "android"))]
     pub fn load_engine(&mut self, dir_path: &Path) -> Result<(), String> {
+        if let Ok(raw) = std::fs::read(dir_path.join("descript.txt")) {
+            let text = String::from_utf8_lossy(&raw);
+            for line in text.lines() {
+                if let Some((key, val)) = line.split_once(',') {
+                    let key_trimmed = key.trim().to_ascii_lowercase();
+                    if key_trimmed == "charset" || key_trimmed == "shiori.charset" {
+                        let v = val.trim().to_ascii_lowercase();
+                        if v.contains("shift_jis")
+                            || v.contains("shift-jis")
+                            || v == "sjis"
+                            || v == "cp932"
+                            || v == "ms932"
+                        {
+                            self.use_shift_jis.store(true, Ordering::Relaxed);
+                        } else if v.contains("utf-8") || v == "utf8" {
+                            self.use_shift_jis.store(false, Ordering::Relaxed);
+                        }
+                    }
+                }
+            }
+        }
+
+        // SHIORI4 は常に UTF-8 固定のため descript.txt の charset 指定で Shift_JIS にしない
+        if matches!(
+            self.abi_mode,
+            ShioriAbiMode::Shiori4V4 | ShioriAbiMode::Shiori4V3
+        ) {
+            self.use_shift_jis.store(false, Ordering::Relaxed);
+        }
+
         let path_str = dir_path.to_string_lossy();
         let encoded_bytes: Vec<u8> = {
             #[cfg(windows)]
@@ -131,7 +240,7 @@ impl ShioriDynamicEngine {
                 path_str.as_bytes().to_vec()
             }
         };
-        let len = encoded_bytes.len() as i64;
+        let len = encoded_bytes.len() as std::ffi::c_long;
 
         if let Some(host) = &self.host {
             let (code, _) = host
@@ -220,5 +329,11 @@ impl ShioriDynamicEngine {
             self.is_loaded = false;
             Ok(())
         }
+    }
+}
+
+impl Drop for ShioriDynamicEngine {
+    fn drop(&mut self) {
+        let _ = self.unload_engine();
     }
 }

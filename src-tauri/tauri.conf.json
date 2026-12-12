@@ -46,6 +46,7 @@
 			"../assets/ghost/mock_nanai": "ghost/mock_nanai",
 			"../assets/balloon/nam": "balloon/nam",
 			"../assets/balloon/nam_vertical": "balloon/nam_vertical",
+			"../assets/calendar/skin/default": "calendar/skin/default",
 			"../LICENSE-MIT": "LICENSE-MIT",
 			"../LICENSE-APACHE": "LICENSE-APACHE",
 			"../THIRD-PARTY-NOTICES.md": "THIRD-PARTY-NOTICES.md"

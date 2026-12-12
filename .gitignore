@@ -37,6 +37,8 @@ config.local.toml
 target_tauri
 /target_wasm/
 /target_shiori_host/
+/target_shiori_proxy/
+/target_mcp_bridge/
 /local/
 
 # Ghost & Balloon Assets separation
@@ -48,6 +50,9 @@ assets/balloon/*
 !assets/balloon/nam
 !assets/balloon/nam_vertical
 !assets/balloon/.gitkeep
+assets/calendar/skin/*
+!assets/calendar/skin/default/
+assets/calendar/plugin/*
 
 # User & temporary import data
 userData/
@@ -58,7 +63,9 @@ imported_ghosts/
 public/wasm/*.wasm
 *.wasm
 
-crates/shiori-host32/target
+crates/nam-shiori-host/target/
+crates/shiori-host32/target/
+crates/nam-mcp-bridge/target/
 coverage
 ui/coverage
 coverage-run
@@ -68,3 +75,6 @@ lcov.info
 assets/ghost/mock_nanai/ghost/master/satori_savebackup.txt
 assets/ghost/mock_nanai/ghost/master/satori_savedata.txt
 src-tauri/gen/android/app/src/main/assets/
+
+# AI agent skills (local only)
+.agents/skills/

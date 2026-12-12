@@ -15,6 +15,7 @@ export const TOUCH_GESTURE_TYPES = {
 	LONG_PRESS: "nam:touch:longpress",
 	TAP: "nam:touch:tap",
 	DOUBLE_TAP: "nam:touch:doubletap",
+	MULTI_TAP: "nam:touch:multitap",
 	TWO_FINGER_TAP: "nam:touch:twofingertap",
 	SWIPE: "nam:touch:swipe",
 	STROKE: "nam:touch:stroke",

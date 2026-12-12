@@ -47,15 +47,18 @@ pub fn shutdown_application(app_handle: &tauri::AppHandle) {
         hook();
     }
 
+    #[cfg(desktop)]
+    crate::setup::mcp::cleanup_mcp_port_file();
+
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         const CREATE_NO_WINDOW: u32 = 0x08000000;
         for exe_name in [
-            "nanai-shiori-host.x86.exe",
-            "nanai-shiori-host.x64.exe",
-            "nanai-shiori-host.arm64.exe",
-            "nanai-shiori-proxy.exe",
+            "nam-shiori-host.x86.exe",
+            "nam-shiori-host.x64.exe",
+            "nam-shiori-host.arm64.exe",
+            "nam-shiori-host.exe",
         ] {
             let _ = std::process::Command::new("taskkill")
                 .args(["/f", "/im", exe_name])

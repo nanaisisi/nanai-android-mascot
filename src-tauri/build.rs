@@ -1,8 +1,9 @@
 use std::path::Path;
 
 fn main() {
-    // SHIORI プロキシ (tauri_build が bundle resources を検証する前に用意する)
+    // SHIORI プロキシ / MCP ブリッジ (tauri_build が bundle resources を検証する前に用意する)
     build_shiori_proxy();
+    build_mcp_bridge();
 
     // Tauri build
     tauri_build::build();
@@ -16,10 +17,10 @@ fn main() {
     }
 }
 
-/// Windows 64bit ターゲット時、x86 / x64 SHIORI DLL 用プロキシ nanai-shiori-proxy.exe をビルドする
+/// Windows 64bit / ARM64 ターゲット時、x86 / x64 / arm64 SHIORI DLL 用ホスト nam-shiori-host.exe をビルドする
 fn build_shiori_proxy() {
-    println!("cargo:rerun-if-changed=../crates/nanai-shiori-proxy/src");
-    println!("cargo:rerun-if-changed=../crates/nanai-shiori-proxy/Cargo.toml");
+    println!("cargo:rerun-if-changed=../crates/nam-shiori-host/src");
+    println!("cargo:rerun-if-changed=../crates/nam-shiori-host/Cargo.toml");
 
     let target = std::env::var("TARGET").unwrap_or_default();
     if !target.contains("windows")
@@ -44,9 +45,9 @@ fn build_shiori_proxy() {
                 "--target",
                 proxy_target,
                 "--target-dir",
-                "../target_shiori_proxy",
+                "../target_shiori_host",
                 "--manifest-path",
-                "../crates/nanai-shiori-proxy/Cargo.toml",
+                "../crates/nam-shiori-host/Cargo.toml",
             ])
             // 親ビルドの設定を引き継がない
             .env_remove("CARGO_ENCODED_RUSTFLAGS")
@@ -58,9 +59,41 @@ fn build_shiori_proxy() {
         match status {
             Ok(s) if s.success() => {}
             _ => println!(
-                "cargo:warning=nanai-shiori-proxy ({label}) のビルドに失敗: `rustup target add {proxy_target}` を実行してください ({label} SHIORI DLL プロキシが使えません)"
+                "cargo:warning=nam-shiori-host ({label}) のビルドに失敗: `rustup target add {proxy_target}` を実行してください ({label} SHIORI DLL ホストが使えません)"
             ),
         }
+    }
+}
+
+/// Windows デスクトップターゲット時、stdio-to-TCP MCP ブリッジ nam-mcp-bridge.exe をビルドする
+fn build_mcp_bridge() {
+    println!("cargo:rerun-if-changed=../crates/nam-mcp-bridge/src");
+    println!("cargo:rerun-if-changed=../crates/nam-mcp-bridge/Cargo.toml");
+
+    let target = std::env::var("TARGET").unwrap_or_default();
+    if !target.contains("windows") {
+        return;
+    }
+
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+    let status = std::process::Command::new(&cargo)
+        .args([
+            "build",
+            "--release",
+            "--target-dir",
+            "../target_mcp_bridge",
+            "--manifest-path",
+            "../crates/nam-mcp-bridge/Cargo.toml",
+        ])
+        .env_remove("CARGO_ENCODED_RUSTFLAGS")
+        .env_remove("RUSTFLAGS")
+        .env_remove("CARGO_BUILD_TARGET")
+        .env_remove("TARGET")
+        .status();
+
+    match status {
+        Ok(s) if s.success() => {}
+        _ => println!("cargo:warning=nam-mcp-bridge のビルドに失敗しました"),
     }
 }
 

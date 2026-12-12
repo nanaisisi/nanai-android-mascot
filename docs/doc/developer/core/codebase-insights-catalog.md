@@ -10,7 +10,7 @@
 
 ### 1.1 `shiori-host32` の `stdout` パイプ隔離ハック（`printf` 汚染対策）
 
-* **箇所**: [crates/shiori-host32/src/ffi.rs](../../../../crates/shiori-host32/src/ffi.rs) / [main.rs](../../../../crates/shiori-host32/src/main.rs)
+* **箇所**: [crates/nam-shiori-host/src/ffi.rs](../../../../crates/nam-shiori-host/src/ffi.rs) / [main.rs](../../../../crates/nam-shiori-host/src/main.rs)
 * **実態**: 64-bit 本体と 32-bit 既存 SHIORI DLL を `stdin`/`stdout` 上のバイナリフレーム（`status: i32` + `len: u32` + `payload`）で通信させる際、`satori.dll` 等の DLL が内部で `printf` / `std::cout` を行うとフレームが即破壊される。
 * **工夫**: 起動時に Win32 の `DuplicateHandle` と CRT の `_open_osfhandle` / `_dup2` を使って IPC 用 `stdout` ハンドルを別ファイル記述子へ退避し、プロセス側の `STD_OUTPUT_HANDLE` と FD 1 を `NUL` へ強制リダイレクトする `isolate_ipc_stdout()` を実装している。あわせて `GlobalAlloc` / `GlobalFree`（`HGLOBAL` ABI）および `SetDllDirectoryW` も直接呼び出している。
 

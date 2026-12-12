@@ -965,6 +965,17 @@ export const setupMethods = {
 		};
 		await listen("menu-action", forward);
 		await listen("native-menu-action", forward);
+		await listen("mcp-play-script", (event: unknown) => {
+			const script = (event as { payload?: { script?: unknown } })?.payload
+				?.script;
+			if (typeof script === "string" && script.length > 0) {
+				void (
+					app as unknown as {
+						playSakuraScript?: (s: string) => unknown;
+					}
+				).playSakuraScript?.(script);
+			}
+		});
 
 		await listen("character-scale-changed", (event: unknown) => {
 			const payload = (

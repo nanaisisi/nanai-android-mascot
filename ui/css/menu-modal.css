@@ -1142,6 +1142,26 @@ body.dark-mode .license-spdx {
 	color: #64b5f6;
 }
 
+:root {
+	--menu-default-bg-image: url("../assets/menu_background.svg");
+	--menu-default-fg-image: url("../assets/menu_foreground.svg");
+	--menu-default-text-color: #000000;
+	--menu-default-highlight-text: #ffffff;
+	--nowloading-image: url("../assets/nowloading.svg");
+	--version-banner-image: url("../assets/version.svg");
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--menu-default-bg-image: url("../assets/menu_background_dark.svg");
+		--menu-default-fg-image: url("../assets/menu_foreground_dark.svg");
+		--menu-default-text-color: #ffffff;
+		--menu-default-highlight-text: #000000;
+		--nowloading-image: url("../assets/nowloading_dark.svg");
+		--version-banner-image: url("../assets/version_dark.svg");
+	}
+}
+
 /* Android アプリ画面用 読み込みバナー */
 .android-loading-banner {
 	position: fixed;
@@ -1490,8 +1510,12 @@ body .modal:has(.calendar-window) #modal-content {
 	display: flex;
 	flex-direction: column;
 	min-width: 175px;
-	background: #ffffff;
-	color: #111111;
+	background-color: #ffffff;
+	background-image: var(--menu-default-bg-image);
+	background-repeat: repeat;
+	background-position: left top;
+	background-size: auto;
+	color: var(--menu-default-text-color);
 	border: 1px solid #cccccc;
 	padding: 0.15rem 0;
 }
@@ -1511,8 +1535,11 @@ body .modal:has(.calendar-window) #modal-content {
 }
 
 .calendar-baseware-container .menu-item:hover:not(:disabled) {
-	background: #0078d7;
-	color: #ffffff;
+	background-color: #000000;
+	background-image: var(--menu-default-fg-image);
+	background-repeat: repeat;
+	background-position: left top;
+	color: var(--menu-default-highlight-text);
 }
 
 .calendar-baseware-container .menu-item.has-submenu::after {

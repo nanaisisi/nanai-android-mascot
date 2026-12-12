@@ -11,10 +11,54 @@ use md5::{Digest, Md5};
 use std::fs;
 use std::path::Path;
 
+fn build_update_file_url(homeurl: &str, rel_path: &str) -> String {
+    let base = format!("{}/", homeurl.trim_end_matches('/'));
+    let normalized_rel = rel_path.replace('\\', "/");
+    let trimmed_rel = normalized_rel.trim_start_matches('/');
+    if let Ok(mut parsed) = reqwest::Url::parse(&base) {
+        if let Ok(mut segments) = parsed.path_segments_mut() {
+            segments.pop_if_empty();
+            for seg in trimmed_rel.split('/').filter(|s| !s.is_empty()) {
+                segments.push(seg);
+            }
+        }
+        return parsed.to_string();
+    }
+    format!("{}{}", base, trimmed_rel)
+}
+
+fn is_locked_file_error(err: &std::io::Error) -> bool {
+    err.kind() == std::io::ErrorKind::PermissionDenied
+        || matches!(err.raw_os_error(), Some(32) | Some(33))
+}
+
+fn write_update_file_with_unload_retry(
+    local_path: &Path,
+    bytes: &[u8],
+    ghost_name: &str,
+    state: Option<&crate::common::state::AppState>,
+) -> std::io::Result<()> {
+    match fs::write(local_path, bytes) {
+        Ok(()) => Ok(()),
+        Err(e) if is_locked_file_error(&e) => {
+            if let Some(app_state) = state
+                && app_state.current_ghost_name.lock().as_deref() == Some(ghost_name)
+                && let Some(mut engine) = app_state.shiori_engine.lock().take()
+            {
+                let _ = engine.unload();
+                return fs::write(local_path, bytes);
+            }
+            Err(e)
+        }
+        Err(e) => Err(e),
+    }
+}
+
 async fn execute_dir_update(
     app_handle: &tauri::AppHandle,
     target_dir: &Path,
     check_result: UpdateCheckResult,
+    state: Option<&crate::common::state::AppState>,
 ) -> Result<UpdateExecutionResult, String> {
     if !check_result.has_update() {
         return Ok(UpdateExecutionResult::new(
@@ -35,11 +79,33 @@ async fn execute_dir_update(
 
     for entry in check_result.update_files() {
         validate_update_path(entry.path())?;
-        let file_url = format!(
-            "{}{}",
-            check_result.homeurl(),
-            entry.path().replace('\\', "/")
-        );
+        let local_path = target_dir.join(entry.path());
+
+        if entry.is_delete() || entry.is_delete_flag() {
+            if local_path.exists() {
+                if let Err(e) = fs::remove_file(&local_path) {
+                    println!("❌ File delete error: {}", e);
+                    report_progress(
+                        app_handle,
+                        ReportProgressParams::new("fileio-failed", entry.path(), None),
+                    );
+                    return Ok(UpdateExecutionResult::new(
+                        false,
+                        "fileio".to_string(),
+                        updated_files,
+                        check_result.ghost_name().to_string(),
+                    ));
+                }
+                report_progress(
+                    app_handle,
+                    ReportProgressParams::new("saved", entry.path(), None),
+                );
+                updated_files.push(entry.path().to_string());
+            }
+            continue;
+        }
+
+        let file_url = build_update_file_url(check_result.homeurl(), entry.path());
         println!("⬇️ Downloading update file: {}", file_url);
         report_progress(
             app_handle,
@@ -118,12 +184,16 @@ async fn execute_dir_update(
         }
 
         // 保存
-        let local_path = target_dir.join(entry.path());
         if let Some(parent) = local_path.parent() {
             let _ = fs::create_dir_all(parent);
         }
 
-        if let Err(e) = fs::write(&local_path, &bytes) {
+        if let Err(e) = write_update_file_with_unload_retry(
+            &local_path,
+            &bytes,
+            check_result.ghost_name(),
+            state,
+        ) {
             println!("❌ File write error: {}", e);
             report_progress(
                 app_handle,
@@ -178,7 +248,7 @@ pub async fn execute_ghost_update(
         &app_handle,
     );
 
-    execute_dir_update(&app_handle, &ghost_dir, check_result).await
+    execute_dir_update(&app_handle, &ghost_dir, check_result, Some(&state)).await
 }
 
 /// 追加シェルのネットワーク更新を実行
@@ -198,7 +268,7 @@ pub async fn update_shell(
     let missing_msg = format!("シェル「{}」に homeurl が設定されていません", shell_name);
 
     let check_result = check_dir_update(&shell_dir, &shell_name, homeurl, missing_msg).await?;
-    execute_dir_update(&app_handle, &shell_dir, check_result).await
+    execute_dir_update(&app_handle, &shell_dir, check_result, None).await
 }
 
 /// バルーンのネットワーク更新を実行
@@ -224,7 +294,7 @@ pub async fn update_balloon(
     let missing_msg = format!("バルーン「{}」に homeurl が設定されていません", target_name);
 
     let check_result = check_dir_update(&balloon_dir, &target_name, homeurl, missing_msg).await?;
-    let res = execute_dir_update(&app_handle, &balloon_dir, check_result).await;
+    let res = execute_dir_update(&app_handle, &balloon_dir, check_result, None).await;
     if res.is_ok() {
         crate::commands::shell::balloon::invalidate_balloon_cache();
     }
@@ -239,7 +309,7 @@ async fn update_named_dir(
 ) -> Result<UpdateExecutionResult, String> {
     let homeurl = read_dir_homeurl(target_dir);
     let check_result = check_dir_update(target_dir, target_name, homeurl, missing_msg).await?;
-    execute_dir_update(app_handle, target_dir, check_result).await
+    execute_dir_update(app_handle, target_dir, check_result, None).await
 }
 
 /// プラグインのネットワーク更新を実行
@@ -332,5 +402,17 @@ mod tests {
         assert!(result.message().contains("my_plugin"));
         assert!(result.message().contains("homeurl"));
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn build_update_file_url_normalizes_slashes_and_encodes_spaces() {
+        assert_eq!(
+            build_update_file_url("https://example.com/ghost", "ghost\\master\\my dic.txt"),
+            "https://example.com/ghost/ghost/master/my%20dic.txt"
+        );
+        assert_eq!(
+            build_update_file_url("https://example.com/ghost/", "/ghost/master/a.txt"),
+            "https://example.com/ghost/ghost/master/a.txt"
+        );
     }
 }

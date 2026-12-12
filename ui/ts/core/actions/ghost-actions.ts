@@ -16,6 +16,7 @@ import {
 	invoke,
 	isOverlayWindow,
 	isTauriAvailable,
+	showAppMessageDialog,
 } from "../tauri-helper.js";
 import {
 	type GhostInstallContext,
@@ -74,26 +75,60 @@ export const ghostActions = {
 		).ghostController;
 		const name = gc.currentGhost?.name;
 		if (!name) return;
-		if (!isTauriAvailable()) {
-			const message = `ゴースト「${name}」をアンインストールしますか？\nゴーストのファイルはすべて削除されます（復元できません）。`;
-			await confirmAppDialog(message, "ゴーストのアンインストール");
+		const vanishedSakuraName =
+			(gc.currentGhost?.sakura_name as string | undefined) ||
+			(gc.currentGhost?.sakuraName as string | undefined) ||
+			name;
+
+		const emitVanishEvent = async (
+			event: string,
+			refs: Array<string | number> = [],
+		) => {
+			if (!gc.sendShioriEvent) return;
+			try {
+				await Promise.race([
+					gc.sendShioriEvent(event, refs),
+					new Promise((resolve) => setTimeout(resolve, 2000)),
+				]);
+			} catch (e) {
+				console.warn(`${event} event failed:`, e);
+			}
+		};
+
+		await emitVanishEvent("OnVanishSelecting");
+		const message = `ゴースト「${name}」をアンインストールしますか？\nゴーストのファイルはすべて削除されます（復元できません）。`;
+		const confirmed = await confirmAppDialog(message, "アンインストール確認");
+		if (!confirmed) {
+			await emitVanishEvent("OnVanishCancel");
 			return;
 		}
+
+		await emitVanishEvent("OnVanishSelected");
+		if (!isTauriAvailable()) {
+			return;
+		}
+
 		try {
-			const removed = await invoke("uninstall_ghost", { ghostName: name });
+			const removed = await invoke("uninstall_ghost", {
+				ghostName: name,
+				skipConfirm: true,
+			});
 			if (!removed) return;
 			frontendLog(`🗑️ ゴーストアンインストール: ${name} (removed=${removed})`);
 			await gc.scanGhosts?.();
 			const next = (gc.ghosts || []).find(
 				(g: { name?: string }) => g.name !== name,
 			);
-			if (next?.name) {
-				await gc.selectGhost?.(next.name);
-			} else {
-				await gc.selectGhost?.(AppConfig.paths.fallbackGhostName);
-			}
+			const nextName = next?.name || AppConfig.paths.fallbackGhostName;
+			await gc.selectGhost?.(nextName);
+			await emitVanishEvent("OnVanished", [vanishedSakuraName, name]);
 		} catch (err) {
 			frontendLog(`🗑️ アンインストール失敗: ${err}`, "error");
+			await showAppMessageDialog(
+				`ゴースト「${name}」のアンインストールに失敗しました:\n${err}`,
+				"アンインストールエラー",
+				"error",
+			);
 		}
 	},
 

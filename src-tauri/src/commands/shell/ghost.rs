@@ -157,54 +157,166 @@ pub async fn load_shiori_menu_bitmap(
     ))
 }
 
+fn matches_target_ghost(
+    candidate_name: &str,
+    target_name: &str,
+    target_dir: &Path,
+    app_handle: &tauri::AppHandle,
+) -> bool {
+    candidate_name == target_name
+        || resolve_ghost_dir_opt(candidate_name, app_handle).as_deref() == Some(target_dir)
+}
+
+fn unload_ghost_engines_for_target(
+    ghost_name: &str,
+    target_dir: &Path,
+    app_handle: &tauri::AppHandle,
+) {
+    use tauri::Manager;
+
+    let state = app_handle.state::<crate::common::AppState>();
+    let mut should_unload_main = false;
+    {
+        let mut current = state.current_ghost_name.lock();
+        if current
+            .as_deref()
+            .is_some_and(|name| matches_target_ghost(name, ghost_name, target_dir, app_handle))
+        {
+            *current = None;
+            should_unload_main = true;
+        }
+    }
+
+    let matching_ids: Vec<String> = {
+        let mut active = state.active_ghosts.lock();
+        let ids: Vec<String> = active
+            .iter()
+            .filter(|(_, name)| matches_target_ghost(name, ghost_name, target_dir, app_handle))
+            .map(|(id, _)| id.clone())
+            .collect();
+        for id in &ids {
+            active.remove(id);
+            if id == "main" {
+                should_unload_main = true;
+            }
+        }
+        ids
+    };
+
+    if should_unload_main && let Some(mut engine) = state.shiori_engine.lock().take() {
+        let _ = engine.unload();
+    }
+
+    if !matching_ids.is_empty() {
+        let mut engines = state.ghost_engines.lock();
+        for id in matching_ids {
+            if let Some(mut engine) = engines.remove(&id) {
+                let _ = engine.unload();
+            }
+        }
+    }
+}
+
+#[cfg(windows)]
+fn clear_readonly_recursive(path: &Path) {
+    let Ok(meta) = std::fs::symlink_metadata(path) else {
+        return;
+    };
+    let mut perms = meta.permissions();
+    if perms.readonly() {
+        perms.set_readonly(false);
+        let _ = std::fs::set_permissions(path, perms);
+    }
+    if meta.is_dir()
+        && let Ok(entries) = std::fs::read_dir(path)
+    {
+        for entry in entries.flatten() {
+            clear_readonly_recursive(&entry.path());
+        }
+    }
+}
+
+fn remove_dir_all_safe(dir: &Path) -> std::io::Result<()> {
+    let target = if let (Some(parent), Some(name)) = (dir.parent(), dir.file_name()) {
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis())
+            .unwrap_or(0);
+        let staging = parent.join(format!(
+            ".removing_{}_{}_{}",
+            name.to_string_lossy(),
+            std::process::id(),
+            stamp
+        ));
+        std::fs::rename(dir, &staging)?;
+        staging
+    } else {
+        dir.to_path_buf()
+    };
+
+    match std::fs::remove_dir_all(&target) {
+        Ok(()) => Ok(()),
+        Err(err) if err.kind() == std::io::ErrorKind::PermissionDenied => {
+            #[cfg(windows)]
+            clear_readonly_recursive(&target);
+            std::fs::remove_dir_all(&target)
+        }
+        Err(err) => Err(err),
+    }
+}
+
 #[tauri::command]
 pub async fn uninstall_ghost(
     ghost_name: String,
+    skip_confirm: Option<bool>,
     app_handle: tauri::AppHandle,
 ) -> Result<bool, String> {
     use tauri::Manager;
     use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
-    let state = app_handle.state::<crate::common::AppState>();
-    *state.is_dialog_open.lock() = true;
+    if !skip_confirm.unwrap_or(false) {
+        let state = app_handle.state::<crate::common::AppState>();
+        *state.is_dialog_open.lock() = true;
 
-    let confirmed = tauri::async_runtime::spawn_blocking({
-        let app = app_handle.clone();
-        let name = ghost_name.clone();
-        move || {
-            app.dialog()
-                .message(format!(
-                    "ゴースト「{name}」をアンインストールしますか？\nゴーストのファイルはすべて削除されます（復元できません）。"
-                ))
-                .title("アンインストール確認")
-                .kind(MessageDialogKind::Warning)
-                .buttons(MessageDialogButtons::OkCancel)
-                .blocking_show()
+        let confirmed = tauri::async_runtime::spawn_blocking({
+            let app = app_handle.clone();
+            let name = ghost_name.clone();
+            move || {
+                app.dialog()
+                    .message(format!(
+                        "ゴースト「{name}」をアンインストールしますか？\nゴーストのファイルはすべて削除されます（復元できません）。"
+                    ))
+                    .title("アンインストール確認")
+                    .kind(MessageDialogKind::Warning)
+                    .buttons(MessageDialogButtons::OkCancel)
+                    .blocking_show()
+            }
+        })
+        .await
+        .unwrap_or(false);
+        *app_handle
+            .state::<crate::common::AppState>()
+            .is_dialog_open
+            .lock() = false;
+
+        if !confirmed {
+            return Ok(false);
         }
-    })
-    .await
-    .unwrap_or(false);
-    *app_handle
-        .state::<crate::common::AppState>()
-        .is_dialog_open
-        .lock() = false;
-
-    if !confirmed {
-        return Ok(false);
     }
 
     let Some(dir) = resolve_ghost_dir_opt(&ghost_name, &app_handle) else {
         return Ok(false);
     };
-    std::fs::remove_dir_all(&dir)
-        .map(|_| {
-            nam_vfs::invalidate_vfs_cache(&dir);
-            crate::commands::shell::balloon::invalidate_balloon_cache();
-            if let Ok(mut cache) = nam_surface::GLOBAL_SURFACE_CACHE.lock() {
-                cache.clear();
-            }
-            true
-        })
+
+    unload_ghost_engines_for_target(&ghost_name, &dir, &app_handle);
+    nam_vfs::invalidate_vfs_cache(&dir);
+    crate::commands::shell::balloon::invalidate_balloon_cache();
+    if let Ok(mut cache) = nam_surface::GLOBAL_SURFACE_CACHE.lock() {
+        cache.clear();
+    }
+
+    remove_dir_all_safe(&dir)
+        .map(|_| true)
         .map_err(|e| format!("ゴーストの削除に失敗しました: {e}"))
 }
 

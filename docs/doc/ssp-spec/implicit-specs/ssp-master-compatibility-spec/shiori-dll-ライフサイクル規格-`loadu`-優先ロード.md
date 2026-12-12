@@ -13,7 +13,7 @@ DLL / `.so` のロード時、以下の優先順でエントリポイントを�
 - **接尾辞優先選択**: `descript.txt` の `shiori` 指定（またはフォールバック候補）の拡張子 `.dll` を除いた幹 `<stem>` に対し、ホストのアーキテクチャに応じて以下の順で探索する。
   - Windows x64: `<stem>.x64.dll` → `<stem>.dll`
   - Windows arm64: `<stem>.arm64.dll` → `<stem>.x64.dll` → `<stem>.dll`
-- **プロキシバイナリ**: Windows 環境では PE ヘッダのマシンタイプ（`0x014C` = x86 / `0x8664` = x64 / `0xAA64` = arm64）を判定し、対応する `nanai-shiori-host.x86.exe` / `nanai-shiori-host.x64.exe` / `nanai-shiori-host.arm64.exe` 経由で読み込む。
+- **プロキシバイナリ**: Windows 環境では PE ヘッダのマシンタイプ（`0x014C` = x86 / `0x8664` = x64 / `0xAA64` = arm64）を判定し、対応する `nam-shiori-host.x86.exe` / `nam-shiori-host.x64.exe` / `nam-shiori-host.arm64.exe` 経由で読み込む。
 - **DLL 検索パス**: プロキシ側では `LoadLibraryExW` に `LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS` を指定して読み込み、SHIORI DLL と同一ディレクトリおよび OS 既定ディレクトリからのみ依存 DLL を解決する（環境変数 `PATH` 依存を排する）。
 
 ## 4.3 SHIORI4 ホストプロトコル（v4）

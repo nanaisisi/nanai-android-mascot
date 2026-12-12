@@ -24,7 +24,7 @@
 | `nam-shiori-vm` | [crates/nam-shiori-vm/Cargo.toml](../../../../crates/nam-shiori-vm/Cargo.toml) | メンバー | SHIORI 実行ランタイム / VM | 独立 SemVer（初期開発 `0.y.z`） |
 | `nam-vfs` | [crates/nam-vfs/Cargo.toml](../../../../crates/nam-vfs/Cargo.toml) | メンバー | 仮想ファイルシステム（Shift_JIS 判定・パス解決・キャッシュ） | 独立 SemVer（初期開発 `0.y.z`） |
 | `tauri-plugin-android-overlay` | [crates/tauri-plugin-android-overlay/Cargo.toml](../../../../crates/tauri-plugin-android-overlay/Cargo.toml) | メンバー | Android オーバーレイ連携用 Tauri プラグイン | 独立 SemVer（初期開発 `0.y.z`） |
-| `shiori-host32` | [crates/shiori-host32/Cargo.toml](../../../../crates/shiori-host32/Cargo.toml) | 独立（`[workspace]` 明示） | Windows 64bit 本体から呼ばれる 32bit SHIORI DLL ホスト | 独立 SemVer（初期開発 `0.y.z`、`edition = "2021"`） |
+| `nam-shiori-host` | [crates/nam-shiori-host/Cargo.toml](../../../../crates/nam-shiori-host/Cargo.toml) | 独立（`[workspace]` 明示） | Windows 本体から呼ばれる x86/x64/arm64 SHIORI DLL ホスト | 独立 SemVer（初期開発 `0.y.z`、`edition = "2021"`） |
 
 ### 1.1 クレート命名規則
 
@@ -125,7 +125,7 @@
 2. **WASM ツールチェーン (`nam-wasm`)**:
    - [Cargo.toml](../../../../Cargo.toml) の `wasm-bindgen` と `wasm-pack`（CI では `taiki-e/install-action` で導入）の互換性を保ち、更新時は `npm run build:wasm` および `npm test` で生成物（`ui/ts/core/wasm/pkg`）の動作を検証します。
 3. **独立クレート (`shiori-host32`)**:
-   - ワークスペース外のためルート `[workspace.dependencies]` を継承できません。共通する外部依存（例: `libloading`）を更新する際は、[crates/shiori-host32/Cargo.toml](../../../../crates/shiori-host32/Cargo.toml) 側も合わせて確認・更新します。
+   - ワークスペース外のためルート `[workspace.dependencies]` を継承できません。共通する外部依存（例: `libloading`）を更新する際は、[crates/nam-shiori-host/Cargo.toml](../../../../crates/nam-shiori-host/Cargo.toml) 側も合わせて確認・更新します。
 
 ### 3.4 定期的な依存アップデートと監査 (`Cargo.lock` / `cargo-deny`)
 
@@ -177,7 +177,7 @@
    - `tauri-specta` / `specta` / `specta-typescript` などの RC 依存は、対応表を確認のうえ厳密指定（`=x.y.z`）をセットで更新する。
 2. **周辺エコシステムを同期する**:
    - Tauri 本体または公式プラグインを更新した場合は、[package.json](../../../../package.json) の対応パッケージも合わせて更新し、`npm install` で `package-lock.json` を更新する。
-   - `shiori-host32` と共通するクレート（`libloading` 等）の場合は [crates/shiori-host32/Cargo.toml](../../../../crates/shiori-host32/Cargo.toml) も確認する。
+   - `nam-shiori-host` と共通するクレート（`libloading` 等）の場合は [crates/nam-shiori-host/Cargo.toml](../../../../crates/nam-shiori-host/Cargo.toml) も確認する。
 3. **検証とライセンス更新を行う**:
    - `cargo check --workspace --tests`（Windows 環境でテストバイナリ制約がある場合は `AGENTS.md` 準拠で `cargo check --tests`）および `npm run lint:rust` を実行する。
    - `cargo deny check licenses bans sources`（ローカルに `cargo-deny` がある場合）または CI でライセンス・重複バージョン・ソース違反がないことを確認する。

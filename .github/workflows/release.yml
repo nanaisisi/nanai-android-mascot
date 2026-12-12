@@ -145,14 +145,17 @@ jobs:
             echo "Error: nanai-android-mascot.exe not found in target/release or src-tauri/target/release" >&2
             exit 1
           fi
-          if [ -f target_shiori_proxy/i686-pc-windows-msvc/release/nanai-shiori-proxy.exe ]; then
-            cp target_shiori_proxy/i686-pc-windows-msvc/release/nanai-shiori-proxy.exe "$PORTABLE_DIR/nanai-shiori-host.x86.exe"
+          if [ -f target_shiori_host/i686-pc-windows-msvc/release/nam-shiori-host.exe ]; then
+            cp target_shiori_host/i686-pc-windows-msvc/release/nam-shiori-host.exe "$PORTABLE_DIR/nam-shiori-host.x86.exe"
           fi
-          if [ -f target_shiori_proxy/x86_64-pc-windows-msvc/release/nanai-shiori-proxy.exe ]; then
-            cp target_shiori_proxy/x86_64-pc-windows-msvc/release/nanai-shiori-proxy.exe "$PORTABLE_DIR/nanai-shiori-host.x64.exe"
+          if [ -f target_shiori_host/x86_64-pc-windows-msvc/release/nam-shiori-host.exe ]; then
+            cp target_shiori_host/x86_64-pc-windows-msvc/release/nam-shiori-host.exe "$PORTABLE_DIR/nam-shiori-host.x64.exe"
           fi
-          if [ -f target_shiori_proxy/aarch64-pc-windows-msvc/release/nanai-shiori-proxy.exe ]; then
-            cp target_shiori_proxy/aarch64-pc-windows-msvc/release/nanai-shiori-proxy.exe "$PORTABLE_DIR/nanai-shiori-host.arm64.exe"
+          if [ -f target_shiori_host/aarch64-pc-windows-msvc/release/nam-shiori-host.exe ]; then
+            cp target_shiori_host/aarch64-pc-windows-msvc/release/nam-shiori-host.exe "$PORTABLE_DIR/nam-shiori-host.arm64.exe"
+          fi
+          if [ -f target_mcp_bridge/release/nam-mcp-bridge.exe ]; then
+            cp target_mcp_bridge/release/nam-mcp-bridge.exe "$PORTABLE_DIR/nam-mcp-bridge.exe"
           fi
           cp -r assets/ghost/mock_nanai "$PORTABLE_DIR/ghost/"
           cp -r assets/balloon/nam "$PORTABLE_DIR/balloon/"

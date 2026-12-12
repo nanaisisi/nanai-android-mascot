@@ -60,9 +60,9 @@ impl DllArch {
 
     fn bundled_exe_name(self) -> Option<&'static str> {
         match self {
-            Self::X86 => Some("nanai-shiori-host.x86.exe"),
-            Self::X64 => Some("nanai-shiori-host.x64.exe"),
-            Self::Arm64 => Some("nanai-shiori-host.arm64.exe"),
+            Self::X86 => Some("nam-shiori-host.x86.exe"),
+            Self::X64 => Some("nam-shiori-host.x64.exe"),
+            Self::Arm64 => Some("nam-shiori-host.arm64.exe"),
             Self::Unknown => None,
         }
     }
@@ -86,7 +86,7 @@ impl HostProc {
     pub(crate) fn find_exe(arch: DllArch) -> Option<PathBuf> {
         let bundled_name = arch.bundled_exe_name()?;
         let triple = arch.target_triple()?;
-        let dev_name = "nanai-shiori-proxy.exe";
+        let dev_name = "nam-shiori-host.exe";
         let mut cands = Vec::new();
         if let Ok(exe) = std::env::current_exe()
             && let Some(d) = exe.parent()
@@ -96,17 +96,17 @@ impl HostProc {
         }
         // 開発時
         cands.push(PathBuf::from(format!(
-            "target_shiori_proxy/{triple}/release/{dev_name}"
+            "target_shiori_host/{triple}/release/{dev_name}"
         )));
         cands.push(PathBuf::from(format!(
-            "src-tauri/target_shiori_proxy/{triple}/release/{dev_name}"
+            "src-tauri/target_shiori_host/{triple}/release/{dev_name}"
         )));
         for prof in ["release", "debug"] {
             cands.push(PathBuf::from(format!(
-                "crates/nanai-shiori-proxy/target/{triple}/{prof}/{dev_name}"
+                "crates/nam-shiori-host/target/{triple}/{prof}/{dev_name}"
             )));
             cands.push(PathBuf::from(format!(
-                "../crates/nanai-shiori-proxy/target/{triple}/{prof}/{dev_name}"
+                "../crates/nam-shiori-host/target/{triple}/{prof}/{dev_name}"
             )));
         }
         cands.into_iter().find(|p| p.exists())
@@ -115,10 +115,10 @@ impl HostProc {
     pub(crate) fn spawn(dll_path: &Path, arch: DllArch) -> Result<Self, String> {
         use std::process::{Command, Stdio};
         let triple = arch.target_triple().unwrap_or("unknown");
-        let exe_label = arch.bundled_exe_name().unwrap_or("nanai-shiori-proxy.exe");
+        let exe_label = arch.bundled_exe_name().unwrap_or("nam-shiori-host.exe");
         let exe = Self::find_exe(arch).ok_or_else(|| {
             format!(
-                "{exe_label} が見つかりません。`cargo build --release --target {triple} --manifest-path crates/nanai-shiori-proxy/Cargo.toml` を実行してください"
+                "{exe_label} が見つかりません。`cargo build --release --target {triple} --manifest-path crates/nam-shiori-host/Cargo.toml` を実行してください"
             )
         })?;
         let mut cmd = Command::new(exe);
@@ -155,10 +155,10 @@ impl HostProc {
                 let reader = BufReader::new(stderr);
                 for line in reader.lines() {
                     if let Ok(l) = line {
-                        if l.starts_with("🔍 [nanai-shiori-proxy]:") {
+                        if l.starts_with("🔍 [nam-shiori-host]:") {
                             log::debug!("{l}");
                         } else {
-                            log::warn!("🔴 [nanai-shiori-proxy stderr]: {l}");
+                            log::warn!("🔴 [nam-shiori-host stderr]: {l}");
                         }
                     } else {
                         break;

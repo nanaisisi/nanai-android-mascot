@@ -1,0 +1,16 @@
+[package]
+name = "nam-shiori-host"
+version = "0.1.0"
+edition = "2021"
+description = "Out-of-process SHIORI DLL host (x86/x64/arm64 stdio bridge for the main app)"
+
+# ルートワークスペースに含めない（i686 / x86_64 独立ビルド用）
+[workspace]
+
+[dependencies]
+libloading = "0.9.1"
+shiori4_abi = "0.1.1"
+
+[profile.release]
+opt-level = "s"
+strip = true

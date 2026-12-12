@@ -1,9 +1,10 @@
 {
 	"bundle": {
 		"resources": {
-			"../target_shiori_proxy/i686-pc-windows-msvc/release/nanai-shiori-proxy.exe": "nanai-shiori-host.x86.exe",
-			"../target_shiori_proxy/x86_64-pc-windows-msvc/release/nanai-shiori-proxy.exe": "nanai-shiori-host.x64.exe",
-			"../target_shiori_proxy/aarch64-pc-windows-msvc/release/nanai-shiori-proxy.exe": "nanai-shiori-host.arm64.exe"
+			"../target_shiori_host/i686-pc-windows-msvc/release/nam-shiori-host.exe": "nam-shiori-host.x86.exe",
+			"../target_shiori_host/x86_64-pc-windows-msvc/release/nam-shiori-host.exe": "nam-shiori-host.x64.exe",
+			"../target_shiori_host/aarch64-pc-windows-msvc/release/nam-shiori-host.exe": "nam-shiori-host.arm64.exe",
+			"../target_mcp_bridge/release/nam-mcp-bridge.exe": "nam-mcp-bridge.exe"
 		}
 	}
 }

@@ -31,7 +31,7 @@
 
 - **ビルドコマンド**: `cargo tauri build --ci`
 - **32bit SHIORI ヘルパー**:
-  - [build.rs](../../../../src-tauri/build.rs) が `x86_64` Windows ビルド時に `crates/shiori-host32/Cargo.toml` を `i686-pc-windows-msvc` ターゲットで `--target-dir ../target_shiori_host` へリリースビルドします。
+  - [build.rs](../../../../src-tauri/build.rs) が `x86_64` / `aarch64` Windows ビルド時に `crates/nam-shiori-host/Cargo.toml` を `i686` / `x86_64` / `aarch64` ターゲットで `--target-dir ../target_shiori_host` へリリースビルドします。
   - [tauri.windows.conf.json](../../../../src-tauri/tauri.windows.conf.json) が `../target_shiori_host/i686-pc-windows-msvc/release/shiori-host32.exe` を `shiori-host32.exe` としてリソース同梱します。
 - **成果物**: `bundle.targets: "all"` により NSIS インストーラー（`*-setup.exe`）および WiX インストーラー（`*.msi`）を生成し、加えて本体 `.exe`・`shiori-host32.exe`・同梱アセットをまとめたポータブル版（`*-windows-x86_64-portable.zip`）を生成して GitHub Actions Artifact (`windows-x86_64`) として収集します。
 - **32bit ヘルパー重複ビルドの解消**: `release.yml` 側の事前ビルドは行わず、`cargo tauri build --ci` 内の `build.rs` によるビルドへ一本化しています。

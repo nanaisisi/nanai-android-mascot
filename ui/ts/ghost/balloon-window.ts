@@ -973,6 +973,23 @@ export function initBalloonWindow() {
 		setBalloonMarkerVisible(balloonBox, "online-marker", active);
 	});
 
+	if (typeof document !== "undefined") {
+		document.addEventListener?.("keydown", (e: KeyboardEvent) => {
+			if (e.key !== "Escape") return;
+			const target = e.target as HTMLElement | null | undefined;
+			const tag = target?.tagName;
+			if (
+				tag === "INPUT" ||
+				tag === "TEXTAREA" ||
+				tag === "SELECT" ||
+				target?.isContentEditable
+			) {
+				return;
+			}
+			void emit("balloon-close-requested", { scopeId, reason: "escape" });
+		});
+	}
+
 	void emit("balloon-ready", { scopeId });
 }
 

@@ -332,6 +332,52 @@ mod win32 {
             .as_ref()
     }
 
+    struct CachedPreviewImage {
+        width: i32,
+        height: i32,
+        crop_x: i32,
+        crop_y: i32,
+        crop_w: i32,
+        crop_h: i32,
+        bgra_premultiplied: Vec<u32>,
+    }
+
+    static PREVIEW_IMAGE_CACHE: OnceLock<Mutex<HashMap<i32, CachedPreviewImage>>> = OnceLock::new();
+
+    fn preview_image_cache() -> &'static Mutex<HashMap<i32, CachedPreviewImage>> {
+        PREVIEW_IMAGE_CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+    }
+
+    pub fn update_preview_image_cache(scope_id: i32, src: &str) {
+        if src.is_empty() {
+            preview_image_cache().lock().remove(&scope_id);
+            return;
+        }
+        let Some((w, h, crop_x, crop_y, crop_w, crop_h, pixels)) =
+            super::decode_preview_data_url(src)
+        else {
+            return;
+        };
+        preview_image_cache().lock().insert(
+            scope_id,
+            CachedPreviewImage {
+                width: w,
+                height: h,
+                crop_x,
+                crop_y,
+                crop_w,
+                crop_h,
+                bgra_premultiplied: pixels,
+            },
+        );
+    }
+
+    pub fn clear_extra_preview_images() {
+        preview_image_cache()
+            .lock()
+            .retain(|&scope_id, _| scope_id < 2);
+    }
+
     fn preview_hooks() -> &'static Mutex<HashMap<isize, PreviewContext>> {
         PREVIEW_HOOKS.get_or_init(|| Mutex::new(HashMap::new()))
     }
@@ -394,6 +440,94 @@ mod win32 {
         crop_y: i32,
         crop_w: i32,
         crop_h: i32,
+    }
+
+    unsafe fn capture_scope_from_cache(
+        screen_dc: HDC,
+        rect: ScopePreviewRect,
+    ) -> Option<CapturedScope> {
+        let cached_opt = {
+            let guard = preview_image_cache().lock();
+            guard.get(&rect.scope_id).map(|c| {
+                (
+                    c.width,
+                    c.height,
+                    c.crop_x,
+                    c.crop_y,
+                    c.crop_w,
+                    c.crop_h,
+                    c.bgra_premultiplied.clone(),
+                )
+            })
+        };
+        let (w, h, crop_x, crop_y, crop_w, crop_h, src_pixels) = cached_opt?;
+        if w <= 0 || h <= 0 || src_pixels.len() != (w as usize) * (h as usize) {
+            return None;
+        }
+
+        let src_dc = unsafe { CreateCompatibleDC(screen_dc) };
+        if src_dc.is_null() {
+            return None;
+        }
+        let bmi = BITMAPINFO {
+            bmiHeader: BITMAPINFOHEADER {
+                biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+                biWidth: w,
+                biHeight: -h,
+                biPlanes: 1,
+                biBitCount: 32,
+                biCompression: BI_RGB,
+                biSizeImage: 0,
+                biXPelsPerMeter: 0,
+                biYPelsPerMeter: 0,
+                biClrUsed: 0,
+                biClrImportant: 0,
+            },
+            bmiColors: [Default::default(); 1],
+        };
+        let mut bits: *mut c_void = std::ptr::null_mut();
+        let src_bmp = unsafe {
+            CreateDIBSection(
+                src_dc,
+                &bmi,
+                DIB_RGB_COLORS,
+                &mut bits,
+                std::ptr::null_mut(),
+                0,
+            )
+        };
+        if src_bmp.is_null() || bits.is_null() {
+            if !src_bmp.is_null() {
+                unsafe { DeleteObject(src_bmp) };
+            }
+            unsafe { DeleteDC(src_dc) };
+            return None;
+        }
+        let old_bmp = unsafe { SelectObject(src_dc, src_bmp) };
+        let dst_slice =
+            unsafe { std::slice::from_raw_parts_mut(bits.cast::<u32>(), src_pixels.len()) };
+        dst_slice.copy_from_slice(&src_pixels);
+
+        let scale_x = (rect.width.max(1) as f64) / (w as f64);
+        let scale_y = (rect.height.max(1) as f64) / (h as f64);
+        let mut cropped_rect = rect;
+        cropped_rect.x = rect.x + ((crop_x as f64) * scale_x).round() as i32;
+        cropped_rect.y = rect.y + ((crop_y as f64) * scale_y).round() as i32;
+        cropped_rect.width = ((crop_w as f64) * scale_x).round().max(1.0) as i32;
+        cropped_rect.height = ((crop_h as f64) * scale_y).round().max(1.0) as i32;
+
+        Some(CapturedScope {
+            rect: cropped_rect,
+            src_dc,
+            src_bmp,
+            old_bmp,
+            bits: bits.cast::<u32>(),
+            src_w: w,
+            crop_x,
+            crop_y,
+            crop_w,
+            crop_h,
+        })
     }
 
     unsafe fn capture_scope_cropped(
@@ -518,8 +652,11 @@ mod win32 {
         let mut raw_rects: Vec<ScopePreviewRect> = Vec::with_capacity(items.len());
         for (rect, maybe_hwnd) in items {
             if rect.visible
-                && let Some(child_hwnd) = maybe_hwnd
-                && let Some(cap) = unsafe { capture_scope_cropped(screen_dc, rect, child_hwnd) }
+                && let Some(cap) =
+                    unsafe { capture_scope_from_cache(screen_dc, rect) }.or_else(|| {
+                        maybe_hwnd
+                            .and_then(|h| unsafe { capture_scope_cropped(screen_dc, rect, h) })
+                    })
             {
                 raw_rects.push(cap.rect);
                 captured.insert(rect.scope_id, cap);
@@ -832,14 +969,92 @@ mod win32 {
     }
 }
 
+#[cfg(any(target_os = "windows", test))]
+pub(crate) fn decode_preview_data_url(
+    src: &str,
+) -> Option<(i32, i32, i32, i32, i32, i32, Vec<u32>)> {
+    use base64::Engine;
+    let (_, b64) = src.split_once(";base64,")?;
+    let bytes = base64::engine::general_purpose::STANDARD.decode(b64).ok()?;
+    let rgba = image::load_from_memory(&bytes).ok()?.to_rgba8();
+    let w = i32::try_from(rgba.width()).ok()?;
+    let h = i32::try_from(rgba.height()).ok()?;
+    if w <= 0 || h <= 0 {
+        return None;
+    }
+
+    let mut pixels = Vec::with_capacity((w as usize) * (h as usize));
+    let mut min_x = w;
+    let mut min_y = h;
+    let mut max_x = -1_i32;
+    let mut max_y = -1_i32;
+
+    for y in 0..h {
+        for x in 0..w {
+            let p = rgba.get_pixel(x as u32, y as u32);
+            let [r, g, b, a] = p.0;
+            if a == 0 {
+                pixels.push(0);
+                continue;
+            }
+            min_x = min_x.min(x);
+            min_y = min_y.min(y);
+            max_x = max_x.max(x);
+            max_y = max_y.max(y);
+            let a_u32 = u32::from(a);
+            let pr = (u32::from(r) * a_u32 + 127) / 255;
+            let pg = (u32::from(g) * a_u32 + 127) / 255;
+            let pb = (u32::from(b) * a_u32 + 127) / 255;
+            pixels.push((a_u32 << 24) | (pr << 16) | (pg << 8) | pb);
+        }
+    }
+
+    let (crop_x, crop_y, crop_w, crop_h) = if max_x >= min_x && max_y >= min_y {
+        (
+            min_x,
+            min_y,
+            (max_x - min_x + 1).max(1),
+            (max_y - min_y + 1).max(1),
+        )
+    } else {
+        (0, 0, w, h)
+    };
+    Some((w, h, crop_x, crop_y, crop_w, crop_h, pixels))
+}
+
 #[cfg(target_os = "windows")]
-pub use win32::{invalidate_taskbar_preview, register_taskbar_preview};
+pub use win32::{clear_extra_preview_images, invalidate_taskbar_preview, register_taskbar_preview};
+
+#[cfg(not(target_os = "windows"))]
+pub fn clear_extra_preview_images() {}
 
 #[cfg(not(target_os = "windows"))]
 pub fn register_taskbar_preview(_win: &tauri::WebviewWindow) {}
 
 #[cfg(not(target_os = "windows"))]
 pub fn invalidate_taskbar_preview(_app_handle: &tauri::AppHandle) {}
+
+/// 開発パレットの当たり判定オーバーレイ等を含まない純粋なキャラクター画像をタスクバープレビュー用キャッシュへ登録する。
+#[tauri::command(rename_all = "snake_case")]
+#[allow(non_snake_case)]
+pub(crate) async fn set_taskbar_preview_image(
+    app_handle: tauri::AppHandle,
+    scope_id: Option<i32>,
+    scopeId: Option<i32>,
+    src: String,
+) -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        let resolved_scope = scope_id.or(scopeId).unwrap_or(0);
+        win32::update_preview_image_cache(resolved_scope, &src);
+        invalidate_taskbar_preview(&app_handle);
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = (&app_handle, &scope_id, &scopeId, &src);
+    }
+    Ok(())
+}
 
 #[cfg(test)]
 mod tests {

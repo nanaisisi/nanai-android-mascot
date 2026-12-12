@@ -120,11 +120,15 @@ pub fn run() {
             events::handle_menu_event(app_handle, event);
         });
 
-    builder
+    let app = builder
         .on_window_event(|window, event| {
             events::handle_window_event(window, event);
         })
         .invoke_handler(invoke::get_invoke_handler())
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application");
+
+    app.run(|app_handle, event| {
+        events::handle_run_event(app_handle, &event);
+    });
 }

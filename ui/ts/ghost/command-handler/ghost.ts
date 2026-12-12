@@ -65,15 +65,16 @@ export async function handleChangeCommand(
 			await gc.sendShioriEvent("OnShellChanged", [name, fromShell]);
 		}
 	} else if (target === "balloon" && name) {
-		const fromBalloon =
-			handler.app.balloonTheme ||
-			handler.app.settings?.balloonTheme ||
-			"default";
 		if (handler.app.setBalloonTheme) {
-			await handler.app.setBalloonTheme(name);
+			await (
+				handler.app.setBalloonTheme as (
+					theme: string,
+					options?: { notifyShiori?: boolean },
+				) => Promise<unknown>
+			)(name, { notifyShiori: false });
 		}
 		if (gc?.sendShioriEvent) {
-			await gc.sendShioriEvent("OnBalloonChange", [name, fromBalloon]);
+			await gc.sendShioriEvent("OnBalloonChange", [name, ""]);
 		}
 	}
 }

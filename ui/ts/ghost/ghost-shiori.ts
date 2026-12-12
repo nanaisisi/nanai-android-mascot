@@ -16,6 +16,13 @@ export interface GhostShioriContext {
 	startSecondChangeTimer: () => void;
 	stopSecondChangeTimer: () => void;
 	_previousGhostName?: string;
+	_previousGhostInfo?: {
+		name: string;
+		sakuraName: string;
+		path: string;
+	};
+	_lastGhostChangingScript?: string;
+	currentShell?: string;
 	uptimeSeconds?: number;
 	_secondTimerId?: ReturnType<typeof setInterval> | null;
 	_secondSending?: boolean;
@@ -82,7 +89,8 @@ export const ghostShioriMethods = {
 					value?: string;
 					headers?: { value?: string };
 				} | null;
-				const prevGhost = this._previousGhostName || "";
+				const prevGhostInfo = this._previousGhostInfo;
+				const prevGhost = prevGhostInfo?.name || this._previousGhostName || "";
 				let bootRes: ShioriResponse = null;
 				const ghostKey = `ghost_first_boot_${ghost?.name || "default"}`;
 				let isFirstBoot = false;
@@ -92,11 +100,21 @@ export const ghostShioriMethods = {
 
 				if (prevGhost && prevGhost !== ghost?.name) {
 					frontendLog(`👻 [Init step 4a] sending OnGhostChanged`);
+					const prevSakuraName = prevGhostInfo?.sakuraName || prevGhost;
+					const prevChangingScript = this._lastGhostChangingScript || "";
+					const prevPath = prevGhostInfo?.path || "";
+					const nextShellName = this.currentShell || "master";
 					const res = await this.sendShioriEvent("OnGhostChanged", [
-						ghost?.name,
-						"manual",
+						prevSakuraName,
+						prevChangingScript,
 						prevGhost,
+						prevPath,
+						"",
+						"",
+						"",
+						nextShellName,
 					]);
+					this._lastGhostChangingScript = "";
 					bootRes = res as ShioriResponse;
 				} else if (isFirstBoot) {
 					frontendLog(`👻 [Init step 4a] sending OnFirstBoot (UKADOC Spec)`);

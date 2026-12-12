@@ -1051,11 +1051,12 @@ describe("core-coverage-boost: app-events edge cases", () => {
 
 		await gc.selectShell("winter");
 		assert.deepEqual(callOrder, [
+			'shiori:OnShellChanging:["winter","master","/ghosts/test/shell/winter"]',
 			"loadSurfacesTxt:/ghosts/test:winter",
 			"loadSurfaceAsset",
 			"updateSurface:0:0",
 			"updateSurface:10:1",
-			'shiori:OnShellChanged:["winter","master","/ghosts/test/shell/winter"]',
+			'shiori:OnShellChanged:["winter","test","/ghosts/test/shell/winter"]',
 		]);
 	});
 

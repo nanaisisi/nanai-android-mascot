@@ -67,9 +67,10 @@ test("NanaiAndroidMascotApp closeApp (lines 164-183) covers all exit fallbacks a
 				throw new Error(`${cmd} error`);
 			});
 
-		await app2.closeApp();
-		await app2.closeApp(); // _isExiting early return
-		await new Promise((r) => setTimeout(r, 1550));
+		const p2 = app2.closeApp();
+		await new Promise((r) => setTimeout(r, 50));
+		await app2.closeApp(); // _isExiting -> _forceExitFn
+		await p2;
 		assert.ok(cmds2.includes("unload_current_ghost"));
 		assert.ok(cmds2.includes("close_ghost"));
 		assert.ok(cmds2.includes("exit_app"));

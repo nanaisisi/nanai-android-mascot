@@ -352,14 +352,24 @@ test("dev-palette collision checkbox toggles showCollisionArea without double-fl
 			emitted.filter((e) => e.event === "update-subchar-collisions-0").at(-1),
 			{
 				event: "update-subchar-collisions-0",
-				payload: { visible: true, surfaceId: 0, collisions: [col0] },
+				payload: {
+					visible: true,
+					showCollisions: true,
+					surfaceId: 0,
+					collisions: [col0],
+				},
 			},
 		);
 		assert.deepEqual(
 			emitted.filter((e) => e.event === "update-subchar-collisions-1").at(-1),
 			{
 				event: "update-subchar-collisions-1",
-				payload: { visible: true, surfaceId: 10, collisions: [col1] },
+				payload: {
+					visible: true,
+					showCollisions: true,
+					surfaceId: 10,
+					collisions: [col1],
+				},
 			},
 		);
 
@@ -373,14 +383,24 @@ test("dev-palette collision checkbox toggles showCollisionArea without double-fl
 			emitted.filter((e) => e.event === "update-subchar-collisions-0").at(-1),
 			{
 				event: "update-subchar-collisions-0",
-				payload: { visible: false, surfaceId: 0, collisions: [] },
+				payload: {
+					visible: false,
+					showCollisions: false,
+					surfaceId: 0,
+					collisions: [col0],
+				},
 			},
 		);
 		assert.deepEqual(
 			emitted.filter((e) => e.event === "update-subchar-collisions-1").at(-1),
 			{
 				event: "update-subchar-collisions-1",
-				payload: { visible: false, surfaceId: 10, collisions: [] },
+				payload: {
+					visible: false,
+					showCollisions: false,
+					surfaceId: 10,
+					collisions: [col1],
+				},
 			},
 		);
 

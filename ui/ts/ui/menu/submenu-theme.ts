@@ -160,6 +160,7 @@ export function applyShellMenuTheme(
 		rootStyle.removeProperty("--menu-sidebar-bg");
 	}
 
+	document.body.classList.toggle("has-sidebar", Boolean(sideUrl));
 	if (sideUrl) {
 		rootStyle.setProperty("--menu-sidebar-image", `url("${sideUrl}")`);
 		const sideStyle = resolveSidebarAlignment(theme?.sidebar_alignment);
@@ -215,5 +216,4 @@ export function applyShellMenuTheme(
 		rootStyle.removeProperty("--menu-sidebar-width");
 		document.body.classList.add("menu-theme-ready");
 	}
-	document.body.classList.toggle("has-sidebar", Boolean(sideUrl));
 }

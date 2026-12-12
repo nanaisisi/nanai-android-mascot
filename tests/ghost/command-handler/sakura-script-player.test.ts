@@ -130,7 +130,12 @@ describe("SakuraScriptPlayer Balloon Display Integration", () => {
 				[
 					{
 						event: "update-balloon-content-0",
-						payload: { html: "", theme: "default" },
+						payload: {
+							html: "",
+							marker: "",
+							theme: "default",
+							balloonId: null,
+						},
 					},
 				],
 			);
@@ -243,7 +248,12 @@ describe("SakuraScriptPlayer Balloon Display Integration", () => {
 				[
 					{
 						event: "update-balloon-content-0",
-						payload: { html: "Menu", theme: "freight", balloonId: 2 },
+						payload: {
+							html: "Menu",
+							marker: "",
+							theme: "freight",
+							balloonId: 2,
+						},
 					},
 				],
 			);
@@ -261,7 +271,12 @@ describe("SakuraScriptPlayer Balloon Display Integration", () => {
 			const lastUpdate = updatesAfterReset[updatesAfterReset.length - 1];
 			assert.deepEqual(lastUpdate, {
 				event: "update-balloon-content-0",
-				payload: { html: "Fresh", theme: "freight", balloonId: null },
+				payload: {
+					html: "Fresh",
+					marker: "",
+					theme: "freight",
+					balloonId: null,
+				},
 			});
 		} finally {
 			if (prevInternals === undefined) {

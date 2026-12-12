@@ -5,7 +5,13 @@
 
 import { getProfileSetting } from "../core/app-settings.js";
 import { registerCommandPaletteHandler } from "../core/events/ui-bridge.js";
-import { invoke, isTauriAvailable } from "../core/tauri-helper.js";
+import {
+	invoke,
+	isOverlayWindow,
+	isSinglePageUi,
+	isTauriAvailable,
+	startDraggingWindow,
+} from "../core/tauri-helper.js";
 import { t } from "../i18n/index.js";
 
 export interface CommandPaletteItem {
@@ -505,6 +511,58 @@ function hideTauriModalWindowIfIdle(): void {
 	}
 }
 
+function attachCommandPaletteDrag(dialog: HTMLDialogElement): void {
+	const header = dialog.querySelector?.(
+		".command-palette-header",
+	) as HTMLElement | null;
+	if (!header) return;
+
+	let isDragging = false;
+	let startPointer = { x: 0, y: 0 };
+	let startOffset = { x: 0, y: 0 };
+	let currentOffset = { x: 0, y: 0 };
+
+	const applyOffset = (x: number, y: number) => {
+		currentOffset = { x, y };
+		if (dialog.style) {
+			dialog.style.transform =
+				x === 0 && y === 0 ? "" : `translate3d(${x}px, ${y}px, 0)`;
+		}
+	};
+
+	const stopDrag = () => {
+		isDragging = false;
+	};
+
+	dialog.addEventListener("close", () => {
+		stopDrag();
+		applyOffset(0, 0);
+	});
+
+	header.addEventListener("mousedown", (e: MouseEvent) => {
+		if (e.button !== 0) return;
+		const target = e.target as HTMLElement | null;
+		if (target?.closest?.("button, input, select, textarea, a")) return;
+		if (isTauriAvailable() && !isSinglePageUi() && !isOverlayWindow()) {
+			void startDraggingWindow();
+			return;
+		}
+		isDragging = true;
+		startPointer = { x: e.clientX, y: e.clientY };
+		startOffset = { ...currentOffset };
+	});
+
+	globalThis.addEventListener("mousemove", (e: MouseEvent) => {
+		if (!isDragging) return;
+		applyOffset(
+			Math.round(startOffset.x + (e.clientX - startPointer.x)),
+			Math.round(startOffset.y + (e.clientY - startPointer.y)),
+		);
+	});
+	globalThis.addEventListener("mouseup", stopDrag);
+	globalThis.addEventListener("blur", stopDrag);
+}
+
 function createCommandPaletteDialog(): HTMLDialogElement {
 	const dialog = document.createElement("dialog");
 	dialog.id = DIALOG_ID;
@@ -545,6 +603,7 @@ function createCommandPaletteDialog(): HTMLDialogElement {
 	`;
 
 	attachLightDismissFallback(dialog);
+	attachCommandPaletteDrag(dialog);
 	document.body.appendChild(dialog);
 	return dialog;
 }

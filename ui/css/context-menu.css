@@ -370,15 +370,6 @@ body.subchar-mode.has-sidebar .menu-sidebar {
 	display: none;
 }
 
-.inline-submenu-panel .menu-item.is-current {
-	background-color: var(--balloon-highlight-bg, #0078d7);
-	background-image: var(--menu-fg-image, none);
-	background-repeat: var(--menu-fg-repeat, no-repeat);
-	background-position: var(--menu-fg-position, left top);
-	background-size: cover;
-	color: var(--balloon-highlight-text, #ffffff);
-}
-
 .inline-submenu-panel::-webkit-scrollbar {
 	width: 4px;
 }

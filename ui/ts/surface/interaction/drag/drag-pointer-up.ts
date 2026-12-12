@@ -145,6 +145,7 @@ function dispatchLeftClick(
 	clickTracker: ClickTrackerState | undefined,
 	onGhostClick: unknown,
 	onGhostMultipleClick: PointerUpOptionsLike["onGhostMultipleClick"],
+	skipSingleIfMouseUpHandled: boolean = false,
 ) {
 	const clickCount = clickTracker
 		? clickTracker.registerClick(
@@ -154,6 +155,10 @@ function dispatchLeftClick(
 				device === "touch" ? 24 : undefined,
 			)
 		: 1;
+
+	if (skipSingleIfMouseUpHandled && clickCount === 1) {
+		return;
+	}
 
 	if (clickCount >= 3) {
 		onGhostMultipleClick?.(
@@ -244,10 +249,11 @@ export function handleGhostPointerUp(
 	}
 
 	if (lp.isTriggered() || st.isTriggered()) {
+		clickTracker?.reset();
 		return true;
 	}
 
-	const runClickIfNotHandled = () => {
+	const runClick = (mouseUpHandled: boolean) => {
 		if (button === 0) {
 			dispatchLeftClick(
 				clientX,
@@ -257,6 +263,7 @@ export function handleGhostPointerUp(
 				clickTracker,
 				onGhostClick,
 				opts.onGhostMultipleClick,
+				mouseUpHandled,
 			);
 		}
 	};
@@ -274,19 +281,20 @@ export function handleGhostPointerUp(
 				typeof (mouseUpResult as Promise<unknown>).then === "function"
 			) {
 				void (mouseUpResult as Promise<unknown>).then((r) => {
-					if (!isScriptHandled(r)) {
-						runClickIfNotHandled();
-					}
+					runClick(isScriptHandled(r));
 				});
-			} else if (!isScriptHandled(mouseUpResult)) {
-				runClickIfNotHandled();
+			} else {
+				runClick(isScriptHandled(mouseUpResult));
 			}
+		} else if (state.hasMoved) {
+			clickTracker?.reset();
 		}
 		target.classList.remove("is-dragging");
 		return true;
 	}
 
 	if (state.isDragging) {
+		clickTracker?.reset();
 		if (!isTauriAvailable()) {
 			applyDockingSnap(dockTarget, globalThis.innerWidth);
 		} else {
@@ -308,12 +316,10 @@ export function handleGhostPointerUp(
 			typeof (mouseUpResult as Promise<unknown>).then === "function"
 		) {
 			void (mouseUpResult as Promise<unknown>).then((r) => {
-				if (!isScriptHandled(r)) {
-					runClickIfNotHandled();
-				}
+				runClick(isScriptHandled(r));
 			});
-		} else if (!isScriptHandled(mouseUpResult)) {
-			runClickIfNotHandled();
+		} else {
+			runClick(isScriptHandled(mouseUpResult));
 		}
 	}
 	return true;

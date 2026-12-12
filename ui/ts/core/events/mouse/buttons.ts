@@ -5,6 +5,7 @@
 
 import {
 	dispatchCollisionMouseEvent,
+	dispatchShioriMouseEvent,
 	extractShioriScript,
 	isTimeCriticalPlaying,
 	type MouseApp,
@@ -124,6 +125,19 @@ export function onGhostMouseClickEx(
 			const script = extractShioriScript(r);
 			if (script) {
 				app.playSakuraScript?.(script);
+				return r;
+			}
+			if (button === "middle") {
+				const compatArgs = [
+					col.canvasX,
+					col.canvasY,
+					0,
+					scopeId,
+					col.name || "",
+					2,
+					device,
+				];
+				return dispatchShioriMouseEvent(app, "OnMouseClick", compatArgs);
 			}
 			return r;
 		});

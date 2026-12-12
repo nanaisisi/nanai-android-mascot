@@ -271,4 +271,107 @@ describe("TouchGestureRecognizer - Tap & Press", () => {
 		expect(recognizer._longPressTimer).toBeNull();
 		expect(recognizer._twoFingerMoved).toBe(true);
 	});
+
+	it("recognizes 3+ consecutive taps as MULTI_TAP and resets on long press", () => {
+		const tapHandler = vi.fn();
+		const doubleTapHandler = vi.fn();
+		const multiTapHandler = vi.fn();
+		recognizer.on(TOUCH_GESTURE_TYPES.TAP, tapHandler);
+		recognizer.on(TOUCH_GESTURE_TYPES.DOUBLE_TAP, doubleTapHandler);
+		recognizer.on(TOUCH_GESTURE_TYPES.MULTI_TAP, multiTapHandler);
+
+		const doTap = (x: number, y: number) => {
+			element.dispatchEvent(
+				{ type: "touchstart", touches: [{ clientX: x, clientY: y }] },
+				"touchstart",
+			);
+			element.dispatchEvent(
+				{
+					type: "touchend",
+					touches: [],
+					changedTouches: [{ clientX: x, clientY: y }],
+				},
+				"touchend",
+			);
+		};
+
+		doTap(50, 50);
+		vi.advanceTimersByTime(100);
+		doTap(51, 51);
+		vi.advanceTimersByTime(100);
+		doTap(52, 50);
+		vi.advanceTimersByTime(100);
+		doTap(50, 52);
+
+		expect(tapHandler).toHaveBeenCalledTimes(1);
+		expect(doubleTapHandler).toHaveBeenCalledTimes(1);
+		expect(multiTapHandler).toHaveBeenCalledTimes(2);
+		expect(multiTapHandler.mock.calls[0][0].tapCount).toBe(3);
+		expect(multiTapHandler.mock.calls[1][0].tapCount).toBe(4);
+
+		// Long press resets tap count so next tap starts at 1
+		vi.advanceTimersByTime(50);
+		element.dispatchEvent(
+			{ type: "touchstart", touches: [{ clientX: 50, clientY: 50 }] },
+			"touchstart",
+		);
+		vi.advanceTimersByTime(350);
+		element.dispatchEvent(
+			{
+				type: "touchend",
+				touches: [],
+				changedTouches: [{ clientX: 50, clientY: 50 }],
+			},
+			"touchend",
+		);
+
+		vi.advanceTimersByTime(50);
+		doTap(50, 50);
+		expect(tapHandler).toHaveBeenCalledTimes(2);
+		expect(tapHandler.mock.calls[1][0].tapCount).toBe(1);
+	});
+
+	it("counts consecutive two-finger taps and suppresses leftover single-finger tap", () => {
+		const tapHandler = vi.fn();
+		const twoFingerHandler = vi.fn();
+		recognizer.on(TOUCH_GESTURE_TYPES.TAP, tapHandler);
+		recognizer.on(TOUCH_GESTURE_TYPES.TWO_FINGER_TAP, twoFingerHandler);
+
+		const doTwoFingerTap = () => {
+			element.dispatchEvent(
+				{
+					type: "touchstart",
+					touches: [
+						{ clientX: 100, clientY: 100 },
+						{ clientX: 200, clientY: 100 },
+					],
+				},
+				"touchstart",
+			);
+			vi.advanceTimersByTime(50);
+			element.dispatchEvent(
+				{
+					type: "touchend",
+					touches: [],
+					changedTouches: [
+						{ clientX: 100, clientY: 100 },
+						{ clientX: 200, clientY: 100 },
+					],
+				},
+				"touchend",
+			);
+		};
+
+		doTwoFingerTap();
+		vi.advanceTimersByTime(100);
+		doTwoFingerTap();
+		vi.advanceTimersByTime(100);
+		doTwoFingerTap();
+
+		expect(twoFingerHandler).toHaveBeenCalledTimes(3);
+		expect(twoFingerHandler.mock.calls[0][0].tapCount).toBe(1);
+		expect(twoFingerHandler.mock.calls[1][0].tapCount).toBe(2);
+		expect(twoFingerHandler.mock.calls[2][0].tapCount).toBe(3);
+		expect(tapHandler).not.toHaveBeenCalled();
+	});
 });

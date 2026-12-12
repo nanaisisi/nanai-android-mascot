@@ -29,6 +29,8 @@ pub struct GhostInfo {
     pub(crate) craftman_url: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) license: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) install_kind: Option<String>,
     pub(crate) shells: Vec<ShellInfo>,
     pub(crate) group: Option<String>,
     pub(crate) install_date: Option<String>,

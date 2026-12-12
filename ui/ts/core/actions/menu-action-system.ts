@@ -110,13 +110,29 @@ export function handleSystemMenuAction(
 			pickAndInstallGhostArchive()
 				.then((result: unknown) => {
 					if (result) {
-						const ghostName = (result as { name?: string })?.name || "";
-						context.showBalloon?.(`ゴースト「${ghostName}」を導入しました`);
-						setTimeout(() => context.hideBalloon?.(), 2000);
-						context.ghostController?.scanGhosts?.();
-						if (ghostName) {
-							context.ghostController?.selectGhost?.(ghostName);
+						const res = result as { name?: string; install_kind?: string };
+						const itemName = res?.name || "";
+						const kind = res?.install_kind || "";
+						if (kind === "calendar.skin") {
+							context.showBalloon?.(
+								`カレンダースキン「${itemName}」を導入しました`,
+							);
+						} else if (kind === "calendar.plugin") {
+							context.showBalloon?.(
+								`スケジュールセンサ「${itemName}」を導入しました`,
+							);
+						} else if (kind === "balloon") {
+							context.showBalloon?.(`バルーン「${itemName}」を導入しました`);
+						} else if (kind === "ghost" || !kind) {
+							context.showBalloon?.(`ゴースト「${itemName}」を導入しました`);
+							context.ghostController?.scanGhosts?.();
+							if (itemName) {
+								context.ghostController?.selectGhost?.(itemName);
+							}
+						} else {
+							context.showBalloon?.(`アーカイブ「${itemName}」を導入しました`);
 						}
+						setTimeout(() => context.hideBalloon?.(), 2000);
 					}
 				})
 				.catch((e) => {

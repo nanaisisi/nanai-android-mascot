@@ -9,7 +9,7 @@ pub fn normalize_install_kind(raw: Option<&str>) -> String {
         let first = s.split(',').next().unwrap_or(s).trim().to_lowercase();
         let trimmed = first.split(" with ").next().unwrap_or(&first).trim();
         match trimmed {
-            "calendar skin" => "calendar.skin".to_string(),
+            "calendar" | "calendar skin" => "calendar.skin".to_string(),
             "calendar plugin" => "calendar.plugin".to_string(),
             other => other.to_string(),
         }

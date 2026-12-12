@@ -211,6 +211,7 @@ impl HostProc {
 impl Drop for HostProc {
     fn drop(&mut self) {
         let _ = self.child.kill();
+        let _ = self.child.wait();
     }
 }
 

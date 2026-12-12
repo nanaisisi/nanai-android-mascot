@@ -810,9 +810,10 @@ export const settingsMethods = {
 		if (balloonText) {
 			balloonText.innerHTML = "";
 			balloonText.textContent = "";
+			balloonText.scrollTop = 0;
 		}
 		balloonDisplay
-			?.querySelectorAll?.(".balloon-pos-image")
+			?.querySelectorAll?.(".balloon-pos-image, .clickwait-marker")
 			?.forEach?.((el) => {
 				el.remove();
 			});
@@ -824,10 +825,15 @@ export const settingsMethods = {
 		if (balloonDisplay && isSinglePageUi() && !isOverlayWindow()) {
 			balloonDisplay.style.display = "none";
 		}
+		const player = app.sakuraPlayer as
+			| {
+					isPlaying?: boolean;
+					stop?: () => void;
+					clearBalloonTimeoutTimer?: () => void;
+			  }
+			| undefined;
+		player?.clearBalloonTimeoutTimer?.();
 		if (reason !== "silent") {
-			const player = app.sakuraPlayer as
-				| { isPlaying?: boolean; stop?: () => void }
-				| undefined;
 			if (player?.isPlaying) {
 				player.stop?.();
 			}

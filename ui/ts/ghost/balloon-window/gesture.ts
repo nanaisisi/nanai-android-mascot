@@ -261,6 +261,13 @@ export function setupWindowGestures(
 		void emit("balloon-clicked", { scopeId });
 	});
 
+	// バルーン本体のダブルクリックで即座に閉じる
+	balloonBox.addEventListener("dblclick", (e?: MouseEvent) => {
+		if (isInteractiveBalloonTarget(e?.target)) return;
+		if (balloonBox.querySelector?.(".balloon-inputbox-form")) return;
+		void emit("balloon-close-requested", { scopeId, reason: "dblclick" });
+	});
+
 	// バルーン右クリックで WebView2 デフォルトメニューを阻止しバルーンコンテキストメニューを表示
 	let lastContextMenuEvent: Event | null = null;
 	const onContextMenu = (e?: MouseEvent) => {

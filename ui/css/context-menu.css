@@ -102,7 +102,7 @@ body:not(.subchar-mode) .subchar-only {
 	overflow-x: visible;
 	overscroll-behavior: none;
 	touch-action: none;
-	background-color: #ffffff;
+	background-color: var(--balloon-bg, #ffffff);
 	color: var(--menu-default-text-color);
 	background-image: var(
 		--menu-bg-image,
@@ -256,7 +256,7 @@ body.subchar-mode.has-sidebar .menu-sidebar {
 	cursor: pointer;
 	font-family: inherit;
 	font-size: var(--menu-font-size, 0.7rem);
-	color: var(--menu-text-color, #111111);
+	color: var(--balloon-text-color, var(--menu-default-text-color));
 	display: flex;
 	align-items: center;
 	justify-content: flex-start;
@@ -306,7 +306,7 @@ body.subchar-mode.has-sidebar .menu-sidebar {
 	background-repeat: var(--menu-fg-repeat, no-repeat);
 	background-position: var(--menu-fg-position, left top);
 	background-size: cover;
-	color: var(--balloon-highlight-text, #ffffff);
+	color: var(--balloon-highlight-text, var(--menu-default-highlight-text));
 	outline: none;
 	border-radius: 0;
 	transform: none;
@@ -331,7 +331,7 @@ body.subchar-mode.has-sidebar .menu-sidebar {
 }
 
 .menu-item:hover.has-submenu::after {
-	color: var(--menu-highlight-text, #ffffff);
+	color: var(--balloon-highlight-text, var(--menu-default-highlight-text));
 }
 
 .menu-separator {

@@ -374,7 +374,11 @@ export const menuThemeRenderer = {
 						}
 					}
 				} else {
-					rootStyle.removeProperty("--menu-bg-image");
+					if (mt.background_color) {
+						rootStyle.setProperty("--menu-bg-image", "none");
+					} else {
+						rootStyle.removeProperty("--menu-bg-image");
+					}
 					rootStyle.removeProperty("--menu-bg-position");
 					rootStyle.removeProperty("--menu-bg-repeat");
 				}
@@ -383,7 +387,11 @@ export const menuThemeRenderer = {
 					rootStyle.setProperty("--menu-fg-image", `url("${fgUrl}")`);
 					applyAlignment(mt.foreground_alignment, "menu-fg");
 				} else {
-					rootStyle.removeProperty("--menu-fg-image");
+					if (mt.foreground_color) {
+						rootStyle.setProperty("--menu-fg-image", "none");
+					} else {
+						rootStyle.removeProperty("--menu-fg-image");
+					}
 					rootStyle.removeProperty("--menu-fg-position");
 					rootStyle.removeProperty("--menu-fg-repeat");
 				}

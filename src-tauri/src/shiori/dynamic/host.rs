@@ -60,9 +60,9 @@ impl DllArch {
 
     fn bundled_exe_name(self) -> Option<&'static str> {
         match self {
-            Self::X86 => Some("nanai-shiori-proxy-x86.exe"),
-            Self::X64 => Some("nanai-shiori-proxy-x64.exe"),
-            Self::Arm64 => Some("nanai-shiori-proxy-arm64.exe"),
+            Self::X86 => Some("nanai-shiori-host.x86.exe"),
+            Self::X64 => Some("nanai-shiori-host.x64.exe"),
+            Self::Arm64 => Some("nanai-shiori-host.arm64.exe"),
             Self::Unknown => None,
         }
     }

@@ -51,7 +51,7 @@ impl ShioriDynamicEngine {
                 let is_loadu = host.is_loadu();
                 let abi_mode = host.abi_mode();
                 println!(
-                    "🧩 32bit SHIORI DLL を nanai-shiori-proxy-x86 経由でロード: {:?}",
+                    "🧩 32bit SHIORI DLL を nanai-shiori-host.x86.exe 経由でロード: {:?}",
                     dll_path
                 );
                 return Ok(Self {
@@ -77,7 +77,7 @@ impl ShioriDynamicEngine {
                     let is_loadu = host.is_loadu();
                     let abi_mode = host.abi_mode();
                     println!(
-                        "🧩 64bit SHIORI DLL を nanai-shiori-proxy-x64 経由でロード: {:?}",
+                        "🧩 64bit SHIORI DLL を nanai-shiori-host.x64.exe 経由でロード: {:?}",
                         dll_path
                     );
                     return Ok(Self {
@@ -92,7 +92,7 @@ impl ShioriDynamicEngine {
                     });
                 }
                 println!(
-                    "🧩 64bit SHIORI DLL をインプロセスでロード (nanai-shiori-proxy-x64 未検出): {:?}",
+                    "🧩 64bit SHIORI DLL をインプロセスでロード (nanai-shiori-host.x64.exe 未検出): {:?}",
                     dll_path
                 );
             }
@@ -103,7 +103,7 @@ impl ShioriDynamicEngine {
                     let is_loadu = host.is_loadu();
                     let abi_mode = host.abi_mode();
                     println!(
-                        "🧩 ARM64 SHIORI DLL を nanai-shiori-proxy-arm64 経由でロード: {:?}",
+                        "🧩 ARM64 SHIORI DLL を nanai-shiori-host.arm64.exe 経由でロード: {:?}",
                         dll_path
                     );
                     return Ok(Self {
@@ -118,7 +118,7 @@ impl ShioriDynamicEngine {
                     });
                 } else if cfg!(not(target_arch = "aarch64")) {
                     return Err(ShioriError::HostProcess(
-                        "ARM64 SHIORI DLL requires nanai-shiori-proxy-arm64.exe".to_string(),
+                        "ARM64 SHIORI DLL requires nanai-shiori-host.arm64.exe".to_string(),
                     ));
                 }
             }

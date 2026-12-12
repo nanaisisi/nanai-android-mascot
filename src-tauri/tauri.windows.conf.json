@@ -1,9 +1,9 @@
 {
 	"bundle": {
 		"resources": {
-			"../target_shiori_proxy/i686-pc-windows-msvc/release/nanai-shiori-proxy.exe": "nanai-shiori-proxy-x86.exe",
-			"../target_shiori_proxy/x86_64-pc-windows-msvc/release/nanai-shiori-proxy.exe": "nanai-shiori-proxy-x64.exe",
-			"../target_shiori_proxy/aarch64-pc-windows-msvc/release/nanai-shiori-proxy.exe": "nanai-shiori-proxy-arm64.exe"
+			"../target_shiori_proxy/i686-pc-windows-msvc/release/nanai-shiori-proxy.exe": "nanai-shiori-host.x86.exe",
+			"../target_shiori_proxy/x86_64-pc-windows-msvc/release/nanai-shiori-proxy.exe": "nanai-shiori-host.x64.exe",
+			"../target_shiori_proxy/aarch64-pc-windows-msvc/release/nanai-shiori-proxy.exe": "nanai-shiori-host.arm64.exe"
 		}
 	}
 }

@@ -9,6 +9,7 @@ import {
 export interface GhostArchiveInstallResult {
 	name?: string;
 	path?: string;
+	install_kind?: string;
 	[key: string]: unknown;
 }
 
@@ -144,10 +145,43 @@ export async function installGhostFromMenuImpl(context: GhostInstallContext) {
 
 		const resultName = result.name || "";
 		const resultPath = result.path || "";
+		const installKind = result.install_kind || "";
 
-		const importedGhost = context.ghostController.ghosts.find(
-			(ghost) => ghost.name === resultName,
-		);
+		if (installKind === "calendar.skin") {
+			await gc?.sendShioriEvent?.(
+				"OnInstallCompleteEx",
+				buildInstallCompleteExArgs("calendar.skin", resultName, resultPath),
+			);
+			await gc?.sendShioriEvent?.(
+				"OnInstallComplete",
+				buildInstallCompleteArgs("calendar.skin", resultName, resultPath),
+			);
+			context.showBalloon?.(`カレンダースキン「${resultName}」を導入しました`);
+			setTimeout(() => context.hideBalloon?.(), 2000);
+			return;
+		}
+		if (installKind === "calendar.plugin") {
+			await gc?.sendShioriEvent?.(
+				"OnInstallCompleteEx",
+				buildInstallCompleteExArgs("calendar.plugin", resultName, resultPath),
+			);
+			await gc?.sendShioriEvent?.(
+				"OnInstallComplete",
+				buildInstallCompleteArgs("calendar.plugin", resultName, resultPath),
+			);
+			context.showBalloon?.(
+				`スケジュールセンサ「${resultName}」を導入しました`,
+			);
+			setTimeout(() => context.hideBalloon?.(), 2000);
+			return;
+		}
+
+		const importedGhost =
+			installKind === "ghost" || !installKind
+				? context.ghostController.ghosts.find(
+						(ghost) => ghost.name === resultName,
+					)
+				: undefined;
 		if (importedGhost) {
 			await gc?.sendShioriEvent?.(
 				"OnInstallCompleteEx",

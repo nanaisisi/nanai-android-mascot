@@ -49,6 +49,9 @@ assets/balloon/*
 !assets/balloon/nam
 !assets/balloon/nam_vertical
 !assets/balloon/.gitkeep
+assets/calendar/skin/*
+!assets/calendar/skin/default/
+assets/calendar/plugin/*
 
 # User & temporary import data
 userData/

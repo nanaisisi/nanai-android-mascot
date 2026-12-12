@@ -104,6 +104,8 @@ describe("SSP Calendar modifiable window & DMYAG schedule operations", () => {
 		);
 		assert.ok(menuModalCss.includes('url("../assets/menu_sidebar.svg")'));
 		assert.ok(fs.existsSync(path.resolve("ui/assets/menu_sidebar.svg")));
+		assert.ok(menuModalCss.includes('url("../assets/menu_background.svg")'));
+		assert.ok(fs.existsSync(path.resolve("ui/assets/menu_background.svg")));
 	});
 
 	it("filters schedules accurately for DMYAG modes (Day/Month/Year/All/Ghost)", () => {

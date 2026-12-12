@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="48" viewBox="0 0 240 48">
+  <title>Nanai Android Mascot Version (Dark)</title>
+  <rect width="240" height="48" rx="6" fill="#0f172a" stroke="#334155" />
+  <circle cx="24" cy="24" r="10" fill="#f8fafc" />
+  <circle cx="24" cy="24" r="4" fill="#38bdf8" />
+  <text x="44" y="21" fill="#f8fafc" font-family="Segoe UI, Meiryo, sans-serif" font-size="13" font-weight="700">NANAI ANDROID MASCOT</text>
+  <text x="44" y="36" fill="#94a3b8" font-family="Segoe UI, Meiryo, sans-serif" font-size="9.5" letter-spacing="0.8">BASEWARE / UKAGAKA RUNTIME</text>
+</svg>

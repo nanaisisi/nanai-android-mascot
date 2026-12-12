@@ -319,6 +319,10 @@ export class GhostController {
 		};
 		console.log("👻 [selectGhost resolved ghost path]:", ghost.path);
 
+		const loadId = {};
+		this._currentLoadToken = loadId;
+		const isCurrentLoad = () => this._currentLoadToken === loadId;
+
 		if (prevGhostName && prevGhostName !== ghost.name) {
 			this.lastGhostName = prevGhostName;
 			await this.waitForGhostChangingEvent(ghost.name, prevGhostName);
@@ -367,6 +371,7 @@ export class GhostController {
 		} catch (e) {
 			console.warn("⚠️ show_loading_banner_window warning:", e);
 		}
+		if (!isCurrentLoad()) return;
 
 		// バックグラウンドアセット先行プリロード
 		const preloadSurfacesPromise = this.app.surfaceManager?.loadSurfacesTxt?.(
@@ -436,6 +441,7 @@ export class GhostController {
 				}
 			}
 		}
+		if (!isCurrentLoad()) return;
 
 		const savedShell = getProfileState(`ghost_shell_${ghost.name}`);
 		this.currentShell =
@@ -446,9 +452,7 @@ export class GhostController {
 
 		// 【フェーズ 2: シェル表示 & SHIORI 初期化のパラレル実行 (Atomic Reveal)】
 		await this.clearExtraCharacterScopes();
-		const loadId = {};
-		this._currentLoadToken = loadId;
-		const isCurrentLoad = () => this._currentLoadToken === loadId;
+		if (!isCurrentLoad()) return;
 
 		console.log(
 			"👻 [selectGhost] starting Promise.all for selectShell and initializeGhostSHIORI",
@@ -459,6 +463,7 @@ export class GhostController {
 				.then(() => this.selectShell(this.currentShell)),
 			this.initializeGhostSHIORI(ghost, preloadSurfacesPromise, isCurrentLoad),
 		]);
+		if (!isCurrentLoad()) return;
 		console.log("👻 [selectGhost] Promise.all completed successfully");
 
 		// レンダリングフレーム完了の待機 (トリプル rAF による GPU 描画・コンポジット完全確定。テスト環境フォールバック付)
@@ -477,6 +482,7 @@ export class GhostController {
 		if (elapsed < 800) {
 			await new Promise((resolve) => setTimeout(resolve, 800 - elapsed));
 		}
+		if (!isCurrentLoad()) return;
 
 		// アトミック反映完了後にバナー非表示化 (完全待機)
 		(

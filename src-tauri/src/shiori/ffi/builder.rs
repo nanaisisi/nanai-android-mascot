@@ -53,7 +53,7 @@ impl ShioriRequestBuilder {
     pub fn build(self) -> String {
         let mut req = self.request;
         if req.sender().is_empty() {
-            req = req.with_sender("NanaiMascot");
+            req = req.with_sender("NAM");
         }
         if req.charset().is_empty() {
             req = req.with_charset("UTF-8");

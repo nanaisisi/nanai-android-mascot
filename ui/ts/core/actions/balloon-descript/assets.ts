@@ -231,6 +231,41 @@ export function applyAssetProperties(
 		root.style.setProperty("--balloon-recommended-warning", "");
 	}
 
+	const MARKER_SIZE_VARS: Record<string, [string, string]> = {
+		"--balloon-marker-image": [
+			"--balloon-marker-width",
+			"--balloon-marker-height",
+		],
+		"--balloon-sstpmarker-image": [
+			"--balloon-sstpmarker-width",
+			"--balloon-sstpmarker-height",
+		],
+		"--balloon-online-image": [
+			"--balloon-online-width",
+			"--balloon-online-height",
+		],
+		"--balloon-clickwait-image": [
+			"--balloon-clickwait-width",
+			"--balloon-clickwait-height",
+		],
+	};
+
+	const syncMarkerImageDimensions = (cssVarName: string, url: string) => {
+		const sizeVars = MARKER_SIZE_VARS[cssVarName];
+		if (!sizeVars || !url || typeof Image !== "function") return;
+		const cleanUrl = url.replace(/^url\(["']?/, "").replace(/["']?\)$/, "");
+		if (!cleanUrl) return;
+		const [widthVar, heightVar] = sizeVars;
+		const img = new Image();
+		img.onload = () => {
+			if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+				root.style.setProperty(widthVar, `${img.naturalWidth}px`);
+				root.style.setProperty(heightVar, `${img.naturalHeight}px`);
+			}
+		};
+		img.src = cleanUrl;
+	};
+
 	const preloadBalloonAsset = (url: string | null) => {
 		if (!url || typeof Image === "undefined") return;
 		const cleanUrl = url.replace(/^url\(["']?/, "").replace(/["']?\)$/, "");
@@ -261,11 +296,13 @@ export function applyAssetProperties(
 			void applyTopLeftKey(url).then((keyed) => {
 				preloadBalloonAsset(keyed);
 				root.style.setProperty(cssVarName, `url("${keyed}")`);
+				syncMarkerImageDimensions(cssVarName, keyed);
 			});
 			return;
 		}
 		preloadBalloonAsset(url);
 		root.style.setProperty(cssVarName, `url("${url}")`);
+		syncMarkerImageDimensions(cssVarName, url);
 	};
 
 	const setBalloonImage = (
@@ -285,10 +322,12 @@ export function applyAssetProperties(
 								void applyTopLeftKey(dataUrl as string).then((keyed) => {
 									preloadBalloonAsset(keyed);
 									root.style.setProperty(cssVarName, `url("${keyed}")`);
+									syncMarkerImageDimensions(cssVarName, keyed);
 								});
 							} else {
 								preloadBalloonAsset(dataUrl as string);
 								root.style.setProperty(cssVarName, `url("${dataUrl}")`);
+								syncMarkerImageDimensions(cssVarName, dataUrl as string);
 							}
 						}
 					})
@@ -474,6 +513,7 @@ export function applyAssetProperties(
 							void applyTopLeftKey(dataUrl as string).then((keyed) => {
 								preloadBalloonAsset(keyed);
 								root.style.setProperty(cssVar, `url("${keyed}")`);
+								syncMarkerImageDimensions(cssVar, keyed);
 								if (
 									cssVar === "--balloon-marker-image" &&
 									file !== "sstp.png" &&

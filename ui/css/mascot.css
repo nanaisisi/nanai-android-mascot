@@ -493,8 +493,8 @@ body.is-android-overlay .balloon {
 
 [data-has-balloon-marker="1"] .balloon-choice-btn::before {
 	content: "";
-	width: var(--balloon-marker-width, 14px);
-	height: var(--balloon-marker-height, 14px);
+	width: var(--balloon-marker-width, 10px);
+	height: var(--balloon-marker-height, 10px);
 	background-image: var(--balloon-marker-image, none);
 	background-repeat: no-repeat;
 	background-position: center;
@@ -782,10 +782,66 @@ body.is-android-overlay .balloon {
 	margin-left: 4px;
 }
 
+.balloon-box-line {
+	display: inline-block;
+	max-width: 100%;
+	overflow: hidden;
+	white-space: nowrap;
+	vertical-align: baseline;
+	font-family: "MS Gothic", "ＭＳ ゴシック", "Consolas", monospace;
+	letter-spacing: -0.12em;
+}
+
+.balloon-box-hrule {
+	-webkit-text-fill-color: transparent;
+	background:
+		linear-gradient(currentColor, currentColor) no-repeat center / 100% 1px;
+}
+
+.balloon-box-hrule-heavy {
+	background-size: 100% 2px;
+}
+
+.balloon-box-hrule-double {
+	background:
+		linear-gradient(currentColor, currentColor) no-repeat center
+		calc(50% - 1.5px) / 100% 1px,
+		linear-gradient(currentColor, currentColor) no-repeat center
+		calc(50% + 1.5px) / 100% 1px;
+}
+
+.balloon-box-line {
+	display: inline-block;
+	max-width: 100%;
+	overflow: hidden;
+	white-space: nowrap;
+	vertical-align: baseline;
+	font-family: "MS Gothic", "ＭＳ ゴシック", "Consolas", monospace;
+	letter-spacing: -0.12em;
+}
+
+.balloon-box-hrule {
+	-webkit-text-fill-color: transparent;
+	background:
+		linear-gradient(currentColor, currentColor) no-repeat center / 100% 1px;
+}
+
+.balloon-box-hrule-heavy {
+	background-size: 100% 2px;
+}
+
+.balloon-box-hrule-double {
+	background:
+		linear-gradient(currentColor, currentColor) no-repeat center
+		calc(50% - 1.5px) / 100% 1px,
+		linear-gradient(currentColor, currentColor) no-repeat center
+		calc(50% + 1.5px) / 100% 1px;
+}
+
 .balloon-marker {
 	display: inline-block;
-	width: var(--balloon-marker-width, 16px);
-	height: var(--balloon-marker-height, 16px);
+	width: var(--balloon-marker-width, 10px);
+	height: var(--balloon-marker-height, 10px);
 	background-image: var(--balloon-marker-image, none);
 	background-repeat: no-repeat;
 	background-size: contain;
@@ -795,8 +851,8 @@ body.is-android-overlay .balloon {
 
 .sstp-marker {
 	display: inline-block;
-	width: var(--balloon-sstpmarker-width, 16px);
-	height: var(--balloon-sstpmarker-height, 16px);
+	width: var(--balloon-sstpmarker-width, 10px);
+	height: var(--balloon-sstpmarker-height, 10px);
 	background-image: var(--balloon-sstpmarker-image, none);
 	background-repeat: no-repeat;
 	background-size: contain;

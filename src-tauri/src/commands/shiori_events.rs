@@ -27,7 +27,7 @@ pub(crate) async fn send_on_translate(
 ) -> Result<String, String> {
     let mut req = ShioriRequest::get("OnTranslate", std::slice::from_ref(&script));
     req = req
-        .with_sender("NanaiMascot")
+        .with_sender("NAM")
         .with_security_level(SecurityLevel::Local);
     let gid = ghost_id.unwrap_or_else(|| "main".to_string());
 
@@ -86,7 +86,7 @@ pub(crate) async fn send_ghost_call_event(
 ) -> Result<String, String> {
     let mut req = ShioriRequest::get(params.event(), &[params.target_ghost_name().to_string()]);
     req = req
-        .with_sender("NanaiMascot")
+        .with_sender("NAM")
         .with_security_level(SecurityLevel::Local);
     let gid = params.ghost_id().unwrap_or("main").to_string();
     dispatch_request_blocking(app_handle, req.build(), gid, false).await

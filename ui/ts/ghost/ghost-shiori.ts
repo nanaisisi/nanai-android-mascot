@@ -336,7 +336,7 @@ export const ghostShioriMethods = {
 			const ghostName = this.currentGhost?.name || undefined;
 			const request = [
 				"GET SHIORI/3.0",
-				"Sender: Nanai",
+				"Sender: NAM",
 				"Charset: UTF-8",
 				`ID: ${resource}`,
 				"",

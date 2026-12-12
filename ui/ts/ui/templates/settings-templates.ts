@@ -26,6 +26,7 @@ export const settingsTemplates = {
         <button type="button" class="ssp-tab-btn" data-tab="im" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">IM</button>
         <button type="button" class="ssp-tab-btn" data-tab="i18n" data-i18n="settings.tab.i18n" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">国際化</button>
         <button type="button" class="ssp-tab-btn" data-tab="stream" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">配信</button>
+        <button type="button" class="ssp-tab-btn" id="ssp-tab-btn-experiments" data-tab="experiments" data-i18n="settings.tab.experiments" style="padding: 3px 8px; margin-right: 2px; cursor: pointer;">実験的機能</button>
         <button type="button" class="ssp-tab-btn" id="ssp-tab-btn-dev" data-tab="dev" data-i18n="settings.tab.dev" style="display: none; padding: 3px 8px; cursor: pointer;">開発/その他</button>
       </div>
 
@@ -237,6 +238,30 @@ export const settingsTemplates = {
             </div>
           </div>
         </fieldset>
+      </div>
+
+      <!-- 実験的機能 (Experiments / Flags) タブコンテンツ -->
+      <div class="ssp-tab-content" id="ssp-tab-experiments" style="display: none; padding: 12px; font-size: 11px; max-height: 420px; overflow-y: auto;">
+        <div class="experiments-banner">
+          <strong>⚠️ Experiments / Flags（実験的機能の詳細設定）</strong>
+          <p>開発中・検証用の機能フラグを個別に切り替えられます。動作が不安定になった場合は「すべて初期値に戻す」でリセットしてください。</p>
+        </div>
+        <div class="experiments-toolbar">
+          <input type="search" id="experiments-search-input" class="experiments-search-input" placeholder="フラグ名・ID・説明で検索 (例: balloon, shiori, overlay)" />
+          <select id="experiments-category-filter" class="experiments-category-filter">
+            <option value="all" selected>すべてのカテゴリ</option>
+            <option value="rendering">描画・バルーン</option>
+            <option value="shiori">SHIORI・スクリプト</option>
+            <option value="window">ウィンドウ・UI</option>
+            <option value="android">Android</option>
+            <option value="diagnostics">診断・デバッグ</option>
+          </select>
+          <button type="button" id="experiments-reset-all-btn" class="experiments-reset-btn">すべて初期値に戻す</button>
+        </div>
+        <div class="experiments-status-row">
+          <span id="experiments-count-badge"></span>
+        </div>
+        <div id="experiments-flags-list" class="experiments-list"></div>
       </div>
 
       <div class="ssp-settings-footer" style="padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px;">

@@ -143,3 +143,7 @@
 | [shiori.logo.x,X座標](shiori.logo.x.md)                                                        | shiori.logo.x                         |           ⚠️ 一部対応            |
 | [shiori.logo.y,Y座標](shiori.logo.y.md)                                                        | shiori.logo.y                         |           ⚠️ 一部対応            |
 | [uuid_base,文字列](uuid_base.md)                                                               | uuid_base                             |            ❌ 未実装             |
+| [char\*.seriko.overlap.ratio,縮小率](char-star-.seriko.overlap.ratio.md)                       | seriko.overlap.ratio                  |            ❌ 未実装             |
+| [kero.seriko.overlap.ratio,縮小率](kero.seriko.overlap.ratio.md)                               | seriko.overlap.ratio                  |            ❌ 未実装             |
+| [sakura.seriko.overlap.ratio,縮小率](sakura.seriko.overlap.ratio.md)                           | seriko.overlap.ratio                  |            ❌ 未実装             |
+| [seriko.overlap.ratio,縮小率](seriko.overlap.ratio.md)                                         | seriko.overlap.ratio                  |            ❌ 未実装             |

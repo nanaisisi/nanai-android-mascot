@@ -64,6 +64,7 @@ describe("Ghost Actions and Balloon Theme Coverage Boost", () => {
 		} as unknown as Document;
 		globalThis.__TAURI_INTERNALS__ = {
 			invoke: async (cmd: string, _args: unknown) => {
+				if (cmd === "plugin:dialog|message") return "Ok";
 				if (cmd === "uninstall_ghost") return true;
 				if (cmd === "pick_and_install_ghost_archive")
 					return { name: "ImportedBalloon" };

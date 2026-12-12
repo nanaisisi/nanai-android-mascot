@@ -5,6 +5,7 @@ interface MockRendererElement {
 	tagName: string;
 	className: string;
 	innerHTML: string;
+	style: Record<string, string>;
 	_listeners?: Record<string, (ev: unknown) => void>;
 	addEventListener(type: string, cb: (ev: unknown) => void): void;
 	click(): void;

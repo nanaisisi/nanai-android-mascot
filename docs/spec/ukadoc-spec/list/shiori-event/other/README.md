@@ -5,6 +5,7 @@
 | 項目                                                          | 検索語                     |  対応状況   |
 | :------------------------------------------------------------ | :------------------------- | :---------: |
 | [アーカイブ操作エラーコード](caption_archive_error_codes.md)  | アーカイブ操作エラーコード |  ❌ 未実装  |
+| [キー名一覧](caption_keyname.md)                              | キー名一覧                 |  ❌ 未実装  |
 | [OnMusicPlayExの拡張情報リスト](caption_musicplayex_codes.md) | OnMusicPlayEx              |  ✅ 実装済  |
 | [OnAITalk](OnAITalk.md)                                       | OnAITalk                   |  ✅ 実装済  |
 | [OnBalloonScaling](OnBalloonScaling.md)                       | OnBalloonScaling           |  ✅ 実装済  |

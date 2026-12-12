@@ -27,17 +27,17 @@ import {
 	updateCurrentGhostDisplay,
 	updateGhostCharacter,
 } from "./ghost-surface/ghost-surface-char.js";
+import { applySurfaceImageToDom } from "./ghost-surface/ghost-surface-dom.js";
 import { ghostSurfaceLoaderMethods } from "./ghost-surface/ghost-surface-loader.js";
 import { notifySurfaceChangeEvents } from "./ghost-surface/ghost-surface-notify.js";
-import { applySurfaceImageToDom } from "./ghost-surface-dom.js";
 import { defaultSurfaceIdFallback } from "./shell-manifest.js";
 
 export {
 	updateCurrentGhostDisplay,
 	updateGhostCharacter,
 } from "./ghost-surface/ghost-surface-char.js";
+export { applySurfaceImageToDom } from "./ghost-surface/ghost-surface-dom.js";
 export { notifySurfaceChangeEvents } from "./ghost-surface/ghost-surface-notify.js";
-export { applySurfaceImageToDom } from "./ghost-surface-dom.js";
 
 const byId = (id) => document.getElementById(id);
 

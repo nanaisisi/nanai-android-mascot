@@ -15,7 +15,7 @@ import {
 import {
 	type CollisionOverlayController,
 	renderAllCollisionOverlays,
-} from "../surface/ghost-surface-dom.js";
+} from "../surface/ghost-surface/ghost-surface-dom.js";
 
 export interface DevPaletteOptions {
 	ghostName?: string;

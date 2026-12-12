@@ -2,13 +2,7 @@
  * Nanai Android Mascot - キャラクターウィンドウ制御スクリプト
  */
 import { PhysicalPosition } from "@tauri-apps/api/dpi";
-import {
-	availableMonitors,
-	currentMonitor,
-	getAllWindows,
-	getCurrentWindow,
-	primaryMonitor,
-} from "@tauri-apps/api/window";
+import { currentMonitor, getCurrentWindow } from "@tauri-apps/api/window";
 import {
 	computeScaledCharacterSize,
 	getProfileSetting,
@@ -17,7 +11,6 @@ import {
 import {
 	emit,
 	getCurrentWindowPosition,
-	getOverlayWindowOrigin,
 	invoke,
 	isOverlayIpcAvailable,
 	isTauriAvailable,
@@ -26,27 +19,32 @@ import {
 	startDraggingWindow,
 } from "../core/tauri-helper.js";
 import {
+	computeGestureAngle,
+	detectGestureDirection,
+	getImageRect,
+	isTransparentPixel,
+	normalizeDevice,
+	openCharacterMenu,
+	type PlainRect,
+} from "./character/geometry.js";
+import {
+	commitCharacterSnapOnDragEnd,
+	computeCharacterSnapForPosition,
+	type DragSnapContext,
+	getFallbackWindowSize,
+	getFallbackWorkArea,
+	loadCharacterSnapContext,
+} from "./character/snap-context.js";
+import {
 	type CollisionDisplayMode,
 	renderCollisionOverlay,
 } from "./collision-overlay-renderer.js";
+import { getOrBuildImageAlphaMask } from "./interaction/alpha-hit-mask.js";
 import {
-	getOrBuildImageAlphaMask,
-	isImagePixelTransparent,
-} from "./interaction/alpha-hit-mask.js";
-import {
-	calculateCharacterSnap,
-	computeOpaqueImageBounds,
 	formatSnapTooltipText,
-	type MonitorLike,
-	pickMonitorWorkArea,
-	type ResolvedMonitorWorkArea,
-	resolveOtherCharacterSnapRect,
 	type SnapResult,
 	type SnapTargetType,
-	type SnapWindowRect,
-	saveCharacterBoundsForSnap,
 } from "./interaction/drag/snap.js";
-import { resolveContainedImageRect } from "./interaction/transparency.js";
 import {
 	clearWindowHitMask,
 	readConfiguredAlphaThreshold,
@@ -59,17 +57,16 @@ import {
 	type RawCollisionArea,
 } from "./shell-manifest.js";
 
+export {
+	computeGestureAngle,
+	detectGestureDirection,
+	getImageRect,
+	normalizeDevice,
+	type PlainRect,
+};
+
 const urlParams = new URLSearchParams(globalThis.location.search);
 const scopeId = parseInt(urlParams.get("scope") || "0", 10);
-
-export interface PlainRect {
-	left: number;
-	top: number;
-	width: number;
-	height: number;
-	naturalWidth?: number;
-	naturalHeight?: number;
-}
 
 interface TouchPointLike {
 	clientX: number;
@@ -109,195 +106,6 @@ const EX_BUTTON_MAP: Record<number, string> = {
 	3: "xbutton1",
 	4: "xbutton2",
 };
-
-const GESTURE_DIRECTIONS = [
-	"right",
-	"right_down",
-	"down",
-	"left_down",
-	"left",
-	"left_up",
-	"up",
-	"right_up",
-] as const;
-
-export function getImageRect(
-	img:
-		| {
-				getBoundingClientRect?: () => Partial<PlainRect> | null;
-				naturalWidth?: number;
-				naturalHeight?: number;
-		  }
-		| null
-		| undefined,
-	root:
-		| { getBoundingClientRect?: () => Partial<PlainRect> | null }
-		| null
-		| undefined,
-): PlainRect {
-	const naturalWidth = img?.naturalWidth || 0;
-	const naturalHeight = img?.naturalHeight || 0;
-	const imgRect = img?.getBoundingClientRect?.();
-	if (
-		imgRect &&
-		typeof imgRect.width === "number" &&
-		imgRect.width > 0 &&
-		typeof imgRect.height === "number" &&
-		imgRect.height > 0
-	) {
-		const rawBox = {
-			left: imgRect.left ?? 0,
-			top: imgRect.top ?? 0,
-			width: imgRect.width,
-			height: imgRect.height,
-		};
-		const resolved =
-			naturalWidth > 0 && naturalHeight > 0
-				? resolveContainedImageRect(
-						rawBox,
-						naturalWidth,
-						naturalHeight,
-						"bottom",
-					)
-				: rawBox;
-		return {
-			left: resolved.left,
-			top: resolved.top,
-			width: resolved.width,
-			height: resolved.height,
-			naturalWidth,
-			naturalHeight,
-		};
-	}
-	const rootRect = root?.getBoundingClientRect?.();
-	if (
-		rootRect &&
-		typeof rootRect.width === "number" &&
-		rootRect.width > 0 &&
-		typeof rootRect.height === "number" &&
-		rootRect.height > 0
-	) {
-		return {
-			left: rootRect.left ?? 0,
-			top: rootRect.top ?? 0,
-			width: rootRect.width,
-			height: rootRect.height,
-			naturalWidth,
-			naturalHeight,
-		};
-	}
-	return {
-		left: 0,
-		top: 0,
-		width: 200,
-		height: 360,
-		naturalWidth: 0,
-		naturalHeight: 0,
-	};
-}
-
-export function normalizeDevice(
-	e:
-		| {
-				touches?: unknown;
-				changedTouches?: unknown;
-				pointerType?: string;
-		  }
-		| null
-		| undefined,
-): "touch" | "pen" | "mouse" {
-	if (!e) return "mouse";
-	if (e.pointerType === "pen") return "pen";
-	if (
-		e.touches ||
-		e.changedTouches ||
-		(e.pointerType && e.pointerType !== "mouse")
-	) {
-		return "touch";
-	}
-	return "mouse";
-}
-
-export function computeGestureAngle(
-	startX: number,
-	startY: number,
-	endX: number,
-	endY: number,
-): number {
-	const dx = endX - startX;
-	const dy = endY - startY;
-	if (dx === 0 && dy === 0) return 0;
-	const deg = (Math.atan2(-dy, dx) * 180) / Math.PI;
-	return Math.round(((deg % 360) + 360) % 360) % 360;
-}
-
-export function detectGestureDirection(dx: number, dy: number): string {
-	const angle = Math.atan2(dy, dx);
-	const index = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
-	return GESTURE_DIRECTIONS[index];
-}
-
-function isTransparentPixel(
-	img: HTMLImageElement,
-	clientX: number,
-	clientY: number,
-) {
-	return isImagePixelTransparent(img, clientX, clientY, {
-		alignY: "bottom",
-		threshold: readConfiguredAlphaThreshold(),
-	});
-}
-
-function openCharacterMenu(
-	screenX: number,
-	screenY: number,
-	clientX?: number,
-	clientY?: number,
-) {
-	const origin = getOverlayWindowOrigin();
-	const winX = origin.x;
-	const winY = origin.y;
-
-	const safeClientX = clientX ?? 100;
-	const safeClientY = clientY ?? 100;
-
-	let posX =
-		screenX !== null && screenX !== undefined && screenX > 0
-			? screenX
-			: winX + safeClientX;
-	let posY =
-		screenY !== null && screenY !== undefined && screenY > 0
-			? screenY
-			: winY + safeClientY;
-
-	if (isOverlayIpcAvailable()) {
-		posX = winX + safeClientX;
-		posY = winY + safeClientY;
-	} else if (clientX !== undefined && clientX > 0 && winX > 0 && posX < winX) {
-		posX = winX + clientX;
-		posY = winY + safeClientY;
-	}
-
-	if (Number.isNaN(posX)) posX = winX + 100;
-	if (Number.isNaN(posY)) posY = winY + 100;
-
-	if (isOverlayIpcAvailable()) {
-		void emit("menu-action", {
-			action: "request-sync",
-			payload: { scope: scopeId },
-		}).catch(() => {});
-	}
-
-	void invoke("show_menu_window", {
-		params: {
-			x: posX,
-			y: posY,
-			scope: scopeId,
-		},
-	}).catch((err) => {
-		console.warn("Failed to open character menu:", err);
-	});
-}
 
 function initCharacterWindow() {
 	const img = document.getElementById("subchar-img") as HTMLImageElement | null;
@@ -874,13 +682,6 @@ function initCharacterWindow() {
 	const LONG_PRESS_DELAY = 600;
 	let isCtrlPressed = false;
 	let dragSessionId = 0;
-
-	interface DragSnapContext {
-		winWidth: number;
-		winHeight: number;
-		monitors: MonitorLike[];
-		otherWindows: SnapWindowRect[];
-	}
 	let snapContextPromise: Promise<DragSnapContext> | null = null;
 	let resolvedSnapContext: DragSnapContext | null = null;
 
@@ -1041,171 +842,21 @@ function initCharacterWindow() {
 		lastMouseMoveEmitY = null;
 	};
 
-	const getFallbackWorkArea = (): ResolvedMonitorWorkArea => {
-		const scr = globalThis.screen as
-			| {
-					availLeft?: number;
-					availTop?: number;
-					availWidth?: number;
-					availHeight?: number;
-					width?: number;
-					height?: number;
-			  }
-			| undefined;
-		const dpr =
-			typeof globalThis.devicePixelRatio === "number" &&
-			Number.isFinite(globalThis.devicePixelRatio) &&
-			globalThis.devicePixelRatio > 0
-				? globalThis.devicePixelRatio
-				: 1;
-		const availW =
-			scr?.availWidth ?? scr?.width ?? globalThis.innerWidth ?? 1920;
-		const availH =
-			scr?.availHeight ?? scr?.height ?? globalThis.innerHeight ?? 1080;
-		return {
-			x: Math.round((scr?.availLeft ?? 0) * dpr),
-			y: Math.round((scr?.availTop ?? 0) * dpr),
-			width: Math.max(1, Math.round(availW * dpr)),
-			height: Math.max(1, Math.round(availH * dpr)),
-			scaleFactor: dpr,
-		};
-	};
-
-	const getFallbackWindowSize = (scaleFactor = 1) => {
-		const rect = getImageRect(img, root);
-		const logicalW =
-			lastNaturalWidth > 0
-				? Math.max(32, Math.ceil(lastNaturalWidth * currentScale))
-				: Math.max(32, rect.width || 200);
-		const logicalH =
-			lastNaturalHeight > 0
-				? Math.max(32, Math.ceil(lastNaturalHeight * currentScale))
-				: Math.max(32, rect.height || 360);
-		return {
-			width: Math.round(logicalW * scaleFactor),
-			height: Math.round(logicalH * scaleFactor),
-		};
-	};
-
 	const loadSnapContext = async (): Promise<DragSnapContext> => {
-		const fallbackArea = getFallbackWorkArea();
-		const fallbackSize = getFallbackWindowSize(fallbackArea.scaleFactor);
-		if (!isTauriAvailable()) {
-			const ctx = {
-				winWidth: fallbackSize.width,
-				winHeight: fallbackSize.height,
-				monitors: [],
-				otherWindows: [],
-			};
-			resolvedSnapContext = ctx;
-			return ctx;
-		}
-
-		let winWidth = fallbackSize.width;
-		let winHeight = fallbackSize.height;
-		const monitors: MonitorLike[] = [];
-		const otherWindows: SnapWindowRect[] = [];
-
-		let selfLabel = `subchar_window_${scopeId}`;
-		const currentWin = (() => {
-			try {
-				return getCurrentWindow();
-			} catch {
-				return null;
-			}
-		})();
-		if (currentWin?.label) selfLabel = currentWin.label;
-
-		const [sizeRes, availRes, allWindowsRes, selfPosRes] = await Promise.all([
-			currentWin
-				? currentWin.outerSize().catch(() => null)
-				: Promise.resolve(null),
-			availableMonitors().catch(() => null),
-			getAllWindows().catch(() => null),
-			initialPos === null && currentWin
-				? currentWin.outerPosition().catch(() => null)
-				: Promise.resolve(null),
-		]);
-		if (
-			initialPos === null &&
-			selfPosRes &&
-			Number.isFinite(selfPosRes.x) &&
-			Number.isFinite(selfPosRes.y)
-		) {
-			initialPos = { x: selfPosRes.x, y: selfPosRes.y };
-		}
-
-		if (
-			sizeRes &&
-			Number.isFinite(sizeRes.width) &&
-			sizeRes.width > 0 &&
-			Number.isFinite(sizeRes.height) &&
-			sizeRes.height > 0
-		) {
-			winWidth = sizeRes.width;
-			winHeight = sizeRes.height;
-		}
-
-		if (Array.isArray(availRes) && availRes.length > 0) {
-			for (const m of availRes) {
-				if (m) monitors.push(m);
-			}
-		}
-		if (monitors.length === 0) {
-			try {
-				const mon = (await currentMonitor()) ?? (await primaryMonitor());
-				if (mon) monitors.push(mon);
-			} catch {}
-		}
-
-		if (Array.isArray(allWindowsRes)) {
-			const expectedSelfLabel = `subchar_window_${scopeId}`;
-			const candidates = allWindowsRes.filter(
-				(w) =>
-					w &&
-					w.label !== selfLabel &&
-					w.label !== expectedSelfLabel &&
-					(w.label === "main" || w.label.startsWith("subchar_window_")),
-			);
-			const rects = await Promise.all(
-				candidates.map(async (w) => {
-					try {
-						const visible = await w.isVisible();
-						if (!visible) return null;
-						const [pos, size] = await Promise.all([
-							w.outerPosition(),
-							w.outerSize(),
-						]);
-						if (
-							!pos ||
-							!size ||
-							!Number.isFinite(pos.x) ||
-							!Number.isFinite(pos.y) ||
-							!Number.isFinite(size.width) ||
-							!Number.isFinite(size.height) ||
-							size.width <= 0 ||
-							size.height <= 0
-						) {
-							return null;
-						}
-						return resolveOtherCharacterSnapRect(
-							w.label,
-							pos.x,
-							pos.y,
-							size.width,
-							size.height,
-						);
-					} catch {
-						return null;
-					}
-				}),
-			);
-			for (const r of rects) {
-				if (r) otherWindows.push(r);
-			}
-		}
-
-		const ctx = { winWidth, winHeight, monitors, otherWindows };
+		const ctx = await loadCharacterSnapContext({
+			scopeId,
+			img,
+			root,
+			lastNaturalWidth,
+			lastNaturalHeight,
+			currentScale,
+			needsInitialPos: initialPos === null,
+			onInitialPosResolved: (pos) => {
+				if (initialPos === null) {
+					initialPos = pos;
+				}
+			},
+		});
 		resolvedSnapContext = ctx;
 		return ctx;
 	};
@@ -1214,38 +865,18 @@ function initCharacterWindow() {
 		rawX: number,
 		rawY: number,
 		context: DragSnapContext,
-	): SnapResult => {
-		const fallbackArea = getFallbackWorkArea();
-		const workArea = pickMonitorWorkArea(
-			context.monitors,
+	): SnapResult =>
+		computeCharacterSnapForPosition({
 			rawX,
 			rawY,
-			context.winWidth,
-			context.winHeight,
-			fallbackArea,
-		);
-		const snapThreshold = Math.max(
-			1,
-			Math.round(SNAP_THRESHOLD_LOGICAL_PX * workArea.scaleFactor),
-		);
-		const charBounds = computeOpaqueImageBounds(
+			context,
 			img,
-			currentScale * workArea.scaleFactor,
-		);
-		saveCharacterBoundsForSnap(`subchar_window_${scopeId}`, charBounds);
-		return calculateCharacterSnap(
-			rawX,
-			rawY,
-			context.winWidth,
-			context.winHeight,
-			charBounds,
-			context.otherWindows,
-			workArea,
+			currentScale,
+			scopeId,
 			initialPos,
 			isCtrlPressed,
-			snapThreshold,
-		);
-	};
+			snapThresholdLogicalPx: SNAP_THRESHOLD_LOGICAL_PX,
+		});
 
 	const updateDragPopupFromCurrentPosition = async (sessionId: number) => {
 		const context = snapContextPromise
@@ -1273,27 +904,14 @@ function initCharacterWindow() {
 		const context = pendingContext
 			? await pendingContext
 			: await loadSnapContext();
-		const pos = await getCurrentWindowPosition();
-		if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) return;
-		const snap = computeSnapForPosition(pos.x, pos.y, context);
-		if (snap.snapXType === "None" && snap.snapYType === "None") return;
-		const targetX = Math.round(snap.x);
-		const targetY = Math.round(snap.y);
-		if (targetX === Math.round(pos.x) && targetY === Math.round(pos.y)) {
-			return;
-		}
-		await invoke("show_subchar_window", {
-			params: {
-				scope_id: scopeId,
-				x: targetX,
-				y: targetY,
-			},
-			scope_id: scopeId,
+		await commitCharacterSnapOnDragEnd({
 			scopeId,
-			x: targetX,
-			y: targetY,
-		}).catch(() => {});
-		void invoke("sync_character_balloon", { scopeId }).catch(() => {});
+			context,
+			img,
+			currentScale,
+			initialPos,
+			snapThresholdLogicalPx: SNAP_THRESHOLD_LOGICAL_PX,
+		});
 	};
 
 	const requestBalloonSync = (posKey: string) => {
@@ -1524,7 +1142,7 @@ function initCharacterWindow() {
 			longPressTimer = setTimeout(() => {
 				if (isInteracting && !hasMoved) {
 					longPressTriggered = true;
-					openCharacterMenu(screenX, screenY, startX, startY);
+					openCharacterMenu(scopeId, screenX, screenY, startX, startY);
 				}
 			}, LONG_PRESS_DELAY);
 		}
@@ -1752,7 +1370,14 @@ function initCharacterWindow() {
 			}
 			if (!isTauriAvailable() && origin) {
 				const fallbackArea = getFallbackWorkArea();
-				const fallbackSize = getFallbackWindowSize(fallbackArea.scaleFactor);
+				const fallbackSize = getFallbackWindowSize(
+					img,
+					root,
+					lastNaturalWidth,
+					lastNaturalHeight,
+					currentScale,
+					fallbackArea.scaleFactor,
+				);
 				const ctx = resolvedSnapContext ?? {
 					winWidth: fallbackSize.width,
 					winHeight: fallbackSize.height,
@@ -2208,6 +1833,7 @@ function initCharacterWindow() {
 			}
 		}
 		openCharacterMenu(
+			scopeId,
 			evt?.screenX ?? clientX,
 			evt?.screenY ?? clientY,
 			clientX,

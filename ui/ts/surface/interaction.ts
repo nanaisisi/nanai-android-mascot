@@ -1,4 +1,4 @@
-import { BalloonDragManager } from "./balloon-drag.js";
+import { BalloonDragManager } from "./interaction/drag/balloon-drag.js";
 import {
 	type DragOptions,
 	setupGhostDragging,

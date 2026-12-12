@@ -9,7 +9,7 @@ import "./ts/ghost/balloon-window/theme.js";
 import { GhostController } from "./ts/ghost/ghost.js";
 import { SakuraCommandHandler } from "./ts/ghost/sakura-command-handler.js";
 import { SakuraScriptPlayer } from "./ts/ghost/sakura-script.js";
-import "./ts/surface/ghost-surface-dom.js";
+import "./ts/surface/ghost-surface/ghost-surface-dom.js";
 import { InteractionManager } from "./ts/surface/interaction.js";
 import { SurfaceManager } from "./ts/surface/surface-manager.js";
 import { menuMethods } from "./ts/ui/app-menu.js";

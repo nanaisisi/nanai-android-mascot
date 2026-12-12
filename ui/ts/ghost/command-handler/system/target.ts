@@ -164,7 +164,8 @@ export async function handleOpenSystemTarget(
 			if (handler.app.modalManager) {
 				handler.app.modalManager.show("settings-modal-content");
 				const tabBtn =
-					typeof document !== "undefined"
+					typeof document !== "undefined" &&
+					typeof document.querySelector === "function"
 						? (document.querySelector(
 								`.ssp-tab-btn[data-tab="${tabId}"]`,
 							) as HTMLElement | null)

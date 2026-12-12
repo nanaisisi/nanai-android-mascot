@@ -20,6 +20,12 @@ globalThis.document = {
 	},
 	body: {
 		classList: {
+			add(c: string) {
+				bodyClasses.add(c);
+			},
+			remove(c: string) {
+				bodyClasses.delete(c);
+			},
 			toggle(c: string, force?: boolean) {
 				if (force) bodyClasses.add(c);
 				else bodyClasses.delete(c);

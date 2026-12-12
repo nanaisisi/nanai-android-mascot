@@ -96,7 +96,7 @@ describe("Balloon SHIORI Events and Property Integration (Slot-10)", () => {
 				balloonDisplay: {
 					style: { display: "block" },
 					querySelectorAll(sel: string) {
-						return sel === ".balloon-pos-image" ? [posImgEl] : [];
+						return sel.includes(".balloon-pos-image") ? [posImgEl] : [];
 					},
 					querySelector(sel: string) {
 						return sel === ".balloon-marker-text" ? markerEl : null;

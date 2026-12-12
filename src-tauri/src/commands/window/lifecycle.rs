@@ -51,10 +51,16 @@ pub fn shutdown_application(app_handle: &tauri::AppHandle) {
     {
         use std::os::windows::process::CommandExt;
         const CREATE_NO_WINDOW: u32 = 0x08000000;
-        let _ = std::process::Command::new("taskkill")
-            .args(["/f", "/im", "shiori-host32.exe"])
-            .creation_flags(CREATE_NO_WINDOW)
-            .output();
+        for exe_name in [
+            "nanai-shiori-proxy-x86.exe",
+            "nanai-shiori-proxy-x64.exe",
+            "nanai-shiori-proxy.exe",
+        ] {
+            let _ = std::process::Command::new("taskkill")
+                .args(["/f", "/im", exe_name])
+                .creation_flags(CREATE_NO_WINDOW)
+                .output();
+        }
     }
 }
 

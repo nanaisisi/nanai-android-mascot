@@ -105,7 +105,7 @@ impl ShioriDynamicEngine {
                 self.use_shift_jis.load(Ordering::Relaxed),
             );
             let bytes = encoded_req.as_slice();
-            let mut len = bytes.len() as i64;
+            let mut len = bytes.len() as std::ffi::c_long;
 
             if let Some(host) = &self.host {
                 let (_, data) = host.lock().map_err(|e| e.to_string())?.call(2, bytes)?;

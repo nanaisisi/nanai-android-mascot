@@ -1,7 +1,8 @@
 {
 	"bundle": {
 		"resources": {
-			"../target_shiori_host/i686-pc-windows-msvc/release/shiori-host32.exe": "shiori-host32.exe"
+			"../target_shiori_proxy/i686-pc-windows-msvc/release/nanai-shiori-proxy.exe": "nanai-shiori-proxy-x86.exe",
+			"../target_shiori_proxy/x86_64-pc-windows-msvc/release/nanai-shiori-proxy.exe": "nanai-shiori-proxy-x64.exe"
 		}
 	}
 }

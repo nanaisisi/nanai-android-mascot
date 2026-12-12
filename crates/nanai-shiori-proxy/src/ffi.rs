@@ -1,9 +1,9 @@
-use std::ffi::c_void;
+use std::ffi::{c_int, c_long, c_void};
 
 pub type H = *mut c_void;
-pub type LoadFn = unsafe extern "C" fn(H, i32) -> i32;
-pub type UnloadFn = unsafe extern "C" fn() -> i32;
-pub type RequestFn = unsafe extern "C" fn(H, *mut i32) -> H;
+pub type LoadFn = unsafe extern "C" fn(H, c_long) -> c_int;
+pub type UnloadFn = unsafe extern "C" fn() -> c_int;
+pub type RequestFn = unsafe extern "C" fn(H, *mut c_long) -> H;
 
 #[cfg(windows)]
 #[link(name = "kernel32")]

@@ -33,7 +33,18 @@ pub(crate) const GMEM_FIXED: u32 = 0x0000;
 pub(crate) enum DllArch {
     X86,
     X64,
+    Arm64,
     Unknown,
+}
+
+/// プロキシまたはインプロセスで解決された SHIORI ABI モード
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[allow(dead_code)]
+pub(crate) enum ShioriAbiMode {
+    Shiori4V4,
+    Shiori4V3,
+    Shiori3Loadu,
+    Shiori3Load,
 }
 
 #[cfg(windows)]
@@ -42,6 +53,7 @@ impl DllArch {
         match self {
             Self::X86 => Some("i686-pc-windows-msvc"),
             Self::X64 => Some("x86_64-pc-windows-msvc"),
+            Self::Arm64 => Some("aarch64-pc-windows-msvc"),
             Self::Unknown => None,
         }
     }
@@ -50,6 +62,7 @@ impl DllArch {
         match self {
             Self::X86 => Some("nanai-shiori-proxy-x86.exe"),
             Self::X64 => Some("nanai-shiori-proxy-x64.exe"),
+            Self::Arm64 => Some("nanai-shiori-proxy-arm64.exe"),
             Self::Unknown => None,
         }
     }
@@ -61,7 +74,8 @@ pub(crate) struct HostProc {
     child: std::process::Child,
     stdin: std::process::ChildStdin,
     reply_rx: std::sync::mpsc::Receiver<Result<(i32, Vec<u8>), String>>,
-    is_loadu: bool,
+    abi_mode: ShioriAbiMode,
+    posted_messages: Vec<Vec<u8>>,
 }
 
 #[cfg(not(windows))]
@@ -157,18 +171,33 @@ impl HostProc {
             child,
             stdin,
             reply_rx,
-            is_loadu: false,
+            abi_mode: ShioriAbiMode::Shiori3Load,
+            posted_messages: Vec::new(),
         };
-        // 起動通知 (ready:loadu / ready:load) を待つ
+        // 起動通知 (ready:shiori4:v4 / ready:shiori4:v3 / ready:loadu / ready:load) を待つ
         let (_, ready_payload) = h
             .read_reply_timeout(std::time::Duration::from_secs(10))
             .map_err(|e| format!("host did not start (DLL load failed?): {e}"))?;
-        h.is_loadu = ready_payload == b"ready:loadu";
+        h.abi_mode = match ready_payload.as_slice() {
+            b"ready:shiori4:v4" => ShioriAbiMode::Shiori4V4,
+            b"ready:shiori4:v3" => ShioriAbiMode::Shiori4V3,
+            b"ready:loadu" => ShioriAbiMode::Shiori3Loadu,
+            _ => ShioriAbiMode::Shiori3Load,
+        };
         Ok(h)
     }
 
+    pub(crate) fn abi_mode(&self) -> ShioriAbiMode {
+        self.abi_mode
+    }
+
     pub(crate) fn is_loadu(&self) -> bool {
-        self.is_loadu
+        !matches!(self.abi_mode, ShioriAbiMode::Shiori3Load)
+    }
+
+    #[allow(dead_code)]
+    pub(crate) fn drain_posts(&mut self) -> Vec<Vec<u8>> {
+        std::mem::take(&mut self.posted_messages)
     }
 
     fn read_reply_timeout(
@@ -191,7 +220,21 @@ impl HostProc {
     }
 
     pub(crate) fn call(&mut self, cmd: u8, payload: &[u8]) -> Result<(i32, Vec<u8>), String> {
+        self.call_with_handler(cmd, payload, &mut handle_shiori4_host_request)
+    }
+
+    pub(crate) fn call_with_handler(
+        &mut self,
+        cmd: u8,
+        payload: &[u8],
+        host_handler: &mut dyn FnMut(&[u8]) -> (i32, Vec<u8>),
+    ) -> Result<(i32, Vec<u8>), String> {
         use std::io::Write;
+        const CMD_HOST_REPLY: u8 = 10;
+        const MSG_HOST_REQUEST: i32 = -1000;
+        const MSG_HOST_POST: i32 = -1001;
+        const MSG_HOST_LOG: i32 = -1002;
+
         let timeout = match cmd {
             1 => std::time::Duration::from_secs(15),
             3 => std::time::Duration::from_secs(3),
@@ -203,7 +246,45 @@ impl HostProc {
         msg.extend_from_slice(payload);
         self.stdin.write_all(&msg).map_err(|e| e.to_string())?;
         self.stdin.flush().map_err(|e| e.to_string())?;
-        self.read_reply_timeout(timeout)
+
+        loop {
+            let (status, resp_payload) = self.read_reply_timeout(timeout)?;
+            match status {
+                MSG_HOST_REQUEST => {
+                    let (host_status, host_body) = host_handler(&resp_payload);
+                    let mut reply_frame = Vec::with_capacity(5 + 4 + host_body.len());
+                    reply_frame.push(CMD_HOST_REPLY);
+                    reply_frame.extend_from_slice(&((4 + host_body.len()) as u32).to_le_bytes());
+                    reply_frame.extend_from_slice(&host_status.to_le_bytes());
+                    reply_frame.extend_from_slice(&host_body);
+                    self.stdin
+                        .write_all(&reply_frame)
+                        .map_err(|e| e.to_string())?;
+                    self.stdin.flush().map_err(|e| e.to_string())?;
+                }
+                MSG_HOST_POST => {
+                    self.posted_messages.push(resp_payload);
+                }
+                MSG_HOST_LOG => {
+                    if resp_payload.len() >= 4 {
+                        let level = i32::from_le_bytes([
+                            resp_payload[0],
+                            resp_payload[1],
+                            resp_payload[2],
+                            resp_payload[3],
+                        ]);
+                        let text = String::from_utf8_lossy(&resp_payload[4..]);
+                        match level {
+                            1 => log::error!("[shiori4] {text}"),
+                            2 => log::warn!("[shiori4] {text}"),
+                            3 => log::info!("[shiori4] {text}"),
+                            _ => log::debug!("[shiori4] {text}"),
+                        }
+                    }
+                }
+                _ => return Ok((status, resp_payload)),
+            }
+        }
     }
 }
 
@@ -254,7 +335,59 @@ pub(crate) fn detect_dll_arch(path: &Path) -> DllArch {
     match u16::from_le_bytes([pe_header[4], pe_header[5]]) {
         0x014C => DllArch::X86,
         0x8664 => DllArch::X64,
+        0xAA64 => DllArch::Arm64,
         _ => DllArch::Unknown,
+    }
+}
+
+/// SHIORI4 v4 からの `host.request`（getproperty / setproperty 等）を処理する
+#[allow(dead_code)]
+pub(crate) fn handle_shiori4_host_request(req_bytes: &[u8]) -> (i32, Vec<u8>) {
+    let Ok(req_str) = std::str::from_utf8(req_bytes) else {
+        return (400, Vec::new());
+    };
+    let mut id: Option<&str> = None;
+    let mut ref0: Option<&str> = None;
+    let mut ref1: Option<&str> = None;
+    for line in req_str.lines() {
+        let trimmed = line.trim_end_matches('\r');
+        if trimmed.is_empty() {
+            continue;
+        }
+        if let Some((k, v)) = trimmed.split_once(':') {
+            let key = k.trim();
+            let val = v.trim();
+            if key.eq_ignore_ascii_case("id") {
+                id = Some(val);
+            } else if key.eq_ignore_ascii_case("reference0") {
+                ref0 = Some(val);
+            } else if key.eq_ignore_ascii_case("reference1") {
+                ref1 = Some(val);
+            }
+        }
+    }
+
+    match id {
+        Some(i) if i.eq_ignore_ascii_case("getproperty") => {
+            let Some(prop_name) = ref0.filter(|s| !s.is_empty()) else {
+                return (400, Vec::new());
+            };
+            let val = crate::shiori::property::evaluate_property_query(prop_name);
+            if val.is_empty() {
+                (204, Vec::new())
+            } else {
+                (200, format!("Value: {val}\r\n").into_bytes())
+            }
+        }
+        Some(i) if i.eq_ignore_ascii_case("setproperty") => {
+            let Some(prop_name) = ref0.filter(|s| !s.is_empty()) else {
+                return (400, Vec::new());
+            };
+            let _val = ref1.unwrap_or("");
+            log::debug!("[shiori4] setproperty ignored/accepted: {prop_name}");
+            (204, Vec::new())
+        }
+        _ => (400, Vec::new()),
     }
 }
 
@@ -408,14 +541,17 @@ mod tests {
         let dir = std::env::temp_dir();
         let x86_path = dir.join("test_detect_arch_x86.dll");
         let x64_path = dir.join("test_detect_arch_x64.dll");
+        let arm64_path = dir.join("test_detect_arch_arm64.dll");
         let bad_path = dir.join("test_detect_arch_invalid.dll");
 
         std::fs::write(&x86_path, make_pe(0x014C)).unwrap();
         std::fs::write(&x64_path, make_pe(0x8664)).unwrap();
+        std::fs::write(&arm64_path, make_pe(0xAA64)).unwrap();
         std::fs::write(&bad_path, b"not a pe file").unwrap();
 
         assert_eq!(detect_dll_arch(&x86_path), DllArch::X86);
         assert_eq!(detect_dll_arch(&x64_path), DllArch::X64);
+        assert_eq!(detect_dll_arch(&arm64_path), DllArch::Arm64);
         assert_eq!(detect_dll_arch(&bad_path), DllArch::Unknown);
         assert_eq!(
             detect_dll_arch(&dir.join("__missing_pe__.dll")),
@@ -424,6 +560,7 @@ mod tests {
 
         let _ = std::fs::remove_file(x86_path);
         let _ = std::fs::remove_file(x64_path);
+        let _ = std::fs::remove_file(arm64_path);
         let _ = std::fs::remove_file(bad_path);
     }
 }

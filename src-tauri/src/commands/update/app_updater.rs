@@ -21,7 +21,6 @@ pub struct AppUpdateProgressEvent {
 
 /// アプリ本体の更新を確認する（デスクトップのみ対応）
 #[tauri::command]
-#[cfg_attr(not(target_os = "android"), specta::specta)]
 pub async fn check_app_update(app: tauri::AppHandle) -> Result<AppUpdateInfo, String> {
     let current_version = app.package_info().version.to_string();
 
@@ -66,7 +65,6 @@ pub async fn check_app_update(app: tauri::AppHandle) -> Result<AppUpdateInfo, St
 
 /// アプリ本体の更新をダウンロードしてインストールする
 #[tauri::command]
-#[cfg_attr(not(target_os = "android"), specta::specta)]
 pub async fn download_and_install_app_update(app: tauri::AppHandle) -> Result<bool, String> {
     #[cfg(not(target_os = "android"))]
     {
@@ -151,7 +149,6 @@ pub async fn download_and_install_app_update(app: tauri::AppHandle) -> Result<bo
 
 /// アプリを再起動する（アップデート適用後などに使用）
 #[tauri::command]
-#[cfg_attr(not(target_os = "android"), specta::specta)]
 pub fn restart_app(app: tauri::AppHandle) {
     app.restart();
 }

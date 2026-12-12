@@ -40,11 +40,11 @@ fn main() {
         .nth(1)
         .expect("usage: nanai-shiori-proxy <dll>");
     log_debug(&format!("DLL path argument: {}", dll));
-    let mut stdin = std::io::stdin().lock();
+    let mut stdin = std::io::stdin();
     let res = if let Some(mut ipc_stdout) = ffi::isolate_ipc_stdout() {
         load_and_run(&dll, &mut stdin, &mut ipc_stdout)
     } else {
-        let mut stdout = std::io::stdout().lock();
+        let mut stdout = std::io::stdout();
         load_and_run(&dll, &mut stdin, &mut stdout)
     };
     if let Err(code) = res {
@@ -291,10 +291,9 @@ pub unsafe extern "C" fn request(h: *mut c_void, len: *mut std::ffi::c_long) -> 
     }
 
     #[test]
-    fn test_set_and_reset_dll_directory() {
-        let p = std::path::Path::new("ghost/master");
-        assert!(set_dll_directory(p));
-        reset_dll_directory();
+    fn test_load_library_ex_not_found() {
+        let p = std::path::Path::new("__non_existent_shiori__.dll");
+        assert!(load_library_ex(p).is_err());
     }
 
     #[test]

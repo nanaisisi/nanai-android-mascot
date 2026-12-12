@@ -1,7 +1,66 @@
 //! SHIORI Dynamic Request Handling
 
 use super::engine::ShioriDynamicEngine;
+#[cfg(windows)]
+use super::host::ShioriAbiMode;
 use std::sync::atomic::Ordering;
+
+#[cfg(windows)]
+fn is_notify_request(request_str: &str) -> bool {
+    request_str
+        .lines()
+        .next()
+        .is_some_and(|line| line.trim_start().starts_with("NOTIFY "))
+}
+
+#[cfg(windows)]
+fn strip_shiori3_request_line_and_charset(request_str: &str) -> String {
+    let mut out = String::with_capacity(request_str.len());
+    let mut lines = request_str.lines();
+    let _first = lines.next(); // 開始行 (GET/NOTIFY SHIORI/3.0) を除外
+    for line in lines {
+        let trimmed = line.trim_end_matches('\r');
+        if trimmed.is_empty() {
+            continue;
+        }
+        if let Some((k, _)) = trimmed.split_once(':')
+            && k.trim().eq_ignore_ascii_case("charset")
+        {
+            continue;
+        }
+        out.push_str(trimmed);
+        out.push_str("\r\n");
+    }
+    out
+}
+
+#[cfg(windows)]
+fn shiori_status_reason(status: i32) -> &'static str {
+    match status {
+        200 => "OK",
+        204 => "No Content",
+        311 => "Not Enough",
+        312 => "Advice",
+        400 => "Bad Request",
+        500 => "Internal Server Error",
+        _ => "OK",
+    }
+}
+
+#[cfg(windows)]
+fn format_shiori4_v4_response(status: i32, body: &[u8]) -> String {
+    if status < 0 {
+        return "SHIORI/3.0 500 Internal Server Error\r\nCharset: UTF-8\r\n\r\n".to_string();
+    }
+    let reason = shiori_status_reason(status);
+    let body_str = String::from_utf8_lossy(body);
+    let trimmed = body_str.trim_matches(|c| c == '\r' || c == '\n');
+    if trimmed.is_empty() {
+        format!("SHIORI/3.0 {status} {reason}\r\nCharset: UTF-8\r\n\r\n")
+    } else {
+        format!("SHIORI/3.0 {status} {reason}\r\nCharset: UTF-8\r\n{trimmed}\r\n\r\n")
+    }
+}
 
 fn encode_shiori_request_bytes(request_str: &str, use_shift_jis: bool) -> Vec<u8> {
     if !use_shift_jis {
@@ -100,23 +159,64 @@ impl ShioriDynamicEngine {
 
         #[cfg(windows)]
         {
+            if let Some(host) = &self.host {
+                match self.abi_mode {
+                    ShioriAbiMode::Shiori4V4 => {
+                        let cmd = if is_notify_request(request_str) { 4 } else { 2 };
+                        let header_only = strip_shiori3_request_line_and_charset(request_str);
+                        let (status, data) = host
+                            .lock()
+                            .map_err(|e| e.to_string())?
+                            .call(cmd, header_only.as_bytes())?;
+                        return Ok(format_shiori4_v4_response(status, &data));
+                    }
+                    ShioriAbiMode::Shiori4V3 => {
+                        let cmd = if is_notify_request(request_str) { 4 } else { 2 };
+                        let (status, data) = host
+                            .lock()
+                            .map_err(|e| e.to_string())?
+                            .call(cmd, request_str.as_bytes())?;
+                        if status < 0 {
+                            return Ok(
+                                "SHIORI/3.0 500 Internal Server Error\r\nCharset: UTF-8\r\n\r\n"
+                                    .to_string(),
+                            );
+                        }
+                        if data.is_empty() {
+                            return Ok(
+                                "SHIORI/3.0 204 No Content\r\nCharset: UTF-8\r\n\r\n".to_string()
+                            );
+                        }
+                        return Ok(String::from_utf8_lossy(&data).into_owned());
+                    }
+                    ShioriAbiMode::Shiori3Loadu | ShioriAbiMode::Shiori3Load => {
+                        let encoded_req = encode_shiori_request_bytes(
+                            request_str,
+                            self.use_shift_jis.load(Ordering::Relaxed),
+                        );
+                        let (_, data) = host
+                            .lock()
+                            .map_err(|e| e.to_string())?
+                            .call(2, encoded_req.as_slice())?;
+                        if data.is_empty() {
+                            return Ok(
+                                "SHIORI/3.0 204 No Content\r\nCharset: UTF-8\r\n\r\n".to_string()
+                            );
+                        }
+                        return Ok(decode_shiori_response_and_detect_charset(
+                            &data,
+                            &self.use_shift_jis,
+                        ));
+                    }
+                }
+            }
+
             let encoded_req = encode_shiori_request_bytes(
                 request_str,
                 self.use_shift_jis.load(Ordering::Relaxed),
             );
             let bytes = encoded_req.as_slice();
             let mut len = bytes.len() as std::ffi::c_long;
-
-            if let Some(host) = &self.host {
-                let (_, data) = host.lock().map_err(|e| e.to_string())?.call(2, bytes)?;
-                if data.is_empty() {
-                    return Ok("SHIORI/3.0 204 No Content\r\nCharset: UTF-8\r\n\r\n".to_string());
-                }
-                return Ok(decode_shiori_response_and_detect_charset(
-                    &data,
-                    &self.use_shift_jis,
-                ));
-            }
             let (_, _, fn_request) = self.fns.ok_or("not loaded")?;
 
             unsafe {

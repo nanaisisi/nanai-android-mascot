@@ -8,7 +8,6 @@ pub(crate) fn register_shutdown_hook(hook: fn()) {
 
 /// デバッグ用のテストコマンド
 #[tauri::command]
-#[specta::specta]
 pub async fn test_command() -> Result<String, String> {
     Ok("SHIORI統合テスト成功!".to_string())
 }
@@ -55,6 +54,7 @@ pub fn shutdown_application(app_handle: &tauri::AppHandle) {
         for exe_name in [
             "nanai-shiori-proxy-x86.exe",
             "nanai-shiori-proxy-x64.exe",
+            "nanai-shiori-proxy-arm64.exe",
             "nanai-shiori-proxy.exe",
         ] {
             let _ = std::process::Command::new("taskkill")

@@ -9,6 +9,7 @@ description = "Out-of-process SHIORI DLL proxy (x86/x64 stdio bridge for the mai
 
 [dependencies]
 libloading = "0.9.1"
+shiori4_abi = "0.1.1"
 
 [profile.release]
 opt-level = "s"

@@ -10,7 +10,7 @@ pub type RequestFn = unsafe extern "C" fn(H, *mut c_long) -> H;
 extern "system" {
     pub fn GlobalAlloc(flags: u32, bytes: usize) -> H;
     pub fn GlobalFree(h: H) -> H;
-    pub fn SetDllDirectoryW(lpPathName: *const u16) -> i32;
+    fn LoadLibraryExW(lpLibFileName: *const u16, hFile: H, dwFlags: u32) -> H;
     fn GetCurrentProcess() -> H;
     fn GetStdHandle(nStdHandle: u32) -> H;
     fn SetStdHandle(nStdHandle: u32, hHandle: H) -> i32;
@@ -95,27 +95,32 @@ extern "C" {
 }
 
 #[cfg(windows)]
-pub fn set_dll_directory(dir_path: &std::path::Path) -> bool {
+pub fn load_library_ex(dll_path: &std::path::Path) -> Result<libloading::Library, String> {
     use std::os::windows::ffi::OsStrExt;
-    let mut wide: Vec<u16> = dir_path.as_os_str().encode_wide().collect();
+    const LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR: u32 = 0x0000_0100;
+    const LOAD_LIBRARY_SEARCH_DEFAULT_DIRS: u32 = 0x0000_1000;
+
+    let abs_path = std::path::absolute(dll_path).unwrap_or_else(|_| dll_path.to_path_buf());
+    let mut wide: Vec<u16> = abs_path.as_os_str().encode_wide().collect();
     wide.push(0);
-    unsafe { SetDllDirectoryW(wide.as_ptr()) != 0 }
-}
 
-#[cfg(windows)]
-pub fn reset_dll_directory() {
-    unsafe {
-        SetDllDirectoryW(std::ptr::null());
+    let hmod = unsafe {
+        LoadLibraryExW(
+            wide.as_ptr(),
+            std::ptr::null_mut(),
+            LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS,
+        )
+    };
+    if hmod.is_null() {
+        return Err(std::io::Error::last_os_error().to_string());
     }
+    Ok(unsafe { libloading::os::windows::Library::from_raw(hmod as _) }.into())
 }
 
 #[cfg(not(windows))]
-pub fn set_dll_directory(_dir_path: &std::path::Path) -> bool {
-    true
+pub fn load_library_ex(dll_path: &std::path::Path) -> Result<libloading::Library, String> {
+    unsafe { libloading::Library::new(dll_path) }.map_err(|e| e.to_string())
 }
-
-#[cfg(not(windows))]
-pub fn reset_dll_directory() {}
 
 #[cfg(not(windows))]
 #[allow(non_snake_case)]

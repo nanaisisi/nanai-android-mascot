@@ -37,13 +37,13 @@ tauri-plugin-cli = "2.5.0"
 tauri-plugin-single-instance = "2.5.5"
 tauri-plugin-autostart = "2.7.0"
 tauri-plugin-android-overlay = { path = "crates/tauri-plugin-android-overlay", version = "0.1.0" }
-tauri-specta = "=2.0.0-rc.29"
-specta-typescript = "=0.0.15"
-specta = "=2.0.0-rc.28"
+tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
+specta-typescript = "=0.0.16"
+specta = "=2.0.0-rc.29"
 
 # External Common & Serialization
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 toml = "1.2.3"
 encoding_rs = "0.8.44"
 base64 = "0.23.1"
@@ -51,9 +51,9 @@ urlencoding = "2.1.3"
 md-5 = "0.11.0"
 
 # Runtime, Async & System
-tokio = { version = "1.54.1", features = ["full"] }
+tokio = { version = "1.54.2", features = ["full"] }
 reqwest = { version = "0.13.5", features = ["blocking", "json"] }
-jiff = "1.1.0"
+jiff = "1.1.1"
 parking_lot = "0.13.0"
 thiserror = "2.0.21"
 anyhow = "1.0.105"
@@ -62,10 +62,10 @@ log = "0.4.35"
 jni = "0.22.4"
 ndk-context = "0.1.1"
 libc = "0.2.191"
-walkdir = "2.5.1"
+walkdir = "3.1.0"
 zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 image = "0.25.10"
-cc = "1.12.0"
+cc = "1.14.0"
 libloading = "0.9.1"
 rust-i18n = "4.2.4"
 sys-locale = "0.3.2"

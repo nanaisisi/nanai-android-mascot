@@ -2,11 +2,35 @@ use super::ffi::{to_hglobal, GlobalFree, LoadFn, RequestFn, UnloadFn};
 use std::ffi::c_long;
 use std::io::{Read, Write};
 
+pub const CMD_LOAD: u8 = 1;
+pub const CMD_REQUEST: u8 = 2;
+pub const CMD_UNLOAD: u8 = 3;
+pub const CMD_NOTIFY: u8 = 4;
+pub const CMD_HOST_REPLY: u8 = 10;
+
+pub const MSG_HOST_REQUEST: i32 = -1000;
+pub const MSG_HOST_POST: i32 = -1001;
+pub const MSG_HOST_LOG: i32 = -1002;
+
 pub fn reply(out: &mut impl Write, status: i32, payload: &[u8]) {
     let _ = out.write_all(&status.to_le_bytes());
     let _ = out.write_all(&(payload.len() as u32).to_le_bytes());
     let _ = out.write_all(payload);
     let _ = out.flush();
+}
+
+pub fn read_frame(reader: &mut impl Read) -> Option<(u8, Vec<u8>)> {
+    let mut head = [0u8; 5];
+    if reader.read_exact(&mut head).is_err() {
+        return None;
+    }
+    let cmd = head[0];
+    let len = u32::from_le_bytes([head[1], head[2], head[3], head[4]]) as usize;
+    let mut payload = vec![0u8; len];
+    if reader.read_exact(&mut payload).is_err() {
+        return None;
+    }
+    Some((cmd, payload))
 }
 
 pub fn process_single_command(
@@ -18,7 +42,7 @@ pub fn process_single_command(
     f_req: RequestFn,
 ) -> bool {
     match cmd {
-        1 => unsafe {
+        CMD_LOAD => unsafe {
             crate::log_debug("processing command 1 (load)...");
             let h = to_hglobal(payload);
             crate::log_debug("calling f_load...");
@@ -27,8 +51,8 @@ pub fn process_single_command(
             reply(stdout, r as i32, &[]);
             true
         },
-        2 => unsafe {
-            crate::log_debug("processing command 2 (request)...");
+        CMD_REQUEST | CMD_NOTIFY => unsafe {
+            crate::log_debug("processing command (request/notify)...");
             let req_str = String::from_utf8_lossy(payload);
             let snippet: String = req_str.chars().take(100).collect();
             crate::log_debug(&format!("request payload snippet: {}", snippet));
@@ -46,7 +70,7 @@ pub fn process_single_command(
             }
             true
         },
-        3 => {
+        CMD_UNLOAD => {
             let r = unsafe { f_unload() };
             reply(stdout, r as i32, &[]);
             false
@@ -73,17 +97,7 @@ pub fn run_command_loop(
     };
     reply(stdout, 1, ready_payload);
 
-    loop {
-        let mut head = [0u8; 5];
-        if stdin.read_exact(&mut head).is_err() {
-            break;
-        }
-        let cmd = head[0];
-        let len = u32::from_le_bytes([head[1], head[2], head[3], head[4]]) as usize;
-        let mut payload = vec![0u8; len];
-        if stdin.read_exact(&mut payload).is_err() {
-            break;
-        }
+    while let Some((cmd, payload)) = read_frame(stdin) {
         if !process_single_command(cmd, &payload, stdout, f_load, f_unload, f_req) {
             break;
         }

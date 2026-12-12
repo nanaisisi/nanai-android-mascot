@@ -291,6 +291,15 @@ test("surface -1 in multi-window clears currentSurfaces and emits empty image to
 		(hideEmit.args as { payload?: { src?: string } }).payload?.src,
 		"",
 	);
+	assert.deepEqual(
+		(hideEmit.args as { payload?: { collisions?: unknown[] } }).payload
+			?.collisions,
+		[],
+	);
+	const hideWinCall = calls.find((c) => c.cmd === "hide_subchar_window");
+	assert.ok(hideWinCall);
+	assert.equal((hideWinCall.args as { scopeId?: number }).scopeId, 2);
+	assert.equal((hideWinCall.args as { scope_id?: number }).scope_id, 2);
 });
 
 test("multi-window surface update notifies OnSurfaceChange and updates currentSurface", async () => {

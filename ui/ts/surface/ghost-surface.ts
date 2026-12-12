@@ -215,6 +215,7 @@ export const ghostSurfaceMethods = {
 
 			if (surfaceId === -1 || surfaceId === "-1") {
 				this.app?.surfaceManager?.stopAnimations?.(scopeId);
+				this.app?.surfaceManager?.setSurfaceId?.(-1, scopeId);
 				this.currentSurfaces?.delete?.(scopeId);
 				if (slot) slot.style.display = "none";
 				if (container) container.style.visibility = "hidden";
@@ -223,11 +224,22 @@ export const ghostSurfaceMethods = {
 					isNativeMultiWindow() &&
 					!(isOverlayWindow() && scopeId === 0)
 				) {
-					void emit(`update-subchar-image-${scopeId}`, { src: "" }).catch(
-						() => {},
-					);
+					void emit(`update-subchar-image-${scopeId}`, {
+						src: "",
+						collisions: [],
+					}).catch(() => {});
+					void invoke("set_taskbar_preview_image", {
+						scopeId,
+						scope_id: scopeId,
+						src: "",
+					}).catch(() => {});
+					if (scopeId >= 1) {
+						await invoke("hide_subchar_window", {
+							scopeId,
+							scope_id: scopeId,
+						}).catch(() => {});
+					}
 				}
-				// ウィンドウ自体は隠さず、画像要素のみ非表示にする
 				return;
 			}
 
@@ -255,6 +267,7 @@ export const ghostSurfaceMethods = {
 					scopeId,
 					scope_id: scopeId,
 				}).catch(() => {});
+				if (isStale()) return null;
 			}
 		} else {
 			if (slot && slot.style.display === "none") slot.style.display = "flex";

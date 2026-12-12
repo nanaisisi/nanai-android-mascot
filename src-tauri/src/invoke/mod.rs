@@ -97,6 +97,7 @@ pub fn get_invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool {
         commands::window::character_scale::set_character_scale,
         commands::window::character_scale::set_balloon_scale,
         commands::window::character_window::visibility::reset_character_positions,
+        commands::window::taskbar_preview::set_taskbar_preview_image,
         commands::window::character_surface::set_surface_image,
         commands::window::character_surface::get_surface_image,
         commands::window::show_balloon_window,

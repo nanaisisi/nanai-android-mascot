@@ -367,6 +367,7 @@ export class SakuraScriptPlayer {
 				frontendLog(
 					`💬 [SakuraScript Player] TextAppend: scope=${scope}, text=${text}`,
 				);
+				this.ensureDefaultScopeSurface(app, scope);
 				this.appendTextToBalloon(app, scope, text);
 				break;
 			}
@@ -461,28 +462,32 @@ export class SakuraScriptPlayer {
 		}
 	}
 
-	private applyScopeChange(app: CommandHandlerApp | null, scope: number): void {
-		this.currentScope = scope;
-		if (scope >= 1) {
-			void invoke("show_subchar_window", {
-				scopeId: scope,
-				scope_id: scope,
-			}).catch(() => {});
-			if (
-				scope >= 2 &&
-				app?.ghostController &&
-				!app.ghostController.currentSurfaces?.has(scope)
-			) {
-				const defaultSurf =
-					app.surfaceManager?.resolveDefaultSurfaceId?.(
-						scope,
-						app.ghostController.currentGhost,
-					) ?? -1;
-				if (defaultSurf >= 0 && app.ghostController.updateSurface) {
-					void app.ghostController.updateSurface(defaultSurf, scope);
-				}
+	private ensureDefaultScopeSurface(
+		app: CommandHandlerApp | null,
+		scope: number,
+	): void {
+		if (
+			scope >= 2 &&
+			app?.ghostController &&
+			!app.ghostController.currentSurfaces?.has(scope) &&
+			app.surfaceManager?.currentSurfaceIdFor?.(scope) !== -1
+		) {
+			const defaultSurf =
+				app.surfaceManager?.resolveDefaultSurfaceId?.(
+					scope,
+					app.ghostController.currentGhost,
+				) ?? -1;
+			if (defaultSurf >= 0 && app.ghostController.updateSurface) {
+				void app.ghostController.updateSurface(defaultSurf, scope);
 			}
 		}
+	}
+
+	private applyScopeChange(
+		_app: CommandHandlerApp | null,
+		scope: number,
+	): void {
+		this.currentScope = scope;
 	}
 
 	private getDocElement(id: string): HTMLElement | null {
@@ -1123,6 +1128,7 @@ export class SakuraScriptPlayer {
 			const app = this.getApp();
 
 			if (stepRes.action === "TextAppend") {
+				this.ensureDefaultScopeSurface(app, scope);
 				this.appendTextToBalloon(app, scope, stepRes.data?.text || "");
 			} else if (stepRes.action === "Clear") {
 				this.clearBalloon(app, scope);

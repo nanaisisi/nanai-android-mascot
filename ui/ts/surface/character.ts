@@ -379,6 +379,7 @@ function initCharacterWindow() {
 						} catch {}
 						void refreshInitialPositionFromWindow();
 					}
+					scheduleCharacterHitMaskSync();
 				})
 				.catch(() => {});
 		}
@@ -1930,6 +1931,7 @@ function initCharacterWindow() {
 	globalThis.addEventListener("keydown", onKeyDown as EventListener);
 	globalThis.addEventListener("keyup", onKeyUp as EventListener);
 	globalThis.addEventListener("blur", onWindowBlur as EventListener);
+	globalThis.addEventListener("resize", scheduleCharacterHitMaskSync);
 
 	if (typeof img?.addEventListener === "function") {
 		img.addEventListener("touchstart", onPointerDown as EventListener, {

@@ -3,6 +3,7 @@ import { registerCollisionOverlayHandlers } from "../../core/events/surface-brid
 import {
 	convertFileSrc,
 	emit,
+	invoke,
 	isTauriAvailable,
 } from "../../core/tauri-helper.js";
 import { defaultSurfaceIdFallback } from "../shell-manifest.js";
@@ -182,6 +183,11 @@ export async function applySurfaceImageToDom(
 				src: transparentSrc,
 				...collisionPayload.eventPayload,
 			});
+			void invoke("set_taskbar_preview_image", {
+				scopeId,
+				scope_id: scopeId,
+				src: transparentSrc,
+			}).catch(() => {});
 		} catch (_e) {}
 	}
 

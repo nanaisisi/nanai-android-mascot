@@ -491,7 +491,7 @@ body.is-android-overlay .balloon {
 	opacity: 1;
 }
 
-html[data-has-balloon-marker="1"] .balloon-choice-btn::before {
+[data-has-balloon-marker="1"] .balloon-choice-btn::before {
 	content: "";
 	width: var(--balloon-marker-width, 14px);
 	height: var(--balloon-marker-height, 14px);

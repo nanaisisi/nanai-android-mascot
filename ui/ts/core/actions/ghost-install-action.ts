@@ -147,7 +147,13 @@ export async function installGhostFromMenuImpl(context: GhostInstallContext) {
 		);
 
 		const result = await pickAndInstallGhostArchive();
-		if (!result) return;
+		if (!result) {
+			await gc?.sendShioriEvent?.(
+				"OnInstallFailure",
+				buildInstallFailureArgs("artificial"),
+			);
+			return;
+		}
 
 		await gc?.scanGhosts?.();
 		await context.scanBalloons?.();
@@ -160,11 +166,11 @@ export async function installGhostFromMenuImpl(context: GhostInstallContext) {
 			await scanCalendarAssets(context);
 			await gc?.sendShioriEvent?.(
 				"OnInstallCompleteEx",
-				buildInstallCompleteExArgs("calendar.skin", resultName, resultPath),
+				buildInstallCompleteExArgs("calendar skin", resultName, resultPath),
 			);
 			await gc?.sendShioriEvent?.(
 				"OnInstallComplete",
-				buildInstallCompleteArgs("calendar.skin", resultName, resultPath),
+				buildInstallCompleteArgs("calendar skin", resultName, resultPath),
 			);
 			context.showBalloon?.(`カレンダースキン「${resultName}」を導入しました`);
 			setTimeout(() => context.hideBalloon?.(), 2000);
@@ -174,11 +180,11 @@ export async function installGhostFromMenuImpl(context: GhostInstallContext) {
 			await scanCalendarAssets(context);
 			await gc?.sendShioriEvent?.(
 				"OnInstallCompleteEx",
-				buildInstallCompleteExArgs("calendar.plugin", resultName, resultPath),
+				buildInstallCompleteExArgs("calendar plugin", resultName, resultPath),
 			);
 			await gc?.sendShioriEvent?.(
 				"OnInstallComplete",
-				buildInstallCompleteArgs("calendar.plugin", resultName, resultPath),
+				buildInstallCompleteArgs("calendar plugin", resultName, resultPath),
 			);
 			context.showBalloon?.(
 				`スケジュールセンサ「${resultName}」を導入しました`,

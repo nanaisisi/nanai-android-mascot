@@ -815,5 +815,32 @@ if (
 		.catch(() => {});
 }
 
+export function extractShioriScriptText(res: unknown): string {
+	if (typeof res === "string") {
+		return res.trim();
+	}
+	if (!res || typeof res !== "object") {
+		return "";
+	}
+	const obj = res as {
+		status?: number;
+		value?: unknown;
+		script?: unknown;
+		headers?: { value?: unknown };
+	};
+	if (obj.status === 204) {
+		return "";
+	}
+	const raw =
+		typeof obj.value === "string"
+			? obj.value
+			: typeof obj.headers?.value === "string"
+				? obj.headers.value
+				: typeof obj.script === "string"
+					? obj.script
+					: "";
+	return raw.trim();
+}
+
 (globalThis as unknown as Record<string, unknown>).__NANAI_IPC_QUEUE_STATS__ =
 	ipcQueueStats;

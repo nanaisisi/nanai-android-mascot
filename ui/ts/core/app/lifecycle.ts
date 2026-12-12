@@ -13,6 +13,7 @@ import {
 } from "../events/app-bridge.js";
 import { InternalWindowManager } from "../internal-window-manager.js";
 import {
+	extractShioriScriptText,
 	invoke,
 	isOverlayWindow,
 	isTauriAvailable,
@@ -383,25 +384,6 @@ export class NanaiAndroidMascotApp {
 		let exited = false;
 		let forceExitTimer: ReturnType<typeof setTimeout> | null = null;
 
-		const extractCloseScript = (res: unknown): string => {
-			if (typeof res === "string") return res;
-			if (!res || typeof res !== "object") return "";
-			const obj = res as {
-				value?: unknown;
-				headers?: { value?: unknown };
-			};
-			if (typeof obj.value === "string" && obj.value.length > 0) {
-				return obj.value;
-			}
-			if (
-				typeof obj.headers?.value === "string" &&
-				obj.headers.value.length > 0
-			) {
-				return obj.headers.value;
-			}
-			return "";
-		};
-
 		const exit = async () => {
 			if (exited) return;
 			exited = true;
@@ -464,12 +446,16 @@ export class NanaiAndroidMascotApp {
 			let closeScript = "";
 			if (options?.closeAll) {
 				try {
-					closeScript = extractCloseScript(await sendCloseEvent("OnCloseAll"));
+					closeScript = extractShioriScriptText(
+						await sendCloseEvent("OnCloseAll"),
+					);
 				} catch (_e) {}
 			}
 			if (!exited && !closeScript) {
 				try {
-					closeScript = extractCloseScript(await sendCloseEvent("OnClose"));
+					closeScript = extractShioriScriptText(
+						await sendCloseEvent("OnClose"),
+					);
 				} catch (_e) {}
 			}
 

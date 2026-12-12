@@ -32,6 +32,11 @@
 	overscroll-behavior: contain;
 }
 
+body.is-desktop-modal-window .command-palette-dialog::backdrop {
+	background-color: transparent;
+	backdrop-filter: none;
+}
+
 .command-palette-surface {
 	display: flex;
 	flex-direction: column;
@@ -45,6 +50,9 @@
 	justify-content: space-between;
 	padding: 0.625rem 0.875rem 0.375rem;
 	border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+	cursor: move;
+	user-select: none;
+	touch-action: none;
 }
 
 .command-palette-title {

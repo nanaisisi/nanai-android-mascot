@@ -243,7 +243,7 @@ test("menu renderers cover 100% of balloon, dressup, recent, shell, ghost, and t
 			sidebar_bitmap: "side.png",
 		},
 	});
-	assert.equal(styleProps["--menu-sidebar-position"], "left bottom");
+	assert.equal(styleProps["--menu-sidebar-position"], "left top");
 
 	// Test background_alignment = "repeat-x" (covers line 91 repeat-x branch)
 	menuThemeRenderer.applyShellTheme({

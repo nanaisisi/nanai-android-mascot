@@ -146,10 +146,13 @@ jobs:
             exit 1
           fi
           if [ -f target_shiori_proxy/i686-pc-windows-msvc/release/nanai-shiori-proxy.exe ]; then
-            cp target_shiori_proxy/i686-pc-windows-msvc/release/nanai-shiori-proxy.exe "$PORTABLE_DIR/nanai-shiori-proxy-x86.exe"
+            cp target_shiori_proxy/i686-pc-windows-msvc/release/nanai-shiori-proxy.exe "$PORTABLE_DIR/nanai-shiori-host.x86.exe"
           fi
           if [ -f target_shiori_proxy/x86_64-pc-windows-msvc/release/nanai-shiori-proxy.exe ]; then
-            cp target_shiori_proxy/x86_64-pc-windows-msvc/release/nanai-shiori-proxy.exe "$PORTABLE_DIR/nanai-shiori-proxy-x64.exe"
+            cp target_shiori_proxy/x86_64-pc-windows-msvc/release/nanai-shiori-proxy.exe "$PORTABLE_DIR/nanai-shiori-host.x64.exe"
+          fi
+          if [ -f target_shiori_proxy/aarch64-pc-windows-msvc/release/nanai-shiori-proxy.exe ]; then
+            cp target_shiori_proxy/aarch64-pc-windows-msvc/release/nanai-shiori-proxy.exe "$PORTABLE_DIR/nanai-shiori-host.arm64.exe"
           fi
           cp -r assets/ghost/mock_nanai "$PORTABLE_DIR/ghost/"
           cp -r assets/balloon/nam "$PORTABLE_DIR/balloon/"

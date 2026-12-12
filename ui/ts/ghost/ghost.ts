@@ -165,14 +165,21 @@ export class GhostController {
 			let savedLastGhostName: string | null = null;
 			if (lastGhostRaw) {
 				try {
-					savedLastGhostName = JSON.parse(lastGhostRaw)?.name || null;
+					const parsedName = JSON.parse(lastGhostRaw)?.name;
+					savedLastGhostName =
+						typeof parsedName === "string" && parsedName ? parsedName : null;
 				} catch (_e) {}
 			}
-			const targetGhostName =
+			const configLastGhost =
+				typeof AppConfig.state?.last_ghost === "string" &&
+				AppConfig.state.last_ghost
+					? AppConfig.state.last_ghost
+					: null;
+			const targetGhostName: string | null =
 				this.app.initialGhostName ||
 				activeGhostName ||
 				savedLastGhostName ||
-				AppConfig.state?.last_ghost ||
+				configLastGhost ||
 				null;
 
 			if (targetGhostName) {

@@ -5,8 +5,15 @@ import {
 	invoke,
 	isTauriAvailable,
 	listen,
+	startDraggingWindow,
 } from "../../core/tauri-helper.js";
 import type { ModalManagerHost } from "../templates/modal-types.js";
+import {
+	hitTestSspCalendar,
+	parseSspCalendarSkinSpec,
+	renderSspCalendarCanvas,
+	type SspCalendarSkinSpec,
+} from "./calendar-skin-renderer.js";
 
 export interface CalendarScheduleItem {
 	id: string;
@@ -241,13 +248,19 @@ export function setupCalendarListeners(
 	activeCalendarAbort = new AbortController();
 	const { signal } = activeCalendarAbort;
 	const calWin = root.querySelector<HTMLElement>("#calendar-window");
-	const gridEl = root.querySelector<HTMLElement>("#calendar-grid");
-	const monthLabelEl = root.querySelector<HTMLElement>("#calendar-month-label");
+	const stageEl = root.querySelector<HTMLElement>("#calendar-stage");
+	const canvasEl = root.querySelector<HTMLCanvasElement>("#calendar-canvas");
 	const selectedDateLabelEl = root.querySelector<HTMLElement>(
 		"#calendar-selected-date-label",
 	);
 	const statusEl = root.querySelector<HTMLElement>("#calendar-status-text");
 	const listEl = root.querySelector<HTMLElement>("#calendar-schedule-list");
+	const scheduleSection = root.querySelector<HTMLElement>(
+		"#calendar-schedule-section",
+	);
+	const scheduleCloseBtn = root.querySelector<HTMLButtonElement>(
+		"#calendar-schedule-close",
+	);
 	const editorForm = root.querySelector<HTMLFormElement>(
 		"#calendar-editor-form",
 	);
@@ -262,12 +275,6 @@ export function setupCalendarListeners(
 	);
 	const editCancelBtn = root.querySelector<HTMLButtonElement>(
 		"#calendar-edit-cancel",
-	);
-	const closeTopBtn = root.querySelector<HTMLButtonElement>(
-		"#calendar-close-top",
-	);
-	const menuOpenBtn = root.querySelector<HTMLButtonElement>(
-		"#calendar-menu-open-btn",
 	);
 	const contextMenuEl = root.querySelector<HTMLElement>(
 		"#calendar-context-menu",
@@ -292,7 +299,86 @@ export function setupCalendarListeners(
 		}
 	};
 
-	let activeSkinLoadSeq = 0;
+	let currentSkinSpec: SspCalendarSkinSpec = parseSspCalendarSkinSpec(null);
+	let currentSkinSize = { width: 300, height: 240 };
+	let lastWindowSizeKey = "";
+	const skinImageCache = new Map<string, Promise<HTMLImageElement | null>>();
+
+	const loadSkinImage = (relPath: string): Promise<HTMLImageElement | null> => {
+		const skinName = prefs.skin || "default";
+		const cacheKey = `${skinName}::${relPath}`;
+		const cached = skinImageCache.get(cacheKey);
+		if (cached) return cached;
+		if (!isTauriAvailable()) {
+			return Promise.resolve(null);
+		}
+		const promise = invoke<string | null>("load_calendar_skin_image", {
+			skinName,
+			file: relPath,
+		})
+			.then((dataUrl) => {
+				if (!dataUrl || typeof Image === "undefined") return null;
+				return new Promise<HTMLImageElement | null>((resolve) => {
+					const img = new Image();
+					img.onload = () => resolve(img);
+					img.onerror = () => resolve(null);
+					img.src = dataUrl;
+				});
+			})
+			.catch(() => null);
+		skinImageCache.set(cacheKey, promise);
+		return promise;
+	};
+
+	const syncWindowSize = (editorOpen: boolean) => {
+		const scaledW = Math.round(currentSkinSize.width * prefs.scale);
+		const scaledH = Math.round(currentSkinSize.height * prefs.scale);
+		if (stageEl) {
+			stageEl.style.width = `${scaledW}px`;
+			stageEl.style.height = `${scaledH}px`;
+		}
+		if (canvasEl) {
+			canvasEl.style.width = `${scaledW}px`;
+			canvasEl.style.height = `${scaledH}px`;
+		}
+		const targetW = Math.max(editorOpen ? 320 : 220, scaledW);
+		const targetH = scaledH + (editorOpen ? 190 : 0);
+		const sizeKey = `${targetW}x${targetH}`;
+		if (sizeKey !== lastWindowSizeKey && isTauriAvailable()) {
+			lastWindowSizeKey = sizeKey;
+			void invoke("show_modal_window", {
+				skipTaskbar: true,
+				width: targetW,
+				height: targetH,
+			}).catch(() => {});
+		}
+	};
+
+	let renderSeq = 0;
+	const renderCalendarGrid = () => {
+		if (!canvasEl) return;
+		const seq = ++renderSeq;
+		const scheduledDates = new Set(
+			schedules.map((s) => normalizeDateKey(s.date)),
+		);
+		void renderSspCalendarCanvas(
+			canvasEl,
+			currentSkinSpec,
+			{
+				viewYear,
+				viewMonth,
+				selectedDate,
+				todayDate: todayStr,
+				scheduledDates,
+			},
+			loadSkinImage,
+		).then((size) => {
+			if (seq !== renderSeq || signal.aborted) return;
+			currentSkinSize = size;
+			syncWindowSize(Boolean(scheduleSection && !scheduleSection.hidden));
+		});
+	};
+
 	const applyPrefsToUi = () => {
 		const availableSkins = new Set([
 			"default",
@@ -304,31 +390,11 @@ export function setupCalendarListeners(
 		if (calWin) {
 			calWin.dataset.skin = prefs.skin || "default";
 			calWin.style.setProperty("--calendar-scale", String(prefs.scale));
-			const skinInfo =
-				prefs.skin && prefs.skin !== "default"
-					? modalHost.app?.calendarSkinInfoMap?.[prefs.skin]
-					: undefined;
+			const skinInfo = modalHost.app?.calendarSkinInfoMap?.[prefs.skin];
 			const descript = skinInfo?.descript;
 			applyCalendarSkinDescript(calWin, descript);
-			const seq = ++activeSkinLoadSeq;
-			if (prefs.skin !== "default" && isTauriAvailable()) {
-				const bgFile =
-					descript?.["background.bitmap.filename"] || "background.png";
-				void invoke<string | null>("load_calendar_skin_image", {
-					skinName: prefs.skin,
-					file: bgFile,
-				})
-					.then((dataUrl) => {
-						if (seq !== activeSkinLoadSeq || !calWin?.style) return;
-						if (dataUrl) {
-							calWin.style.setProperty(
-								"--cal-skin-bg-image",
-								`url("${dataUrl}")`,
-							);
-						}
-					})
-					.catch(() => {});
-			}
+			currentSkinSpec = parseSspCalendarSkinSpec(descript);
+			renderCalendarGrid();
 		}
 		const modalEl = modalHost.overlay?.querySelector<HTMLElement>(".modal");
 		if (modalEl && prefs.alwaysCenter) {
@@ -410,72 +476,26 @@ export function setupCalendarListeners(
 		}
 	};
 
-	const renderCalendarGrid = () => {
-		if (monthLabelEl) {
-			monthLabelEl.textContent = `${viewYear}年 ${viewMonth + 1}月`;
-		}
-		if (!gridEl) return;
-		gridEl.replaceChildren();
+	const getCanvasSkinCoords = (e: MouseEvent) => {
+		if (!canvasEl) return { x: -1, y: -1 };
+		const rect = canvasEl.getBoundingClientRect();
+		if (rect.width <= 0 || rect.height <= 0) return { x: -1, y: -1 };
+		return {
+			x: ((e.clientX - rect.left) * currentSkinSize.width) / rect.width,
+			y: ((e.clientY - rect.top) * currentSkinSize.height) / rect.height,
+		};
+	};
 
-		const countByDay = new Map<string, number>();
-		for (const item of schedules) {
-			const key = normalizeDateKey(item.date);
-			countByDay.set(key, (countByDay.get(key) ?? 0) + 1);
-		}
-
-		const firstDow = new Date(viewYear, viewMonth, 1).getDay();
-		const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-
-		for (let i = 0; i < firstDow; i++) {
-			const pad = document.createElement("div");
-			pad.className = "calendar-day calendar-day-empty";
-			gridEl.appendChild(pad);
-		}
-
-		for (let d = 1; d <= daysInMonth; d++) {
-			const dateStr = formatYmd(viewYear, viewMonth, d);
-			const dow = new Date(viewYear, viewMonth, d).getDay();
-			const btn = document.createElement("button");
-			btn.type = "button";
-			btn.className = "calendar-day";
-			if (dow === 0) btn.classList.add("cal-sun");
-			if (dow === 6) btn.classList.add("cal-sat");
-			if (dateStr === todayStr) btn.classList.add("is-today");
-			if (dateStr === selectedDate) btn.classList.add("is-selected");
-			btn.dataset.date = dateStr;
-
-			const numSpan = document.createElement("span");
-			numSpan.className = "calendar-day-num";
-			numSpan.textContent = String(d);
-			btn.appendChild(numSpan);
-
-			const count = countByDay.get(dateStr) ?? 0;
-			if (count > 0) {
-				const dot = document.createElement("span");
-				dot.className = "calendar-day-badge";
-				dot.textContent = String(count);
-				btn.appendChild(dot);
-			}
-
-			btn.addEventListener("click", () => {
-				selectedDate = dateStr;
-				renderCalendarGrid();
-				renderScheduleList();
-			});
-
-			btn.addEventListener("dblclick", () => {
-				selectedDate = dateStr;
-				editingId = null;
-				if (editTitleEl) editTitleEl.value = "";
-				if (editMemoEl) editMemoEl.value = "";
-				if (editorForm) editorForm.hidden = false;
-				renderCalendarGrid();
-				renderScheduleList();
-				editTitleEl?.focus?.();
-			});
-
-			gridEl.appendChild(btn);
-		}
+	const openScheduleEditorForSelected = () => {
+		editingId = null;
+		if (editTitleEl) editTitleEl.value = "";
+		if (editMemoEl) editMemoEl.value = "";
+		if (scheduleSection) scheduleSection.hidden = false;
+		if (editorForm) editorForm.hidden = false;
+		syncWindowSize(true);
+		renderCalendarGrid();
+		renderScheduleList();
+		editTitleEl?.focus?.();
 	};
 
 	const notifyScheduleEvent = async (
@@ -527,7 +547,13 @@ export function setupCalendarListeners(
 			editingId = null;
 			if (editTitleEl) editTitleEl.value = "";
 			if (editMemoEl) editMemoEl.value = "";
-			if (editorForm) {
+			if (scheduleSection && editorForm) {
+				const nextOpen = Boolean(scheduleSection.hidden || editorForm.hidden);
+				scheduleSection.hidden = !nextOpen;
+				editorForm.hidden = !nextOpen;
+				syncWindowSize(nextOpen);
+				if (nextOpen) editTitleEl?.focus?.();
+			} else if (editorForm) {
 				editorForm.hidden = !editorForm.hidden;
 				if (!editorForm.hidden) editTitleEl?.focus?.();
 			}
@@ -591,19 +617,132 @@ export function setupCalendarListeners(
 		{ signal },
 	);
 
-	closeTopBtn?.addEventListener(
-		"click",
-		() => {
-			modalHost.hide();
+	const closeScheduleSection = () => {
+		editingId = null;
+		if (editorForm) editorForm.hidden = true;
+		if (scheduleSection) scheduleSection.hidden = true;
+		syncWindowSize(false);
+	};
+
+	scheduleCloseBtn?.addEventListener("click", closeScheduleSection, { signal });
+	editCancelBtn?.addEventListener("click", closeScheduleSection, { signal });
+
+	let pointerDownState: {
+		startX: number;
+		startY: number;
+		dragged: boolean;
+		modalEl: HTMLElement | null;
+		baseOffsetX: number;
+		baseOffsetY: number;
+	} | null = null;
+
+	canvasEl?.addEventListener(
+		"mousedown",
+		(e: MouseEvent) => {
+			if (e.button !== 0) return;
+			closeAllSubmenus();
+			const modalEl =
+				modalHost.overlay?.querySelector<HTMLElement>(".modal") ?? null;
+			let baseOffsetX = 0;
+			let baseOffsetY = 0;
+			if (modalEl?.style.transform) {
+				const m = modalEl.style.transform.match(
+					/translate3d\(([-\d.]+)px,\s*([-\d.]+)px/,
+				);
+				if (m) {
+					baseOffsetX = Number.parseFloat(m[1]) || 0;
+					baseOffsetY = Number.parseFloat(m[2]) || 0;
+				}
+			}
+			pointerDownState = {
+				startX: e.clientX,
+				startY: e.clientY,
+				dragged: false,
+				modalEl,
+				baseOffsetX,
+				baseOffsetY,
+			};
 		},
 		{ signal },
 	);
 
-	editCancelBtn?.addEventListener(
-		"click",
-		() => {
-			editingId = null;
-			if (editorForm) editorForm.hidden = true;
+	globalThis.addEventListener(
+		"mousemove",
+		(e: MouseEvent) => {
+			if (!pointerDownState) {
+				if (canvasEl && e.target === canvasEl) {
+					const { x, y } = getCanvasSkinCoords(e);
+					const hit = hitTestSspCalendar(
+						currentSkinSpec,
+						x,
+						y,
+						viewYear,
+						viewMonth,
+					);
+					canvasEl.style.cursor = hit.kind === "bg" ? "default" : "pointer";
+				}
+				return;
+			}
+			const dx = e.clientX - pointerDownState.startX;
+			const dy = e.clientY - pointerDownState.startY;
+			if (!pointerDownState.dragged && Math.hypot(dx, dy) >= 4) {
+				pointerDownState.dragged = true;
+				if (isTauriAvailable()) {
+					pointerDownState = null;
+					void startDraggingWindow();
+					return;
+				}
+			}
+			if (pointerDownState.dragged && pointerDownState.modalEl) {
+				pointerDownState.modalEl.style.transform = `translate3d(${Math.round(pointerDownState.baseOffsetX + dx)}px, ${Math.round(pointerDownState.baseOffsetY + dy)}px, 0)`;
+			}
+		},
+		{ signal },
+	);
+
+	globalThis.addEventListener(
+		"mouseup",
+		(e: MouseEvent) => {
+			if (!pointerDownState) return;
+			const wasDragged = pointerDownState.dragged;
+			pointerDownState = null;
+			if (wasDragged || e.button !== 0 || e.target !== canvasEl) return;
+			const { x, y } = getCanvasSkinCoords(e);
+			const hit = hitTestSspCalendar(
+				currentSkinSpec,
+				x,
+				y,
+				viewYear,
+				viewMonth,
+			);
+			if (hit.kind === "prev") {
+				void executeAction("prev-month");
+			} else if (hit.kind === "next") {
+				void executeAction("next-month");
+			} else if (hit.kind === "day") {
+				selectedDate = hit.dateStr;
+				renderCalendarGrid();
+				renderScheduleList();
+			}
+		},
+		{ signal },
+	);
+
+	canvasEl?.addEventListener(
+		"dblclick",
+		(e: MouseEvent) => {
+			const { x, y } = getCanvasSkinCoords(e);
+			const hit = hitTestSspCalendar(
+				currentSkinSpec,
+				x,
+				y,
+				viewYear,
+				viewMonth,
+			);
+			if (hit.kind === "day") {
+				selectedDate = hit.dateStr;
+				openScheduleEditorForSelected();
+			}
 		},
 		{ signal },
 	);
@@ -927,27 +1066,6 @@ export function setupCalendarListeners(
 			unlistenMenuAction = null;
 		});
 	}
-
-	menuOpenBtn?.addEventListener(
-		"click",
-		(e: MouseEvent) => {
-			e.stopPropagation();
-			if (!isTauriAvailable() && contextMenuEl && !contextMenuEl.hidden) {
-				contextMenuEl.hidden = true;
-				return;
-			}
-			const rect = menuOpenBtn.getBoundingClientRect();
-			const sX = (globalThis as unknown as { screenX?: number }).screenX ?? 0;
-			const sY = (globalThis as unknown as { screenY?: number }).screenY ?? 0;
-			openCalendarMenu(
-				rect.left,
-				rect.bottom + 4,
-				sX + rect.left,
-				sY + rect.bottom + 4,
-			);
-		},
-		{ signal },
-	);
 
 	calWin?.addEventListener(
 		"contextmenu",

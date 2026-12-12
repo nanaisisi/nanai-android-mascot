@@ -1,3 +1,4 @@
+import { scanCalendarAssets } from "../../core/app/environment.js";
 import { getProfileState, setProfileState } from "../../core/app-settings.js";
 import {
 	emit,
@@ -164,6 +165,72 @@ async function persistDeleteSchedule(id: string): Promise<void> {
 	setProfileState(CALENDAR_FALLBACK_SCHEDULES_KEY, JSON.stringify(next));
 }
 
+function parseDescriptRgb(
+	descript: Record<string, string>,
+	prefix: string,
+): string | null {
+	const r = Number.parseInt(descript[`${prefix}.r`] ?? "", 10);
+	const g = Number.parseInt(descript[`${prefix}.g`] ?? "", 10);
+	const b = Number.parseInt(descript[`${prefix}.b`] ?? "", 10);
+	if (Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b)) {
+		return `rgb(${r}, ${g}, ${b})`;
+	}
+	return null;
+}
+
+const CAL_SKIN_VAR_KEYS = [
+	"--cal-skin-bg",
+	"--cal-skin-bg-image",
+	"--cal-skin-color",
+	"--cal-skin-font",
+	"--cal-skin-border",
+	"--cal-skin-sun-color",
+	"--cal-skin-sat-color",
+	"--cal-skin-today-color",
+	"--cal-skin-select-bg",
+] as const;
+
+/** calendar.skin の descript.txt 設定をカレンダーウィンドウの CSS 変数へ反映する */
+export function applyCalendarSkinDescript(
+	calWin: HTMLElement | null | undefined,
+	descript?: Record<string, string> | null,
+): void {
+	if (!calWin?.style) return;
+	for (const k of CAL_SKIN_VAR_KEYS) {
+		calWin.style.removeProperty(k);
+	}
+	if (!descript) return;
+
+	const bg = parseDescriptRgb(descript, "background.color");
+	if (bg) calWin.style.setProperty("--cal-skin-bg", bg);
+
+	const fg = parseDescriptRgb(descript, "font.color");
+	if (fg) calWin.style.setProperty("--cal-skin-color", fg);
+
+	if (descript["font.name"]) {
+		calWin.style.setProperty(
+			"--cal-skin-font",
+			`"${descript["font.name"]}", sans-serif`,
+		);
+	}
+
+	const frame = parseDescriptRgb(descript, "frame.color");
+	if (frame)
+		calWin.style.setProperty("--cal-skin-border", `1px solid ${frame}`);
+
+	const sun = parseDescriptRgb(descript, "sunday.font.color");
+	if (sun) calWin.style.setProperty("--cal-skin-sun-color", sun);
+
+	const sat = parseDescriptRgb(descript, "saturday.font.color");
+	if (sat) calWin.style.setProperty("--cal-skin-sat-color", sat);
+
+	const today = parseDescriptRgb(descript, "today.color");
+	if (today) calWin.style.setProperty("--cal-skin-today-color", today);
+
+	const selectBg = parseDescriptRgb(descript, "select.color");
+	if (selectBg) calWin.style.setProperty("--cal-skin-select-bg", selectBg);
+}
+
 let activeCalendarAbort: AbortController | null = null;
 
 export function setupCalendarListeners(
@@ -220,14 +287,12 @@ export function setupCalendarListeners(
 	};
 
 	const closeAllSubmenus = () => {
-		root.querySelectorAll<HTMLElement>(".calendar-submenu").forEach((el) => {
-			el.hidden = true;
-		});
 		if (contextMenuEl) {
 			contextMenuEl.hidden = true;
 		}
 	};
 
+	let activeSkinLoadSeq = 0;
 	const applyPrefsToUi = () => {
 		const availableSkins = new Set([
 			"default",
@@ -239,6 +304,31 @@ export function setupCalendarListeners(
 		if (calWin) {
 			calWin.dataset.skin = prefs.skin || "default";
 			calWin.style.setProperty("--calendar-scale", String(prefs.scale));
+			const skinInfo =
+				prefs.skin && prefs.skin !== "default"
+					? modalHost.app?.calendarSkinInfoMap?.[prefs.skin]
+					: undefined;
+			const descript = skinInfo?.descript;
+			applyCalendarSkinDescript(calWin, descript);
+			const seq = ++activeSkinLoadSeq;
+			if (prefs.skin !== "default" && isTauriAvailable()) {
+				const bgFile =
+					descript?.["background.bitmap.filename"] || "background.png";
+				void invoke<string | null>("load_calendar_skin_image", {
+					skinName: prefs.skin,
+					file: bgFile,
+				})
+					.then((dataUrl) => {
+						if (seq !== activeSkinLoadSeq || !calWin?.style) return;
+						if (dataUrl) {
+							calWin.style.setProperty(
+								"--cal-skin-bg-image",
+								`url("${dataUrl}")`,
+							);
+						}
+					})
+					.catch(() => {});
+			}
 		}
 		const modalEl = modalHost.overlay?.querySelector<HTMLElement>(".modal");
 		if (modalEl && prefs.alwaysCenter) {
@@ -246,72 +336,6 @@ export function setupCalendarListeners(
 		}
 		if (modalHost.overlay) {
 			modalHost.overlay.style.zIndex = prefs.alwaysOnTop ? "10000" : "";
-		}
-
-		const topOpt = root.querySelector<HTMLElement>("#cal-opt-always-top");
-		if (topOpt) {
-			topOpt.textContent = `${prefs.alwaysOnTop ? "✓ " : ""}常に手前`;
-		}
-		const centerOpt = root.querySelector<HTMLElement>("#cal-opt-always-center");
-		if (centerOpt) {
-			centerOpt.textContent = `${prefs.alwaysCenter ? "✓ " : ""}常に中央`;
-		}
-		root.querySelectorAll<HTMLElement>("[data-cal-scale]").forEach((btn) => {
-			const s = Number(btn.dataset.calScale || "1");
-			btn.textContent = `${s === prefs.scale ? "✓ " : ""}${Math.round(s * 100)}%`;
-		});
-		root.querySelectorAll<HTMLElement>("[data-cal-skin]").forEach((btn) => {
-			const skinName = btn.dataset.calSkin || "default";
-			btn.textContent = `${skinName === prefs.skin ? "✓ " : ""}${skinName}`;
-		});
-	};
-
-	const populateDynamicMenus = () => {
-		const skinMenu = root.querySelector<HTMLElement>("#cal-submenu-skin");
-		const extraSkins = modalHost.app?.calendarSkins ?? [];
-		if (skinMenu && extraSkins.length > 0) {
-			for (const skin of extraSkins) {
-				if (
-					!skinMenu.querySelector(
-						`[data-cal-skin="${CSS?.escape ? CSS.escape(skin) : skin}"]`,
-					)
-				) {
-					const btn = document.createElement("button");
-					btn.type = "button";
-					btn.className = "calendar-submenu-item";
-					btn.dataset.calSkin = skin;
-					btn.textContent = skin;
-					skinMenu.appendChild(btn);
-				}
-			}
-		}
-
-		const sensorMenu = root.querySelector<HTMLElement>("#cal-submenu-sensor");
-		const sensors = modalHost.app?.calendarPlugins ?? [];
-		if (sensorMenu) {
-			sensorMenu.replaceChildren();
-			if (sensors.length === 0) {
-				const emptyEl = document.createElement("div");
-				emptyEl.className = "calendar-submenu-empty";
-				emptyEl.textContent = "empty";
-				sensorMenu.appendChild(emptyEl);
-			} else {
-				for (const sensor of sensors) {
-					const btn = document.createElement("button");
-					btn.type = "button";
-					btn.className = "calendar-submenu-item";
-					btn.textContent = sensor;
-					btn.addEventListener("click", () => {
-						closeAllSubmenus();
-						void modalHost.app?.ghostController?.sendShioriNotify?.(
-							"OnSchedulesenseBegin",
-							[sensor],
-						);
-						setStatus(`センサ実行: ${sensor}`);
-					});
-					sensorMenu.appendChild(btn);
-				}
-			}
 		}
 	};
 
@@ -551,46 +575,6 @@ export function setupCalendarListeners(
 			const target = e.target as HTMLElement | null;
 			if (!target) return;
 
-			const submenuTrigger = target.closest<HTMLElement>("[data-cal-submenu]");
-			if (submenuTrigger) {
-				e.stopPropagation();
-				const id = `cal-submenu-${submenuTrigger.dataset.calSubmenu}`;
-				const menu = root.querySelector<HTMLElement>(`#${id}`);
-				const wasHidden = menu?.hidden ?? true;
-				closeAllSubmenus();
-				if (menu) menu.hidden = !wasHidden;
-				return;
-			}
-
-			const dmyagBtn = target.closest<HTMLElement>("[data-cal-dmyag]");
-			if (dmyagBtn) {
-				closeAllSubmenus();
-				const mode = dmyagBtn.dataset.calDmyag as DmyagMode | undefined;
-				if (mode) void handleDmyagDelete(mode);
-				return;
-			}
-
-			const scaleBtn = target.closest<HTMLElement>("[data-cal-scale]");
-			if (scaleBtn) {
-				closeAllSubmenus();
-				const nextScale = Number(scaleBtn.dataset.calScale || "1");
-				if (Number.isFinite(nextScale) && nextScale > 0) {
-					prefs.scale = nextScale;
-					saveCalendarPrefs(prefs);
-					applyPrefsToUi();
-				}
-				return;
-			}
-
-			const skinBtn = target.closest<HTMLElement>("[data-cal-skin]");
-			if (skinBtn) {
-				closeAllSubmenus();
-				prefs.skin = skinBtn.dataset.calSkin || "default";
-				saveCalendarPrefs(prefs);
-				applyPrefsToUi();
-				return;
-			}
-
 			const actionBtn = target.closest<HTMLElement>("[data-cal-action]");
 			if (actionBtn?.dataset.calAction) {
 				void executeAction(actionBtn.dataset.calAction);
@@ -598,7 +582,6 @@ export function setupCalendarListeners(
 			}
 
 			if (
-				!target.closest(".calendar-menu-dropdown") &&
 				!target.closest("#calendar-context-menu") &&
 				!target.closest("#calendar-menu-open-btn")
 			) {
@@ -880,6 +863,12 @@ export function setupCalendarListeners(
 			};
 			const action = ev?.payload?.action;
 			const payload = ev?.payload?.payload;
+			if (action === "request-calendar-sync") {
+				void emit("sync-calendar-menu", syncCalendarMenuPayload()).catch(
+					() => {},
+				);
+				return;
+			}
 			if (!action?.startsWith("calendar-")) return;
 			if (action === "calendar-edit-schedule") {
 				void executeAction("edit-schedule");
@@ -971,10 +960,19 @@ export function setupCalendarListeners(
 		{ signal },
 	);
 
-	populateDynamicMenus();
 	applyPrefsToUi();
 	renderCalendarGrid();
 	renderScheduleList();
+	if (isTauriAvailable() && modalHost.app) {
+		void scanCalendarAssets(modalHost.app).then(() => {
+			if (!signal.aborted) {
+				applyPrefsToUi();
+				void emit("sync-calendar-menu", syncCalendarMenuPayload()).catch(
+					() => {},
+				);
+			}
+		});
+	}
 	void fetchSchedules().then((items) => {
 		schedules = items;
 		renderCalendarGrid();

@@ -225,7 +225,37 @@ if (isTauriAvailable()) {
 		if (event.payload?.type) {
 			currentSubmenuType = event.payload.type;
 			renderContent({ syncShow: true });
-			if (
+			if (currentSubmenuType.startsWith("cal-")) {
+				void emit("menu-action", { action: "request-calendar-sync" });
+				if (!submenuStore.getState().calendar) {
+					void Promise.all([
+						invoke<Array<{ name: string }>>("scan_calendar_skins").catch(
+							() => [],
+						),
+						invoke<Array<{ name: string }>>("scan_calendar_plugins").catch(
+							() => [],
+						),
+					]).then(([skins, plugins]) => {
+						if (!submenuStore.getState().calendar) {
+							submenuStore.update({
+								calendar: {
+									alwaysOnTop: false,
+									alwaysCenter: false,
+									scale: 1,
+									skin: "default",
+									skins: Array.isArray(skins) ? skins.map((s) => s.name) : [],
+									sensors: Array.isArray(plugins)
+										? plugins.map((p) => p.name)
+										: [],
+								},
+							});
+							if (currentSubmenuType.startsWith("cal-")) {
+								renderContent();
+							}
+						}
+					});
+				}
+			} else if (
 				(currentSubmenuType === "ghost" ||
 					currentSubmenuType === "call-ghost") &&
 				submenuStore.getState().ghosts.length === 0

@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, it } from "vitest";
 import { renderSubmenuContent } from "../../../ui/ts/ui/menu/submenu-renderer.js";
 import {
+	applyCalendarSkinDescript,
 	type CalendarScheduleItem,
 	filterSchedulesForDmyag,
 	formatYmd,
@@ -26,6 +27,7 @@ describe("SSP Calendar modifiable window & DMYAG schedule operations", () => {
 		assert.ok(html.includes('id="calendar-context-menu"'));
 		assert.equal(html.includes('data-cal-skin="lightspeed"'), false);
 		assert.equal(html.includes('data-cal-skin="materia"'), false);
+		assert.equal(html.includes("calendar-menubar"), false);
 	});
 
 	it("normalizes date keys and formats YMD", () => {
@@ -260,5 +262,36 @@ describe("SSP Calendar modifiable window & DMYAG schedule operations", () => {
 		} finally {
 			globalThis.document = origDoc;
 		}
+	});
+
+	it("applies and clears calendar.skin descript.txt CSS variables", () => {
+		const props = new Map<string, string>();
+		const mockEl = {
+			style: {
+				setProperty: (k: string, v: string) => props.set(k, v),
+				removeProperty: (k: string) => props.delete(k),
+			},
+		} as unknown as HTMLElement;
+
+		applyCalendarSkinDescript(mockEl, {
+			"background.color.r": "240",
+			"background.color.g": "245",
+			"background.color.b": "255",
+			"font.name": "Meiryo",
+			"font.color.r": "20",
+			"font.color.g": "30",
+			"font.color.b": "40",
+			"sunday.font.color.r": "200",
+			"sunday.font.color.g": "30",
+			"sunday.font.color.b": "30",
+		});
+
+		assert.equal(props.get("--cal-skin-bg"), "rgb(240, 245, 255)");
+		assert.equal(props.get("--cal-skin-color"), "rgb(20, 30, 40)");
+		assert.equal(props.get("--cal-skin-sun-color"), "rgb(200, 30, 30)");
+		assert.equal(props.get("--cal-skin-font"), '"Meiryo", sans-serif');
+
+		applyCalendarSkinDescript(mockEl, null);
+		assert.equal(props.size, 0);
 	});
 });

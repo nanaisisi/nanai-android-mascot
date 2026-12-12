@@ -315,6 +315,64 @@ function scheduleProfileFlush(): void {
 	}, PROFILE_FLUSH_DEBOUNCE_MS);
 }
 
+/** プロファイル設定キャッシュをローカルのみ更新する（セカンダリウィンドウの同期用・バックエンド保存なし） */
+export function hydrateProfileSettingsLocal(
+	partial: Record<string, unknown>,
+): void {
+	Object.assign(profileSettingsStore, partial);
+	if (activeAppRef?.settings) {
+		Object.assign(activeAppRef.settings, partial);
+	}
+}
+
+export type DarkModeOption = "auto" | "light" | "dark";
+
+/** 後方互換性を維持しつつダークモード設定を解決する */
+export function resolveDarkModeState(
+	darkModeOpt?: unknown,
+	legacyDarkMode?: unknown,
+): { mode: DarkModeOption; isDark: boolean } {
+	const mode: DarkModeOption =
+		darkModeOpt === "light" || darkModeOpt === "dark" || darkModeOpt === "auto"
+			? darkModeOpt
+			: legacyDarkMode === true
+				? "dark"
+				: "auto";
+	let isDark = false;
+	if (mode === "dark") {
+		isDark = true;
+	} else if (mode === "light") {
+		isDark = false;
+	} else if (
+		typeof window !== "undefined" &&
+		typeof window.matchMedia === "function"
+	) {
+		isDark = Boolean(window.matchMedia("(prefers-color-scheme: dark)").matches);
+	}
+	return { mode, isDark };
+}
+
+/** DOM へライト/ダークテーマクラスと属性を適用する */
+export function applyUiThemeToDocument(
+	darkModeOpt?: unknown,
+	legacyDarkMode?: unknown,
+): { mode: DarkModeOption; isDark: boolean } {
+	const resolved = resolveDarkModeState(darkModeOpt, legacyDarkMode);
+	if (typeof document !== "undefined") {
+		if (typeof document.body?.classList?.toggle === "function") {
+			document.body.classList.toggle("dark-mode", resolved.isDark);
+			document.body.classList.toggle("light-mode", !resolved.isDark);
+		}
+		if (typeof document.documentElement?.setAttribute === "function") {
+			document.documentElement.setAttribute(
+				"data-theme",
+				resolved.isDark ? "dark" : "light",
+			);
+		}
+	}
+	return resolved;
+}
+
 /** プロファイル設定値を取得する（Tauri時はメモリ/バックエンド優先、非Tauri時はlocalStorageフォールバック） */
 export function getProfileSetting<T = unknown>(key: string): T | undefined {
 	if (activeAppRef?.settings && key in activeAppRef.settings) {
@@ -616,25 +674,26 @@ export const settingsMethods = {
 		applyI18nToDom();
 
 		// ダークモード設定の適用 (OS自動/ダーク/ライト)
-		const dmOpt =
-			(app.settings?.darkModeOpt as string) ||
-			(app.settings?.darkMode ? "dark" : "auto");
-		let isDark = false;
-		if (dmOpt === "dark") {
-			isDark = true;
-		} else if (dmOpt === "light") {
-			isDark = false;
-		} else if (
-			typeof window !== "undefined" &&
-			typeof window.matchMedia === "function"
-		) {
-			isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+		const { mode: dmOpt, isDark } = applyUiThemeToDocument(
+			app.settings?.darkModeOpt,
+			app.settings?.darkMode,
+		);
+		if (isTauriAvailable()) {
+			void emit("sync-ui-theme", {
+				darkModeOpt: dmOpt,
+				darkMode: isDark,
+			}).catch(() => {});
 		}
-		if (typeof document !== "undefined" && document.body) {
-			document.body.classList.toggle("dark-mode", isDark);
-			document.documentElement?.setAttribute(
-				"data-theme",
-				isDark ? "dark" : "light",
+		if (
+			typeof document !== "undefined" &&
+			typeof document.getElementById === "function"
+		) {
+			const menuWin = (
+				document.getElementById("menu-iframe") as HTMLIFrameElement | null
+			)?.contentWindow;
+			menuWin?.postMessage(
+				{ type: "sync-ui-theme", darkModeOpt: dmOpt, darkMode: isDark },
+				"*",
 			);
 		}
 

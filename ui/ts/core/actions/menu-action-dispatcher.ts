@@ -1,6 +1,7 @@
 import {
 	getProfileSetting,
 	removeProfileState,
+	resolveDarkModeState,
 	setProfileSetting,
 } from "../app-settings.js";
 import { AppConfig } from "../config.js";
@@ -297,6 +298,30 @@ export async function handleMenuActionImpl(
 			const s = context.app.settings as Record<string, unknown>;
 			s.legacySpecSupport = !s.legacySpecSupport;
 		}
+		return;
+	}
+	if (
+		action === "theme-mode-auto" ||
+		action === "theme-mode-light" ||
+		action === "theme-mode-dark"
+	) {
+		const darkModeOpt =
+			action === "theme-mode-light"
+				? "light"
+				: action === "theme-mode-dark"
+					? "dark"
+					: "auto";
+		const { isDark } = resolveDarkModeState(darkModeOpt);
+		if (context.app?.settings) {
+			const s = context.app.settings as Record<string, unknown>;
+			s.darkModeOpt = darkModeOpt;
+			s.darkMode = isDark;
+		} else {
+			setProfileSetting("darkModeOpt", darkModeOpt);
+			setProfileSetting("darkMode", isDark);
+		}
+		context.app?.applySettings?.();
+		context.app?.saveSettings?.();
 		return;
 	}
 	if (action === "script-log" || action === "show-script-log") {

@@ -1,4 +1,8 @@
-import { getProfileState } from "../../core/app-settings.js";
+import {
+	applyUiThemeToDocument,
+	getProfileState,
+	hydrateProfileSettingsLocal,
+} from "../../core/app-settings.js";
 import { isTauriAvailable, listen } from "../../core/tauri-helper.js";
 import type {
 	BalloonMenuItem,
@@ -226,6 +230,23 @@ export function setupContextMenuSync(
 				currentBalloonTheme: theme,
 			});
 		});
+		listen("sync-ui-theme", (rawEvent) => {
+			const event = rawEvent as TauriSyncEvent<{
+				darkModeOpt?: unknown;
+				darkMode?: unknown;
+			} | null>;
+			const payload = event.payload;
+			if (!payload) return;
+			const resolved = applyUiThemeToDocument(
+				payload.darkModeOpt,
+				payload.darkMode,
+			);
+			hydrateProfileSettingsLocal({
+				darkModeOpt: resolved.mode,
+				darkMode: resolved.isDark,
+			});
+			onContentUpdate?.();
+		});
 	}
 
 	globalThis.addEventListener("message", (event) => {
@@ -366,6 +387,16 @@ export function setupContextMenuSync(
 				balloons: event.data.balloons || [],
 				currentBalloonTheme: theme,
 			});
+		} else if (event.data?.type === "sync-ui-theme") {
+			const resolved = applyUiThemeToDocument(
+				event.data.darkModeOpt,
+				event.data.darkMode,
+			);
+			hydrateProfileSettingsLocal({
+				darkModeOpt: resolved.mode,
+				darkMode: resolved.isDark,
+			});
+			onContentUpdate?.();
 		}
 	});
 }

@@ -1171,6 +1171,15 @@ body.dark-mode {
 	--version-banner-image: url("../assets/version_dark.svg");
 }
 
+body.light-mode {
+	--menu-default-bg-image: url("../assets/menu_background.svg");
+	--menu-default-fg-image: url("../assets/menu_foreground.svg");
+	--menu-default-text-color: #000000;
+	--menu-default-highlight-text: #ffffff;
+	--nowloading-image: url("../assets/nowloading.svg");
+	--version-banner-image: url("../assets/version.svg");
+}
+
 .help-version-banner {
 	width: 100%;
 	height: 52px;

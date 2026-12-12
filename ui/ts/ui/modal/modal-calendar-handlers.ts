@@ -1,5 +1,10 @@
 import { getProfileState, setProfileState } from "../../core/app-settings.js";
-import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
+import {
+	emit,
+	invoke,
+	isTauriAvailable,
+	listen,
+} from "../../core/tauri-helper.js";
 import type { ModalManagerHost } from "../templates/modal-types.js";
 
 export interface CalendarScheduleItem {
@@ -12,7 +17,7 @@ export interface CalendarScheduleItem {
 	ghost?: string | null;
 }
 
-export type DmyagMode = "D" | "M" | "Y" | "A" | "G";
+export type DmyagMode = "D" | "M" | "Y" | "B" | "A" | "G";
 
 export interface CalendarPrefs {
 	alwaysOnTop: boolean;
@@ -68,6 +73,8 @@ export function filterSchedulesForDmyag(
 			match = itemDay.startsWith(monthPrefix);
 		} else if (mode === "Y") {
 			match = itemDay.startsWith(yearPrefix);
+		} else if (mode === "B") {
+			match = itemDay < dayKey;
 		} else if (mode === "A") {
 			match = true;
 		} else if (mode === "G") {
@@ -222,6 +229,13 @@ export function setupCalendarListeners(
 	};
 
 	const applyPrefsToUi = () => {
+		const availableSkins = new Set([
+			"default",
+			...(modalHost.app?.calendarSkins ?? []),
+		]);
+		if (!availableSkins.has(prefs.skin)) {
+			prefs.skin = "default";
+		}
 		if (calWin) {
 			calWin.dataset.skin = prefs.skin || "default";
 			calWin.style.setProperty("--calendar-scale", String(prefs.scale));
@@ -248,13 +262,7 @@ export function setupCalendarListeners(
 		});
 		root.querySelectorAll<HTMLElement>("[data-cal-skin]").forEach((btn) => {
 			const skinName = btn.dataset.calSkin || "default";
-			const label =
-				skinName === "lightspeed"
-					? "LightSpeed"
-					: skinName === "materia"
-						? "MATERIA-Compatib"
-						: skinName;
-			btn.textContent = `${skinName === prefs.skin ? "✓ " : ""}${label}`;
+			btn.textContent = `${skinName === prefs.skin ? "✓ " : ""}${skinName}`;
 		});
 	};
 
@@ -778,21 +786,10 @@ export function setupCalendarListeners(
 		});
 		addNestedMenu("スキン(K)", (sub) => {
 			const skinList = Array.from(
-				new Set([
-					"default",
-					"lightspeed",
-					"materia",
-					...(modalHost.app?.calendarSkins ?? []),
-				]),
+				new Set(["default", ...(modalHost.app?.calendarSkins ?? [])]),
 			);
 			for (const skin of skinList) {
-				const label =
-					skin === "lightspeed"
-						? "LightSpeed"
-						: skin === "materia"
-							? "MATERIA-Compatib"
-							: skin;
-				addMenuBtn(sub, `${prefs.skin === skin ? "✓ " : ""}${label}`, () => {
+				addMenuBtn(sub, `${prefs.skin === skin ? "✓ " : ""}${skin}`, () => {
 					closeAllSubmenus();
 					prefs.skin = skin;
 					saveCalendarPrefs(prefs);
@@ -841,16 +838,124 @@ export function setupCalendarListeners(
 		contextMenuEl.hidden = false;
 	};
 
+	const syncCalendarMenuPayload = () => ({
+		alwaysOnTop: prefs.alwaysOnTop,
+		alwaysCenter: prefs.alwaysCenter,
+		scale: prefs.scale,
+		skin: prefs.skin,
+		skins: modalHost.app?.calendarSkins ?? [],
+		sensors: modalHost.app?.calendarPlugins ?? [],
+	});
+
+	const openCalendarMenu = (
+		clientX: number,
+		clientY: number,
+		screenX?: number,
+		screenY?: number,
+	) => {
+		if (isTauriAvailable()) {
+			void emit("sync-calendar-menu", syncCalendarMenuPayload()).catch(
+				() => {},
+			);
+			void invoke("show_menu_window", {
+				params: {
+					x: screenX ?? clientX,
+					y: screenY ?? clientY,
+					scope: -1,
+				},
+			}).catch(() => {
+				openCalendarMenuAt(clientX, clientY);
+			});
+			return;
+		}
+		openCalendarMenuAt(clientX, clientY);
+	};
+
+	if (isTauriAvailable()) {
+		let unlistenMenuAction: (() => void) | null = null;
+		void listen("menu-action", (rawEvent: unknown) => {
+			if (signal.aborted) return;
+			const ev = rawEvent as {
+				payload?: { action?: string; payload?: Record<string, unknown> };
+			};
+			const action = ev?.payload?.action;
+			const payload = ev?.payload?.payload;
+			if (!action?.startsWith("calendar-")) return;
+			if (action === "calendar-edit-schedule") {
+				void executeAction("edit-schedule");
+			} else if (action === "calendar-read-schedule") {
+				void executeAction("read-schedule");
+			} else if (action === "calendar-today-schedule") {
+				void executeAction("today-schedule");
+			} else if (action === "calendar-prev-month") {
+				void executeAction("prev-month");
+			} else if (action === "calendar-next-month") {
+				void executeAction("next-month");
+			} else if (action === "calendar-this-month") {
+				void executeAction("this-month");
+			} else if (action === "calendar-toggle-always-top") {
+				void executeAction("toggle-always-top");
+			} else if (action === "calendar-toggle-always-center") {
+				void executeAction("toggle-always-center");
+			} else if (action === "calendar-close") {
+				void executeAction("close");
+			} else if (action === "calendar-dmyag") {
+				const mode = payload?.mode as DmyagMode | undefined;
+				if (mode) void handleDmyagDelete(mode);
+			} else if (action === "calendar-scale") {
+				const nextScale = Number(payload?.scale);
+				if (Number.isFinite(nextScale) && nextScale > 0) {
+					prefs.scale = nextScale;
+					saveCalendarPrefs(prefs);
+					applyPrefsToUi();
+				}
+			} else if (action === "calendar-skin") {
+				const nextSkin = payload?.skin;
+				if (typeof nextSkin === "string" && nextSkin) {
+					prefs.skin = nextSkin;
+					saveCalendarPrefs(prefs);
+					applyPrefsToUi();
+				}
+			} else if (action === "calendar-sensor") {
+				const sensor = payload?.sensor;
+				if (typeof sensor === "string" && sensor) {
+					void modalHost.app?.ghostController?.sendShioriNotify?.(
+						"OnSchedulesenseBegin",
+						[sensor],
+					);
+					setStatus(`センサ実行: ${sensor}`);
+				}
+			}
+		}).then((fn) => {
+			if (signal.aborted) {
+				fn();
+			} else {
+				unlistenMenuAction = fn;
+			}
+		});
+		signal.addEventListener("abort", () => {
+			unlistenMenuAction?.();
+			unlistenMenuAction = null;
+		});
+	}
+
 	menuOpenBtn?.addEventListener(
 		"click",
 		(e: MouseEvent) => {
 			e.stopPropagation();
-			if (contextMenuEl && !contextMenuEl.hidden) {
+			if (!isTauriAvailable() && contextMenuEl && !contextMenuEl.hidden) {
 				contextMenuEl.hidden = true;
 				return;
 			}
 			const rect = menuOpenBtn.getBoundingClientRect();
-			openCalendarMenuAt(rect.left, rect.bottom + 4);
+			const sX = (globalThis as unknown as { screenX?: number }).screenX ?? 0;
+			const sY = (globalThis as unknown as { screenY?: number }).screenY ?? 0;
+			openCalendarMenu(
+				rect.left,
+				rect.bottom + 4,
+				sX + rect.left,
+				sY + rect.bottom + 4,
+			);
 		},
 		{ signal },
 	);
@@ -860,7 +965,8 @@ export function setupCalendarListeners(
 		(e: MouseEvent) => {
 			if ((e.target as HTMLElement)?.closest("input, textarea")) return;
 			e.preventDefault();
-			openCalendarMenuAt(e.clientX, e.clientY);
+			e.stopPropagation();
+			openCalendarMenu(e.clientX, e.clientY, e.screenX, e.screenY);
 		},
 		{ signal },
 	);

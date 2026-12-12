@@ -7,7 +7,10 @@ import type {
 	MenuGhostInput,
 	MenuShellInput,
 } from "../renderers/menu-ghost-shell-renderer.js";
-import type { SubmenuSyncStatePatch } from "./context-menu-sync.js";
+import type {
+	CalendarMenuState,
+	SubmenuSyncStatePatch,
+} from "./context-menu-sync.js";
 import type { HeadlineMenuItem, PluginMenuItem } from "./submenu-renderer.js";
 
 export interface SubmenuStoreState {
@@ -26,6 +29,7 @@ export interface SubmenuStoreState {
 	hasSyncedShells: boolean;
 	shellScale?: number;
 	balloonScale?: number;
+	calendar?: CalendarMenuState;
 }
 
 export type SubmenuStoreListener = (state: SubmenuStoreState) => void;
@@ -49,6 +53,7 @@ function createInitialState(
 		hasSyncedShells: initial?.hasSyncedShells ?? false,
 		shellScale: initial?.shellScale,
 		balloonScale: initial?.balloonScale,
+		calendar: initial?.calendar,
 	};
 }
 
@@ -113,6 +118,9 @@ export class SubmenuStore {
 		}
 		if (patch.balloonScale !== undefined) {
 			this.state.balloonScale = patch.balloonScale;
+		}
+		if (patch.calendar !== undefined) {
+			this.state.calendar = patch.calendar;
 		}
 
 		for (const listener of this.listeners) {

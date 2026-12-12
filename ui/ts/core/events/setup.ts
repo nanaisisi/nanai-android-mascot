@@ -825,6 +825,30 @@ export const setupMethods = {
 			const isCalendarTarget = Boolean(
 				target?.closest?.("#calendar-window, .calendar-window"),
 			);
+			const calendarWin =
+				!isCalendarTarget &&
+				target?.closest?.(".modal-overlay, .modal") &&
+				typeof document !== "undefined" &&
+				typeof document.querySelector === "function"
+					? document.querySelector("#calendar-window")
+					: null;
+			if (calendarWin) {
+				e.preventDefault?.();
+				e.stopPropagation?.();
+				if (typeof MouseEvent === "function") {
+					calendarWin.dispatchEvent(
+						new MouseEvent("contextmenu", {
+							bubbles: true,
+							cancelable: true,
+							clientX: e.clientX,
+							clientY: e.clientY,
+							screenX: e.screenX,
+							screenY: e.screenY,
+						}),
+					);
+				}
+				return;
+			}
 			if (isCharacterTarget || isCalendarTarget) {
 				if (isCharacterTarget) e.preventDefault?.();
 				return;

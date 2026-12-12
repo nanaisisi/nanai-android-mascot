@@ -19,7 +19,10 @@ fn set_active_menu_scope(_scope: i32) {}
 
 #[cfg(all(desktop, not(feature = "cacheless-menu")))]
 fn load_cached_menu_width(scope: i32) -> f64 {
-    let slot = if scope <= 0 {
+    if scope < 0 {
+        return 220.0;
+    }
+    let slot = if scope == 0 {
         &LAST_MAIN_MENU_WIDTH_BITS
     } else {
         &LAST_SUB_MENU_WIDTH_BITS
@@ -42,7 +45,10 @@ fn load_cached_menu_width(_scope: i32) -> f64 {
 #[cfg(all(desktop, not(feature = "cacheless-menu")))]
 fn store_active_menu_width(width: f64) {
     let scope = ACTIVE_MENU_SCOPE.load(std::sync::atomic::Ordering::SeqCst);
-    let slot = if scope <= 0 {
+    if scope < 0 {
+        return;
+    }
+    let slot = if scope == 0 {
         &LAST_MAIN_MENU_WIDTH_BITS
     } else {
         &LAST_SUB_MENU_WIDTH_BITS
@@ -101,7 +107,13 @@ pub async fn show_menu_window(
         set_active_menu_scope(menu_scope);
         // Scope ごと（メイン / 2キャラ目以降）にキャッシュされた論理幅を使用（未計測時は 220.0）
         let win_width = load_cached_menu_width(menu_scope);
-        let win_height = if menu_scope > 0 { 220.0 } else { 460.0 };
+        let win_height = if menu_scope < 0 {
+            300.0
+        } else if menu_scope > 0 {
+            220.0
+        } else {
+            460.0
+        };
 
         let mut target_x = x;
         let mut target_y = y;

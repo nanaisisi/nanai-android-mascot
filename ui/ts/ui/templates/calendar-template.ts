@@ -65,8 +65,6 @@ export const calendarTemplates = {
           <button type="button" class="calendar-menu-btn" data-cal-submenu="skin">スキン(K)</button>
           <div class="calendar-submenu" id="cal-submenu-skin" role="menu" hidden>
             <button type="button" class="calendar-submenu-item" data-cal-skin="default">default</button>
-            <button type="button" class="calendar-submenu-item" data-cal-skin="lightspeed">LightSpeed</button>
-            <button type="button" class="calendar-submenu-item" data-cal-skin="materia">MATERIA-Compatib</button>
           </div>
         </div>
 

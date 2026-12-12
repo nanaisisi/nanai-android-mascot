@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "vitest";
+import { renderSubmenuContent } from "../../../ui/ts/ui/menu/submenu-renderer.js";
 import {
 	type CalendarScheduleItem,
 	filterSchedulesForDmyag,
@@ -23,6 +24,8 @@ describe("SSP Calendar modifiable window & DMYAG schedule operations", () => {
 		assert.ok(html.includes('data-cal-action="this-month"'));
 		assert.ok(html.includes('id="calendar-menu-open-btn"'));
 		assert.ok(html.includes('id="calendar-context-menu"'));
+		assert.equal(html.includes('data-cal-skin="lightspeed"'), false);
+		assert.equal(html.includes('data-cal-skin="materia"'), false);
 	});
 
 	it("normalizes date keys and formats YMD", () => {
@@ -170,5 +173,92 @@ describe("SSP Calendar modifiable window & DMYAG schedule operations", () => {
 			ghostRes.keep.map((i) => i.id),
 			["2", "4"],
 		);
+
+		// B: Before selected date
+		const beforeRes = filterSchedulesForDmyag(
+			items,
+			"B",
+			"2026-12-05",
+			2026,
+			11,
+			"Sakura",
+		);
+		assert.deepEqual(
+			beforeRes.removed.map((i) => i.id),
+			["3", "4"],
+		);
+		assert.deepEqual(
+			beforeRes.keep.map((i) => i.id),
+			["1", "2"],
+		);
+	});
+
+	it("provides calendar-only baseware menu items in menu-iframe.html", () => {
+		const html = fs.readFileSync(path.resolve("ui/menu-iframe.html"), "utf8");
+		assert.ok(html.includes('id="cal-edit-schedule-btn"'));
+		assert.ok(html.includes('id="cal-delete-btn"'));
+		assert.ok(html.includes('id="cal-view-btn"'));
+		assert.ok(html.includes('id="cal-scale-btn"'));
+		assert.ok(html.includes('id="cal-skin-btn"'));
+		assert.ok(html.includes('id="cal-sensor-btn"'));
+		assert.ok(html.includes('id="cal-close-btn"'));
+	});
+
+	it("renders calendar submenus via renderSubmenuContent", () => {
+		const origDoc = globalThis.document;
+		const items: Array<{ text: string; cls: string }> = [];
+		const mockContainer = {
+			innerHTML: "",
+			appendChild(el: { innerHTML?: string; className?: string }) {
+				items.push({ text: el.innerHTML || "", cls: el.className || "" });
+			},
+		} as unknown as HTMLElement;
+		globalThis.document = {
+			createElement: (tag: string) => ({
+				tagName: tag.toUpperCase(),
+				type: "",
+				className: "",
+				innerHTML: "",
+				disabled: false,
+				addEventListener: () => {},
+			}),
+		} as unknown as Document;
+
+		try {
+			for (const subType of [
+				"cal-delete",
+				"cal-view",
+				"cal-scale",
+				"cal-skin",
+				"cal-sensor",
+			]) {
+				items.length = 0;
+				renderSubmenuContent({
+					currentSubmenuType: subType,
+					cachedGhosts: [],
+					currentGhostName: null,
+					cachedShells: [],
+					currentShellName: null,
+					cachedDressup: null,
+					dressupScope: 0,
+					cachedBalloons: [],
+					currentBalloonTheme: null,
+					cachedRecentGhosts: [],
+					calendarState: {
+						alwaysOnTop: true,
+						alwaysCenter: false,
+						scale: 1.25,
+						skin: "default",
+						skins: ["custom-skin"],
+						sensors: ["TestSensor"],
+					},
+					container: mockContainer,
+					dispatchSubmenuAction: () => {},
+				});
+				assert.ok(items.length > 0, `Expected items for ${subType}`);
+			}
+		} finally {
+			globalThis.document = origDoc;
+		}
 	});
 });

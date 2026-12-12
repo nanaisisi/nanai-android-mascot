@@ -168,6 +168,7 @@ export class InlineSubmenuController {
 			hasSyncedShells: state.hasSyncedShells,
 			currentShellScale: state.shellScale,
 			currentBalloonScale: state.balloonScale,
+			calendarState: state.calendar,
 			dispatchSubmenuAction: (action, payload) => {
 				this.close(false);
 				void this.dispatcher.dispatchAction(action, payload);

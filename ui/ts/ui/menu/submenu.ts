@@ -26,6 +26,7 @@ import type {
 	MenuShellInput,
 } from "../renderers/menu-ghost-shell-renderer.js";
 import {
+	type CalendarMenuState,
 	createSyncRevisionGuard,
 	type SubmenuSyncStatePatch,
 } from "./context-menu-sync.js";
@@ -117,6 +118,11 @@ async function dispatchSubmenuAction(action: string, payload: unknown = null) {
 }
 
 function renderContent(options: { syncShow?: boolean } = {}) {
+	const isCalendarSubmenu = currentSubmenuType.startsWith("cal-");
+	document.body?.classList?.toggle?.("calendar-mode", isCalendarSubmenu);
+	if (isCalendarSubmenu) {
+		applyShellMenuTheme(null);
+	}
 	const state = submenuStore.getState();
 	let currentBalloonTheme = state.currentBalloonTheme;
 	if (!currentBalloonTheme) {
@@ -141,6 +147,7 @@ function renderContent(options: { syncShow?: boolean } = {}) {
 		cachedHeadlines: state.headlines,
 		currentShellScale: state.shellScale,
 		currentBalloonScale: state.balloonScale,
+		calendarState: state.calendar,
 		dispatchSubmenuAction,
 	});
 	if (options.syncShow) {
@@ -242,6 +249,16 @@ if (isTauriAvailable()) {
 						}
 					})
 					.catch(() => {});
+			}
+		}
+	});
+
+	listen("sync-calendar-menu", (rawEvent) => {
+		const event = rawEvent as TauriSubmenuEvent<CalendarMenuState | null>;
+		if (event.payload) {
+			submenuStore.update({ calendar: event.payload });
+			if (currentSubmenuType.startsWith("cal-")) {
+				renderContent();
 			}
 		}
 	});

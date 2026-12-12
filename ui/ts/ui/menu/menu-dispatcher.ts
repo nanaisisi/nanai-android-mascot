@@ -14,10 +14,15 @@ export class MenuDispatcher {
 
 	setScope(scope: number) {
 		this.currentScope = scope;
-		if (scope > 0) {
+		if (scope < 0) {
+			document.body.classList.add("calendar-mode");
+			document.body.classList.remove("subchar-mode");
+		} else if (scope > 0) {
 			document.body.classList.add("subchar-mode");
+			document.body.classList.remove("calendar-mode");
 		} else {
 			document.body.classList.remove("subchar-mode");
+			document.body.classList.remove("calendar-mode");
 		}
 	}
 

@@ -9,7 +9,7 @@
 	--menu-font-size: 0.7rem;
 	--menu-text-color: #111111;
 	--menu-bg: #f4f8fc;
-	--menu-highlight-bg: #0078d7;
+	--menu-highlight-bg: #000000;
 	--menu-highlight-text: #ffffff;
 	--menu-separator-color: #b0c4de;
 	--menu-default-bg-image: url("../assets/menu_background.svg");
@@ -301,7 +301,7 @@ body.subchar-mode.has-sidebar .menu-sidebar {
 
 .menu-item:hover,
 .menu-item:focus {
-	background-color: var(--balloon-highlight-bg, #0078d7);
+	background-color: var(--balloon-highlight-bg, #000000);
 	background-image: var(--menu-fg-image, var(--menu-default-fg-image));
 	background-repeat: var(--menu-fg-repeat, no-repeat);
 	background-position: var(--menu-fg-position, left top);
@@ -347,7 +347,7 @@ body.subchar-mode.has-sidebar .menu-sidebar {
 }
 
 .menu-item:focus-visible {
-	outline: 2px solid var(--balloon-highlight-bg, #0078d7);
+	outline: 2px solid var(--balloon-highlight-bg, #000000);
 	outline-offset: -2px;
 }
 

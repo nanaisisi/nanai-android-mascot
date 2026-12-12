@@ -52,9 +52,12 @@ export function applyShellMenuTheme(
 	setOrRemove("--balloon-highlight-bg", theme?.foreground_color);
 	setOrRemove(
 		"--balloon-text-color",
-		theme?.background_font_color || theme?.font_color,
+		theme ? theme.background_font_color || theme.font_color || "#111111" : null,
 	);
-	setOrRemove("--balloon-highlight-text", theme?.foreground_font_color);
+	setOrRemove(
+		"--balloon-highlight-text",
+		theme ? theme.foreground_font_color || "#ffffff" : null,
+	);
 	setOrRemove("--balloon-disable-text", theme?.disable_font_color);
 	setOrRemove("--balloon-separator-color", theme?.separator_color);
 	setOrRemove("--balloon-border-color", theme?.frame_color);
@@ -140,7 +143,7 @@ export function applyShellMenuTheme(
 		rootStyle.setProperty("--menu-bg-image", `url("${bgUrl}")`);
 		applyAlignment(theme?.background_alignment, "menu-bg");
 	} else {
-		if (theme?.background_color) {
+		if (theme) {
 			rootStyle.setProperty("--menu-bg-image", "none");
 		} else {
 			rootStyle.removeProperty("--menu-bg-image");
@@ -153,7 +156,7 @@ export function applyShellMenuTheme(
 		rootStyle.setProperty("--menu-fg-image", `url("${fgUrl}")`);
 		applyAlignment(theme?.foreground_alignment, "menu-fg");
 	} else {
-		if (theme?.foreground_color) {
+		if (theme) {
 			rootStyle.setProperty("--menu-fg-image", "none");
 		} else {
 			rootStyle.removeProperty("--menu-fg-image");

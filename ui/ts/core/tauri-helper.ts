@@ -249,6 +249,36 @@ export async function getOsInfo(): Promise<AppOsInfo> {
 	};
 }
 
+export interface AppVersionInfo {
+	appVersion: string;
+	tauriVersion: string | null;
+}
+
+export const FALLBACK_APP_VERSION = "0.2.2";
+
+/**
+ * アプリバージョン・Tauri バージョンを取得する（非 Tauri 環境ではフォールバック）
+ */
+export async function getAppVersionInfo(): Promise<AppVersionInfo> {
+	if (isTauriAvailable()) {
+		try {
+			const appApi = await import("@tauri-apps/api/app");
+			const [appVersion, tauriVersion] = await Promise.all([
+				appApi.getVersion().catch(() => FALLBACK_APP_VERSION),
+				appApi.getTauriVersion().catch(() => null),
+			]);
+			return {
+				appVersion: appVersion || FALLBACK_APP_VERSION,
+				tauriVersion: tauriVersion || null,
+			};
+		} catch (_err) {}
+	}
+	return {
+		appVersion: FALLBACK_APP_VERSION,
+		tauriVersion: null,
+	};
+}
+
 if (isTauriAvailable()) {
 	void getOsInfo().catch(() => {});
 }

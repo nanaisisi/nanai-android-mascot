@@ -285,11 +285,21 @@ body.dark-mode .android-menu-separator {
 
 .modal h2,
 .modal .modal-header,
-.modal-drag-handle {
+.modal-drag-handle,
+.modal .ssp-settings-header {
 	cursor: move;
 	user-select: none;
 	touch-action: none;
+}
+
+.modal h2,
+.modal .modal-header,
+.modal-drag-handle {
 	padding-inline-end: 2.5rem;
+}
+
+.modal .ssp-settings-header h2 {
+	padding-inline-end: 0;
 }
 
 @keyframes modalFadeIn {
@@ -343,6 +353,50 @@ body.dark-mode .android-menu-separator {
 .close-btn:hover {
 	background-color: rgba(0, 0, 0, 0.1);
 	color: #333;
+}
+
+.modal:has(.calendar-window) > .close-btn,
+.modal:has(#close-surface-test-btn) > .close-btn,
+.modal:has(#close-script-log-btn) > .close-btn {
+	display: none;
+}
+
+.modal:has(.ssp-settings-header) > .close-btn {
+	top: 1.15rem;
+	right: 1.5rem;
+	width: 1.5rem;
+	height: 1.5rem;
+	font-size: 1.125rem;
+	color: rgba(255, 255, 255, 0.9);
+}
+
+.modal:has(.ssp-settings-header) > .close-btn:hover {
+	background-color: rgba(255, 255, 255, 0.2);
+	color: #ffffff;
+}
+
+.settings-version-tag {
+	font-size: 11px;
+	font-weight: 500;
+	opacity: 0.9;
+	background: rgba(255, 255, 255, 0.18);
+	padding: 1px 6px;
+	border-radius: 999px;
+}
+
+.help-version-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.5rem 0.75rem;
+	border-radius: 0.375rem;
+	background: rgba(0, 120, 215, 0.08);
+	font-size: 0.875rem;
+}
+
+.help-version-sep {
+	opacity: 0.45;
 }
 
 /* フォーム要素 */
@@ -1256,6 +1310,7 @@ body .modal:has(.calendar-window) {
 	background: rgba(15, 23, 42, 0.08);
 	cursor: move;
 	user-select: none;
+	touch-action: none;
 }
 
 .calendar-brand {
@@ -1664,4 +1719,24 @@ body.dark-mode .calendar-context-menu {
 
 body.dark-mode .calendar-submenu-item {
 	color: #e2e8f0;
+}
+
+body.is-desktop-modal-window .modal-overlay {
+	background-color: transparent;
+	backdrop-filter: none;
+	padding: 0.75rem;
+}
+
+body.is-desktop-modal-window .modal,
+body.is-desktop-modal-window .modal:has(.script-log-dialog),
+body.is-desktop-modal-window .modal:has(.calendar-window) {
+	max-width: 100%;
+	max-height: 100%;
+	height: 100%;
+	box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.28);
+	border: 1px solid rgba(0, 0, 0, 0.16);
+}
+
+body.is-desktop-modal-window.dark-mode .modal {
+	border-color: rgba(255, 255, 255, 0.18);
 }

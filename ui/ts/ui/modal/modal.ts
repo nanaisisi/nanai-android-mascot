@@ -1,4 +1,11 @@
-import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
+import {
+	getAppVersionInfo,
+	invoke,
+	isOverlayWindow,
+	isSinglePageUi,
+	isTauriAvailable,
+	startDraggingWindow,
+} from "../../core/tauri-helper.js";
 import { applyI18nToDom } from "../../i18n/index.js";
 import type {
 	AppModalTarget,
@@ -48,6 +55,9 @@ export class ModalManager implements ModalManagerHost {
 	}
 
 	init() {
+		if (this.isDesktopModalWindow()) {
+			document.body?.classList?.add?.("is-desktop-modal-window");
+		}
 		this.closeBtn?.addEventListener("click", () => this.hide());
 		this.overlay?.addEventListener("click", (e: MouseEvent) => {
 			if (e.target === this.overlay) {
@@ -55,6 +65,10 @@ export class ModalManager implements ModalManagerHost {
 			}
 		});
 		this.setupDragMovement();
+	}
+
+	private isDesktopModalWindow(): boolean {
+		return isTauriAvailable() && !isSinglePageUi() && !isOverlayWindow();
 	}
 
 	private cancelScheduledDragFrame() {
@@ -110,10 +124,16 @@ export class ModalManager implements ModalManagerHost {
 		const isDragHandle = (target: EventTarget | null): boolean => {
 			const el = target as HTMLElement | null;
 			if (!el || typeof el.closest !== "function") return false;
-			if (el.closest("button, input, select, textarea, a, [data-no-drag]")) {
+			if (
+				el.closest("button, input, select, textarea, a, label, [data-no-drag]")
+			) {
 				return false;
 			}
-			return Boolean(el.closest("h2, .modal-header, .modal-drag-handle"));
+			return Boolean(
+				el.closest(
+					"h2, .modal-header, .modal-drag-handle, .ssp-settings-header, .calendar-titlebar, #calendar-drag-handle",
+				),
+			);
 		};
 
 		const beginDrag = (clientX: number, clientY: number) => {
@@ -137,12 +157,39 @@ export class ModalManager implements ModalManagerHost {
 
 		this.modalBox.addEventListener("mousedown", (e: MouseEvent) => {
 			if (e.button !== 0 || !isDragHandle(e.target)) return;
+			if (this.isDesktopModalWindow()) {
+				void startDraggingWindow();
+				return;
+			}
 			beginDrag(e.clientX, e.clientY);
 		});
+		this.modalBox.addEventListener(
+			"touchstart",
+			(e: TouchEvent) => {
+				if (e.touches.length !== 1 || !isDragHandle(e.target)) return;
+				if (this.isDesktopModalWindow()) {
+					void startDraggingWindow();
+					return;
+				}
+				const touch = e.touches[0];
+				beginDrag(touch.clientX, touch.clientY);
+			},
+			{ passive: true },
+		);
 		globalThis.addEventListener("mousemove", (e: MouseEvent) => {
 			updateDrag(e.clientX, e.clientY);
 		});
+		globalThis.addEventListener(
+			"touchmove",
+			(e: TouchEvent) => {
+				if (!this.isDragging || e.touches.length !== 1) return;
+				const touch = e.touches[0];
+				updateDrag(touch.clientX, touch.clientY);
+			},
+			{ passive: true },
+		);
 		globalThis.addEventListener("mouseup", this.endDrag);
+		globalThis.addEventListener("touchend", this.endDrag);
 		globalThis.addEventListener("blur", this.endDrag);
 		globalThis.addEventListener("touchcancel", this.endDrag);
 	}
@@ -214,6 +261,18 @@ export class ModalManager implements ModalManagerHost {
 			this.content
 				?.querySelector("#help-open-license-btn")
 				?.addEventListener("click", () => this.show("license-modal-content"));
+			const appVerEl = this.content?.querySelector("#help-app-version");
+			const tauriVerEl = this.content?.querySelector("#help-tauri-version");
+			if (appVerEl || tauriVerEl) {
+				void getAppVersionInfo().then((info) => {
+					if (appVerEl) appVerEl.textContent = `v${info.appVersion}`;
+					if (tauriVerEl) {
+						tauriVerEl.textContent = info.tauriVersion
+							? `v${info.tauriVersion}`
+							: "WebView / Browser";
+					}
+				});
+			}
 		} else if (contentId === "license-modal-content") {
 			setupLicenseModalListeners(this.content);
 		} else if (contentId === "calendar-modal-content" && this.content) {

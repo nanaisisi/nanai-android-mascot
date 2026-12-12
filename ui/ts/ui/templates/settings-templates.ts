@@ -4,8 +4,9 @@
 export const settingsTemplates = {
 	"settings-modal-content": `
     <div class="ssp-settings-dialog">
-      <div class="ssp-settings-header">
-        <h2 style="font-size: 14px; margin: 0; padding: 4px 8px; font-weight: bold; background: #0078d7; color: white;">NAM: 設定</h2>
+      <div class="ssp-settings-header" style="display: flex; align-items: center; gap: 8px; background: #0078d7; color: white; padding: 4px 36px 4px 8px;">
+        <h2 style="font-size: 14px; margin: 0; font-weight: bold;">NAM: 設定</h2>
+        <span id="settings-app-version" class="settings-version-tag"></span>
       </div>
 
       <!-- 設定タブナビゲーション -->

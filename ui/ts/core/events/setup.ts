@@ -1077,7 +1077,11 @@ export const setupMethods = {
 			const scopeId =
 				(event as { payload?: { scopeId?: number } })?.payload?.scopeId ?? 0;
 			const clickApp = app as SetupAppContext & {
-				sakuraPlayer?: { isPlaying?: boolean; skip?: () => void };
+				sakuraPlayer?: {
+					isPlaying?: boolean;
+					isChoiceWaiting?: boolean;
+					skip?: () => void;
+				};
 				hideBalloon?: (scopeId?: number, reason?: string) => void;
 			};
 			const activeBoxes = (
@@ -1088,10 +1092,22 @@ export const setupMethods = {
 			)?.activeBoxes;
 			if (activeBoxes && activeBoxes.size > 0) return;
 			if (clickApp.sakuraPlayer?.isPlaying) {
+				if (clickApp.sakuraPlayer.isChoiceWaiting) return;
 				clickApp.sakuraPlayer.skip?.();
 			} else {
 				clickApp.hideBalloon?.(scopeId, "close");
 			}
+		});
+
+		await listen("balloon-close-requested", (event: unknown) => {
+			const scopeId =
+				(event as { payload?: { scopeId?: number } })?.payload?.scopeId ?? 0;
+			const closeApp = app as SetupAppContext & {
+				sakuraPlayer?: { isPlaying?: boolean };
+				hideBalloon?: (scopeId?: number, reason?: string) => void;
+			};
+			const reason = closeApp.sakuraPlayer?.isPlaying ? "break" : "close";
+			closeApp.hideBalloon?.(scopeId, reason);
 		});
 
 		await listen("balloon-choice-selected", (event: unknown) => {

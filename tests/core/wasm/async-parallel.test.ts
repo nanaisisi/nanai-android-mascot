@@ -14,7 +14,7 @@ import {
 	mapParallel,
 	retryAsync,
 	withTimeout,
-} from "../../../ui/ts/core/async-parallel.js";
+} from "../../../ui/ts/core/async-parallel/index.js";
 
 describe("createDeferred and delay", () => {
 	it("resolves value and updates settlement flags", async () => {

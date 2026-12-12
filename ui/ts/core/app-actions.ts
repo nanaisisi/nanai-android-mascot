@@ -15,7 +15,7 @@ import { networkActions } from "./actions/network-actions.js";
 import { invoke, isTauriAvailable } from "./tauri-helper.js";
 
 export * from "./actions/sstp-fmo-actions.js";
-export * from "./async-parallel.js";
+export * from "./async-parallel/index.js";
 
 export const actionMethods = {
 	...balloonActions,

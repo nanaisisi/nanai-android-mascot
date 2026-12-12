@@ -16,16 +16,13 @@ import type {
 } from "../renderers/menu-ghost-shell-renderer.js";
 import type { MenuDispatcher } from "./menu-dispatcher.js";
 import type { MenuSubmenuRenderer } from "./menu-submenu-renderer.js";
-import type { HeadlineMenuItem, PluginMenuItem } from "./submenu-renderer.js";
+import type {
+	CalendarMenuState,
+	HeadlineMenuItem,
+	PluginMenuItem,
+} from "./submenu-renderer.js";
 
-export interface CalendarMenuState {
-	alwaysOnTop: boolean;
-	alwaysCenter: boolean;
-	scale: number;
-	skin: string;
-	skins: string[];
-	sensors: string[];
-}
+export type { CalendarMenuState };
 
 export interface SubmenuSyncStatePatch {
 	ghosts?: MenuGhostInput[];

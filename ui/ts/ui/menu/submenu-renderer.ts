@@ -14,7 +14,14 @@ import type {
 	MenuShellInput,
 } from "../renderers/menu-ghost-shell-renderer.js";
 
-import type { CalendarMenuState } from "./context-menu-sync.js";
+export interface CalendarMenuState {
+	alwaysOnTop: boolean;
+	alwaysCenter: boolean;
+	scale: number;
+	skin: string;
+	skins: string[];
+	sensors: string[];
+}
 
 export type PluginMenuItem = string | { name?: string; id?: string };
 export type HeadlineMenuItem =

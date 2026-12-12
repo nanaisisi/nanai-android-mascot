@@ -15,6 +15,7 @@
 | [\![change,ghost,ゴースト名(,--option=raise-event)]](bang-change-ghost-option-eq-raise-event.md)                                                      | \!        |     ✅ 実装済     |
 | [\![change,shell,シェル名(,--option=raise-event)]](bang-change-shell-option-eq-raise-event.md)                                                        | \!        |     ✅ 実装済     |
 | [\![embed,イベント名,r0,r1,r2...]](bang-embed-r0-r1-r2.md)                                                                                            | \!        |     ✅ 実装済     |
+| [\![embedrestart,イベント名,r0,r1,r2...]](bang-embedrestart-r0-r1-r2.md)                                                                              | embedrestart |  ❌ 未実装  |
 | [\![execute,calendarplugin,カレンダープラグイン名]](bang-execute-calendarplugin.md)                                                                   | \!        |     ✅ 実装済     |
 | [\![execute,headline,ヘッドライン名]](bang-execute-headline.md)                                                                                       | \!        |     ✅ 実装済     |
 | [\![executesntp]](bang-executesntp.md)                                                                                                                | \!        |     ✅ 実装済     |

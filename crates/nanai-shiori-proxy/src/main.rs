@@ -1,9 +1,9 @@
 #![windows_subsystem = "windows"]
 
-//! 32bit SHIORI ホスト
+//! Out-of-process SHIORI DLL プロキシ (x86 / x64)
 //!
-//! 使い方: shiori-host32.exe <dll_path>
-//! stdin/stdout で本体(64bit)と通信する。
+//! 使い方: nanai-shiori-proxy.exe <dll_path>
+//! stdin/stdout で本体アプリと通信する。
 
 mod ffi;
 mod host;
@@ -22,7 +22,7 @@ pub fn log_debug(msg: &str) {
         return;
     }
     use std::io::Write;
-    eprintln!("🔍 [shiori-host32]: {msg}");
+    eprintln!("🔍 [nanai-shiori-proxy]: {msg}");
     if let Ok(mut file) = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -35,8 +35,10 @@ pub fn log_debug(msg: &str) {
 
 #[cfg(not(test))]
 fn main() {
-    log_debug("shiori-host32 started");
-    let dll = std::env::args().nth(1).expect("usage: shiori-host32 <dll>");
+    log_debug("nanai-shiori-proxy started");
+    let dll = std::env::args()
+        .nth(1)
+        .expect("usage: nanai-shiori-proxy <dll>");
     log_debug(&format!("DLL path argument: {}", dll));
     let mut stdin = std::io::stdin().lock();
     let res = if let Some(mut ipc_stdout) = ffi::isolate_ipc_stdout() {
@@ -56,36 +58,37 @@ mod tests {
     use super::ffi::*;
     use super::host::*;
     use super::protocol::*;
+    use std::ffi::{c_int, c_long};
 
-    unsafe extern "C" fn load(h: H, _len: i32) -> i32 {
+    unsafe extern "C" fn load(h: H, _len: c_long) -> c_int {
         GlobalFree(h);
         1
     }
 
     #[allow(dead_code)]
-    unsafe extern "C" fn loadu(h: H, _len: i32) -> i32 {
+    unsafe extern "C" fn loadu(h: H, _len: c_long) -> c_int {
         GlobalFree(h);
         1
     }
 
-    unsafe extern "C" fn unload() -> i32 {
+    unsafe extern "C" fn unload() -> c_int {
         1
     }
 
-    unsafe extern "C" fn request(h: H, len: *mut i32) -> H {
+    unsafe extern "C" fn request(h: H, len: *mut c_long) -> H {
         GlobalFree(h);
         let resp = b"SHIORI/3.0 200 OK\r\n\r\n";
-        *len = resp.len() as i32;
+        *len = resp.len() as c_long;
         to_hglobal(resp)
     }
 
-    unsafe extern "C" fn mock_req_null(h: H, len: *mut i32) -> H {
+    unsafe extern "C" fn mock_req_null(h: H, len: *mut c_long) -> H {
         GlobalFree(h);
         *len = 0;
         std::ptr::null_mut()
     }
 
-    unsafe extern "C" fn mock_req_nonnull_zero_len(h: H, len: *mut i32) -> H {
+    unsafe extern "C" fn mock_req_nonnull_zero_len(h: H, len: *mut c_long) -> H {
         GlobalFree(h);
         *len = 0;
         1usize as H
@@ -188,7 +191,8 @@ mod tests {
     fn test_run_command_loop_eof_and_truncated_payload() {
         let mut empty_in = std::io::Cursor::new(Vec::<u8>::new());
         let mut out1 = Vec::new();
-        run_command_loop(&mut empty_in, &mut out1, load, unload, request);
+        run_command_loop(&mut empty_in, &mut out1, load, unload, request, true);
+        assert_eq!(&out1[8..], b"ready:loadu");
 
         let mut trunc_bytes = Vec::new();
         trunc_bytes.push(1u8);
@@ -196,7 +200,8 @@ mod tests {
         trunc_bytes.extend_from_slice(b"short");
         let mut trunc_in = std::io::Cursor::new(trunc_bytes);
         let mut out2 = Vec::new();
-        run_command_loop(&mut trunc_in, &mut out2, load, unload, request);
+        run_command_loop(&mut trunc_in, &mut out2, load, unload, request, false);
+        assert_eq!(&out2[8..], b"ready:load");
     }
 
     #[test]
@@ -235,19 +240,19 @@ unsafe fn GlobalFree(h: *mut c_void) -> *mut c_void {
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn load(h: *mut c_void, _len: i32) -> i32 {
+pub unsafe extern "C" fn load(h: *mut c_void, _len: std::ffi::c_long) -> std::ffi::c_int {
     if !h.is_null() { GlobalFree(h); }
     1
 }
 #[no_mangle]
-pub unsafe extern "C" fn unload() -> i32 {
+pub unsafe extern "C" fn unload() -> std::ffi::c_int {
     1
 }
 #[no_mangle]
-pub unsafe extern "C" fn request(h: *mut c_void, len: *mut i32) -> *mut c_void {
+pub unsafe extern "C" fn request(h: *mut c_void, len: *mut std::ffi::c_long) -> *mut c_void {
     if !h.is_null() { GlobalFree(h); }
     let resp = b"SHIORI/3.0 200 OK\r\n\r\n";
-    *len = resp.len() as i32;
+    *len = resp.len() as std::ffi::c_long;
     let out = GlobalAlloc(0, resp.len() + 1);
     std::ptr::copy_nonoverlapping(resp.as_ptr(), out as *mut u8, resp.len());
     *(out as *mut u8).add(resp.len()) = 0;

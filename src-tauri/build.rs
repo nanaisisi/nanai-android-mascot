@@ -1,8 +1,8 @@
 use std::path::Path;
 
 fn main() {
-    // 32bit SHIORI ホスト (tauri_build が bundle resources を検証する前に用意する)
-    build_shiori_host32();
+    // SHIORI プロキシ (tauri_build が bundle resources を検証する前に用意する)
+    build_shiori_proxy();
 
     // Tauri build
     tauri_build::build();
@@ -16,40 +16,48 @@ fn main() {
     }
 }
 
-/// Windows 64bit ターゲット時のみ、32bit DLL 用ヘルパー shiori-host32.exe をビルドする
-fn build_shiori_host32() {
-    println!("cargo:rerun-if-changed=../crates/shiori-host32/src");
-    println!("cargo:rerun-if-changed=../crates/shiori-host32/Cargo.toml");
+/// Windows 64bit ターゲット時、x86 / x64 SHIORI DLL 用プロキシ nanai-shiori-proxy.exe をビルドする
+fn build_shiori_proxy() {
+    println!("cargo:rerun-if-changed=../crates/nanai-shiori-proxy/src");
+    println!("cargo:rerun-if-changed=../crates/nanai-shiori-proxy/Cargo.toml");
 
     let target = std::env::var("TARGET").unwrap_or_default();
     if !target.contains("windows") || !target.starts_with("x86_64") {
         return;
     }
 
-    // デッドロック(ファイルロック待ち)回避のため独立した target-dir を使用
-    let status = std::process::Command::new(std::env::var("CARGO").unwrap_or("cargo".into()))
-        .args([
-            "build",
-            "--release",
-            "--target",
-            "i686-pc-windows-msvc",
-            "--target-dir",
-            "../target_shiori_host",
-            "--manifest-path",
-            "../crates/shiori-host32/Cargo.toml",
-        ])
-        // 親ビルドの設定を引き継がない
-        .env_remove("CARGO_ENCODED_RUSTFLAGS")
-        .env_remove("RUSTFLAGS")
-        .env_remove("CARGO_BUILD_TARGET")
-        .env_remove("TARGET")
-        .status();
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+    let proxy_targets = [
+        ("x86_64-pc-windows-msvc", "64bit"),
+        ("i686-pc-windows-msvc", "32bit"),
+    ];
 
-    match status {
-        Ok(s) if s.success() => {}
-        _ => println!(
-            "cargo:warning=shiori-host32 のビルドに失敗: `rustup target add i686-pc-windows-msvc` を実行してください (32bit SHIORI DLL が使えません)"
-        ),
+    for (proxy_target, label) in proxy_targets {
+        // デッドロック(ファイルロック待ち)回避のため独立した target-dir を使用
+        let status = std::process::Command::new(&cargo)
+            .args([
+                "build",
+                "--release",
+                "--target",
+                proxy_target,
+                "--target-dir",
+                "../target_shiori_proxy",
+                "--manifest-path",
+                "../crates/nanai-shiori-proxy/Cargo.toml",
+            ])
+            // 親ビルドの設定を引き継がない
+            .env_remove("CARGO_ENCODED_RUSTFLAGS")
+            .env_remove("RUSTFLAGS")
+            .env_remove("CARGO_BUILD_TARGET")
+            .env_remove("TARGET")
+            .status();
+
+        match status {
+            Ok(s) if s.success() => {}
+            _ => println!(
+                "cargo:warning=nanai-shiori-proxy ({label}) のビルドに失敗: `rustup target add {proxy_target}` を実行してください ({label} SHIORI DLL プロキシが使えません)"
+            ),
+        }
     }
 }
 

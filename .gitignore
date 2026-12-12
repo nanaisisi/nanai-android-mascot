@@ -36,7 +36,7 @@ config.local.toml
 *.lock
 target_tauri
 /target_wasm/
-/target_shiori_host/
+/target_shiori_proxy/
 /local/
 
 # Ghost & Balloon Assets separation
@@ -58,7 +58,7 @@ imported_ghosts/
 public/wasm/*.wasm
 *.wasm
 
-crates/shiori-host32/target
+crates/nanai-shiori-proxy/target
 coverage
 ui/coverage
 coverage-run

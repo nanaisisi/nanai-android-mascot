@@ -6,10 +6,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 #[cfg(all(not(windows), not(target_os = "android")))]
 use super::host::Hglobal;
+#[cfg(all(windows, not(target_os = "android")))]
+use super::host::{DllArch, GMEM_FIXED, GlobalAlloc, GlobalFree, detect_dll_arch};
 #[cfg(not(target_os = "android"))]
 use super::host::{DllDirectoryGuard, HostProc, ShioriLoadFn, ShioriRequestFn, ShioriUnloadFn};
-#[cfg(all(windows, not(target_os = "android")))]
-use super::host::{GMEM_FIXED, GlobalAlloc, GlobalFree, is_x86_dll};
 #[cfg(not(target_os = "android"))]
 use libloading::Library;
 
@@ -40,21 +40,55 @@ impl ShioriDynamicEngine {
         let _guard = DllDirectoryGuard::enter(dll_path);
 
         #[cfg(windows)]
-        if cfg!(target_pointer_width = "64") && is_x86_dll(dll_path) {
-            let host = HostProc::spawn(dll_path).map_err(ShioriError::HostProcess)?;
-            println!(
-                "🧩 32bit SHIORI DLL を shiori-host32 経由でロード: {:?}",
-                dll_path
-            );
-            return Ok(Self {
-                _lib: None,
-                dll_path: dll_path.to_path_buf(),
-                fns: None,
-                is_loadu: false,
-                host: Some(std::sync::Mutex::new(host)),
-                use_shift_jis: AtomicBool::new(false),
-                is_loaded: false,
-            });
+        match detect_dll_arch(dll_path) {
+            DllArch::X86 if cfg!(target_pointer_width = "64") => {
+                let host =
+                    HostProc::spawn(dll_path, DllArch::X86).map_err(ShioriError::HostProcess)?;
+                let is_loadu = host.is_loadu();
+                println!(
+                    "🧩 32bit SHIORI DLL を nanai-shiori-proxy-x86 経由でロード: {:?}",
+                    dll_path
+                );
+                return Ok(Self {
+                    _lib: None,
+                    dll_path: dll_path.to_path_buf(),
+                    fns: None,
+                    is_loadu,
+                    host: Some(std::sync::Mutex::new(host)),
+                    use_shift_jis: AtomicBool::new(false),
+                    is_loaded: false,
+                });
+            }
+            DllArch::X64 if cfg!(target_pointer_width = "32") => {
+                return Err(ShioriError::HostProcess(
+                    "64bit SHIORI DLL cannot be loaded in a 32bit process".to_string(),
+                ));
+            }
+            DllArch::X64 if cfg!(target_pointer_width = "64") => {
+                if HostProc::find_exe(DllArch::X64).is_some() {
+                    let host = HostProc::spawn(dll_path, DllArch::X64)
+                        .map_err(ShioriError::HostProcess)?;
+                    let is_loadu = host.is_loadu();
+                    println!(
+                        "🧩 64bit SHIORI DLL を nanai-shiori-proxy-x64 経由でロード: {:?}",
+                        dll_path
+                    );
+                    return Ok(Self {
+                        _lib: None,
+                        dll_path: dll_path.to_path_buf(),
+                        fns: None,
+                        is_loadu,
+                        host: Some(std::sync::Mutex::new(host)),
+                        use_shift_jis: AtomicBool::new(false),
+                        is_loaded: false,
+                    });
+                }
+                println!(
+                    "🧩 64bit SHIORI DLL をインプロセスでロード (nanai-shiori-proxy-x64 未検出): {:?}",
+                    dll_path
+                );
+            }
+            _ => {}
         }
 
         let lib = unsafe {
@@ -157,7 +191,7 @@ impl ShioriDynamicEngine {
                 path_str.as_bytes().to_vec()
             }
         };
-        let len = encoded_bytes.len() as i64;
+        let len = encoded_bytes.len() as std::ffi::c_long;
 
         if let Some(host) = &self.host {
             let (code, _) = host

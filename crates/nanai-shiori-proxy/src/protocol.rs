@@ -1,4 +1,5 @@
 use super::ffi::{to_hglobal, GlobalFree, LoadFn, RequestFn, UnloadFn};
+use std::ffi::c_long;
 use std::io::{Read, Write};
 
 pub fn reply(out: &mut impl Write, status: i32, payload: &[u8]) {
@@ -21,9 +22,9 @@ pub fn process_single_command(
             crate::log_debug("processing command 1 (load)...");
             let h = to_hglobal(payload);
             crate::log_debug("calling f_load...");
-            let r = f_load(h, payload.len() as i32);
+            let r = f_load(h, payload.len() as c_long);
             crate::log_debug(&format!("f_load finished with code: {r}"));
-            reply(stdout, r, &[]);
+            reply(stdout, r as i32, &[]);
             true
         },
         2 => unsafe {
@@ -32,7 +33,7 @@ pub fn process_single_command(
             let snippet: String = req_str.chars().take(100).collect();
             crate::log_debug(&format!("request payload snippet: {}", snippet));
             let h = to_hglobal(payload);
-            let mut n = payload.len() as i32;
+            let mut n = payload.len() as c_long;
             crate::log_debug("calling f_req...");
             let res = f_req(h, &mut n);
             crate::log_debug(&format!("f_req finished, res ptr: {:p}, len: {n}", res));
@@ -47,7 +48,7 @@ pub fn process_single_command(
         },
         3 => {
             let r = unsafe { f_unload() };
-            reply(stdout, r, &[]);
+            reply(stdout, r as i32, &[]);
             false
         }
         _ => {
@@ -63,8 +64,14 @@ pub fn run_command_loop(
     f_load: LoadFn,
     f_unload: UnloadFn,
     f_req: RequestFn,
+    is_loadu: bool,
 ) {
-    reply(stdout, 1, b"ready");
+    let ready_payload: &[u8] = if is_loadu {
+        b"ready:loadu"
+    } else {
+        b"ready:load"
+    };
+    reply(stdout, 1, ready_payload);
 
     loop {
         let mut head = [0u8; 5];

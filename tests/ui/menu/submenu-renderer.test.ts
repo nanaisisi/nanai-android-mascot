@@ -35,6 +35,7 @@ globalThis.document = {
 			tagName: tag.toUpperCase(),
 			className: "",
 			innerHTML: "",
+			style: {},
 			addEventListener(type: string, cb: (ev: unknown) => void) {
 				this._listeners = this._listeners || {};
 				this._listeners[type] = cb;
@@ -565,4 +566,75 @@ test("renderSubmenuContent renders biff, inquire, and language submenus and disp
 			g.localStorage = origLocalStorage;
 		}
 	}
+});
+
+test("settings submenu renders NAM original light/dark theme mode items with backward-compatible defaults", () => {
+	const dispatched: DispatchedAction[] = [];
+	const dispatchSubmenuAction = (action: string, payload?: unknown) => {
+		dispatched.push({ action, payload });
+	};
+
+	const renderSettings = () => {
+		children.length = 0;
+		renderSubmenuContent({
+			currentSubmenuType: "settings",
+			cachedGhosts: [],
+			currentGhostName: "",
+			cachedShells: [],
+			currentShellName: "",
+			cachedDressup: null,
+			dressupScope: 0,
+			cachedBalloons: [],
+			currentBalloonTheme: "",
+			cachedRecentGhosts: [],
+			dispatchSubmenuAction,
+		});
+	};
+
+	// デフォルトは auto
+	setProfileSetting("darkModeOpt", undefined);
+	setProfileSetting("darkMode", undefined);
+	renderSettings();
+
+	// 既存のSSP互換項目が先頭側に維持されていること
+	assert.ok(children[0].innerHTML.includes("本体設定..."));
+	const autoItem = children.find((el) =>
+		el.innerHTML.includes("テーマ: 自動 (OS設定)"),
+	);
+	const lightItem = children.find((el) =>
+		el.innerHTML.includes("テーマ: ライトモード"),
+	);
+	const darkItem = children.find((el) =>
+		el.innerHTML.includes("テーマ: ダークモード"),
+	);
+	assert.ok(autoItem && lightItem && darkItem);
+	assert.ok(autoItem.className.includes("is-current"));
+	assert.ok(!lightItem.className.includes("is-current"));
+	assert.ok(!darkItem.className.includes("is-current"));
+
+	lightItem.click();
+	darkItem.click();
+	autoItem.click();
+	assert.deepEqual(
+		dispatched.map((d) => d.action),
+		["theme-mode-light", "theme-mode-dark", "theme-mode-auto"],
+	);
+
+	// 後方互換: darkMode: true のみの旧設定では dark が選択状態になること
+	setProfileSetting("darkModeOpt", undefined);
+	setProfileSetting("darkMode", true);
+	renderSettings();
+	const darkLegacyItem = children.find((el) =>
+		el.innerHTML.includes("テーマ: ダークモード"),
+	);
+	assert.ok(darkLegacyItem?.className.includes("is-current"));
+
+	// 明示的な light 指定
+	setProfileSetting("darkModeOpt", "light");
+	setProfileSetting("darkMode", false);
+	renderSettings();
+	const lightActiveItem = children.find((el) =>
+		el.innerHTML.includes("テーマ: ライトモード"),
+	);
+	assert.ok(lightActiveItem?.className.includes("is-current"));
 });

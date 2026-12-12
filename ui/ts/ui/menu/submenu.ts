@@ -4,7 +4,10 @@
  */
 
 import {
+	applyUiThemeToDocument,
+	getProfileSetting,
 	getProfileState,
+	hydrateProfileSettingsLocal,
 	setProfileSetting,
 	setProfileState,
 } from "../../core/app-settings.js";
@@ -401,9 +404,37 @@ if (isTauriAvailable()) {
 			}
 		}
 	});
+
+	listen("sync-ui-theme", (rawEvent) => {
+		const event = rawEvent as TauriSubmenuEvent<{
+			darkModeOpt?: unknown;
+			darkMode?: unknown;
+		} | null>;
+		const payload = event.payload;
+		if (!payload) return;
+		const resolved = applyUiThemeToDocument(
+			payload.darkModeOpt,
+			payload.darkMode,
+		);
+		hydrateProfileSettingsLocal({
+			darkModeOpt: resolved.mode,
+			darkMode: resolved.isDark,
+		});
+		if (
+			currentSubmenuType === "settings" ||
+			currentSubmenuType === "settings-root" ||
+			currentSubmenuType === "preferences"
+		) {
+			renderContent();
+		}
+	});
 }
 
 globalThis.addEventListener("DOMContentLoaded", () => {
+	applyUiThemeToDocument(
+		getProfileSetting("darkModeOpt"),
+		getProfileSetting("darkMode"),
+	);
 	const savedTheme = getProfileState("nanai_balloon_theme");
 	if (savedTheme) {
 		document.documentElement.setAttribute("data-balloon-theme", savedTheme);

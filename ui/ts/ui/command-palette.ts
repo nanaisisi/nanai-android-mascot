@@ -176,6 +176,27 @@ const STATIC_COMMANDS: readonly CommandPaletteItem[] = [
 		keywords: ["update", "updater", "version", "更新", "アップデート"],
 	},
 	{
+		id: "cmd-theme-mode-auto",
+		action: "theme-mode-auto",
+		label: "テーマ: 自動 (OS設定)",
+		category: "設定・ツール",
+		keywords: ["theme", "auto", "dark", "light", "テーマ", "自動"],
+	},
+	{
+		id: "cmd-theme-mode-light",
+		action: "theme-mode-light",
+		label: "テーマ: ライトモード",
+		category: "設定・ツール",
+		keywords: ["theme", "light", "テーマ", "ライト"],
+	},
+	{
+		id: "cmd-theme-mode-dark",
+		action: "theme-mode-dark",
+		label: "テーマ: ダークモード",
+		category: "設定・ツール",
+		keywords: ["theme", "dark", "テーマ", "ダーク"],
+	},
+	{
 		id: "cmd-plugins",
 		action: "plugins",
 		label: "プラグイン管理",

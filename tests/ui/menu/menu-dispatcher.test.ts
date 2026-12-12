@@ -431,3 +431,38 @@ test("dev-palette collision checkbox toggles showCollisionArea without double-fl
 		}
 	}
 });
+
+test("handleMenuActionImpl updates darkModeOpt, darkMode, and applies/saves settings on theme-mode actions", async () => {
+	const { handleMenuActionImpl } = await import(
+		"../../../ui/ts/core/actions/menu-action-dispatcher.js"
+	);
+
+	let applyCount = 0;
+	let saveCount = 0;
+	const app = {
+		settings: {} as Record<string, unknown>,
+		applySettings() {
+			applyCount++;
+		},
+		saveSettings() {
+			saveCount++;
+		},
+	};
+
+	handleMenuActionImpl({ app }, "theme-mode-dark");
+	assert.equal(app.settings.darkModeOpt, "dark");
+	assert.equal(app.settings.darkMode, true);
+	assert.equal(applyCount, 1);
+	assert.equal(saveCount, 1);
+
+	handleMenuActionImpl({ app }, "theme-mode-light");
+	assert.equal(app.settings.darkModeOpt, "light");
+	assert.equal(app.settings.darkMode, false);
+	assert.equal(applyCount, 2);
+	assert.equal(saveCount, 2);
+
+	handleMenuActionImpl({ app }, "theme-mode-auto");
+	assert.equal(app.settings.darkModeOpt, "auto");
+	assert.equal(applyCount, 3);
+	assert.equal(saveCount, 3);
+});

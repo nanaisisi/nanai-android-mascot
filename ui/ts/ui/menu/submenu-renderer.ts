@@ -1,4 +1,8 @@
-import { getProfileSetting, getProfileState } from "../../core/app-settings.js";
+import {
+	getProfileSetting,
+	getProfileState,
+	resolveDarkModeState,
+} from "../../core/app-settings.js";
 import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
 import type {
 	BalloonMenuItem,
@@ -599,7 +603,35 @@ export function renderSubmenuContent({
 				label: "　旧仕様サポート(<u>O</u>)",
 				disabled: true,
 			},
+			{ type: "separator" },
+			{
+				label: "[NAMオリジナル]",
+				isHeader: true,
+				disabled: true,
+			},
 		];
+
+		const { mode: currentDarkModeOpt } = resolveDarkModeState(
+			getProfileSetting("darkModeOpt"),
+			getProfileSetting("darkMode"),
+		);
+		settingsItems.push(
+			{
+				action: "theme-mode-auto",
+				label: "　テーマ: 自動 (OS設定)",
+				checked: currentDarkModeOpt === "auto",
+			},
+			{
+				action: "theme-mode-light",
+				label: "　テーマ: ライトモード",
+				checked: currentDarkModeOpt === "light",
+			},
+			{
+				action: "theme-mode-dark",
+				label: "　テーマ: ダークモード",
+				checked: currentDarkModeOpt === "dark",
+			},
+		);
 
 		renderActionMenuItems(container, settingsItems, dispatchSubmenuAction);
 	} else if (currentSubmenuType === "biff") {

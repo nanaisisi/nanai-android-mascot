@@ -1,5 +1,9 @@
 import type { NanaiAndroidMascotApp } from "../../main.js";
-import { getProfileSetting, getProfileState } from "../core/app-settings.js";
+import {
+	getProfileSetting,
+	getProfileState,
+	resolveDarkModeState,
+} from "../core/app-settings.js";
 import { AppConfig } from "../core/config.js";
 import {
 	emit,
@@ -323,6 +327,14 @@ export const menuMethods = {
 				});
 				if (!isFollowUp) {
 					emit("sync-theme", app.currentBalloonTheme);
+					const uiTheme = resolveDarkModeState(
+						app.settings?.darkModeOpt,
+						app.settings?.darkMode,
+					);
+					emit("sync-ui-theme", {
+						darkModeOpt: uiTheme.mode,
+						darkMode: uiTheme.isDark,
+					});
 					if (app.availableBalloons) {
 						emit("sync-balloons", app.availableBalloons);
 					}
@@ -379,6 +391,18 @@ export const menuMethods = {
 						{
 							type: "sync-theme",
 							theme: app.currentBalloonTheme,
+						},
+						"*",
+					);
+					const uiTheme = resolveDarkModeState(
+						app.settings?.darkModeOpt,
+						app.settings?.darkMode,
+					);
+					win.postMessage(
+						{
+							type: "sync-ui-theme",
+							darkModeOpt: uiTheme.mode,
+							darkMode: uiTheme.isDark,
 						},
 						"*",
 					);

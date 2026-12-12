@@ -1,7 +1,7 @@
 import { BalloonThemeManager } from "../actions/balloon-theme.js";
 import { DictationManager } from "../actions/dictation.js";
 import { actionMethods } from "../app-actions.js";
-import { settingsMethods } from "../app-settings.js";
+import { flushProfileToBackendNow, settingsMethods } from "../app-settings.js";
 import { AppConfig, loadAppConfig } from "../config.js";
 import {
 	type AppGhostController,
@@ -379,6 +379,14 @@ export class NanaiAndroidMascotApp {
 			}
 			this._forceExitFn = null;
 			this.ghostController?.stopSecondChangeTimer?.();
+			try {
+				await (
+					this.ghostController as
+						| { sendDestroy?: () => Promise<unknown> }
+						| undefined
+				)?.sendDestroy?.();
+			} catch (_e) {}
+			await flushProfileToBackendNow(this);
 			if (isTauriAvailable()) {
 				try {
 					await invoke("hide_menu_window");

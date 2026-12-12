@@ -263,6 +263,22 @@ function hydrateProfileStoreFromBackend(
 	}
 }
 
+function buildProfileSavePayload(
+	appOverride?: import("../../main.js").NanaiAndroidMascotApp | null,
+): {
+	settings: Record<string, unknown>;
+	state: Record<string, unknown>;
+	osSpecific: Record<string, unknown>;
+} {
+	const targetApp = appOverride ?? activeAppRef;
+	const mergedSettings: Record<string, unknown> =
+		(targetApp?.settings as Record<string, unknown> | undefined) ??
+		profileSettingsStore;
+	const { common, osSpecific } = splitCommonAndOsSettings(mergedSettings);
+	const state = buildProfileStatePayload();
+	return { settings: common, state, osSpecific };
+}
+
 function flushProfileToBackend(
 	appOverride?: import("../../main.js").NanaiAndroidMascotApp | null,
 ): void {
@@ -271,17 +287,21 @@ function flushProfileToBackend(
 		profileFlushTimer = null;
 	}
 	if (!isTauriAvailable()) return;
-	const targetApp = appOverride ?? activeAppRef;
-	const mergedSettings: Record<string, unknown> =
-		(targetApp?.settings as Record<string, unknown> | undefined) ??
-		profileSettingsStore;
-	const { common, osSpecific } = splitCommonAndOsSettings(mergedSettings);
-	const state = buildProfileStatePayload();
-	void invoke("save_active_config_profile", {
-		settings: common,
-		state,
-		osSpecific,
-	}).catch(() => {});
+	const payload = buildProfileSavePayload(appOverride);
+	void invoke("save_active_config_profile", payload).catch(() => {});
+}
+
+/** プロファイル設定・状態を即座にバックエンドへフラッシュ保存する */
+export async function flushProfileToBackendNow(
+	appOverride?: import("../../main.js").NanaiAndroidMascotApp | null,
+): Promise<void> {
+	if (profileFlushTimer !== null) {
+		clearTimeout(profileFlushTimer);
+		profileFlushTimer = null;
+	}
+	if (!isTauriAvailable()) return;
+	const payload = buildProfileSavePayload(appOverride);
+	await invoke("save_active_config_profile", payload).catch(() => {});
 }
 
 function scheduleProfileFlush(): void {

@@ -5,7 +5,6 @@ use crate::ui_adapter::shiori::{SecurityLevel, ShioriRequest, ShioriResponse};
 
 /// マウスクリックイベントを送信（簡易版）
 #[tauri::command]
-#[specta::specta]
 pub(crate) async fn on_mouse_click() -> Result<String, String> {
     println!("🖱️ Mouse click event");
     Ok("Mouse clicked".to_string())
@@ -13,7 +12,6 @@ pub(crate) async fn on_mouse_click() -> Result<String, String> {
 
 /// 秒数変化イベントを送信（簡易版）
 #[tauri::command]
-#[specta::specta]
 pub(crate) async fn on_second_change() -> Result<String, String> {
     Ok("Second changed".to_string())
 }

@@ -232,7 +232,6 @@ pub fn load_ghost_image(
 
 /// `.cur` / `.ani` / `.ico` 等のカーソルアセットをフレーム列（Data URL + ホットスポット + 待ち時間）として読み込む
 #[tauri::command]
-#[specta::specta]
 pub fn load_cursor_asset(
     base_kind: String,
     file: String,

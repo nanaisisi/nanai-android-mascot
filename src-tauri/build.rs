@@ -22,7 +22,9 @@ fn build_shiori_proxy() {
     println!("cargo:rerun-if-changed=../crates/nanai-shiori-proxy/Cargo.toml");
 
     let target = std::env::var("TARGET").unwrap_or_default();
-    if !target.contains("windows") || !target.starts_with("x86_64") {
+    if !target.contains("windows")
+        || (!target.starts_with("x86_64") && !target.starts_with("aarch64"))
+    {
         return;
     }
 
@@ -30,6 +32,7 @@ fn build_shiori_proxy() {
     let proxy_targets = [
         ("x86_64-pc-windows-msvc", "64bit"),
         ("i686-pc-windows-msvc", "32bit"),
+        ("aarch64-pc-windows-msvc", "arm64"),
     ];
 
     for (proxy_target, label) in proxy_targets {

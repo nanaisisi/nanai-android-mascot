@@ -4,7 +4,6 @@ use tauri_plugin_android_overlay::AndroidOverlayExt;
 
 /// Androidオーバーレイ権限状態取得コマンド
 #[tauri::command]
-#[specta::specta]
 pub async fn get_overlay_permission_state(app_handle: tauri::AppHandle) -> Result<bool, String> {
     app_handle
         .android_overlay()
@@ -14,7 +13,6 @@ pub async fn get_overlay_permission_state(app_handle: tauri::AppHandle) -> Resul
 
 /// Androidオーバーレイ権限リクエスト・案内コマンド
 #[tauri::command]
-#[specta::specta]
 pub async fn request_overlay_permission(app_handle: tauri::AppHandle) -> Result<String, String> {
     app_handle
         .android_overlay()
@@ -24,7 +22,6 @@ pub async fn request_overlay_permission(app_handle: tauri::AppHandle) -> Result<
 
 /// Androidフォアグラウンドサービス通知チャネル設定コマンド
 #[tauri::command]
-#[specta::specta]
 pub async fn setup_foreground_service(
     app_handle: tauri::AppHandle,
     enabled: bool,
@@ -37,7 +34,6 @@ pub async fn setup_foreground_service(
 
 /// Androidオーバーレイ透明度設定コマンド (0.0 〜 1.0)
 #[tauri::command]
-#[specta::specta]
 pub async fn set_overlay_transparency(
     app_handle: tauri::AppHandle,
     alpha: f64,
@@ -50,7 +46,6 @@ pub async fn set_overlay_transparency(
 
 /// Androidクリックスルー（背面タッチ透過）切り替えコマンド
 #[tauri::command]
-#[specta::specta]
 pub async fn set_click_through(
     app_handle: tauri::AppHandle,
     enabled: bool,
@@ -63,7 +58,6 @@ pub async fn set_click_through(
 
 /// Android統合オーバーレイウインドウのサイズ変更コマンド (全キャラ単一ウインドウ表示用)
 #[tauri::command]
-#[specta::specta]
 pub async fn resize_overlay_window(
     app_handle: tauri::AppHandle,
     width: u32,
@@ -77,7 +71,6 @@ pub async fn resize_overlay_window(
 
 /// Android低メモリ通知 (onTrimMemory) 処理コマンド
 #[tauri::command]
-#[specta::specta]
 pub async fn trim_memory_command(level: u32) -> Result<u32, String> {
     if let Ok(mut cache) = nam_surface::GLOBAL_SURFACE_CACHE.lock() {
         cache.clear();

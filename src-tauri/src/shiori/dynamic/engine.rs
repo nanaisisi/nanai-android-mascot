@@ -9,7 +9,9 @@ use super::host::Hglobal;
 #[cfg(all(windows, not(target_os = "android")))]
 use super::host::{DllArch, GMEM_FIXED, GlobalAlloc, GlobalFree, detect_dll_arch};
 #[cfg(not(target_os = "android"))]
-use super::host::{DllDirectoryGuard, HostProc, ShioriLoadFn, ShioriRequestFn, ShioriUnloadFn};
+use super::host::{
+    DllDirectoryGuard, HostProc, ShioriAbiMode, ShioriLoadFn, ShioriRequestFn, ShioriUnloadFn,
+};
 #[cfg(not(target_os = "android"))]
 use libloading::Library;
 
@@ -22,6 +24,8 @@ pub struct ShioriDynamicEngine {
     pub(crate) fns: Option<(ShioriLoadFn, ShioriUnloadFn, ShioriRequestFn)>,
     #[cfg(not(target_os = "android"))]
     pub(crate) is_loadu: bool,
+    #[cfg(not(target_os = "android"))]
+    pub(crate) abi_mode: ShioriAbiMode,
     #[cfg(not(target_os = "android"))]
     pub(crate) host: Option<std::sync::Mutex<HostProc>>,
     pub(crate) use_shift_jis: AtomicBool,
@@ -45,6 +49,7 @@ impl ShioriDynamicEngine {
                 let host =
                     HostProc::spawn(dll_path, DllArch::X86).map_err(ShioriError::HostProcess)?;
                 let is_loadu = host.is_loadu();
+                let abi_mode = host.abi_mode();
                 println!(
                     "🧩 32bit SHIORI DLL を nanai-shiori-proxy-x86 経由でロード: {:?}",
                     dll_path
@@ -54,6 +59,7 @@ impl ShioriDynamicEngine {
                     dll_path: dll_path.to_path_buf(),
                     fns: None,
                     is_loadu,
+                    abi_mode,
                     host: Some(std::sync::Mutex::new(host)),
                     use_shift_jis: AtomicBool::new(false),
                     is_loaded: false,
@@ -69,6 +75,7 @@ impl ShioriDynamicEngine {
                     let host = HostProc::spawn(dll_path, DllArch::X64)
                         .map_err(ShioriError::HostProcess)?;
                     let is_loadu = host.is_loadu();
+                    let abi_mode = host.abi_mode();
                     println!(
                         "🧩 64bit SHIORI DLL を nanai-shiori-proxy-x64 経由でロード: {:?}",
                         dll_path
@@ -78,6 +85,7 @@ impl ShioriDynamicEngine {
                         dll_path: dll_path.to_path_buf(),
                         fns: None,
                         is_loadu,
+                        abi_mode,
                         host: Some(std::sync::Mutex::new(host)),
                         use_shift_jis: AtomicBool::new(false),
                         is_loaded: false,
@@ -87,6 +95,32 @@ impl ShioriDynamicEngine {
                     "🧩 64bit SHIORI DLL をインプロセスでロード (nanai-shiori-proxy-x64 未検出): {:?}",
                     dll_path
                 );
+            }
+            DllArch::Arm64 => {
+                if HostProc::find_exe(DllArch::Arm64).is_some() {
+                    let host = HostProc::spawn(dll_path, DllArch::Arm64)
+                        .map_err(ShioriError::HostProcess)?;
+                    let is_loadu = host.is_loadu();
+                    let abi_mode = host.abi_mode();
+                    println!(
+                        "🧩 ARM64 SHIORI DLL を nanai-shiori-proxy-arm64 経由でロード: {:?}",
+                        dll_path
+                    );
+                    return Ok(Self {
+                        _lib: None,
+                        dll_path: dll_path.to_path_buf(),
+                        fns: None,
+                        is_loadu,
+                        abi_mode,
+                        host: Some(std::sync::Mutex::new(host)),
+                        use_shift_jis: AtomicBool::new(false),
+                        is_loaded: false,
+                    });
+                } else if cfg!(not(target_arch = "aarch64")) {
+                    return Err(ShioriError::HostProcess(
+                        "ARM64 SHIORI DLL requires nanai-shiori-proxy-arm64.exe".to_string(),
+                    ));
+                }
             }
             _ => {}
         }
@@ -132,11 +166,18 @@ impl ShioriDynamicEngine {
                 })?
         };
 
+        let abi_mode = if is_loadu {
+            ShioriAbiMode::Shiori3Loadu
+        } else {
+            ShioriAbiMode::Shiori3Load
+        };
+
         Ok(Self {
             _lib: Some(lib),
             dll_path: dll_path.to_path_buf(),
             fns: Some((load_fn, unload_fn, request_fn)),
             is_loadu,
+            abi_mode,
             host: None,
             use_shift_jis: AtomicBool::new(false),
             is_loaded: false,
@@ -173,6 +214,14 @@ impl ShioriDynamicEngine {
                     }
                 }
             }
+        }
+
+        // SHIORI4 は常に UTF-8 固定のため descript.txt の charset 指定で Shift_JIS にしない
+        if matches!(
+            self.abi_mode,
+            ShioriAbiMode::Shiori4V4 | ShioriAbiMode::Shiori4V3
+        ) {
+            self.use_shift_jis.store(false, Ordering::Relaxed);
         }
 
         let path_str = dir_path.to_string_lossy();

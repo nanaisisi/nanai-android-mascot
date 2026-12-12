@@ -5,7 +5,13 @@
 
 import { setProfileSetting } from "../core/app-settings.js";
 import { registerDevPaletteHandler } from "../core/events/ui-bridge.js";
-import { invoke, isTauriAvailable } from "../core/tauri-helper.js";
+import {
+	invoke,
+	isOverlayWindow,
+	isSinglePageUi,
+	isTauriAvailable,
+	startDraggingWindow,
+} from "../core/tauri-helper.js";
 import {
 	type CollisionOverlayController,
 	renderAllCollisionOverlays,
@@ -84,6 +90,12 @@ export function showDevPalette(options: DevPaletteOptions = {}) {
 	const onPointerDown = (e: MouseEvent | TouchEvent) => {
 		const target = e.target as HTMLElement;
 		if (target?.id === "close-dev-palette-btn") return;
+		if ("button" in e && e.button !== 0) return;
+
+		if (isTauriAvailable() && !isSinglePageUi() && !isOverlayWindow()) {
+			void startDraggingWindow();
+			return;
+		}
 
 		isDragging = true;
 		const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;

@@ -11,6 +11,8 @@ import {
 import {
 	confirmAppDialog,
 	copyTextToClipboard,
+	getAppVersionInfo,
+	getOsInfo,
 	invoke,
 	isAndroidMobile,
 	isTauriAvailable,
@@ -92,6 +94,13 @@ export class ModalSettingsHandlers {
 
 		if (devTabBtn?.style) {
 			devTabBtn.style.display = isDevMode ? "inline-block" : "none";
+		}
+
+		const settingsVersionEl = document.getElementById("settings-app-version");
+		if (settingsVersionEl) {
+			void getAppVersionInfo().then((info) => {
+				settingsVersionEl.textContent = `v${info.appVersion}`;
+			});
 		}
 
 		// フォームエレメント取得ヘルパー
@@ -897,6 +906,34 @@ export class ModalSettingsHandlers {
 	}
 
 	setupDebugListeners() {
+		const osInfoEl = document.getElementById("os-info");
+		const appVersionEl = document.getElementById("app-version");
+		const tauriVersionEl = document.getElementById("tauri-version");
+
+		if (osInfoEl) {
+			void getOsInfo().then((osInfo) => {
+				const parts = [
+					osInfo.osType || osInfo.platform,
+					osInfo.version,
+					osInfo.arch,
+				].filter(Boolean);
+				osInfoEl.textContent = parts.join(" ") || "unknown";
+			});
+		}
+
+		if (appVersionEl || tauriVersionEl) {
+			void getAppVersionInfo().then((verInfo) => {
+				if (appVersionEl) {
+					appVersionEl.textContent = `v${verInfo.appVersion}`;
+				}
+				if (tauriVersionEl) {
+					tauriVersionEl.textContent = verInfo.tauriVersion
+						? `v${verInfo.tauriVersion}`
+						: "WebView / Browser";
+				}
+			});
+		}
+
 		document.getElementById("clear-logs")?.addEventListener("click", () => {
 			const output = document.getElementById("log-output");
 			if (output)

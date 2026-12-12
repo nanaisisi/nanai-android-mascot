@@ -80,7 +80,7 @@ export const systemTemplates = {
       <div class="debug-info" id="system-info">
         <div class="info-item">OS: <span id="os-info">取得中...</span></div>
         <div class="info-item">
-          アプリバージョン: <span id="app-version">v1.0.0</span>
+          アプリバージョン: <span id="app-version">取得中...</span>
         </div>
         <div class="info-item">
           Tauri バージョン: <span id="tauri-version">取得中...</span>

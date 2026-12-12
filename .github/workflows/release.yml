@@ -48,7 +48,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: wasm32-unknown-unknown, i686-pc-windows-msvc
+          targets: wasm32-unknown-unknown, i686-pc-windows-msvc, aarch64-pc-windows-msvc
 
       - name: Rust Cache (Windows)
         uses: Swatinem/rust-cache@v2

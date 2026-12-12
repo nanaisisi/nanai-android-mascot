@@ -27,6 +27,13 @@
 	}
 }
 
+body.dark-mode {
+	--menu-default-bg-image: url("../assets/menu_background_dark.svg");
+	--menu-default-fg-image: url("../assets/menu_foreground_dark.svg");
+	--menu-default-text-color: #ffffff;
+	--menu-default-highlight-text: #000000;
+}
+
 * {
 	margin: 0;
 	padding: 0;

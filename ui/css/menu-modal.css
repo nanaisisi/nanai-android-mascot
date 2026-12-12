@@ -1162,6 +1162,25 @@ body.dark-mode .license-spdx {
 	}
 }
 
+body.dark-mode {
+	--menu-default-bg-image: url("../assets/menu_background_dark.svg");
+	--menu-default-fg-image: url("../assets/menu_foreground_dark.svg");
+	--menu-default-text-color: #ffffff;
+	--menu-default-highlight-text: #000000;
+	--nowloading-image: url("../assets/nowloading_dark.svg");
+	--version-banner-image: url("../assets/version_dark.svg");
+}
+
+.help-version-banner {
+	width: 100%;
+	height: 52px;
+	margin-bottom: 0.5rem;
+	background-image: var(--version-banner-image);
+	background-repeat: no-repeat;
+	background-position: left center;
+	background-size: contain;
+}
+
 /* Android アプリ画面用 読み込みバナー */
 .android-loading-banner {
 	position: fixed;
@@ -1232,6 +1251,17 @@ body.dark-mode .license-spdx {
 	border: 1px solid rgba(80, 140, 220, 0.4);
 	padding: 4px 10px;
 	border-radius: 4px;
+}
+
+.android-banner-status-badge::before {
+	content: "";
+	width: 14px;
+	height: 14px;
+	flex-shrink: 0;
+	background-image: var(--nowloading-image);
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: contain;
 }
 
 .android-banner-status-text {

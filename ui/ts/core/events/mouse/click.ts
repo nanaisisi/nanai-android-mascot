@@ -184,7 +184,7 @@ export function onGhostMultipleClick(
 			app.playSakuraScript?.(script);
 			return r;
 		}
-		// ukadoc: SHIORIから応答が無い場合、通常通り OnMouseClick / OnMouseDoubleClick（または Ex）の流れに戻る
+		// ukadoc: SHIORIから応答が無い場合、回数の偶奇に従い OnMouseDoubleClick / OnMouseClick（または Ex）へフォールバック
 		const baseArgs = [
 			col.canvasX,
 			col.canvasY,
@@ -196,6 +196,9 @@ export function onGhostMultipleClick(
 		];
 		const doubleEvent = isEx ? "OnMouseDoubleClickEx" : "OnMouseDoubleClick";
 		const clickEvent = isEx ? "OnMouseClickEx" : "OnMouseClick";
+		if (count % 2 === 1) {
+			return dispatchShioriMouseEvent(app, clickEvent, baseArgs);
+		}
 		const dblRes = app.ghostController.sendShioriEvent(doubleEvent, baseArgs);
 		return Promise.resolve(dblRes).then((dr: unknown) => {
 			const dblScript = extractShioriScript(dr);

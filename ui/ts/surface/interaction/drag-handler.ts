@@ -301,6 +301,7 @@ export function setupGhostDragging(
 	const longPress = createLongPressController({
 		delay: LONG_PRESS_DELAY,
 		onTrigger: () => {
+			leftClickTracker.reset();
 			context.toggleMenu?.();
 		},
 	});
@@ -308,6 +309,7 @@ export function setupGhostDragging(
 	const strokeTracker = createStrokeTracker({
 		threshold: STROKE_THRESHOLD,
 		onStroke: (clientX: unknown, clientY: unknown) => {
+			leftClickTracker.reset();
 			if (typeof onGhostStroke === "function") {
 				const rect = getInteractionRect(target);
 				(onGhostStroke as (x: unknown, y: unknown, rect: unknown) => unknown)(
@@ -760,6 +762,7 @@ export function setupGhostDragging(
 
 			if (wasMoved) {
 				suppressContextMenuUntil = Date.now() + 150;
+				rightClickTracker.reset();
 				onGhostDragEnd?.(endX, endY, rect, 1, device);
 			}
 
@@ -827,6 +830,24 @@ export function setupGhostDragging(
 		);
 	};
 
+	const onInteractionCancel = () => {
+		rafPending = false;
+		overlayDragStarted = false;
+		dragInternalState.isInteracting = false;
+		dragInternalState.isDragging = false;
+		dragInternalState.hasMoved = false;
+		activeExPress = null;
+		rightDragState.active = false;
+		rightDragState.hasMoved = false;
+		longPress.cancel();
+		strokeTracker.reset();
+		nativeDrag.reset();
+		leftClickTracker.reset();
+		rightClickTracker.reset();
+		exClickTracker.reset();
+		target.classList.remove("is-dragging");
+	};
+
 	target.addEventListener("mousedown", onPointerDown as EventListener);
 	globalThis.addEventListener("mousemove", onPointerMove as EventListener);
 	globalThis.addEventListener("mouseup", onPointerUp as EventListener);
@@ -838,7 +859,11 @@ export function setupGhostDragging(
 		passive: false,
 	});
 	globalThis.addEventListener("touchend", onPointerUp as EventListener);
-	globalThis.addEventListener("touchcancel", onPointerUp as EventListener);
+	globalThis.addEventListener(
+		"touchcancel",
+		onInteractionCancel as EventListener,
+	);
+	globalThis.addEventListener("blur", onInteractionCancel as EventListener);
 
 	const cleanup = () => {
 		longPress.cleanup();
@@ -856,7 +881,14 @@ export function setupGhostDragging(
 		target.removeEventListener("touchstart", onPointerDown as EventListener);
 		globalThis.removeEventListener("touchmove", onPointerMove as EventListener);
 		globalThis.removeEventListener("touchend", onPointerUp as EventListener);
-		globalThis.removeEventListener("touchcancel", onPointerUp as EventListener);
+		globalThis.removeEventListener(
+			"touchcancel",
+			onInteractionCancel as EventListener,
+		);
+		globalThis.removeEventListener(
+			"blur",
+			onInteractionCancel as EventListener,
+		);
 	};
 
 	return {

@@ -73,6 +73,8 @@ export function processSingleTouchMove(
 			!recognizer._strokeTriggered
 		) {
 			recognizer._strokeTriggered = true;
+			recognizer._tapCount = 0;
+			recognizer._lastTapTime = 0;
 			recognizer.emit(TOUCH_GESTURE_TYPES.STROKE, {
 				centerX: t.clientX,
 				centerY: t.clientY,
@@ -84,6 +86,8 @@ export function processSingleTouchMove(
 		// ドラッグイベントの発火
 		if (!recognizer._isDragging) {
 			recognizer._isDragging = true;
+			recognizer._tapCount = 0;
+			recognizer._lastTapTime = 0;
 			recognizer.emit(TOUCH_GESTURE_TYPES.DRAG_START, {
 				centerX: recognizer._startX,
 				centerY: recognizer._startY,

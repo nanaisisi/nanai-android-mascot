@@ -27,6 +27,11 @@ export interface TouchRecognizerTarget {
 	_lastTapTime: number;
 	_lastTapX: number;
 	_lastTapY: number;
+	_tapCount: number;
+	_twoFingerTapCount: number;
+	_lastTwoFingerTapTime: number;
+	_lastTwoFingerTapCenter: { x: number; y: number };
+	_twoFingerSpent: boolean;
 	options: {
 		longPressDelay: number;
 		twoFingerTapDelay: number;
@@ -53,6 +58,8 @@ export function startLongPressTimer(
 			!recognizer._isPinching
 		) {
 			recognizer._longPressTriggered = true;
+			recognizer._tapCount = 0;
+			recognizer._lastTapTime = 0;
 			recognizer.emit(TOUCH_GESTURE_TYPES.LONG_PRESS, {
 				centerX: recognizer._startX,
 				centerY: recognizer._startY,
@@ -92,11 +99,34 @@ export function handleTwoFingerTapEnd(
 			elapsed <= recognizer.options.twoFingerTapDelay &&
 			touches.length === 0
 		) {
+			const now = Date.now();
+			const center = recognizer._twoFingerCenter;
+			const twoElapsed = now - (recognizer._lastTwoFingerTapTime || 0);
+			const prevCenter = recognizer._lastTwoFingerTapCenter ?? { x: 0, y: 0 };
+			const twoDist = Math.hypot(
+				center.x - prevCenter.x,
+				center.y - prevCenter.y,
+			);
+			const continued =
+				twoElapsed >= 0 &&
+				twoElapsed <= recognizer.options.doubleTapDelay &&
+				twoDist <= recognizer.options.doubleTapDistance &&
+				recognizer._lastTwoFingerTapTime > 0;
+			recognizer._twoFingerTapCount = continued
+				? recognizer._twoFingerTapCount + 1
+				: 1;
+			recognizer._lastTwoFingerTapTime = now;
+			recognizer._lastTwoFingerTapCenter = { x: center.x, y: center.y };
+			recognizer._twoFingerSpent = true;
+			recognizer._tapCount = 0;
+			recognizer._lastTapTime = 0;
+
 			recognizer._isPinching = false;
 			recognizer._twoFingerStartTime = 0;
 			recognizer.emit(TOUCH_GESTURE_TYPES.TWO_FINGER_TAP, {
-				centerX: recognizer._twoFingerCenter.x,
-				centerY: recognizer._twoFingerCenter.y,
+				centerX: center.x,
+				centerY: center.y,
+				tapCount: recognizer._twoFingerTapCount,
 				originalEvent: e,
 			});
 			return true;
@@ -132,6 +162,10 @@ export function handleTapOrDoubleTapEnd(
 	recognizer: TouchRecognizerTarget,
 	e: TouchEvent | TouchEventLike,
 ) {
+	if (recognizer._twoFingerSpent) {
+		recognizer._twoFingerSpent = false;
+		return;
+	}
 	if (
 		!recognizer._hasMoved &&
 		!recognizer._longPressTriggered &&
@@ -148,15 +182,25 @@ export function handleTapOrDoubleTapEnd(
 			tapY - recognizer._lastTapY,
 		);
 
-		if (
-			elapsed > 0 &&
+		const continued =
+			recognizer._lastTapTime > 0 &&
+			elapsed >= 0 &&
 			elapsed <= recognizer.options.doubleTapDelay &&
-			distFromLastTap <= recognizer.options.doubleTapDistance
-		) {
-			// ダブルタップ成立
-			recognizer._lastTapTime = 0;
-			recognizer._lastTapX = 0;
-			recognizer._lastTapY = 0;
+			distFromLastTap <= recognizer.options.doubleTapDistance;
+
+		recognizer._tapCount = continued ? recognizer._tapCount + 1 : 1;
+		recognizer._lastTapTime = now;
+		recognizer._lastTapX = tapX;
+		recognizer._lastTapY = tapY;
+
+		if (recognizer._tapCount >= 3) {
+			recognizer.emit(TOUCH_GESTURE_TYPES.MULTI_TAP, {
+				centerX: tapX,
+				centerY: tapY,
+				tapCount: recognizer._tapCount,
+				originalEvent: e,
+			});
+		} else if (recognizer._tapCount === 2) {
 			recognizer.emit(TOUCH_GESTURE_TYPES.DOUBLE_TAP, {
 				centerX: tapX,
 				centerY: tapY,
@@ -164,10 +208,6 @@ export function handleTapOrDoubleTapEnd(
 				originalEvent: e,
 			});
 		} else {
-			// 通常のシングルタップ
-			recognizer._lastTapTime = now;
-			recognizer._lastTapX = tapX;
-			recognizer._lastTapY = tapY;
 			recognizer.emit(TOUCH_GESTURE_TYPES.TAP, {
 				centerX: tapX,
 				centerY: tapY,

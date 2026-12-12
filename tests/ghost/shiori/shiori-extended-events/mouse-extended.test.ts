@@ -169,9 +169,10 @@ describe("app-events mouse extended methods", () => {
 		expect(mockController.sendShioriEvent).not.toHaveBeenCalled();
 	});
 
-	it("falls back from OnMouseMultipleClick / Ex to double and single click on 204", async () => {
+	it("falls back from OnMouseMultipleClick / Ex by parity on 204", async () => {
 		mockController.sendShioriEvent.mockResolvedValue({ status: 204 });
 
+		// Odd count (3): OnMouseMultipleClick -> OnMouseClick
 		await mockAppEvents.onGhostMultipleClick(
 			120,
 			85,
@@ -184,10 +185,28 @@ describe("app-events mouse extended methods", () => {
 		);
 		expect(mockController.sendShioriEvent.mock.calls.map((c) => c[0])).toEqual([
 			"OnMouseMultipleClick",
+			"OnMouseClick",
+		]);
+
+		// Even count (4): OnMouseMultipleClick -> OnMouseDoubleClick -> OnMouseClick
+		mockController.sendShioriEvent.mockClear();
+		await mockAppEvents.onGhostMultipleClick(
+			120,
+			85,
+			dummyRect,
+			4,
+			0,
+			"mouse",
+			0,
+			false,
+		);
+		expect(mockController.sendShioriEvent.mock.calls.map((c) => c[0])).toEqual([
+			"OnMouseMultipleClick",
 			"OnMouseDoubleClick",
 			"OnMouseClick",
 		]);
 
+		// Odd count (3) Ex: OnMouseMultipleClickEx -> OnMouseClickEx
 		mockController.sendShioriEvent.mockClear();
 		await mockAppEvents.onGhostMultipleClick(
 			120,
@@ -201,8 +220,43 @@ describe("app-events mouse extended methods", () => {
 		);
 		expect(mockController.sendShioriEvent.mock.calls.map((c) => c[0])).toEqual([
 			"OnMouseMultipleClickEx",
+			"OnMouseClickEx",
+		]);
+
+		// Even count (4) Ex: OnMouseMultipleClickEx -> OnMouseDoubleClickEx -> OnMouseClickEx
+		mockController.sendShioriEvent.mockClear();
+		await mockAppEvents.onGhostMultipleClick(
+			120,
+			85,
+			dummyRect,
+			4,
+			"middle",
+			"mouse",
+			1,
+			true,
+		);
+		expect(mockController.sendShioriEvent.mock.calls.map((c) => c[0])).toEqual([
+			"OnMouseMultipleClickEx",
 			"OnMouseDoubleClickEx",
 			"OnMouseClickEx",
+		]);
+	});
+
+	it("falls back from middle OnMouseClickEx to legacy OnMouseClick (Ref5=2) on 204", async () => {
+		mockController.sendShioriEvent.mockResolvedValue({ status: 204 });
+
+		await mockAppEvents.onGhostMouseClickEx(
+			120,
+			85,
+			dummyRect,
+			"middle",
+			"touch",
+			0,
+			false,
+		);
+		expect(mockController.sendShioriEvent.mock.calls).toEqual([
+			["OnMouseClickEx", [120, 85, 0, 0, "head", "middle", "touch"]],
+			["OnMouseClick", [120, 85, 0, 0, "head", 2, "touch"]],
 		]);
 	});
 

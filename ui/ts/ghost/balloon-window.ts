@@ -35,6 +35,55 @@ import {
 
 type BalloonSide = "left" | "right" | "top" | "auto";
 
+const BOX_DRAWING_RUN_RE = /[\u2500-\u257f]{2,}/g;
+
+function wrapBoxDrawingRuns(root: HTMLElement): void {
+	if (
+		typeof document === "undefined" ||
+		typeof document.createTreeWalker !== "function"
+	) {
+		return;
+	}
+	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+	const textNodes: Text[] = [];
+	let node: Node | null = walker.nextNode();
+	while (node) {
+		if (
+			node.nodeValue &&
+			BOX_DRAWING_RUN_RE.test(node.nodeValue) &&
+			!node.parentElement?.classList?.contains("balloon-box-line")
+		) {
+			textNodes.push(node as Text);
+		}
+		BOX_DRAWING_RUN_RE.lastIndex = 0;
+		node = walker.nextNode();
+	}
+	for (const textNode of textNodes) {
+		const raw = textNode.nodeValue || "";
+		BOX_DRAWING_RUN_RE.lastIndex = 0;
+		const frag = document.createDocumentFragment();
+		let lastIdx = 0;
+		let match: RegExpExecArray | null = BOX_DRAWING_RUN_RE.exec(raw);
+		while (match) {
+			if (match.index > lastIdx) {
+				frag.appendChild(
+					document.createTextNode(raw.slice(lastIdx, match.index)),
+				);
+			}
+			const span = document.createElement("span");
+			span.className = "balloon-box-line";
+			span.textContent = match[0];
+			frag.appendChild(span);
+			lastIdx = match.index + match[0].length;
+			match = BOX_DRAWING_RUN_RE.exec(raw);
+		}
+		if (lastIdx < raw.length) {
+			frag.appendChild(document.createTextNode(raw.slice(lastIdx)));
+		}
+		textNode.replaceWith(frag);
+	}
+}
+
 const urlParams = new URLSearchParams(globalThis.location?.search || "");
 const scopeId = parseInt(urlParams.get("scope") || "0", 10);
 let appliedTheme: string | null = null;
@@ -671,12 +720,16 @@ export function initBalloonWindow() {
 					scopeId,
 				}).catch(() => {});
 			} else {
-				if (isSstp !== undefined || sstp !== undefined) {
-					setBalloonMarkerVisible(
-						balloonBox,
-						"sstp-marker",
-						Boolean(isSstp ?? sstp),
-					);
+				if (
+					isSstp !== undefined ||
+					sstp !== undefined ||
+					marker !== undefined
+				) {
+					const showSstpMarker =
+						isSstp !== undefined || sstp !== undefined
+							? Boolean(isSstp ?? sstp)
+							: typeof marker === "string" && marker.length > 0;
+					setBalloonMarkerVisible(balloonBox, "sstp-marker", showSstpMarker);
 				}
 				if (marker !== undefined) {
 					updateBalloonMarkerTextElement(balloonBox, marker);
@@ -690,6 +743,7 @@ export function initBalloonWindow() {
 					),
 				);
 				targetText.innerHTML = html;
+				wrapBoxDrawingRuns(targetText);
 				setupInteractiveElements(targetText, scopeId);
 				for (const formEl of activeDialogForms) {
 					targetText.appendChild(formEl);

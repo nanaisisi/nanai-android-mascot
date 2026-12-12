@@ -120,8 +120,10 @@ export class SakuraScriptPlayer {
 	public timeCritical = false;
 	public currentScope = 0;
 	private timerId: ReturnType<typeof setTimeout> | null = null;
+	private balloonTimeoutTimerId: ReturnType<typeof setTimeout> | null = null;
 	private isLoopRunning = false;
 	private isWaitingForClick = false;
+	private isWaitingForChoice = false;
 	private clickWaitScope = 0;
 	private scopeBalloonIds = new Map<number, number>();
 	private pendingShioriMarker = "";
@@ -220,6 +222,38 @@ export class SakuraScriptPlayer {
 		return this.playerInstance !== null || this.isLoopRunning;
 	}
 
+	public get isChoiceWaiting(): boolean {
+		return this.isWaitingForChoice;
+	}
+
+	public clearBalloonTimeoutTimer(): void {
+		if (this.balloonTimeoutTimerId) {
+			clearTimeout(this.balloonTimeoutTimerId);
+			this.balloonTimeoutTimerId = null;
+		}
+	}
+
+	private scheduleBalloonTimeoutIfConfigured(scope: number): void {
+		this.clearBalloonTimeoutTimer();
+		const timeoutMs = this.balloonTimeout;
+		if (
+			typeof timeoutMs !== "number" ||
+			!Number.isFinite(timeoutMs) ||
+			timeoutMs <= 0
+		) {
+			return;
+		}
+		this.balloonTimeoutTimerId = setTimeout(() => {
+			this.balloonTimeoutTimerId = null;
+			const app = this.getApp() as
+				| (CommandHandlerApp & {
+						hideBalloon?: (scopeId?: number, reason?: string) => void;
+				  })
+				| null;
+			app?.hideBalloon?.(scope, "timeout");
+		}, timeoutMs);
+	}
+
 	public getGhostEnvMetadata(): {
 		username?: string;
 		selfname?: string;
@@ -243,6 +277,7 @@ export class SakuraScriptPlayer {
 	}
 
 	public loadScript(script: string): void {
+		this.clearBalloonTimeoutTimer();
 		this.stop();
 		this.currentScript = script;
 		this.lastScript = script;
@@ -314,7 +349,9 @@ export class SakuraScriptPlayer {
 			stepRes.action === "Halt" ||
 			stepRes.action === "None"
 		) {
+			const finishedScope = this.currentScope;
 			this.stop();
+			this.scheduleBalloonTimeoutIfConfigured(finishedScope);
 			return;
 		}
 
@@ -389,6 +426,7 @@ export class SakuraScriptPlayer {
 			case "ChoiceWait": {
 				// Pause auto-stepping until user choice input
 				this.isLoopRunning = false;
+				this.isWaitingForChoice = true;
 				return;
 			}
 			case "ClickWait": {
@@ -794,7 +832,12 @@ export class SakuraScriptPlayer {
 					title,
 				);
 			});
+			const setSelected = (selected: boolean) => {
+				btn.classList?.toggle?.("is-selected", selected);
+				btn.setAttribute?.("aria-selected", selected ? "true" : "false");
+			};
 			btn.addEventListener("mouseenter", () => {
+				setSelected(true);
 				if (app?.ghostController?.sendShioriEvent) {
 					void app.ghostController.sendShioriEvent("OnChoiceEnter", [
 						id,
@@ -803,9 +846,16 @@ export class SakuraScriptPlayer {
 				}
 			});
 			btn.addEventListener("mouseleave", () => {
+				setSelected(false);
 				if (app?.ghostController?.sendShioriEvent) {
 					void app.ghostController.sendShioriEvent("OnChoiceEnter", ["", ""]);
 				}
+			});
+			btn.addEventListener("focus", () => {
+				setSelected(true);
+			});
+			btn.addEventListener("blur", () => {
+				setSelected(false);
 			});
 			textEl.appendChild(btn);
 		}
@@ -1114,11 +1164,14 @@ export class SakuraScriptPlayer {
 				return;
 			}
 		}
+		const finishedScope = this.currentScope;
 		this.stop();
+		this.scheduleBalloonTimeoutIfConfigured(finishedScope);
 	}
 
 	public stop(): void {
 		this.isLoopRunning = false;
+		this.isWaitingForChoice = false;
 		if (this.isWaitingForClick) {
 			this.clearClickWaitMarker(this.getApp(), this.clickWaitScope);
 			this.isWaitingForClick = false;

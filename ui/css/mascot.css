@@ -394,10 +394,11 @@ body.is-android-overlay .balloon {
 	overflow-y: auto;
 	overflow-x: hidden;
 	box-sizing: border-box;
+	white-space: pre-wrap;
 	overflow-wrap: anywhere;
-	color: var(--balloon-text-color);
+	color: var(--balloon-text-color, #111111);
 	font-family: inherit;
-	font-size: var(--balloon-font-size);
+	font-size: var(--balloon-font-size, 12px);
 	text-align: left;
 	margin: 0;
 	line-height: 1.5;
@@ -467,43 +468,55 @@ body.is-android-overlay .balloon {
 		--balloon-cursor-notselect-text-decoration,
 		var(--balloon-cursor-text-decoration, underline)
 	);
-	background: var(--balloon-cursor-notselect-brush-color, transparent);
+	background: transparent;
 	border: none;
-	border-radius: 2px;
 	cursor: pointer;
 	user-select: none;
 	-webkit-user-select: none;
-	transition:
-		background-color 0.12s ease,
-		color 0.12s ease;
+}
+
+.balloon-choice-btn::before {
+	content: var(--balloon-select-marker, "▸");
+	display: inline-block;
+	margin-right: 0.25em;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.balloon-choice-btn:hover::before,
+.balloon-choice-btn:focus::before,
+.balloon-choice-btn:focus-visible::before,
+.balloon-choice-btn.is-selected::before,
+.balloon-choice-btn[aria-selected="true"]::before {
+	opacity: 1;
 }
 
 .balloon-choice-btn:hover,
 .balloon-choice-btn:focus {
 	font-family: var(
-		--balloon-cursor-font-family,
-		var(--balloon-cursor-notselect-font-family, inherit)
+		--balloon-cursor-notselect-font-family,
+		var(--balloon-cursor-font-family, inherit)
 	);
 	font-size: var(
-		--balloon-cursor-font-size,
-		var(--balloon-cursor-notselect-font-size, inherit)
+		--balloon-cursor-notselect-font-size,
+		var(--balloon-cursor-font-size, inherit)
 	);
 	font-weight: var(
-		--balloon-cursor-font-weight,
-		var(--balloon-cursor-notselect-font-weight, inherit)
+		--balloon-cursor-notselect-font-weight,
+		var(--balloon-cursor-font-weight, inherit)
 	);
 	font-style: var(
-		--balloon-cursor-font-style,
-		var(--balloon-cursor-notselect-font-style, inherit)
+		--balloon-cursor-notselect-font-style,
+		var(--balloon-cursor-font-style, inherit)
 	);
-	background: var(
-		--balloon-cursor-brush-color,
-		var(--balloon-highlight-bg, rgba(0, 120, 215, 0.15))
+	background: transparent;
+	color: var(
+		--balloon-cursor-notselect-color,
+		var(--balloon-cursor-color, var(--balloon-text-color, #111111))
 	);
-	color: var(--balloon-cursor-color, var(--balloon-highlight-text, #0056b3));
 	text-decoration: var(
-		--balloon-cursor-text-decoration,
-		var(--balloon-cursor-notselect-text-decoration, underline)
+		--balloon-cursor-notselect-text-decoration,
+		var(--balloon-cursor-text-decoration, underline)
 	);
 	outline: none;
 }

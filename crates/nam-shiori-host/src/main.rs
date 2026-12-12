@@ -1,6 +1,10 @@
 #![windows_subsystem = "windows"]
 
+<<<<<<<< HEAD:crates/nam-shiori-host/src/main.rs
 //! Out-of-process SHIORI DLL プロキシ (x86 / x64)
+========
+//! 32bit SHIORI ホスト
+>>>>>>>> origin/main:crates/shiori-host32/src/main.rs
 //!
 //! 使い方: nam-shiori-host.exe <dll_path>
 //! stdin/stdout で本体アプリと通信する。
@@ -22,7 +26,11 @@ pub fn log_debug(msg: &str) {
         return;
     }
     use std::io::Write;
+<<<<<<<< HEAD:crates/nam-shiori-host/src/main.rs
     eprintln!("🔍 [nam-shiori-host]: {msg}");
+========
+    eprintln!("🔍 [shiori-host32]: {msg}");
+>>>>>>>> origin/main:crates/shiori-host32/src/main.rs
     if let Ok(mut file) = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -35,6 +43,7 @@ pub fn log_debug(msg: &str) {
 
 #[cfg(not(test))]
 fn main() {
+<<<<<<<< HEAD:crates/nam-shiori-host/src/main.rs
     log_debug("nam-shiori-host started");
     let dll = std::env::args()
         .nth(1)
@@ -48,6 +57,14 @@ fn main() {
         load_and_run(&dll, &mut stdin, &mut stdout)
     };
     if let Err(code) = res {
+========
+    log_debug("shiori-host32 started");
+    let dll = std::env::args().nth(1).expect("usage: shiori-host32 <dll>");
+    log_debug(&format!("DLL path argument: {}", dll));
+    let mut stdin = std::io::stdin().lock();
+    let mut stdout = std::io::stdout().lock();
+    if let Err(code) = load_and_run(&dll, &mut stdin, &mut stdout) {
+>>>>>>>> origin/main:crates/shiori-host32/src/main.rs
         log_debug(&format!("load_and_run failed with code {}", code));
         std::process::exit(code);
     }
@@ -66,8 +83,17 @@ mod tests {
     }
 
     #[allow(dead_code)]
+<<<<<<<< HEAD:crates/nam-shiori-host/src/main.rs
     unsafe extern "C" fn loadu(h: H, _len: c_long) -> c_int {
         GlobalFree(h);
+========
+    unsafe extern "C" fn loadu(h: H, _len: i32) -> i32 {
+        GlobalFree(h);
+        1
+    }
+
+    unsafe extern "C" fn unload() -> i32 {
+>>>>>>>> origin/main:crates/shiori-host32/src/main.rs
         1
     }
 
@@ -291,9 +317,16 @@ pub unsafe extern "C" fn request(h: *mut c_void, len: *mut std::ffi::c_long) -> 
     }
 
     #[test]
+<<<<<<<< HEAD:crates/nam-shiori-host/src/main.rs
     fn test_load_library_ex_not_found() {
         let p = std::path::Path::new("__non_existent_shiori__.dll");
         assert!(load_library_ex(p).is_err());
+========
+    fn test_set_and_reset_dll_directory() {
+        let p = std::path::Path::new("ghost/master");
+        assert!(set_dll_directory(p));
+        reset_dll_directory();
+>>>>>>>> origin/main:crates/shiori-host32/src/main.rs
     }
 
     #[test]
@@ -302,7 +335,11 @@ pub unsafe extern "C" fn request(h: *mut c_void, len: *mut std::ffi::c_long) -> 
         let payload = concat!(
             "GET SHIORI/3.0\r\n",
             "Charset: UTF-8\r\n",
+<<<<<<<< HEAD:crates/nam-shiori-host/src/main.rs
             "Sender: NAM\r\n",
+========
+            "Sender: NanaiMascot\r\n",
+>>>>>>>> origin/main:crates/shiori-host32/src/main.rs
             "ID: OnChoiceSelectEx\r\n",
             "Reference0: なんか話して\r\n",
             "Reference1: AITALK\r\n\r\n"

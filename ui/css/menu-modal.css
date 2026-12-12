@@ -1278,6 +1278,10 @@ body .modal:has(.calendar-window) {
 	overflow: visible;
 }
 
+body .modal:has(.calendar-window) #modal-content {
+	overflow: visible;
+}
+
 .calendar-window {
 	--calendar-scale: 1;
 	position: relative;
@@ -1285,6 +1289,7 @@ body .modal:has(.calendar-window) {
 	flex-direction: column;
 	gap: 0.5rem;
 	font-size: calc(0.875rem * var(--calendar-scale));
+	overflow: visible;
 }
 
 .calendar-window[data-skin="lightspeed"] {

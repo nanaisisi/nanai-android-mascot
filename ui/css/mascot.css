@@ -491,6 +491,17 @@ body.is-android-overlay .balloon {
 	opacity: 1;
 }
 
+html[data-has-balloon-marker="1"] .balloon-choice-btn::before {
+	content: "";
+	width: var(--balloon-marker-width, 14px);
+	height: var(--balloon-marker-height, 14px);
+	background-image: var(--balloon-marker-image, none);
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: contain;
+	vertical-align: middle;
+}
+
 .balloon-choice-btn:hover,
 .balloon-choice-btn:focus {
 	font-family: var(

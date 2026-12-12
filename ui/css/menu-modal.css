@@ -1292,20 +1292,6 @@ body .modal:has(.calendar-window) #modal-content {
 	overflow: visible;
 }
 
-.calendar-window[data-skin="lightspeed"] {
-	background: linear-gradient(180deg, #f0f4ff 0%, #ffffff 100%);
-	border: 1px solid #93c5fd;
-	border-radius: 0.5rem;
-	padding: 0.5rem;
-}
-
-.calendar-window[data-skin="materia"] {
-	background: #ece9d8;
-	border: 2px outset #ffffff;
-	padding: 0.5rem;
-	font-family: "MS PGothic", sans-serif;
-}
-
 .calendar-titlebar {
 	display: flex;
 	align-items: center;

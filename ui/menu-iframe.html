@@ -139,6 +139,53 @@
       <button type="button" class="menu-item" id="close-all-btn" role="menuitem">
         <span>全て終了(<u>X</u>)</span><span class="shortcut-key">Ctrl+Q</span>
       </button>
+
+      <!-- カレンダー専用メニュー (Scope -1 / ベースウェアデザイン) -->
+      <button type="button" class="menu-item calendar-only" id="cal-edit-schedule-btn" data-action="calendar-edit-schedule" role="menuitem">
+        <span>スケジュール編集(<u>E</u>)</span>
+      </button>
+      <button type="button" class="menu-item calendar-only" id="cal-read-schedule-btn" data-action="calendar-read-schedule" role="menuitem">
+        <span>予定を読む(<u>B</u>)</span>
+      </button>
+      <button type="button" class="menu-item calendar-only" id="cal-today-schedule-btn" data-action="calendar-today-schedule" role="menuitem">
+        <span>今日の予定(<u>I</u>)</span>
+      </button>
+      <button type="button" class="menu-item calendar-only has-submenu" id="cal-delete-btn" role="menuitem" aria-haspopup="true">
+        <span>すべて削除(<u>D</u>)</span>
+      </button>
+
+      <hr class="menu-separator calendar-only" />
+
+      <button type="button" class="menu-item calendar-only" id="cal-prev-month-btn" data-action="calendar-prev-month" role="menuitem">
+        <span>前月(<u>P</u>)</span>
+      </button>
+      <button type="button" class="menu-item calendar-only" id="cal-next-month-btn" data-action="calendar-next-month" role="menuitem">
+        <span>次月(<u>N</u>)</span>
+      </button>
+      <button type="button" class="menu-item calendar-only" id="cal-this-month-btn" data-action="calendar-this-month" role="menuitem">
+        <span>今月(<u>H</u>)</span>
+      </button>
+
+      <hr class="menu-separator calendar-only" />
+
+      <button type="button" class="menu-item calendar-only has-submenu" id="cal-view-btn" role="menuitem" aria-haspopup="true">
+        <span>表示(<u>V</u>)</span>
+      </button>
+      <button type="button" class="menu-item calendar-only has-submenu" id="cal-scale-btn" role="menuitem" aria-haspopup="true">
+        <span>表示倍率(<u>S</u>)</span>
+      </button>
+      <button type="button" class="menu-item calendar-only has-submenu" id="cal-skin-btn" role="menuitem" aria-haspopup="true">
+        <span>スキン(<u>K</u>)</span>
+      </button>
+      <button type="button" class="menu-item calendar-only has-submenu" id="cal-sensor-btn" role="menuitem" aria-haspopup="true">
+        <span>スケジュールセンサ(<u>P</u>)</span>
+      </button>
+
+      <hr class="menu-separator calendar-only" />
+
+      <button type="button" class="menu-item calendar-only" id="cal-close-btn" data-action="calendar-close" role="menuitem">
+        <span>閉じる(<u>X</u>)</span>
+      </button>
     </div>
 
     <div

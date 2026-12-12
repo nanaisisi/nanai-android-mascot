@@ -10,6 +10,8 @@ import type {
 	MenuShellInput,
 } from "../renderers/menu-ghost-shell-renderer.js";
 
+import type { CalendarMenuState } from "./context-menu-sync.js";
+
 export type PluginMenuItem = string | { name?: string; id?: string };
 export type HeadlineMenuItem =
 	| string
@@ -34,6 +36,7 @@ export interface SubmenuRenderOptions {
 	hasSyncedShells?: boolean;
 	currentShellScale?: number;
 	currentBalloonScale?: number;
+	calendarState?: CalendarMenuState;
 	dispatchSubmenuAction: (action: string, payload?: unknown) => void;
 }
 
@@ -130,6 +133,7 @@ export function renderSubmenuContent({
 	hasSyncedShells = false,
 	currentShellScale,
 	currentBalloonScale,
+	calendarState,
 	dispatchSubmenuAction,
 }: SubmenuRenderOptions) {
 	const container =
@@ -720,5 +724,95 @@ export function renderSubmenuContent({
 			dispatchSubmenuAction("plugins");
 		});
 		container.appendChild(manageBtn);
+	} else if (currentSubmenuType === "cal-delete") {
+		const modes: Array<{ label: string; mode: string }> = [
+			{ label: "D: この日の予定を削除", mode: "D" },
+			{ label: "M: この月の予定を削除", mode: "M" },
+			{ label: "Y: この年の予定を削除", mode: "Y" },
+			{ label: "B: この日より前全てを削除", mode: "B" },
+			{ label: "A: すべての予定を削除", mode: "A" },
+			{ label: "G: このゴーストの予定を削除", mode: "G" },
+		];
+		for (const entry of modes) {
+			const btn = document.createElement("button");
+			btn.type = "button";
+			btn.className = "menu-item";
+			btn.innerHTML = `<span class="menu-item-indicator"></span><span class="menu-item-label">${entry.label}</span>`;
+			btn.addEventListener("click", () => {
+				dispatchSubmenuAction("calendar-dmyag", { mode: entry.mode });
+			});
+			container.appendChild(btn);
+		}
+	} else if (currentSubmenuType === "cal-view") {
+		const viewItems = [
+			{
+				label: "常に手前に表示",
+				checked: Boolean(calendarState?.alwaysOnTop),
+				action: "calendar-toggle-always-top",
+			},
+			{
+				label: "常に画面中央に表示",
+				checked: Boolean(calendarState?.alwaysCenter),
+				action: "calendar-toggle-always-center",
+			},
+		];
+		for (const item of viewItems) {
+			const btn = document.createElement("button");
+			btn.type = "button";
+			btn.className = `menu-item${item.checked ? " is-current" : ""}`;
+			btn.innerHTML = `<span class="menu-item-indicator">${item.checked ? "✓" : ""}</span><span class="menu-item-label">${item.label}</span>`;
+			btn.addEventListener("click", () => {
+				dispatchSubmenuAction(item.action);
+			});
+			container.appendChild(btn);
+		}
+	} else if (currentSubmenuType === "cal-scale") {
+		const curScale = calendarState?.scale ?? 1;
+		for (const s of [0.75, 1, 1.25, 1.5, 2]) {
+			const isCurrent = curScale === s;
+			const btn = document.createElement("button");
+			btn.type = "button";
+			btn.className = `menu-item${isCurrent ? " is-current" : ""}`;
+			btn.innerHTML = `<span class="menu-item-indicator">${isCurrent ? "✓" : ""}</span><span class="menu-item-label">${Math.round(s * 100)}%</span>`;
+			btn.addEventListener("click", () => {
+				dispatchSubmenuAction("calendar-scale", { scale: s });
+			});
+			container.appendChild(btn);
+		}
+	} else if (currentSubmenuType === "cal-skin") {
+		const curSkin = calendarState?.skin ?? "default";
+		const skinList = Array.from(
+			new Set(["default", ...(calendarState?.skins ?? [])]),
+		);
+		for (const skin of skinList) {
+			const isCurrent = curSkin === skin;
+			const btn = document.createElement("button");
+			btn.type = "button";
+			btn.className = `menu-item${isCurrent ? " is-current" : ""}`;
+			btn.innerHTML = `<span class="menu-item-indicator">${isCurrent ? "✓" : ""}</span><span class="menu-item-label">${skin}</span>`;
+			btn.addEventListener("click", () => {
+				dispatchSubmenuAction("calendar-skin", { skin });
+			});
+			container.appendChild(btn);
+		}
+	} else if (currentSubmenuType === "cal-sensor") {
+		const sensors = calendarState?.sensors ?? [];
+		if (sensors.length === 0) {
+			const empty = document.createElement("div");
+			empty.className = "menu-item is-disabled";
+			empty.innerHTML = `<span class="menu-item-indicator"></span><span class="menu-item-label">(スケジュールセンサなし)</span>`;
+			container.appendChild(empty);
+		} else {
+			for (const sensor of sensors) {
+				const btn = document.createElement("button");
+				btn.type = "button";
+				btn.className = "menu-item";
+				btn.innerHTML = `<span class="menu-item-indicator"></span><span class="menu-item-label">${sensor}</span>`;
+				btn.addEventListener("click", () => {
+					dispatchSubmenuAction("calendar-sensor", { sensor });
+				});
+				container.appendChild(btn);
+			}
+		}
 	}
 }

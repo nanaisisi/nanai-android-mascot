@@ -395,3 +395,58 @@ body.inline-submenu-mode .menu-container {
 	cursor: default;
 	border-color: var(--balloon-border-color, #cccccc);
 }
+
+/* カレンダー専用メニュー (Scope -1 / ベースウェアデザイン) */
+.calendar-only {
+	display: none;
+}
+
+body.calendar-mode .menu-container > :not(.calendar-only) {
+	display: none;
+}
+
+body.calendar-mode .menu-container > .calendar-only {
+	display: flex;
+}
+
+body.calendar-mode .menu-container > hr.calendar-only {
+	display: block;
+}
+
+body.calendar-mode .menu-sidebar:not(.has-custom-override) {
+	display: flex;
+	width: 24px;
+	min-width: 24px;
+	background-color: #1e293b;
+	background-image:
+		url("../assets/menu_sidebar.svg"),
+		linear-gradient(180deg, #1e293b 0%, #334155 100%);
+	background-repeat: no-repeat;
+	background-position: left bottom;
+	background-size: cover;
+}
+
+body.calendar-mode .menu-sidebar-content:not(.has-custom-override) {
+	display: flex;
+}
+
+body.calendar-mode .menu-container {
+	background-color: #ffffff;
+	background-image: none;
+	color: #111111;
+}
+
+body.calendar-mode .menu-item {
+	color: #111111;
+}
+
+body.calendar-mode .menu-item:hover,
+body.calendar-mode .menu-item:focus {
+	background-color: #0078d7;
+	background-image: none;
+	color: #ffffff;
+}
+
+body.calendar-mode .menu-separator {
+	background-color: #b0c4de;
+}

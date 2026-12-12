@@ -14,6 +14,15 @@ import type { MenuDispatcher } from "./menu-dispatcher.js";
 import type { MenuSubmenuRenderer } from "./menu-submenu-renderer.js";
 import type { HeadlineMenuItem, PluginMenuItem } from "./submenu-renderer.js";
 
+export interface CalendarMenuState {
+	alwaysOnTop: boolean;
+	alwaysCenter: boolean;
+	scale: number;
+	skin: string;
+	skins: string[];
+	sensors: string[];
+}
+
 export interface SubmenuSyncStatePatch {
 	ghosts?: MenuGhostInput[];
 	currentGhostName?: string | null;
@@ -28,6 +37,7 @@ export interface SubmenuSyncStatePatch {
 	headlines?: HeadlineMenuItem[];
 	shellScale?: number;
 	balloonScale?: number;
+	calendar?: CalendarMenuState;
 }
 
 interface TauriSyncEvent<T> {
@@ -92,14 +102,26 @@ export function setupContextMenuSync(
 			if (!Number.isNaN(scope)) {
 				dispatcher.setScope(scope);
 				onScopeSync?.();
+				if (scope < 0) {
+					return;
+				}
 				renderer.renderDressupSubmenu(null, scope);
 				onDataSync?.({ dressupScope: scope });
 				dispatcher.dispatchAction("request-sync");
 			}
 		});
+		listen("sync-calendar-menu", (rawEvent) => {
+			const event = rawEvent as TauriSyncEvent<CalendarMenuState | null>;
+			if (event.payload) {
+				onDataSync?.({ calendar: event.payload });
+			}
+		});
 		listen("sync-ghosts", (rawEvent) => {
 			const event = rawEvent as TauriSyncEvent<SyncGhostsPayload | null>;
 			const data = event.payload;
+			if (dispatcher.currentScope < 0) {
+				return;
+			}
 			if (data && revisionGuard.accept(data.sync_revision)) {
 				const syncRev = data.sync_revision;
 				const ghostName =
@@ -176,6 +198,9 @@ export function setupContextMenuSync(
 		});
 		listen("sync-theme", (rawEvent) => {
 			const event = rawEvent as TauriSyncEvent<string | null | undefined>;
+			if (dispatcher.currentScope < 0) {
+				return;
+			}
 			renderer.applyTheme(event.payload ?? "");
 			const theme =
 				event.payload ||

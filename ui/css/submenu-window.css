@@ -138,3 +138,32 @@ body.has-sidebar .menu-sidebar {
 	width: var(--menu-sidebar-width, 28px);
 	min-width: var(--menu-sidebar-min-width, 0);
 }
+
+/* カレンダー専用サブメニュー (ベースウェアデザイン) */
+body.calendar-mode .menu-sidebar {
+	display: none;
+	width: 0;
+	min-width: 0;
+}
+
+body.calendar-mode .submenu-window-container {
+	background-color: #ffffff;
+	background-image: none;
+	color: #111111;
+	border-color: #cccccc;
+}
+
+body.calendar-mode .submenu-window-container .menu-item {
+	color: #111111;
+}
+
+body.calendar-mode .submenu-window-container .menu-item:hover,
+body.calendar-mode .submenu-window-container .menu-item:focus {
+	background-color: #0078d7;
+	background-image: none;
+	color: #ffffff;
+}
+
+body.calendar-mode .submenu-window-container .menu-separator {
+	background-color: #b0c4de;
+}

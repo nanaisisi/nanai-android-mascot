@@ -395,26 +395,7 @@ export class SakuraScriptPlayer {
 				break;
 			}
 			case "ScopeChange": {
-				this.currentScope = scope;
-				if (scope >= 1) {
-					void invoke("show_subchar_window", { scopeId: scope }).catch(
-						() => {},
-					);
-					if (
-						scope >= 2 &&
-						app?.ghostController &&
-						!app.ghostController.currentSurfaces?.has(scope)
-					) {
-						const defaultSurf =
-							app.surfaceManager?.resolveDefaultSurfaceId?.(
-								scope,
-								app.ghostController.currentGhost,
-							) ?? -1;
-						if (defaultSurf >= 0 && app.ghostController.updateSurface) {
-							void app.ghostController.updateSurface(defaultSurf, scope);
-						}
-					}
-				}
+				this.applyScopeChange(app, scope);
 				break;
 			}
 			case "Choice": {
@@ -477,6 +458,30 @@ export class SakuraScriptPlayer {
 
 		if (this.isLoopRunning && this.playerInstance) {
 			this.scheduleNextStep(nextDelayMs);
+		}
+	}
+
+	private applyScopeChange(app: CommandHandlerApp | null, scope: number): void {
+		this.currentScope = scope;
+		if (scope >= 1) {
+			void invoke("show_subchar_window", {
+				scopeId: scope,
+				scope_id: scope,
+			}).catch(() => {});
+			if (
+				scope >= 2 &&
+				app?.ghostController &&
+				!app.ghostController.currentSurfaces?.has(scope)
+			) {
+				const defaultSurf =
+					app.surfaceManager?.resolveDefaultSurfaceId?.(
+						scope,
+						app.ghostController.currentGhost,
+					) ?? -1;
+				if (defaultSurf >= 0 && app.ghostController.updateSurface) {
+					void app.ghostController.updateSurface(defaultSurf, scope);
+				}
+			}
 		}
 	}
 
@@ -1128,6 +1133,8 @@ export class SakuraScriptPlayer {
 						scope,
 					);
 				}
+			} else if (stepRes.action === "ScopeChange") {
+				this.applyScopeChange(app, scope);
 			} else if (stepRes.action === "BalloonChange") {
 				this.applyBalloonSurfaceChange(
 					app,

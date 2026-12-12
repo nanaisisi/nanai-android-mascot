@@ -227,7 +227,10 @@ export async function handleMenuActionImpl(
 				? ((payload as NamedPayload).scope ?? 0)
 				: 0;
 		if (isTauriAvailable()) {
-			void invoke("show_subchar_window", { scopeId }).catch(() => {});
+			void invoke("show_subchar_window", {
+				scopeId,
+				scope_id: scopeId,
+			}).catch(() => {});
 		}
 		return context.onGhostClick?.(undefined, undefined, undefined, scopeId);
 	}
@@ -238,7 +241,10 @@ export async function handleMenuActionImpl(
 				? ((payload as NamedPayload).scope ?? 1)
 				: 1;
 		if (isTauriAvailable()) {
-			void invoke("hide_subchar_window", { scopeId }).catch(() => {});
+			void invoke("hide_subchar_window", {
+				scopeId,
+				scope_id: scopeId,
+			}).catch(() => {});
 		}
 		return;
 	}

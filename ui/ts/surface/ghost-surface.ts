@@ -18,6 +18,7 @@ import { AppConfig } from "../core/config.js";
 import { requestBalloonContextMenu } from "../core/events/ui-bridge.js";
 import {
 	convertFileSrc,
+	emit,
 	invoke,
 	isNativeMultiWindow,
 	isOverlayWindow,
@@ -214,8 +215,18 @@ export const ghostSurfaceMethods = {
 
 			if (surfaceId === -1 || surfaceId === "-1") {
 				this.app?.surfaceManager?.stopAnimations?.(scopeId);
+				this.currentSurfaces?.delete?.(scopeId);
 				if (slot) slot.style.display = "none";
 				if (container) container.style.visibility = "hidden";
+				if (
+					isTauriAvailable() &&
+					isNativeMultiWindow() &&
+					!(isOverlayWindow() && scopeId === 0)
+				) {
+					void emit(`update-subchar-image-${scopeId}`, { src: "" }).catch(
+						() => {},
+					);
+				}
 				// ウィンドウ自体は隠さず、画像要素のみ非表示にする
 				return;
 			}
@@ -240,7 +251,10 @@ export const ghostSurfaceMethods = {
 			// ここでサイズなしのshow_subchar_windowを呼ぶことによる一瞬のデフォルトサイズ縮小・チラつきを防ぐ
 			const isExistingSurface = Boolean(this.currentSurfaces?.has(scopeId));
 			if (!isAnimationFrame && (!isExistingSurface || scopeId >= 1)) {
-				await invoke("show_subchar_window", { scopeId }).catch(() => {});
+				await invoke("show_subchar_window", {
+					scopeId,
+					scope_id: scopeId,
+				}).catch(() => {});
 			}
 		} else {
 			if (slot && slot.style.display === "none") slot.style.display = "flex";
@@ -368,17 +382,15 @@ export const ghostSurfaceMethods = {
 					}
 				}
 			}
-			if (!useMultiWindow) {
-				await notifySurfaceChangeEvents(
-					this,
-					scopeId,
-					surfaceId,
-					img,
-					isAnimationFrame,
-				);
-				if (this.currentGhost) {
-					this.currentGhost.currentSurface = surfaceId;
-				}
+			await notifySurfaceChangeEvents(
+				this,
+				scopeId,
+				surfaceId,
+				img,
+				isAnimationFrame,
+			);
+			if (this.currentGhost) {
+				this.currentGhost.currentSurface = surfaceId;
 			}
 			if (!isAnimationFrame && !isStale()) {
 				const sm = this.app?.surfaceManager as

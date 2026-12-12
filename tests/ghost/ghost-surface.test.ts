@@ -271,3 +271,52 @@ test("high-numbered surfaces on scope 0 are not rerouted to scope 2 or other cha
 	assert.ok(emittedEvents.includes("update-subchar-image-0"));
 	assert.ok(!emittedEvents.includes("update-subchar-image-2"));
 });
+
+test("surface -1 in multi-window clears currentSurfaces and emits empty image to subchar window", async () => {
+	calls.length = 0;
+	const gc = makeController();
+	await gc.updateSurface(200, 2);
+	assert.ok(gc.currentSurfaces.has(2));
+
+	calls.length = 0;
+	await gc.updateSurface(-1, 2);
+	assert.equal(gc.currentSurfaces.has(2), false);
+	const hideEmit = calls.find(
+		(c) =>
+			c.cmd === "plugin:event|emit" &&
+			(c.args as { event?: string }).event === "update-subchar-image-2",
+	);
+	assert.ok(hideEmit);
+	assert.equal(
+		(hideEmit.args as { payload?: { src?: string } }).payload?.src,
+		"",
+	);
+});
+
+test("multi-window surface update notifies OnSurfaceChange and updates currentSurface", async () => {
+	calls.length = 0;
+	const gc = makeController() as ReturnType<typeof makeController> & {
+		notifySurfaceChange?: (...args: unknown[]) => Promise<void>;
+	};
+	const notified: unknown[][] = [];
+	gc.notifySurfaceChange = async (...args: unknown[]) => {
+		notified.push(args);
+	};
+
+	await gc.updateSurface(200, 2);
+	assert.equal(gc.currentGhost.currentSurface, 200);
+	assert.equal(notified.length, 1);
+	assert.equal(notified[0][0], 2);
+});
+
+test("show_subchar_window passes both scopeId and scope_id for scope >= 2", async () => {
+	calls.length = 0;
+	const gc = makeController();
+	await gc.updateSurface(700, 4);
+
+	const showCall = calls.find((c) => c.cmd === "show_subchar_window");
+	assert.ok(showCall);
+	const args = showCall.args as { scopeId?: number; scope_id?: number };
+	assert.equal(args.scopeId, 4);
+	assert.equal(args.scope_id, 4);
+});

@@ -29,7 +29,7 @@ export async function updateGhostCharacter(
 	if (hasKero) {
 		promises.push(thisObj.updateSurface(10, 1));
 	} else if (isTauriAvailable()) {
-		invoke("hide_subchar_window", { scopeId: 1 }).catch(() => {});
+		invoke("hide_subchar_window", { scopeId: 1, scope_id: 1 }).catch(() => {});
 	}
 
 	await Promise.all(promises);

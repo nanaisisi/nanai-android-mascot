@@ -170,6 +170,11 @@ export class GhostController {
 						typeof parsedName === "string" && parsedName ? parsedName : null;
 				} catch (_e) {}
 			}
+			const profileLastGhostRaw = getProfileState("last_ghost");
+			const profileLastGhostName =
+				typeof profileLastGhostRaw === "string" && profileLastGhostRaw
+					? profileLastGhostRaw
+					: null;
 			const configLastGhost =
 				typeof AppConfig.state?.last_ghost === "string" &&
 				AppConfig.state.last_ghost
@@ -179,6 +184,7 @@ export class GhostController {
 				this.app.initialGhostName ||
 				activeGhostName ||
 				savedLastGhostName ||
+				profileLastGhostName ||
 				configLastGhost ||
 				null;
 
@@ -372,10 +378,12 @@ export class GhostController {
 				AppConfig.storageKeys.lastGhost,
 				JSON.stringify({ name: ghost.name }),
 			);
+			setProfileState("last_ghost", ghost.name);
 			if (AppConfig.state && typeof AppConfig.state === "object") {
 				(AppConfig.state as Record<string, unknown>).last_ghost = ghost.name;
 			}
 			if (isTauriAvailable()) {
+				void flushProfileToBackendNow(this.app);
 				void invoke("record_ghost_loaded", { ghostName: ghost.name }).catch(
 					() => {},
 				);

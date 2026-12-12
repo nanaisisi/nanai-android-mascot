@@ -1275,6 +1275,7 @@ body.dark-mode .script-log-row.is-selected {
 /* SSP Calendar Modifiable Window */
 body .modal:has(.calendar-window) {
 	max-width: min(95vw, 560px);
+	overflow: visible;
 }
 
 .calendar-window {
@@ -1406,17 +1407,73 @@ body .modal:has(.calendar-window) {
 }
 
 .calendar-context-menu {
-	position: fixed;
+	position: absolute;
 	z-index: 10050;
 	display: flex;
-	flex-direction: row;
-	align-items: stretch;
-	padding: 0;
+	flex-direction: column;
+	min-width: 195px;
+	padding: 0.25rem;
 	overflow: visible;
-	min-width: 210px;
-	background: transparent;
+	background: #ffffff;
+	color: #1e293b;
+	border: 1px solid rgba(0, 0, 0, 0.16);
+	border-radius: 0.4rem;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.calendar-context-list {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+
+.calendar-context-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	padding: 0.32rem 0.6rem;
 	border: none;
-	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+	border-radius: 0.25rem;
+	background: transparent;
+	color: inherit;
+	font-size: 0.82em;
+	text-align: left;
+	cursor: pointer;
+}
+
+.calendar-context-item:hover:not(:disabled) {
+	background: rgba(59, 130, 246, 0.15);
+}
+
+.calendar-context-item.is-disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.calendar-context-item.has-submenu::after {
+	content: "▸";
+	margin-left: 0.5rem;
+	font-size: 0.85em;
+}
+
+.calendar-submenu-sep {
+	border: none;
+	border-top: 1px solid rgba(0, 0, 0, 0.1);
+	margin: 0.2rem 0.25rem;
+}
+
+.calendar-submenu-group-label {
+	padding: 0.2rem 0.5rem 0.1rem;
+	font-size: 0.72em;
+	font-weight: 600;
+	color: #64748b;
+}
+
+.calendar-schedule-header-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
 }
 
 .calendar-baseware-sidebar {
@@ -1712,13 +1769,20 @@ body.dark-mode .calendar-mini-btn {
 }
 
 body.dark-mode .calendar-submenu,
-body.dark-mode .calendar-context-menu {
+body.dark-mode .calendar-context-menu,
+body.dark-mode .calendar-nested-submenu {
 	background: #1e293b;
 	border-color: #475569;
+	color: #e2e8f0;
 }
 
-body.dark-mode .calendar-submenu-item {
+body.dark-mode .calendar-submenu-item,
+body.dark-mode .calendar-context-item:not(:hover) {
 	color: #e2e8f0;
+}
+
+body.dark-mode .calendar-submenu-sep {
+	border-top-color: #334155;
 }
 
 body.is-desktop-modal-window .modal-overlay {

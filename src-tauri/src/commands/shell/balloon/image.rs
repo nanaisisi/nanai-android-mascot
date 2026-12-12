@@ -156,7 +156,7 @@ pub fn encode_image_data_url_with_corner_chromakey(path: &Path) -> Option<String
         return encode_image_data_url(path);
     }
     let raw = rgba.into_raw();
-    if raw.chunks_exact(4).any(|px| px[3] < 255) {
+    if raw.as_chunks::<4>().0.iter().any(|px| px[3] < 255) {
         return encode_image_data_url(path);
     }
 

@@ -7,12 +7,12 @@ use crate::ui_adapter::update::InstallResourceConfig;
 pub fn normalize_install_kind(raw: Option<&str>) -> String {
     raw.map(|s| {
         let first = s.split(',').next().unwrap_or(s).trim().to_lowercase();
-        first
-            .split(" with ")
-            .next()
-            .unwrap_or(&first)
-            .trim()
-            .to_string()
+        let trimmed = first.split(" with ").next().unwrap_or(&first).trim();
+        match trimmed {
+            "calendar skin" => "calendar.skin".to_string(),
+            "calendar plugin" => "calendar.plugin".to_string(),
+            other => other.to_string(),
+        }
     })
     .filter(|s| !s.is_empty())
     .unwrap_or_else(|| "ghost".to_string())
@@ -125,6 +125,8 @@ pub fn inspect_zip_archive<R: std::io::Read + std::io::Seek>(
         && kind != "headline"
         && kind != "supplement"
         && kind != "package"
+        && kind != "calendar.skin"
+        && kind != "calendar.plugin"
     {
         let label = install_type.unwrap_or_default();
         return Err(format!(
@@ -144,6 +146,8 @@ pub fn inspect_zip_archive<R: std::io::Read + std::io::Seek>(
         "shell" => "assets/shell",
         "plugin" => "assets/plugin",
         "headline" => "assets/headline",
+        "calendar.skin" => "assets/calendar/skin",
+        "calendar.plugin" => "assets/calendar/plugin",
         _ => "assets/ghost",
     };
 

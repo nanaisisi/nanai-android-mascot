@@ -21,7 +21,12 @@ import {
 import { wasmBridge } from "../wasm-bridge.js";
 import { eventMethods } from "./app-events.js";
 import { updateMethods } from "./app-update.js";
-import { initUIEnvironment, scanBalloons, scanPlugins } from "./environment.js";
+import {
+	type CalendarSkinScanItem,
+	initUIEnvironment,
+	scanBalloons,
+	scanPlugins,
+} from "./environment.js";
 import type { AppSettings } from "./types.js";
 import { checkAppUpdate } from "./updater.js";
 
@@ -151,6 +156,11 @@ export class NanaiAndroidMascotApp {
 	elements: Record<string, HTMLElement | null>;
 	availableBalloons?: unknown[];
 	availablePlugins?: unknown[];
+	calendarSkins?: string[];
+	calendarSkinPaths?: string[];
+	calendarSkinInfoMap?: Record<string, CalendarSkinScanItem>;
+	calendarPlugins?: string[];
+	calendarPluginPaths?: string[];
 	balloonUserScale?: number;
 	balloonDpiScale?: number;
 	balloonDontMove?: boolean;

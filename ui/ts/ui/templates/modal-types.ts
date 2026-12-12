@@ -16,7 +16,18 @@ export interface AppModalTarget {
 		) => Promise<unknown>;
 	} | null;
 	calendarSkins?: string[];
+	calendarSkinPaths?: string[];
+	calendarSkinInfoMap?: Record<
+		string,
+		{
+			name: string;
+			dir_name: string;
+			path: string;
+			descript?: Record<string, string>;
+		}
+	>;
 	calendarPlugins?: string[];
+	calendarPluginPaths?: string[];
 	currentBalloonTheme?: string | null;
 	availableBalloons?: Array<{ name?: string; dir_name?: string }> | null;
 	settings?: {

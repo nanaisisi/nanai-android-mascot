@@ -21,10 +21,60 @@ export async function scanBalloons(appContext: {
 	);
 }
 
-export async function scanPlugins(appContext: {
-	availablePlugins?: unknown[];
+export interface CalendarSkinScanItem {
+	name: string;
+	dir_name: string;
+	path: string;
+	descript?: Record<string, string>;
+}
+
+export interface CalendarPluginScanItem {
+	name: string;
+	dir_name: string;
+	path: string;
+}
+
+export async function scanCalendarAssets(appContext: {
+	calendarSkins?: string[];
+	calendarSkinPaths?: string[];
+	calendarSkinInfoMap?: Record<string, CalendarSkinScanItem>;
+	calendarPlugins?: string[];
+	calendarPluginPaths?: string[];
 }): Promise<void> {
 	if (!isTauriAvailable()) return;
+	try {
+		const [skins, plugins] = await Promise.all([
+			invoke<CalendarSkinScanItem[]>("scan_calendar_skins").catch(() => []),
+			invoke<CalendarPluginScanItem[]>("scan_calendar_plugins").catch(() => []),
+		]);
+		if (Array.isArray(skins)) {
+			appContext.calendarSkins = skins.map((s) => s.name);
+			appContext.calendarSkinPaths = skins.map((s) => s.path);
+			const infoMap: Record<string, CalendarSkinScanItem> = {};
+			for (const s of skins) {
+				infoMap[s.name] = s;
+			}
+			appContext.calendarSkinInfoMap = infoMap;
+		}
+		if (Array.isArray(plugins)) {
+			appContext.calendarPlugins = plugins.map((p) => p.name);
+			appContext.calendarPluginPaths = plugins.map((p) => p.path);
+		}
+	} catch (e) {
+		console.warn("カレンダースキン/センサスキャン失敗:", e);
+	}
+}
+
+export async function scanPlugins(appContext: {
+	availablePlugins?: unknown[];
+	calendarSkins?: string[];
+	calendarSkinPaths?: string[];
+	calendarSkinInfoMap?: Record<string, CalendarSkinScanItem>;
+	calendarPlugins?: string[];
+	calendarPluginPaths?: string[];
+}): Promise<void> {
+	if (!isTauriAvailable()) return;
+	await scanCalendarAssets(appContext);
 	try {
 		const plugins = await invoke<string[]>("scan_plugins");
 		if (Array.isArray(plugins) && plugins.length > 0) {

@@ -1290,6 +1290,14 @@ body .modal:has(.calendar-window) #modal-content {
 	gap: 0.5rem;
 	font-size: calc(0.875rem * var(--calendar-scale));
 	overflow: visible;
+	background-color: var(--cal-skin-bg, transparent);
+	background-image: var(--cal-skin-bg-image, none);
+	background-size: cover;
+	background-position: center;
+	color: var(--cal-skin-color, inherit);
+	font-family: var(--cal-skin-font, inherit);
+	border: var(--cal-skin-border, none);
+	border-radius: 0.4rem;
 }
 
 .calendar-titlebar {
@@ -1349,49 +1357,6 @@ body .modal:has(.calendar-window) #modal-content {
 	background: rgba(0, 0, 0, 0.1);
 }
 
-.calendar-menubar {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.25rem;
-	padding-bottom: 0.25rem;
-	border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-}
-
-.calendar-menu-dropdown {
-	position: relative;
-}
-
-.calendar-menu-btn {
-	font-size: 0.8em;
-	padding: 0.25rem 0.45rem;
-	border-radius: 0.25rem;
-	border: 1px solid rgba(0, 0, 0, 0.12);
-	background: rgba(255, 255, 255, 0.75);
-	cursor: pointer;
-	color: inherit;
-}
-
-.calendar-menu-btn:hover {
-	background: rgba(59, 130, 246, 0.14);
-}
-
-.calendar-submenu,
-.calendar-context-menu {
-	position: absolute;
-	top: 100%;
-	left: 0;
-	z-index: 50;
-	min-width: 190px;
-	display: flex;
-	flex-direction: column;
-	background: #ffffff;
-	border: 1px solid rgba(0, 0, 0, 0.16);
-	border-radius: 0.35rem;
-	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-	padding: 0.25rem;
-}
-
-.calendar-submenu[hidden],
 .calendar-context-menu[hidden],
 .calendar-editor-form[hidden] {
 	display: none;
@@ -1608,11 +1573,11 @@ body .modal:has(.calendar-window) #modal-content {
 }
 
 .cal-sun {
-	color: #dc2626;
+	color: var(--cal-skin-sun-color, #dc2626);
 }
 
 .cal-sat {
-	color: #2563eb;
+	color: var(--cal-skin-sat-color, #2563eb);
 }
 
 .calendar-day {
@@ -1635,12 +1600,12 @@ body .modal:has(.calendar-window) #modal-content {
 }
 
 .calendar-day.is-today {
-	border-color: #2563eb;
+	border-color: var(--cal-skin-today-color, #2563eb);
 	font-weight: 700;
 }
 
 .calendar-day.is-selected {
-	background: rgba(37, 99, 235, 0.16);
+	background: var(--cal-skin-select-bg, rgba(37, 99, 235, 0.16));
 	border-color: #1d4ed8;
 }
 

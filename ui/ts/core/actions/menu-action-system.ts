@@ -1,17 +1,10 @@
 import { invoke, isTauriAvailable } from "../tauri-helper.js";
-import { pickAndInstallGhostArchive } from "./ghost-install-action.js";
+import {
+	type GhostInstallContext,
+	installGhostFromMenuImpl,
+} from "./ghost-install-action.js";
 
-export interface SystemMenuActionContext {
-	modalManager?: {
-		show?: (contentId: string) => unknown;
-	};
-	showBalloon?: (message: string) => unknown;
-	hideBalloon?: () => unknown;
-	ghostController?: {
-		scanGhosts?: () => Promise<unknown>;
-		selectGhost?: (name: string) => Promise<unknown>;
-	};
-}
+export type SystemMenuActionContext = GhostInstallContext;
 
 export function handleSystemMenuAction(
 	context: SystemMenuActionContext,
@@ -106,41 +99,7 @@ export function handleSystemMenuAction(
 		return true;
 	}
 	if (action === "open-file") {
-		if (isTauriAvailable()) {
-			pickAndInstallGhostArchive()
-				.then((result: unknown) => {
-					if (result) {
-						const res = result as { name?: string; install_kind?: string };
-						const itemName = res?.name || "";
-						const kind = res?.install_kind || "";
-						if (kind === "calendar.skin") {
-							context.showBalloon?.(
-								`カレンダースキン「${itemName}」を導入しました`,
-							);
-						} else if (kind === "calendar.plugin") {
-							context.showBalloon?.(
-								`スケジュールセンサ「${itemName}」を導入しました`,
-							);
-						} else if (kind === "balloon") {
-							context.showBalloon?.(`バルーン「${itemName}」を導入しました`);
-						} else if (kind === "ghost" || !kind) {
-							context.showBalloon?.(`ゴースト「${itemName}」を導入しました`);
-							context.ghostController?.scanGhosts?.();
-							if (itemName) {
-								context.ghostController?.selectGhost?.(itemName);
-							}
-						} else {
-							context.showBalloon?.(`アーカイブ「${itemName}」を導入しました`);
-						}
-						setTimeout(() => context.hideBalloon?.(), 2000);
-					}
-				})
-				.catch((e) => {
-					console.error("Failed to pick and install archive:", e);
-				});
-		} else {
-			context.modalManager?.show?.("install-modal-content");
-		}
+		void installGhostFromMenuImpl(context);
 		return true;
 	}
 	if (

@@ -377,16 +377,16 @@ test("utility submenu places developer items immediately below open-folder and h
 
 		const labels = children.map((el) => el.innerHTML);
 		const folderIdx = labels.findIndex((html) =>
-			html.includes("フォルダを選択する (S)"),
+			html.includes("フォルダを選択する (<u>S</u>)"),
 		);
 		const scriptLogIdx = labels.findIndex((html) =>
-			html.includes("スクリプトログ (L)"),
+			html.includes("スクリプトログ (<u>L</u>)"),
 		);
 		const devPaletteIdx = labels.findIndex((html) =>
-			html.includes("開発用パレット (D)"),
+			html.includes("開発用パレット (<u>D</u>)"),
 		);
 		const clearCacheIdx = labels.findIndex((html) =>
-			html.includes("ゴーストキャッシュ開放 (G)"),
+			html.includes("ゴーストキャッシュ開放 (<u>G</u>)"),
 		);
 
 		assert.ok(folderIdx >= 0);
@@ -436,16 +436,16 @@ test("utility submenu places developer items immediately below open-folder and h
 
 		const nonDevLabels = children.map((el) => el.innerHTML);
 		const nonDevFolderIdx = nonDevLabels.findIndex((html) =>
-			html.includes("フォルダを選択する (S)"),
+			html.includes("フォルダを選択する (<u>S</u>)"),
 		);
 		const nonDevClearCacheIdx = nonDevLabels.findIndex((html) =>
-			html.includes("ゴーストキャッシュ開放 (G)"),
+			html.includes("ゴーストキャッシュ開放 (<u>G</u>)"),
 		);
 		assert.equal(
 			nonDevLabels.some(
 				(html) =>
-					html.includes("スクリプトログ (L)") ||
-					html.includes("開発用パレット (D)"),
+					html.includes("スクリプトログ (<u>L</u>)") ||
+					html.includes("開発用パレット (<u>D</u>)"),
 			),
 			false,
 		);
@@ -495,7 +495,7 @@ test("renderSubmenuContent renders biff, inquire, and language submenus and disp
 			dispatchSubmenuAction,
 		});
 		assert.ok(
-			children.some((el) => el.innerHTML.includes("メールチェック (M)")),
+			children.some((el) => el.innerHTML.includes("メールチェック (<u>M</u>)")),
 		);
 		assert.ok(
 			children.some(
@@ -523,7 +523,7 @@ test("renderSubmenuContent renders biff, inquire, and language submenus and disp
 		});
 		assert.ok(
 			children.some((el) =>
-				el.innerHTML.includes("バージョン情報 / ヘルプ (A)"),
+				el.innerHTML.includes("バージョン情報 / ヘルプ (<u>A</u>)"),
 			),
 		);
 		assert.ok(

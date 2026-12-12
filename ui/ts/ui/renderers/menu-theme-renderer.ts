@@ -222,7 +222,7 @@ export const menuThemeRenderer = {
 					(mt.background_font_color || mt.font_color) ?? "",
 				);
 			} else {
-				rootStyle.removeProperty("--balloon-text-color");
+				rootStyle.setProperty("--balloon-text-color", "#111111");
 			}
 
 			if (mt.foreground_font_color)
@@ -230,7 +230,7 @@ export const menuThemeRenderer = {
 					"--balloon-highlight-text",
 					mt.foreground_font_color,
 				);
-			else rootStyle.removeProperty("--balloon-highlight-text");
+			else rootStyle.setProperty("--balloon-highlight-text", "#ffffff");
 
 			if (mt.disable_font_color)
 				rootStyle.setProperty("--balloon-disable-text", mt.disable_font_color);
@@ -374,11 +374,7 @@ export const menuThemeRenderer = {
 						}
 					}
 				} else {
-					if (mt.background_color) {
-						rootStyle.setProperty("--menu-bg-image", "none");
-					} else {
-						rootStyle.removeProperty("--menu-bg-image");
-					}
+					rootStyle.setProperty("--menu-bg-image", "none");
 					rootStyle.removeProperty("--menu-bg-position");
 					rootStyle.removeProperty("--menu-bg-repeat");
 				}
@@ -387,11 +383,7 @@ export const menuThemeRenderer = {
 					rootStyle.setProperty("--menu-fg-image", `url("${fgUrl}")`);
 					applyAlignment(mt.foreground_alignment, "menu-fg");
 				} else {
-					if (mt.foreground_color) {
-						rootStyle.setProperty("--menu-fg-image", "none");
-					} else {
-						rootStyle.removeProperty("--menu-fg-image");
-					}
+					rootStyle.setProperty("--menu-fg-image", "none");
 					rootStyle.removeProperty("--menu-fg-position");
 					rootStyle.removeProperty("--menu-fg-repeat");
 				}

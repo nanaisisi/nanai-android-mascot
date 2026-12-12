@@ -435,6 +435,27 @@ export function handleBalloonWindowKeydown(e: KeyboardEvent): boolean {
 		}
 		return true;
 	}
+	if (
+		!e?.ctrlKey &&
+		!e?.shiftKey &&
+		!e?.altKey &&
+		!e?.metaKey &&
+		!e?.repeat &&
+		key === "escape"
+	) {
+		const target = e?.target as HTMLElement | null | undefined;
+		const tag = target?.tagName;
+		if (
+			tag === "INPUT" ||
+			tag === "TEXTAREA" ||
+			tag === "SELECT" ||
+			target?.isContentEditable
+		) {
+			return false;
+		}
+		void emit("balloon-close-requested", { scopeId, reason: "escape" });
+		return true;
+	}
 	return false;
 }
 
@@ -972,23 +993,6 @@ export function initBalloonWindow() {
 		const active = Boolean(ev.payload?.active ?? ev.payload?.visible);
 		setBalloonMarkerVisible(balloonBox, "online-marker", active);
 	});
-
-	if (typeof document !== "undefined") {
-		document.addEventListener?.("keydown", (e: KeyboardEvent) => {
-			if (e.key !== "Escape") return;
-			const target = e.target as HTMLElement | null | undefined;
-			const tag = target?.tagName;
-			if (
-				tag === "INPUT" ||
-				tag === "TEXTAREA" ||
-				tag === "SELECT" ||
-				target?.isContentEditable
-			) {
-				return;
-			}
-			void emit("balloon-close-requested", { scopeId, reason: "escape" });
-		});
-	}
 
 	void emit("balloon-ready", { scopeId });
 }

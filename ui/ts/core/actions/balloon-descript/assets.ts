@@ -636,10 +636,24 @@ export function applyAssetProperties(
 	// [sstpmarker.x,座標], [sstpmarker.y,座標]:
 	const smX = parseInt(props["sstpmarker.x"], 10);
 	const smY = parseInt(props["sstpmarker.y"], 10);
-	if (!Number.isNaN(smX))
-		root.style.setProperty("--balloon-sstpmarker-x", `${smX}px`);
-	if (!Number.isNaN(smY))
-		root.style.setProperty("--balloon-sstpmarker-y", `${smY}px`);
+	if (!Number.isNaN(smX)) {
+		if (smX < 0) {
+			root.style.setProperty("--balloon-sstpmarker-x", "auto");
+			root.style.setProperty("--balloon-sstpmarker-xr", `${Math.abs(smX)}px`);
+		} else {
+			root.style.setProperty("--balloon-sstpmarker-x", `${smX}px`);
+			root.style.setProperty("--balloon-sstpmarker-xr", "auto");
+		}
+	}
+	if (!Number.isNaN(smY)) {
+		if (smY < 0) {
+			root.style.setProperty("--balloon-sstpmarker-y", "auto");
+			root.style.setProperty("--balloon-sstpmarker-yb", `${Math.abs(smY)}px`);
+		} else {
+			root.style.setProperty("--balloon-sstpmarker-y", `${smY}px`);
+			root.style.setProperty("--balloon-sstpmarker-yb", "auto");
+		}
+	}
 
 	// [vertical,0/1]: props["vertical"]
 	const isVertical =

@@ -4,12 +4,12 @@
  */
 
 import {
-	availableMonitors,
-	currentMonitor,
-	getAllWindows,
-	getCurrentWindow,
-	PhysicalPosition,
-	primaryMonitor,
+	PhysicalPosition as TauriPhysicalPosition,
+	availableMonitors as tauriAvailableMonitors,
+	currentMonitor as tauriCurrentMonitor,
+	getAllWindows as tauriGetAllWindows,
+	getCurrentWindow as tauriGetCurrentWindow,
+	primaryMonitor as tauriPrimaryMonitor,
 } from "@tauri-apps/api/window";
 import {
 	invoke,
@@ -24,6 +24,31 @@ import {
 	getScopeAlignmentState,
 } from "./alignment.js";
 import { type MonitorLike, pickMonitorWorkArea } from "./snap.js";
+
+function getTauriWindowApi() {
+	const g = (
+		globalThis as {
+			__TAURI__?: {
+				window?: {
+					availableMonitors?: typeof tauriAvailableMonitors;
+					currentMonitor?: typeof tauriCurrentMonitor;
+					getAllWindows?: typeof tauriGetAllWindows;
+					getCurrentWindow?: typeof tauriGetCurrentWindow;
+					PhysicalPosition?: typeof TauriPhysicalPosition;
+					primaryMonitor?: typeof tauriPrimaryMonitor;
+				};
+			};
+		}
+	).__TAURI__?.window;
+	return {
+		availableMonitors: g?.availableMonitors ?? tauriAvailableMonitors,
+		currentMonitor: g?.currentMonitor ?? tauriCurrentMonitor,
+		getAllWindows: g?.getAllWindows ?? tauriGetAllWindows,
+		getCurrentWindow: g?.getCurrentWindow ?? tauriGetCurrentWindow,
+		PhysicalPosition: g?.PhysicalPosition ?? TauriPhysicalPosition,
+		primaryMonitor: g?.primaryMonitor ?? tauriPrimaryMonitor,
+	};
+}
 
 export function resolveAndroidFallbackWorkArea() {
 	const vv =
@@ -120,13 +145,16 @@ export async function applyAlignmentStatePosition(
 		}
 		if (state.mode === "osuwari") return;
 
+		const winApi = getTauriWindowApi();
 		const [availRes, allWindowsRes] = await Promise.all([
-			availableMonitors().catch(() => null),
-			scopeId > 0 ? getAllWindows().catch(() => null) : Promise.resolve(null),
+			winApi.availableMonitors?.().catch(() => null) ?? Promise.resolve(null),
+			scopeId > 0
+				? (winApi.getAllWindows?.().catch(() => null) ?? Promise.resolve(null))
+				: Promise.resolve(null),
 		]);
 		const targetWin =
 			scopeId === 0
-				? getCurrentWindow()
+				? winApi.getCurrentWindow()
 				: Array.isArray(allWindowsRes)
 					? (allWindowsRes.find(
 							(w) => w.label === `subchar_window_${scopeId}`,
@@ -138,7 +166,8 @@ export async function applyAlignmentStatePosition(
 			? availRes.filter((m): m is NonNullable<typeof m> => Boolean(m))
 			: [];
 		if (monitors.length === 0) {
-			const mon = (await currentMonitor()) ?? (await primaryMonitor());
+			const mon =
+				(await winApi.currentMonitor?.()) ?? (await winApi.primaryMonitor?.());
 			if (mon) monitors.push(mon);
 		}
 		const [size, pos] = await Promise.all([
@@ -189,7 +218,9 @@ export async function applyAlignmentStatePosition(
 			surfacePoints,
 		});
 		if (nextPos.x !== pos.x || nextPos.y !== pos.y) {
-			await targetWin.setPosition(new PhysicalPosition(nextPos.x, nextPos.y));
+			await targetWin.setPosition(
+				new winApi.PhysicalPosition(nextPos.x, nextPos.y),
+			);
 			void invoke("sync_character_balloon", { scopeId }).catch(() => {});
 		}
 	} catch (e) {

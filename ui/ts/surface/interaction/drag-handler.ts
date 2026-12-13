@@ -28,6 +28,10 @@ import {
 	handleGhostPointerUp,
 	normalizePointerDevice,
 } from "./drag/drag-pointer-up.js";
+import {
+	detectCircularGestureDirection,
+	detectGestureDirection,
+} from "./drag/gesture-geometry.js";
 import { createLongPressController } from "./drag/long-press.js";
 import { createStrokeTracker } from "./drag/stroke.js";
 import {
@@ -186,17 +190,6 @@ type PointerEventEx = Event & {
 
 type ExtendedButtonName = "middle" | "xbutton1" | "xbutton2";
 
-const GESTURE_DIRECTIONS = [
-	"right",
-	"right_down",
-	"down",
-	"left_down",
-	"left",
-	"left_up",
-	"up",
-	"right_up",
-] as const;
-
 function getExtendedButtonName(
 	button: number | undefined,
 ): ExtendedButtonName | null {
@@ -210,13 +203,6 @@ function getExtendedButtonName(
 		default:
 			return null;
 	}
-}
-
-function detectGestureDirection(dx: number, dy: number): string {
-	const angle = Math.atan2(dy, dx) * (180 / Math.PI);
-	const normalized = (((angle + 22.5) % 360) + 360) % 360;
-	const sector = Math.floor(normalized / 45) % GESTURE_DIRECTIONS.length;
-	return GESTURE_DIRECTIONS[sector] ?? "right";
 }
 
 function computeGestureAngle(
@@ -297,6 +283,7 @@ export function setupGhostDragging(
 		startY: 0,
 		hasMoved: false,
 		device: "mouse",
+		points: [] as Array<{ x: number; y: number }>,
 	};
 
 	const nativeDrag = createNativeDragSession();
@@ -383,6 +370,7 @@ export function setupGhostDragging(
 			rightDragState.startY = clientY;
 			rightDragState.hasMoved = false;
 			rightDragState.device = device;
+			rightDragState.points = [{ x: clientX, y: clientY }];
 			onGhostMouseDown?.(
 				clientX,
 				clientY,
@@ -489,16 +477,18 @@ export function setupGhostDragging(
 			}
 		}
 
-		if (rightDragState.active && !rightDragState.hasMoved) {
+		if (rightDragState.active) {
 			const rX = Number(
 				e.clientX ?? e.touches?.[0]?.clientX ?? rightDragState.startX,
 			);
 			const rY = Number(
 				e.clientY ?? e.touches?.[0]?.clientY ?? rightDragState.startY,
 			);
+			rightDragState.points.push({ x: rX, y: rY });
 			if (
+				!rightDragState.hasMoved &&
 				Math.hypot(rX - rightDragState.startX, rY - rightDragState.startY) >
-				DRAG_MIN_MOVE
+					DRAG_MIN_MOVE
 			) {
 				rightDragState.hasMoved = true;
 				onGhostDragStart?.(
@@ -755,12 +745,14 @@ export function setupGhostDragging(
 			const startX = rightDragState.startX;
 			const startY = rightDragState.startY;
 			const wasMoved = rightDragState.hasMoved;
+			const gesturePoints = rightDragState.points;
 			const device =
 				e.changedTouches || e.touches || e.pointerType
 					? normalizePointerDevice(e)
 					: rightDragState.device;
 			rightDragState.active = false;
 			rightDragState.hasMoved = false;
+			rightDragState.points = [];
 			const endX = Number(e.clientX ?? startX);
 			const endY = Number(e.clientY ?? startY);
 			const dx = endX - startX;
@@ -773,11 +765,14 @@ export function setupGhostDragging(
 				onGhostDragEnd?.(endX, endY, rect, 1, device);
 			}
 
-			if (Math.hypot(dx, dy) > 20) {
+			const circularDir = detectCircularGestureDirection(gesturePoints);
+			if (circularDir || Math.hypot(dx, dy) > 20) {
 				suppressContextMenuUntil = Date.now() + 150;
 				rightClickTracker.reset();
-				const direction = detectGestureDirection(dx, dy);
-				const angle = computeGestureAngle(startX, startY, endX, endY);
+				const direction = circularDir ?? detectGestureDirection(dx, dy);
+				const angle = circularDir
+					? 0
+					: computeGestureAngle(startX, startY, endX, endY);
 				onGhostGesture?.(
 					startX,
 					startY,

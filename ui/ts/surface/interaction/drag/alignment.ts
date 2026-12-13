@@ -798,19 +798,21 @@ export function ensureAlignmentStateSyncListener(scopeId?: number): void {
 	if (!isTauriAvailable()) return;
 	if (!alignmentSyncListening) {
 		alignmentSyncListening = true;
-		void listen("alignment-state-changed", (event: unknown) => {
-			const payload = (
-				event as {
-					payload?: { scopeId?: number; state?: AlignmentState | null };
+		void Promise.resolve(
+			listen("alignment-state-changed", (event: unknown) => {
+				const payload = (
+					event as {
+						payload?: { scopeId?: number; state?: AlignmentState | null };
+					}
+				)?.payload;
+				if (!payload || typeof payload.scopeId !== "number") return;
+				if (!payload.state) {
+					scopeAlignmentStates.delete(payload.scopeId);
+				} else {
+					scopeAlignmentStates.set(payload.scopeId, payload.state);
 				}
-			)?.payload;
-			if (!payload || typeof payload.scopeId !== "number") return;
-			if (!payload.state) {
-				scopeAlignmentStates.delete(payload.scopeId);
-			} else {
-				scopeAlignmentStates.set(payload.scopeId, payload.state);
-			}
-		});
+			}),
+		).catch(() => {});
 	}
 	if (typeof scopeId === "number" && !scopeAlignmentStates.has(scopeId)) {
 		void emit("request-alignment-state", { scopeId }).catch(() => {});

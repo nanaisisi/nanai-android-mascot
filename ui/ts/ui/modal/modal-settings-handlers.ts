@@ -1010,6 +1010,9 @@ export class ModalSettingsHandlers {
 		const importZipBtn = document.getElementById("import-profile-zip-btn");
 		const importSspBtn = document.getElementById("import-ssp-settings-btn");
 		const exportSspBtn = document.getElementById("export-ssp-settings-btn");
+		const exportSsgBtn = document.getElementById("export-ghost-ssg-btn");
+		const importSsgBtn = document.getElementById("import-ghost-ssg-btn");
+		const syncSsgBtn = document.getElementById("sync-ghost-ssg-btn");
 		const statusEl = document.getElementById("profile-slot-status");
 
 		if (!selectEl) return;
@@ -1205,6 +1208,117 @@ export class ModalSettingsHandlers {
 				);
 			} catch (e) {
 				setStatus(`SSP 書き出し失敗: ${String(e)}`);
+			}
+		});
+
+		const resolveTargetGhostDir = async (): Promise<string | null> => {
+			const appAny = this.app as {
+				currentGhostPath?: string;
+				ghostController?: { currentGhostPath?: string };
+			} | null;
+			const active =
+				appAny?.currentGhostPath?.trim() ||
+				appAny?.ghostController?.currentGhostPath?.trim();
+			if (active) return active;
+			const { open } = await import("@tauri-apps/plugin-dialog");
+			const picked = await open({
+				directory: true,
+				multiple: false,
+				title: "対象ゴーストのフォルダを選択",
+			});
+			return typeof picked === "string" ? picked : null;
+		};
+
+		exportSsgBtn?.addEventListener("click", async () => {
+			if (!isTauriAvailable()) return;
+			try {
+				const ghostDir = await resolveTargetGhostDir();
+				if (!ghostDir) return;
+				const { save } = await import("@tauri-apps/plugin-dialog");
+				const ghostName =
+					ghostDir.split(/[\\/]/).filter(Boolean).pop() || "ghost";
+				const outputPath = await save({
+					defaultPath: `${ghostName}.ssg`,
+					filters: [{ name: "SSP Save Share", extensions: ["ssg"] }],
+				});
+				if (!outputPath) return;
+				const res = await invoke<{
+					output_path: string;
+					exported_files: string[];
+					total_bytes: number;
+				}>("export_ghost_ssg", { ghostDir, outputPath });
+				setStatus(
+					`.ssg 書き出し完了 (${res.exported_files.length} ファイル, ${res.total_bytes} bytes): ${res.output_path}`,
+				);
+			} catch (e) {
+				setStatus(`.ssg 書き出し失敗: ${String(e)}`);
+			}
+		});
+
+		importSsgBtn?.addEventListener("click", async () => {
+			if (!isTauriAvailable()) return;
+			try {
+				const ghostDir = await resolveTargetGhostDir();
+				if (!ghostDir) return;
+				const { open } = await import("@tauri-apps/plugin-dialog");
+				const ssgPath = await open({
+					multiple: false,
+					filters: [{ name: "SSP Save Share", extensions: ["ssg"] }],
+				});
+				if (typeof ssgPath !== "string") return;
+				let res = await invoke<{
+					ssg_path: string;
+					imported_files: string[];
+					skipped: boolean;
+					reason?: string;
+				}>("import_ghost_ssg", { ghostDir, ssgPath, force: false });
+				if (res.skipped) {
+					const force = await confirmAppDialog(
+						`${res.reason ?? "ローカルが新しいためスキップされました。"}\n強制的に上書き取り込みしますか？（*.bak を作成します）`,
+					);
+					if (!force) {
+						setStatus(".ssg 取り込みをスキップしました。");
+						return;
+					}
+					res = await invoke("import_ghost_ssg", {
+						ghostDir,
+						ssgPath,
+						force: true,
+					});
+				}
+				setStatus(
+					`.ssg 取り込み完了 (${res.imported_files.length} ファイル): ${res.ssg_path}`,
+				);
+			} catch (e) {
+				setStatus(`.ssg 取り込み失敗: ${String(e)}`);
+			}
+		});
+
+		syncSsgBtn?.addEventListener("click", async () => {
+			if (!isTauriAvailable()) return;
+			try {
+				const ghostDir = await resolveTargetGhostDir();
+				if (!ghostDir) return;
+				const { open } = await import("@tauri-apps/plugin-dialog");
+				const shareDir = await open({
+					directory: true,
+					multiple: false,
+					title: "セーブ共有 (.ssg) フォルダを選択",
+				});
+				if (typeof shareDir !== "string") return;
+				const ghostId =
+					ghostDir.split(/[\\/]/).filter(Boolean).pop() || "ghost";
+				const res = await invoke<{
+					ssg_path: string;
+					action: string;
+					files: string[];
+					reason?: string;
+				}>("sync_ghost_ssg", { ghostDir, shareDir, ghostId });
+				setStatus(
+					`.ssg 同期 (${res.action}, ${res.files.length} ファイル): ${res.reason ?? res.ssg_path}`,
+				);
+			} catch (e) {
+				setStatus(`.ssg 同期失敗: ${String(e)}`);
 			}
 		});
 	}

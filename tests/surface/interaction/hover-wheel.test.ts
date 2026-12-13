@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, test, vi } from "vitest";
+import {
+	detectCircularGestureDirection,
+	mapSurfaceCursorToCss,
+} from "../../../ui/ts/surface/character/geometry.js";
 import { setupHoverAndWheel as directSetupHoverAndWheel } from "../../../ui/ts/surface/interaction/hover-wheel.js";
 import {
 	InteractionManager,
@@ -217,6 +221,19 @@ describe("hover-wheel interaction submodule", () => {
 			colListeners.mouseleave?.({ clientX: 20, clientY: 20 });
 			assert.equal(colEl.style.cursor, "");
 			colCleanup();
+
+			// resolveCursor overrides default pointer when custom cursor is returned
+			const { el: customEl, listeners: customListeners } = createMockElement();
+			const customCleanup = setupHoverAndWheel(customEl, {
+				resolveCollisionPart: (x) => (x < 50 ? "head" : undefined),
+				resolveCursor: (_x, _y, _rect, part) =>
+					part === "head" ? "grab" : undefined,
+			});
+			customListeners.mousemove?.({ clientX: 20, clientY: 20 });
+			assert.equal(customEl.style.cursor, "grab");
+			customListeners.mousemove?.({ clientX: 70, clientY: 20 });
+			assert.equal(customEl.style.cursor, "");
+			customCleanup();
 		} finally {
 			globalThis.addEventListener = origAdd;
 			globalThis.removeEventListener = origRemove;
@@ -230,5 +247,35 @@ describe("hover-wheel interaction submodule", () => {
 				}
 			}
 		}
+	});
+
+	test("detectCircularGestureDirection detects circle.cw, circle.ccw, and rejects linear paths", () => {
+		const cwPoints = Array.from({ length: 16 }, (_, i) => {
+			const angle = (i / 15) * Math.PI * 2;
+			return { x: 100 + Math.cos(angle) * 40, y: 100 + Math.sin(angle) * 40 };
+		});
+		assert.equal(detectCircularGestureDirection(cwPoints), "circle.cw");
+
+		const ccwPoints = Array.from({ length: 16 }, (_, i) => {
+			const angle = -(i / 15) * Math.PI * 2;
+			return { x: 100 + Math.cos(angle) * 40, y: 100 + Math.sin(angle) * 40 };
+		});
+		assert.equal(detectCircularGestureDirection(ccwPoints), "circle.ccw");
+
+		const linearPoints = Array.from({ length: 12 }, (_, i) => ({
+			x: i * 10,
+			y: 10,
+		}));
+		assert.equal(detectCircularGestureDirection(linearPoints), null);
+	});
+
+	test("mapSurfaceCursorToCss maps system cursors and custom cursor asset files", () => {
+		assert.equal(mapSurfaceCursorToCss("system:hand"), "pointer");
+		assert.equal(mapSurfaceCursorToCss("system:wait"), "wait");
+		assert.equal(
+			mapSurfaceCursorToCss("cursor0.cur", (p) => `asset://shell/${p}`),
+			'url("asset://shell/cursor0.cur"), pointer',
+		);
+		assert.equal(mapSurfaceCursorToCss("cursor0.cur"), "pointer");
 	});
 });

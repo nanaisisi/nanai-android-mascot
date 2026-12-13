@@ -149,6 +149,9 @@ export const settingsTemplates = {
             <button type="button" id="import-profile-zip-btn" style="padding: 3px 10px; cursor: pointer;">NAM 設定 ZIP インポート</button>
             <button type="button" id="import-ssp-settings-btn" style="padding: 3px 10px; cursor: pointer;">SSP フォルダから取り込み</button>
             <button type="button" id="export-ssp-settings-btn" style="padding: 3px 10px; cursor: pointer;">SSP 形式で書き出し</button>
+            <button type="button" id="export-ghost-ssg-btn" style="padding: 3px 10px; cursor: pointer;">セーブ共有 (.ssg) 書き出し</button>
+            <button type="button" id="import-ghost-ssg-btn" style="padding: 3px 10px; cursor: pointer;">セーブ共有 (.ssg) 取り込み</button>
+            <button type="button" id="sync-ghost-ssg-btn" style="padding: 3px 10px; cursor: pointer;">セーブ共有 (.ssg) フォルダ同期</button>
           </div>
           <div id="profile-slot-status" style="min-height: 16px;"></div>
         </fieldset>

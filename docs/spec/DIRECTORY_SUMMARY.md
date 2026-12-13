@@ -144,7 +144,7 @@
 | `ukadoc-spec/spec/fmo-mutex` |         1 |           1 |         1 |         0 |    3 |  33.3% |
 | `ukadoc-spec/spec/headline` |         5 |           3 |         0 |         0 |    8 |  62.5% |
 | `ukadoc-spec/spec/plugin` |         8 |           4 |         0 |         0 |   12 |  66.7% |
-| `ukadoc-spec/spec/saori-ex` |         0 |           2 |         4 |         0 |    6 |   0.0% |
+| `ukadoc-spec/spec/saori-ex` |         2 |           0 |         4 |         0 |    6 |  33.3% |
 | `ukadoc-spec/spec/saori-ex/internal_crypto` |         0 |           2 |        15 |         0 |   17 |   0.0% |
 | `ukadoc-spec/spec/saori-ex/internal_data` |         0 |           0 |         3 |         0 |    3 |   0.0% |
 | `ukadoc-spec/spec/saori-ex/internal_file` |         0 |           2 |         5 |         0 |    7 |   0.0% |
@@ -209,4 +209,4 @@
 | `ukadoc-ssp/howto/rclick` |         0 |           0 |        22 |         0 |   22 |   0.0% |
 | `ukadoc-ssp/howto/use` |         0 |          12 |         0 |         0 |   12 |   0.0% |
 | `ukadoc-ssp/howto/verup` |         0 |           0 |         7 |         0 |    7 |   0.0% |
-| **合計** |      1125 |         880 |       551 |         1 | 2557 |  44.0% |
+| **合計** |      1127 |         878 |       551 |         1 | 2557 |  44.1% |

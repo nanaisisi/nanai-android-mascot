@@ -232,7 +232,7 @@ describe("Sakura command window handlers", () => {
 			const handler = { app: {} } as unknown as SakuraCommandHandler;
 			await setAlignmentToDesktop(handler, "bottom");
 			expect(consoleWarnSpy).toHaveBeenCalledWith(
-				"alignmenttodesktop 失敗:",
+				"alignmentondesktop 失敗:",
 				expect.any(Error),
 			);
 		});

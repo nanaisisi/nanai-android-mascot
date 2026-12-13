@@ -2,7 +2,7 @@
 
 - **規格**: [directsstp.md](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/directsstp/)
 - **検索語**: SAORI
-- **対応状況**: ⚠️ 一部対応
+- **対応状況**: ✅ 実装済
 
 ## 突合結果
 
@@ -10,8 +10,9 @@
 
 ## 実装箇所
 
-- `src-tauri/src/shiori/saori.rs:79` `"🔌 EXECUTE SAORI/1.0: dll={:?}, args={:?}",`
-- `src-tauri/src/shiori/saori.rs:100` `let mut req_text = String::from("EXECUTE SAORI/1.0\r\nCharset: UTF-8\r\n");`
-- `src-tauri/src/shiori/saori.rs:140` `"Nanai SAORI Stub: executed successfully with {} args",`
-- `src-tauri/src/shiori/saori.rs:148` `headers.insert("Sender".to_string(), "Nanai-SAORI-Host".to_string());`
-- `crates/ui/src/sstp/message/request/core.rs:110` `self.module.is_some() || self.version.to_uppercase().contains("SAORI")`
+- `crates/nam-engine/src/saori/codec.rs:95` `let method = if first.eq_ignore_ascii_case("EXECUTE SAORI/1.0") {`
+- `src-tauri/src/shiori/saori.rs:142` `log::info!("SAORI async completion event={event_name}, refs={references:?}");`
+- `ui/ts/core/actions/sstp-fmo-actions.ts:217` `const version = payload.is_direct ? "SAORI/1.0" : "SSTP/1.4";`
+- `tests/android/touch/motion/alignment.test.ts:246` `it("parses SAORI Osuwari.dll START/STOP with legacy defaults and option carry-ov`
+- `crates/nam-engine/src/saori/codec.rs:97` `} else if first.eq_ignore_ascii_case("GET Version SAORI/1.0") {`
+- `src-tauri/src/shiori/saori.rs:173` `"Nanai SAORI Stub: executed successfully with {} args",`

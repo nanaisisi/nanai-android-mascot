@@ -1034,7 +1034,7 @@ describe("character window enhanced mouse, hover, stroke, wheel, and gesture sup
 		expect(rootEl.style.cursor).toBe("pointer");
 		expect((rootEl as { title?: string }).title).toBe("頭を撫でる");
 		globalListeners.mousemove?.({ clientX: 80, clientY: 80 });
-		expect(rootEl.style.cursor).toBe("");
+		expect(rootEl.style.cursor).toBe("default");
 		expect((rootEl as { title?: string }).title).toBe("");
 
 		// Custom cursor mapping from surfaces.txt cursor metadata

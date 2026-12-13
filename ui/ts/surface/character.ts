@@ -23,6 +23,7 @@ import {
 	detectGestureDirection,
 	getImageRect,
 	isTransparentPixel,
+	mapSurfaceCursorToCss,
 	normalizeDevice,
 	openCharacterMenu,
 	type PlainRect,
@@ -67,6 +68,7 @@ export {
 	computeGestureAngle,
 	detectGestureDirection,
 	getImageRect,
+	mapSurfaceCursorToCss,
 	normalizeDevice,
 	type PlainRect,
 };
@@ -794,21 +796,6 @@ function initCharacterWindow() {
 			}
 		}
 		return "";
-	};
-
-	const mapSurfaceCursorToCss = (rawCursor: string | undefined): string => {
-		if (!rawCursor) return "pointer";
-		const lower = rawCursor.trim().toLowerCase();
-		if (lower === "system:hand" || lower === "hand") return "pointer";
-		if (lower === "system:arrow" || lower === "arrow") return "default";
-		if (lower === "system:wait" || lower === "wait") return "wait";
-		if (lower === "system:cross" || lower === "cross") return "crosshair";
-		if (lower === "system:ibeam" || lower === "ibeam") return "text";
-		if (lower === "system:no" || lower === "no") return "not-allowed";
-		if (lower === "system:sizeall" || lower === "sizeall") return "move";
-		if (lower === "system:help" || lower === "help") return "help";
-		if (lower.startsWith("system:")) return "pointer";
-		return "pointer";
 	};
 
 	const applyHoverCursor = (part: string, transparent = false) => {

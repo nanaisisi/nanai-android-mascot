@@ -88,6 +88,7 @@ export class InteractionManager {
 			onGhostMouseLeave,
 			onGhostStroke: optionGhostStroke,
 			resolveCollisionPart,
+			resolveCursor,
 			...dragOptions
 		} = options;
 		const resolvedOnGhostStroke = onGhostStroke ?? optionGhostStroke;
@@ -133,6 +134,7 @@ export class InteractionManager {
 				onGhostStroke:
 					resolvedOnGhostStroke as HoverWheelOptions["onGhostStroke"],
 				resolveCollisionPart,
+				resolveCursor,
 			},
 			isInteractingOrDragging,
 		);

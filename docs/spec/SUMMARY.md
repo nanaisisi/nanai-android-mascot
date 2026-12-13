@@ -9,13 +9,13 @@
 | ukadoc-spec/list                     |       486 |         580 |       211 |         1 | 1278 |
 | ukadoc-spec/manual                   |        69 |          17 |         0 |         0 |   86 |
 | ukadoc-spec/memo                     |         8 |           1 |         1 |         0 |   10 |
-| ukadoc-spec/spec                     |        34 |          40 |        48 |         0 |  122 |
+| ukadoc-spec/spec                     |        36 |          38 |        48 |         0 |  122 |
 | ukadoc-ssp/about                     |         3 |           0 |         2 |         0 |    5 |
 | ukadoc-ssp/config                    |        63 |          13 |        16 |         0 |   92 |
 | ukadoc-ssp/dev                       |        35 |           0 |        36 |         0 |   71 |
 | ukadoc-ssp/functions                 |        11 |           5 |       139 |         0 |  155 |
 | ukadoc-ssp/howto                     |        12 |          28 |        31 |         0 |   71 |
-| **合計** |      1125 |         880 |       551 |         1 | 2557 |
+| **合計** |      1127 |         878 |       551 |         1 | 2557 |
 
 ## 注意
 

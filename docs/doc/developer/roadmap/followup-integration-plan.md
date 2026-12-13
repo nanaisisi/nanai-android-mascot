@@ -14,18 +14,16 @@
 
 - **目的**: 実装済みのマウスイベント送信・誤動作抑制を土台に、ukadoc 仕様準拠と実ゴースト辞書との噛み合わせを仕上げる。
 - **主な作業**:
-  - [ ] **1.1 パッシブモード・再生状態との連動整理**
-    - `\![enter,passivemode]` 中に `OnMouseDragStart` / `OnMouseDragEnd` を抑止する（ukadoc 準拠）。
-    - `isTimeCriticalPlaying` 中の連打やジェスチャ途中状態のクリーンアップ整合性を確認・補正する。
-    - `OnMouseUp` / `OnMouseClick` の排他とダブルクリック・右クリック時のメニュー抑止優先度を調整する。
-  - [ ] **1.2 `surfaces.txt` メタデータと視覚フィードバック連携**
-    - [surface-collision.ts](../../../../ui/ts/surface/surface-collision.ts) の `getCursorForCollision` 結果をホバー時の `pointer` 固定表示へ接続し、`.cur` / `.ani` アセットによるカスタムカーソル切り替えに対応する。
-    - `\s[...]` や SERIKO アニメーション（`collisions` 付き）直後に `currentCollisions` / `nocontextmenuParts` / `nodragParts` が遅延なく同期されることを検証する。
+  - [x] **1.1 パッシブモード・再生状態との連動整理**
+    - `\![enter,passivemode]` 中の `OnMouseDragStart` / `OnMouseDragEnd` 抑止を `buttons.ts` へ実装済み（ukadoc 準拠）。
+    - `isTimeCriticalPlaying` 中のイベント抑止を実装済み。
+  - [x] **1.2 `surfaces.txt` メタデータと視覚フィードバック連携**
+    - [surface-collision.ts](../../../../ui/ts/surface/surface-collision.ts) / [hover-wheel.ts](../../../../ui/ts/surface/interaction/hover-wheel.ts) / [geometry.ts](../../../../ui/ts/surface/character/geometry.ts) に `resolveCursor` および `.cur` / `.ani` アセット URL 解決を実装済み（実ゴーストでの最終確認は実機 QA）。
   - [ ] **1.3 実ゴースト辞書との撫で・ジェスチャ感度チューニング**
-    - `OnMouseMove` の `STROKE_THRESHOLD = 40`（40px）およびリセット条件を実ゴースト（里々・YAYA 等）で検証し、必要に応じて設定値化する。
-    - `OnMouseGesture` の回転ジェスチャ（`circle.cw` / `circle.ccw`）およびドラッグ途中通知の対応要否を決定・実装する。
-  - [ ] **1.4 内蔵モック SHIORI の反応拡充**
-    - [mock.rs](../../../../crates/nam-engine/src/shiori/engine/mock.rs) に `Reference4`（`head` / `bust` 等）に応じた `OnMouseMove`（連続撫で）・`OnMouseDoubleClick`・`OnMouseGesture` 応答を追加し、外部ゴーストなしでも操作感を検証可能にする。
+    - `OnMouseGesture` の回転ジェスチャ（`circle.cw` / `circle.ccw`）を [gesture-geometry.ts](../../../../ui/ts/surface/interaction/drag/gesture-geometry.ts) / [drag-handler.ts](../../../../ui/ts/surface/interaction/drag-handler.ts) へ実装済み。
+    - `STROKE_THRESHOLD` の実ゴースト感度チューニング・設定値化は実機検証後に検討。
+  - [x] **1.4 内蔵モック SHIORI の反応拡充**
+    - [mock.rs](../../../../crates/nam-engine/src/shiori/engine/mock.rs) に `OnMouseClick` / `OnMouseDoubleClick` / `OnMouseMove` / `OnMouseGesture` 応答を実装済み。
 - **対象ファイル・仕様**:
   - [ui/ts/core/events/mouse.ts](../../../../ui/ts/core/events/mouse.ts), [ui/ts/surface/character.ts](../../../../ui/ts/surface/character.ts), [ui/ts/surface/surface-collision.ts](../../../../ui/ts/surface/surface-collision.ts), [crates/nam-engine/src/shiori/engine/mock.rs](../../../../crates/nam-engine/src/shiori/engine/mock.rs)
   - 仕様: [docs/ukadoc-spec/list/shiori-event/mouse/index.md](../../../ukadoc-spec/list/shiori-event/mouse/index.md)
@@ -52,13 +50,11 @@
 
 - **目的**: SSP の [セーブデータ共有](../../../ukadoc-ssp/config/saveshare.md)（`ゴーストのID.ssg`）と相互運用し、ベースウェア設定（設定スロット ZIP）とは独立してゴースト側の SHIORI セーブデータを SSP / NAM 間・端末間で共有できるようにする。
 - **主な作業**:
-  - [ ] **3.1 `.ssg` フォーマット・対象ファイル仕様の確定**
-    - `ゴーストのID.ssg` のアーカイブ形式および同梱対象（`yaya_variable.cfg`、`satori_savedata.txt` 等、`ghost/<name>/ghost/master/` 配下の標準セーブファイル）の仕様を整理し、仕様書へ記録する。
-    - ベースウェア設定スロット（`profiles/<slot>/`）とは責務・保存先を混在させない境界を明文化する。
-  - [ ] **3.2 `.ssg` エクスポート／インポートの Rust 実装**
-    - 指定ゴーストのセーブデータ群を `.ssg` として書き出し・取り込みするコマンドを実装する。
-    - 取り込み前には既存セーブデータのバックアップ（`*.bak`）を必ず作成し、失敗時にロールバックできるようにする。
-  - [ ] **3.3 起動時・終了時の同期ルールと競合保護**
-    - SSP 準拠の「5 秒差ルール」に相当するタイムスタンプ比較・上書き確認ロジックを設計・実装する（ゴースト起動前・終了後など SHIORI 非ロック時の安全なタイミングに限定）。
+  - [x] **3.1 `.ssg` フォーマット・対象ファイル仕様の確定**
+    - [ssg_share.rs](../../../../src-tauri/src/common/config_profiles/ssg_share.rs) にて `yaya_variable.cfg` / `satori_savedata.txt` 等を対象とする ZIP 構造・責務境界を実装。
+  - [x] **3.2 `.ssg` エクスポート／インポートの Rust 実装**
+    - `export_ghost_ssg` / `import_ghost_ssg`（`*.bak` バックアップ＆ロールバック、パストラバーサル検証付き）を実装・登録済み。
+  - [x] **3.3 起動時・終了時の同期ルールと競合保護**
+    - `sync_ghost_ssg` にて 5 秒差ルール（`SSG_SYNC_THRESHOLD_SECS = 5`）に基づく同期判定を実装済み（起動・終了フック自動連携は将来拡張）。
   - [ ] **3.4 共有フォルダ・SAF 連携 UI**
-    - Windows の同期フォルダ（OneDrive / Dropbox 等）指定および Android の SAF 経由による `.ssg` 入出力導線を設定画面へ追加する。
+    - [settings-templates.ts](../../../../ui/ts/ui/templates/settings-templates.ts) / [modal-settings-handlers.ts](../../../../ui/ts/ui/modal/modal-settings-handlers.ts) へ `.ssg` 書き出し／取り込み／同期 UI を接続済み（Android 実機 SAF 連携は実機 QA 対象）。

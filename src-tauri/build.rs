@@ -17,7 +17,7 @@ fn main() {
     }
 }
 
-/// Windows 64bit / ARM64 ターゲット時、x86 / x64 / arm64 SHIORI DLL 用ホスト nam-shiori-host.exe をビルドする
+/// Windows x64 / ARM64 ターゲット時、SHIORI DLL 用ホスト nam-shiori-host.exe をビルドする（arm64 は本体が aarch64 の場合のみ）
 fn build_shiori_proxy() {
     println!("cargo:rerun-if-changed=../crates/nam-shiori-host/src");
     println!("cargo:rerun-if-changed=../crates/nam-shiori-host/Cargo.toml");
@@ -30,11 +30,13 @@ fn build_shiori_proxy() {
     }
 
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
-    let proxy_targets = [
+    let mut proxy_targets = vec![
         ("x86_64-pc-windows-msvc", "64bit"),
         ("i686-pc-windows-msvc", "32bit"),
-        ("aarch64-pc-windows-msvc", "arm64"),
     ];
+    if target.starts_with("aarch64") {
+        proxy_targets.push(("aarch64-pc-windows-msvc", "arm64"));
+    }
 
     for (proxy_target, label) in proxy_targets {
         // デッドロック(ファイルロック待ち)回避のため独立した target-dir を使用

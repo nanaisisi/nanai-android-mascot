@@ -9,8 +9,8 @@
 | リリースワークフロー   | [release.yml](../../../../.github/workflows/release.yml)                   | タグ push / 手動実行での Windows・Android ビルドと GitHub Release 作成 |
 | CI ワークフロー        | [ci.yml](../../../../.github/workflows/ci.yml)                             | PR / push 時のフロントエンド・Rust・Android ビルド検証                 |
 | Tauri 共通設定         | [tauri.conf.json](../../../../src-tauri/tauri.conf.json)                   | `productName`、`version`、`bundle.targets`、共通同梱リソース定義       |
-| Tauri Windows 設定     | [tauri.windows.conf.json](../../../../src-tauri/tauri.windows.conf.json)   | Windows 固有の同梱リソース（`shiori-host32.exe`）定義                  |
-| Tauri ビルドスクリプト | [build.rs](../../../../src-tauri/build.rs)                                 | `shiori-host32.exe` のビルド、Android YAYA スタブ/ネイティブ連携       |
+| Tauri Windows 設定     | [tauri.windows.conf.json](../../../../src-tauri/tauri.windows.conf.json)   | Windows 固有の同梱リソース（`nam-shiori-host.{x86,x64}.exe`）定義    |
+| Tauri ビルドスクリプト | [build.rs](../../../../src-tauri/build.rs)                                 | `nam-shiori-host.exe` のビルド、Android YAYA スタブ/ネイティブ連携     |
 | Android Gradle 設定    | [build.gradle.kts](../../../../src-tauri/gen/android/app/build.gradle.kts) | `compileSdk` / `targetSdk`、R8/ProGuard、リリース最適化設定            |
 | npm スクリプト         | [package.json](../../../../package.json)                                   | `build`（WASM リリースビルド + Vite 本番バンドル）                     |
 
@@ -30,11 +30,11 @@
 ### 2.2 Windows (`x86_64-pc-windows-msvc`)
 
 - **ビルドコマンド**: `cargo tauri build --ci`
-- **32bit SHIORI ヘルパー**:
-  - [build.rs](../../../../src-tauri/build.rs) が `x86_64` / `aarch64` Windows ビルド時に `crates/nam-shiori-host/Cargo.toml` を `i686` / `x86_64` / `aarch64` ターゲットで `--target-dir ../target_shiori_host` へリリースビルドします。
-  - [tauri.windows.conf.json](../../../../src-tauri/tauri.windows.conf.json) が `../target_shiori_host/i686-pc-windows-msvc/release/shiori-host32.exe` を `shiori-host32.exe` としてリソース同梱します。
-- **成果物**: `bundle.targets: "all"` により NSIS インストーラー（`*-setup.exe`）および WiX インストーラー（`*.msi`）を生成し、加えて本体 `.exe`・`shiori-host32.exe`・同梱アセットをまとめたポータブル版（`*-windows-x86_64-portable.zip`）を生成して GitHub Actions Artifact (`windows-x86_64`) として収集します。
-- **32bit ヘルパー重複ビルドの解消**: `release.yml` 側の事前ビルドは行わず、`cargo tauri build --ci` 内の `build.rs` によるビルドへ一本化しています。
+- **SHIORI ヘルパー (`nam-shiori-host`)**:
+  - [build.rs](../../../../src-tauri/build.rs) が Windows ビルド時に `crates/nam-shiori-host/Cargo.toml` を `i686` / `x86_64` ターゲットで `--target-dir ../target_shiori_host` へリリースビルドします（`aarch64` ヘルパーは本体が `aarch64` ターゲットの場合のみビルド）。
+  - [tauri.windows.conf.json](../../../../src-tauri/tauri.windows.conf.json) が `nam-shiori-host.x86.exe` / `nam-shiori-host.x64.exe`（および `nam-mcp-bridge.exe`）をリソース同梱します。
+- **成果物**: `bundle.targets: "all"` により NSIS インストーラー（`*-setup.exe`）および WiX インストーラー（`*.msi`）を生成し、加えて本体 `.exe`・ヘルパー群・同梱アセットをまとめたポータブル版（`*-windows-x86_64-portable.zip`）を生成して GitHub Actions Artifact (`windows-x86_64`) として収集します。
+- **ヘルパー重複ビルドの解消**: `release.yml` 側の事前ビルドは行わず、`cargo tauri build --ci` 内の `build.rs` によるビルドへ一本化しています。
 - **コード署名**: 現状は未署名です。
 
 ### 2.3 Android (APK / AAB)

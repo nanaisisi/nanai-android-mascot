@@ -17,3 +17,4 @@
 | [release-notes-format.md](./release-notes-format.md)                             | リリースノート書式・運用仕様 (Release Notes Format & Operations)          |
 | [strict-code-verification-system.md](./strict-code-verification-system.md)       | 厳密コード検証システム規定 (Strict Code Verification Protocol)            |
 | [toml-configuration.md](./toml-configuration.md)                                 | TOML 設定ファイル仕様 (`config.initial.toml` / `config.local.toml`)       |
+| [user-data-directory.md](./user-data-directory.md)                               | 保存ディレクトリ仕様 (`UserDataRoot` / Scoop 永続化 / 任意パス移行)       |

@@ -19,7 +19,31 @@ pub struct AppUpdateProgressEvent {
     pub content_length: Option<u64>,
 }
 
-/// アプリ本体の更新を確認する（デスクトップのみ対応）
+/// Scoop 管理下のインストールかどうかを判定する
+pub fn is_scoop_managed_install() -> bool {
+    crate::common::paths::is_scoop_managed_install()
+}
+
+#[cfg(not(target_os = "android"))]
+fn ensure_updater_pubkey_configured(app: &tauri::AppHandle) -> Result<(), String> {
+    let pubkey = app
+        .config()
+        .plugins
+        .0
+        .get("updater")
+        .and_then(|v| v.get("pubkey"))
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .unwrap_or("");
+    if pubkey.is_empty() {
+        return Err(
+            "アップデーターの署名公開鍵 (plugins.updater.pubkey) が未設定のため、アプリ内アップデートを利用できません。"
+                .to_string(),
+        );
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn check_app_update(app: tauri::AppHandle) -> Result<AppUpdateInfo, String> {
     let current_version = app.package_info().version.to_string();
@@ -27,6 +51,15 @@ pub async fn check_app_update(app: tauri::AppHandle) -> Result<AppUpdateInfo, St
     #[cfg(not(target_os = "android"))]
     {
         use tauri_plugin_updater::UpdaterExt;
+
+        if is_scoop_managed_install() {
+            return Err(
+                "Scoop 管理下のインストールです。`scoop update` の後に `scoop update nanai-android-mascot` を実行してください。"
+                    .to_string(),
+            );
+        }
+
+        ensure_updater_pubkey_configured(&app)?;
 
         let updater = app
             .updater()
@@ -72,6 +105,15 @@ pub async fn download_and_install_app_update(app: tauri::AppHandle) -> Result<bo
         use std::sync::atomic::{AtomicU64, Ordering};
         use tauri::Emitter;
         use tauri_plugin_updater::UpdaterExt;
+
+        if is_scoop_managed_install() {
+            return Err(
+                "Scoop 管理下のインストールです。`scoop update` の後に `scoop update nanai-android-mascot` を実行してください。"
+                    .to_string(),
+            );
+        }
+
+        ensure_updater_pubkey_configured(&app)?;
 
         let updater = app
             .updater()

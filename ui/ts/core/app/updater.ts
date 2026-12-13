@@ -142,7 +142,10 @@ function showUpdateAvailableDialog(
 		if (installBtn) installBtn.disabled = true;
 		if (laterBtn) laterBtn.disabled = true;
 		if (progressArea) progressArea.style.display = "block";
-		if (statusText) statusText.textContent = "ダウンロードを開始しています...";
+		if (statusText) {
+			statusText.style.color = "";
+			statusText.textContent = "ダウンロードを開始しています...";
+		}
 
 		let unlisten: (() => void) | null = null;
 		try {

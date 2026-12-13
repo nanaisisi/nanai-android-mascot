@@ -10,6 +10,34 @@ use crate::common::state::AppState;
 use crate::resolve_asset_path;
 use tauri::Manager;
 
+fn collect_ghost_candidate_dirs(
+    scan_dir: &std::path::Path,
+    depth: usize,
+    out: &mut Vec<(std::path::PathBuf, String)>,
+) {
+    let Ok(entries) = std::fs::read_dir(scan_dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if !path.is_dir() {
+            continue;
+        }
+        let dir_name = entry.file_name().to_string_lossy().to_string();
+        if dir_name.starts_with('.') {
+            continue;
+        }
+        let is_ghost_dir = path.join("ghost").is_dir()
+            || path.join("descript.txt").is_file()
+            || path.join("install.txt").is_file();
+        if is_ghost_dir {
+            out.push((path, dir_name));
+        } else if depth < 2 {
+            collect_ghost_candidate_dirs(&path, depth + 1, out);
+        }
+    }
+}
+
 #[tauri::command]
 pub async fn scan_ghost_directory(
     _state: tauri::State<'_, AppState>,
@@ -36,20 +64,10 @@ pub async fn scan_ghost_directory(
         paths_to_scan.push(ghost_path.clone());
     }
 
-    // ディレクトリ走査対象のゴーストフォルダ候補を収集
+    // ディレクトリ走査対象のゴーストフォルダ候補を収集（カテゴリ用サブフォルダも最大2階層まで再帰探索）
     let mut candidate_dirs = Vec::new();
     for scan_dir in paths_to_scan {
-        if let Ok(entries) = std::fs::read_dir(&scan_dir) {
-            for entry in entries.flatten() {
-                let path = entry.path();
-                if path.is_dir() {
-                    let dir_name = entry.file_name().to_string_lossy().to_string();
-                    if !dir_name.starts_with('.') {
-                        candidate_dirs.push((path, dir_name));
-                    }
-                }
-            }
-        }
+        collect_ghost_candidate_dirs(&scan_dir, 0, &mut candidate_dirs);
     }
 
     // 各ゴーストディレクトリの解析を tokio::task::JoinSet により非同期並列実行

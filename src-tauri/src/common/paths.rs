@@ -57,18 +57,203 @@ fn expand_app_data_roots(app_data_dir: &Path) -> Vec<PathBuf> {
 
 const DATA_ROOT_FILE: &str = "data_root.txt";
 
-/// 実行ファイルと同階層に `userData` または `.portable` が存在するか判定する
-pub fn detect_portable_root() -> Option<PathBuf> {
-    let exe_path = std::env::current_exe().ok()?;
-    let exe_dir = exe_path.parent()?;
-    if exe_dir.join("userData").is_dir() || exe_dir.join(".portable").is_file() {
-        return Some(normalize_path(exe_dir));
+fn normalize_path_for_scoop_compare(path: &Path) -> String {
+    path.to_string_lossy()
+        .replace('\\', "/")
+        .trim_end_matches('/')
+        .to_ascii_lowercase()
+}
+
+pub fn is_scoop_install_path(exe_path: &Path, scoop_roots: &[PathBuf]) -> bool {
+    let norm_exe = normalize_path_for_scoop_compare(exe_path);
+    if norm_exe.contains("/scoop/apps/") {
+        return true;
+    }
+    for root in scoop_roots {
+        let apps_prefix = format!("{}/apps/", normalize_path_for_scoop_compare(root));
+        if norm_exe.starts_with(&apps_prefix) {
+            return true;
+        }
+    }
+    if let Some(exe_dir) = exe_path.parent()
+        && exe_dir.join("install.json").is_file()
+        && exe_dir.join("manifest.json").is_file()
+    {
+        return true;
+    }
+    false
+}
+
+/// Scoop 管理下のインストールかどうかを判定する
+pub fn is_scoop_managed_install() -> bool {
+    let scoop_roots: Vec<PathBuf> = ["SCOOP", "SCOOP_GLOBAL"]
+        .into_iter()
+        .filter_map(std::env::var_os)
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+        .collect();
+    std::env::current_exe()
+        .ok()
+        .is_some_and(|p| is_scoop_install_path(&p, &scoop_roots))
+}
+
+/// 実行ファイルと同階層に `userData` または `.portable` が存在するか、Scoop 管理下の場合、ポータブル用データルート (`<exe_dir>/userData`) を返す
+pub fn detect_portable_root_in(exe_dir: &Path) -> Option<PathBuf> {
+    let user_data_dir = exe_dir.join("userData");
+    if user_data_dir.is_dir()
+        || exe_dir.join(".portable").is_file()
+        || (exe_dir.join("install.json").is_file() && exe_dir.join("manifest.json").is_file())
+    {
+        return Some(normalize_path(&user_data_dir));
     }
     None
 }
 
+/// 実行ファイルと同階層に `userData` または `.portable` が存在するか判定する
+pub fn detect_portable_root() -> Option<PathBuf> {
+    let exe_path = std::env::current_exe().ok()?;
+    let exe_dir = exe_path.parent()?;
+    if let Some(root) = detect_portable_root_in(exe_dir) {
+        return Some(root);
+    }
+    if is_scoop_managed_install() {
+        return Some(normalize_path(&exe_dir.join("userData")));
+    }
+    None
+}
+
+/// ユーザー入力パス文字列の前後空白・引用符除去、環境変数・チルダ展開、正規化を行う
+pub fn parse_user_supplied_path(raw: &str) -> Result<PathBuf, String> {
+    let mut s = raw.trim();
+    if ((s.starts_with('"') && s.ends_with('"')) || (s.starts_with('\'') && s.ends_with('\'')))
+        && s.len() >= 2
+    {
+        s = s[1..s.len() - 1].trim();
+    }
+    let s = clean_verbatim_path(s);
+    if s.is_empty() {
+        return Err("パスが空です。".to_string());
+    }
+
+    // %VAR% 形式の環境変数展開
+    let mut expanded = String::with_capacity(s.len());
+    let mut rest = s.as_str();
+    while let Some(start) = rest.find('%') {
+        expanded.push_str(&rest[..start]);
+        let after = &rest[start + 1..];
+        if let Some(end) = after.find('%') {
+            let var_name = &after[..end];
+            if !var_name.is_empty()
+                && let Some(val) = std::env::var_os(var_name)
+            {
+                expanded.push_str(&val.to_string_lossy());
+            } else {
+                expanded.push('%');
+                expanded.push_str(var_name);
+                expanded.push('%');
+            }
+            rest = &after[end + 1..];
+        } else {
+            expanded.push('%');
+            rest = after;
+            break;
+        }
+    }
+    expanded.push_str(rest);
+
+    // 先頭 `~` / `~/` / `~\` の展開
+    let expanded = if expanded == "~" || expanded.starts_with("~/") || expanded.starts_with("~\\") {
+        let home = std::env::var_os("USERPROFILE")
+            .or_else(|| std::env::var_os("HOME"))
+            .map(PathBuf::from)
+            .ok_or_else(|| "ホームディレクトリを取得できませんでした。".to_string())?;
+        if expanded.len() <= 1 {
+            home.to_string_lossy().to_string()
+        } else {
+            home.join(&expanded[2..]).to_string_lossy().to_string()
+        }
+    } else {
+        expanded
+    };
+
+    let candidate = PathBuf::from(expanded.trim());
+    if !candidate.is_absolute() {
+        return Err(format!(
+            "絶対パスを指定してください (例: D:\\NanaiData): {}",
+            candidate.display()
+        ));
+    }
+    if candidate.is_file() {
+        return Err(format!(
+            "指定されたパスはファイルです。フォルダを指定してください: {}",
+            candidate.display()
+        ));
+    }
+    Ok(normalize_path(&candidate))
+}
+
+/// 初期保存ディレクトリ（カスタム未設定時のデフォルト）を解決する
+/// ポータブル/Scoop 環境では `<exe_dir>/userData`、Windows/Linux の通常新規は `local_data_dir()/nanai-android-mascot`、macOS は `app_local_data_dir()` を優先する
+pub fn resolve_default_user_data_root(app_handle: &tauri::AppHandle) -> Result<PathBuf, String> {
+    if let Some(portable_dir) = detect_portable_root() {
+        return Ok(portable_dir);
+    }
+
+    let app_dir = app_handle
+        .path()
+        .app_data_dir()
+        .map(|p| normalize_path(&p))
+        .map_err(|e| format!("Failed to resolve app_data_dir: {e}"))?;
+
+    #[cfg(any(target_os = "windows", target_os = "linux"))]
+    let preferred_opt = app_handle
+        .path()
+        .local_data_dir()
+        .ok()
+        .map(|d| normalize_path(&d.join("nanai-android-mascot")));
+
+    #[cfg(target_os = "macos")]
+    let preferred_opt = app_handle
+        .path()
+        .app_local_data_dir()
+        .ok()
+        .map(|d| normalize_path(&d));
+
+    #[cfg(not(target_os = "android"))]
+    if let Some(preferred) = preferred_opt
+        && preferred != app_dir
+    {
+        let has_new_data = ["ghost", "balloon", "profiles", "config.local.toml"]
+            .iter()
+            .any(|entry| preferred.join(entry).exists());
+        if has_new_data {
+            return Ok(preferred);
+        }
+        let has_legacy_data = ["ghost", "balloon", "profiles", "config.local.toml"]
+            .iter()
+            .any(|entry| app_dir.join(entry).exists());
+        if !has_legacy_data {
+            return Ok(preferred);
+        }
+    }
+
+    Ok(app_dir)
+}
+
 /// カスタムデータディレクトリ設定 (`data_root.txt`) を読み込む
+/// 優先順: 実行ファイル同階層 `data_root.txt` > `app_data_dir()/data_root.txt`
 pub fn read_custom_user_data_root(app_handle: &tauri::AppHandle) -> Option<PathBuf> {
+    if let Ok(exe_path) = std::env::current_exe()
+        && let Some(exe_dir) = exe_path.parent()
+    {
+        let exe_config = exe_dir.join(DATA_ROOT_FILE);
+        if let Ok(raw) = std::fs::read_to_string(&exe_config) {
+            let trimmed = clean_verbatim_path(raw.trim());
+            if !trimmed.is_empty() {
+                return Some(normalize_path(Path::new(&trimmed)));
+            }
+        }
+    }
     let app_dir = app_handle.path().app_data_dir().ok()?;
     let config_file = app_dir.join(DATA_ROOT_FILE);
     let raw = std::fs::read_to_string(config_file).ok()?;
@@ -103,31 +288,36 @@ pub fn write_custom_user_data_root(
                 std::fs::remove_file(&config_file)
                     .map_err(|e| format!("Failed to remove data_root.txt: {e}"))?;
             }
+            if let Ok(exe_path) = std::env::current_exe()
+                && let Some(exe_dir) = exe_path.parent()
+            {
+                let exe_config = exe_dir.join(DATA_ROOT_FILE);
+                if exe_config.exists() {
+                    let _ = std::fs::remove_file(&exe_config);
+                }
+            }
         }
     }
     Ok(())
 }
 
 /// ユーザーデータルート (`UserDataRoot`) を解決する
-/// 優先順: 環境変数 `NANAI_DATA_DIR` > ポータブル判定 > `data_root.txt` > `app_data_dir()`
+/// 優先順: 環境変数 `NAM_DATA_DIR` (互換: `NANAI_DATA_DIR`) > `data_root.txt` > ポータブル判定 > `resolve_default_user_data_root()`
 pub fn resolve_user_data_root(app_handle: &tauri::AppHandle) -> Result<PathBuf, String> {
-    if let Ok(env_dir) = std::env::var("NANAI_DATA_DIR") {
-        let trimmed = clean_verbatim_path(env_dir.trim());
-        if !trimmed.is_empty() {
-            return Ok(normalize_path(Path::new(&trimmed)));
+    for var_name in ["NAM_DATA_DIR", "NANAI_DATA_DIR"] {
+        if let Ok(env_dir) = std::env::var(var_name)
+            && let Ok(parsed) = parse_user_supplied_path(&env_dir)
+        {
+            return Ok(parsed);
         }
-    }
-    if let Some(portable_dir) = detect_portable_root() {
-        return Ok(portable_dir);
     }
     if let Some(custom_dir) = read_custom_user_data_root(app_handle) {
         return Ok(custom_dir);
     }
-    app_handle
-        .path()
-        .app_data_dir()
-        .map(|p| normalize_path(&p))
-        .map_err(|e| format!("Failed to resolve app_data_dir: {e}"))
+    if let Some(portable_dir) = detect_portable_root() {
+        return Ok(portable_dir);
+    }
+    resolve_default_user_data_root(app_handle)
 }
 
 /// 探索対象となるユーザーデータルート群（カスタム／ポータブル優先＋既定フォールバック）を返す
@@ -339,6 +529,56 @@ pub fn resolve_asset_path(
     Ok(normalize_path(&fallback))
 }
 
+fn find_ghost_dir_recursive(
+    dir: &Path,
+    ghost_name: &str,
+    safe_ghost_name: &str,
+    depth: usize,
+) -> Option<PathBuf> {
+    let entries = std::fs::read_dir(dir).ok()?;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if !path.is_dir() {
+            continue;
+        }
+        let folder_name = entry.file_name().to_string_lossy().to_string();
+        if folder_name.starts_with('.') {
+            continue;
+        }
+        let is_ghost_dir = path.join("ghost").is_dir()
+            || path.join("descript.txt").is_file()
+            || path.join("install.txt").is_file();
+        if (folder_name == ghost_name || folder_name == safe_ghost_name)
+            && (is_ghost_dir || depth == 0)
+        {
+            return Some(path);
+        }
+        if is_ghost_dir {
+            let descriptors = [
+                path.join("ghost").join("master").join("descript.txt"),
+                path.join("descript.txt"),
+                path.join("install.txt"),
+            ];
+            if descriptors
+                .iter()
+                .filter_map(|p| read_descript_file(p))
+                .any(|meta| {
+                    meta.get("name").is_some_and(|name| name == ghost_name)
+                        || meta.get("directory").is_some_and(|dir| dir == ghost_name)
+                })
+            {
+                return Some(path);
+            }
+        } else if depth < 2
+            && let Some(found) =
+                find_ghost_dir_recursive(&path, ghost_name, safe_ghost_name, depth + 1)
+        {
+            return Some(found);
+        }
+    }
+    None
+}
+
 pub fn resolve_ghost_directory(
     ghost_name: &str,
     app_handle: &tauri::AppHandle,
@@ -386,33 +626,10 @@ pub fn resolve_ghost_directory(
     }
 
     for resolved_root in roots {
-        let Ok(entries) = std::fs::read_dir(&resolved_root) else {
-            continue;
-        };
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if !path.is_dir() {
-                continue;
-            }
-            let folder_name = entry.file_name().to_string_lossy().to_string();
-            if folder_name == ghost_name || folder_name == safe_ghost_name {
-                return Ok(path);
-            }
-            let descriptors = [
-                path.join("ghost").join("master").join("descript.txt"),
-                path.join("descript.txt"),
-                path.join("install.txt"),
-            ];
-            if descriptors
-                .iter()
-                .filter_map(|p| read_descript_file(p))
-                .any(|meta| {
-                    meta.get("name").is_some_and(|name| name == ghost_name)
-                        || meta.get("directory").is_some_and(|dir| dir == ghost_name)
-                })
-            {
-                return Ok(path);
-            }
+        if let Some(found) =
+            find_ghost_dir_recursive(&resolved_root, ghost_name, &safe_ghost_name, 0)
+        {
+            return Ok(found);
         }
     }
 
@@ -579,5 +796,41 @@ mod tests {
         assert!(src_dir.join("shared").join("conflict.txt").exists());
 
         let _ = std::fs::remove_dir_all(&temp_base);
+    }
+
+    #[test]
+    fn test_detect_portable_root_in_uses_userdata_subdir() {
+        let temp_base = std::env::temp_dir().join("nanai_test_portable_root");
+        let _ = std::fs::remove_dir_all(&temp_base);
+        std::fs::create_dir_all(&temp_base).unwrap();
+
+        assert_eq!(detect_portable_root_in(&temp_base), None);
+
+        std::fs::write(temp_base.join(".portable"), b"").unwrap();
+        assert_eq!(
+            detect_portable_root_in(&temp_base),
+            Some(normalize_path(&temp_base.join("userData")))
+        );
+
+        let _ = std::fs::remove_file(temp_base.join(".portable"));
+        std::fs::create_dir_all(temp_base.join("userData")).unwrap();
+        assert_eq!(
+            detect_portable_root_in(&temp_base),
+            Some(normalize_path(&temp_base.join("userData")))
+        );
+
+        let _ = std::fs::remove_dir_all(&temp_base);
+    }
+
+    #[test]
+    fn test_parse_user_supplied_path_quotes_and_relative_rejection() {
+        #[cfg(windows)]
+        {
+            let parsed = parse_user_supplied_path(r#"  "D:\NanaiData\Ghosts"  "#).unwrap();
+            assert_eq!(parsed, PathBuf::from(r"D:\NanaiData\Ghosts"));
+            assert!(parse_user_supplied_path("D:NanaiData").is_err());
+        }
+        assert!(parse_user_supplied_path("relative/path").is_err());
+        assert!(parse_user_supplied_path("   ").is_err());
     }
 }

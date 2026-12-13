@@ -13,12 +13,12 @@ enum LogLevel {
     Trace,
 }
 
-/// 開発ビルドでのみ NANAI_LOG を参照する。リリースビルドは常に Off。
+/// 開発ビルドでのみ NAM_LOG を参照する。リリースビルドは常に Off。
 fn log_level() -> LogLevel {
     if !cfg!(debug_assertions) {
         return LogLevel::Off;
     }
-    match std::env::var("NANAI_LOG").as_deref() {
+    match std::env::var("NAM_LOG").as_deref() {
         Ok("off") => LogLevel::Off,
         Ok("trace") => LogLevel::Trace,
         _ => LogLevel::Info,

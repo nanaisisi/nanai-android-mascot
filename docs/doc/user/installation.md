@@ -168,8 +168,10 @@
    - 日本語（`ja`） / English（`en`）を設定画面「国際化」タブから切り替え可能
 
 2. **データディレクトリ（`UserDataRoot`）とゴースト配置先**
-   - Windows（通常版）: `%APPDATA%\com.nanai-android-mascot.mascot` 配下（環境変数 `NANAI_DATA_DIR`、設定画面「フォルダ」タブの `data_root.txt`、または実行ファイル同階層の `.portable` / `userData/` で任意フォルダへ変更・移動可能）
+   - Windows（通常版）: 新規利用時は `%LOCALAPPDATA%\nanai-android-mascot`（既存データがある環境では `%APPDATA%\com.nanai-android-mascot.mascot`）。環境変数 `NAM_DATA_DIR` または設定画面「フォルダ」タブの `data_root.txt` で任意のパスへ変更・データ移行が可能です。
+   - Windows（Scoop 版 / ポータブル版）: `<実行ファイルフォルダ>\userData`（Scoop では `persist\nanai-android-mascot\userData` に永続化。設定画面からの任意フォルダ変更にも対応）。
    - Android: `/storage/emulated/0/Android/data/com.nanai_android_mascot.mascot/files`（SAF 経由での `.nar` 取り込みにも対応）
+   - 詳細は [保存ディレクトリ仕様 (`UserDataRoot`)](../developer/release-and-ops/user-data-directory.md) を参照してください。
 
 3. **権限の確認**
    - Android: オーバーレイ表示権限（`SYSTEM_ALERT_WINDOW`）・通知権限・ストレージアクセス権限の許可

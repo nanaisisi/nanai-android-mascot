@@ -732,6 +732,12 @@ export class ModalSettingsHandlers {
 		const resetBtn = document.getElementById(
 			"reset-data-root-btn",
 		) as HTMLButtonElement | null;
+		const openBtn = document.getElementById(
+			"open-data-root-btn",
+		) as HTMLButtonElement | null;
+		const migrateFromBtn = document.getElementById(
+			"migrate-from-folder-btn",
+		) as HTMLButtonElement | null;
 		const statusEl = document.getElementById("data-root-status");
 
 		interface DataRootInfo {
@@ -744,22 +750,20 @@ export class ModalSettingsHandlers {
 		const renderInfo = (info: DataRootInfo) => {
 			if (currentEl) currentEl.textContent = info.current_root;
 			if (modeEl) {
-				modeEl.textContent = info.is_portable
-					? "ポータブルモード"
-					: info.custom_root
-						? "カスタムフォルダ"
+				modeEl.textContent = info.custom_root
+					? info.is_portable
+						? "カスタムフォルダ (ポータブル環境)"
+						: "カスタムフォルダ"
+					: info.is_portable
+						? "ポータブルモード"
 						: "標準";
 			}
-			if (inputEl && info.custom_root) {
-				inputEl.value = info.custom_root;
+			if (inputEl) {
+				inputEl.value = info.custom_root ?? "";
 			}
-			if (info.is_portable) {
-				if (applyBtn) applyBtn.disabled = true;
-				if (resetBtn) resetBtn.disabled = true;
-				if (statusEl) {
-					statusEl.textContent =
-						"ポータブルモードでは実行ファイルと同階層のデータ領域が自動使用されます。";
-				}
+			if (statusEl && info.is_portable && !info.custom_root) {
+				statusEl.textContent =
+					"ポータブル/Scoopモードでは実行ファイルと同階層の userData が標準使用されます（任意のフォルダへ変更も可能です）。";
 			}
 		};
 
@@ -825,6 +829,52 @@ export class ModalSettingsHandlers {
 
 		resetBtn?.addEventListener("click", () => {
 			void updateDataRoot(null);
+		});
+
+		openBtn?.addEventListener("click", async () => {
+			if (!isTauriAvailable()) return;
+			try {
+				await invoke<string>("open_user_data_root");
+			} catch (e) {
+				if (statusEl) statusEl.textContent = `フォルダ起動失敗: ${String(e)}`;
+			}
+		});
+
+		migrateFromBtn?.addEventListener("click", async () => {
+			if (!isTauriAvailable()) return;
+			try {
+				const { open } = await import("@tauri-apps/plugin-dialog");
+				const selected = await open({ directory: true, multiple: false });
+				if (typeof selected !== "string" || !selected.trim()) return;
+				const confirmed = await confirmAppDialog(
+					`「${selected}」から現在の保存フォルダへゴースト・バルーン・設定データを移行しますか？`,
+					"データ移行の確認",
+				);
+				if (!confirmed) return;
+				if (statusEl) statusEl.textContent = "データを移行しています...";
+				const moved = await invoke<string[]>("migrate_user_data_from", {
+					sourcePath: selected,
+				});
+				if (moved.length === 0) {
+					if (statusEl) {
+						statusEl.textContent =
+							"選択されたフォルダに移行対象のデータが見つかりませんでした。";
+					}
+					return;
+				}
+				if (statusEl) {
+					statusEl.textContent = `移行完了 (${moved.join(", ")})。反映のためアプリを再起動してください。`;
+				}
+				const shouldRestart = await confirmAppDialog(
+					"データの移行が完了しました。変更を反映するため今すぐアプリを再起動しますか？",
+					"再起動の確認",
+				);
+				if (shouldRestart) {
+					await restartApplication();
+				}
+			} catch (e) {
+				if (statusEl) statusEl.textContent = `移行失敗: ${String(e)}`;
+			}
 		});
 
 		this.setupProfileSlotHandlers();

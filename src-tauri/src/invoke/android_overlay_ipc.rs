@@ -396,6 +396,7 @@ pub(crate) async fn dispatch_overlay_command(
                     app_handle.clone(),
                     ghost_name,
                     ghost_path,
+                    None,
                 )
                 .await,
             )

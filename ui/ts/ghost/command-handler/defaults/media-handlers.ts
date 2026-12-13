@@ -24,16 +24,17 @@ import {
 import { registerCommandHandler } from "../registry.js";
 
 export function registerMediaCommandHandlers() {
-	registerCommandHandler("update", async (handler, _args) => {
-		await handleUpdate(handler);
+	registerCommandHandler("update", async (handler, args) => {
+		await handleUpdate(handler, args);
 	});
 
-	registerCommandHandler("updatebymyself", async (handler, _args) => {
-		await handleUpdateByMyself(handler);
+	registerCommandHandler("updatebymyself", async (handler, args) => {
+		await handleUpdateByMyself(handler, args);
 	});
 
-	registerCommandHandler("updateother", async (handler, _args) => {
-		await handleUpdate(handler);
+	registerCommandHandler("updateother", async (handler, args) => {
+		const normalizedArgs = args.length > 1 ? args : ["updateother", "shell"];
+		await handleUpdate(handler, normalizedArgs);
 	});
 
 	registerCommandHandler("mail", async (handler, args) => {

@@ -1,9 +1,20 @@
 import {
 	buildUpdateArgs,
+	buildUpdateOtherArgs,
 	createUpdateProgressHandler,
 	parseErrorReason,
 } from "../actions/update-protocol.js";
 import { invoke, isTauriAvailable, listen } from "../tauri-helper.js";
+
+export type NetworkUpdateTargetType =
+	"ghost" | "shell" | "balloon" | "plugin" | "headline";
+
+export interface NetworkUpdateOptions {
+	checkOnly?: boolean;
+	targetType?: NetworkUpdateTargetType;
+	targetPath?: string;
+	updateMode?: "manual" | "auto" | "script";
+}
 
 function extractUpdateScript(res: unknown): string {
 	if (!res || typeof res !== "object") return "";
@@ -60,44 +71,78 @@ interface GhostUpdateExecutionResult {
  */
 export const updateMethods = {
 	async startNetworkUpdate(
-		targetGhostName: string | null = null,
-		options: { checkOnly?: boolean } = {},
+		targetNameArg: string | null = null,
+		options: NetworkUpdateOptions = {},
 	) {
 		const app =
 			this as unknown as import("../../../main.js").NanaiAndroidMascotApp & {
 				playSakuraScript?: (script: string) => unknown;
+				currentBalloonTheme?: string;
 			};
 		const gc = app.ghostController;
 		const checkOnly = options?.checkOnly === true;
-		const ghostName =
-			targetGhostName?.trim() || gc.currentGhost?.name?.trim() || "";
-		if (!ghostName) {
+		const targetType: NetworkUpdateTargetType = options?.targetType ?? "ghost";
+		const isOther = targetType !== "ghost";
+		const updateMode = options?.updateMode ?? "manual";
+		const ghostName = gc.currentGhost?.name?.trim() || "";
+		const ghostPath = gc.currentGhost?.path || "";
+
+		let targetName = targetNameArg?.trim() || "";
+		if (!targetName) {
+			if (targetType === "ghost") {
+				targetName = ghostName;
+			} else if (targetType === "shell") {
+				targetName =
+					(gc as { currentShell?: string } | undefined)?.currentShell?.trim() ||
+					"master";
+			} else if (targetType === "balloon") {
+				targetName = app.currentBalloonTheme?.trim() || "default";
+			}
+		}
+
+		if (!targetName) {
+			app.showBalloon?.(`⚠️ 更新対象の ${targetType} が指定されていません`);
+			return;
+		}
+		if (targetType === "shell" && !ghostName) {
 			app.showBalloon?.("⚠️ 更新対象のゴーストが読み込まれていません");
 			return;
 		}
-		const ghostPath = gc.currentGhost?.path || "";
 		let failedFile: string | null = null;
 
-		console.log(`🌐 ネットワーク更新プロセス開始: ${ghostName}`);
+		console.log(
+			`🌐 ネットワーク更新プロセス開始 (${targetType}): ${targetName}`,
+		);
 
-		const execRes = await gc.sendShioriEvent("OnUpdateProcessExec", ["manual"]);
-		const execScript = extractUpdateScript(execRes);
-		if (execScript) {
-			console.log(
-				"OnUpdateProcessExec でスクリプトが返されたため標準処理を委譲",
-			);
-			await Promise.resolve(app.playSakuraScript?.(execScript));
-			return;
+		if (!isOther) {
+			const execRes = await gc.sendShioriEvent("OnUpdateProcessExec", [
+				updateMode,
+			]);
+			const execScript = extractUpdateScript(execRes);
+			if (execScript) {
+				console.log(
+					"OnUpdateProcessExec でスクリプトが返されたため標準処理を委譲",
+				);
+				await Promise.resolve(app.playSakuraScript?.(execScript));
+				return;
+			}
 		}
 
 		let beginSpoke = false;
 		if (!checkOnly) {
-			beginSpoke = await sendUpdateShioriAndPlay(
-				app,
-				gc,
-				"OnUpdateBegin",
-				buildUpdateArgs(ghostName, ghostPath),
-			);
+			beginSpoke = isOther
+				? await sendUpdateShioriAndPlay(
+						app,
+						gc,
+						"OnUpdateOtherBegin",
+						buildUpdateOtherArgs(targetName, targetType, "", updateMode),
+					)
+				: await sendUpdateShioriAndPlay(
+						app,
+						gc,
+						"OnUpdateBegin",
+						buildUpdateArgs(targetName, ghostPath, targetType, updateMode),
+					);
 		}
 
 		if (!beginSpoke) {
@@ -109,19 +154,35 @@ export const updateMethods = {
 			await sendUpdateShioriAndPlay(
 				app,
 				gc,
-				"OnUpdateFailure",
-				buildUpdateArgs("fileio"),
+				isOther ? "OnUpdateOtherFailure" : "OnUpdateFailure",
+				isOther
+					? buildUpdateOtherArgs(targetName, targetType, "fileio", updateMode)
+					: buildUpdateArgs("fileio", "", targetType, updateMode),
 				"⚠️ ブラウザ環境のためネットワーク更新はシミュレーションのみです",
 			);
-			await app.sendUpdateResultSummary(ghostName, false, "fileio", null);
+			await app.sendUpdateResultSummary(
+				targetName,
+				false,
+				"fileio",
+				null,
+				false,
+				targetType,
+			);
 			return;
 		}
 
 		try {
-			const checkResult = (await invoke("check_ghost_update", {
-				ghostName,
-				ghostPath,
-			})) as GhostUpdateCheckResult;
+			const checkResult = isOther
+				? ((await invoke("check_other_update", {
+						targetType,
+						targetName,
+						ghostName: ghostName || null,
+						targetPath: options?.targetPath ?? null,
+					})) as GhostUpdateCheckResult)
+				: ((await invoke("check_ghost_update", {
+						ghostName: targetName,
+						ghostPath,
+					})) as GhostUpdateCheckResult);
 			console.log("🔍 更新チェック結果:", checkResult);
 
 			const fileNames = (checkResult.update_files || []).map((f) => f.path);
@@ -134,15 +195,18 @@ export const updateMethods = {
 					buildUpdateArgs(
 						checkResult.has_update ? String(checkResult.total_count) : "none",
 						fileNames.join(","),
+						targetType,
+						updateMode,
 					),
 					checkResult.message,
 				);
 				await app.sendUpdateResultSummary(
-					ghostName,
+					targetName,
 					true,
 					checkResult.has_update ? checkResult.total_count : 0,
 					null,
 					true,
+					targetType,
 				);
 				return;
 			}
@@ -152,23 +216,44 @@ export const updateMethods = {
 				await sendUpdateShioriAndPlay(
 					app,
 					gc,
-					"OnUpdateComplete",
-					buildUpdateArgs("none"),
+					isOther ? "OnUpdateOtherComplete" : "OnUpdateComplete",
+					isOther
+						? buildUpdateOtherArgs(targetName, targetType, "none", updateMode)
+						: buildUpdateArgs("none", "", targetType, updateMode),
 					checkResult.message ||
 						"✨ 最新の状態です。更新ファイルはありません。",
 				);
-				await app.sendUpdateResultSummary(ghostName, true, 0, null);
+				await app.sendUpdateResultSummary(
+					targetName,
+					true,
+					0,
+					null,
+					false,
+					targetType,
+				);
 				return;
 			}
 
 			const totalMinusOne = (checkResult.total_count - 1).toString();
 			const fileListStr = fileNames.join(",");
-			const readySpoke = await sendUpdateShioriAndPlay(
-				app,
-				gc,
-				"OnUpdateReady",
-				buildUpdateArgs(totalMinusOne, fileListStr),
-			);
+			const readySpoke = isOther
+				? await sendUpdateShioriAndPlay(
+						app,
+						gc,
+						"OnUpdateOtherReady",
+						buildUpdateOtherArgs(
+							targetName,
+							targetType,
+							totalMinusOne,
+							updateMode,
+						),
+					)
+				: await sendUpdateShioriAndPlay(
+						app,
+						gc,
+						"OnUpdateReady",
+						buildUpdateArgs(totalMinusOne, fileListStr, targetType, updateMode),
+					);
 			if (!readySpoke) {
 				app.showBalloon?.(
 					`📥 更新ファイル ${checkResult.total_count} 件をダウンロード中...`,
@@ -180,10 +265,11 @@ export const updateMethods = {
 				(fp) => {
 					failedFile = fp;
 				},
-				false,
+				isOther,
 				(script) => {
 					void app.playSakuraScript?.(script);
 				},
+				targetType,
 			);
 
 			let unlisten: (() => void) | null = null;
@@ -194,54 +280,110 @@ export const updateMethods = {
 			}
 
 			try {
-				const updateResult = (await invoke("execute_ghost_update", {
-					ghostName,
-					ghostPath,
-				})) as GhostUpdateExecutionResult;
+				let updateResult: GhostUpdateExecutionResult;
+				if (targetType === "ghost") {
+					updateResult = (await invoke("execute_ghost_update", {
+						ghostName: targetName,
+						ghostPath,
+						checkResult,
+					})) as GhostUpdateExecutionResult;
+				} else if (targetType === "shell") {
+					updateResult = (await invoke("update_shell", {
+						shellName: targetName,
+						ghostName,
+						ghostPath,
+						checkResult,
+					})) as GhostUpdateExecutionResult;
+				} else if (targetType === "balloon") {
+					updateResult = (await invoke("update_balloon", {
+						balloonName: targetName,
+						balloonPath: options?.targetPath ?? null,
+						checkResult,
+					})) as GhostUpdateExecutionResult;
+				} else if (targetType === "plugin") {
+					updateResult = (await invoke("update_plugin", {
+						pluginName: targetName,
+						pluginPath: options?.targetPath ?? null,
+						checkResult,
+					})) as GhostUpdateExecutionResult;
+				} else {
+					updateResult = (await invoke("update_headline", {
+						headlineName: targetName,
+						headlinePath: options?.targetPath ?? null,
+						checkResult,
+					})) as GhostUpdateExecutionResult;
+				}
 				console.log("🚀 更新実行結果:", updateResult);
 
 				if (updateResult.success) {
-					console.log("🔄 更新成功。ゴーストとSHIORIを再読み込みします...");
-					await gc.selectGhost?.(ghostName);
+					if (targetType === "ghost") {
+						console.log("🔄 更新成功。ゴーストとSHIORIを再読み込みします...");
+						await gc.selectGhost?.(targetName);
+					}
 
 					const updatedFilesStr = (updateResult.updated_files || []).join(",");
 					await sendUpdateShioriAndPlay(
 						app,
 						gc,
-						"OnUpdateComplete",
-						buildUpdateArgs(updateResult.reason || "changed", updatedFilesStr),
+						isOther ? "OnUpdateOtherComplete" : "OnUpdateComplete",
+						isOther
+							? buildUpdateOtherArgs(
+									targetName,
+									targetType,
+									updateResult.reason || "changed",
+									updateMode,
+								)
+							: buildUpdateArgs(
+									updateResult.reason || "changed",
+									updatedFilesStr,
+									targetType,
+									updateMode,
+								),
 					);
 					if (updateResult.updated_files?.length > 0) {
 						await sendUpdateShioriAndPlay(app, gc, "OnUpdateResultExplorer", [
 							"changed",
 							updatedFilesStr,
-							"ghost",
-							ghostName,
+							targetType,
+							targetName,
 						]);
 					}
 					await app.sendUpdateResultSummary(
-						ghostName,
+						targetName,
 						true,
 						updateResult.updated_files.length,
 						null,
+						false,
+						targetType,
 					);
 				} else {
 					const failureReason = updateResult.reason || "unknown";
 					await sendUpdateShioriAndPlay(
 						app,
 						gc,
-						"OnUpdateFailure",
-						buildUpdateArgs(
-							failureReason,
-							updateResult.updated_files?.join(",") ?? "",
-						),
+						isOther ? "OnUpdateOtherFailure" : "OnUpdateFailure",
+						isOther
+							? buildUpdateOtherArgs(
+									targetName,
+									targetType,
+									failureReason,
+									updateMode,
+								)
+							: buildUpdateArgs(
+									failureReason,
+									updateResult.updated_files?.join(",") ?? "",
+									targetType,
+									updateMode,
+								),
 						`❌ ネットワーク更新失敗: ${failureReason}`,
 					);
 					await app.sendUpdateResultSummary(
-						ghostName,
+						targetName,
 						false,
 						failureReason,
 						failedFile,
+						false,
+						targetType,
 					);
 				}
 			} finally {
@@ -262,21 +404,37 @@ export const updateMethods = {
 					app,
 					gc,
 					"OnUpdateCheckFailure",
-					buildUpdateArgs(reason),
+					buildUpdateArgs(reason, "", targetType, updateMode),
 					`❌ 更新チェック失敗: ${reason}`,
 				);
-				await app.sendUpdateResultSummary(ghostName, false, reason, null, true);
+				await app.sendUpdateResultSummary(
+					targetName,
+					false,
+					reason,
+					null,
+					true,
+					targetType,
+				);
 				return;
 			}
 
 			await sendUpdateShioriAndPlay(
 				app,
 				gc,
-				"OnUpdateFailure",
-				buildUpdateArgs(reason),
+				isOther ? "OnUpdateOtherFailure" : "OnUpdateFailure",
+				isOther
+					? buildUpdateOtherArgs(targetName, targetType, reason, updateMode)
+					: buildUpdateArgs(reason, "", targetType, updateMode),
 				`❌ 更新処理中にエラーが発生しました: ${err}`,
 			);
-			await app.sendUpdateResultSummary(ghostName, false, reason, failedFile);
+			await app.sendUpdateResultSummary(
+				targetName,
+				false,
+				reason,
+				failedFile,
+				false,
+				targetType,
+			);
 		}
 	},
 
@@ -285,11 +443,12 @@ export const updateMethods = {
 	},
 
 	async sendUpdateResultSummary(
-		ghostName: string,
+		targetName: string,
 		success: boolean,
 		detail: number | string,
 		failedFile: string | null,
 		checkOnly: boolean = false,
+		targetType: NetworkUpdateTargetType = "ghost",
 	) {
 		const app =
 			this as unknown as import("../../../main.js").NanaiAndroidMascotApp & {
@@ -297,12 +456,12 @@ export const updateMethods = {
 			};
 		const gc = app.ghostController;
 		const sep = String.fromCharCode(1); // \1 (バイト値1)
-		const parts = ["ghost", success ? "OK" : "NG", String(detail)];
+		const parts = [targetType, success ? "OK" : "NG", String(detail)];
 		if (failedFile) parts.push(failedFile);
 		const baseEvent = checkOnly ? "OnUpdateCheckResult" : "OnUpdateResult";
 
 		const handled = await sendUpdateShioriAndPlay(app, gc, `${baseEvent}Ex`, [
-			[ghostName, ...parts].join(sep),
+			[targetName, ...parts].join(sep),
 		]);
 		if (!handled) {
 			await sendUpdateShioriAndPlay(app, gc, baseEvent, [parts.join(sep)]);

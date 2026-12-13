@@ -50,6 +50,7 @@ export class NanaiAndroidMascotApp {
 		detail: number | string,
 		failedFile: string | null,
 		checkOnly?: boolean,
+		targetType?: "ghost" | "shell" | "balloon" | "plugin" | "headline",
 	) => Promise<void>;
 	declare startSecondTimer: () => void;
 	declare stopSecondTimer: () => void;
@@ -139,7 +140,12 @@ export class NanaiAndroidMascotApp {
 	declare switchToNextGhost: () => void;
 	declare startNetworkUpdate: (
 		targetGhostName?: string | null,
-		options?: { checkOnly?: boolean },
+		options?: {
+			checkOnly?: boolean;
+			targetType?: "ghost" | "shell" | "balloon" | "plugin" | "headline";
+			targetPath?: string;
+			updateMode?: "manual" | "auto" | "script";
+		},
 	) => Promise<unknown>;
 
 	isInitialized: boolean;

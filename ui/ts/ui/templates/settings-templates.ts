@@ -99,15 +99,17 @@ export const settingsTemplates = {
             <div id="data-root-current" style="padding: 4px 6px; background: #f5f5f5; border: 1px solid #ddd; word-break: break-all; margin-top: 2px;">取得中...</div>
           </div>
           <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
-            <input type="text" id="data-root-custom-input" placeholder="別ドライブ等の保存先フォルダ (例: D:NanaiData)" style="flex: 1; padding: 3px 6px;" />
+            <input type="text" id="data-root-custom-input" placeholder="任意の保存先フォルダ (例: D:NanaiData, %USERPROFILE%NanaiData)" style="flex: 1; padding: 3px 6px;" />
             <button type="button" id="browse-data-root-btn" style="padding: 3px 10px; cursor: pointer;">参照...</button>
           </div>
           <label style="display: block; margin-bottom: 8px;">
             <input type="checkbox" id="migrate-data-root-check" checked /> 切り替え時に既存のゴースト・バルーン・設定を新しいフォルダへ移動する
           </label>
-          <div style="display: flex; gap: 8px; align-items: center;">
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <button type="button" id="apply-data-root-btn" class="primary" style="padding: 3px 12px; cursor: pointer;">データフォルダを変更</button>
             <button type="button" id="reset-data-root-btn" style="padding: 3px 10px; cursor: pointer;">標準に戻す</button>
+            <button type="button" id="migrate-from-folder-btn" style="padding: 3px 10px; cursor: pointer;">別フォルダから移行...</button>
+            <button type="button" id="open-data-root-btn" style="padding: 3px 10px; cursor: pointer;">エクスプローラーで開く</button>
           </div>
           <div id="data-root-status" style="margin-top: 6px; min-height: 16px;"></div>
         </fieldset>

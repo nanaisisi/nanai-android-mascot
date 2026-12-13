@@ -131,30 +131,37 @@ pub(super) fn read_dir_homeurl(dir: &Path) -> Option<String> {
 
 pub(super) fn read_noupdate_patterns(dir: &Path) -> Vec<String> {
     let mut patterns = Vec::new();
-    let dev_opt_path = dir.join("developer_options.txt");
-    if dev_opt_path.is_file()
-        && let Ok(content) = std::fs::read_to_string(&dev_opt_path)
-    {
-        for line in content.lines() {
-            let trimmed = line.trim();
-            if trimmed.is_empty() || trimmed.starts_with("//") || trimmed.starts_with('#') {
-                continue;
-            }
-            if let Some(stripped) = trimmed.strip_prefix("noupdate=") {
-                let pat = stripped.trim().replace('\\', "/");
-                let pat = pat.strip_prefix("./").unwrap_or(&pat).to_string();
-                if !pat.is_empty() {
-                    patterns.push(pat);
+    let candidate_paths = [
+        dir.join("developer_options.txt"),
+        dir.join("ghost")
+            .join("master")
+            .join("developer_options.txt"),
+    ];
+    for dev_opt_path in candidate_paths {
+        if dev_opt_path.is_file()
+            && let Ok(content) = std::fs::read_to_string(&dev_opt_path)
+        {
+            for line in content.lines() {
+                let trimmed = line.trim();
+                if trimmed.is_empty() || trimmed.starts_with("//") || trimmed.starts_with('#') {
+                    continue;
                 }
-            } else if let Some((path_part, flags_part)) = trimmed.split_once(',') {
-                let has_noupdate = flags_part
-                    .split(',')
-                    .any(|f| f.trim().eq_ignore_ascii_case("noupdate"));
-                if has_noupdate {
-                    let pat = path_part.trim().replace('\\', "/");
+                if let Some(stripped) = trimmed.strip_prefix("noupdate=") {
+                    let pat = stripped.trim().replace('\\', "/");
                     let pat = pat.strip_prefix("./").unwrap_or(&pat).to_string();
-                    if !pat.is_empty() {
+                    if !pat.is_empty() && !patterns.contains(&pat) {
                         patterns.push(pat);
+                    }
+                } else if let Some((path_part, flags_part)) = trimmed.split_once(',') {
+                    let has_noupdate = flags_part
+                        .split(',')
+                        .any(|f| f.trim().eq_ignore_ascii_case("noupdate"));
+                    if has_noupdate {
+                        let pat = path_part.trim().replace('\\', "/");
+                        let pat = pat.strip_prefix("./").unwrap_or(&pat).to_string();
+                        if !pat.is_empty() && !patterns.contains(&pat) {
+                            patterns.push(pat);
+                        }
                     }
                 }
             }
@@ -195,6 +202,8 @@ pub struct ReportProgressParams<'a> {
     phase: &'a str,
     path: &'a str,
     detail: Option<&'a str>,
+    current: Option<usize>,
+    total: Option<usize>,
 }
 
 impl<'a> ReportProgressParams<'a> {
@@ -203,7 +212,15 @@ impl<'a> ReportProgressParams<'a> {
             phase,
             path,
             detail,
+            current: None,
+            total: None,
         }
+    }
+
+    pub fn with_counts(mut self, current: usize, total: usize) -> Self {
+        self.current = Some(current);
+        self.total = Some(total);
+        self
     }
 
     // Add getter methods
@@ -218,6 +235,14 @@ impl<'a> ReportProgressParams<'a> {
     pub fn detail(&self) -> Option<&'a str> {
         self.detail
     }
+
+    pub fn current(&self) -> Option<usize> {
+        self.current
+    }
+
+    pub fn total(&self) -> Option<usize> {
+        self.total
+    }
 }
 
 /// 1ファイルごとの更新進捗をフロントエンドへ通知
@@ -226,7 +251,9 @@ pub(super) fn report_progress(app_handle: &tauri::AppHandle, params: ReportProgr
     let payload = serde_json::json!({
         "phase": params.phase(),
         "path": params.path(),
-        "detail": params.detail()
+        "detail": params.detail(),
+        "current": params.current(),
+        "total": params.total(),
     });
     let _ = app_handle.emit("update-progress", payload);
 }

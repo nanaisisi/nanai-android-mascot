@@ -43,21 +43,22 @@ pub fn handle_pre_gui_cli(opts: &StartupOptions) -> Option<i32> {
     None
 }
 
-fn is_scoop_path(path: &std::path::Path) -> bool {
-    let lower = path.to_string_lossy().to_ascii_lowercase();
-    lower.contains("\\scoop\\apps\\") || lower.contains("/scoop/apps/")
-}
-
 fn is_scoop_managed_install() -> bool {
-    std::env::current_exe()
-        .ok()
-        .is_some_and(|p| is_scoop_path(&p))
+    crate::commands::update::app_updater::is_scoop_managed_install()
 }
 
 /// Handle `--check-update` / `--update` after Tauri `AppHandle` is initialized.
 pub fn handle_post_setup_cli_update(app_handle: tauri::AppHandle, opts: &StartupOptions) {
     attach_parent_console_if_windows();
     let do_install = opts.update;
+
+    if is_scoop_managed_install() {
+        std::println!(
+            "Scoop-managed installation detected. Run 'scoop update' followed by 'scoop update nanai-android-mascot'."
+        );
+        app_handle.exit(0);
+        return;
+    }
 
     tauri::async_runtime::spawn(async move {
         let exit_code = if do_install {

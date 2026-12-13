@@ -296,39 +296,61 @@ export function createUpdateProgressHandler(
 	onFailedFile?: (filePath: string) => void,
 	isOther: boolean = false,
 	onScript?: (script: string) => void,
+	targetType: string = isOther ? "shell" : "ghost",
 ) {
 	const eventMap = isOther
 		? OTHER_PROGRESS_PHASE_EVENTS
 		: PROGRESS_PHASE_EVENTS;
+	let scriptQueue = Promise.resolve();
 	return (event: unknown) => {
-		const payload = (event as { payload?: { phase?: string; path?: string } })
-			?.payload;
-		const { phase, path: filePath } = payload || {};
+		const payload = (
+			event as {
+				payload?: {
+					phase?: string;
+					path?: string;
+					current?: number | null;
+					total?: number | null;
+				};
+			}
+		)?.payload;
+		const { phase, path: filePath, current, total } = payload || {};
 		if (!filePath) return;
 		const evName = phase ? eventMap[phase] : undefined;
 		if (evName && gc?.sendShioriEvent) {
-			void gc
-				.sendShioriEvent(evName, buildUpdateArgs(filePath))
-				.then((res) => {
-					if (!onScript || !res || typeof res !== "object") return;
-					const obj = res as {
-						status?: number;
-						value?: unknown;
-						script?: unknown;
-					};
-					if (obj.status !== undefined && obj.status !== 200) return;
-					const raw =
-						typeof obj.value === "string"
-							? obj.value
-							: typeof obj.script === "string"
-								? obj.script
-								: "";
-					const trimmed = raw.trim();
-					if (trimmed) {
-						onScript(trimmed);
-					}
-				})
-				.catch(() => {});
+			const args: [string, string, string, string, string] = [
+				String(filePath),
+				typeof current === "number" ? String(current) : "",
+				typeof total === "number" ? String(total) : "",
+				targetType,
+				"manual",
+			];
+			const eventPromise = Promise.resolve(gc.sendShioriEvent(evName, args));
+			if (onScript) {
+				scriptQueue = scriptQueue
+					.then(() => eventPromise)
+					.then((res) => {
+						if (!res || typeof res !== "object") return;
+						const obj = res as {
+							status?: number;
+							value?: unknown;
+							script?: unknown;
+						};
+						if (obj.status !== undefined && obj.status !== 200) return;
+						const raw =
+							typeof obj.value === "string"
+								? obj.value
+								: typeof obj.script === "string"
+									? obj.script
+									: "";
+						const trimmed = raw.trim();
+						if (trimmed) {
+							onScript(trimmed);
+						}
+					})
+					.catch(() => {});
+			} else {
+				eventPromise.catch(() => {});
+			}
 		}
 		if ((phase === "md5-failed" || phase === "fileio-failed") && onFailedFile) {
 			onFailedFile(filePath);

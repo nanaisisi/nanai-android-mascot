@@ -199,16 +199,12 @@ pub struct UserDataRootInfo {
 
 fn build_user_data_root_info(app_handle: &tauri::AppHandle) -> Result<UserDataRootInfo, String> {
     use crate::common::paths::{
-        clean_verbatim_path, detect_portable_root, normalize_path, read_custom_user_data_root,
-        resolve_user_data_root,
+        clean_verbatim_path, detect_portable_root, read_custom_user_data_root,
+        resolve_default_user_data_root, resolve_user_data_root,
     };
 
     let current = resolve_user_data_root(app_handle)?;
-    let default_dir = app_handle
-        .path()
-        .app_data_dir()
-        .map(|p| normalize_path(&p))
-        .map_err(|e| format!("Failed to resolve default app_data_dir: {e}"))?;
+    let default_dir = resolve_default_user_data_root(app_handle)?;
     let custom = read_custom_user_data_root(app_handle);
 
     Ok(UserDataRootInfo {
@@ -225,6 +221,58 @@ pub fn get_user_data_root(app_handle: tauri::AppHandle) -> Result<UserDataRootIn
     build_user_data_root_info(&app_handle)
 }
 
+const USER_DATA_MIGRATION_ENTRIES: &[&str] = &[
+    "ghost",
+    "balloon",
+    "plugin",
+    "headline",
+    "userData",
+    "schedules.json",
+    "config.local.toml",
+    "profiles",
+    "active_profile.txt",
+];
+
+fn validate_migration_roots(src_root: &Path, dst_root: &Path) -> Result<(), String> {
+    if (dst_root.starts_with(src_root) || src_root.starts_with(dst_root)) && dst_root != src_root {
+        return Err(
+            "移行元と移行先が親子関係にあるため移動できません。別のフォルダを指定してください。"
+                .to_string(),
+        );
+    }
+    Ok(())
+}
+
+fn migrate_user_data_entries(src_root: &Path, dst_root: &Path) -> Result<Vec<String>, String> {
+    use crate::common::paths::move_path_cross_drive;
+
+    if src_root == dst_root {
+        return Ok(Vec::new());
+    }
+    validate_migration_roots(src_root, dst_root)?;
+
+    let mut newly_moved: Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
+    let mut migrated_names: Vec<String> = Vec::new();
+    for &name in USER_DATA_MIGRATION_ENTRIES {
+        let src = src_root.join(name);
+        let dst = dst_root.join(name);
+        if src.exists() {
+            let dst_existed = dst.exists();
+            if let Err(err) = move_path_cross_drive(&src, &dst) {
+                for (prev_src, prev_dst) in newly_moved.into_iter().rev() {
+                    let _ = move_path_cross_drive(&prev_dst, &prev_src);
+                }
+                return Err(err);
+            }
+            if !dst_existed {
+                newly_moved.push((src, dst));
+            }
+            migrated_names.push(name.to_string());
+        }
+    }
+    Ok(migrated_names)
+}
+
 /// カスタムユーザーデータルート (`UserDataRoot`) を設定・解除する（必要に応じて既存データを移行）
 #[tauri::command]
 pub async fn set_user_data_root(
@@ -233,51 +281,110 @@ pub async fn set_user_data_root(
     migrate_existing: Option<bool>,
 ) -> Result<UserDataRootInfo, String> {
     use crate::common::paths::{
-        clean_verbatim_path, move_path_cross_drive, normalize_path, read_custom_user_data_root,
-        resolve_user_data_root, write_custom_user_data_root,
+        parse_user_supplied_path, read_custom_user_data_root, resolve_user_data_root,
+        write_custom_user_data_root,
     };
 
     let prev_custom = read_custom_user_data_root(&app_handle);
     let old_root = resolve_user_data_root(&app_handle)?;
-    let next_path = custom_path
-        .map(|s| clean_verbatim_path(s.trim()))
+    let next_path = match custom_path
+        .as_deref()
+        .map(str::trim)
         .filter(|s| !s.is_empty())
-        .map(|s| normalize_path(Path::new(&s)));
+    {
+        Some(raw) => Some(parse_user_supplied_path(raw)?),
+        None => None,
+    };
+
+    if migrate_existing.unwrap_or(false)
+        && let Some(ref target) = next_path
+    {
+        validate_migration_roots(&old_root, target)?;
+    }
 
     write_custom_user_data_root(&app_handle, next_path.as_deref())?;
     let new_root = resolve_user_data_root(&app_handle)?;
 
-    if migrate_existing.unwrap_or(false) && old_root != new_root {
-        let entries = [
-            "ghost",
-            "balloon",
-            "plugin",
-            "headline",
-            "userData",
-            "schedules.json",
-            "config.local.toml",
-            "profiles",
-            "active_profile.txt",
-        ];
-        let mut newly_moved: Vec<(std::path::PathBuf, std::path::PathBuf)> = Vec::new();
-        for name in entries {
-            let src = old_root.join(name);
-            let dst = new_root.join(name);
-            if src.exists() {
-                let dst_existed = dst.exists();
-                if let Err(err) = move_path_cross_drive(&src, &dst) {
-                    for (prev_src, prev_dst) in newly_moved.into_iter().rev() {
-                        let _ = move_path_cross_drive(&prev_dst, &prev_src);
-                    }
-                    let _ = write_custom_user_data_root(&app_handle, prev_custom.as_deref());
-                    return Err(err);
-                }
-                if !dst_existed {
-                    newly_moved.push((src, dst));
-                }
-            }
-        }
+    if migrate_existing.unwrap_or(false)
+        && old_root != new_root
+        && let Err(err) = migrate_user_data_entries(&old_root, &new_root)
+    {
+        let _ = write_custom_user_data_root(&app_handle, prev_custom.as_deref());
+        return Err(err);
     }
 
     build_user_data_root_info(&app_handle)
+}
+
+/// 指定したフォルダから現在の `UserDataRoot` へ既存データを移行する
+#[tauri::command]
+pub async fn migrate_user_data_from(
+    app_handle: tauri::AppHandle,
+    source_path: String,
+) -> Result<Vec<String>, String> {
+    use crate::common::paths::{parse_user_supplied_path, resolve_user_data_root};
+
+    let src_root = parse_user_supplied_path(&source_path)?;
+    if !src_root.is_dir() {
+        return Err(format!(
+            "移行元フォルダが見つかりません: {}",
+            src_root.display()
+        ));
+    }
+    let dst_root = resolve_user_data_root(&app_handle)?;
+    if src_root == dst_root {
+        return Err("移行元と現在の保存フォルダが同じです。".to_string());
+    }
+    migrate_user_data_entries(&src_root, &dst_root)
+}
+
+/// ユーザーデータルート（または指定フォルダ）を OS のファイラーで開く
+#[tauri::command]
+pub async fn open_user_data_root(
+    app_handle: tauri::AppHandle,
+    sub_dir: Option<String>,
+) -> Result<String, String> {
+    let root = crate::common::paths::resolve_user_data_root(&app_handle)?;
+    let target = match sub_dir.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        Some(sub) if !sub.contains("..") && !sub.starts_with(['/', '\\']) => root.join(sub),
+        _ => root,
+    };
+    if !target.exists() {
+        std::fs::create_dir_all(&target)
+            .map_err(|e| format!("フォルダの作成に失敗しました: {e}"))?;
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("explorer")
+            .arg(&target)
+            .spawn()
+            .map_err(|e| format!("エクスプローラーの起動に失敗しました: {e}"))?;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg(&target)
+            .spawn()
+            .map_err(|e| format!("Finder の起動に失敗しました: {e}"))?;
+    }
+    #[cfg(all(
+        not(target_os = "windows"),
+        not(target_os = "macos"),
+        not(target_os = "android")
+    ))]
+    {
+        std::process::Command::new("xdg-open")
+            .arg(&target)
+            .spawn()
+            .map_err(|e| format!("ファイラーの起動に失敗しました: {e}"))?;
+    }
+    #[cfg(target_os = "android")]
+    {
+        return Err("Android ではエクスプローラー起動は未対応です".to_string());
+    }
+
+    Ok(crate::common::paths::clean_verbatim_path(
+        &target.to_string_lossy(),
+    ))
 }

@@ -526,14 +526,26 @@ export async function handleSetProxy(
 
 export async function handleUpdate(
 	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	args: string[] = [],
 ) {
-	await handler.app.startNetworkUpdate?.();
+	const rawTarget = (args[1] ?? "").trim().toLowerCase();
+	const rawName = (args[2] ?? "").trim() || null;
+	const checkOnly = rawTarget === "checkonly" || args.includes("checkonly");
+	const targetType = (
+		["ghost", "shell", "balloon", "plugin", "headline"] as const
+	).find((t) => t === rawTarget);
+	await handler.app.startNetworkUpdate?.(rawName, {
+		checkOnly,
+		targetType: targetType ?? "ghost",
+		updateMode: "script",
+	});
 }
 
 export async function handleUpdateByMyself(
 	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	args: string[] = [],
 ) {
-	await handler.app.startNetworkUpdate?.();
+	await handleUpdate(handler, args);
 }
 
 export async function handleSoundEventNotify(

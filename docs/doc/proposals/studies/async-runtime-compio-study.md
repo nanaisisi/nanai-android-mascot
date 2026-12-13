@@ -4,6 +4,7 @@
 - **位置づけ**: 非同期ランタイム・I/O アーキテクチャ方針検討（`tokio` 標準維持を前提とした `compio` 併用の費用対効果評価）
 - **対象範囲**: `src-tauri/` およびワークスペース内クレート（`nam-vfs`、`nam-engine` 等）の非同期 I/O・並列処理基盤
 - **関連文書**:
+  - [非 Android（デスクトップ）向け `compio` 積極導入案](./compio-desktop-adoption-plan.md)
   - [高負荷ゴースト最適化・SSP 学習方針検討書](./high-load-ghost-optimization-study.md)
   - [QUIC / HTTP/3 対応検討書](./quic-http3-support-study.md)
   - [依存クレート・ライセンス調査](../research/dependency-licenses.md)
@@ -78,3 +79,5 @@
 
 1. Windows デスクトップ版において、数 GB 規模の単一〜多数ファイルに対する連続的なローカル読み書きが明確なボトルネックとなり、`spawn_blocking` + スレッドプール最適化では解消できないことが実測ベンチマークで確認された場合。
 2. `compio` が `1.0` 安定版へ到達し、`tokio` との相互運用やエコシステムが成熟した場合。
+
+なお、Android 環境の制約を切り離し、非 Android（Windows IOCP / Linux `io_uring`）限定で段階的・積極的に導入する場合の具体案（バックエンド I/O エンジン集約型・PoC 手順）は、[非 Android（デスクトップ）向け `compio` 積極導入案](./compio-desktop-adoption-plan.md) に別途整理している。

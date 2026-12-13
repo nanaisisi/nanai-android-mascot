@@ -3,6 +3,7 @@ import {
 	applyShellDefaultAlignments,
 	dispatchBuiltinSaori,
 	executeBuiltinOsuwariSaori,
+	handleSetAlignmentOnDesktop,
 	handleWindowModeChanged,
 	isStickyChildScope,
 } from "../../../../ui/ts/ghost/command-handler/system/desktop.js";
@@ -321,7 +322,20 @@ describe("alignment engine (alignmenttodesktop / osuwari)", () => {
 
 		await applyShellDefaultAlignments(fakeHandler.app);
 		expect(getScopeAlignmentState(0)?.mode).toBe("bottom");
+		expect(getScopeAlignmentState(1)?.mode).toBe("bottom");
 		expect(getScopeAlignmentState(2)?.mode).toBe("top");
+
+		// handler.player.currentScope を参照してサブキャラ (\1) へ適用されること
+		const playerScopedHandler = {
+			app: fakeHandler.app,
+			player: { currentScope: 1 },
+		} as unknown as Parameters<typeof handleSetAlignmentOnDesktop>[0];
+		await handleSetAlignmentOnDesktop(playerScopedHandler, [
+			"set:alignmenttodesktop",
+			"alignmenttodesktop",
+			"top",
+		]);
+		expect(getScopeAlignmentState(1)?.mode).toBe("top");
 
 		const startRes = await executeBuiltinOsuwariSaori(
 			fakeHandler,

@@ -78,7 +78,7 @@ body.is-android-overlay .character-slot.kero-slot {
 	width: clamp(8.75rem, 35vmin, 16.25rem);
 	aspect-ratio: 1 / 2;
 	height: auto;
-	cursor: grab;
+	cursor: default;
 	user-select: none;
 	touch-action: none;
 	pointer-events: auto; /* マスコット本体はタッチ・クリックを受け付ける */

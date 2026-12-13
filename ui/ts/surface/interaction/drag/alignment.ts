@@ -8,6 +8,7 @@ import {
 	removeProfileState,
 	setProfileState,
 } from "../../../core/app-settings.js";
+import { emit, isTauriAvailable, listen } from "../../../core/tauri-helper.js";
 import type { ResolvedMonitorWorkArea, SnapWindowRect } from "./snap.js";
 
 export type AlignmentDirection =
@@ -791,6 +792,30 @@ const scopeAlignmentStates = new Map<number, AlignmentState>();
 const scopeTargetRects = new Map<number, SnapWindowRect>();
 const scopeDraggingFlags = new Set<number>();
 const ALIGNMENT_STATE_STORAGE_PREFIX = "nanai_alignment_state_";
+let alignmentSyncListening = false;
+
+export function ensureAlignmentStateSyncListener(scopeId?: number): void {
+	if (!isTauriAvailable()) return;
+	if (!alignmentSyncListening) {
+		alignmentSyncListening = true;
+		void listen("alignment-state-changed", (event: unknown) => {
+			const payload = (
+				event as {
+					payload?: { scopeId?: number; state?: AlignmentState | null };
+				}
+			)?.payload;
+			if (!payload || typeof payload.scopeId !== "number") return;
+			if (!payload.state) {
+				scopeAlignmentStates.delete(payload.scopeId);
+			} else {
+				scopeAlignmentStates.set(payload.scopeId, payload.state);
+			}
+		});
+	}
+	if (typeof scopeId === "number" && !scopeAlignmentStates.has(scopeId)) {
+		void emit("request-alignment-state", { scopeId }).catch(() => {});
+	}
+}
 
 export function setScopeAlignmentDragging(
 	scopeId: number,
@@ -825,6 +850,7 @@ export function getScopeAlignmentTargetRect(
 }
 
 export function getScopeAlignmentState(scopeId = 0): AlignmentState | null {
+	ensureAlignmentStateSyncListener();
 	const cached = scopeAlignmentStates.get(scopeId);
 	if (cached) return cached;
 	try {
@@ -844,11 +870,17 @@ export function setScopeAlignmentState(
 	scopeId: number,
 	state: AlignmentState | null,
 ): void {
+	ensureAlignmentStateSyncListener();
 	if (!state) {
 		scopeAlignmentStates.delete(scopeId);
 		try {
 			removeProfileState(`${ALIGNMENT_STATE_STORAGE_PREFIX}${scopeId}`);
 		} catch {}
+		if (isTauriAvailable()) {
+			void emit("alignment-state-changed", { scopeId, state: null }).catch(
+				() => {},
+			);
+		}
 		return;
 	}
 	scopeAlignmentStates.set(scopeId, state);
@@ -858,6 +890,9 @@ export function setScopeAlignmentState(
 			JSON.stringify(state),
 		);
 	} catch {}
+	if (isTauriAvailable()) {
+		void emit("alignment-state-changed", { scopeId, state }).catch(() => {});
+	}
 }
 
 export function clearAllScopeAlignmentStates(): void {

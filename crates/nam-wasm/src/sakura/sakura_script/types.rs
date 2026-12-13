@@ -111,6 +111,8 @@ pub enum SakuraCommandName {
     ExecuteNslookup,
     #[serde(rename = "execute:schedule-add")]
     ExecuteScheduleAdd,
+    #[serde(rename = "set:alignmenttodesktop")]
+    SetAlignmenttodesktop,
     #[serde(rename = "set:alignmentondesktop")]
     SetAlignmentondesktop,
     #[serde(rename = "set:tasktrayicon")]

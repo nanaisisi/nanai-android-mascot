@@ -12,6 +12,7 @@ import {
 	primaryMonitor,
 } from "@tauri-apps/api/window";
 import {
+	emit,
 	invoke,
 	isAndroidMobile,
 	isOverlayIpcAvailable,
@@ -149,10 +150,8 @@ export async function applyShellDefaultAlignments(
 		sm.shellManifest?.descript?.properties,
 	);
 	for (const scopeId of scopeIds) {
-		const spec = sm.getAlignmentToDesktop(scopeId);
-		if (spec) {
-			await applyAlignmentSpecForScope(pseudoHandler, spec, scopeId);
-		}
+		const spec = sm.getAlignmentToDesktop(scopeId) ?? "bottom";
+		await applyAlignmentSpecForScope(pseudoHandler, spec, scopeId);
 	}
 }
 
@@ -162,9 +161,12 @@ export async function applyShellDefaultAlignments(
 export async function executeBuiltinOsuwariSaori(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	args: string[],
-	scopeId: number = typeof handler?.currentScope === "number"
-		? handler.currentScope
-		: 0,
+	scopeId: number = resolveHandlerScope(
+		handler as unknown as {
+			player?: { currentScope?: number } | null;
+			currentScope?: number;
+		},
+	),
 ): Promise<{ status: number; result: string }> {
 	const prevState = getScopeAlignmentState(scopeId);
 	const parsed = parseOsuwariSaoriArgs(
@@ -244,6 +246,16 @@ export function registerSaoriOsuwariListener(
 		app,
 		currentScope: 0,
 	} as unknown as import("../../sakura-command-handler.js").SakuraCommandHandler;
+	void listen("request-alignment-state", (event: unknown) => {
+		const reqScope = (event as { payload?: { scopeId?: number } })?.payload
+			?.scopeId;
+		if (typeof reqScope !== "number") return;
+		const st = getScopeAlignmentState(reqScope);
+		void emit("alignment-state-changed", {
+			scopeId: reqScope,
+			state: st,
+		}).catch(() => {});
+	});
 	void listen("saori-osuwari-command", (event: unknown) => {
 		const payload = (
 			event as {
@@ -280,12 +292,33 @@ export function isStickyChildScope(
 	return idx > 0;
 }
 
+function resolveHandlerScope(
+	handler:
+		| {
+				player?: { currentScope?: number } | null;
+				currentScope?: number;
+		  }
+		| null
+		| undefined,
+): number {
+	if (typeof handler?.player?.currentScope === "number") {
+		return handler.player.currentScope;
+	}
+	if (typeof handler?.currentScope === "number") {
+		return handler.currentScope;
+	}
+	return 0;
+}
+
 export async function applyAlignmentSpecForScope(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	rawSpec: string,
-	scopeId: number = typeof handler?.currentScope === "number"
-		? handler.currentScope
-		: 0,
+	scopeId: number = resolveHandlerScope(
+		handler as unknown as {
+			player?: { currentScope?: number } | null;
+			currentScope?: number;
+		},
+	),
 ): Promise<void> {
 	let parsed = parseAlignmentSpec(rawSpec);
 	if (parsed.type === "default") {
@@ -351,8 +384,12 @@ export async function handleMoveCommand(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	args: string[],
 ): Promise<void> {
-	let scopeId =
-		typeof handler?.currentScope === "number" ? handler.currentScope : 0;
+	let scopeId = resolveHandlerScope(
+		handler as unknown as {
+			player?: { currentScope?: number } | null;
+			currentScope?: number;
+		},
+	);
 	let reqX: number | null = null;
 	let reqY: number | null = null;
 	let isRelative = false;

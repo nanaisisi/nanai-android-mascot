@@ -27,12 +27,12 @@ body {
 	display: flex;
 	justify-content: center;
 	align-items: flex-end;
-	cursor: grab;
+	cursor: default;
 	touch-action: none;
 	pointer-events: auto;
 }
 
-.subchar-container:active {
+.subchar-container.is-dragging {
 	cursor: grabbing;
 }
 

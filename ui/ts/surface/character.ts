@@ -40,7 +40,12 @@ import {
 	renderCollisionOverlay,
 } from "./collision-overlay-renderer.js";
 import { getOrBuildImageAlphaMask } from "./interaction/alpha-hit-mask.js";
-import { setScopeAlignmentDragging } from "./interaction/drag/alignment.js";
+import {
+	ensureAlignmentStateSyncListener,
+	getAlignmentDragLock,
+	getScopeAlignmentState,
+	setScopeAlignmentDragging,
+} from "./interaction/drag/alignment.js";
 import {
 	formatSnapTooltipText,
 	type SnapResult,
@@ -109,6 +114,7 @@ const EX_BUTTON_MAP: Record<number, string> = {
 };
 
 function initCharacterWindow() {
+	ensureAlignmentStateSyncListener(scopeId);
 	const img = document.getElementById("subchar-img") as HTMLImageElement | null;
 	const root = document.getElementById("subchar-root");
 
@@ -670,6 +676,8 @@ function initCharacterWindow() {
 	let hasMoved = false;
 	let startX = 0;
 	let startY = 0;
+	let startScreenX = 0;
+	let startScreenY = 0;
 	let lastX = 0;
 	let lastY = 0;
 	let startDevice: "touch" | "pen" | "mouse" = "mouse";
@@ -809,7 +817,7 @@ function initCharacterWindow() {
 			? "default"
 			: partKey
 				? mapSurfaceCursorToCss(currentCursors[partKey] ?? currentCursors[part])
-				: "";
+				: "default";
 		if (root?.style) {
 			root.style.cursor = cursor;
 		}
@@ -1103,6 +1111,8 @@ function initCharacterWindow() {
 		void setWindowHitLock(true);
 		startX = clientX;
 		startY = clientY;
+		startScreenX = Number(e.screenX ?? clientX);
+		startScreenY = Number(e.screenY ?? clientY);
 		lastX = clientX;
 		lastY = clientY;
 		startDevice = device;
@@ -1329,8 +1339,16 @@ function initCharacterWindow() {
 		lastX = clientX;
 		lastY = clientY;
 
-		const deltaX = clientX - startX;
-		const deltaY = clientY - startY;
+		const screenDx =
+			typeof e.screenX === "number"
+				? e.screenX - startScreenX
+				: clientX - startX;
+		const screenDy =
+			typeof e.screenY === "number"
+				? e.screenY - startScreenY
+				: clientY - startY;
+		const deltaX = screenDx;
+		const deltaY = screenDy;
 
 		if (longPressTimer && Math.hypot(deltaX, deltaY) > 4) {
 			clearTimeout(longPressTimer as number);
@@ -1349,7 +1367,9 @@ function initCharacterWindow() {
 				longPressTimer = null;
 			}
 			const rect = getImageRect(img, root);
-			if (isTauriAvailable()) {
+			const dragLock = getAlignmentDragLock(getScopeAlignmentState(scopeId));
+			const hasAxisLock = dragLock.lockX || dragLock.lockY;
+			if (isTauriAvailable() && !hasAxisLock) {
 				// Tauri デスクトップでは OS ネイティブの startDraggingWindow() で滑らかに移動しつつ、
 				// rAF でスナップ予測と #coord-popup 更新・バルーン追従を行い、ドロップ時に確定座標を適用する
 				// Android オーバーレイでは __NANAI_OVERLAY_IPC__.startDragging() 経由でネイティブ移動を開始する
@@ -1372,7 +1392,9 @@ function initCharacterWindow() {
 			if ((e.touches || e.changedTouches) && e.cancelable !== false) {
 				e.preventDefault?.();
 			}
-			if (!isTauriAvailable() && origin) {
+			const dragLock = getAlignmentDragLock(getScopeAlignmentState(scopeId));
+			const hasAxisLock = dragLock.lockX || dragLock.lockY;
+			if ((!isTauriAvailable() || hasAxisLock) && origin) {
 				const fallbackArea = getFallbackWorkArea();
 				const fallbackSize = getFallbackWindowSize(
 					img,
@@ -1388,15 +1410,16 @@ function initCharacterWindow() {
 					monitors: [],
 					otherWindows: [],
 				};
+				const moveScale = isTauriAvailable() ? fallbackArea.scaleFactor : 1;
 				const snap = computeSnapForPosition(
-					origin.x + deltaX,
-					origin.y + deltaY,
+					origin.x + deltaX * moveScale,
+					origin.y + deltaY * moveScale,
 					ctx,
 				);
 				void moveCurrentWindowBy(snap.x - origin.x, snap.y - origin.y, origin);
 				showCoordPopup(snap.x, snap.y, snap.snapXType, snap.snapYType);
 			}
-			if (isTauriAvailable() && !isOverlayIpcAvailable()) {
+			if (isTauriAvailable() && !isOverlayIpcAvailable() && !hasAxisLock) {
 				if (dragRafId === null) {
 					startDragFollowLoop(dragSessionId);
 				} else {
@@ -1656,6 +1679,7 @@ function initCharacterWindow() {
 		snapContextPromise = null;
 
 		isInteracting = false;
+		ensureAlignmentStateSyncListener(scopeId);
 		setScopeAlignmentDragging(scopeId, false);
 		void setWindowHitLock(false);
 		hideCoordPopup();

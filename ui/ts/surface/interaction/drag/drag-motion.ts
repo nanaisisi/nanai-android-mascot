@@ -14,6 +14,7 @@ import {
 } from "../../../core/tauri-helper.js";
 import {
 	applyAlignmentDragConstraint,
+	getAlignmentDragLock,
 	getScopeAlignmentState,
 	getScopeAlignmentTargetRect,
 	setScopeAlignmentDragging,
@@ -200,6 +201,11 @@ export function createNativeDragSession() {
 			let targetY = rawY;
 			let snapXType = "None";
 			let snapYType = "None";
+			if (!snapCtx) {
+				const immediateLock = getAlignmentDragLock(getScopeAlignmentState(0));
+				if (immediateLock.lockX) targetX = nativeWindowOrigin.x;
+				if (immediateLock.lockY) targetY = nativeWindowOrigin.y;
+			}
 			if (snapCtx) {
 				const workArea = pickMonitorWorkArea(
 					snapCtx.monitors,

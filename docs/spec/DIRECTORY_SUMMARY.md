@@ -158,7 +158,7 @@
 | `ukadoc-spec/spec/update-file` |         0 |           3 |         3 |         0 |    6 |   0.0% |
 | `ukadoc-spec/spec/web` |         0 |           0 |         2 |         0 |    2 |   0.0% |
 | `ukadoc-ssp/about` |         3 |           0 |         2 |         0 |    5 |  60.0% |
-| `ukadoc-ssp/config` |         9 |           5 |         4 |         0 |   18 |  50.0% |
+| `ukadoc-ssp/config` |         9 |           5 |         5 |         0 |   19 |  47.4% |
 | `ukadoc-ssp/config/conn1` |         5 |           0 |         0 |         0 |    5 | 100.0% |
 | `ukadoc-ssp/config/conn2` |         4 |           0 |         0 |         0 |    4 | 100.0% |
 | `ukadoc-ssp/config/dev` |         2 |           1 |         0 |         0 |    3 |  66.7% |
@@ -209,4 +209,4 @@
 | `ukadoc-ssp/howto/rclick` |         0 |           0 |        22 |         0 |   22 |   0.0% |
 | `ukadoc-ssp/howto/use` |         0 |          12 |         0 |         0 |   12 |   0.0% |
 | `ukadoc-ssp/howto/verup` |         0 |           0 |         7 |         0 |    7 |   0.0% |
-| **合計** |      1118 |         872 |       556 |         1 | 2547 |  43.9% |
+| **合計** |      1118 |         872 |       557 |         1 | 2548 |  43.9% |

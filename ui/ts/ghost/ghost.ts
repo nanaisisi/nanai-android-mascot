@@ -20,6 +20,7 @@ import {
 import { ghostSurfaceMethods } from "../surface/ghost-surface.js";
 import {
 	applyShellDefaultAlignments,
+	registerSaoriOsuwariListener,
 	resetAllAlignmentsOnShellChange,
 } from "./command-handler/system/desktop.js";
 import { ghostShioriMethods } from "./ghost-shiori.js";
@@ -294,6 +295,7 @@ export class GhostController {
 
 	async selectGhost(ghostName: string) {
 		resetAllAlignmentsOnShellChange();
+		registerSaoriOsuwariListener(this.app);
 		console.log("👻 [selectGhost called for]:", ghostName);
 		const prevGhost = this.currentGhost;
 		const prevGhostName = prevGhost?.name || "";

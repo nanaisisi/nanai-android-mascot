@@ -3,6 +3,8 @@ import {
 	applyShellDefaultAlignments,
 	dispatchBuiltinSaori,
 	executeBuiltinOsuwariSaori,
+	handleWindowModeChanged,
+	isStickyChildScope,
 } from "../../../../ui/ts/ghost/command-handler/system/desktop.js";
 import {
 	applyAlignmentDragConstraint,
@@ -19,7 +21,11 @@ import {
 	setScopeAlignmentTargetRect,
 	updateOsuwariDragRatio,
 } from "../../../../ui/ts/surface/interaction/drag/alignment.js";
-import { shouldApplyZorderForScope } from "../../../../ui/ts/surface/interaction/drag/osuwari-loop.js";
+import {
+	isOsuwariPaused,
+	setOsuwariPaused,
+	shouldApplyZorderForScope,
+} from "../../../../ui/ts/surface/interaction/drag/osuwari-loop.js";
 import { getAlignmentToDesktop } from "../../../../ui/ts/surface/shell-manifest.js";
 
 describe("alignment engine (alignmenttodesktop / osuwari)", () => {
@@ -356,5 +362,23 @@ describe("alignment engine (alignmenttodesktop / osuwari)", () => {
 			0,
 		);
 		expect(saoriMiss).toBeNull();
+
+		// sticky window の親 (0) は osuwari 可能、子 (1) は除外
+		const stickyHandler = {
+			app: {
+				surfaceManager: {
+					getSerikoStickyWindows: () => [0, 1],
+				},
+			},
+		} as unknown as Parameters<typeof isStickyChildScope>[0];
+		expect(isStickyChildScope(stickyHandler, 0)).toBe(false);
+		expect(isStickyChildScope(stickyHandler, 1)).toBe(true);
+
+		// ウィンドウモード切替で一時停止・再開
+		handleWindowModeChanged(true);
+		expect(isOsuwariPaused()).toBe(true);
+		handleWindowModeChanged(false);
+		expect(isOsuwariPaused()).toBe(false);
+		setOsuwariPaused(false);
 	});
 });

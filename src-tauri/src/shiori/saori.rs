@@ -12,6 +12,7 @@ use std::collections::HashMap;
 use std::ffi::{CStr, c_char, c_int, c_long};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
+use tauri::{AppHandle, Emitter};
 
 /// Tauri IPC SAORI 1.0 request.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -222,9 +223,16 @@ fn execute_native_dll(path: &Path, req: &CoreSaoriRequest) -> Option<CoreSaoriRe
     parsed
 }
 
-/// Tauri command: executes a SAORI 1.0 request.
-#[tauri::command]
-pub async fn execute_saori(request: SaoriRequest) -> Result<SaoriResponse, String> {
+fn is_builtin_osuwari_saori(dll_path: &str) -> bool {
+    Path::new(dll_path)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .is_some_and(|name| {
+            name.eq_ignore_ascii_case("osuwari") || name.eq_ignore_ascii_case("osuwari.dll")
+        })
+}
+
+async fn execute_saori_inner(request: SaoriRequest) -> Result<SaoriResponse, String> {
     let dll_path = request.dll_path().to_string();
     let args = request.args().to_vec();
     let core_req = CoreSaoriRequest::execute(args);
@@ -247,6 +255,30 @@ pub async fn execute_saori(request: SaoriRequest) -> Result<SaoriResponse, Strin
         core_resp.result.unwrap_or_default(),
         headers,
     ))
+}
+
+/// Tauri command: executes a SAORI 1.0 request.
+#[tauri::command]
+pub async fn execute_saori(app: AppHandle, request: SaoriRequest) -> Result<SaoriResponse, String> {
+    let dll_path = request.dll_path().to_string();
+    if is_builtin_osuwari_saori(&dll_path) {
+        let args = request.args().to_vec();
+        let _ = app.emit(
+            "saori-osuwari-command",
+            serde_json::json!({
+                "dllPath": dll_path,
+                "args": args,
+            }),
+        );
+        let mut headers = HashMap::new();
+        headers.insert("Sender".to_string(), "Nanai-SAORI-Host".to_string());
+        return Ok(SaoriResponse::new(
+            "200 OK".to_string(),
+            "1".to_string(),
+            headers,
+        ));
+    }
+    execute_saori_inner(request).await
 }
 
 // ---- C-ABI Bridge for C++ SHIORI (YAYA / Satori / Kawari), mirroring pono_saori.cpp ----
@@ -345,7 +377,7 @@ mod tests {
     #[tokio::test]
     async fn test_execute_saori_internal() {
         let req = SaoriRequest::new("internal_random.Number".to_string(), vec!["10".to_string()]);
-        let res = execute_saori(req).await.unwrap();
+        let res = execute_saori_inner(req).await.unwrap();
         assert_eq!(res.status(), "200 OK");
         assert!(!res.value().is_empty());
     }
@@ -353,7 +385,7 @@ mod tests {
     #[tokio::test]
     async fn test_execute_saori_ssu_and_calc() {
         let req = SaoriRequest::new("saori/calc.dll".to_string(), vec!["1+2*3".to_string()]);
-        let res = execute_saori(req).await.unwrap();
+        let res = execute_saori_inner(req).await.unwrap();
         assert_eq!(res.status(), "200 OK");
         assert_eq!(res.value(), "7");
 
@@ -361,8 +393,16 @@ mod tests {
             "saori/ssu.dll".to_string(),
             vec!["zen2han".to_string(), "Ｈｅｌｌｏ　１２３".to_string()],
         );
-        let ssu_res = execute_saori(ssu_req).await.unwrap();
+        let ssu_res = execute_saori_inner(ssu_req).await.unwrap();
         assert_eq!(ssu_res.status(), "200 OK");
         assert_eq!(ssu_res.value(), "Hello 123");
+    }
+
+    #[test]
+    fn test_is_builtin_osuwari_saori() {
+        assert!(is_builtin_osuwari_saori("saori/osuwari.dll"));
+        assert!(is_builtin_osuwari_saori("saori\\Osuwari.dll"));
+        assert!(is_builtin_osuwari_saori("osuwari"));
+        assert!(!is_builtin_osuwari_saori("saori/calc.dll"));
     }
 }

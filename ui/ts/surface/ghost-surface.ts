@@ -24,7 +24,6 @@ import {
 	isOverlayWindow,
 	isTauriAvailable,
 } from "../core/tauri-helper.js";
-import { reapplyAlignmentForScope } from "../ghost/command-handler/system/desktop.js";
 import {
 	updateCurrentGhostDisplay,
 	updateGhostCharacter,
@@ -32,6 +31,7 @@ import {
 import { applySurfaceImageToDom } from "./ghost-surface/ghost-surface-dom.js";
 import { ghostSurfaceLoaderMethods } from "./ghost-surface/ghost-surface-loader.js";
 import { notifySurfaceChangeEvents } from "./ghost-surface/ghost-surface-notify.js";
+import { reapplyAlignmentForScope } from "./interaction/drag/alignment-apply.js";
 import { defaultSurfaceIdFallback } from "./shell-manifest.js";
 
 export {

@@ -3,6 +3,7 @@
  * @brief ウィンドウ状態およびデスクトップ整列コマンドハンドラ
  */
 
+import { setOsuwariPaused } from "../../surface/interaction/drag/osuwari-loop.js";
 import { applyAlignmentSpecForScope } from "./system/desktop.js";
 
 export async function handleWindowState(
@@ -37,14 +38,22 @@ export async function handleWindowState(
 		const gc = handler?.app?.ghostController;
 		if (lower === "stayontop") {
 			await win.setAlwaysOnTop(true);
+			if (handler?.app) {
+				(handler.app as { alwaysOnTop?: boolean }).alwaysOnTop = true;
+			}
 		} else if (lower === "!stayontop") {
 			await win.setAlwaysOnTop(false);
+			if (handler?.app) {
+				(handler.app as { alwaysOnTop?: boolean }).alwaysOnTop = false;
+			}
 		} else if (lower === "minimize") {
+			setOsuwariPaused(true);
 			await win.minimize();
 			if (gc?.sendShioriEvent) {
 				await gc.sendShioriEvent("OnWindowStateMinimize", []);
 			}
 		} else if (lower === "restore") {
+			setOsuwariPaused(false);
 			if (win.unminimize) {
 				await win.unminimize();
 			} else if (win.show) {

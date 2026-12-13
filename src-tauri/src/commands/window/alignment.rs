@@ -325,3 +325,33 @@ pub async fn apply_osuwari_window_zorder(
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn osuwari_target_window_rect_serializes_expected_fields() {
+        let rect = OsuwariTargetWindowRect {
+            hwnd: 42,
+            x: 100,
+            y: 200,
+            width: 800,
+            height: 600,
+            is_topmost: true,
+        };
+        let json = serde_json::to_value(&rect).expect("serialize OsuwariTargetWindowRect");
+        assert_eq!(json["hwnd"], 42);
+        assert_eq!(json["x"], 100);
+        assert_eq!(json["y"], 200);
+        assert_eq!(json["width"], 800);
+        assert_eq!(json["height"], 600);
+        assert_eq!(json["is_topmost"], true);
+    }
+
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn resolve_target_fix_returns_none() {
+        assert!(win32::resolve_target("fix", None, None, None).is_none());
+    }
+}

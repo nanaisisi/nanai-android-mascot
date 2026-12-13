@@ -100,7 +100,7 @@ pub fn run() {
                         let app_handle = app.clone();
                         tauri::async_runtime::spawn(async move {
                             let _ = commands::install::install_ghost_archive(
-                                nar_path, None, app_handle,
+                                nar_path, None, None, app_handle,
                             )
                             .await;
                         });

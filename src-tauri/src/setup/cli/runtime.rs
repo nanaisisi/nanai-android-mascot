@@ -209,9 +209,14 @@ pub async fn run_post_setup_startup_actions(app_handle: tauri::AppHandle, opts: 
         let initial_nar = exe_dir.join("initial_install.nar");
         if initial_nar.is_file() {
             let path_str = initial_nar.to_string_lossy().to_string();
-            if crate::commands::install::install_ghost_archive(path_str, None, app_handle.clone())
-                .await
-                .is_ok()
+            if crate::commands::install::install_ghost_archive(
+                path_str,
+                None,
+                None,
+                app_handle.clone(),
+            )
+            .await
+            .is_ok()
             {
                 let _ = std::fs::remove_file(&initial_nar);
             }
@@ -224,6 +229,7 @@ pub async fn run_post_setup_startup_actions(app_handle: tauri::AppHandle, opts: 
         for nar in &opts.install_nars {
             if let Ok(info) = crate::commands::install::install_ghost_archive(
                 nar.clone(),
+                None,
                 None,
                 app_handle.clone(),
             )

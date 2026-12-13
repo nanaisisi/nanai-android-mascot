@@ -13,11 +13,12 @@ use crate::common::models::GhostInfo;
 use extraction::extract_zip_entries;
 use inspection::inspect_zip_archive;
 
-pub fn extract_ghost_archive_from_reader<R: std::io::Read + std::io::Seek>(
+pub fn extract_ghost_archive_from_reader_to<R: std::io::Read + std::io::Seek>(
     mut zip: zip::ZipArchive<R>,
     fallback_name: &str,
     app_handle: &tauri::AppHandle,
     password: Option<&str>,
+    target_base_override: Option<&str>,
 ) -> Result<GhostInfo, String> {
     let inspection = inspect_zip_archive(&mut zip, fallback_name, app_handle)?;
 
@@ -27,7 +28,21 @@ pub fn extract_ghost_archive_from_reader<R: std::io::Read + std::io::Seek>(
         return Ok(info);
     }
 
-    let target_base = resolve_asset_path(inspection.target_base_path(), app_handle)?;
+    let target_base = match target_base_override
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .filter(|_| matches!(inspection.kind(), "ghost" | "balloon"))
+    {
+        Some(custom) => {
+            let p = crate::common::paths::parse_user_supplied_path(custom)?;
+            if !p.exists() {
+                std::fs::create_dir_all(&p)
+                    .map_err(|e| format!("Failed to create target base dir: {e}"))?;
+            }
+            p
+        }
+        None => resolve_asset_path(inspection.target_base_path(), app_handle)?,
+    };
     let target_dir = match inspection.kind() {
         "shell" => {
             let ghosts_base = resolve_asset_path("ghost", app_handle)?;

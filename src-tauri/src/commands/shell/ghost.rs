@@ -324,6 +324,99 @@ pub async fn uninstall_ghost(
         .map_err(|e| format!("ゴーストの削除に失敗しました: {e}"))
 }
 
+fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
+    std::fs::create_dir_all(dst)
+        .map_err(|e| format!("移動先ディレクトリの作成に失敗しました: {e}"))?;
+    let entries = std::fs::read_dir(src)
+        .map_err(|e| format!("移動元ディレクトリの読み取りに失敗しました: {e}"))?;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let target = dst.join(entry.file_name());
+        if path.is_dir() {
+            copy_dir_recursive(&path, &target)?;
+        } else {
+            std::fs::copy(&path, &target)
+                .map_err(|e| format!("ファイルのコピーに失敗しました: {e}"))?;
+        }
+    }
+    Ok(())
+}
+
+/// ゴーストを別の読み込みフォルダ（グループ）へ移動する（SSP 準拠: 起動中不可・同名衝突時はリネーム）
+#[tauri::command]
+pub async fn move_ghost_to_folder(
+    ghost_name: String,
+    target_folder: String,
+    app_handle: tauri::AppHandle,
+) -> Result<String, String> {
+    use tauri::Manager;
+
+    let dir = resolve_ghost_dir_opt(&ghost_name, &app_handle)
+        .ok_or_else(|| format!("Ghost not found: {}", ghost_name))?;
+
+    {
+        let state = app_handle.state::<crate::common::AppState>();
+        let active = state.active_ghosts.lock();
+        let is_active = active
+            .iter()
+            .any(|(k, v)| k == &ghost_name || v == &ghost_name || Path::new(v) == dir);
+        if is_active {
+            return Err("起動中のゴーストは別のフォルダへ移動できません。".to_string());
+        }
+    }
+
+    let dest_root = crate::common::paths::parse_user_supplied_path(target_folder.trim())?;
+    if !dest_root.exists() {
+        std::fs::create_dir_all(&dest_root)
+            .map_err(|e| format!("移動先フォルダの作成に失敗しました: {e}"))?;
+    }
+    if !dest_root.is_dir() {
+        return Err(format!(
+            "移動先がディレクトリではありません: {}",
+            dest_root.display()
+        ));
+    }
+
+    let src_folder_name = dir
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or_else(|| "移動元フォルダ名を解決できませんでした。".to_string())?
+        .to_string();
+
+    if dir.parent().is_some_and(|p| p == dest_root) {
+        return Ok(crate::common::paths::clean_verbatim_path(
+            &dir.to_string_lossy(),
+        ));
+    }
+
+    let mut dest_dir = dest_root.join(&src_folder_name);
+    if dest_dir.exists() {
+        let mut idx = 2usize;
+        loop {
+            let candidate = dest_root.join(format!("{src_folder_name} ({idx})"));
+            if !candidate.exists() {
+                dest_dir = candidate;
+                break;
+            }
+            idx += 1;
+        }
+    }
+
+    if let Err(_rename_err) = std::fs::rename(&dir, &dest_dir) {
+        copy_dir_recursive(&dir, &dest_dir)?;
+        remove_dir_all_safe(&dir)
+            .map_err(|e| format!("移動元ディレクトリの削除に失敗しました: {e}"))?;
+    }
+
+    nam_vfs::invalidate_vfs_cache(&dir);
+    nam_vfs::invalidate_vfs_cache(&dest_dir);
+    crate::commands::shell::balloon::invalidate_balloon_cache();
+
+    Ok(crate::common::paths::clean_verbatim_path(
+        &dest_dir.to_string_lossy(),
+    ))
+}
+
 pub fn read_ghost_readme_from_dir(dir: &Path) -> Option<String> {
     let path = find_ghost_readme(dir)?;
     open_text_file(&path).ok()

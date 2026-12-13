@@ -5,10 +5,15 @@
 
 import { getProfileState, setProfileState } from "../../core/app-settings.js";
 import { AppConfig } from "../../core/config.js";
+import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
 import type {
 	AppModalTarget,
 	ModalManagerHost,
 } from "../templates/modal-types.js";
+import {
+	loadSspFolderConfig,
+	type SspFolderEntry,
+} from "./modal-settings-folder.js";
 
 export const EXPLORER_FAVORITES_KEY = "explorer_favorites";
 export const EXPLORER_FAVORITES_ONLY_KEY = "explorer_favorites_only";
@@ -130,9 +135,13 @@ export function setupExplorerListeners(
 	const favOnlyCheckbox = modalManager.content?.querySelector(
 		"#explorer-fav-only",
 	) as HTMLInputElement | null;
+	const moveFolderBtn = modalManager.content?.querySelector(
+		"#explorer-move-folder-btn",
+	) as HTMLButtonElement | null;
 	const startupSelectMode = Boolean(options?.startupSelectMode);
 	const lastBootSet = resolveLastBootSet(options);
 	let ghosts: ExplorerGhostInfo[] = [];
+	let ghostFolderEntries: SspFolderEntry[] = [];
 	let selected: ExplorerGhostInfo | null = null;
 	const selectedNames = new Set<string>();
 	let sortKey = "name";
@@ -205,6 +214,19 @@ export function setupExplorerListeners(
 				}
 			});
 	};
+	const resolveGhostGroup = (ghost: ExplorerGhostInfo): string | undefined => {
+		if (ghost.group) return ghost.group;
+		const gPath = String(ghost.path || "")
+			.replaceAll("\\", "/")
+			.toLowerCase();
+		if (!gPath) return undefined;
+		const matched = ghostFolderEntries.find((entry) => {
+			const ePath = entry.path.replaceAll("\\", "/").toLowerCase();
+			return ePath && gPath.startsWith(ePath);
+		});
+		return matched?.displayName || undefined;
+	};
+
 	const render = () => {
 		if (!rows) return;
 		updateSortHeaderIndicators();
@@ -272,7 +294,7 @@ export function setupExplorerListeners(
 			const restCells = [
 				ghost.craftman,
 				ghost.path,
-				ghost.group,
+				resolveGhostGroup(ghost),
 				ghost.install_date,
 				ghost.update_date,
 				ghost.update_result,
@@ -350,9 +372,17 @@ export function setupExplorerListeners(
 		}
 	};
 	const load = async () => {
-		ghosts =
-			((await app?.ghostController?.scanGhosts?.()) as ExplorerGhostInfo[]) ||
-			[];
+		const [loadedGhosts, folderCfg] = await Promise.all([
+			app?.ghostController?.scanGhosts?.() as Promise<
+				ExplorerGhostInfo[] | undefined
+			>,
+			loadSspFolderConfig().catch(() => null),
+		]);
+		ghosts = loadedGhosts || [];
+		ghostFolderEntries = (folderCfg?.ghost || []).filter((e) => e.enabled);
+		if (moveFolderBtn) {
+			moveFolderBtn.disabled = ghostFolderEntries.length <= 1;
+		}
 		selectedNames.clear();
 		if (startupSelectMode && lastBootSet.size > 0) {
 			for (const ghost of ghosts) {
@@ -426,6 +456,42 @@ export function setupExplorerListeners(
 	modalManager.content
 		?.querySelector("#explorer-close-btn")
 		?.addEventListener("click", () => modalManager.hide());
+
+	moveFolderBtn?.addEventListener("click", async () => {
+		if (ghostFolderEntries.length <= 1) return;
+		const targets =
+			selectedNames.size > 0
+				? ghosts.filter((g) => selectedNames.has(g.name))
+				: selected
+					? [selected]
+					: [];
+		if (targets.length === 0) return;
+		const listText = ghostFolderEntries
+			.map((e, i) => `${i + 1}: ${e.displayName || e.path} (${e.path})`)
+			.join("\n");
+		const picked = globalThis.prompt?.(
+			`移動先フォルダの番号を選択してください:\n${listText}`,
+			"1",
+		);
+		if (!picked) return;
+		const idx = Number.parseInt(picked.trim(), 10) - 1;
+		if (!Number.isFinite(idx) || idx < 0 || idx >= ghostFolderEntries.length) {
+			return;
+		}
+		const destFolder = ghostFolderEntries[idx].path;
+		if (!isTauriAvailable()) return;
+		try {
+			for (const target of targets) {
+				await invoke("move_ghost_to_folder", {
+					ghostName: target.name,
+					targetFolder: destFolder,
+				});
+			}
+			await load();
+		} catch (e) {
+			if (status) status.textContent = `フォルダ移動失敗: ${String(e)}`;
+		}
+	});
 
 	load();
 }

@@ -39,6 +39,7 @@ import type {
 	ModalManagerHost,
 } from "../templates/modal-types.js";
 import { setupPluginExplorerListeners } from "./modal-plugin-explorer.js";
+import { setupSspFolderHandlers } from "./modal-settings-folder.js";
 import {
 	escapeHtml,
 	renderComplianceReportHtml,
@@ -989,6 +990,7 @@ export class ModalSettingsHandlers {
 		});
 
 		this.setupProfileSlotHandlers();
+		setupSspFolderHandlers(this.app);
 	}
 
 	setupProfileSlotHandlers() {

@@ -90,8 +90,89 @@ export const settingsTemplates = {
         </fieldset>
       </div>
 
-      <!-- フォルダタブコンテンツ -->
+      <!-- フォルダタブコンテンツ (SSP本物準拠配置) -->
       <div class="ssp-tab-content" id="ssp-tab-folder" style="display: none; padding: 12px; font-size: 11px;">
+        <fieldset style="border: 1px solid #ccc; padding: 8px; margin-bottom: 8px;">
+          <legend style="font-weight: bold;">読み込みフォルダ設定 (SSP準拠)</legend>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <span style="min-width: 82px; font-weight: bold;">ゴースト:</span>
+              <span id="ssp-folder-summary-ghost" style="flex: 1; color: #555;">1 件</span>
+              <button type="button" class="ssp-folder-edit-btn" data-kind="ghost" style="padding: 2px 10px; cursor: pointer;">編集...</button>
+              <button type="button" class="ssp-folder-reload-btn" data-kind="ghost" style="padding: 2px 10px; cursor: pointer;">再読込</button>
+              <label style="width: 100%; margin-left: 88px; display: flex; align-items: center; gap: 4px;">
+                <input type="checkbox" id="ssp-select-ghost-folder-boot" /> 起動時に使用するフォルダを選択する
+              </label>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <span style="min-width: 82px; font-weight: bold;">バルーン:</span>
+              <span id="ssp-folder-summary-balloon" style="flex: 1; color: #555;">1 件</span>
+              <button type="button" class="ssp-folder-edit-btn" data-kind="balloon" style="padding: 2px 10px; cursor: pointer;">編集...</button>
+              <button type="button" class="ssp-folder-reload-btn" data-kind="balloon" style="padding: 2px 10px; cursor: pointer;">再読込</button>
+              <label style="width: 100%; margin-left: 88px; display: flex; align-items: center; gap: 4px;">
+                <input type="checkbox" id="ssp-select-balloon-folder-boot" /> 起動時に使用するフォルダを選択する
+              </label>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="min-width: 82px; font-weight: bold;">ヘッドライン:</span>
+              <span id="ssp-folder-summary-headline" style="flex: 1; color: #555;">1 件</span>
+              <button type="button" class="ssp-folder-edit-btn" data-kind="headline" style="padding: 2px 10px; cursor: pointer;">編集...</button>
+              <button type="button" class="ssp-folder-reload-btn" data-kind="headline" style="padding: 2px 10px; cursor: pointer;">再読込</button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="min-width: 82px; font-weight: bold;">プラグイン:</span>
+              <span id="ssp-folder-summary-plugin" style="flex: 1; color: #555;">1 件</span>
+              <button type="button" class="ssp-folder-edit-btn" data-kind="plugin" style="padding: 2px 10px; cursor: pointer;">編集...</button>
+              <button type="button" class="ssp-folder-reload-btn" data-kind="plugin" style="padding: 2px 10px; cursor: pointer;">再読込</button>
+            </div>
+          </div>
+          <div id="ssp-folder-main-status" style="margin-top: 6px; min-height: 14px; color: #555;"></div>
+        </fieldset>
+
+        <!-- フォルダ設定ダイアログ (編集ボタンで展開) -->
+        <fieldset id="ssp-folder-editor-dialog" style="display: none; border: 2px solid #3b82f6; padding: 8px; margin-bottom: 8px; background: #f8fafc;">
+          <legend id="ssp-folder-editor-title" style="font-weight: bold; color: #1d4ed8;">フォルダ設定</legend>
+          <div id="ssp-folder-editor-list" style="max-height: 140px; overflow-y: auto; border: 1px solid #cbd5e1; background: #fff; margin-bottom: 6px; padding: 4px; display: flex; flex-direction: column; gap: 3px;"></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px;">
+            <button type="button" id="ssp-folder-add-btn" style="padding: 2px 8px; cursor: pointer;">追加</button>
+            <button type="button" id="ssp-folder-change-btn" style="padding: 2px 8px; cursor: pointer;">変更</button>
+            <button type="button" id="ssp-folder-edit-path-btn" style="padding: 2px 8px; cursor: pointer;">編集</button>
+            <button type="button" id="ssp-folder-rename-btn" style="padding: 2px 8px; cursor: pointer;">表示名変更</button>
+            <button type="button" id="ssp-folder-delete-btn" style="padding: 2px 8px; cursor: pointer;">削除</button>
+            <button type="button" id="ssp-folder-up-btn" style="padding: 2px 8px; cursor: pointer;">▲</button>
+            <button type="button" id="ssp-folder-down-btn" style="padding: 2px 8px; cursor: pointer;">▼</button>
+          </div>
+          <div id="ssp-folder-per-item-options" style="border-top: 1px solid #e2e8f0; padding-top: 6px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 3px;">
+            <label><input type="checkbox" id="ssp-folder-opt-exclude-random" /> ランダム切替の対象にしない</label>
+            <label class="ssp-folder-ghost-only-opt"><input type="checkbox" id="ssp-folder-opt-no-auto-check" /> ヘッドライン・メール等を自動チェックしない</label>
+            <label class="ssp-folder-ghost-only-opt"><input type="checkbox" id="ssp-folder-opt-no-auto-switch" /> 自動切替しない</label>
+            <label class="ssp-folder-ghost-only-opt"><input type="checkbox" id="ssp-folder-opt-no-auto-update" /> 起動時に自動更新しない</label>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 6px;">
+            <button type="button" id="ssp-folder-editor-ok-btn" class="primary" style="padding: 2px 12px; cursor: pointer;">OK</button>
+            <button type="button" id="ssp-folder-editor-cancel-btn" style="padding: 2px 10px; cursor: pointer;">キャンセル</button>
+          </div>
+        </fieldset>
+
+        <fieldset style="border: 1px solid #ccc; padding: 8px; margin-bottom: 8px;">
+          <legend style="font-weight: bold;">そのほかの設定</legend>
+          <label style="display: block; margin-bottom: 6px;">
+            <input type="checkbox" id="ssp-select-install-folder" /> インストール時に格納するフォルダを選択する
+          </label>
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+            <span style="min-width: 138px;">一時ファイル保存場所:</span>
+            <input type="text" id="ssp-temp-dir-input" style="flex: 1; padding: 3px 6px;" />
+            <button type="button" id="ssp-temp-dir-default-btn" style="padding: 2px 8px; cursor: pointer;">標準</button>
+            <button type="button" id="ssp-temp-dir-browse-btn" style="padding: 2px 8px; cursor: pointer;">参照...</button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span style="min-width: 138px;">NARファイルダウンロード場所:</span>
+            <input type="text" id="ssp-nar-dir-input" style="flex: 1; padding: 3px 6px;" />
+            <button type="button" id="ssp-nar-dir-default-btn" style="padding: 2px 8px; cursor: pointer;">標準</button>
+            <button type="button" id="ssp-nar-dir-browse-btn" style="padding: 2px 8px; cursor: pointer;">参照...</button>
+          </div>
+        </fieldset>
+
         <fieldset style="border: 1px solid #ccc; padding: 8px; margin-bottom: 8px;">
           <legend style="font-weight: bold;">データフォルダ (UserDataRoot) 設定</legend>
           <div style="margin-bottom: 6px; line-height: 1.5;">

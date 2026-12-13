@@ -6,12 +6,13 @@ use crate::common::models::GhostInfo;
 use std::path::Path;
 use tauri::Manager;
 
-pub use archive::extract_ghost_archive_from_reader;
+pub use archive::extract_ghost_archive_from_reader_to;
 
 /// ネイティブのファイル選択ダイアログを開き、選んだアーカイブを取り込む。キャンセル時は None
 #[tauri::command]
 pub async fn pick_and_install_ghost_archive(
     password: Option<String>,
+    target_base_dir: Option<String>,
     app_handle: tauri::AppHandle,
 ) -> Result<Option<GhostInfo>, String> {
     use tauri_plugin_dialog::DialogExt;
@@ -37,9 +38,14 @@ pub async fn pick_and_install_ghost_archive(
 
     let Some(fp) = picked else { return Ok(None) };
     let path = fp.into_path().map_err(|e| e.to_string())?;
-    install_ghost_archive(path.to_string_lossy().to_string(), password, app_handle)
-        .await
-        .map(Some)
+    install_ghost_archive(
+        path.to_string_lossy().to_string(),
+        password,
+        target_base_dir,
+        app_handle,
+    )
+    .await
+    .map(Some)
 }
 
 /// ゴーストアーカイブ (.nar / .zip) のパス指定取り込み・解凍コマンド
@@ -47,6 +53,7 @@ pub async fn pick_and_install_ghost_archive(
 pub async fn install_ghost_archive(
     archive_path: String,
     password: Option<String>,
+    target_base_dir: Option<String>,
     app_handle: tauri::AppHandle,
 ) -> Result<GhostInfo, String> {
     println!("📦 Installing ghost archive from path: {}", archive_path);
@@ -61,7 +68,14 @@ pub async fn install_ghost_archive(
         .and_then(|e| e.to_str())
         .is_some_and(|e| e.eq_ignore_ascii_case("cab"))
     {
-        let ghosts_base = resolve_asset_path("ghost", &app_handle)?;
+        let ghosts_base = match target_base_dir
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            Some(custom) => crate::common::paths::parse_user_supplied_path(custom)?,
+            None => resolve_asset_path("ghost", &app_handle)?,
+        };
         let target_dir = ghosts_base.join(&fallback);
         archive::extract_cab_archive(p, &target_dir)?;
         nam_vfs::invalidate_vfs_cache(&target_dir);
@@ -74,7 +88,13 @@ pub async fn install_ghost_archive(
 
     let zip = zip::ZipArchive::new(file).map_err(|e| format!("Invalid zip/nar archive: {}", e))?;
 
-    extract_ghost_archive_from_reader(zip, &fallback, &app_handle, password.as_deref())
+    extract_ghost_archive_from_reader_to(
+        zip,
+        &fallback,
+        &app_handle,
+        password.as_deref(),
+        target_base_dir.as_deref(),
+    )
 }
 
 /// ゴーストアーカイブ (.nar / .zip) のバイナリ直接取り込み・解凍コマンド
@@ -83,6 +103,7 @@ pub async fn install_ghost_archive_bytes(
     file_name: String,
     bytes: Vec<u8>,
     password: Option<String>,
+    target_base_dir: Option<String>,
     app_handle: tauri::AppHandle,
 ) -> Result<GhostInfo, String> {
     println!(
@@ -100,7 +121,13 @@ pub async fn install_ghost_archive_bytes(
         .map(|s| s.to_string_lossy().to_string())
         .unwrap_or_else(|| "imported_ghost".to_string());
 
-    extract_ghost_archive_from_reader(zip, &fallback, &app_handle, password.as_deref())
+    extract_ghost_archive_from_reader_to(
+        zip,
+        &fallback,
+        &app_handle,
+        password.as_deref(),
+        target_base_dir.as_deref(),
+    )
 }
 
 /// フォルダを指定して .nar (ZIP形式) アーカイブを圧縮作成・パッキングするコマンド

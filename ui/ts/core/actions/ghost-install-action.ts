@@ -146,18 +146,49 @@ function pickFileFromDom(accept: string): Promise<File | null> {
 	});
 }
 
+export async function resolveTargetInstallFolder(): Promise<
+	string | undefined
+> {
+	try {
+		const { loadSspFolderConfig } = await import(
+			"../../ui/modal/modal-settings-folder.js"
+		);
+		const cfg = await loadSspFolderConfig();
+		if (!cfg.selectInstallFolder) return undefined;
+		const enabled = (cfg.ghost || []).filter((e) => e.enabled);
+		if (enabled.length <= 1) return undefined;
+		const listText = enabled
+			.map((e, i) => `${i + 1}: ${e.displayName || e.path} (${e.path})`)
+			.join("\n");
+		const picked = globalThis.prompt?.(
+			`格納先フォルダの番号を選択してください:\n${listText}`,
+			"1",
+		);
+		if (picked === null || picked === undefined) return undefined;
+		const idx = Number.parseInt(picked.trim(), 10) - 1;
+		if (Number.isFinite(idx) && idx >= 0 && idx < enabled.length) {
+			return enabled[idx].path;
+		}
+	} catch {
+		// ignore
+	}
+	return undefined;
+}
+
 export async function installGhostArchiveFile(
 	file: File,
 	password?: string,
 ): Promise<GhostArchiveInstallResult> {
 	const buffer = await file.arrayBuffer();
 	const bytes = Array.from(new Uint8Array(buffer));
+	const targetBaseDir = await resolveTargetInstallFolder();
 	return await invoke<GhostArchiveInstallResult>(
 		"install_ghost_archive_bytes",
 		{
 			fileName: file.name,
 			bytes,
 			...(password ? { password } : {}),
+			...(targetBaseDir ? { targetBaseDir } : {}),
 		},
 	);
 }
@@ -170,10 +201,14 @@ export async function pickAndInstallGhostArchive(
 		if (!file) return null;
 		return await installGhostArchiveFile(file, password);
 	}
+	const targetBaseDir = await resolveTargetInstallFolder();
 	return (
 		(await invoke<GhostArchiveInstallResult | null>(
 			"pick_and_install_ghost_archive",
-			password ? { password } : {},
+			{
+				...(password ? { password } : {}),
+				...(targetBaseDir ? { targetBaseDir } : {}),
+			},
 		)) ?? null
 	);
 }

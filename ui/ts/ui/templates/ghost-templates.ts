@@ -27,6 +27,7 @@ export const ghostTemplates = {
     </div>
     <div class="explorer-footer">
       <span id="explorer-status"></span>
+      <button type="button" id="explorer-move-folder-btn">📁 フォルダ移動</button>
       <button type="button" id="explorer-close-btn" data-i18n="modal.explorer.close">閉じる</button>
       <button type="button" class="primary" id="explorer-switch-btn" data-i18n="modal.explorer.switch">切り替え</button>
     </div>

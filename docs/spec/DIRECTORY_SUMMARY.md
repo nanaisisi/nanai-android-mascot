@@ -145,14 +145,14 @@
 | `ukadoc-spec/spec/headline` |         5 |           3 |         0 |         0 |    8 |  62.5% |
 | `ukadoc-spec/spec/plugin` |         8 |           4 |         0 |         0 |   12 |  66.7% |
 | `ukadoc-spec/spec/saori-ex` |         0 |           2 |         4 |         0 |    6 |   0.0% |
-| `ukadoc-spec/spec/saori-ex/internal_crypto` |         0 |           0 |        17 |         0 |   17 |   0.0% |
+| `ukadoc-spec/spec/saori-ex/internal_crypto` |         0 |           2 |        15 |         0 |   17 |   0.0% |
 | `ukadoc-spec/spec/saori-ex/internal_data` |         0 |           0 |         3 |         0 |    3 |   0.0% |
 | `ukadoc-spec/spec/saori-ex/internal_file` |         0 |           2 |         5 |         0 |    7 |   0.0% |
-| `ukadoc-spec/spec/saori-ex/internal_jwt` |         0 |           0 |         2 |         0 |    2 |   0.0% |
-| `ukadoc-spec/spec/saori-ex/internal_random` |         0 |           0 |         3 |         0 |    3 |   0.0% |
-| `ukadoc-spec/spec/saori-ex/internal_system` |         0 |           0 |         4 |         0 |    4 |   0.0% |
-| `ukadoc-spec/spec/saori-ex/internal_text` |         0 |           0 |         1 |         0 |    1 |   0.0% |
-| `ukadoc-spec/spec/saori-ex/internal_time` |         0 |           0 |         5 |         0 |    5 |   0.0% |
+| `ukadoc-spec/spec/saori-ex/internal_jwt` |         0 |           1 |         1 |         0 |    2 |   0.0% |
+| `ukadoc-spec/spec/saori-ex/internal_random` |         0 |           1 |         2 |         0 |    3 |   0.0% |
+| `ukadoc-spec/spec/saori-ex/internal_system` |         0 |           2 |         2 |         0 |    4 |   0.0% |
+| `ukadoc-spec/spec/saori-ex/internal_text` |         0 |           1 |         0 |         0 |    1 |   0.0% |
+| `ukadoc-spec/spec/saori-ex/internal_time` |         0 |           1 |         4 |         0 |    5 |   0.0% |
 | `ukadoc-spec/spec/shiori3` |        13 |          14 |         0 |         0 |   27 |  48.1% |
 | `ukadoc-spec/spec/sstp` |         3 |           1 |         6 |         0 |   10 |  30.0% |
 | `ukadoc-spec/spec/update-file` |         0 |           3 |         3 |         0 |    6 |   0.0% |
@@ -209,4 +209,4 @@
 | `ukadoc-ssp/howto/rclick` |         0 |           0 |        22 |         0 |   22 |   0.0% |
 | `ukadoc-ssp/howto/use` |         0 |          12 |         0 |         0 |   12 |   0.0% |
 | `ukadoc-ssp/howto/verup` |         0 |           0 |         7 |         0 |    7 |   0.0% |
-| **合計** |      1124 |         872 |       556 |         1 | 2553 |  44.0% |
+| **合計** |      1124 |         880 |       548 |         1 | 2553 |  44.0% |

@@ -24,4 +24,5 @@
 | [現在時刻の仮想的変更](item-18.md)      | dev-palette | ✅ 実装済 |
 | [リロード](item-20.md)                  | dev-palette | ✅ 実装済 |
 | [開く/実行](item-21.md)                 | dev-palette | ✅ 実装済 |
+| [開き方](item-22.md)                    | dev-palette | ✅ 実装済 |
 | [SERIKO Inspector](seriko-inspector.md) | dev-palette | ✅ 実装済 |

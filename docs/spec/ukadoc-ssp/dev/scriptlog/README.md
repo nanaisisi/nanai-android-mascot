@@ -13,3 +13,6 @@
 | [(左下)Error](item-07.md)    | scriptlog | ❌ 未実装 |
 | [ログ行数](item-08.md)       | scriptlog | ❌ 未実装 |
 | [ボタン類](item-09.md)       | scriptlog | ❌ 未実装 |
+| [ログ表示ウインドウ](item-10.md) | scriptlog | ❌ 未実装 |
+| [ログの種類を切り替える](item-11.md) | scriptlog | ❌ 未実装 |
+| [下部の操作](item-12.md)     | scriptlog | ❌ 未実装 |

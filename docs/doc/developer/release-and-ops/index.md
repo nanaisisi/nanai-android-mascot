@@ -14,6 +14,7 @@
 | [dev-troubleshooting.md](./dev-troubleshooting.md)                               | 開発時バグ・トラブル集 (Developer Troubleshooting)                        |
 | [distribution-strategy.md](./distribution-strategy.md)                           | 配布形態・チャネル戦略 (Distribution Strategy)                            |
 | [packaging-and-release.md](./packaging-and-release.md)                           | パッケージング・リリース方針 (Packaging & Release)                        |
+| [qa-guide.md](./qa-guide.md)                                                     | QA 実行ガイド (QA Execution Guide)                                        |
 | [release-notes-format.md](./release-notes-format.md)                             | リリースノート書式・運用仕様 (Release Notes Format & Operations)          |
 | [strict-code-verification-system.md](./strict-code-verification-system.md)       | 厳密コード検証システム規定 (Strict Code Verification Protocol)            |
 | [toml-configuration.md](./toml-configuration.md)                                 | TOML 設定ファイル仕様 (`config.initial.toml` / `config.local.toml`)       |

@@ -29,6 +29,9 @@ test("pickAndInstallGhostArchive uses accept=*/* and install_ghost_archive_bytes
 	g.__TAURI_INTERNALS__ = {
 		invoke: async (cmd: string, args: unknown) => {
 			invoked.push({ cmd, args });
+			if (cmd === "get_ssp_folder_config") {
+				return { enabled: false, folders: [] };
+			}
 			return { name: "mock_nar_ghost" };
 		},
 		transformCallback: (cb: unknown) => cb,
@@ -67,9 +70,14 @@ test("pickAndInstallGhostArchive uses accept=*/* and install_ghost_archive_bytes
 		const result = await pickAndInstallGhostArchive();
 		assert.equal(result?.name, "mock_nar_ghost");
 		assert.equal((createdInput as MockInput | null)?.accept, "*/*");
-		assert.equal(invoked.length, 1);
-		assert.equal(invoked[0].cmd, "install_ghost_archive_bytes");
-		assert.deepEqual(invoked[0].args, {
+		assert.deepEqual(
+			invoked.map((entry) => entry.cmd),
+			["get_ssp_folder_config", "install_ghost_archive_bytes"],
+		);
+		const installCall = invoked.find(
+			(entry) => entry.cmd === "install_ghost_archive_bytes",
+		);
+		assert.deepEqual(installCall?.args, {
 			fileName: "sample.nar",
 			bytes: [0x50, 0x4b, 0x03, 0x04],
 		});

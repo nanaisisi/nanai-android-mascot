@@ -187,6 +187,28 @@ fn tool_definitions() -> Value {
                     }
                 }
             }
+        },
+        {
+            "name": "get_window_diagnostics",
+            "description": "Inspect open Tauri windows (position, size, visibility, scaleFactor, monitor workArea, balloon offsets, and balloon workArea Y-clamp status).",
+            "inputSchema": {
+                "type": "object",
+                "properties": {}
+            }
+        },
+        {
+            "name": "reset_positions",
+            "description": "Reset character and/or balloon window positions using the workspace-basis defaults.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "target": {
+                        "type": "string",
+                        "enum": ["all", "balloon", "character"],
+                        "description": "Which positions to reset (defaults to \"all\")."
+                    }
+                }
+            }
         }
     ])
 }
@@ -379,7 +401,120 @@ async fn execute_tool(app_handle: &tauri::AppHandle, name: &str, args: &Value) -
                 Err(e) => (format!("Failed to list ghosts: {e}"), true),
             }
         }
+        "get_window_diagnostics" => collect_window_diagnostics(app_handle),
+        "reset_positions" => reset_positions_tool(app_handle, args).await,
         _ => (format!("Unknown tool: {name}"), true),
+    }
+}
+
+fn collect_window_diagnostics(app_handle: &tauri::AppHandle) -> (String, bool) {
+    let state = app_handle.state::<AppState>();
+    let num_characters = *state.num_characters.lock();
+    let balloon_offsets: std::collections::BTreeMap<i32, (i32, i32)> = state
+        .balloon_offsets
+        .lock()
+        .iter()
+        .map(|(&k, &v)| (k, v))
+        .collect();
+
+    let mut windows = serde_json::Map::new();
+    let mut entries: Vec<_> = app_handle.webview_windows().into_iter().collect();
+    entries.sort_by(|a, b| a.0.cmp(&b.0));
+
+    for (label, win) in entries {
+        let visible = win.is_visible().unwrap_or(false);
+        let scale_factor = win.scale_factor().unwrap_or(1.0);
+        let pos = win.outer_position().ok();
+        let size = win.outer_size().ok();
+        let work_area = win.current_monitor().ok().flatten().map(|m| *m.work_area());
+
+        let within_work_area_y = match (pos, size, work_area) {
+            (Some(p), Some(s), Some(wa)) => {
+                let wa_top = wa.position.y;
+                let wa_bottom = wa.position.y + wa.size.height as i32;
+                let win_bottom = p.y + s.height as i32;
+                if s.height >= wa.size.height {
+                    Some(p.y == wa_top)
+                } else {
+                    Some(p.y >= wa_top && win_bottom <= wa_bottom)
+                }
+            }
+            _ => None,
+        };
+
+        windows.insert(
+            label,
+            json!({
+                "visible": visible,
+                "scaleFactor": scale_factor,
+                "position": pos.map(|p| json!({ "x": p.x, "y": p.y })),
+                "size": size.map(|s| json!({ "width": s.width, "height": s.height })),
+                "workArea": work_area.map(|wa| json!({
+                    "x": wa.position.x,
+                    "y": wa.position.y,
+                    "width": wa.size.width,
+                    "height": wa.size.height,
+                })),
+                "withinWorkAreaY": within_work_area_y,
+            }),
+        );
+    }
+
+    let payload = json!({
+        "numCharacters": num_characters,
+        "balloonOffsets": balloon_offsets,
+        "windows": windows,
+    });
+    (payload.to_string(), false)
+}
+
+async fn reset_positions_tool(app_handle: &tauri::AppHandle, args: &Value) -> (String, bool) {
+    let target = args.get("target").and_then(|t| t.as_str()).unwrap_or("all");
+    let state = app_handle.state::<AppState>();
+
+    match target {
+        "balloon" => {
+            if let Err(e) =
+                crate::commands::window::reset_balloon_positions(app_handle.clone(), state).await
+            {
+                return (format!("Failed to reset balloon positions: {e}"), true);
+            }
+            ("Reset balloon positions".to_string(), false)
+        }
+        "character" => {
+            if let Err(e) = crate::commands::window::character_window::visibility::handlers::reset_character_positions(
+                app_handle.clone(),
+                state,
+            )
+            .await
+            {
+                return (format!("Failed to reset character positions: {e}"), true);
+            }
+            ("Reset character positions".to_string(), false)
+        }
+        "all" => {
+            if let Err(e) = crate::commands::window::character_window::visibility::handlers::reset_character_positions(
+                app_handle.clone(),
+                app_handle.state::<AppState>(),
+            )
+            .await
+            {
+                return (format!("Failed to reset character positions: {e}"), true);
+            }
+            if let Err(e) = crate::commands::window::reset_balloon_positions(
+                app_handle.clone(),
+                app_handle.state::<AppState>(),
+            )
+            .await
+            {
+                return (format!("Failed to reset balloon positions: {e}"), true);
+            }
+            ("Reset character and balloon positions".to_string(), false)
+        }
+        other => (
+            format!("Invalid target \"{other}\": expected \"all\", \"balloon\", or \"character\""),
+            true,
+        ),
     }
 }
 
@@ -388,7 +523,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_tool_definitions_contains_five_tools() {
+    fn test_tool_definitions_contains_expected_tools() {
         let tools = tool_definitions();
         let arr = tools.as_array().unwrap();
         let names: Vec<&str> = arr
@@ -402,7 +537,9 @@ mod tests {
                 "get_ghost_status",
                 "send_shiori_event",
                 "change_surface",
-                "list_ghosts"
+                "list_ghosts",
+                "get_window_diagnostics",
+                "reset_positions"
             ]
         );
     }

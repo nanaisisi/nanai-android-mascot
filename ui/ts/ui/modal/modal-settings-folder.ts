@@ -275,10 +275,13 @@ export function setupSspFolderHandlers(app: AppModalTarget | null): void {
 		}
 	};
 
-	void loadSspFolderConfig().then((cfg) => {
-		currentConfig = cfg;
-		renderSummary();
-	});
+	void loadSspFolderConfig()
+		.then((cfg) => {
+			if (!cfg) return;
+			currentConfig = cfg;
+			renderSummary();
+		})
+		.catch(() => {});
 
 	document
 		.querySelectorAll<HTMLElement>(".ssp-folder-edit-btn")

@@ -804,7 +804,11 @@ function initCharacterWindow() {
 		const cursor = transparent
 			? "default"
 			: partKey
-				? mapSurfaceCursorToCss(currentCursors[partKey] ?? currentCursors[part])
+				? mapSurfaceCursorToCss(
+						currentCursors[partKey] ?? currentCursors[part],
+						undefined,
+						part,
+					)
 				: "default";
 		if (root?.style) {
 			root.style.cursor = cursor;

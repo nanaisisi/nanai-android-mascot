@@ -128,41 +128,13 @@ export function computeGestureAngle(
 }
 
 export {
+	defaultCursorForCollisionPart,
+	mapSurfaceCursorToCss,
+} from "../interaction/cursor-mapping.js";
+export {
 	detectCircularGestureDirection,
 	detectGestureDirection,
 } from "../interaction/drag/gesture-geometry.js";
-
-/**
- * surfaces.txt の cursor 値を CSS cursor 文字列へ変換する。
- */
-export function mapSurfaceCursorToCss(
-	rawCursor: string | undefined,
-	resolveAssetUrl?: (path: string) => string,
-): string {
-	if (!rawCursor) return "pointer";
-	const trimmed = rawCursor.trim();
-	const lower = trimmed.toLowerCase();
-	if (lower === "system:hand" || lower === "hand") return "pointer";
-	if (lower === "system:arrow" || lower === "arrow") return "default";
-	if (lower === "system:wait" || lower === "wait") return "wait";
-	if (lower === "system:cross" || lower === "cross") return "crosshair";
-	if (lower === "system:ibeam" || lower === "ibeam") return "text";
-	if (lower === "system:no" || lower === "no") return "not-allowed";
-	if (lower === "system:sizeall" || lower === "sizeall") return "move";
-	if (lower === "system:help" || lower === "help") return "help";
-	if (lower.startsWith("system:")) return "pointer";
-
-	if (/\.(cur|ani|png|svg|ico)$/i.test(trimmed)) {
-		if (resolveAssetUrl) {
-			const resolved = resolveAssetUrl(trimmed);
-			if (resolved) return `url("${resolved}"), pointer`;
-		}
-		if (/^(https?:|data:|asset:|tauri:)/i.test(trimmed)) {
-			return `url("${trimmed}"), pointer`;
-		}
-	}
-	return "pointer";
-}
 
 export function isTransparentPixel(
 	img: HTMLImageElement,

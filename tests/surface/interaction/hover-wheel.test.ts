@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test, vi } from "vitest";
 import {
+	defaultCursorForCollisionPart,
 	detectCircularGestureDirection,
 	mapSurfaceCursorToCss,
 } from "../../../ui/ts/surface/character/geometry.js";
@@ -272,12 +273,49 @@ describe("hover-wheel interaction submodule", () => {
 
 	test("mapSurfaceCursorToCss maps system cursors and custom cursor asset files", () => {
 		assert.equal(mapSurfaceCursorToCss("system:hand"), "pointer");
+		assert.equal(mapSurfaceCursorToCss("system:finger"), "pointer");
+		assert.equal(mapSurfaceCursorToCss("system:touch"), "pointer");
+		assert.equal(mapSurfaceCursorToCss("system:grip"), "grab");
+		assert.equal(mapSurfaceCursorToCss("grip"), "grab");
+		assert.equal(mapSurfaceCursorToCss("system:grab"), "grab");
+		assert.equal(mapSurfaceCursorToCss("system:grabbing"), "grabbing");
 		assert.equal(mapSurfaceCursorToCss("system:wait"), "wait");
 		assert.equal(
 			mapSurfaceCursorToCss("cursor0.cur", (p) => `asset://shell/${p}`),
 			'url("asset://shell/cursor0.cur"), pointer',
 		);
 		assert.equal(mapSurfaceCursorToCss("cursor0.cur"), "pointer");
+		assert.equal(mapSurfaceCursorToCss(undefined, undefined, "Bust"), "grab");
+		assert.equal(
+			mapSurfaceCursorToCss(undefined, undefined, "Head"),
+			"pointer",
+		);
+	});
+
+	test("defaultCursorForCollisionPart and setupHoverAndWheel grab Bust and point other parts", () => {
+		assert.equal(defaultCursorForCollisionPart("Bust"), "grab");
+		assert.equal(defaultCursorForCollisionPart("bust"), "grab");
+		assert.equal(defaultCursorForCollisionPart("Head"), "pointer");
+		assert.equal(defaultCursorForCollisionPart(""), "default");
+		assert.equal(defaultCursorForCollisionPart("", ""), "");
+
+		const { el, listeners } = createMockElement();
+		let currentPart = "";
+		const cleanup = setupHoverAndWheel(el, {
+			resolveCollisionPart: () => currentPart,
+		});
+		currentPart = "Bust";
+		listeners.mousemove?.({ clientX: 10, clientY: 10 });
+		assert.equal(el.style.cursor, "grab");
+
+		currentPart = "Head";
+		listeners.mousemove?.({ clientX: 12, clientY: 12 });
+		assert.equal(el.style.cursor, "pointer");
+
+		currentPart = "";
+		listeners.mousemove?.({ clientX: 14, clientY: 14 });
+		assert.equal(el.style.cursor, "");
+		cleanup();
 	});
 
 	test("getConfiguredStrokeThreshold clamps and falls back cleanly, and setupHoverAndWheel honors strokeThreshold", () => {

@@ -3,6 +3,7 @@
  * @brief マウスホイール (OnMouseWheel) およびホバー (OnMouseHover) イベントの設定
  */
 
+import { defaultCursorForCollisionPart } from "./cursor-mapping.js";
 import { getConfiguredStrokeThreshold } from "./drag/constants.js";
 
 const HOVER_STROKE_THRESHOLD = 40;
@@ -118,7 +119,8 @@ export function setupHoverAndWheel(
 			const rect = target.getBoundingClientRect();
 			const part = resolveCollisionPart?.(clientX, clientY, rect);
 			const customCursor = resolveCursor?.(clientX, clientY, rect, part);
-			target.style.cursor = customCursor || (part ? "pointer" : "");
+			target.style.cursor =
+				customCursor || defaultCursorForCollisionPart(part, "");
 		}
 
 		if (onGhostStroke) {

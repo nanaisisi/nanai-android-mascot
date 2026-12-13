@@ -1,3 +1,4 @@
+pub mod alignment;
 pub mod balloon_window;
 pub mod character_scale;
 pub mod character_surface;

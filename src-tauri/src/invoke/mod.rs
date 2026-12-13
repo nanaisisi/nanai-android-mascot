@@ -103,6 +103,8 @@ pub fn get_invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool {
         commands::window::character_window::visibility::reset_character_positions,
         commands::window::taskbar_preview::set_taskbar_preview_image,
         commands::window::character_surface::set_surface_image,
+        commands::window::alignment::resolve_osuwari_target_window,
+        commands::window::alignment::apply_osuwari_window_zorder,
         commands::window::character_surface::get_surface_image,
         commands::window::show_balloon_window,
         commands::window::resize_balloon_window,

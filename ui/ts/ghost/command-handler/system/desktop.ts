@@ -19,10 +19,15 @@ import {
 	sendAppNotification,
 } from "../../../core/tauri-helper.js";
 import {
+	type AlignmentSurfacePoints,
 	calculateAlignmentPosition,
 	parseAlignmentSpec,
 	setScopeAlignmentState,
 } from "../../../surface/interaction/drag/alignment.js";
+import {
+	startOsuwariLoop,
+	stopOsuwariLoop,
+} from "../../../surface/interaction/drag/osuwari-loop.js";
 import {
 	type MonitorLike,
 	pickMonitorWorkArea,
@@ -51,6 +56,43 @@ function resolveAndroidFallbackWorkArea() {
 	};
 }
 
+function resolveSurfacePointsFromHandler(
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
+	scopeId: number,
+): AlignmentSurfacePoints | undefined {
+	const sm = handler?.app?.surfaceManager as
+		| {
+				getCurrentSurfaceId?: (scope?: number) => number | string | undefined;
+				currentSurfaces?:
+					| Map<number, number | string>
+					| Record<number, number | string>;
+				surfaces?: Record<string, { points?: Record<string, unknown> }>;
+				surfaceMeta?: { points?: Record<string, Record<string, unknown>> };
+		  }
+		| undefined;
+	if (!sm) return undefined;
+	const sid =
+		sm.getCurrentSurfaceId?.(scopeId) ??
+		(sm.currentSurfaces instanceof Map
+			? sm.currentSurfaces.get(scopeId)
+			: sm.currentSurfaces?.[scopeId]);
+	const key = sid !== undefined ? String(sid) : "0";
+	const pts = sm.surfaces?.[key]?.points ?? sm.surfaceMeta?.points?.[key];
+	if (!pts) return undefined;
+	const num = (k: string) => {
+		const v = pts[k];
+		return typeof v === "number" && Number.isFinite(v) ? v : null;
+	};
+	const bx = num("basepos.x");
+	const by = num("basepos.y");
+	const ox = num("osuwaripos.x");
+	const oy = num("osuwaripos.y");
+	return {
+		basePos: bx !== null && by !== null ? { x: bx, y: by } : null,
+		osuwariPos: ox !== null && oy !== null ? { x: ox, y: oy } : null,
+	};
+}
+
 export async function applyAlignmentSpecForScope(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	rawSpec: string,
@@ -75,6 +117,14 @@ export async function applyAlignmentSpecForScope(
 	if (handler?.app) {
 		handler.app.alignmentToDesktop = state.mode;
 	}
+	if (state.mode === "osuwari") {
+		startOsuwariLoop(scopeId, state.osuwari?.interval ?? 100, {
+			resolveSurfacePoints: (sc) =>
+				resolveSurfacePointsFromHandler(handler, sc),
+		});
+		return;
+	}
+	stopOsuwariLoop(scopeId);
 	if (state.mode === "free") return;
 
 	try {
@@ -150,6 +200,7 @@ export async function applyAlignmentSpecForScope(
 			winHeight: size.height,
 			workArea,
 			desktopArea,
+			surfacePoints: resolveSurfacePointsFromHandler(handler, scopeId),
 		});
 		await targetWin.setPosition(new PhysicalPosition(nextPos.x, nextPos.y));
 		void invoke("sync_character_balloon", { scopeId }).catch(() => {});

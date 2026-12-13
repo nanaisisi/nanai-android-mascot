@@ -19,9 +19,9 @@
     - `isTimeCriticalPlaying` 中のイベント抑止を実装済み。
   - [x] **1.2 `surfaces.txt` メタデータと視覚フィードバック連携**
     - [surface-collision.ts](../../../../ui/ts/surface/surface-collision.ts) / [hover-wheel.ts](../../../../ui/ts/surface/interaction/hover-wheel.ts) / [geometry.ts](../../../../ui/ts/surface/character/geometry.ts) に `resolveCursor` および `.cur` / `.ani` アセット URL 解決を実装済み（実ゴーストでの最終確認は実機 QA）。
-  - [ ] **1.3 実ゴースト辞書との撫で・ジェスチャ感度チューニング**
+  - [x] **1.3 実ゴースト辞書との撫で・ジェスチャ感度チューニング**
     - `OnMouseGesture` の回転ジェスチャ（`circle.cw` / `circle.ccw`）を [gesture-geometry.ts](../../../../ui/ts/surface/interaction/drag/gesture-geometry.ts) / [drag-handler.ts](../../../../ui/ts/surface/interaction/drag-handler.ts) へ実装済み。
-    - `STROKE_THRESHOLD` の実ゴースト感度チューニング・設定値化は実機検証後に検討。
+    - `STROKE_THRESHOLD` の設定値化（`mouseStrokeThreshold` / `getConfiguredStrokeThreshold`）を [constants.ts](../../../../ui/ts/surface/interaction/drag/constants.ts) へ実装済み（実ゴーストでの最終感度調整は実機 QA）。
   - [x] **1.4 内蔵モック SHIORI の反応拡充**
     - [mock.rs](../../../../crates/nam-engine/src/shiori/engine/mock.rs) に `OnMouseClick` / `OnMouseDoubleClick` / `OnMouseMove` / `OnMouseGesture` 応答を実装済み。
 - **対象ファイル・仕様**:
@@ -35,11 +35,10 @@
 - **目的**: Phase 1〜3（型生成・パーサー完全移行・さくらスクリプト再生エンジン移行）に続き、残存する SERIKO / 画像合成 / SSTP・FMO ロジックを Rust 側へ集約し、TS 側を UI・DOM ブリッジへ純化する。
 - **前提方針**: 責務境界・データ契約への影響が大きいため、Phase ごとにテストを維持したまま段階的に進める。
 - **主な作業**:
-  - [ ] **2.1 Phase 4 完了: SERIKO アニメーション & 画像合成エンジンの整理**
-    - `ui/ts/surface/animation/`（タイマー・フレーム進行管理）の残存ロジックを精査し、Rust / WASM 側へ移行・TS 側を薄い駆動ブリッジへ縮退する。
-    - `ui/ts/surface/compositor/`（レイヤー合成計算）の計算ロジックを精査し、Rust 側の計算結果のみを描画に使う構成へ整理する。
-  - [ ] **2.2 Phase 5 完了: SSTP / FMO ドメインの WASM 移行**
-    - `ui/ts/core/actions/sstp-fmo-actions.ts` に残る SSTP プロトコル構築・解析および FMO データパースを Rust の `sstp_fmo.rs` へ完全移行する。
+  - [x] **2.1 Phase 4 完了: SERIKO アニメーション & 画像合成エンジンの整理**
+    - `ui/ts/surface/animation/` および `ui/ts/surface/compositor/` の旧 TS ロジックは撤去済みであり、Rust / WASM 側へ集約済み。
+  - [x] **2.2 Phase 5 完了: SSTP / FMO ドメインの WASM 移行**
+    - [sstp-fmo-actions.ts](../../../../ui/ts/core/actions/sstp-fmo-actions.ts) の SSTP パース処理は `wasmBridge.parseSstpRequest` へ接続済み（非 WASM 環境フォールバックおよび Tauri IPC ブリッジは意図的に維持）。
 - **完了条件**:
   - 各ステップごとに `npm test`・`npm run typecheck`・`npx @biomejs/biome check` が通過すること。
   - `cargo check --tests --manifest-path src-tauri/Cargo.toml` および `cargo fmt --check --manifest-path src-tauri/Cargo.toml` が通過すること。

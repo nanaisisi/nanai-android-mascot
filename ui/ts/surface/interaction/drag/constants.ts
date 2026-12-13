@@ -1,3 +1,5 @@
+import { getProfileSetting } from "../../../core/app-settings.js";
+
 /**
  * ゴーストドラッグ・インタラクション関連の定数定義
  */
@@ -7,6 +9,23 @@ export const LONG_PRESS_DELAY = 600;
 
 /** 撫で（Stroke）と認識する移動積算距離 (px) */
 export const STROKE_THRESHOLD = 50;
+
+/**
+ * プロファイル設定（`mouseStrokeThreshold`）から撫で感度閾値 (px) を取得する。
+ * 未設定・範囲外の場合は `fallback`（範囲 `[10, 200]` にクランプ）を返す。
+ */
+export function getConfiguredStrokeThreshold(
+	fallback: number = STROKE_THRESHOLD,
+): number {
+	const raw = getProfileSetting<number | string>("mouseStrokeThreshold");
+	if (raw !== undefined && raw !== null && raw !== "") {
+		const parsed = Number(raw);
+		if (Number.isFinite(parsed) && parsed > 0) {
+			return Math.min(200, Math.max(10, Math.round(parsed)));
+		}
+	}
+	return fallback;
+}
 
 /** ドラッグ移動時の画面端パディング (px) */
 export const DRAG_PADDING = 40;

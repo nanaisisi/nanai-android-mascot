@@ -3,6 +3,8 @@
  * @brief マウスホイール (OnMouseWheel) およびホバー (OnMouseHover) イベントの設定
  */
 
+import { getConfiguredStrokeThreshold } from "./drag/constants.js";
+
 const HOVER_STROKE_THRESHOLD = 40;
 
 export interface HoverWheelOptions {
@@ -50,6 +52,7 @@ export interface HoverWheelOptions {
 		rect: DOMRect,
 		part?: string,
 	) => string | null | undefined;
+	strokeThreshold?: number;
 	[key: string]: unknown;
 }
 
@@ -123,7 +126,11 @@ export function setupHoverAndWheel(
 				const dist = Math.hypot(clientX - lastX, clientY - lastY);
 				if (dist > 0) {
 					strokeDistance += dist;
-					if (strokeDistance >= HOVER_STROKE_THRESHOLD) {
+					if (
+						strokeDistance >=
+						(options.strokeThreshold ??
+							getConfiguredStrokeThreshold(HOVER_STROKE_THRESHOLD))
+					) {
 						strokeDistance = 0;
 						const rect = target.getBoundingClientRect();
 						onGhostStroke(clientX, clientY, rect);

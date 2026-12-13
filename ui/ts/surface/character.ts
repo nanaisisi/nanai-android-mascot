@@ -47,6 +47,7 @@ import {
 	getScopeAlignmentState,
 	setScopeAlignmentDragging,
 } from "./interaction/drag/alignment.js";
+import { getConfiguredStrokeThreshold } from "./interaction/drag/constants.js";
 import {
 	formatSnapTooltipText,
 	type SnapResult,
@@ -1281,7 +1282,9 @@ function initCharacterWindow() {
 				const dist = Math.hypot(clientX - strokeLastX, clientY - strokeLastY);
 				if (dist > 0) {
 					strokeDistance += dist;
-					if (strokeDistance >= STROKE_THRESHOLD) {
+					if (
+						strokeDistance >= getConfiguredStrokeThreshold(STROKE_THRESHOLD)
+					) {
 						strokeDistance = 0;
 						emitGhostMouseEvent({
 							type: "stroke",

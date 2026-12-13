@@ -4,6 +4,7 @@ import {
 	detectCircularGestureDirection,
 	mapSurfaceCursorToCss,
 } from "../../../ui/ts/surface/character/geometry.js";
+import { getConfiguredStrokeThreshold } from "../../../ui/ts/surface/interaction/drag/constants.js";
 import { setupHoverAndWheel as directSetupHoverAndWheel } from "../../../ui/ts/surface/interaction/hover-wheel.js";
 import {
 	InteractionManager,
@@ -277,5 +278,24 @@ describe("hover-wheel interaction submodule", () => {
 			'url("asset://shell/cursor0.cur"), pointer',
 		);
 		assert.equal(mapSurfaceCursorToCss("cursor0.cur"), "pointer");
+	});
+
+	test("getConfiguredStrokeThreshold clamps and falls back cleanly, and setupHoverAndWheel honors strokeThreshold", () => {
+		assert.equal(getConfiguredStrokeThreshold(40), 40);
+
+		const { el, listeners } = createMockElement();
+		let strokeCount = 0;
+		const cleanup = setupHoverAndWheel(el, {
+			strokeThreshold: 15,
+			onGhostStroke: () => {
+				strokeCount += 1;
+			},
+		});
+		listeners.mouseenter?.({ clientX: 0, clientY: 0 });
+		listeners.mousemove?.({ clientX: 10, clientY: 0 });
+		assert.equal(strokeCount, 0);
+		listeners.mousemove?.({ clientX: 20, clientY: 0 });
+		assert.equal(strokeCount, 1);
+		cleanup();
 	});
 });

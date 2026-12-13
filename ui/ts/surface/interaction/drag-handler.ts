@@ -10,6 +10,7 @@ import {
 	DRAG_MIN_MOVE,
 	DRAG_MIN_MOVE_TOUCH,
 	DRAG_PADDING,
+	getConfiguredStrokeThreshold,
 	LONG_PRESS_DELAY,
 	STROKE_THRESHOLD,
 } from "./drag/constants.js";
@@ -298,7 +299,7 @@ export function setupGhostDragging(
 	});
 
 	const strokeTracker = createStrokeTracker({
-		threshold: STROKE_THRESHOLD,
+		threshold: getConfiguredStrokeThreshold(STROKE_THRESHOLD),
 		onStroke: (clientX: unknown, clientY: unknown) => {
 			leftClickTracker.reset();
 			if (typeof onGhostStroke === "function") {

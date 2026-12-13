@@ -11,3 +11,5 @@
 | [バックログの統合](section-05.md)         | section-05 | ⚠️ 一部対応 |
 | [タスクバーと最小化](section-06.md)       | section-06 | ⚠️ 一部対応 |
 | [キーボードショートカット](section-07.md) | section-07 | ⚠️ 一部対応 |
+| [ウインドウの見た目と大きさ](section-08.md) | section-08 | ❌ 未実装 |
+| [ゴーストからの背景の変更](section-09.md) | section-09 | ❌ 未実装 |

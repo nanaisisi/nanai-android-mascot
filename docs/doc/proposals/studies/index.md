@@ -13,3 +13,7 @@
 | [high-load-ghost-optimization-study.md](./high-load-ghost-optimization-study.md)                         | `CLDSP2+` / `ssp_doom` 目標の高負荷ゴースト最適化・SSP 学習方針の検討   |
 | [shell-mouse-shiori-integration-study.md](./shell-mouse-shiori-integration-study.md)                     | シェルマウス操作と SHIORI 応答・状態連携強化方針の検討                  |
 | [hit-test-transparency-improvement-study.md](./hit-test-transparency-improvement-study.md)               | 判定透過（クリックスルー / Alpha ヒットテスト）の段階的改善案の検討     |
+| [quic-http3-support-study.md](./quic-http3-support-study.md)                                             | SSP 最新バージョン追随を見据えた QUIC / HTTP/3 対応の適用可否・段階的導入検討 |
+| [async-runtime-compio-study.md](./async-runtime-compio-study.md)                                         | `tokio` 標準下における `compio` 導入可否・非同期ランタイム方針の検討            |
+| [gpu-acceleration-study.md](./gpu-acceleration-study.md)                                                 | サーフィス合成・描画における GPU アクセラレーション導入方針の検討               |
+| [copy-to-originality-study.md](./copy-to-originality-study.md)                                           | SSP 丸パクリ感のある項目名を無理なく少し変えて独自性を出す検討           |

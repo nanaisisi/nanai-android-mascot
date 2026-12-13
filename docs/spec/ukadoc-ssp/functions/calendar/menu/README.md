@@ -14,3 +14,5 @@
 | [スキン](section-08.md)             | section-08 | ✅ 実装済 |
 | [スケジュールセンサ](section-09.md) | section-09 | ✅ 実装済 |
 | [閉じる](section-10.md)             | section-10 | ✅ 実装済 |
+| [前月・次月・今月](section-11.md)   | section-11 | ❌ 未実装 |
+| [表示倍率](section-12.md)           | section-12 | ❌ 未実装 |

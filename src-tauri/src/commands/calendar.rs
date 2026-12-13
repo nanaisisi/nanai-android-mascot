@@ -171,6 +171,16 @@ fn collect_calendar_asset_dirs(app_handle: &tauri::AppHandle, sub_dirs: &[&str])
     dirs
 }
 
+fn is_calendar_skin_dir(path: &std::path::Path) -> bool {
+    path.join("descript.txt").is_file()
+        || path.join("calendar.png").is_file()
+        || path.join("base.png").is_file()
+}
+
+fn is_calendar_plugin_dir(path: &std::path::Path) -> bool {
+    path.join("descript.txt").is_file()
+}
+
 #[tauri::command]
 pub async fn scan_calendar_skins(
     app_handle: tauri::AppHandle,
@@ -182,18 +192,15 @@ pub async fn scan_calendar_skins(
         if !dir.exists() || !dir.is_dir() {
             continue;
         }
-        let Ok(entries) = fs::read_dir(&dir) else {
-            continue;
-        };
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if !path.is_dir() {
-                continue;
-            }
-            let dir_name = entry.file_name().to_string_lossy().to_string();
-            if dir_name.starts_with('.') {
-                continue;
-            }
+        let mut candidates = Vec::new();
+        crate::common::paths::collect_subdir_candidates(
+            &dir,
+            0,
+            2,
+            &is_calendar_skin_dir,
+            &mut candidates,
+        );
+        for (path, dir_name) in candidates {
             let desc_path = path.join("descript.txt");
             let descript = crate::ghost::scan::read_descript_file(&desc_path).unwrap_or_default();
             let name = descript
@@ -289,18 +296,15 @@ pub async fn scan_calendar_plugins(
         if !dir.exists() || !dir.is_dir() {
             continue;
         }
-        let Ok(entries) = fs::read_dir(&dir) else {
-            continue;
-        };
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if !path.is_dir() {
-                continue;
-            }
-            let dir_name = entry.file_name().to_string_lossy().to_string();
-            if dir_name.starts_with('.') {
-                continue;
-            }
+        let mut candidates = Vec::new();
+        crate::common::paths::collect_subdir_candidates(
+            &dir,
+            0,
+            2,
+            &is_calendar_plugin_dir,
+            &mut candidates,
+        );
+        for (path, dir_name) in candidates {
             let desc_path = path.join("descript.txt");
             let descript = crate::ghost::scan::read_descript_file(&desc_path).unwrap_or_default();
             let name = descript

@@ -18,6 +18,8 @@ pub fn get_invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool {
         commands::config::set_user_data_root,
         commands::config::open_user_data_root,
         commands::config::migrate_user_data_from,
+        commands::config::get_extra_data_roots,
+        commands::config::set_extra_data_roots,
         crate::common::config_profiles::profiles::list_config_profiles,
         crate::common::config_profiles::profiles::get_active_config_profile,
         crate::common::config_profiles::profiles::save_active_config_profile,

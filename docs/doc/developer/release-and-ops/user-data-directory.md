@@ -61,7 +61,9 @@ Scoop マニフェストでは `"pre_install"` により `.portable` を作成�
 └── schedules.json         # スケジュールデータ
 ```
 
-- **サブフォルダ階層探索**: [scan.rs](../../../../src-tauri/src/ghost/scan/directory/scan.rs) および `resolve_ghost_directory`（[paths.rs](../../../../src-tauri/src/common/paths.rs)）は、`ghost/` 配下で `ghost/`・`descript.txt`・`install.txt` を直接持たないディレクトリをカテゴリフォルダとみなし、最大 2 階層下まで再帰探索します。
+- **サブフォルダ階層探索**: `ghost/`（[scan.rs](../../../../src-tauri/src/ghost/scan/directory/scan.rs) / [paths.rs](../../../../src-tauri/src/common/paths.rs)）・`balloon/`（[info.rs](../../../../src-tauri/src/commands/shell/balloon/info.rs)）・`plugin/` / `headline/`（[ext.rs](../../../../src-tauri/src/commands/ext.rs)）・`calendar/skin` / `calendar/plugin`（[calendar.rs](../../../../src-tauri/src/commands/calendar.rs)）のすべてで、`collect_subdir_candidates` によりカテゴリフォルダ配下を最大 2 階層まで再帰探索します。
+- **複数外部フォルダの同時読み込み (`extra_data_roots.txt`)**: 設定画面「フォルダ」タブの「追加読み込みフォルダ」から任意の複数パス（`D:\SSP` や `E:\MyGhosts` 等）を登録でき、`collect_user_data_roots` を通じてゴースト・バルーン・プラグイン・ヘッドライン・カレンダースキン／プラグインを同時にスキャンします。
+- **標準アセットの初回シード展開 (`.defaults_seeded`)**: 起動時（[setup/mod.rs](../../../../src-tauri/src/setup/mod.rs)）に `ensure_default_assets_seeded` を実行し、`UserDataRoot` に `.defaults_seeded` が無い初回のみ `resource_dir` 内の標準ゴースト（`mock_nanai`）・標準バルーン（`nam` / `nam_vertical`）・標準カレンダースキン（`default`）を `UserDataRoot` へコピー展開します。これによりユーザー側での編集・削除・更新が可能になり、削除後の意図しない復活や本体更新による上書きを防ぎます。
 
 ## 5. OS 公式ガイドラインと既定パスの根拠
 

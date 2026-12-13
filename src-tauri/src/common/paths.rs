@@ -56,6 +56,124 @@ fn expand_app_data_roots(app_data_dir: &Path) -> Vec<PathBuf> {
 }
 
 const DATA_ROOT_FILE: &str = "data_root.txt";
+const EXTRA_DATA_ROOTS_FILE: &str = "extra_data_roots.txt";
+
+/// カスタム設定ファイル (`data_root.txt` / `extra_data_roots.txt`) の読み取り候補パスを返す
+fn custom_config_read_candidates(app_handle: &tauri::AppHandle, file_name: &str) -> Vec<PathBuf> {
+    let mut candidates = Vec::new();
+    if let Ok(exe_path) = std::env::current_exe()
+        && let Some(exe_dir) = exe_path.parent()
+    {
+        candidates.push(exe_dir.join(file_name));
+    }
+    if let Ok(app_dir) = app_handle.path().app_data_dir() {
+        candidates.push(app_dir.join(file_name));
+    }
+    candidates
+}
+
+/// 追加スキャン対象フォルダ (`extra_data_roots.txt`) を読み込む
+pub fn read_extra_data_roots(app_handle: &tauri::AppHandle) -> Vec<PathBuf> {
+    let mut roots = Vec::new();
+    for config_file in custom_config_read_candidates(app_handle, EXTRA_DATA_ROOTS_FILE) {
+        if let Ok(raw) = std::fs::read_to_string(&config_file) {
+            for line in raw.lines() {
+                let trimmed = line.trim();
+                if trimmed.is_empty() || trimmed.starts_with('#') || trimmed.starts_with("//") {
+                    continue;
+                }
+                if let Ok(parsed) = parse_user_supplied_path(trimmed)
+                    && !roots.contains(&parsed)
+                {
+                    roots.push(parsed);
+                }
+            }
+            if !roots.is_empty() {
+                break;
+            }
+        }
+    }
+    roots
+}
+
+/// 追加スキャン対象フォルダ (`extra_data_roots.txt`) を保存する
+pub fn write_extra_data_roots(
+    app_handle: &tauri::AppHandle,
+    roots: &[PathBuf],
+) -> Result<(), String> {
+    let app_dir = app_handle
+        .path()
+        .app_data_dir()
+        .map_err(|e| format!("Failed to resolve app_data_dir: {e}"))?;
+    std::fs::create_dir_all(&app_dir).map_err(|e| format!("Failed to create app_data_dir: {e}"))?;
+    let config_file = app_dir.join(EXTRA_DATA_ROOTS_FILE);
+
+    let mut normalized_lines = Vec::new();
+    for path in roots {
+        let norm = clean_verbatim_path(&normalize_path(path).to_string_lossy());
+        if !norm.is_empty() && !normalized_lines.contains(&norm) {
+            normalized_lines.push(norm);
+        }
+    }
+
+    if normalized_lines.is_empty() {
+        if config_file.exists() {
+            std::fs::remove_file(&config_file)
+                .map_err(|e| format!("Failed to remove extra_data_roots.txt: {e}"))?;
+        }
+        if let Ok(exe_path) = std::env::current_exe()
+            && let Some(exe_dir) = exe_path.parent()
+        {
+            let exe_config = exe_dir.join(EXTRA_DATA_ROOTS_FILE);
+            if exe_config.exists() {
+                let _ = std::fs::remove_file(&exe_config);
+            }
+        }
+    } else {
+        std::fs::write(&config_file, normalized_lines.join("\n"))
+            .map_err(|e| format!("Failed to save extra_data_roots.txt: {e}"))?;
+    }
+    Ok(())
+}
+
+/// `base` が `ghost/`・`balloon/`・`plugin/`・`headline/`・`calendar/`・`userData/` を持つ SSP 型のルートか判定する
+pub fn is_structured_data_root(base: &Path) -> bool {
+    [
+        "ghost", "balloon", "plugin", "headline", "calendar", "userData",
+    ]
+    .iter()
+    .any(|sub| base.join(sub).is_dir())
+}
+
+/// サブフォルダ分け（最大 `max_depth` 階層）に対応したディレクトリ候補収集ヘルパー
+pub fn collect_subdir_candidates<F>(
+    scan_dir: &Path,
+    depth: usize,
+    max_depth: usize,
+    is_item_dir: &F,
+    out: &mut Vec<(PathBuf, String)>,
+) where
+    F: Fn(&Path) -> bool,
+{
+    let Ok(entries) = std::fs::read_dir(scan_dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if !path.is_dir() {
+            continue;
+        }
+        let dir_name = entry.file_name().to_string_lossy().to_string();
+        if dir_name.starts_with('.') {
+            continue;
+        }
+        if is_item_dir(&path) {
+            out.push((path, dir_name));
+        } else if depth < max_depth {
+            collect_subdir_candidates(&path, depth + 1, max_depth, is_item_dir, out);
+        }
+    }
+}
 
 fn normalize_path_for_scoop_compare(path: &Path) -> String {
     path.to_string_lossy()
@@ -320,11 +438,18 @@ pub fn resolve_user_data_root(app_handle: &tauri::AppHandle) -> Result<PathBuf, 
     resolve_default_user_data_root(app_handle)
 }
 
-/// 探索対象となるユーザーデータルート群（カスタム／ポータブル優先＋既定フォールバック）を返す
+/// 探索対象となるユーザーデータルート群（カスタム／ポータブル優先＋追加外部フォルダ＋既定フォールバック）を返す
 pub fn collect_user_data_roots(app_handle: &tauri::AppHandle) -> Vec<PathBuf> {
     let mut roots = Vec::new();
     if let Ok(primary) = resolve_user_data_root(app_handle) {
         for base in expand_app_data_roots(&primary) {
+            if !roots.contains(&base) {
+                roots.push(base);
+            }
+        }
+    }
+    for extra in read_extra_data_roots(app_handle) {
+        for base in expand_app_data_roots(&extra) {
             if !roots.contains(&base) {
                 roots.push(base);
             }
@@ -338,6 +463,72 @@ pub fn collect_user_data_roots(app_handle: &tauri::AppHandle) -> Vec<PathBuf> {
         }
     }
     roots
+}
+
+/// 初期アセット (`mock_nanai`, `nam`, `nam_vertical`, `calendar/skin/default`) を `UserDataRoot` へ一度だけ展開する
+pub fn seed_default_assets_from_sources(
+    user_root: &Path,
+    source_roots: &[PathBuf],
+) -> Result<bool, String> {
+    let marker = user_root.join(".defaults_seeded");
+    if marker.is_file() {
+        return Ok(false);
+    }
+
+    std::fs::create_dir_all(user_root)
+        .map_err(|e| format!("Failed to create UserDataRoot {user_root:?}: {e}"))?;
+
+    let items = [
+        "ghost/mock_nanai",
+        "balloon/nam",
+        "balloon/nam_vertical",
+        "calendar/skin/default",
+    ];
+    let mut seeded_any = false;
+    for rel in items {
+        let dst = user_root.join(rel);
+        if dst.exists() {
+            continue;
+        }
+        let src_opt = source_roots.iter().find_map(|root| {
+            let direct = root.join(rel);
+            if direct.is_dir() {
+                return Some(direct);
+            }
+            let under_assets = root.join("assets").join(rel);
+            if under_assets.is_dir() {
+                return Some(under_assets);
+            }
+            None
+        });
+        if let Some(src) = src_opt {
+            copy_dir_all(&src, &dst)?;
+            seeded_any = true;
+        }
+    }
+
+    let _ = std::fs::write(&marker, b"1");
+    Ok(seeded_any)
+}
+
+/// アプリ起動時に標準ゴースト・バルーン・カレンダースキンを `UserDataRoot` へシード展開する
+pub fn ensure_default_assets_seeded(app_handle: &tauri::AppHandle) {
+    let Ok(user_root) = resolve_user_data_root(app_handle) else {
+        return;
+    };
+    let mut source_roots = Vec::new();
+    if let Ok(res_dir) = app_handle.path().resource_dir() {
+        source_roots.push(res_dir);
+    }
+    if let Ok(cwd) = std::env::current_dir() {
+        source_roots.push(cwd.clone());
+        if let Some(parent) = cwd.parent() {
+            source_roots.push(parent.to_path_buf());
+        }
+    }
+    if let Err(err) = seed_default_assets_from_sources(&user_root, &source_roots) {
+        println!("⚠️ デフォルトアセットのシード展開をスキップしました: {err}");
+    }
 }
 
 /// ディレクトリを再帰的にコピーする（クロスドライブ移動フォールバック用）
@@ -601,10 +792,11 @@ pub fn resolve_ghost_directory(
     }
 
     let mut roots = Vec::new();
-    if let Ok(user_root) = resolve_user_data_root(app_handle) {
-        for base in expand_app_data_roots(&user_root) {
-            roots.push(base.join("userData").join("ghost"));
-            roots.push(base.join("ghost"));
+    for base in collect_user_data_roots(app_handle) {
+        roots.push(base.join("userData").join("ghost"));
+        roots.push(base.join("ghost"));
+        if !is_structured_data_root(&base) && base.is_dir() && !roots.contains(&base) {
+            roots.push(base);
         }
     }
     if let Ok(app_data_dir) = app_handle.path().app_data_dir() {
@@ -832,5 +1024,41 @@ mod tests {
         }
         assert!(parse_user_supplied_path("relative/path").is_err());
         assert!(parse_user_supplied_path("   ").is_err());
+    }
+
+    #[test]
+    fn test_seed_default_assets_respects_marker_and_existing() {
+        let temp_base = std::env::temp_dir().join("nanai_test_seed_defaults");
+        let _ = std::fs::remove_dir_all(&temp_base);
+        let src_root = temp_base.join("res");
+        let user_root = temp_base.join("user");
+
+        std::fs::create_dir_all(src_root.join("ghost/mock_nanai/ghost/master")).unwrap();
+        std::fs::write(
+            src_root.join("ghost/mock_nanai/ghost/master/descript.txt"),
+            b"name,mock_nanai\n",
+        )
+        .unwrap();
+        std::fs::create_dir_all(src_root.join("balloon/nam")).unwrap();
+        std::fs::write(src_root.join("balloon/nam/descript.txt"), b"name,nam\n").unwrap();
+
+        let seeded =
+            seed_default_assets_from_sources(&user_root, std::slice::from_ref(&src_root)).unwrap();
+        assert!(seeded);
+        assert!(
+            user_root
+                .join("ghost/mock_nanai/ghost/master/descript.txt")
+                .is_file()
+        );
+        assert!(user_root.join("balloon/nam/descript.txt").is_file());
+        assert!(user_root.join(".defaults_seeded").is_file());
+
+        // ユーザーが削除してもマーカーがあれば再シードしない
+        std::fs::remove_dir_all(user_root.join("ghost/mock_nanai")).unwrap();
+        let seeded_again = seed_default_assets_from_sources(&user_root, &[src_root]).unwrap();
+        assert!(!seeded_again);
+        assert!(!user_root.join("ghost/mock_nanai").exists());
+
+        let _ = std::fs::remove_dir_all(&temp_base);
     }
 }

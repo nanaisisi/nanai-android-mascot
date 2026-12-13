@@ -115,6 +115,20 @@ export const settingsTemplates = {
         </fieldset>
 
         <fieldset style="border: 1px solid #ccc; padding: 8px; margin-bottom: 8px;">
+          <legend style="font-weight: bold;">追加読み込みフォルダ (複数フォルダ同時スキャン)</legend>
+          <div style="margin-bottom: 6px; color: #555;">
+            別ドライブや SSP のフォルダ等を追加すると、ゴースト・バルーン・プラグイン・ヘッドラインを同時に読み込みます。
+          </div>
+          <div id="extra-data-roots-list" style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px;"></div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <input type="text" id="extra-data-root-input" placeholder="追加フォルダ (例: D:SSP または E:MyGhosts)" style="flex: 1; padding: 3px 6px;" />
+            <button type="button" id="browse-extra-data-root-btn" style="padding: 3px 10px; cursor: pointer;">参照...</button>
+            <button type="button" id="add-extra-data-root-btn" class="primary" style="padding: 3px 12px; cursor: pointer;">追加</button>
+          </div>
+          <div id="extra-data-roots-status" style="margin-top: 6px; min-height: 16px;"></div>
+        </fieldset>
+
+        <fieldset style="border: 1px solid #ccc; padding: 8px; margin-bottom: 8px;">
           <legend style="font-weight: bold;">設定スロット（プロファイル）切り替え・バックアップ</legend>
           <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
             <select id="profile-slot-select" style="flex: 1; padding: 3px 6px;"></select>

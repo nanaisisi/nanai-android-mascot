@@ -200,11 +200,10 @@ export function setupPluginExplorerListeners(
 			return;
 		}
 		try {
-			const info = await invoke<{ current_root: string }>("get_user_data_root");
-			const sep = info.current_root.includes("\\") ? "\\" : "/";
-			const pluginDir = `${info.current_root.replace(/[\\/]+$/, "")}${sep}plugin`;
-			await invoke("open_path", { path: pluginDir });
-			setStatus(`フォルダを開きました: ${pluginDir}`);
+			const openedDir = await invoke<string>("open_user_data_root", {
+				subDir: "plugin",
+			});
+			setStatus(`フォルダを開きました: ${openedDir}`);
 		} catch (e) {
 			setStatus(`フォルダを開けませんでした: ${String(e)}`);
 		}

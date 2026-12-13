@@ -877,6 +877,117 @@ export class ModalSettingsHandlers {
 			}
 		});
 
+		const extraListEl = document.getElementById("extra-data-roots-list");
+		const extraInputEl = document.getElementById(
+			"extra-data-root-input",
+		) as HTMLInputElement | null;
+		const extraBrowseBtn = document.getElementById(
+			"browse-extra-data-root-btn",
+		);
+		const extraAddBtn = document.getElementById("add-extra-data-root-btn");
+		const extraStatusEl = document.getElementById("extra-data-roots-status");
+		let currentExtraRoots: string[] = [];
+
+		const renderExtraRoots = (roots: string[]) => {
+			currentExtraRoots = [...roots];
+			if (!extraListEl) return;
+			extraListEl.innerHTML = "";
+			if (roots.length === 0) {
+				const empty = document.createElement("div");
+				empty.style.color = "#888";
+				empty.textContent = "（追加フォルダはありません）";
+				extraListEl.appendChild(empty);
+				return;
+			}
+			for (const rootPath of roots) {
+				const row = document.createElement("div");
+				row.style.display = "flex";
+				row.style.alignItems = "center";
+				row.style.gap = "6px";
+
+				const label = document.createElement("span");
+				label.style.flex = "1";
+				label.style.padding = "3px 6px";
+				label.style.background = "#f5f5f5";
+				label.style.border = "1px solid #ddd";
+				label.style.wordBreak = "break-all";
+				label.textContent = rootPath;
+
+				const removeBtn = document.createElement("button");
+				removeBtn.type = "button";
+				removeBtn.textContent = "削除";
+				removeBtn.style.padding = "3px 8px";
+				removeBtn.style.cursor = "pointer";
+				removeBtn.addEventListener("click", async () => {
+					if (!isTauriAvailable()) return;
+					try {
+						const next = currentExtraRoots.filter((p) => p !== rootPath);
+						const saved = await invoke<string[]>("set_extra_data_roots", {
+							paths: next,
+						});
+						renderExtraRoots(saved);
+						if (extraStatusEl) {
+							extraStatusEl.textContent =
+								"追加フォルダを削除しました。一覧へ反映するにはゴースト／バルーンを再読み込みしてください。";
+						}
+					} catch (e) {
+						if (extraStatusEl)
+							extraStatusEl.textContent = `削除失敗: ${String(e)}`;
+					}
+				});
+
+				row.appendChild(label);
+				row.appendChild(removeBtn);
+				extraListEl.appendChild(row);
+			}
+		};
+
+		if (isTauriAvailable()) {
+			void invoke<string[]>("get_extra_data_roots")
+				.then(renderExtraRoots)
+				.catch((e) => {
+					if (extraStatusEl)
+						extraStatusEl.textContent = `取得失敗: ${String(e)}`;
+				});
+		}
+
+		extraBrowseBtn?.addEventListener("click", async () => {
+			if (!isTauriAvailable()) return;
+			try {
+				const { open } = await import("@tauri-apps/plugin-dialog");
+				const selected = await open({ directory: true, multiple: false });
+				if (typeof selected === "string" && extraInputEl) {
+					extraInputEl.value = selected;
+				}
+			} catch (e) {
+				if (extraStatusEl)
+					extraStatusEl.textContent = `フォルダ選択エラー: ${String(e)}`;
+			}
+		});
+
+		extraAddBtn?.addEventListener("click", async () => {
+			if (!isTauriAvailable()) return;
+			const val = extraInputEl?.value?.trim();
+			if (!val) {
+				if (extraStatusEl)
+					extraStatusEl.textContent = "追加するフォルダを指定してください。";
+				return;
+			}
+			try {
+				const saved = await invoke<string[]>("set_extra_data_roots", {
+					paths: [...currentExtraRoots, val],
+				});
+				renderExtraRoots(saved);
+				if (extraInputEl) extraInputEl.value = "";
+				if (extraStatusEl) {
+					extraStatusEl.textContent =
+						"追加フォルダを登録しました。ゴースト／バルーン一覧を更新すると反映されます。";
+				}
+			} catch (e) {
+				if (extraStatusEl) extraStatusEl.textContent = `追加失敗: ${String(e)}`;
+			}
+		});
+
 		this.setupProfileSlotHandlers();
 	}
 

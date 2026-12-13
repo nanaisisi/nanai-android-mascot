@@ -338,6 +338,50 @@ pub async fn migrate_user_data_from(
     migrate_user_data_entries(&src_root, &dst_root)
 }
 
+/// 追加スキャン対象フォルダ一覧を取得する
+#[tauri::command]
+pub fn get_extra_data_roots(app_handle: tauri::AppHandle) -> Vec<String> {
+    crate::common::paths::read_extra_data_roots(&app_handle)
+        .into_iter()
+        .map(|p| crate::common::paths::clean_verbatim_path(&p.to_string_lossy()))
+        .collect()
+}
+
+/// 追加スキャン対象フォルダ一覧を保存する
+#[tauri::command]
+pub fn set_extra_data_roots(
+    app_handle: tauri::AppHandle,
+    paths: Vec<String>,
+) -> Result<Vec<String>, String> {
+    use crate::common::paths::{
+        clean_verbatim_path, parse_user_supplied_path, read_extra_data_roots,
+        write_extra_data_roots,
+    };
+
+    let mut parsed = Vec::new();
+    for raw in paths {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let path = parse_user_supplied_path(trimmed)?;
+        if !path.is_dir() {
+            return Err(format!("フォルダが見つかりません: {}", path.display()));
+        }
+        if !parsed.contains(&path) {
+            parsed.push(path);
+        }
+    }
+
+    write_extra_data_roots(&app_handle, &parsed)?;
+    crate::commands::shell::balloon::invalidate_balloon_cache();
+
+    Ok(read_extra_data_roots(&app_handle)
+        .into_iter()
+        .map(|p| clean_verbatim_path(&p.to_string_lossy()))
+        .collect())
+}
+
 /// ユーザーデータルート（または指定フォルダ）を OS のファイラーで開く
 #[tauri::command]
 pub async fn open_user_data_root(

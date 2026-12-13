@@ -10,32 +10,10 @@ use crate::common::state::AppState;
 use crate::resolve_asset_path;
 use tauri::Manager;
 
-fn collect_ghost_candidate_dirs(
-    scan_dir: &std::path::Path,
-    depth: usize,
-    out: &mut Vec<(std::path::PathBuf, String)>,
-) {
-    let Ok(entries) = std::fs::read_dir(scan_dir) else {
-        return;
-    };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if !path.is_dir() {
-            continue;
-        }
-        let dir_name = entry.file_name().to_string_lossy().to_string();
-        if dir_name.starts_with('.') {
-            continue;
-        }
-        let is_ghost_dir = path.join("ghost").is_dir()
-            || path.join("descript.txt").is_file()
-            || path.join("install.txt").is_file();
-        if is_ghost_dir {
-            out.push((path, dir_name));
-        } else if depth < 2 {
-            collect_ghost_candidate_dirs(&path, depth + 1, out);
-        }
-    }
+fn is_ghost_package_dir(path: &std::path::Path) -> bool {
+    path.join("ghost").is_dir()
+        || path.join("descript.txt").is_file()
+        || path.join("install.txt").is_file()
 }
 
 #[tauri::command]
@@ -59,6 +37,12 @@ pub async fn scan_ghost_directory(
         if alt_user_ghost_dir.exists() && !paths_to_scan.contains(&alt_user_ghost_dir) {
             paths_to_scan.push(alt_user_ghost_dir);
         }
+        if !crate::common::paths::is_structured_data_root(&base)
+            && base.is_dir()
+            && !paths_to_scan.contains(&base)
+        {
+            paths_to_scan.push(base);
+        }
     }
     if !paths_to_scan.contains(&ghost_path) {
         paths_to_scan.push(ghost_path.clone());
@@ -67,7 +51,13 @@ pub async fn scan_ghost_directory(
     // ディレクトリ走査対象のゴーストフォルダ候補を収集（カテゴリ用サブフォルダも最大2階層まで再帰探索）
     let mut candidate_dirs = Vec::new();
     for scan_dir in paths_to_scan {
-        collect_ghost_candidate_dirs(&scan_dir, 0, &mut candidate_dirs);
+        crate::common::paths::collect_subdir_candidates(
+            &scan_dir,
+            0,
+            2,
+            &is_ghost_package_dir,
+            &mut candidate_dirs,
+        );
     }
 
     // 各ゴーストディレクトリの解析を tokio::task::JoinSet により非同期並列実行

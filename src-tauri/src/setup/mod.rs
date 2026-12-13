@@ -44,6 +44,8 @@ pub fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>>
         cli::handle_post_setup_cli_update(app.handle().clone(), &startup_opts);
         return Ok(());
     }
+
+    crate::common::paths::ensure_default_assets_seeded(app.handle());
     if !startup_opts.options.is_bootunlock_effective() {
         shiori::fmo::acquire_base_ware_mutexes();
     }

@@ -84,6 +84,13 @@ impl BalloonInfo {
     }
 }
 
+fn is_balloon_package_dir(path: &Path) -> bool {
+    path.join("descript.txt").is_file()
+        || path.join("balloons0.png").is_file()
+        || path.join("balloons1.png").is_file()
+        || path.join("balloonk0.png").is_file()
+}
+
 #[tauri::command]
 pub fn scan_balloons(app_handle: tauri::AppHandle) -> Result<Vec<BalloonInfo>, String> {
     let mut balloons = Vec::new();
@@ -92,6 +99,9 @@ pub fn scan_balloons(app_handle: tauri::AppHandle) -> Result<Vec<BalloonInfo>, S
     for base in crate::common::paths::collect_user_data_roots(&app_handle) {
         search_paths.push(base.join("assets/balloon").to_string_lossy().into_owned());
         search_paths.push(base.join("balloon").to_string_lossy().into_owned());
+        if !crate::common::paths::is_structured_data_root(&base) && base.is_dir() {
+            search_paths.push(base.to_string_lossy().into_owned());
+        }
     }
 
     if let Ok(res_dir) = app_handle.path().resource_dir() {
@@ -129,31 +139,33 @@ pub fn scan_balloons(app_handle: tauri::AppHandle) -> Result<Vec<BalloonInfo>, S
         if let Ok(resolved) = resolve_asset_path(&base_dir, &app_handle)
             && resolved.exists()
             && resolved.is_dir()
-            && let Ok(entries) = std::fs::read_dir(&resolved)
         {
-            for entry in entries.flatten() {
-                let path = entry.path();
-                if path.is_dir() {
-                    let dir_name = entry.file_name().to_string_lossy().to_string();
-                    if !dir_name.starts_with('.') && scanned_dirs.insert(dir_name.clone()) {
-                        let descript = balloon_descript_map(&path);
-                        let name = descript
-                            .get("name")
-                            .cloned()
-                            .unwrap_or_else(|| dir_name.clone());
+            let mut candidates = Vec::new();
+            crate::common::paths::collect_subdir_candidates(
+                &resolved,
+                0,
+                2,
+                &is_balloon_package_dir,
+                &mut candidates,
+            );
+            for (path, dir_name) in candidates {
+                if scanned_dirs.insert(dir_name.clone()) {
+                    let descript = balloon_descript_map(&path);
+                    let name = descript
+                        .get("name")
+                        .cloned()
+                        .unwrap_or_else(|| dir_name.clone());
 
-                        let thumbnail = read_balloon_thumbnail_from_dir(&path);
+                    let thumbnail = read_balloon_thumbnail_from_dir(&path);
+                    let readme = read_balloon_readme_from_dir(&path);
 
-                        let readme = read_balloon_readme_from_dir(&path);
-
-                        balloons.push(BalloonInfo {
-                            dir_name,
-                            name,
-                            descript,
-                            thumbnail,
-                            readme,
-                        });
-                    }
+                    balloons.push(BalloonInfo {
+                        dir_name,
+                        name,
+                        descript,
+                        thumbnail,
+                        readme,
+                    });
                 }
             }
         }
@@ -283,6 +295,38 @@ fn resolve_candidate_balloon_dir(dir_name: &str, app_handle: &tauri::AppHandle) 
             && resolved.is_dir()
         {
             return Some(resolved);
+        }
+    }
+
+    // 追加外部フォルダやカテゴリ用サブフォルダ (最大2階層) 配下のバルーンも探索
+    let mut extra_roots = vec![];
+    for root in crate::common::paths::collect_user_data_roots(app_handle) {
+        extra_roots.push(root.join("userData").join("balloon"));
+        extra_roots.push(root.join("balloon"));
+        if !crate::common::paths::is_structured_data_root(&root) && root.is_dir() {
+            extra_roots.push(root);
+        }
+    }
+    if let Ok(resolved_root) = resolve_asset_path("assets/balloon", app_handle) {
+        extra_roots.push(resolved_root);
+    }
+    for root in extra_roots {
+        if !root.is_dir() {
+            continue;
+        }
+        let mut candidates = Vec::new();
+        crate::common::paths::collect_subdir_candidates(
+            &root,
+            0,
+            2,
+            &is_balloon_package_dir,
+            &mut candidates,
+        );
+        if let Some((found, _)) = candidates
+            .into_iter()
+            .find(|(_, leaf)| leaf.eq_ignore_ascii_case(dir_name))
+        {
+            return Some(found);
         }
     }
     None

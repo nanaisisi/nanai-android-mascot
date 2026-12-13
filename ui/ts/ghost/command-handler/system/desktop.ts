@@ -4,55 +4,166 @@
  */
 
 import {
+	availableMonitors,
+	currentMonitor,
+	getAllWindows,
+	getCurrentWindow,
+	PhysicalPosition,
+	primaryMonitor,
+} from "@tauri-apps/api/window";
+import {
 	invoke,
+	isAndroidMobile,
+	isOverlayIpcAvailable,
 	isTauriAvailable,
 	sendAppNotification,
 } from "../../../core/tauri-helper.js";
+import {
+	calculateAlignmentPosition,
+	parseAlignmentSpec,
+	setScopeAlignmentState,
+} from "../../../surface/interaction/drag/alignment.js";
+import {
+	type MonitorLike,
+	pickMonitorWorkArea,
+} from "../../../surface/interaction/drag/snap.js";
+
+function resolveAndroidFallbackWorkArea() {
+	const vv =
+		typeof globalThis.visualViewport !== "undefined"
+			? globalThis.visualViewport
+			: null;
+	if (vv && vv.width > 0 && vv.height > 0) {
+		return {
+			x: Math.round(vv.offsetLeft ?? 0),
+			y: Math.round(vv.offsetTop ?? 0),
+			width: Math.round(vv.width),
+			height: Math.round(vv.height),
+			scaleFactor: globalThis.devicePixelRatio || 1,
+		};
+	}
+	return {
+		x: 0,
+		y: 0,
+		width: globalThis.innerWidth || globalThis.screen?.availWidth || 1080,
+		height: globalThis.innerHeight || globalThis.screen?.availHeight || 1920,
+		scaleFactor: globalThis.devicePixelRatio || 1,
+	};
+}
+
+export async function applyAlignmentSpecForScope(
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
+	rawSpec: string,
+	scopeId: number = typeof handler?.currentScope === "number"
+		? handler.currentScope
+		: 0,
+): Promise<void> {
+	let parsed = parseAlignmentSpec(rawSpec);
+	if (parsed.type === "default") {
+		const defaultSpec =
+			handler?.app?.surfaceManager?.getAlignmentToDesktop?.(scopeId) ??
+			"bottom";
+		parsed = parseAlignmentSpec(defaultSpec);
+		if (parsed.type !== "mode") {
+			parsed = { type: "mode", state: { mode: "bottom" } };
+		}
+	}
+	if (parsed.type !== "mode") return;
+
+	const state = parsed.state;
+	setScopeAlignmentState(scopeId, state);
+	if (handler?.app) {
+		handler.app.alignmentToDesktop = state.mode;
+	}
+	if (state.mode === "free") return;
+
+	try {
+		if (!isTauriAvailable() || isAndroidMobile() || isOverlayIpcAvailable()) {
+			// Android / Web 環境ではプロバイダから安全領域（IME 含む）を取得し、対象なしフォールバックで算出可能
+			resolveAndroidFallbackWorkArea();
+			return;
+		}
+
+		const [availRes, allWindowsRes] = await Promise.all([
+			availableMonitors().catch(() => null),
+			scopeId > 0 ? getAllWindows().catch(() => null) : Promise.resolve(null),
+		]);
+		const targetWin =
+			scopeId === 0
+				? getCurrentWindow()
+				: Array.isArray(allWindowsRes)
+					? (allWindowsRes.find(
+							(w) => w.label === `subchar_window_${scopeId}`,
+						) ?? null)
+					: null;
+		if (!targetWin) return;
+
+		const monitors: MonitorLike[] = Array.isArray(availRes)
+			? availRes.filter((m): m is NonNullable<typeof m> => Boolean(m))
+			: [];
+		if (monitors.length === 0) {
+			const mon = (await currentMonitor()) ?? (await primaryMonitor());
+			if (mon) monitors.push(mon);
+		}
+		const [size, pos] = await Promise.all([
+			targetWin.outerSize(),
+			targetWin.outerPosition(),
+		]);
+		const workArea = pickMonitorWorkArea(
+			monitors,
+			pos.x,
+			pos.y,
+			size.width,
+			size.height,
+			{
+				x: 0,
+				y: 0,
+				width: globalThis.screen?.availWidth ?? 1920,
+				height: globalThis.screen?.availHeight ?? 1080,
+				scaleFactor: globalThis.devicePixelRatio || 1,
+			},
+		);
+		const matchedMonitor = monitors.find((m) => {
+			const wp = m.workArea?.position ?? m.position;
+			const ws = m.workArea?.size ?? m.size;
+			return (
+				wp?.x === workArea.x &&
+				wp?.y === workArea.y &&
+				ws?.width === workArea.width
+			);
+		});
+		const desktopArea =
+			matchedMonitor?.position && matchedMonitor?.size
+				? {
+						x: matchedMonitor.position.x,
+						y: matchedMonitor.position.y,
+						width: matchedMonitor.size.width,
+						height: matchedMonitor.size.height,
+					}
+				: workArea;
+
+		const nextPos = calculateAlignmentPosition({
+			state,
+			currentX: pos.x,
+			currentY: pos.y,
+			winWidth: size.width,
+			winHeight: size.height,
+			workArea,
+			desktopArea,
+		});
+		await targetWin.setPosition(new PhysicalPosition(nextPos.x, nextPos.y));
+		void invoke("sync_character_balloon", { scopeId }).catch(() => {});
+	} catch (e) {
+		console.warn("alignmentondesktop 失敗:", e);
+	}
+}
 
 export async function handleSetAlignmentOnDesktop(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	args: string[],
 ) {
-	const mode = (args[2] ?? "").toLowerCase();
-	handler.app.alignmentToDesktop = mode;
-	if (mode === "free") return;
-
-	try {
-		const g = globalThis as unknown as {
-			__TAURI__?: {
-				window?: {
-					getCurrentWindow: () => {
-						outerSize: () => Promise<{ width: number; height: number }>;
-						outerPosition: () => Promise<{ x: number; y: number }>;
-						setPosition: (pos: unknown) => Promise<void>;
-					};
-					currentMonitor: () => Promise<{
-						position: { x: number; y: number };
-						size: { width: number; height: number };
-					} | null>;
-					PhysicalPosition: new (x: number, y: number) => unknown;
-				};
-			};
-		};
-		const api = g.__TAURI__?.window;
-		if (!api) return;
-		const win = api.getCurrentWindow();
-		const monitor = await api.currentMonitor();
-		if (!monitor) return;
-		const size = await win.outerSize();
-		const pos = await win.outerPosition();
-		const { x: mx, y: my } = monitor.position;
-		const { width: mw, height: mh } = monitor.size;
-		let x = pos.x;
-		let y = pos.y;
-		if (mode === "bottom") y = my + mh - size.height;
-		else if (mode === "top") y = my;
-		else if (mode === "left") x = mx;
-		else if (mode === "right") x = mx + mw - size.width;
-		await win.setPosition(new api.PhysicalPosition(x, y));
-	} catch (e) {
-		console.warn("alignmentondesktop 失敗:", e);
-	}
+	const rawSpec = args.slice(2).join(",");
+	await applyAlignmentSpecForScope(handler, rawSpec);
 }
 
 export async function handleSetTaskTrayIcon(

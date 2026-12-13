@@ -3,6 +3,8 @@
  * @brief ウィンドウ状態およびデスクトップ整列コマンドハンドラ
  */
 
+import { applyAlignmentSpecForScope } from "./system/desktop.js";
+
 export async function handleWindowState(
 	state: string,
 	handler?: import("../sakura-command-handler.js").SakuraCommandHandler | null,
@@ -61,42 +63,5 @@ export async function setAlignmentToDesktop(
 	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
 	mode: string,
 ) {
-	handler.app.alignmentToDesktop = mode;
-	if (mode === "free") return;
-	try {
-		const g = globalThis as unknown as {
-			__TAURI__?: {
-				window?: {
-					getCurrentWindow: () => {
-						outerSize: () => Promise<{ width: number; height: number }>;
-						outerPosition: () => Promise<{ x: number; y: number }>;
-						setPosition: (pos: unknown) => Promise<void>;
-					};
-					currentMonitor: () => Promise<{
-						position: { x: number; y: number };
-						size: { width: number; height: number };
-					} | null>;
-					PhysicalPosition: new (x: number, y: number) => unknown;
-				};
-			};
-		};
-		const api = g.__TAURI__?.window;
-		if (!api) return;
-		const win = api.getCurrentWindow();
-		const monitor = await api.currentMonitor();
-		if (!monitor) return;
-		const size = await win.outerSize();
-		const pos = await win.outerPosition();
-		const { x: mx, y: my } = monitor.position;
-		const { width: mw, height: mh } = monitor.size;
-		let x = pos.x;
-		let y = pos.y;
-		if (mode === "bottom") y = my + mh - size.height;
-		else if (mode === "top") y = my;
-		else if (mode === "left") x = mx;
-		else if (mode === "right") x = mx + mw - size.width;
-		await win.setPosition(new api.PhysicalPosition(x, y));
-	} catch (e) {
-		console.warn("alignmenttodesktop 失敗:", e);
-	}
+	await applyAlignmentSpecForScope(handler, mode);
 }

@@ -11,6 +11,12 @@ import {
 	isTauriAvailable,
 } from "../../core/tauri-helper.js";
 import {
+	applyAlignmentDragConstraint,
+	getScopeAlignmentState,
+	setScopeAlignmentState,
+	updateOsuwariDragRatio,
+} from "../interaction/drag/alignment.js";
+import {
 	calculateCharacterSnap,
 	computeOpaqueImageBounds,
 	type MonitorLike,
@@ -246,9 +252,18 @@ export function computeCharacterSnapForPosition(options: {
 		options.currentScale * workArea.scaleFactor,
 	);
 	saveCharacterBoundsForSnap(`subchar_window_${options.scopeId}`, charBounds);
-	return calculateCharacterSnap(
-		options.rawX,
-		options.rawY,
+	const alignmentState = getScopeAlignmentState(options.scopeId);
+	const constrained = applyAlignmentDragConstraint({
+		state: alignmentState,
+		rawX: options.rawX,
+		rawY: options.rawY,
+		winWidth: options.context.winWidth,
+		winHeight: options.context.winHeight,
+		workArea,
+	});
+	const snap = calculateCharacterSnap(
+		constrained.x,
+		constrained.y,
 		options.context.winWidth,
 		options.context.winHeight,
 		charBounds,
@@ -258,6 +273,12 @@ export function computeCharacterSnapForPosition(options: {
 		options.isCtrlPressed,
 		snapThreshold,
 	);
+	return {
+		x: constrained.lockX ? constrained.x : snap.x,
+		y: constrained.lockY ? constrained.y : snap.y,
+		snapXType: constrained.lockX ? "None" : snap.snapXType,
+		snapYType: constrained.lockY ? "None" : snap.snapYType,
+	};
 }
 
 export async function commitCharacterSnapOnDragEnd(options: {
@@ -281,7 +302,38 @@ export async function commitCharacterSnapOnDragEnd(options: {
 		isCtrlPressed: false,
 		snapThresholdLogicalPx: options.snapThresholdLogicalPx,
 	});
-	if (snap.snapXType === "None" && snap.snapYType === "None") return;
+	const alignmentState = getScopeAlignmentState(options.scopeId);
+	if (alignmentState?.mode === "osuwari") {
+		const workArea = pickMonitorWorkArea(
+			options.context.monitors,
+			snap.x,
+			snap.y,
+			options.context.winWidth,
+			options.context.winHeight,
+			getFallbackWorkArea(),
+		);
+		const constrained = applyAlignmentDragConstraint({
+			state: alignmentState,
+			rawX: snap.x,
+			rawY: snap.y,
+			winWidth: options.context.winWidth,
+			winHeight: options.context.winHeight,
+			workArea,
+		});
+		setScopeAlignmentState(
+			options.scopeId,
+			updateOsuwariDragRatio(
+				alignmentState,
+				snap.x,
+				snap.y,
+				options.context.winWidth,
+				options.context.winHeight,
+				constrained.activeRect,
+			),
+		);
+	}
+	if (snap.snapXType === "None" && snap.snapYType === "None" && !alignmentState)
+		return;
 	const targetX = Math.round(snap.x);
 	const targetY = Math.round(snap.y);
 	if (targetX === Math.round(pos.x) && targetY === Math.round(pos.y)) {

@@ -12,6 +12,12 @@ import {
 	isSinglePageUi,
 	isTauriAvailable,
 } from "../../../core/tauri-helper.js";
+import {
+	applyAlignmentDragConstraint,
+	getScopeAlignmentState,
+	setScopeAlignmentState,
+	updateOsuwariDragRatio,
+} from "./alignment.js";
 import { applyDockingSnap, restoreFromDocking } from "./docking.js";
 import {
 	calculateCharacterSnap,
@@ -449,14 +455,23 @@ async function snapMainWindowOnDragEnd(
 			true,
 		);
 		saveCharacterBoundsForSnap(currentWin.label, charBounds);
+		const alignmentState = getScopeAlignmentState(0);
+		const constrained = applyAlignmentDragConstraint({
+			state: alignmentState,
+			rawX: pos.x,
+			rawY: pos.y,
+			winWidth: size.width,
+			winHeight: size.height,
+			workArea,
+		});
 		const snapThreshold = Math.max(1, Math.round(12 * workArea.scaleFactor));
 		const initialTarget = mainInitialPos ?? {
 			x: workArea.x + workArea.width - size.width,
 			y: workArea.y + workArea.height - size.height,
 		};
 		const snap = calculateCharacterSnap(
-			pos.x,
-			pos.y,
+			constrained.x,
+			constrained.y,
 			size.width,
 			size.height,
 			charBounds,
@@ -466,9 +481,29 @@ async function snapMainWindowOnDragEnd(
 			isCtrlPressed,
 			snapThreshold,
 		);
-		if (snap.snapXType !== "None" || snap.snapYType !== "None") {
+		const finalX = constrained.lockX ? constrained.x : snap.x;
+		const finalY = constrained.lockY ? constrained.y : snap.y;
+		if (alignmentState?.mode === "osuwari") {
+			setScopeAlignmentState(
+				0,
+				updateOsuwariDragRatio(
+					alignmentState,
+					finalX,
+					finalY,
+					size.width,
+					size.height,
+					constrained.activeRect,
+				),
+			);
+		}
+		if (
+			snap.snapXType !== "None" ||
+			snap.snapYType !== "None" ||
+			constrained.lockX ||
+			constrained.lockY
+		) {
 			await currentWin.setPosition(
-				new PhysicalPosition(Math.round(snap.x), Math.round(snap.y)),
+				new PhysicalPosition(Math.round(finalX), Math.round(finalY)),
 			);
 		}
 	} catch {}

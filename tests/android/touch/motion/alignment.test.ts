@@ -1,0 +1,182 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import {
+	applyAlignmentDragConstraint,
+	calculateAlignmentPosition,
+	clearAllScopeAlignmentStates,
+	getAlignmentDragLock,
+	getScopeAlignmentState,
+	parseAlignmentSpec,
+	setScopeAlignmentState,
+	updateOsuwariDragRatio,
+} from "../../../../ui/ts/surface/interaction/drag/alignment.js";
+
+describe("alignment engine (alignmenttodesktop / osuwari)", () => {
+	beforeEach(() => {
+		clearAllScopeAlignmentStates();
+	});
+
+	it("parses basic directions, default, and invalid inputs", () => {
+		expect(parseAlignmentSpec("bottom")).toEqual({
+			type: "mode",
+			state: { mode: "bottom" },
+		});
+		expect(parseAlignmentSpec("TOP")).toEqual({
+			type: "mode",
+			state: { mode: "top" },
+		});
+		expect(parseAlignmentSpec("free")).toEqual({
+			type: "mode",
+			state: { mode: "free" },
+		});
+		expect(parseAlignmentSpec("default")).toEqual({ type: "default" });
+		expect(parseAlignmentSpec("unknown_dir")).toEqual({ type: "invalid" });
+	});
+
+	it("parses osuwari options with defaults, interval clamp, and origin shorthands", () => {
+		const parsed = parseAlignmentSpec(
+			"osuwari,--target=active,--origin=tl,--target-origin=center.top,--x=-20,--y=-90,--interval=3,--xmove,--area=workarea,--side=bottom,--margin=0_50_0_100,--zorder=back",
+		);
+		expect(parsed.type).toBe("mode");
+		if (parsed.type !== "mode") return;
+		expect(parsed.state.mode).toBe("osuwari");
+		expect(parsed.state.osuwari).toEqual({
+			target: { type: "active" },
+			origin: { x: "left", y: "top" },
+			targetOrigin: { x: "center", y: "top" },
+			x: -20,
+			y: -90,
+			interval: 10,
+			xmove: true,
+			ymove: false,
+			noclip: false,
+			area: "workarea",
+			side: "bottom",
+			margin: { left: 0, top: 50, right: 0, bottom: 100 },
+			zorder: "back",
+		});
+	});
+
+	it("locks Y axis on top/bottom alignment and follows portrait monitor workArea across monitors", () => {
+		const bottomState = { mode: "bottom" as const };
+		expect(getAlignmentDragLock(bottomState)).toEqual({
+			lockX: false,
+			lockY: true,
+		});
+
+		// 横モニター (1920x1040) で上下ドラッグしようとしても Y は下端固定
+		const onLandscape = applyAlignmentDragConstraint({
+			state: bottomState,
+			rawX: 500,
+			rawY: 200,
+			winWidth: 200,
+			winHeight: 300,
+			workArea: { x: 0, y: 0, width: 1920, height: 1040 },
+		});
+		expect(onLandscape.x).toBe(500);
+		expect(onLandscape.y).toBe(740);
+		expect(onLandscape.lockY).toBe(true);
+
+		// 縦モニター (x=1920, 1080x1880) へ水平移動すると新ワークエリア下端に追従
+		const onPortrait = applyAlignmentDragConstraint({
+			state: bottomState,
+			rawX: 2100,
+			rawY: 740,
+			winWidth: 200,
+			winHeight: 300,
+			workArea: { x: 1920, y: 0, width: 1080, height: 1880 },
+		});
+		expect(onPortrait.x).toBe(2100);
+		expect(onPortrait.y).toBe(1580);
+	});
+
+	it("locks X axis on left/right alignment and allows free movement on free", () => {
+		const leftRes = applyAlignmentDragConstraint({
+			state: { mode: "left" },
+			rawX: 400,
+			rawY: 250,
+			winWidth: 200,
+			winHeight: 300,
+			workArea: { x: 0, y: 0, width: 1920, height: 1040 },
+		});
+		expect(leftRes.x).toBe(0);
+		expect(leftRes.y).toBe(250);
+		expect(leftRes.lockX).toBe(true);
+		expect(leftRes.lockY).toBe(false);
+
+		expect(getAlignmentDragLock({ mode: "free" })).toEqual({
+			lockX: false,
+			lockY: false,
+		});
+	});
+
+	it("calculates osuwari position with osuwaripos, fallback on clip, and Android no-target fallback", () => {
+		const parsed = parseAlignmentSpec(
+			"osuwari,--target=active,--origin=osuwari,--target-origin=center.top,--area=workarea,--side=bottom",
+		);
+		if (parsed.type !== "mode") throw new Error("unexpected parse result");
+
+		// ukadoc 数値例: 窓 (400,400)-(1000,900), キャラ 200x300, osuwaripos (100,250) -> (600, 150)
+		const onWindow = calculateAlignmentPosition({
+			state: parsed.state,
+			currentX: 0,
+			currentY: 0,
+			winWidth: 200,
+			winHeight: 300,
+			workArea: { x: 0, y: 0, width: 1920, height: 1040 },
+			desktopArea: { x: 0, y: 0, width: 1920, height: 1080 },
+			allMonitorsBounds: { x: 0, y: 0, width: 1920, height: 1080 },
+			targetRect: { x: 400, y: 400, width: 600, height: 500 },
+			surfacePoints: { osuwariPos: { x: 100, y: 250 } },
+		});
+		expect(onWindow.x).toBe(600);
+		expect(onWindow.y).toBe(150);
+
+		// 対象が見切れる位置 / Android (targetRect=null) では workarea + side=bottom 仮想矩形へフォールバック
+		const fallback = calculateAlignmentPosition({
+			state: parsed.state,
+			currentX: 0,
+			currentY: 0,
+			winWidth: 200,
+			winHeight: 300,
+			workArea: { x: 0, y: 0, width: 1080, height: 1600 },
+			targetRect: null,
+			surfacePoints: { osuwariPos: { x: 100, y: 250 } },
+		});
+		expect(fallback.x).toBe(440);
+		expect(fallback.y).toBe(1350);
+	});
+
+	it("tracks osuwari drag ratio on xmove and adapts when target width changes", () => {
+		const parsed = parseAlignmentSpec("osuwari,--origin=tl,--xmove");
+		if (parsed.type !== "mode") throw new Error("unexpected parse result");
+
+		const target1 = { x: 300, y: 400, width: 800, height: 600 };
+		const nextState = updateOsuwariDragRatio(
+			parsed.state,
+			600,
+			400,
+			200,
+			300,
+			target1,
+		);
+		expect(nextState.dragRatioX).toBeCloseTo(0.5);
+
+		const target2 = { x: 300, y: 400, width: 600, height: 600 };
+		const pos2 = calculateAlignmentPosition({
+			state: nextState,
+			currentX: 600,
+			currentY: 400,
+			winWidth: 200,
+			winHeight: 300,
+			workArea: { x: 0, y: 0, width: 1920, height: 1040 },
+			targetRect: target2,
+		});
+		expect(pos2.x).toBe(500);
+	});
+
+	it("stores and retrieves per-scope alignment state", () => {
+		setScopeAlignmentState(1, { mode: "top" });
+		expect(getScopeAlignmentState(1)).toEqual({ mode: "top" });
+		expect(getScopeAlignmentState(0)).toBeNull();
+	});
+});

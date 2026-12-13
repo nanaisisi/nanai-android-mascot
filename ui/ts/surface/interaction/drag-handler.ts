@@ -1,5 +1,9 @@
 import { startDraggingWindow } from "../../core/tauri-helper.js";
 import {
+	getAlignmentDragLock,
+	getScopeAlignmentState,
+} from "./drag/alignment.js";
+import {
 	DOCK_LEFT_THRESHOLD,
 	DOCK_RESTORE_OFFSET,
 	DOCK_RIGHT_THRESHOLD,
@@ -612,7 +616,7 @@ export function setupGhostDragging(
 			const offsetParent = moveTarget.offsetParent as HTMLElement | null;
 			const boundsWidth = offsetParent?.clientWidth || globalThis.innerWidth;
 			const boundsHeight = offsetParent?.clientHeight || globalThis.innerHeight;
-			const { x: newX, y: newY } = calculateClampedCoordinates(
+			const { x: clampedX, y: clampedY } = calculateClampedCoordinates(
 				initialLeft,
 				initialTop,
 				deltaX,
@@ -621,6 +625,9 @@ export function setupGhostDragging(
 				boundsWidth,
 				boundsHeight,
 			);
+			const dragLock = getAlignmentDragLock(getScopeAlignmentState(0));
+			const newX = dragLock.lockX ? initialLeft : clampedX;
+			const newY = dragLock.lockY ? initialTop : clampedY;
 
 			const applyDomPosition = () => {
 				rafPending = false;

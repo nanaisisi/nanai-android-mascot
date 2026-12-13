@@ -41,10 +41,10 @@ import { handleWindowState, setAlignmentToDesktop } from "../window.js";
 export function registerSystemCommandHandlers() {
 	registerCommandHandler("timemachine", handleTimemachineCommand);
 	registerCommandHandler("set:alignmenttodesktop", async (handler, args) => {
-		handleSetAlignmentOnDesktop(handler, args);
+		await handleSetAlignmentOnDesktop(handler, args);
 	});
 	registerCommandHandler("set:alignmentondesktop", async (handler, args) => {
-		handleSetAlignmentOnDesktop(handler, args);
+		await handleSetAlignmentOnDesktop(handler, args);
 	});
 	registerCommandHandler("set:tasktrayicon", async (handler, args) => {
 		handleSetTaskTrayIcon(handler, args);
@@ -249,7 +249,7 @@ export function registerSystemCommandHandlers() {
 	});
 
 	registerCommandHandler("setalignmenttodesktop", async (handler, args) => {
-		handleSetAlignmentOnDesktop(handler, args);
+		await handleSetAlignmentOnDesktop(handler, args);
 	});
 
 	registerCommandHandler("windowstate", async (handler, args) => {
@@ -260,7 +260,7 @@ export function registerSystemCommandHandlers() {
 	});
 
 	registerCommandHandler("alignmenttodesktop", async (handler, args) => {
-		setAlignmentToDesktop(handler, args[1]);
+		await setAlignmentToDesktop(handler, args.slice(1).join(","));
 	});
 
 	registerCommandHandler("loadmakoto", async (handler, args) => {

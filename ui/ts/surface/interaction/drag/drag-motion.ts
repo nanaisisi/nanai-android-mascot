@@ -12,6 +12,10 @@ import {
 	isTauriAvailable,
 	moveCurrentWindowBy,
 } from "../../../core/tauri-helper.js";
+import {
+	applyAlignmentDragConstraint,
+	getScopeAlignmentState,
+} from "./alignment.js";
 import { DRAG_PADDING } from "./constants.js";
 import {
 	getMainInitialPosition,
@@ -208,14 +212,23 @@ export function createNativeDragSession() {
 						scaleFactor: globalThis.devicePixelRatio || 1,
 					},
 				);
+				const alignmentState = getScopeAlignmentState(0);
+				const constrained = applyAlignmentDragConstraint({
+					state: alignmentState,
+					rawX,
+					rawY,
+					winWidth: snapCtx.winWidth,
+					winHeight: snapCtx.winHeight,
+					workArea,
+				});
 				const threshold = Math.max(1, Math.round(12 * workArea.scaleFactor));
 				const initialTarget = getMainInitialPosition() ?? {
 					x: workArea.x + workArea.width - snapCtx.winWidth,
 					y: workArea.y + workArea.height - snapCtx.winHeight,
 				};
 				const snap = calculateCharacterSnap(
-					rawX,
-					rawY,
+					constrained.x,
+					constrained.y,
 					snapCtx.winWidth,
 					snapCtx.winHeight,
 					snapCtx.charBounds,
@@ -225,10 +238,10 @@ export function createNativeDragSession() {
 					false,
 					threshold,
 				);
-				targetX = snap.x;
-				targetY = snap.y;
-				snapXType = snap.snapXType;
-				snapYType = snap.snapYType;
+				targetX = constrained.lockX ? constrained.x : snap.x;
+				targetY = constrained.lockY ? constrained.y : snap.y;
+				snapXType = constrained.lockX ? "None" : snap.snapXType;
+				snapYType = constrained.lockY ? "None" : snap.snapYType;
 			}
 			void moveCurrentWindowBy(
 				targetX - nativeWindowOrigin.x,

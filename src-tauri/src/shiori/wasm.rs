@@ -68,6 +68,12 @@ impl WasmShioriEngine {
     pub fn reset_memory(&self) {
         self.request_count.store(0, Ordering::Relaxed);
     }
+
+    /// WASM SHIORI からの SAORI 呼び出しを内蔵/互換 SAORI ルータへ中継する
+    pub fn call_saori(&self, module: &str, args: &[String]) -> nam_engine::saori::SaoriResponse {
+        let req = nam_engine::saori::SaoriRequest::execute(args.to_vec());
+        crate::shiori::saori::execute_saori_core(module, &req, self.dir_path.as_deref())
+    }
 }
 
 impl ShioriEngine for WasmShioriEngine {

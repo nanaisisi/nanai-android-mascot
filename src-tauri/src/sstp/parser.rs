@@ -74,6 +74,16 @@ pub fn parse_and_build_sstp_raw_response_with_config(
     raw_request: &str,
     config: &SstpGhostConfig,
 ) -> Result<String, String> {
+    // SAORI over DirectSSTP: "EXECUTE SAORI/1.0" or "GET Version SAORI/1.0"
+    if let Some(saori_req) = nam_engine::saori::SaoriRequest::parse_str(raw_request) {
+        let module = saori_req
+            .header("Module")
+            .or_else(|| saori_req.header("Command"))
+            .unwrap_or("");
+        let resp = crate::shiori::saori::execute_saori_core(module, &saori_req, None);
+        return Ok(resp.encode_str(&saori_req.charset));
+    }
+
     let core_req = CoreSstpRequest::parse(raw_request)?;
 
     if let Err(refuse_resp) = config.validate_request(&core_req) {

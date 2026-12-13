@@ -91,7 +91,30 @@ pub async fn send_sstp_request_with_config(
             }
         }
         "EXECUTE" => {
-            if let Some(ref cmd) = request.command {
+            if let Some(ref module) = request.module {
+                let mut args = Vec::new();
+                let mut idx = 0;
+                while let Some(val) = request.references.get(&format!("Reference{idx}")) {
+                    args.push(val.clone());
+                    idx += 1;
+                }
+                let saori_req = nam_engine::saori::SaoriRequest::execute(args);
+                let module_name = module.clone();
+                let resp = tokio::task::spawn_blocking(move || {
+                    crate::shiori::saori::execute_saori_core(&module_name, &saori_req, None)
+                })
+                .await
+                .map_err(|e| format!("SAORI task panicked: {e}"))?;
+                let result_val = resp.result.clone().unwrap_or_default();
+                return Ok(SstpResponse {
+                    status: resp.status_line(),
+                    value: result_val.clone(),
+                    id: request.event,
+                    reference0: request.references.get("Reference0").cloned(),
+                    additional_data: (!result_val.is_empty()).then_some(result_val),
+                    error_description: resp.error,
+                });
+            } else if let Some(ref cmd) = request.command {
                 let mut properties = HashMap::new();
                 properties.insert("ghostlist.count".to_string(), "1".to_string());
                 properties.insert("currentghost.name".to_string(), "Nanai".to_string());

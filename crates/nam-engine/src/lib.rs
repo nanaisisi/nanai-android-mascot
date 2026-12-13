@@ -6,6 +6,7 @@ pub mod fmo;
 pub mod interface;
 #[path = "resources/manifest/mod.rs"]
 pub mod manifest;
+pub mod saori;
 pub mod script;
 #[path = "resources/shell/mod.rs"]
 pub mod shell;

@@ -12,8 +12,14 @@ if (cmdArgs.length === 0) {
 	process.exit(2);
 }
 
+const existingRustflags = (process.env.RUSTFLAGS ?? "").trim();
+const rustflags = existingRustflags.includes("reqwest_unstable")
+	? existingRustflags
+	: [existingRustflags, "--cfg reqwest_unstable"].filter(Boolean).join(" ");
+
 const env = {
 	...process.env,
+	RUSTFLAGS: rustflags,
 	CARGO_UNSTABLE_CODEGEN_BACKEND: "true",
 	CARGO_PROFILE_DEV_CODEGEN_BACKEND: "llvm",
 };

@@ -143,12 +143,14 @@
 3. **Android用ビルド**
 
    ```bash
-   # リリースビルド（環境変数自動設定）
+   # リリースビルド（環境変数・--cfg reqwest_unstable 自動設定）
    npm run android:build
    # またはターゲット指定でデバッグ／リリースビルド
    cargo tauri android build -d -t aarch64
    cargo tauri android build -t aarch64
    ```
+
+   `reqwest` の `http3` feature を有効にしているため、直接 `cargo tauri android build` を実行して `reqwest_unstable` エラーや `sccache` 干渉が出る場合は、`RUSTFLAGS="--cfg reqwest_unstable"`（Nushell なら `with-env { RUSTC_WRAPPER: "", CARGO_UNSTABLE_CODEGEN_BACKEND: "true", CARGO_PROFILE_DEV_CODEGEN_BACKEND: "llvm", RUSTFLAGS: "--cfg reqwest_unstable" } { cargo tauri android build }`）を指定してください（詳細は [dev-troubleshooting.md](../developer/release-and-ops/dev-troubleshooting.md) を参照）。
 
 ## 初回セットアップ
 

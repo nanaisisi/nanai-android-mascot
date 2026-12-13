@@ -22,9 +22,10 @@ env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
   RUSTC_WRAPPER: ""
-  # Ignore local .cargo/config.toml nightly/unstable flags on stable CI runners
-  RUSTFLAGS: ""
-  CARGO_BUILD_RUSTFLAGS: ""
+  # Ignore local .cargo/config.toml nightly/unstable flags on stable CI runners,
+  # while keeping --cfg reqwest_unstable required by reqwest's http3 feature.
+  RUSTFLAGS: "--cfg reqwest_unstable"
+  CARGO_BUILD_RUSTFLAGS: "--cfg reqwest_unstable"
   ACTIONS_RUNNER_FORCED_INTERNAL_NODE_VERSION: node24
 
 jobs:

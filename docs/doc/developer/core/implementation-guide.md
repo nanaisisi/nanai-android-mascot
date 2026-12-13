@@ -132,16 +132,16 @@ cargo tauri android dev
 
 ```nu
 # ワークスペース全体の分岐カバレッジ＋未網羅行表示
-with-env { CARGO_UNSTABLE_CODEGEN_BACKEND: "true", CARGO_PROFILE_DEV_CODEGEN_BACKEND: "llvm" } { cargo llvm-cov --workspace --branch --show-missing-lines }
+with-env { CARGO_UNSTABLE_CODEGEN_BACKEND: "true", CARGO_PROFILE_DEV_CODEGEN_BACKEND: "llvm", RUSTFLAGS: "--cfg reqwest_unstable" } { cargo llvm-cov --workspace --branch --show-missing-lines }
 
 # HTML レポート生成（sccache 回避）
-with-env { RUSTC_WRAPPER: "", CARGO_UNSTABLE_CODEGEN_BACKEND: "true", CARGO_PROFILE_DEV_CODEGEN_BACKEND: "llvm" } { cargo llvm-cov --html }
+with-env { RUSTC_WRAPPER: "", CARGO_UNSTABLE_CODEGEN_BACKEND: "true", CARGO_PROFILE_DEV_CODEGEN_BACKEND: "llvm", RUSTFLAGS: "--cfg reqwest_unstable" } { cargo llvm-cov --html }
 
-# Android ビルド（sccache 回避 + LLVM バックエンド統一）
-with-env { RUSTC_WRAPPER: "", CARGO_UNSTABLE_CODEGEN_BACKEND: "true", CARGO_PROFILE_DEV_CODEGEN_BACKEND: "llvm" } { cargo tauri android build }
+# Android ビルド（sccache 回避 + LLVM バックエンド統一 + reqwest http3 cfg）
+with-env { RUSTC_WRAPPER: "", CARGO_UNSTABLE_CODEGEN_BACKEND: "true", CARGO_PROFILE_DEV_CODEGEN_BACKEND: "llvm", RUSTFLAGS: "--cfg reqwest_unstable" } { cargo tauri android build }
 ```
 
-`npm` 経由で実行する場合は `npm run coverage:rust` / `npm run android:build` も利用できます。あるいは、必要に応じて事前にクリーンを実行してください：
+`npm` 経由で実行する場合は `npm run coverage:rust` / `npm run android:build` も利用できます（[run-cargo-with-env.mjs](../../../../scripts/run-cargo-with-env.mjs) が `--cfg reqwest_unstable` を自動付与します）。あるいは、必要に応じて事前にクリーンを実行してください：
 
 ```bash
 cargo llvm-cov clean

@@ -162,12 +162,17 @@ cargo tauri build
 ### 5.2 Android (ビルド・実機実行)
 
 ```bash
+# リリースビルド（環境変数・--cfg reqwest_unstable 自動設定）
+npm run android:build
+
 # デバッグビルド (aarch64)
 cargo tauri android build -d -t aarch64
 
 # 実機実行
 cargo tauri android run
 ```
+
+直接 `cargo tauri android build` を実行する際に `reqwest` (`http3` feature) のエラーや `sccache` 干渉が出る場合は、Nushell 等の `with-env` で `RUSTFLAGS: "--cfg reqwest_unstable"` および `RUSTC_WRAPPER: ""` を指定してください（詳細は [dev-troubleshooting.md](../release-and-ops/dev-troubleshooting.md) を参照）。
 
 ---
 

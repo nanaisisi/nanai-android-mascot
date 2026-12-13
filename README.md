@@ -57,7 +57,7 @@ Windows 向けインストーラー（`.exe` / `.msi`）・ポータブル ZIP�
 
 ### ビルド & 実行 (Windows)
 
-初回のみ `npm install` を実行してください。`cargo tauri dev` / `cargo tauri build` は `npm run dev` / `npm run build` 経由で `wasm-pack` と Vite ビルドを自動実行します。`cargo run` から実行ファイルに引数を渡すために、`--` が2個必要です。
+初回のみ `npm install` を実行してください。`cargo tauri dev` / `cargo tauri build` は `npm run dev` / `npm run build` 経由で `wasm-pack` と Vite ビルドを自動実行します。`cargo tauri dev` から `cargo run` を通して実行ファイルに引数を渡すために、`--` が2個必要です。
 
 ```bash
 # 開発モード起動 / リリースビルド
@@ -99,12 +99,18 @@ SHIORI イベントも通知されます。
 ### ビルド & 実行 (Android)
 
 ```bash
-# リリースビルド（環境変数・ラッパー自動設定）
+# リリースビルド（環境変数・ラッパー・--cfg reqwest_unstable 自動設定）
 npm run android:build
 
 # デバッグビルド (aarch64) / 実機実行
 cargo tauri android build -d -t aarch64
 cargo tauri android run
+```
+
+`reqwest` の `http3` feature を有効にしているため、環境によっては `--cfg reqwest_unstable` の指定が必要です。`npm run android:build` を使わず直接実行する場合（Nushell の `with-env` 等）や `sccache` の干渉を避けたい場合は、以下のように環境変数を指定してください（詳細は [トラブルシューティング](docs/doc/developer/release-and-ops/dev-troubleshooting.md) を参照）：
+
+```nu
+with-env { RUSTC_WRAPPER: "", CARGO_UNSTABLE_CODEGEN_BACKEND: "true", CARGO_PROFILE_DEV_CODEGEN_BACKEND: "llvm", RUSTFLAGS: "--cfg reqwest_unstable" } { cargo tauri android build }
 ```
 
 ---

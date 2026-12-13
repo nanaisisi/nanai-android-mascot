@@ -43,8 +43,11 @@
   - 手元で Nushell を利用している場合は、`with-env` で一時的に環境変数を上書きして実行する方法も有効です。
 
   ```nu
-  with-env { RUSTC_WRAPPER: "" } { cargo tauri android build }
+  with-env { RUSTC_WRAPPER: "", RUSTFLAGS: "--cfg reqwest_unstable" } { cargo tauri android build }
   ```
+
+- **補足 (`reqwest` `http3` feature エラーが出る場合)**:
+  `reqwest` の `http3` feature が有効なため、ビルドには `--cfg reqwest_unstable` が必要です。`RUSTFLAGS` を空文字などで上書きすると [.cargo/config.toml](../../../../.cargo/config.toml) の `rustflags` が無効化されるため、環境変数を指定する場合は `RUSTFLAGS: "--cfg reqwest_unstable"` を含めるか、`npm run android:build` を使用してください。
 
 ### 1.4 WASM パッケージ未ビルド／古い状態での Vite・Vitest 失敗
 

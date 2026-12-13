@@ -221,6 +221,7 @@ export const shioriNotifyInputEvents = {
 			| "OnExecuteFileWatchFailure"
 			| "OnExecuteHTTPComplete"
 			| "OnExecuteHTTPFailure"
+			| "OnExecuteHTTPInfo"
 			| "OnExecuteHTTPProgress"
 			| "OnExecuteHTTPSSLInfo"
 			| "OnExecuteHTTPStreaming"

@@ -3,7 +3,7 @@
  * @brief 壁紙設定・アーカイブ生成・ネットワーク処理・ファイル実行等のメディア/システム操作コマンド
  */
 
-import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
+import { invoke, isTauriAvailable, listen } from "../../core/tauri-helper.js";
 
 export async function handleSetWallpaper(
 	_handler: import("../sakura-command-handler.js").SakuraCommandHandler,
@@ -198,6 +198,13 @@ export async function handleExecuteCommand(
 		case "http-post":
 			await handleUploadExec(handler, restArgs);
 			break;
+		case "http-put":
+		case "http-head":
+		case "http-delete":
+		case "http-patch":
+		case "http-options":
+			await handleHttpExec(handler, restArgs);
+			break;
 		case "websocket":
 			await handleWebSocketExec(handler, restArgs);
 			break;
@@ -260,20 +267,95 @@ export async function handleArchiveExec(
 	}
 }
 
+interface HttpShioriEvent {
+	eventName: string;
+	references: string[];
+}
+
+interface HttpRealtimeEventPayload {
+	requestId: string;
+	eventName: string;
+	references: string[];
+}
+
+let httpExecSeq = 0;
+
+function isSyncHttpOption(options: string[]): boolean {
+	return options.some((opt) => {
+		const trimmed = opt.trim();
+		return trimmed === "--sync" || trimmed.startsWith("--sync=");
+	});
+}
+
+export async function handleHttpExec(
+	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	args: string[],
+	fallbackSubcommand?: string,
+) {
+	const subcommand = (args[0] || fallbackSubcommand || "http-get").trim();
+	const url = (args[1] ?? "").trim();
+	const options = args.slice(2);
+	if (!url) return;
+
+	if (!isTauriAvailable()) {
+		console.log(`🌐 HTTP execute (non-Tauri): ${subcommand} ${url}`);
+		return;
+	}
+
+	const requestId = `http-${Date.now()}-${++httpExecSeq}`;
+	const ghostPath = handler.app?.ghostController?.currentGhost?.path ?? null;
+	const notify = async (eventName: string, refs: string[]) => {
+		await handler.app?.ghostController
+			?.sendShioriEvent?.(eventName, refs)
+			?.catch(() => {});
+	};
+
+	const run = async () => {
+		let unlisten: (() => void) | null = null;
+		try {
+			unlisten = await listen("execute-http-event", (ev) => {
+				const data = (ev as { payload?: HttpRealtimeEventPayload })?.payload;
+				if (!data || data.requestId !== requestId) return;
+				void notify(data.eventName, data.references);
+			});
+			const events = await invoke<HttpShioriEvent[]>("execute_http", {
+				payload: {
+					requestId,
+					subcommand,
+					url,
+					options,
+					ghostPath,
+				},
+			});
+			for (const ev of events ?? []) {
+				await notify(ev.eventName, ev.references);
+			}
+		} catch (err) {
+			console.warn("execute_http failed:", err);
+		} finally {
+			if (unlisten) unlisten();
+		}
+	};
+
+	if (isSyncHttpOption(options)) {
+		await run();
+	} else {
+		void run();
+	}
+}
+
 export async function handleDownloadExec(
-	_handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
 	args: string[],
 ) {
-	const [url, savePath] = args.slice(1);
-	console.log(`📥 Download requested: url=${url}, savePath=${savePath}`);
+	await handleHttpExec(handler, args, "http-get");
 }
 
 export async function handleUploadExec(
-	_handler: import("../sakura-command-handler.js").SakuraCommandHandler,
+	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
 	args: string[],
 ) {
-	const [url, filePath] = args.slice(1);
-	console.log(`📤 Upload requested: url=${url}, filePath=${filePath}`);
+	await handleHttpExec(handler, args, "http-post");
 }
 
 const activeWebSockets = new Map<string, { disconnect: () => Promise<void> }>();

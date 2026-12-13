@@ -150,6 +150,7 @@ pub fn get_invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool {
         sstp::handler::notifications::notify_sstp_break,
         sstp::handler::notifications::notify_sstp_blacklisting,
         commands::web::handle_ukagaka_uri,
+        commands::web::execute_http::execute_http,
         commands::calendar::get_schedules,
         commands::calendar::add_schedule,
         commands::calendar::delete_schedule,

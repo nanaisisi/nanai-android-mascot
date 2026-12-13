@@ -1,6 +1,8 @@
 //! Ukagaka Web Integration specification implementation (spec/web/x-ukagaka-link.md & application-x-nar.md)
 //! [x-ukagaka-link], [application-x-nar]
 
+pub mod execute_http;
+
 use tauri::Emitter;
 
 pub(crate) fn is_ukagaka_uri(uri: &str) -> bool {

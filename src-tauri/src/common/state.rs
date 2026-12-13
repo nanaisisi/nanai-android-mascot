@@ -19,6 +19,7 @@ pub struct AppState {
     pub(crate) startup_options: Mutex<StartupOptions>,
     pub(crate) temporary_ghost_roots: Mutex<Vec<String>>,
     pub(crate) time_shift_seconds: Mutex<i64>,
+    pub(crate) active_http_requests: Mutex<std::collections::HashSet<String>>,
 }
 
 #[allow(dead_code)]
@@ -41,6 +42,7 @@ impl AppState {
             startup_options: Mutex::new(StartupOptions::default()),
             temporary_ghost_roots: Mutex::new(Vec::new()),
             time_shift_seconds: Mutex::new(0),
+            active_http_requests: Mutex::new(std::collections::HashSet::new()),
         }
     }
 

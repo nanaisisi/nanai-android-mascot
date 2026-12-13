@@ -1,4 +1,26 @@
+use entype::entype;
+use entype::nat::Nat;
 use std::io;
+
+#[entype]
+fn slice_binary_range(data: &[u8], offset: u64, length: usize) -> Vec<u8> {
+    let Ok(start_raw) = usize::try_from(offset) else {
+        return Vec::new();
+    };
+    let n = entype!(data.len());
+    let start = entype!(start_raw);
+    if start.below(n).is_none() {
+        return Vec::new();
+    }
+    let req = entype!(length);
+    let avail = entype!(data.len() - start_raw);
+    let end = if req.at_most(avail).is_some() {
+        start_raw + *req
+    } else {
+        *n
+    };
+    data[start_raw..end].to_vec()
+}
 
 /// 仮想ファイルシステム (VFS) の統一インターフェース
 ///
@@ -104,12 +126,7 @@ pub trait VirtualFileSystem: Send + Sync {
     /// 指定オフセットから指定バイト数だけ部分的にバイナリデータを読み込み
     fn read_binary_range(&self, path: &str, offset: u64, length: usize) -> io::Result<Vec<u8>> {
         let data = self.read_binary(path)?;
-        let start = offset as usize;
-        if start >= data.len() {
-            return Ok(Vec::new());
-        }
-        let end = (start + length).min(data.len());
-        Ok(data[start..end].to_vec())
+        Ok(slice_binary_range(&data, offset, length))
     }
 
     /// 指定ディレクトリ配下のファイルを階層深さ制限付きで再帰的に走査（相対パスのリストを返す）

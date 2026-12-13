@@ -14,7 +14,7 @@
 | `#248` | Add collision detection event | v0.3.0（実装済み・確認待ち） | 実ゴーストでの当たり判定整合確認 |
 | `#250` | Broken spec support | 長期 / Phase 6 | 規格サポートの破損箇所・未対応仕様の継続修正 |
 | `#284` | Improve any ghost and shiori | 長期 / Phase 6 | 多様なゴースト・SHIORI の動作安定化 |
-| `#308` | Consider any shiori | 長期 / 検討 | 各種 SHIORI エンジンの対応検討 |
+| `#308` | Consider any shiori | v0.3.0（未実装・優先） | 各種 SHIORI エンジンの対応検討 |
 | `#311` | Support metainfo-standard | v0.3.0（未実装） | `ukatech/metainfo-standard` 対応 |
 | `#315` | Fix marker from shiori | v0.3.0（実装済み・確認待ち） | SHIORI マーカーおよびクロマキー透過確認 |
 | `#317` | Add menu finish after wait for ghost finish event. | v0.3.0（実装済み・確認待ち） | 終了イベント待機と安全終了確認 |

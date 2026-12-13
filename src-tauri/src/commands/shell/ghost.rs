@@ -224,6 +224,10 @@ fn clear_readonly_recursive(path: &Path) {
     };
     let mut perms = meta.permissions();
     if perms.readonly() {
+        #[expect(
+            clippy::permissions_set_readonly_false,
+            reason = "Windows-only helper: clears the DOS readonly attribute without Unix mode bits"
+        )]
         perms.set_readonly(false);
         let _ = std::fs::set_permissions(path, perms);
     }

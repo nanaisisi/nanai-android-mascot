@@ -109,7 +109,7 @@
 | `ukadoc-spec/list/shiori-event/notify` |        19 |          15 |         0 |         0 |   34 |  55.9% |
 | `ukadoc-spec/list/shiori-event/os-state` |         7 |          24 |         0 |         0 |   31 |  22.6% |
 | `ukadoc-spec/list/shiori-event/other` |        10 |          18 |         2 |         0 |   30 |  33.3% |
-| `ukadoc-spec/list/shiori-event/other-communication` |         2 |          25 |         4 |         0 |   31 |   6.5% |
+| `ukadoc-spec/list/shiori-event/other-communication` |         3 |          25 |         3 |         0 |   31 |   9.7% |
 | `ukadoc-spec/list/shiori-event/overlap` |         4 |           0 |         0 |         0 |    4 | 100.0% |
 | `ukadoc-spec/list/shiori-event/select-region-mode` |         1 |           4 |         0 |         0 |    5 |  20.0% |
 | `ukadoc-spec/list/shiori-event/sntp` |         5 |           1 |         0 |         0 |    6 |  83.3% |
@@ -203,10 +203,10 @@
 | `ukadoc-ssp/functions/windowmode` |         0 |           0 |         9 |         0 |    9 |   0.0% |
 | `ukadoc-ssp/howto` |         5 |           0 |         2 |         0 |    7 |  71.4% |
 | `ukadoc-ssp/howto/add` |         0 |           8 |         0 |         0 |    8 |   0.0% |
-| `ukadoc-ssp/howto/boot` |         0 |           5 |         0 |         0 |    5 |   0.0% |
+| `ukadoc-ssp/howto/boot` |         5 |           5 |         0 |         0 |   10 |  50.0% |
 | `ukadoc-ssp/howto/headline` |         0 |           3 |         0 |         0 |    3 |   0.0% |
 | `ukadoc-ssp/howto/plugin` |         2 |           0 |         0 |         0 |    2 | 100.0% |
 | `ukadoc-ssp/howto/rclick` |         0 |           0 |        22 |         0 |   22 |   0.0% |
 | `ukadoc-ssp/howto/use` |         0 |          12 |         0 |         0 |   12 |   0.0% |
 | `ukadoc-ssp/howto/verup` |         0 |           0 |         7 |         0 |    7 |   0.0% |
-| **合計** |      1118 |         872 |       557 |         1 | 2548 |  43.9% |
+| **合計** |      1124 |         872 |       556 |         1 | 2553 |  44.0% |

@@ -281,9 +281,8 @@ fn append_info_if_enabled(
 }
 
 fn build_failure_event(
-    event_name: String,
+    opts: &ParsedHttpOptions,
     method: HttpMethod,
-    async_id: &str,
     url: &str,
     ref3: String,
     ref4: String,
@@ -291,10 +290,10 @@ fn build_failure_event(
     headers_str: String,
 ) -> HttpShioriEvent {
     HttpShioriEvent {
-        event_name,
+        event_name: opts.event_names().failure.to_string(),
         references: vec![
             method.as_str().to_string(),
-            async_id.to_string(),
+            opts.async_id.clone(),
             url.to_string(),
             ref3,
             ref4,
@@ -420,9 +419,8 @@ pub async fn execute_http_request(
                     let mut events = Vec::new();
                     append_info_if_enabled(&mut events, opts, url, &metrics);
                     events.push(build_failure_event(
-                        event_names.failure,
+                        opts,
                         method,
-                        &opts.async_id,
                         url,
                         String::new(),
                         "paramerror".to_string(),
@@ -450,9 +448,8 @@ pub async fn execute_http_request(
             let mut events = Vec::new();
             append_info_if_enabled(&mut events, opts, url, &metrics);
             events.push(build_failure_event(
-                event_names.failure,
+                opts,
                 method,
-                &opts.async_id,
                 url,
                 ref3_target_str,
                 "paramerror".to_string(),
@@ -481,9 +478,8 @@ pub async fn execute_http_request(
                     let mut events = Vec::new();
                     append_info_if_enabled(&mut events, opts, url, &metrics);
                     events.push(build_failure_event(
-                        event_names.failure,
+                        opts,
                         method,
-                        &opts.async_id,
                         url,
                         ref3_target_str,
                         "paramerror".to_string(),
@@ -531,9 +527,8 @@ pub async fn execute_http_request(
                         let mut events = Vec::new();
                         append_info_if_enabled(&mut events, opts, url, &metrics);
                         events.push(build_failure_event(
-                            event_names.failure,
+                            opts,
                             method,
-                            &opts.async_id,
                             url,
                             ref3_target_str,
                             "paramerror".to_string(),
@@ -573,9 +568,8 @@ pub async fn execute_http_request(
             let mut events = Vec::new();
             append_info_if_enabled(&mut events, opts, url, &metrics);
             events.push(build_failure_event(
-                event_names.failure,
+                opts,
                 method,
-                &opts.async_id,
                 url,
                 ref3_target_str,
                 reason,
@@ -692,9 +686,8 @@ pub async fn execute_http_request(
                     let mut events = Vec::new();
                     append_info_if_enabled(&mut events, opts, url, &metrics);
                     events.push(build_failure_event(
-                        event_names.failure,
+                        opts,
                         method,
-                        &opts.async_id,
                         url,
                         ref3_target_str,
                         reason,
@@ -755,9 +748,8 @@ pub async fn execute_http_request(
                         let mut events = Vec::new();
                         append_info_if_enabled(&mut events, opts, url, &metrics);
                         events.push(build_failure_event(
-                            event_names.failure,
+                            opts,
                             method,
-                            &opts.async_id,
                             url,
                             final_ref3,
                             "fileio".to_string(),
@@ -771,9 +763,8 @@ pub async fn execute_http_request(
                         let mut events = Vec::new();
                         append_info_if_enabled(&mut events, opts, url, &metrics);
                         events.push(build_failure_event(
-                            event_names.failure,
+                            opts,
                             method,
-                            &opts.async_id,
                             url,
                             final_ref3,
                             "fileio".to_string(),
@@ -807,9 +798,8 @@ pub async fn execute_http_request(
         });
     } else {
         events.push(build_failure_event(
-            event_names.failure,
+            opts,
             method,
-            &opts.async_id,
             url,
             final_ref3,
             status_code.to_string(),

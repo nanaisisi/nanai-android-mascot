@@ -223,12 +223,15 @@ impl HostProc {
         self.call_with_handler(cmd, payload, &mut handle_shiori4_host_request)
     }
 
-    pub(crate) fn call_with_handler(
+    pub(crate) fn call_with_handler<F>(
         &mut self,
         cmd: u8,
         payload: &[u8],
-        host_handler: &mut dyn FnMut(&[u8]) -> (i32, Vec<u8>),
-    ) -> Result<(i32, Vec<u8>), String> {
+        mut host_handler: F,
+    ) -> Result<(i32, Vec<u8>), String>
+    where
+        F: FnMut(&[u8]) -> (i32, Vec<u8>),
+    {
         use std::io::Write;
         const CMD_HOST_REPLY: u8 = 10;
         const MSG_HOST_REQUEST: i32 = -1000;

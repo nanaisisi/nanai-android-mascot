@@ -3,15 +3,15 @@
  * @brief SurfaceManager - surfaces.txt / ShellManifest 管理、着せ替え、合成、当たり判定統合マネージャー
  */
 
-import { invoke, isTauriAvailable } from "../core/tauri-helper.js";
-import { wasmBridge } from "../core/wasm-bridge.js";
 import {
 	bindAnimationIds,
 	bindGroupsForScope,
 	dressupKey,
 	patternSurfaceFile,
 	seedDressupDefaults,
-} from "./bind-menu.js";
+} from "../core/events/bind-menu.js";
+import { invoke, isTauriAvailable } from "../core/tauri-helper.js";
+import { wasmBridge } from "../core/wasm-bridge.js";
 import {
 	type SerikoAnimationRecord,
 	SerikoAnimator,

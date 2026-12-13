@@ -11,7 +11,7 @@ const {
 	seedDressupDefaults,
 	bindAnimationIds,
 	patternSurfaceFile,
-} = await import("../../../ui/ts/surface/bind-menu.js");
+} = await import("../../../ui/ts/core/events/bind-menu.js");
 const { ghostActions } = await import(
 	"../../../ui/ts/core/actions/ghost-actions.js"
 );

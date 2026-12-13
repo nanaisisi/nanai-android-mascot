@@ -118,45 +118,16 @@ pub async fn show_menu_window(
         let mut target_x = x;
         let mut target_y = y;
 
-        // モニター境界を取得して画面内に収める
-        let monitor_opt = if let Ok(monitors) = app_handle.available_monitors() {
-            monitors
-                .into_iter()
-                .find(|m| {
-                    let pos = m.position();
-                    let size = m.size();
-                    let scale = m.scale_factor();
-                    let w = size.width as f64 / scale;
-                    let h = size.height as f64 / scale;
-                    let mx = pos.x as f64 / scale;
-                    let my = pos.y as f64 / scale;
-                    target_x >= mx && target_x <= mx + w && target_y >= my && target_y <= my + h
-                })
-                .or_else(|| app_handle.primary_monitor().ok().flatten())
-        } else {
-            app_handle.primary_monitor().ok().flatten()
-        };
-
-        if let Some(monitor) = monitor_opt {
-            let size = monitor.size();
-            let pos = monitor.position();
-            let scale = monitor.scale_factor();
-            let screen_w = size.width as f64 / scale;
-            let screen_h = size.height as f64 / scale;
-            let screen_x = pos.x as f64 / scale;
-            let screen_y = pos.y as f64 / scale;
-
-            // タスクバー・画面下端の安全領域 (底部余白60px) を考慮し、下端を超える場合は上方向へ裏返し展開
-            let safe_bottom = screen_y + screen_h - 60.0;
-            if target_y + win_height > safe_bottom {
-                target_y = (target_y - win_height).max(screen_y + 10.0);
-            }
-
-            let max_x = screen_x + screen_w - win_width;
-            let max_y = (screen_y + screen_h - win_height - 40.0).max(screen_y);
-
-            target_x = target_x.max(screen_x).min(max_x);
-            target_y = target_y.max(screen_y).min(max_y);
+        // モニター境界（work_area 基準）を取得して画面内に収める
+        if let Some(monitor) = find_monitor_at_logical(&app_handle, target_x, target_y) {
+            let (work_x, work_y, work_w, work_h, _) = monitor_work_area_logical(&monitor);
+            (target_x, target_y) = clamp_menu_position_to_work_area(
+                target_x,
+                target_y,
+                win_width,
+                win_height,
+                (work_x, work_y, work_w, work_h),
+            );
         }
 
         if let Some(sub_win) = app_handle.get_webview_window("submenu_window") {
@@ -289,6 +260,73 @@ static LAST_SUBMENU_ANCHOR: std::sync::Mutex<Option<(f64, f64)>> = std::sync::Mu
 static SUBMENU_VISIBLE_INTENT: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 
+fn safe_scale_factor(scale: f64) -> f64 {
+    if scale.is_finite() && scale > 0.0 {
+        scale
+    } else {
+        1.0
+    }
+}
+
+/// メニューウィンドウをワークスペース (`work_area`) 内に収める（下端超過時は上方向へ裏返し展開）
+fn clamp_menu_position_to_work_area(
+    target_x: f64,
+    target_y: f64,
+    win_width: f64,
+    win_height: f64,
+    work_area: (f64, f64, f64, f64),
+) -> (f64, f64) {
+    let (work_x, work_y, work_w, work_h) = work_area;
+    let mut next_y = target_y;
+    if next_y + win_height > work_y + work_h {
+        next_y = (next_y - win_height).max(work_y);
+    }
+    let max_x = (work_x + work_w - win_width).max(work_x);
+    let max_y = (work_y + work_h - win_height).max(work_y);
+    (
+        target_x.max(work_x).min(max_x),
+        next_y.max(work_y).min(max_y),
+    )
+}
+
+#[cfg(desktop)]
+fn monitor_work_area_logical(monitor: &tauri::Monitor) -> (f64, f64, f64, f64, f64) {
+    let work_area = monitor.work_area();
+    let scale = safe_scale_factor(monitor.scale_factor());
+    (
+        work_area.position.x as f64 / scale,
+        work_area.position.y as f64 / scale,
+        work_area.size.width as f64 / scale,
+        work_area.size.height as f64 / scale,
+        scale,
+    )
+}
+
+#[cfg(desktop)]
+fn find_monitor_at_logical(
+    app_handle: &tauri::AppHandle,
+    x: f64,
+    y: f64,
+) -> Option<tauri::Monitor> {
+    if let Ok(monitors) = app_handle.available_monitors() {
+        monitors
+            .into_iter()
+            .find(|m| {
+                let pos = m.position();
+                let size = m.size();
+                let scale = safe_scale_factor(m.scale_factor());
+                let w = size.width as f64 / scale;
+                let h = size.height as f64 / scale;
+                let mx = pos.x as f64 / scale;
+                let my = pos.y as f64 / scale;
+                x >= mx && x <= mx + w && y >= my && y <= my + h
+            })
+            .or_else(|| app_handle.primary_monitor().ok().flatten())
+    } else {
+        app_handle.primary_monitor().ok().flatten()
+    }
+}
+
 #[cfg(desktop)]
 fn compute_submenu_position(
     app_handle: &tauri::AppHandle,
@@ -298,31 +336,8 @@ fn compute_submenu_position(
     win_height: f64,
 ) -> (f64, f64) {
     use tauri::Manager;
-    let monitor_opt = if let Ok(monitors) = app_handle.available_monitors() {
-        monitors
-            .into_iter()
-            .find(|m| {
-                let pos = m.position();
-                let size = m.size();
-                let scale = m.scale_factor();
-                let w = size.width as f64 / scale;
-                let h = size.height as f64 / scale;
-                let mx = pos.x as f64 / scale;
-                let my = pos.y as f64 / scale;
-                anchor_x >= mx && anchor_x <= mx + w && anchor_y >= my && anchor_y <= my + h
-            })
-            .or_else(|| app_handle.primary_monitor().ok().flatten())
-    } else {
-        app_handle.primary_monitor().ok().flatten()
-    };
-
-    if let Some(monitor) = monitor_opt {
-        let work_area = monitor.work_area();
-        let scale = monitor.scale_factor();
-        let work_x = work_area.position.x as f64 / scale;
-        let work_y = work_area.position.y as f64 / scale;
-        let work_w = work_area.size.width as f64 / scale;
-        let work_h = work_area.size.height as f64 / scale;
+    if let Some(monitor) = find_monitor_at_logical(app_handle, anchor_x, anchor_y) {
+        let (work_x, work_y, work_w, work_h, _) = monitor_work_area_logical(&monitor);
 
         let flip_check_width = win_width.max(240.0);
         let max_y = (work_y + work_h - win_height).max(work_y);
@@ -456,4 +471,39 @@ pub async fn hide_submenu_window(_app_handle: tauri::AppHandle) -> Result<(), St
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{clamp_menu_position_to_work_area, safe_scale_factor};
+
+    #[test]
+    fn safe_scale_factor_falls_back_for_invalid_values() {
+        assert_eq!(safe_scale_factor(1.5), 1.5);
+        assert_eq!(safe_scale_factor(0.0), 1.0);
+        assert_eq!(safe_scale_factor(-2.0), 1.0);
+        assert_eq!(safe_scale_factor(f64::NAN), 1.0);
+    }
+
+    #[test]
+    fn clamp_menu_position_flips_upward_when_exceeding_work_area_bottom() {
+        let work_area = (0.0, 40.0, 1920.0, 1000.0);
+        assert_eq!(
+            clamp_menu_position_to_work_area(500.0, 800.0, 220.0, 460.0, work_area),
+            (500.0, 340.0)
+        );
+    }
+
+    #[test]
+    fn clamp_menu_position_clamps_to_top_left_and_right_work_area_bounds() {
+        let work_area = (100.0, 40.0, 1820.0, 1000.0);
+        assert_eq!(
+            clamp_menu_position_to_work_area(50.0, 10.0, 220.0, 460.0, work_area),
+            (100.0, 40.0)
+        );
+        assert_eq!(
+            clamp_menu_position_to_work_area(1900.0, 100.0, 220.0, 460.0, work_area),
+            (1700.0, 100.0)
+        );
+    }
 }

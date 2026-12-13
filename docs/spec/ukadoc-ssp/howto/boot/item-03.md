@@ -1,4 +1,4 @@
-# パソコン本体起動と同時に動かす
+# パソコンの起動と同時に起動する（パソコン本体起動と同時に動かす）
 
 - **規格**: [boot.md](../../../../ukadoc-ssp/howto/boot.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/howto/boot/))
 - **検索語**: on_boot

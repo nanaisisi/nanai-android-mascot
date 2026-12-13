@@ -1,4 +1,4 @@
-# 1,おすすめ【サブ】
+# 1,おすすめ【サブ】（ゴーストに関する項目）
 
 - **規格**: [rclick.md](../../../../ukadoc-ssp/howto/rclick.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/howto/rclick/))
 - **検索語**: rclick

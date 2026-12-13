@@ -9,3 +9,8 @@
 | [パソコン本体起動と同時に動かす](item-03.md) | on_boot | ✅ 実装済 |
 | [起動に関する設定](item-04.md)               | on_boot | ✅ 実装済 |
 | [起動オプション](item-05.md)                 | on_boot | ✅ 実装済 |
+| [インストールする](item-06.md)               | install | ❌ 未実装 |
+| [1. ダウンロードする](item-07.md)            | install | ❌ 未実装 |
+| [2. 実行する](item-08.md)                    | install | ❌ 未実装 |
+| [3. インストール画面で確認する](item-09.md)  | install | ❌ 未実装 |
+| [アンインストールする](item-10.md)           | uninstall | ❌ 未実装 |

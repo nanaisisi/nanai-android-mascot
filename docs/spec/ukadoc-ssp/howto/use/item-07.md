@@ -1,4 +1,4 @@
-# メニュー
+# 2種類のメニュー・ゴーストのメニューの例（メニュー）
 
 - **規格**: [use.md](../../../../ukadoc-ssp/howto/use.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/howto/use/))
 - **検索語**: balloon_descript

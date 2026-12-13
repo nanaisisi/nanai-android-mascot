@@ -53,6 +53,14 @@
 - **対処**:
   - `npm run dev` / `npm test` / `npm run build` を使用するか、事前に `npm run build:wasm` を実行する。
 
+### 1.5 Git サブモジュール未初期化・競合 (`uninitialized` / `conflict`)
+
+- **現象**:
+  `cpp/` 配下（`kawari`, `satoriya-shiori`, `yaya-shiori`）や `docs/ukadoc-spec` / `docs/ukadoc-ssp` が未初期化（`-`）または競合（`U`）状態になり、C++ SHIORI 関連のテストや `npm run verify:spec` が正しく動作しない。
+- **対処**:
+  - `npm run verify:submodules`（[check-submodules.mjs](../../../../scripts/check-submodules.mjs)）で各サブモジュールの状態（`clean` / `modified (+)` / `uninitialized (-)` / `conflict (U)`）を確認する。
+  - 未初期化の場合は `git submodule update --init --recursive` で取得する。更新後は `docs/ukadoc-*` なら `npm run verify:spec`、`cpp/*` なら `npm run test:rust` を実行する。
+
 ---
 
 ## 2. リンター・静的解析・仕様検証ゲート
@@ -72,9 +80,10 @@
 ### 2.2 TS / CSS / 自動生成ファイルの Biome エラー
 
 - **現象**:
-  `ui/bindings.ts` を含む TypeScript / CSS / テストファイル変更後にフォーマットや import 順エラーが残る。
+  - `ui/bindings.ts` を含む TypeScript / CSS / テストファイル変更後にフォーマットや import 順エラーが残る。
+  - Windows 環境（`core.autocrlf=true`）で改行コードが CRLF としてチェックアウトされている場合、`npx @biomejs/biome check` で改行コード由来の偽陽性フォーマットエラーが出ることがある。
 - **対処**:
-  - 変更した対象ファイルに対して `npx @biomejs/biome check <files...>` を実行する。コミット前の軽量チェックには [pre-commit.mjs](../../../../scripts/pre-commit.mjs)（`node scripts/pre-commit.mjs`）も利用できる。
+  - 変更した対象ファイルに対して `npx @biomejs/biome check <files...>`（または改行コード差分を避けたい場合は `npx @biomejs/biome lint`）を実行する。コミット前の軽量チェックには [pre-commit.mjs](../../../../scripts/pre-commit.mjs)（`node scripts/pre-commit.mjs`、内部で `biome lint` → `typecheck` → `verify:ui` → `vite build` の順に実行）も利用できる。
   - `--write` 等で Biome に自動修正させた場合、意図しない書き換えで挙動が壊れるリスクを避けるため、Biome 実行後に dev ビルド（`npm run dev` や `npm run build`）等でビルド・動作確認まで行うのが安全です。
 
 ### 2.3 `docs/` 更新時の `verify:spec` 失敗・Markdown ルール違反

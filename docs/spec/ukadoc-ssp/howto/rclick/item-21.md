@@ -1,4 +1,4 @@
-# 20,終了【サブ】
+# 20,終了【サブ】（終了と全て終了）
 
 - **規格**: [rclick.md](../../../../ukadoc-ssp/howto/rclick.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/howto/rclick/))
 - **検索語**: rclick

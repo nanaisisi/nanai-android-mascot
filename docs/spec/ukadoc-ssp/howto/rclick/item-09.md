@@ -1,4 +1,4 @@
-# 8,シェル倍率
+# 8,シェル倍率（大きさを変える項目）
 
 - **規格**: [rclick.md](../../../../ukadoc-ssp/howto/rclick.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/howto/rclick/))
 - **検索語**: rclick

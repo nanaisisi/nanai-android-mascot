@@ -332,15 +332,7 @@ mod win32 {
             .as_ref()
     }
 
-    struct CachedPreviewImage {
-        width: i32,
-        height: i32,
-        crop_x: i32,
-        crop_y: i32,
-        crop_w: i32,
-        crop_h: i32,
-        bgra_premultiplied: Vec<u32>,
-    }
+    use super::CachedPreviewImage;
 
     static PREVIEW_IMAGE_CACHE: OnceLock<Mutex<HashMap<i32, CachedPreviewImage>>> = OnceLock::new();
 
@@ -353,23 +345,10 @@ mod win32 {
             preview_image_cache().lock().remove(&scope_id);
             return;
         }
-        let Some((w, h, crop_x, crop_y, crop_w, crop_h, pixels)) =
-            super::decode_preview_data_url(src)
-        else {
+        let Some(image) = super::decode_preview_data_url(src) else {
             return;
         };
-        preview_image_cache().lock().insert(
-            scope_id,
-            CachedPreviewImage {
-                width: w,
-                height: h,
-                crop_x,
-                crop_y,
-                crop_w,
-                crop_h,
-                bgra_premultiplied: pixels,
-            },
-        );
+        preview_image_cache().lock().insert(scope_id, image);
     }
 
     pub fn clear_extra_preview_images() {
@@ -970,9 +949,18 @@ mod win32 {
 }
 
 #[cfg(any(target_os = "windows", test))]
-pub(crate) fn decode_preview_data_url(
-    src: &str,
-) -> Option<(i32, i32, i32, i32, i32, i32, Vec<u32>)> {
+pub(crate) struct CachedPreviewImage {
+    pub(crate) width: i32,
+    pub(crate) height: i32,
+    pub(crate) crop_x: i32,
+    pub(crate) crop_y: i32,
+    pub(crate) crop_w: i32,
+    pub(crate) crop_h: i32,
+    pub(crate) bgra_premultiplied: Vec<u32>,
+}
+
+#[cfg(any(target_os = "windows", test))]
+pub(crate) fn decode_preview_data_url(src: &str) -> Option<CachedPreviewImage> {
     use base64::Engine;
     let (_, b64) = src.split_once(";base64,")?;
     let bytes = base64::engine::general_purpose::STANDARD.decode(b64).ok()?;
@@ -1019,7 +1007,15 @@ pub(crate) fn decode_preview_data_url(
     } else {
         (0, 0, w, h)
     };
-    Some((w, h, crop_x, crop_y, crop_w, crop_h, pixels))
+    Some(CachedPreviewImage {
+        width: w,
+        height: h,
+        crop_x,
+        crop_y,
+        crop_w,
+        crop_h,
+        bgra_premultiplied: pixels,
+    })
 }
 
 #[cfg(target_os = "windows")]

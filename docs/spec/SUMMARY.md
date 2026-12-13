@@ -6,7 +6,7 @@
 | :--- | --------: | ----------: | --------: | --------: | ---: |
 | ukadoc-spec/descript                 |       386 |         178 |        53 |         0 |  617 |
 | ukadoc-spec/dev                      |        18 |          18 |        14 |         0 |   50 |
-| ukadoc-spec/list                     |       485 |         580 |       212 |         1 | 1278 |
+| ukadoc-spec/list                     |       486 |         580 |       211 |         1 | 1278 |
 | ukadoc-spec/manual                   |        69 |          17 |         0 |         0 |   86 |
 | ukadoc-spec/memo                     |         8 |           1 |         1 |         0 |   10 |
 | ukadoc-spec/spec                     |        34 |          32 |        56 |         0 |  122 |
@@ -14,8 +14,8 @@
 | ukadoc-ssp/config                    |        63 |          13 |        16 |         0 |   92 |
 | ukadoc-ssp/dev                       |        34 |           0 |        33 |         0 |   67 |
 | ukadoc-ssp/functions                 |        11 |           5 |       139 |         0 |  155 |
-| ukadoc-ssp/howto                     |         7 |          28 |        31 |         0 |   66 |
-| **合計** |      1118 |         872 |       557 |         1 | 2548 |
+| ukadoc-ssp/howto                     |        12 |          28 |        31 |         0 |   71 |
+| **合計** |      1124 |         872 |       556 |         1 | 2553 |
 
 ## 注意
 

@@ -1,4 +1,4 @@
-# 5,RSS/ヘッドライン
+# 5,RSS/ヘッドライン（ヘッドライン・プラグイン・メール）
 
 - **規格**: [rclick.md](../../../../ukadoc-ssp/howto/rclick.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/howto/rclick/))
 - **検索語**: rclick

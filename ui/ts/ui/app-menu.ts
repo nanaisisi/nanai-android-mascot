@@ -5,6 +5,7 @@ import {
 	resolveDarkModeState,
 } from "../core/app-settings.js";
 import { AppConfig } from "../core/config.js";
+import { dressupMenuPayload } from "../core/events/bind-menu.js";
 import {
 	emit,
 	getOverlayWindowOrigin,
@@ -13,7 +14,6 @@ import {
 	isOverlayWindow,
 	isTauriAvailable,
 } from "../core/tauri-helper.js";
-import { dressupMenuPayload } from "../surface/bind-menu.js";
 import { menuThemeRenderer } from "./renderers/menu-theme-renderer.js";
 
 type MenuAppContext = NanaiAndroidMascotApp & {

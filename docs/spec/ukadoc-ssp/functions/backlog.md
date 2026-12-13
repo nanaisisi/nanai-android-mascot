@@ -1,7 +1,7 @@
 # バックログ
 
 - **規格**: [functions/backlog.md](https://ukatech.shillest.net/ukadoc-ssp/functions/backlog/) (ukadoc-ssp/functions/backlog.md)
-- **対応状況**: ⚠️ 一部対応
+- **対応状況**: ✅ 実装済
 
 ## 突合結果
 
@@ -9,7 +9,9 @@
 
 ## 実装箇所
 
-- `ui/ts/ui/menu/submenu-renderer.ts:377` `{ action: "backlog", label: "バックログ/発言履歴", shortcut: "Ctrl+B" },`
+- `src-tauri/src/setup/cli/help.rs:73` `--dump-surface-option <OPTS>     backlog, collision (comma-separated)\n  \`
 - `ui/ts/core/actions/menu-action-system.ts:38` `if (action === "backlog") {`
 - `ui/ts/ui/command-palette.ts:216` `id: "cmd-backlog",`
-- `ui/ts/ghost/command-handler/system/target.ts:208` `if (target === "backlogviewer") {`
+- `tests/core/app/app-actions.test.ts:77` `assert.equal(await handle("backlog"), undefined);`
+- `src-tauri/src/setup/cli/parser.rs:399` `"backlog" => out.backlog = true,`
+- `ui/ts/core/actions/menu-action-system.ts:39` `context.modalManager?.show?.("backlog-modal-content");`

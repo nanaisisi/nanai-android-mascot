@@ -1,4 +1,4 @@
-# 起動の基本
+# 起動する・次からの起動のしかた・SSPを終わらせる（起動の基本）
 
 - **規格**: [boot.md](../../../../ukadoc-ssp/howto/boot.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/howto/boot/))
 - **検索語**: on_boot

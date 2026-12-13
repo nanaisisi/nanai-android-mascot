@@ -1,4 +1,4 @@
-# 9,機能
+# 9,機能（機能と設定）
 
 - **規格**: [rclick.md](../../../../ukadoc-ssp/howto/rclick.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/howto/rclick/))
 - **検索語**: rclick

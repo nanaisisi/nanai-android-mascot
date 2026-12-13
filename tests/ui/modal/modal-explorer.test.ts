@@ -192,3 +192,353 @@ test("setupExplorerListeners covers load, render, filtering, sorting, and user a
 
 	assert.ok(true);
 });
+
+test("setupExplorerListeners supports SSP-compatible favorites, ♥only filter, Ctrl+D, and persistence", async () => {
+	const { getProfileState, removeProfileState } = await import(
+		"../../../ui/ts/core/app-settings.js"
+	);
+	const { EXPLORER_FAVORITES_KEY, EXPLORER_FAVORITES_ONLY_KEY } = await import(
+		"../../../ui/ts/ui/modal/modal-explorer.js"
+	);
+
+	removeProfileState(EXPLORER_FAVORITES_KEY);
+	removeProfileState(EXPLORER_FAVORITES_ONLY_KEY);
+
+	const origCreateElement = globalThis.document.createElement;
+	const favButtons = new WeakMap<
+		object,
+		{
+			_listeners: Record<string, (e?: unknown) => void>;
+			addEventListener: (t: string, cb: (e?: unknown) => void) => void;
+		}
+	>();
+
+	globalThis.document.createElement = ((tag: string) => {
+		const row = origCreateElement(tag) as unknown as MockExplorerRow & {
+			querySelector?: (sel: string) => unknown;
+		};
+		const btn = {
+			_listeners: {} as Record<string, (e?: unknown) => void>,
+			addEventListener(t: string, cb: (e?: unknown) => void) {
+				this._listeners[t] = cb;
+			},
+		};
+		favButtons.set(row, btn);
+		row.querySelector = (sel: string) => {
+			if (sel === ".explorer-fav-btn") return btn;
+			return null;
+		};
+		return row as unknown as HTMLElement;
+	}) as typeof globalThis.document.createElement;
+
+	try {
+		const createHarness = () => {
+			const elements: Record<
+				string,
+				MockExplorerElement & { checked?: boolean }
+			> = {};
+			const getEl = (id: string) => {
+				if (!elements[id]) {
+					let _innerHTML = "";
+					const el: MockExplorerElement & { checked?: boolean } = {
+						value: "",
+						checked: false,
+						textContent: "",
+						get innerHTML() {
+							return _innerHTML;
+						},
+						set innerHTML(val: string) {
+							_innerHTML = val;
+							if (val === "") {
+								this.children = [];
+							}
+						},
+						children: [],
+						appendChild(child: MockExplorerRow) {
+							this.children.push(child);
+						},
+						addEventListener(type: string, cb: (event?: unknown) => void) {
+							this._listeners = this._listeners || {};
+							this._listeners[type] = cb;
+						},
+						querySelector: (sel: string) => getEl(sel.replace("#", "")),
+						querySelectorAll: () => [],
+					};
+					elements[id] = el;
+				}
+				return elements[id];
+			};
+			const contentListeners: Record<string, (event?: unknown) => void> = {};
+			const thList: MockHeaderElement[] = [
+				{
+					dataset: { sort: "favorite" },
+					textContent: "♥",
+					addEventListener(t: string, cb: (event?: unknown) => void) {
+						this._listeners = this._listeners || {};
+						this._listeners[t] = cb;
+					},
+				},
+				{
+					dataset: { sort: "name" },
+					textContent: "名前",
+					addEventListener(t: string, cb: (event?: unknown) => void) {
+						this._listeners = this._listeners || {};
+						this._listeners[t] = cb;
+					},
+				},
+			];
+			const mockModalManager = {
+				hidden: false,
+				content: {
+					querySelector: (sel: string) => getEl(sel.replace("#", "")),
+					querySelectorAll: (sel: string) =>
+						sel === "th[data-sort]" ? thList : [],
+					addEventListener(type: string, cb: (event?: unknown) => void) {
+						contentListeners[type] = cb;
+					},
+				},
+				hide() {
+					this.hidden = true;
+				},
+			};
+			let switchedTo: string | null = null;
+			const mockApp: AppModalTarget = {
+				ghostController: {
+					currentGhost: { name: "Alpha" },
+					scanGhosts: async () => [
+						{ name: "Alpha", craftman: "A", path: "C:/ghost/alpha" },
+						{ name: "Beta", craftman: "B", path: "C:/ghost/beta" },
+					],
+					selectGhost: async (name: string) => {
+						switchedTo = name;
+					},
+				},
+			};
+			setupExplorerListeners(
+				mockModalManager as unknown as ModalManager,
+				mockApp,
+			);
+			return {
+				getEl,
+				contentListeners,
+				thList,
+				mockModalManager,
+				getSwitchedTo: () => switchedTo,
+			};
+		};
+
+		const h1 = createHarness();
+		await new Promise((r) => setTimeout(r, 20));
+
+		const rows = h1.getEl("explorer-rows");
+		assert.equal(rows.children.length, 2);
+		assert.ok(
+			rows.children[0].innerHTML.startsWith('<td class="explorer-fav-cell">'),
+		);
+		assert.ok(rows.children[0].innerHTML.includes(">♡</button>"));
+
+		// Click heart on second row ("Beta")
+		let stopped = false;
+		favButtons.get(rows.children[1])?._listeners.click?.({
+			stopPropagation: () => {
+				stopped = true;
+			},
+		});
+		assert.equal(stopped, true);
+		assert.ok(rows.children[1].innerHTML.includes("is-favorite"));
+		assert.ok(rows.children[1].innerHTML.includes(">♥</button>"));
+		assert.equal(
+			getProfileState(EXPLORER_FAVORITES_KEY),
+			JSON.stringify(["C:/ghost/beta"]),
+		);
+
+		// Double-click heart must not trigger ghost switch
+		let dblStopped = false;
+		favButtons.get(rows.children[1])?._listeners.dblclick?.({
+			stopPropagation: () => {
+				dblStopped = true;
+			},
+		});
+		assert.equal(dblStopped, true);
+		assert.equal(h1.getSwitchedTo(), null);
+		assert.equal(h1.mockModalManager.hidden, false);
+
+		// Sort by favorite ascending -> Beta (favorite) comes first
+		h1.thList[0]._listeners?.click?.({});
+		assert.ok(rows.children[0].innerHTML.includes("Beta"));
+
+		// Enable ♥only filter
+		const favOnly = h1.getEl("explorer-fav-only");
+		favOnly.checked = true;
+		favOnly._listeners?.change?.({});
+		assert.equal(rows.children.length, 1);
+		assert.ok(rows.children[0].innerHTML.includes("Beta"));
+		assert.equal(getProfileState(EXPLORER_FAVORITES_ONLY_KEY), "true");
+
+		// Re-open explorer -> favorites & ♥only state persist
+		const h2 = createHarness();
+		await new Promise((r) => setTimeout(r, 20));
+		assert.equal(h2.getEl("explorer-fav-only").checked, true);
+		assert.equal(h2.getEl("explorer-rows").children.length, 1);
+		assert.ok(h2.getEl("explorer-rows").children[0].innerHTML.includes("Beta"));
+
+		// Ctrl+D un-favorites selected ("Alpha" is initially selected, so select Beta then Ctrl+D)
+		h2.getEl("explorer-rows").children[0].click();
+		let prevented = false;
+		h2.contentListeners.keydown?.({
+			ctrlKey: true,
+			metaKey: false,
+			key: "d",
+			preventDefault: () => {
+				prevented = true;
+			},
+		});
+		assert.equal(prevented, true);
+		assert.equal(h2.getEl("explorer-rows").children.length, 0);
+		assert.ok(
+			h2.getEl("explorer-status").textContent.includes("フィルタ外: 1 件"),
+		);
+	} finally {
+		globalThis.document.createElement = origCreateElement;
+		removeProfileState(EXPLORER_FAVORITES_KEY);
+		removeProfileState(EXPLORER_FAVORITES_ONLY_KEY);
+	}
+});
+
+test("setupExplorerListeners balances ♥only, search filter, and startup last-boot list", async () => {
+	const { setProfileState, removeProfileState } = await import(
+		"../../../ui/ts/core/app-settings.js"
+	);
+	const { EXPLORER_FAVORITES_KEY, EXPLORER_FAVORITES_ONLY_KEY } = await import(
+		"../../../ui/ts/ui/modal/modal-explorer.js"
+	);
+
+	removeProfileState(EXPLORER_FAVORITES_KEY);
+	removeProfileState(EXPLORER_FAVORITES_ONLY_KEY);
+	setProfileState(EXPLORER_FAVORITES_KEY, JSON.stringify(["C:/ghost/fav"]));
+	setProfileState(EXPLORER_FAVORITES_ONLY_KEY, "true");
+
+	const origCreateElement = globalThis.document.createElement;
+	globalThis.document.createElement = ((tag: string) => {
+		const row = origCreateElement(tag) as unknown as MockExplorerRow & {
+			querySelector?: (sel: string) => unknown;
+		};
+		row.querySelector = () => null;
+		return row as unknown as HTMLElement;
+	}) as typeof globalThis.document.createElement;
+
+	try {
+		const elements: Record<
+			string,
+			MockExplorerElement & { checked?: boolean }
+		> = {};
+		const getEl = (id: string) => {
+			if (!elements[id]) {
+				let _innerHTML = "";
+				elements[id] = {
+					value: "",
+					checked: false,
+					textContent: "",
+					get innerHTML() {
+						return _innerHTML;
+					},
+					set innerHTML(val: string) {
+						_innerHTML = val;
+						if (val === "") this.children = [];
+					},
+					children: [],
+					appendChild(child: MockExplorerRow) {
+						this.children.push(child);
+					},
+					addEventListener(type: string, cb: (event?: unknown) => void) {
+						this._listeners = this._listeners || {};
+						this._listeners[type] = cb;
+					},
+					querySelector: (sel: string) => getEl(sel.replace("#", "")),
+					querySelectorAll: () => [],
+				};
+			}
+			return elements[id];
+		};
+		const contentListeners: Record<string, (event?: unknown) => void> = {};
+		const mockModalManager = {
+			hidden: false,
+			content: {
+				querySelector: (sel: string) => getEl(sel.replace("#", "")),
+				querySelectorAll: () => [],
+				addEventListener(type: string, cb: (event?: unknown) => void) {
+					contentListeners[type] = cb;
+				},
+			},
+			hide() {
+				this.hidden = true;
+			},
+		};
+		const mockApp: AppModalTarget = {
+			ghostController: {
+				currentGhost: { name: "FavGhost" },
+				scanGhosts: async () => [
+					{ name: "FavGhost", craftman: "Author1", path: "C:/ghost/fav" },
+					{
+						name: "LastBootGhost",
+						craftman: "Author2",
+						path: "C:/ghost/last",
+					},
+					{
+						name: "さくら",
+						craftman: "Other",
+						path: "C:/ghost/other",
+					},
+				],
+				selectGhost: async () => {},
+			},
+		};
+
+		setupExplorerListeners(
+			mockModalManager as unknown as ModalManager,
+			mockApp,
+			{ startupSelectMode: true, lastGhosts: ["LastBootGhost"] },
+		);
+		await new Promise((r) => setTimeout(r, 20));
+
+		const rows = getEl("explorer-rows");
+		// ♥only is ON, search is empty -> FavGhost + LastBootGhost (with 前回起動 badge) are shown
+		assert.equal(rows.children.length, 2);
+		assert.ok(rows.children[1].innerHTML.includes("LastBootGhost"));
+		assert.ok(rows.children[1].innerHTML.includes("前回起動"));
+		assert.ok(rows.children[1].className.includes("is-selected"));
+
+		// Typing search query "Fav" overrides last-boot exception and hides LastBootGhost,
+		// while status indicates 1 selected item is outside the filter
+		const search = getEl("explorer-search");
+		search.value = "ｆａｖ";
+		search._listeners?.input?.({});
+		assert.equal(rows.children.length, 1);
+		assert.ok(rows.children[0].innerHTML.includes("FavGhost"));
+		assert.ok(
+			getEl("explorer-status").textContent.includes("フィルタ外: 1 件"),
+		);
+
+		// Clearing search restores LastBootGhost exception
+		search.value = "";
+		search._listeners?.input?.({});
+		assert.equal(rows.children.length, 2);
+
+		// Ctrl+click FavGhost to multi-select (FavGhost=fav, LastBootGhost=not fav)
+		rows.children[0]._listeners?.click?.({ ctrlKey: true });
+		// Ctrl+D with mixed selection registers all selected ghosts
+		contentListeners.keydown?.({
+			ctrlKey: true,
+			metaKey: false,
+			key: "d",
+			preventDefault: () => {},
+		});
+		// Now LastBootGhost is favorited, so it no longer needs the 前回起動 exception badge
+		assert.equal(rows.children[1].innerHTML.includes("前回起動"), false);
+		assert.ok(rows.children[1].innerHTML.includes("is-favorite"));
+	} finally {
+		globalThis.document.createElement = origCreateElement;
+		removeProfileState(EXPLORER_FAVORITES_KEY);
+		removeProfileState(EXPLORER_FAVORITES_ONLY_KEY);
+	}
+});

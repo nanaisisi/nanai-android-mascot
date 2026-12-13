@@ -6,12 +6,17 @@ export const ghostTemplates = {
     <h2 data-i18n="modal.explorer.title">🗂 エクスプローラ</h2>
     <div class="explorer-toolbar">
       <button type="button" id="explorer-refresh-btn" data-i18n="modal.explorer.refresh">再読み込み</button>
+      <label class="explorer-fav-only-label">
+        <input type="checkbox" id="explorer-fav-only" />
+        <span data-i18n="modal.explorer.favOnly">♥のみ</span>
+      </label>
       <input type="search" id="explorer-search" placeholder="名前・作者名を検索" />
       <button type="button" id="explorer-search-next-btn">次を検索</button>
     </div>
     <div class="explorer-table-wrap">
       <table class="explorer-table">
         <thead><tr>
+          <th data-sort="favorite" class="explorer-fav-col" title="お気に入り (Ctrl+D)">♥</th>
           <th data-sort="name">名前</th><th data-sort="craftman">作者名</th>
           <th data-sort="path">パス</th><th data-sort="group">グループ</th>
           <th data-sort="install_date">インストール日時</th><th data-sort="update_date">更新日時</th>

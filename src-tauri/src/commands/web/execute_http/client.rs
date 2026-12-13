@@ -2,6 +2,7 @@
 
 use super::info::{HttpTransferMetrics, build_http_info_references};
 use super::options::{HttpMethod, ParsedHttpOptions, ResponseTarget, StreamingMode};
+use crate::common::state::AppState;
 use encoding_rs::Encoding;
 use parking_lot::Mutex;
 use serde::Serialize;
@@ -303,9 +304,94 @@ fn build_failure_event(
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TransportKind {
+    Http3,
+    Tcp,
+}
+
+fn extract_https_endpoint(url: &str) -> Option<(String, u16)> {
+    let parsed = reqwest::Url::parse(url).ok()?;
+    if !parsed.scheme().eq_ignore_ascii_case("https") {
+        return None;
+    }
+    let host = parsed.host_str()?.to_ascii_lowercase();
+    let port = parsed.port_or_known_default().unwrap_or(443);
+    Some((host, port))
+}
+
+fn has_proxy_env() -> bool {
+    const PROXY_VARS: [&str; 6] = [
+        "HTTP_PROXY",
+        "http_proxy",
+        "HTTPS_PROXY",
+        "https_proxy",
+        "ALL_PROXY",
+        "all_proxy",
+    ];
+    PROXY_VARS.iter().any(|var| {
+        std::env::var(var)
+            .map(|val| !val.trim().is_empty())
+            .unwrap_or(false)
+    })
+}
+
+fn build_http_client(
+    opts: &ParsedHttpOptions,
+    transport: TransportKind,
+    redirect_tracker: Arc<Mutex<Vec<String>>>,
+) -> Result<reqwest::Client, reqwest::Error> {
+    let redirect_policy = reqwest::redirect::Policy::custom(move |attempt| {
+        if attempt.previous().len() >= MAX_REDIRECTS {
+            attempt.error("too many redirects")
+        } else {
+            redirect_tracker
+                .lock()
+                .push(attempt.url().as_str().to_string());
+            attempt.follow()
+        }
+    });
+
+    let mut builder = reqwest::Client::builder()
+        .user_agent("NanaiAndroidMascot/1.0 (SSP Compatible)")
+        .timeout(Duration::from_secs(opts.timeout_secs))
+        .danger_accept_invalid_certs(opts.insecure)
+        .redirect(redirect_policy);
+
+    if transport == TransportKind::Http3 {
+        builder = builder.http3_prior_knowledge();
+    }
+
+    builder.build()
+}
+
+fn prepare_request(
+    client: &reqwest::Client,
+    method: HttpMethod,
+    url: &str,
+    opts: &ParsedHttpOptions,
+    body_payload: Option<&(Vec<u8>, String)>,
+    transport: TransportKind,
+) -> reqwest::RequestBuilder {
+    let mut req_builder = client.request(method.to_reqwest(), url);
+    if transport == TransportKind::Http3 {
+        req_builder = req_builder.version(reqwest::Version::HTTP_3);
+    }
+    if let Some((bytes, ct)) = body_payload {
+        req_builder = req_builder
+            .header(reqwest::header::CONTENT_TYPE, ct)
+            .body(bytes.clone());
+    }
+    for (name, val) in &opts.headers {
+        req_builder = req_builder.header(name.as_str(), val.as_str());
+    }
+    req_builder
+}
+
 /// HTTP リクエストを実行し、最終的な SHIORI イベント列を返す。
 pub async fn execute_http_request(
     app_handle: &tauri::AppHandle,
+    state: &AppState,
     request_id: &str,
     method: HttpMethod,
     url: &str,
@@ -378,58 +464,99 @@ pub async fn execute_http_request(
     };
 
     let redirect_urls = Arc::new(Mutex::new(Vec::<String>::new()));
-    let redirect_tracker = Arc::clone(&redirect_urls);
-    let redirect_policy = reqwest::redirect::Policy::custom(move |attempt| {
-        if attempt.previous().len() >= MAX_REDIRECTS {
-            attempt.error("too many redirects")
-        } else {
-            redirect_tracker
-                .lock()
-                .push(attempt.url().as_str().to_string());
-            attempt.follow()
-        }
-    });
+    let http3_endpoint = if opts.http3 && !has_proxy_env() {
+        extract_https_endpoint(url).filter(|ep| !state.http3_blocked_endpoints.lock().contains(ep))
+    } else {
+        None
+    };
 
-    // 注意: Cargo.toml の reqwest は HTTP/3 feature 未有効のため、
-    // --http3 指定時も TCP (HTTP/2 / HTTP/1.1) へフォールバックする。
-    let client = match reqwest::Client::builder()
-        .user_agent("NanaiAndroidMascot/1.0 (SSP Compatible)")
-        .timeout(Duration::from_secs(opts.timeout_secs))
-        .danger_accept_invalid_certs(opts.insecure)
-        .redirect(redirect_policy)
-        .build()
-    {
-        Ok(c) => c,
-        Err(err) => {
-            metrics.time_total = started_at.elapsed();
-            metrics.errormsg = Some(err.to_string());
-            let mut events = Vec::new();
-            append_info_if_enabled(&mut events, opts, url, &metrics);
-            events.push(build_failure_event(
-                event_names.failure,
+    let mut resp_result: Option<Result<reqwest::Response, reqwest::Error>> = None;
+    if let Some(ref endpoint) = http3_endpoint {
+        let client_h3 =
+            match build_http_client(opts, TransportKind::Http3, Arc::clone(&redirect_urls)) {
+                Ok(c) => c,
+                Err(err) => {
+                    metrics.time_total = started_at.elapsed();
+                    metrics.errormsg = Some(err.to_string());
+                    let mut events = Vec::new();
+                    append_info_if_enabled(&mut events, opts, url, &metrics);
+                    events.push(build_failure_event(
+                        event_names.failure,
+                        method,
+                        &opts.async_id,
+                        url,
+                        ref3_target_str,
+                        "paramerror".to_string(),
+                        String::new(),
+                        String::new(),
+                    ));
+                    return events;
+                }
+            };
+        let req_h3 = prepare_request(
+            &client_h3,
+            method,
+            url,
+            opts,
+            body_payload.as_ref(),
+            TransportKind::Http3,
+        );
+        match req_h3.send().await {
+            Ok(r) => resp_result = Some(Ok(r)),
+            Err(err) if err.is_connect() || err.is_timeout() => {
+                // QUIC 接続確立前・タイムアウトによる失敗時は、終了まで当該サーバーへ HTTP/3 を試さず TCP へフォールバック
+                state
+                    .http3_blocked_endpoints
+                    .lock()
+                    .insert(endpoint.clone());
+                redirect_urls.lock().clear();
+                log_lines.push(format!(
+                    "[http3] QUIC connect failed ({err}); falling back to TCP for {}:{}",
+                    endpoint.0, endpoint.1
+                ));
+            }
+            Err(err) => resp_result = Some(Err(err)),
+        }
+    }
+
+    let final_send = match resp_result {
+        Some(res) => res,
+        None => {
+            let client_tcp =
+                match build_http_client(opts, TransportKind::Tcp, Arc::clone(&redirect_urls)) {
+                    Ok(c) => c,
+                    Err(err) => {
+                        metrics.time_total = started_at.elapsed();
+                        metrics.errormsg = Some(err.to_string());
+                        let mut events = Vec::new();
+                        append_info_if_enabled(&mut events, opts, url, &metrics);
+                        events.push(build_failure_event(
+                            event_names.failure,
+                            method,
+                            &opts.async_id,
+                            url,
+                            ref3_target_str,
+                            "paramerror".to_string(),
+                            String::new(),
+                            String::new(),
+                        ));
+                        return events;
+                    }
+                };
+            prepare_request(
+                &client_tcp,
                 method,
-                &opts.async_id,
                 url,
-                ref3_target_str,
-                "paramerror".to_string(),
-                String::new(),
-                String::new(),
-            ));
-            return events;
+                opts,
+                body_payload.as_ref(),
+                TransportKind::Tcp,
+            )
+            .send()
+            .await
         }
     };
 
-    let mut req_builder = client.request(method.to_reqwest(), url);
-    if let Some((bytes, ct)) = body_payload {
-        req_builder = req_builder
-            .header(reqwest::header::CONTENT_TYPE, ct)
-            .body(bytes);
-    }
-    for (name, val) in &opts.headers {
-        req_builder = req_builder.header(name.as_str(), val.as_str());
-    }
-
-    let mut resp = match req_builder.send().await {
+    let mut resp = match final_send {
         Ok(r) => r,
         Err(err) => {
             metrics.redirect_urls = redirect_urls.lock().clone();
@@ -714,5 +841,18 @@ mod tests {
             replace_newlines_with_soh("a\r\nb\nc\rd"),
             "a\x01b\x01c\x01d"
         );
+    }
+
+    #[test]
+    fn extracts_https_endpoint_only_for_tls_urls() {
+        assert_eq!(
+            extract_https_endpoint("https://Example.COM/path"),
+            Some(("example.com".to_string(), 443))
+        );
+        assert_eq!(
+            extract_https_endpoint("https://example.com:8443/path"),
+            Some(("example.com".to_string(), 8443))
+        );
+        assert_eq!(extract_https_endpoint("http://example.com/path"), None);
     }
 }

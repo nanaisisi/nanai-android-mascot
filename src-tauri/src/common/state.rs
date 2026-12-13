@@ -20,6 +20,7 @@ pub struct AppState {
     pub(crate) temporary_ghost_roots: Mutex<Vec<String>>,
     pub(crate) time_shift_seconds: Mutex<i64>,
     pub(crate) active_http_requests: Mutex<std::collections::HashSet<String>>,
+    pub(crate) http3_blocked_endpoints: Mutex<std::collections::HashSet<(String, u16)>>,
 }
 
 #[allow(dead_code)]
@@ -43,6 +44,7 @@ impl AppState {
             temporary_ghost_roots: Mutex::new(Vec::new()),
             time_shift_seconds: Mutex::new(0),
             active_http_requests: Mutex::new(std::collections::HashSet::new()),
+            http3_blocked_endpoints: Mutex::new(std::collections::HashSet::new()),
         }
     }
 

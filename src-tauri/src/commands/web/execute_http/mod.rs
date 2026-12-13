@@ -113,6 +113,7 @@ pub async fn execute_http(
     let ghost_dir = resolve_ghost_dir(&app_handle, &state, payload.ghost_path.as_deref());
     Ok(execute_http_request(
         &app_handle,
+        &state,
         &payload.request_id,
         method,
         &url,

@@ -44,6 +44,7 @@ def process_audit_files(codebase, docs_dir='docs/spec', dry_run=False, target_ca
     updated_files = []
     regressions = []
     category_stats = {}
+    directory_stats = {}
     layer_summary = init_layer_summary()
     layer_summary["assurance_levels"] = {
         "L0": 0,
@@ -90,6 +91,9 @@ def process_audit_files(codebase, docs_dir='docs/spec', dry_run=False, target_ca
 
         if cat not in category_stats:
             category_stats[cat] = {"✅": 0, "⚠️": 0, "❌": 0, "❓": 0, "合計": 0}
+        dir_key = os.path.dirname(rel_path).replace('\\', '/') or '(root)'
+        if dir_key not in directory_stats:
+            directory_stats[dir_key] = {"✅": 0, "⚠️": 0, "❌": 0, "❓": 0, "合計": 0}
 
         with open(filepath, 'r', encoding='utf-8') as f:
             content = f.read()
@@ -196,13 +200,18 @@ def process_audit_files(codebase, docs_dir='docs/spec', dry_run=False, target_ca
 
         if "✅" in new_status:
             category_stats[cat]["✅"] += 1
+            directory_stats[dir_key]["✅"] += 1
         elif "⚠️" in new_status:
             category_stats[cat]["⚠️"] += 1
+            directory_stats[dir_key]["⚠️"] += 1
         elif "❓" in new_status or "📝" in new_status:
             category_stats[cat]["❓"] += 1
+            directory_stats[dir_key]["❓"] += 1
         else:
             category_stats[cat]["❌"] += 1
+            directory_stats[dir_key]["❌"] += 1
         category_stats[cat]["合計"] += 1
+        directory_stats[dir_key]["合計"] += 1
 
         assurance_m = re.search(r'-\s*\*\*保証レベル\*\*:\s*(L[0-4])', content)
         if assurance_m:
@@ -242,7 +251,8 @@ def process_audit_files(codebase, docs_dir='docs/spec', dry_run=False, target_ca
         regressions=regressions,
         perf_stats=perf_stats,
         layer_summary=layer_summary,
-        list_audit=list_audit
+        list_audit=list_audit,
+        directory_stats=directory_stats
     )
 
     return report

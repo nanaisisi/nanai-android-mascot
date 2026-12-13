@@ -3,7 +3,11 @@
  * @brief GhostController 向け SHIORI 初期化・イベント送受信・タイマー管理ロジック
  */
 
-import { getProfileState, setProfileState } from "../core/app-settings.js";
+import {
+	flushProfileToBackendNow,
+	getProfileState,
+	setProfileState,
+} from "../core/app-settings.js";
 import { recordScriptLog } from "../core/diagnostics/script-log.js";
 import { requestHideLoadingBanner } from "../core/events/ui-bridge.js";
 import { frontendLog, invoke, isTauriAvailable } from "../core/tauri-helper.js";
@@ -125,6 +129,9 @@ export const ghostShioriMethods = {
 					bootRes = res as ShioriResponse;
 					try {
 						setProfileState(ghostKey, "done");
+						void flushProfileToBackendNow(
+							this.app as Parameters<typeof flushProfileToBackendNow>[0],
+						);
 					} catch (_) {}
 				}
 

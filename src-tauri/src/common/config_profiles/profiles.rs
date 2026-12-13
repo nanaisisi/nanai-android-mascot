@@ -6,6 +6,16 @@ use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, MutexGuard, OnceLock};
+
+static PROFILE_IO_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
+
+fn lock_profile_io() -> MutexGuard<'static, ()> {
+    PROFILE_IO_LOCK
+        .get_or_init(|| Mutex::new(()))
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
 
 pub const CURRENT_PROFILE_SCHEMA_VERSION: u32 = 1;
 const ACTIVE_PROFILE_FILE: &str = "active_profile.txt";
@@ -144,8 +154,11 @@ pub fn save_profile_to_dir(
     }
     let serialized = toml::to_string_pretty(data)
         .map_err(|e| format!("Failed to serialize profile.toml: {e}"))?;
-    fs::write(&profile_path, serialized)
-        .map_err(|e| format!("Failed to write profile.toml: {e}"))?;
+    let tmp_path = profile_dir.join(format!("{PROFILE_FILE}.tmp"));
+    fs::write(&tmp_path, serialized)
+        .map_err(|e| format!("Failed to write temporary profile.toml: {e}"))?;
+    fs::rename(&tmp_path, &profile_path)
+        .map_err(|e| format!("Failed to replace profile.toml: {e}"))?;
     write_profile_setting_dir(&profile_dir.join(SETTING_DIR), &data.settings, &data.state)?;
     Ok(())
 }
@@ -196,9 +209,23 @@ pub fn load_or_init_profile(
     let profile_dir = profile_dir_for(data_root, &valid);
     let profile_path = profile_dir.join(PROFILE_FILE);
     if profile_path.exists() {
-        let raw = fs::read_to_string(&profile_path)
-            .map_err(|e| format!("Failed to read profile.toml: {e}"))?;
-        let mut parsed = parse_profile_toml(&raw)?;
+        let parsed_res = fs::read_to_string(&profile_path)
+            .map_err(|e| format!("Failed to read profile.toml: {e}"))
+            .and_then(|raw| parse_profile_toml(&raw));
+        let mut parsed = match parsed_res {
+            Ok(data) => data,
+            Err(primary_err) => {
+                let backup_path = profile_dir.join(PROFILE_BACKUP_FILE);
+                if backup_path.exists() {
+                    let bak_raw = fs::read_to_string(&backup_path)
+                        .map_err(|e| format!("{primary_err}; backup read failed: {e}"))?;
+                    parse_profile_toml(&bak_raw)
+                        .map_err(|e| format!("{primary_err}; backup parse failed: {e}"))?
+                } else {
+                    return Err(primary_err);
+                }
+            }
+        };
         overlay_profile_setting_dir(
             &profile_dir.join(SETTING_DIR),
             &mut parsed.settings,
@@ -258,6 +285,7 @@ pub fn list_config_profiles(
 pub fn get_active_config_profile(
     app_handle: tauri::AppHandle<tauri::Wry>,
 ) -> Result<ActiveConfigProfileResponse, String> {
+    let _guard = lock_profile_io();
     let data_root = resolve_user_data_root(&app_handle)?;
     let active_slot = read_active_slot_name(&data_root);
     let (data, migrated) = load_or_init_profile(&data_root, &active_slot)?;
@@ -282,6 +310,7 @@ pub fn save_active_config_profile(
     os_specific: Option<serde_json::Map<String, serde_json::Value>>,
     create_backup: Option<bool>,
 ) -> Result<ActiveConfigProfileResponse, String> {
+    let _guard = lock_profile_io();
     let data_root = resolve_user_data_root(&app_handle)?;
     let active_slot = read_active_slot_name(&data_root);
     let (mut current, _) = load_or_init_profile(&data_root, &active_slot)?;

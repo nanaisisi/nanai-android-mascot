@@ -164,6 +164,7 @@ const profileSettingsStore: Record<string, unknown> = {};
 const profileStateStore = new Map<string, string>();
 let activeAppRef: import("../../main.js").NanaiAndroidMascotApp | null = null;
 let profileFlushTimer: ReturnType<typeof setTimeout> | null = null;
+let profileBackendSyncFailed = false;
 
 function buildProfileStatePayload(): Record<string, unknown> {
 	const state: Record<string, unknown> = {};
@@ -286,7 +287,7 @@ function flushProfileToBackend(
 		clearTimeout(profileFlushTimer);
 		profileFlushTimer = null;
 	}
-	if (!isTauriAvailable()) return;
+	if (!isTauriAvailable() || profileBackendSyncFailed) return;
 	const payload = buildProfileSavePayload(appOverride);
 	void invoke("save_active_config_profile", payload).catch(() => {});
 }
@@ -299,7 +300,7 @@ export async function flushProfileToBackendNow(
 		clearTimeout(profileFlushTimer);
 		profileFlushTimer = null;
 	}
-	if (!isTauriAvailable()) return;
+	if (!isTauriAvailable() || profileBackendSyncFailed) return;
 	const payload = buildProfileSavePayload(appOverride);
 	await invoke("save_active_config_profile", payload).catch(() => {});
 }
@@ -590,6 +591,7 @@ export const settingsMethods = {
 				state?: Record<string, unknown>;
 				os_specific?: Record<string, unknown>;
 			}>("get_active_config_profile");
+			profileBackendSyncFailed = false;
 			const backendSettings = profile?.settings || {};
 			const backendState = profile?.state || {};
 			const platformOverrides =
@@ -626,8 +628,10 @@ export const settingsMethods = {
 					osSpecific,
 				});
 			}
-		} catch (_error) {
-			// バックエンド未準備時はインメモリキャッシュを維持
+		} catch (error) {
+			// 読み込み失敗時は既存プロファイルの上書き保存を抑止する
+			profileBackendSyncFailed = true;
+			console.warn("Failed to sync settings from profile backend:", error);
 		}
 	},
 

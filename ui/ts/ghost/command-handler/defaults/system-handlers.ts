@@ -9,6 +9,7 @@ import {
 	handleGetPropertyCommand,
 	handleLeaveMode,
 	handleLoadMakoto,
+	handleMoveCommand,
 	handleNotifyCommand,
 	handleOpenSystemTarget,
 	handleReloadAigraph,
@@ -261,6 +262,9 @@ export function registerSystemCommandHandlers() {
 
 	registerCommandHandler("alignmenttodesktop", async (handler, args) => {
 		await setAlignmentToDesktop(handler, args.slice(1).join(","));
+	});
+	registerCommandHandler("move", async (handler, args) => {
+		await handleMoveCommand(handler, args);
 	});
 
 	registerCommandHandler("loadmakoto", async (handler, args) => {

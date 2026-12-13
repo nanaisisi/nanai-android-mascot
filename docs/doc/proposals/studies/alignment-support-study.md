@@ -20,13 +20,14 @@
   - `--xmove` / `--ymove` 指定方向のみ対象矩形の内側でドラッグ可能とし、位置を**比率（0〜1）**で記憶する（未指定方向は座る位置へ戻る）。
   - 座れない・見切れ（`--margin=` で余白許容、`--noclip` で無効化）時は `--area=`（`workarea` / `desktop`）と `--side=`（`center` / `top` / `bottom` / `left` / `right` の仮想 100px 矩形）へフォールバックし、`--zorder=`（`front` / `back`）で対象ウィンドウとの前後関係を維持する。
 
-### 1.2 現行コードのギャップ
+### 1.2 実装状況と残課題
 
-`ui/ts/ghost/command-handler/system/desktop.ts`（`handleSetAlignmentOnDesktop`）、`window.ts`（`setAlignmentToDesktop`）、`shell-manifest.ts`（`getAlignmentToDesktop`）に基盤はあるものの、以下が未整備です。
-
-- **ワークスペース基準の不足**: `monitor.position` / `monitor.size` を参照しており、タスクバーを除いた `workArea` 基準になっていない。
-- **吸着中のドラッグロック未実装**: ドラッグ処理（`drag-motion.ts` 等）が `alignmentToDesktop` 状態を参照しておらず、`top` / `bottom` 吸着中でも上下にドラッグできてしまう（`left` / `right` も同様）。
-- **スコープ別管理・再吸着・`osuwari` 未実装**: スコープごと（`\0`, `\1`, `\p[n]`）の吸着状態保持、サーフィスサイズ変化・モニター移動時の再吸着、および `osuwari`（`point.osuwaripos` / 比率ドラッグ / 他ウィンドウ矩形追尾 / Z オーダー制御）が未実装。
+- **実装済み**:
+  - 共通 Alignment Engine（`ui/ts/surface/interaction/drag/alignment.ts`）：`top` / `bottom` / `left` / `right` / `free` / `default` / `osuwari` オプションパース、軸ドラッグロック、`point.osuwaripos` / `point.basepos` 基準計算、見切れ・対象なしフォールバック、`--xmove` / `--ymove` 比率記憶、スコープ別プロファイル状態同期。
+  - Windows Win32 連携（`src-tauri/src/commands/window/alignment.rs`）：`DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS)` による見た目枠取得、`active` / `title` / `hwnd` / `fix` 解決、`--zorder=front|back` 制御。
+  - 定期追尾・ライフサイクル連携（`osuwari-loop.ts` / `desktop.ts` / `ghost.ts` / `ghost-surface.ts`）：`--interval` ポーリング、サーフィス切り替え時の再吸着、シェル起動・切替時の `descript.txt` 自動適用、複数スコープ Z オーダー優先制御、Android/Web `visualViewport`（IME）追従。
+- **残課題**:
+  - 内蔵 SAORI `osuwari`（`Osuwari.dll` 互換、`#345` トラック）の接続、および Windows 縦モニター／マルチモニター・Android 実機での動作確認。
 
 ---
 
@@ -75,5 +76,4 @@ Android で他アプリのウィンドウ矩形取得や Z オーダー制御を
 
 ## 4. 現状の扱い・今後の判断基準
 
-- **現状の位置付け**: 既存のスナップ機能および位置リセット（`Ctrl+Shift+F12` / `Ctrl+Shift+F10`）で基本動作は成立しているため、**長期検討トラック（`#352`）** として保持します。
-- **着手条件**: `alignmenttodesktop` / `alignmentondesktop` / `seriko.alignmenttodesktop` の完全互換対応を進める段階で、共通 Alignment Engine を土台にしつつ、Windows 先行で基本 4 方向＋`free`/`default`（`workArea` 基準・軸ドラッグロック・マルチモニター跨ぎ再吸着）と `osuwari` を実装し、Android 側は安全領域・IME 追従プロバイダで整合させます。
+- **現状の位置付け**: 共通 Alignment Engine・Windows Win32 追尾（`osuwari`）・軸ドラッグロック・Android `visualViewport` 追従までのコア実装は完了しており、実機 QA と内蔵 SAORI `osuwari` 連携を今後の確認・拡張項目（`#352`）として保持します。

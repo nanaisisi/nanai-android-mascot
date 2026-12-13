@@ -18,6 +18,10 @@ import {
 	setAppCacheValue,
 } from "../core/tauri-helper.js";
 import { ghostSurfaceMethods } from "../surface/ghost-surface.js";
+import {
+	applyShellDefaultAlignments,
+	resetAllAlignmentsOnShellChange,
+} from "./command-handler/system/desktop.js";
 import { ghostShioriMethods } from "./ghost-shiori.js";
 import { resolveShellIdentity } from "./shiori-notify/ghost-lifecycle/boot.js";
 import { sendAndPlaySwitchEvent } from "./shiori-notify/ghost-lifecycle/switch-helpers.js";
@@ -289,6 +293,7 @@ export class GhostController {
 	}
 
 	async selectGhost(ghostName: string) {
+		resetAllAlignmentsOnShellChange();
 		console.log("👻 [selectGhost called for]:", ghostName);
 		const prevGhost = this.currentGhost;
 		const prevGhostName = prevGhost?.name || "";
@@ -624,6 +629,7 @@ export class GhostController {
 			} catch (_e) {}
 			await this.updateSurface(0, 0);
 			await this.updateSurface(10, 1);
+			await applyShellDefaultAlignments(this.app);
 			if (isShellChanging) {
 				await this.applyBalloonForShellChange(prevShell, shellName);
 				try {

@@ -313,10 +313,10 @@ pub async fn apply_osuwari_window_zorder(
 ) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
-        if let Some(win) = app.get_webview_window(&window_label) {
-            if let Ok(hwnd) = win.hwnd() {
-                win32::apply_zorder(hwnd.0, target_hwnd, &zorder, always_on_top);
-            }
+        if let Some(win) = app.get_webview_window(&window_label)
+            && let Ok(hwnd) = win.hwnd()
+        {
+            win32::apply_zorder(hwnd.0, target_hwnd, &zorder, always_on_top);
         }
     }
     #[cfg(not(target_os = "windows"))]

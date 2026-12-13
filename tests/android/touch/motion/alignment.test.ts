@@ -7,10 +7,13 @@ import {
 	getScopeAlignmentState,
 	getScopeAlignmentTargetRect,
 	parseAlignmentSpec,
+	parseOsuwariSaoriArgs,
 	setScopeAlignmentState,
 	setScopeAlignmentTargetRect,
 	updateOsuwariDragRatio,
 } from "../../../../ui/ts/surface/interaction/drag/alignment.js";
+import { shouldApplyZorderForScope } from "../../../../ui/ts/surface/interaction/drag/osuwari-loop.js";
+import { getAlignmentToDesktop } from "../../../../ui/ts/surface/shell-manifest.js";
 
 describe("alignment engine (alignmenttodesktop / osuwari)", () => {
 	beforeEach(() => {
@@ -208,5 +211,79 @@ describe("alignment engine (alignmenttodesktop / osuwari)", () => {
 		expect(res.y).toBe(400);
 		expect(res.lockX).toBe(false);
 		expect(res.lockY).toBe(true);
+	});
+
+	it("prioritizes smaller scopeId for osuwari Z-order when multiple scopes sit on windows", () => {
+		const entries = new Map([
+			[0, { hasTargetWindow: true }],
+			[1, { hasTargetWindow: true }],
+		]);
+		expect(shouldApplyZorderForScope(0, entries)).toBe(true);
+		expect(shouldApplyZorderForScope(1, entries)).toBe(false);
+
+		const keroOnly = new Map([
+			[0, { hasTargetWindow: false }],
+			[1, { hasTargetWindow: true }],
+		]);
+		expect(shouldApplyZorderForScope(0, keroOnly)).toBe(false);
+		expect(shouldApplyZorderForScope(1, keroOnly)).toBe(true);
+	});
+
+	it("parses SAORI Osuwari.dll START/STOP with legacy defaults and option carry-over", () => {
+		const first = parseOsuwariSaoriArgs([
+			"START",
+			"active",
+			"tr",
+			"-20",
+			"-90",
+			"50",
+			"xmove",
+			"side=bottom",
+		]);
+		expect(first.type).toBe("mode");
+		if (first.type !== "mode" || !first.state.osuwari) return;
+		expect(first.state.osuwari.origin).toEqual({ x: "right", y: "top" });
+		expect(first.state.osuwari.area).toBe("desktop");
+		expect(first.state.osuwari.xmove).toBe(true);
+		expect(first.state.osuwari.side).toBe("bottom");
+
+		// 7 つめ以降を省略すると前回の値を引き継ぐ
+		const second = parseOsuwariSaoriArgs(
+			["START", "@Editor", "tl", "0", "0", "100"],
+			first.state.osuwari,
+		);
+		expect(second.type).toBe("mode");
+		if (second.type !== "mode" || !second.state.osuwari) return;
+		expect(second.state.osuwari.target).toEqual({
+			type: "title",
+			query: "Editor",
+		});
+		expect(second.state.osuwari.xmove).toBe(true);
+		expect(second.state.osuwari.side).toBe("bottom");
+
+		expect(parseOsuwariSaoriArgs(["STOP"])).toEqual({ type: "default" });
+	});
+
+	it("resolves getAlignmentToDesktop priority: shell scope > shell global > ghost scope > ghost global", () => {
+		const ghostProps = {
+			"seriko.alignmenttodesktop": "free",
+			"sakura.seriko.alignmenttodesktop": "top",
+		};
+		const shellManifest = {
+			descript: {
+				properties: {
+					"seriko.alignmenttodesktop": "bottom",
+					"kero.seriko.alignmenttodesktop": "left",
+				},
+			},
+		} as unknown as Parameters<typeof getAlignmentToDesktop>[0];
+
+		// シェル側全体指定 (bottom) はゴースト側個別 (top) より優先される
+		expect(getAlignmentToDesktop(shellManifest, 0, ghostProps)).toBe("bottom");
+		// シェル側スコープ個別指定 (left) が最優先
+		expect(getAlignmentToDesktop(shellManifest, 1, ghostProps)).toBe("left");
+		// シェル側未設定時はゴースト側へフォールバック
+		expect(getAlignmentToDesktop(null, 0, ghostProps)).toBe("top");
+		expect(getAlignmentToDesktop(null, 1, ghostProps)).toBe("free");
 	});
 });

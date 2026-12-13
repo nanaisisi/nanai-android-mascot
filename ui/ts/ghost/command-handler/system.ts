@@ -6,6 +6,7 @@
 export {
 	handleExecuteResetBalloonPos,
 	handleExecuteResetWindowPos,
+	handleMoveCommand,
 	handleSetAlignmentOnDesktop,
 	handleSetTaskTrayIcon,
 	handleSetTrayBalloon,

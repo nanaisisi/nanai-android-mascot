@@ -178,6 +178,103 @@ function parseBoolFlag(val: string | undefined): boolean {
 	return true;
 }
 
+function applyOsuwariToken(opts: OsuwariOptions, token: string): void {
+	if (!token?.startsWith("--")) return;
+	const body = token.slice(2);
+	const eqIdx = body.indexOf("=");
+	const key = (eqIdx >= 0 ? body.slice(0, eqIdx) : body).toLowerCase();
+	const val = eqIdx >= 0 ? body.slice(eqIdx + 1) : undefined;
+
+	switch (key) {
+		case "target": {
+			if (!val) break;
+			const v = val.trim();
+			const vl = v.toLowerCase();
+			if (vl === "active") opts.target = { type: "active" };
+			else if (vl === "fix") opts.target = { type: "fix" };
+			else if (v.startsWith("@") && v.length > 1) {
+				opts.target = { type: "title", query: v.slice(1) };
+			} else if (v.startsWith("#")) {
+				const num = Number.parseInt(v.slice(1), 10);
+				if (Number.isFinite(num)) {
+					opts.target = { type: "hwnd", value: num };
+				}
+			}
+			break;
+		}
+		case "origin": {
+			if (!val) break;
+			const parsed = parseOriginPair(val, true);
+			if (parsed) opts.origin = parsed;
+			break;
+		}
+		case "target-origin": {
+			if (!val) break;
+			const parsed = parseOriginPair(val, false);
+			if (parsed) opts.targetOrigin = parsed;
+			break;
+		}
+		case "x": {
+			if (val === undefined) break;
+			const n = Number.parseInt(val, 10);
+			if (Number.isFinite(n)) opts.x = n;
+			break;
+		}
+		case "y": {
+			if (val === undefined) break;
+			const n = Number.parseInt(val, 10);
+			if (Number.isFinite(n)) opts.y = n;
+			break;
+		}
+		case "interval": {
+			if (val === undefined) break;
+			const n = Number.parseInt(val, 10);
+			if (Number.isFinite(n)) opts.interval = Math.max(10, n);
+			break;
+		}
+		case "xmove":
+			opts.xmove = parseBoolFlag(val);
+			break;
+		case "ymove":
+			opts.ymove = parseBoolFlag(val);
+			break;
+		case "noclip":
+			opts.noclip = parseBoolFlag(val);
+			break;
+		case "area": {
+			const v = (val ?? "").trim().toLowerCase();
+			if (v === "workarea" || v === "desktop") opts.area = v;
+			break;
+		}
+		case "side": {
+			const v = (val ?? "").trim().toLowerCase();
+			if (
+				v === "center" ||
+				v === "top" ||
+				v === "bottom" ||
+				v === "left" ||
+				v === "right"
+			) {
+				opts.side = v;
+			}
+			break;
+		}
+		case "margin": {
+			if (!val) break;
+			const parsed = parseMargin(val);
+			if (parsed) opts.margin = parsed;
+			break;
+		}
+		case "zorder": {
+			const v = (val ?? "").trim().toLowerCase();
+			if (v === "front" || v === "back") opts.zorder = v;
+			break;
+		}
+		default:
+			break;
+	}
+}
+
 /**
  * alignmenttodesktop / alignmentondesktop / descript.txt 指定をパースする
  */
@@ -208,101 +305,85 @@ export function parseAlignmentSpec(
 
 	const opts = cloneDefaultOsuwariOptions();
 	for (let i = 1; i < tokens.length; i++) {
-		const token = tokens[i];
-		if (!token?.startsWith("--")) continue;
-		const body = token.slice(2);
-		const eqIdx = body.indexOf("=");
-		const key = (eqIdx >= 0 ? body.slice(0, eqIdx) : body).toLowerCase();
-		const val = eqIdx >= 0 ? body.slice(eqIdx + 1) : undefined;
+		applyOsuwariToken(opts, tokens[i] ?? "");
+	}
 
-		switch (key) {
-			case "target": {
-				if (!val) break;
-				const v = val.trim();
-				const vl = v.toLowerCase();
-				if (vl === "active") opts.target = { type: "active" };
-				else if (vl === "fix") opts.target = { type: "fix" };
-				else if (v.startsWith("@") && v.length > 1) {
-					opts.target = { type: "title", query: v.slice(1) };
-				} else if (v.startsWith("#")) {
-					const num = Number.parseInt(v.slice(1), 10);
-					if (Number.isFinite(num)) {
-						opts.target = { type: "hwnd", value: num };
-					}
-				}
-				break;
+	return {
+		type: "mode",
+		state: {
+			mode: "osuwari",
+			osuwari: opts,
+			dragRatioX: null,
+			dragRatioY: null,
+		},
+	};
+}
+
+/**
+ * 内蔵 SAORI (Osuwari.dll 互換) 引数をパースする
+ * - 既定の origin は `tl`、area は `desktop`
+ * - `STOP` は `default`（descript.txt 設定）へ戻す
+ * - `START` で 7 つめ以降の引数を省略した場合は前回の値を引き継ぐ
+ */
+export function parseOsuwariSaoriArgs(
+	args: string[],
+	prevOptions?: OsuwariOptions | null,
+): ParsedAlignmentSpec {
+	const cmd = (args[0] ?? "").trim().toUpperCase();
+	if (cmd === "STOP") {
+		return { type: "default" };
+	}
+	if (cmd !== "START") {
+		return { type: "invalid" };
+	}
+
+	const opts: OsuwariOptions = prevOptions
+		? {
+				...prevOptions,
+				target: { ...prevOptions.target },
+				origin: { ...prevOptions.origin },
+				targetOrigin: prevOptions.targetOrigin
+					? { ...prevOptions.targetOrigin }
+					: null,
+				margin: { ...prevOptions.margin },
 			}
-			case "origin": {
-				if (!val) break;
-				const parsed = parseOriginPair(val, true);
-				if (parsed) opts.origin = parsed;
-				break;
-			}
-			case "target-origin": {
-				if (!val) break;
-				const parsed = parseOriginPair(val, false);
-				if (parsed) opts.targetOrigin = parsed;
-				break;
-			}
-			case "x": {
-				if (val === undefined) break;
-				const n = Number.parseInt(val, 10);
-				if (Number.isFinite(n)) opts.x = n;
-				break;
-			}
-			case "y": {
-				if (val === undefined) break;
-				const n = Number.parseInt(val, 10);
-				if (Number.isFinite(n)) opts.y = n;
-				break;
-			}
-			case "interval": {
-				if (val === undefined) break;
-				const n = Number.parseInt(val, 10);
-				if (Number.isFinite(n)) opts.interval = Math.max(10, n);
-				break;
-			}
-			case "xmove":
-				opts.xmove = parseBoolFlag(val);
-				break;
-			case "ymove":
-				opts.ymove = parseBoolFlag(val);
-				break;
-			case "noclip":
-				opts.noclip = parseBoolFlag(val);
-				break;
-			case "area": {
-				const v = (val ?? "").trim().toLowerCase();
-				if (v === "workarea" || v === "desktop") opts.area = v;
-				break;
-			}
-			case "side": {
-				const v = (val ?? "").trim().toLowerCase();
-				if (
-					v === "center" ||
-					v === "top" ||
-					v === "bottom" ||
-					v === "left" ||
-					v === "right"
-				) {
-					opts.side = v;
-				}
-				break;
-			}
-			case "margin": {
-				if (!val) break;
-				const parsed = parseMargin(val);
-				if (parsed) opts.margin = parsed;
-				break;
-			}
-			case "zorder": {
-				const v = (val ?? "").trim().toLowerCase();
-				if (v === "front" || v === "back") opts.zorder = v;
-				break;
-			}
-			default:
-				break;
-		}
+		: {
+				...cloneDefaultOsuwariOptions(),
+				origin: { x: "left", y: "top" },
+				area: "desktop",
+			};
+
+	// 引数 1..5: target, origin, x, y, interval (6番目以降はオプション)
+	if (args[1] !== undefined && args[1].trim() !== "") {
+		applyOsuwariToken(opts, `--target=${args[1].trim()}`);
+	} else if (!prevOptions) {
+		opts.target = { type: "active" };
+	}
+	if (args[2] !== undefined && args[2].trim() !== "") {
+		applyOsuwariToken(opts, `--origin=${args[2].trim()}`);
+	} else if (!prevOptions) {
+		opts.origin = { x: "left", y: "top" };
+	}
+	if (args[3] !== undefined && args[3].trim() !== "") {
+		applyOsuwariToken(opts, `--x=${args[3].trim()}`);
+	} else if (!prevOptions) {
+		opts.x = 0;
+	}
+	if (args[4] !== undefined && args[4].trim() !== "") {
+		applyOsuwariToken(opts, `--y=${args[4].trim()}`);
+	} else if (!prevOptions) {
+		opts.y = 0;
+	}
+	if (args[5] !== undefined && args[5].trim() !== "") {
+		applyOsuwariToken(opts, `--interval=${args[5].trim()}`);
+	} else if (!prevOptions) {
+		opts.interval = 100;
+	}
+
+	for (let i = 6; i < args.length; i++) {
+		const raw = (args[i] ?? "").trim();
+		if (!raw) continue;
+		applyOsuwariToken(opts, raw.startsWith("--") ? raw : `--${raw}`);
 	}
 
 	return {

@@ -48,9 +48,32 @@ interface ActiveLoopEntry {
 	lastHwnd: number | null;
 	lastSignature: string;
 	inFlight: boolean;
+	hasTargetWindow: boolean;
 }
 
 const activeLoops = new Map<number, ActiveLoopEntry>();
+let osuwariPaused = false;
+
+export function setOsuwariPaused(paused: boolean): void {
+	osuwariPaused = paused;
+}
+
+export function isOsuwariPaused(): boolean {
+	return osuwariPaused;
+}
+
+export function shouldApplyZorderForScope(
+	scopeId: number,
+	entries: Map<number, { hasTargetWindow: boolean }> = activeLoops,
+): boolean {
+	let minScope = Number.POSITIVE_INFINITY;
+	for (const [id, item] of entries.entries()) {
+		if (item.hasTargetWindow && id < minScope) {
+			minScope = id;
+		}
+	}
+	return minScope === scopeId;
+}
 
 function toTargetParams(target: OsuwariTargetSpec): {
 	targetKind: string;
@@ -132,7 +155,7 @@ async function runOsuwariTick(
 	entry: ActiveLoopEntry,
 	ctx: OsuwariLoopContext,
 ): Promise<void> {
-	if (entry.inFlight) return;
+	if (entry.inFlight || osuwariPaused) return;
 	const state = getScopeAlignmentState(scopeId);
 	if (state?.mode !== "osuwari") {
 		stopOsuwariLoop(scopeId);
@@ -155,6 +178,7 @@ async function runOsuwariTick(
 		if (targetRect?.hwnd) {
 			entry.lastHwnd = targetRect.hwnd;
 		}
+		entry.hasTargetWindow = Boolean(targetRect?.hwnd);
 		setScopeAlignmentTargetRect(scopeId, targetRect);
 
 		const targetWin =
@@ -247,7 +271,7 @@ async function runOsuwariTick(
 			await targetWin.setPosition(new PhysicalPosition(nextPos.x, nextPos.y));
 			void invoke("sync_character_balloon", { scopeId }).catch(() => {});
 		}
-		if (targetRect?.hwnd) {
+		if (targetRect?.hwnd && shouldApplyZorderForScope(scopeId)) {
 			await invoke("apply_osuwari_window_zorder", {
 				windowLabel: targetWin.label,
 				targetHwnd: targetRect.hwnd,
@@ -274,6 +298,7 @@ export function startOsuwariLoop(
 		lastHwnd: null,
 		lastSignature: "",
 		inFlight: false,
+		hasTargetWindow: false,
 	};
 	activeLoops.set(scopeId, entry);
 	void runOsuwariTick(scopeId, entry, ctx);

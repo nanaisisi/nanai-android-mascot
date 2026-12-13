@@ -21,11 +21,14 @@ import {
 import {
 	type AlignmentState,
 	type AlignmentSurfacePoints,
+	applyAlignmentDragConstraint,
 	calculateAlignmentPosition,
 	clearAllScopeAlignmentStates,
 	getScopeAlignmentState,
+	getScopeAlignmentTargetRect,
 	parseAlignmentSpec,
 	setScopeAlignmentState,
+	updateOsuwariDragRatio,
 } from "../../../surface/interaction/drag/alignment.js";
 import {
 	startOsuwariLoop,
@@ -87,14 +90,84 @@ function resolveSurfacePointsFromHandler(
 		const v = pts[k];
 		return typeof v === "number" && Number.isFinite(v) ? v : null;
 	};
+	const rawScale = (handler?.app as { characterScale?: number } | undefined)
+		?.characterScale;
+	const scale =
+		typeof rawScale === "number" && Number.isFinite(rawScale) && rawScale > 0
+			? rawScale
+			: 1;
 	const bx = num("basepos.x");
 	const by = num("basepos.y");
 	const ox = num("osuwaripos.x");
 	const oy = num("osuwaripos.y");
 	return {
-		basePos: bx !== null && by !== null ? { x: bx, y: by } : null,
-		osuwariPos: ox !== null && oy !== null ? { x: ox, y: oy } : null,
+		basePos:
+			bx !== null && by !== null
+				? { x: Math.round(bx * scale), y: Math.round(by * scale) }
+				: null,
+		osuwariPos:
+			ox !== null && oy !== null
+				? { x: Math.round(ox * scale), y: Math.round(oy * scale) }
+				: null,
 	};
+}
+
+function applyDomAlignmentPosition(
+	state: AlignmentState,
+	scopeId: number,
+	surfacePoints?: AlignmentSurfacePoints,
+): void {
+	if (typeof document === "undefined") return;
+	const targetId =
+		scopeId === 0
+			? "ghost-display"
+			: scopeId === 1
+				? "kero-display"
+				: `char-display-${scopeId}`;
+	const el = document.getElementById(targetId);
+	if (!el) return;
+	const rect = el.getBoundingClientRect();
+	const winWidth = Math.max(1, Math.round(rect.width || el.clientWidth || 180));
+	const winHeight = Math.max(
+		1,
+		Math.round(rect.height || el.clientHeight || 320),
+	);
+	const workArea = resolveAndroidFallbackWorkArea();
+	const nextPos = calculateAlignmentPosition({
+		state,
+		currentX: Math.round(rect.left || 0),
+		currentY: Math.round(rect.top || 0),
+		winWidth,
+		winHeight,
+		workArea,
+		desktopArea: workArea,
+		targetRect: null,
+		surfacePoints,
+	});
+	el.style.right = "auto";
+	el.style.bottom = "auto";
+	el.style.left = `${nextPos.x + winWidth / 2}px`;
+	el.style.top = `${nextPos.y + winHeight / 2}px`;
+	el.style.transform = "translate(-50%, -50%)";
+}
+
+let viewportSyncBound = false;
+
+function ensureAndroidViewportSync(): void {
+	if (viewportSyncBound || typeof globalThis === "undefined") return;
+	const vv = globalThis.visualViewport;
+	if (!vv || typeof vv.addEventListener !== "function") return;
+	viewportSyncBound = true;
+	const onResize = () => {
+		for (const scopeId of [0, 1]) {
+			const state = getScopeAlignmentState(scopeId);
+			if (state && state.mode !== "free") {
+				applyDomAlignmentPosition(state, scopeId);
+			}
+		}
+	};
+	vv.addEventListener("resize", onResize);
+	vv.addEventListener("scroll", onResize);
 }
 
 async function applyAlignmentStatePosition(
@@ -102,13 +175,14 @@ async function applyAlignmentStatePosition(
 	scopeId: number,
 	surfacePoints?: AlignmentSurfacePoints,
 ): Promise<void> {
-	if (state.mode === "free" || state.mode === "osuwari") return;
+	if (state.mode === "free") return;
 	try {
 		if (!isTauriAvailable() || isAndroidMobile() || isOverlayIpcAvailable()) {
-			// Android / Web 環境ではプロバイダから安全領域（IME 含む）を取得し、対象なしフォールバックで算出可能
-			resolveAndroidFallbackWorkArea();
+			ensureAndroidViewportSync();
+			applyDomAlignmentPosition(state, scopeId, surfacePoints);
 			return;
 		}
+		if (state.mode === "osuwari") return;
 
 		const [availRes, allWindowsRes] = await Promise.all([
 			availableMonitors().catch(() => null),
@@ -198,6 +272,34 @@ export function resetAllAlignmentsOnShellChange(): void {
 	clearAllScopeAlignmentStates();
 }
 
+export async function applyShellDefaultAlignments(
+	app:
+		| {
+				surfaceManager?: unknown;
+				alignmentToDesktop?: string;
+		  }
+		| null
+		| undefined,
+): Promise<void> {
+	resetAllAlignmentsOnShellChange();
+	const sm = app?.surfaceManager as
+		| {
+				getAlignmentToDesktop?: (scopeId: number) => string | undefined;
+		  }
+		| undefined;
+	if (!sm?.getAlignmentToDesktop) return;
+	const pseudoHandler = {
+		app,
+		currentScope: 0,
+	} as unknown as import("../../sakura-command-handler.js").SakuraCommandHandler;
+	for (const scopeId of [0, 1]) {
+		const spec = sm.getAlignmentToDesktop(scopeId);
+		if (spec) {
+			await applyAlignmentSpecForScope(pseudoHandler, spec, scopeId);
+		}
+	}
+}
+
 export async function applyAlignmentSpecForScope(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	rawSpec: string,
@@ -223,6 +325,15 @@ export async function applyAlignmentSpecForScope(
 		handler.app.alignmentToDesktop = state.mode;
 	}
 	if (state.mode === "osuwari") {
+		if (!isTauriAvailable() || isAndroidMobile() || isOverlayIpcAvailable()) {
+			ensureAndroidViewportSync();
+			applyDomAlignmentPosition(
+				state,
+				scopeId,
+				resolveSurfacePointsFromHandler(handler, scopeId),
+			);
+			return;
+		}
 		startOsuwariLoop(scopeId, state.osuwari?.interval ?? 100, {
 			resolveSurfacePoints: (sc) =>
 				resolveSurfacePointsFromHandler(handler, sc),
@@ -243,6 +354,177 @@ export async function handleSetAlignmentOnDesktop(
 ) {
 	const rawSpec = args.slice(2).join(",");
 	await applyAlignmentSpecForScope(handler, rawSpec);
+}
+
+/**
+ * \![move,...] コマンドハンドラ（osuwari 比率更新・軸ロック連動）
+ */
+export async function handleMoveCommand(
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
+	args: string[],
+): Promise<void> {
+	let scopeId =
+		typeof handler?.currentScope === "number" ? handler.currentScope : 0;
+	let reqX: number | null = null;
+	let reqY: number | null = null;
+	let isRelative = false;
+
+	const tokens = args.slice(1).map((t) => String(t ?? "").trim());
+	if (tokens[0] && !tokens[0].startsWith("--")) {
+		const nx = Number.parseInt(tokens[0], 10);
+		if (Number.isFinite(nx)) reqX = nx;
+		if (tokens[1] && !tokens[1].startsWith("--")) {
+			const ny = Number.parseInt(tokens[1], 10);
+			if (Number.isFinite(ny)) reqY = ny;
+		}
+		if (tokens[2] && !tokens[2].startsWith("--")) {
+			const ns = Number.parseInt(tokens[2], 10);
+			if (Number.isFinite(ns) && ns >= 0) scopeId = ns;
+		}
+	}
+	for (const token of tokens) {
+		if (!token.startsWith("--")) continue;
+		const eq = token.indexOf("=");
+		const k = (eq >= 0 ? token.slice(2, eq) : token.slice(2)).toLowerCase();
+		const v = eq >= 0 ? token.slice(eq + 1).trim() : "";
+		if (k === "x") {
+			const n = Number.parseInt(v, 10);
+			if (Number.isFinite(n)) reqX = n;
+		} else if (k === "y") {
+			const n = Number.parseInt(v, 10);
+			if (Number.isFinite(n)) reqY = n;
+		} else if (k === "base" && v.toLowerCase() === "me") {
+			isRelative = true;
+		}
+	}
+
+	if (reqX === null && reqY === null) return;
+	const state = getScopeAlignmentState(scopeId);
+	const surfacePoints = resolveSurfacePointsFromHandler(handler, scopeId);
+
+	try {
+		if (!isTauriAvailable() || isAndroidMobile() || isOverlayIpcAvailable()) {
+			if (typeof document === "undefined") return;
+			const targetId =
+				scopeId === 0
+					? "ghost-display"
+					: scopeId === 1
+						? "kero-display"
+						: `char-display-${scopeId}`;
+			const el = document.getElementById(targetId);
+			if (!el) return;
+			const rect = el.getBoundingClientRect();
+			const winW = Math.max(1, Math.round(rect.width || el.clientWidth || 180));
+			const winH = Math.max(
+				1,
+				Math.round(rect.height || el.clientHeight || 320),
+			);
+			const rawX = isRelative ? rect.left + (reqX ?? 0) : (reqX ?? rect.left);
+			const rawY = isRelative ? rect.top + (reqY ?? 0) : (reqY ?? rect.top);
+			const workArea = resolveAndroidFallbackWorkArea();
+			const constrained = applyAlignmentDragConstraint({
+				state,
+				rawX,
+				rawY,
+				winWidth: winW,
+				winHeight: winH,
+				workArea,
+				targetRect: null,
+				surfacePoints,
+			});
+			if (state?.mode === "osuwari") {
+				setScopeAlignmentState(
+					scopeId,
+					updateOsuwariDragRatio(
+						state,
+						constrained.x,
+						constrained.y,
+						winW,
+						winH,
+						constrained.activeRect,
+					),
+				);
+			}
+			el.style.right = "auto";
+			el.style.bottom = "auto";
+			el.style.left = `${constrained.x + winW / 2}px`;
+			el.style.top = `${constrained.y + winH / 2}px`;
+			el.style.transform = "translate(-50%, -50%)";
+			return;
+		}
+
+		const allWindowsRes =
+			scopeId > 0 ? await getAllWindows().catch(() => null) : null;
+		const targetWin =
+			scopeId === 0
+				? getCurrentWindow()
+				: Array.isArray(allWindowsRes)
+					? (allWindowsRes.find(
+							(w) => w.label === `subchar_window_${scopeId}`,
+						) ?? null)
+					: null;
+		if (!targetWin) return;
+		const [size, pos, availRes] = await Promise.all([
+			targetWin.outerSize(),
+			targetWin.outerPosition(),
+			availableMonitors().catch(() => null),
+		]);
+		const monitors: MonitorLike[] = Array.isArray(availRes)
+			? availRes.filter((m): m is NonNullable<typeof m> => Boolean(m))
+			: [];
+		if (monitors.length === 0) {
+			const mon = (await currentMonitor()) ?? (await primaryMonitor());
+			if (mon) monitors.push(mon);
+		}
+		const rawX = isRelative ? pos.x + (reqX ?? 0) : (reqX ?? pos.x);
+		const rawY = isRelative ? pos.y + (reqY ?? 0) : (reqY ?? pos.y);
+		const workArea = pickMonitorWorkArea(
+			monitors,
+			rawX,
+			rawY,
+			size.width,
+			size.height,
+			{
+				x: 0,
+				y: 0,
+				width: globalThis.screen?.availWidth ?? 1920,
+				height: globalThis.screen?.availHeight ?? 1080,
+				scaleFactor: globalThis.devicePixelRatio || 1,
+			},
+		);
+		const constrained = applyAlignmentDragConstraint({
+			state,
+			rawX,
+			rawY,
+			winWidth: size.width,
+			winHeight: size.height,
+			workArea,
+			targetRect: getScopeAlignmentTargetRect(scopeId),
+			surfacePoints,
+		});
+		if (state?.mode === "osuwari") {
+			setScopeAlignmentState(
+				scopeId,
+				updateOsuwariDragRatio(
+					state,
+					constrained.x,
+					constrained.y,
+					size.width,
+					size.height,
+					constrained.activeRect,
+				),
+			);
+		}
+		await targetWin.setPosition(
+			new PhysicalPosition(
+				Math.round(constrained.x),
+				Math.round(constrained.y),
+			),
+		);
+		void invoke("sync_character_balloon", { scopeId }).catch(() => {});
+	} catch (e) {
+		console.warn("move command failed:", e);
+	}
 }
 
 export async function handleSetTaskTrayIcon(

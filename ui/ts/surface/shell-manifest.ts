@@ -70,9 +70,7 @@ export interface CollisionPolygonRecord {
 }
 
 export type NormalizedCollisionRecord =
-	| CollisionRectRecord
-	| CollisionCircleOrEllipseRecord
-	| CollisionPolygonRecord;
+	CollisionRectRecord | CollisionCircleOrEllipseRecord | CollisionPolygonRecord;
 
 export interface CollisionContainsInput {
 	shape?: string | Record<string, unknown>;
@@ -785,20 +783,25 @@ export function getSerikoStickyWindows(
 
 /**
  * スコープ別の `alignmenttodesktop` 設定を取得する
+ * 優先順位: シェル側スコープ個別 > シェル側全体 > ゴースト側スコープ個別 > ゴースト側全体
  */
 export function getAlignmentToDesktop(
 	manifest: RawShellManifest | null | undefined,
 	scopeId: number,
+	ghostDescriptProps?: Record<string, string> | null,
 ): string | undefined {
-	const props = manifest?.descript?.properties;
-	if (!props) return undefined;
+	const shellProps = manifest?.descript?.properties;
 	const scopeKey =
 		scopeId === 0
 			? "sakura.seriko.alignmenttodesktop"
 			: scopeId === 1
 				? "kero.seriko.alignmenttodesktop"
 				: `char${scopeId}.seriko.alignmenttodesktop`;
-	const raw = props[scopeKey] ?? props["seriko.alignmenttodesktop"];
+	const raw =
+		shellProps?.[scopeKey] ??
+		shellProps?.["seriko.alignmenttodesktop"] ??
+		ghostDescriptProps?.[scopeKey] ??
+		ghostDescriptProps?.["seriko.alignmenttodesktop"];
 	const trimmed = raw?.trim();
 	return trimmed ? trimmed : undefined;
 }

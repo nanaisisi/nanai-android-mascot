@@ -1,0 +1,153 @@
+# 開発時バグ・トラブル集 (Developer Troubleshooting)
+
+本ドキュメントは、`nanai-android-mascot` の開発・ビルド・テスト・デバッグ時に発生しやすい既知のバグ、環境制約、ハマりどころ、およびその原因と対処法をまとめた開発者向けリファレンスです。
+
+> ユーザー向けの利用時トラブルシューティングは [user/troubleshooting.md](../../user/troubleshooting.md) を参照してください。
+
+---
+
+## 1. ビルド・テスト・環境構築
+
+### 1.1 Windows で `cargo test` が `0xc0000139` で起動失敗する
+
+- **現象**:
+  Windows 環境でワークスペース全体や `src-tauri` に対して `cargo test` を実行すると、テストバイナリ起動時にエラーコード `0xc0000139`（DLL エントリポイント制約）で失敗する。
+- **原因**:
+  Tauri / WebView2 等のネイティブ依存を含む `src-tauri` テストバイナリが、Windows 環境の DLL エントリポイント制約により直接起動できないため。
+- **対処**:
+  - 通常のテスト検証には `npm run test:rust`（[run-rust-tests.mjs](../../../../scripts/run-rust-tests.mjs)）を使用する。内部で純 Rust の 5 クレート（`nam-vfs`, `nam-surface`, `nam-wasm`, `nam-shiori-vm`, `nam-engine`）のみ `cargo test` を実行し、`src-tauri` は `cargo check --tests` で検証する構成になっている。
+  - `src-tauri` の手動検証は以下のコマンドで行う。
+
+  ```powershell
+  cargo check --tests --manifest-path src-tauri/Cargo.toml
+  cargo fmt --check --manifest-path src-tauri/Cargo.toml
+  ```
+
+### 1.2 Windows `dev` ビルド起動時に `dpi::PhysicalSize::to_logical` でパニックする (`scale_factor = 0.0`)
+
+- **現象**:
+  Windows x64 の `dev` ビルド起動時に `assertion failed: validate_scale_factor(scale_factor)` でクラッシュする。
+- **原因**:
+  [.cargo/config.toml](../../../../.cargo/config.toml) で自クレート側を `codegen-backend = "cranelift"`、依存クレート側を `codegen-backend = "llvm"` として混在させると、Windows x64 の Rust ABI（`LogicalSize<f32>` 戻り値や `f64` 引数レジスタ規約）が不整合になり、境界で `scale_factor = 0.0` が渡るため。
+- **対処**:
+  - `[profile.dev]` および `[profile.dev.package."*"]` の `codegen-backend` を `"llvm"` に統一する（現在 [.cargo/config.toml](../../../../.cargo/config.toml) で統一済み、`patches/dpi` は撤去済み）。
+  - Windows 環境で `cranelift` を試す場合でも、依存クレートだけ `llvm` にする混在構成は避ける。
+  - 詳細は [dpi-patch-spec.md](../specs/dpi-patch-spec.md) を参照。
+
+### 1.3 `sccache` (`rustc-wrapper`) が Android ビルド等で干渉する
+
+- **現象**:
+  [.cargo/config.toml](../../../../.cargo/config.toml) で `[build] rustc-wrapper = "sccache"` が有効になっている環境で、Android クロスコンパイルや特定コマンドがラッパー起因で失敗する。
+- **対処**:
+  - `npm run android:build` のように [run-cargo-with-env.mjs](../../../../scripts/run-cargo-with-env.mjs) 経由で `--clear-wrapper` を指定するか、`--config build.rustc-wrapper=""` を付与して実行する。
+  - 手元で Nushell を利用している場合は、`with-env` で一時的に環境変数を上書きして実行する方法も有効です。
+
+  ```nu
+  with-env { RUSTC_WRAPPER: "" } { cargo tauri android build }
+  ```
+
+### 1.4 WASM パッケージ未ビルド／古い状態での Vite・Vitest 失敗
+
+- **現象**:
+  `vite` や `vitest` を直接起動した際、`ui/ts/core/wasm/pkg` が未生成または古い状態でモジュール解決エラーや仕様不整合が発生する。
+- **対処**:
+  - `npm run dev` / `npm test` / `npm run build` を使用するか、事前に `npm run build:wasm` を実行する。
+
+---
+
+## 2. リンター・静的解析・仕様検証ゲート
+
+### 2.1 Rust 構造リンター (`cargo-coupling` / `deslop-please`) で失敗する
+
+- **現象**:
+  `npm run lint:rust`（[run-rust-linters.mjs](../../../../scripts/run-rust-linters.mjs)）実行時に、コマンド未検出や品質ゲート違反で終了する。
+- **原因と対処**:
+  - **ツール未インストール / コンポーネント不足**:
+    `cargo install cargo-coupling`、`cargo install deslop-please`、および `rustup component add rust-analyzer rust-src` を実行する。
+  - **`cargo-coupling` ゲート違反**:
+    [.coupling.toml](../../../../.coupling.toml) に基づく品質ゲート（Grade B+、Critical 0 / High 0 / 循環依存 0）を満たすようモジュール境界・依存を整理する。個別確認は `npm run lint:coupling` / `npm run lint:coupling:report` を用いる。
+  - **`deslop-please` 検出**:
+    既存負債は `.deslop-please.allow` で管理されているが、正当な理由なく `.deslop-please.allow` へ新規項目を追加せず、対象コードを修正する。個別確認は `npm run lint:deslop` を用いる。
+
+### 2.2 TS / CSS / 自動生成ファイルの Biome エラー
+
+- **現象**:
+  `ui/bindings.ts` を含む TypeScript / CSS / テストファイル変更後にフォーマットや import 順エラーが残る。
+- **対処**:
+  - 変更した対象ファイルに対して `npx @biomejs/biome check <files...>` を実行する。コミット前の軽量チェックには [pre-commit.mjs](../../../../scripts/pre-commit.mjs)（`node scripts/pre-commit.mjs`）も利用できる。
+  - `--write` 等で Biome に自動修正させた場合、意図しない書き換えで挙動が壊れるリスクを避けるため、Biome 実行後に dev ビルド（`npm run dev` や `npm run build`）等でビルド・動作確認まで行うのが安全です。
+
+### 2.3 `docs/` 更新時の `verify:spec` 失敗・Markdown ルール違反
+
+- **現象**:
+  `docs/` 配下の編集後に `npm run verify:spec` が失敗する、またはリンク切れ・表崩れが発生する。
+- **原因と対処**:
+  - `docs/` 更新時は必ず `npm run verify:spec` を実行し、リンク切れ・未登録仕様・テーブル破損がないことを確認する。
+  - リポジトリ内の Markdown ではリポジトリ内相対パスのみを使用し、テーブル内の `<br>` タグおよびインライン HTML タグを使用しない。
+
+---
+
+## 3. Tauri / Windows ウィンドウ・システムトレイ・IPC
+
+### 3.1 Win32 メッセージキュー飽和 (`Error 0x80070718`) による操作不能・クラッシュ
+
+> **補足**: 本件は通常の操作・開発で頻繁に発生するものではなく、ドラッグ中の無制限 IPC 送信によって過去に顕在化した特殊な異常系トラブルの記録です。通常のフレーム単位コアレスが維持されていれば、IPC 上限自体を過度に気にする必要はありません。
+
+- **現象**:
+  キャラクターやバルーンのドラッグ移動中やマウス追従中に、`PostMessage failed ; is the messages queue full? Error code 0x80070718` が発生して UI フリーズやクラッシュにつながる。
+- **原因**:
+  Windows の Win32 スレッドメッセージキュー上限（既定 10,000 件）に対し、`mousemove` ごとに未制御で `invoke` / `emit` を連打してディスパッチ速度を上回ってしまうため。
+- **対処**:
+  - ドラッグ中の `#coord-popup` 更新やバルーン追従（`sync_character_balloon`）には、固定周期の `setInterval` や無制限の `mousemove` 送信を使わず、`requestAnimationFrame`（必要時は 16ms フォールバック）によるフレーム単位のコアレスを用いる。
+  - 前フレームと座標・スナップ・修飾キー状態が変わっていない場合は `#coord-popup` の DOM 書き換えをスキップし、IPC 呼び出しはインフライト制御を行う。
+  - ドラッグ終了・`blur`・`touchcancel` 時には必ずフレームループを解放する。
+  - 詳細は [performance-and-ipc-stabilization.md](../design-cache-and-async/performance-and-ipc-stabilization.md) を参照。
+
+### 3.2 タスクトレイにアイコンが表示されない（`.setup()` 上書き / `TrayIcon` 即時 Drop）
+
+- **現象**:
+  Windows 環境等で起動してもシステムトレイにアイコンが表示されず、エラーログも出ない。
+- **原因**:
+  1. `tauri::Builder` に複数の `.setup()` をチェーンすると、**後から呼ばれた `.setup()` が前の `.setup()` を上書き破棄する**仕様があり、トレイ初期化処理が無効化される。
+  2. 生成した `TrayIcon` をローカル変数で受け取ると、スコープを抜けた瞬間に `Drop` されて OS トレイから消滅する。
+- **対処**:
+  - `.setup()` は `src-tauri/src/lib.rs` 内の単一ブロックに集約する。
+  - 生成した `TrayIcon` は `app.manage(tray)` や `AppState.tray_icon` に保持し、アプリ終了まで所有権を維持する。
+  - 詳細は [system-tray-troubleshooting-and-architecture.md](../window-and-shell/system-tray-troubleshooting-and-architecture.md) を参照。
+
+### 3.3 トレイメニューが画面右上 (`y = 0`) へ跳ね上がる
+
+- **現象**:
+  トレイアイコンをクリックした際、メニューがタスクバー付近ではなく画面右上（`y = 0`）に表示される。
+- **原因**:
+  `show_menu_window` 側で下端超過時にメニュー高さ（720px）を二重に引き算する計算バグにより `y < 0` となり、最後のクランプ（`.max(0)`）で画面最上部に張り付いていた。
+- **対処**:
+  - トレイポップアップ位置は画面右下基準で直接指定し、メニュー側では単純な境界クランプにとどめる。詳細は [system-tray-troubleshooting-and-architecture.md](../window-and-shell/system-tray-troubleshooting-and-architecture.md) を参照。
+
+### 3.4 HiDPI・ワークスペース基準・スナップ・タスクバー表示の不整合
+
+- **現象**:
+  タスクバー領域へのはみ出し・めり込み、HiDPI（125% / 150% / 200%）環境での位置ズレ、複数ウィンドウのタスクバー乱立が発生する。
+- **対処**:
+  - **基準領域**: `monitor.position()` / `monitor.size()` ではなく、タスクバー・Dock を除いた `monitor.work_area()` を使用する。論理・物理座標の変換では `scale_factor()` / `scaleFactor` を一貫して換算する。
+  - **バルーン vs シェル**: バルーンは Y 軸を `[work_y, work_y + work_h - height]` に厳格クランプ（X 軸は無制限）、シェル（キャラクター）は X/Y ともに境界クランプしない（初期未設定・リセット時のみ `work_area()` 基準）。
+  - **タスクバー表示 (`skip_taskbar`)**: プリロード経路・オンデマンド経路の双方で `scope_id == 0` のみ `skip_taskbar(false)` とし、`scope_id != 0` や補助ウィンドウは `skip_taskbar(true)` に統一する。詳細は [windows-taskbar-and-preview-spec.md](../window-and-shell/windows-taskbar-and-preview-spec.md) を参照。
+
+---
+
+## 4. SHIORI・Android オーバーレイ連携
+
+### 4.1 32-bit SHIORI DLL の標準出力による IPC パイプ破壊
+
+- **現象**:
+  64-bit 本体と 32-bit SHIORI ホストが `stdin` / `stdout` 上のバイナリフレームで通信する際、`satori.dll` 等の DLL が `printf` や `std::cout` を行うと IPC フレームが破壊される。
+- **対処**:
+  - [crates/nam-shiori-host/src/ffi.rs](../../../../crates/nam-shiori-host/src/ffi.rs) の `isolate_ipc_stdout()` により、起動時に IPC 用 `stdout` ハンドルを別 FD へ退避し、`STD_OUTPUT_HANDLE` と FD 1 を `NUL` へ強制リダイレクトする隔離機構を維持する。詳細は [codebase-insights-catalog.md](../core/codebase-insights-catalog.md) を参照。
+
+### 4.2 Android オーバーレイ WebView での通常 IPC 不動作・ネイティブ未実装
+
+- **現象**:
+  Android の `TYPE_APPLICATION_OVERLAY` 上の WebView では通常の Tauri IPC がそのまま機能しない。また Rust 側にコマンドを追加しても Android 側のハンドラが未実装（スタブ）の場合がある。
+- **対処**:
+  - オーバーレイ経由の通信は [android_overlay_ipc.rs](../../../../src-tauri/src/invoke/android_overlay_ipc.rs) および [tauri-helper.ts](../../../../ui/ts/core/tauri-helper.ts) の手動 IPC ディスパッチャ経路を確認する（`ghostPath` / `ghost_path` の命名揺れ吸収を含む）。
+  - Rust 側コマンド追加時に Kotlin/Java 側ハンドラが未実装の場合は、未実装箇所と実機未検証である旨を明確に区別して記録・共有する。

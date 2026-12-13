@@ -94,6 +94,7 @@
 | [archive/index.md](../archive/index.md)                                                                      | ディレクトリ目次 | `doc/archive/` 旧計画・履歴・旧移行記録目次                         |
 | [compliance/index.md](../compliance/index.md)                                                                | ツール用データ   | `doc/compliance/` スクリプト参照用・仕様準拠監査データ              |
 | [build-configuration.md](../developer/release-and-ops/build-configuration.md)                                | 確定仕様         | Vite / Cargo Features / ビルド・検証コマンドリファレンス            |
+| [dev-troubleshooting.md](../developer/release-and-ops/dev-troubleshooting.md)                                | 開発リファレンス | 開発時の既知バグ・環境制約・リンター・IPC トラブル対処集            |
 | [strict-code-verification-system.md](../developer/release-and-ops/strict-code-verification-system.md)        | 確定仕様         | リンター・検証ゲート運用仕様                                        |
 | [code-continuity-and-upgrade-policy.md](../developer/release-and-ops/code-continuity-and-upgrade-policy.md)  | 現行方針 / 運用  | コードの継続性とアップデート互換性方針（データ・IPC・署名鍵保護）   |
 | [dpi-patch-spec.md](../developer/specs/dpi-patch-spec.md)                                                    | 既知パッチ記録   | `Cargo.toml` の `dpi` パッチ仕様（`#251`）                          |

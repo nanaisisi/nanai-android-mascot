@@ -24,6 +24,7 @@ import {
 	isOverlayWindow,
 	isTauriAvailable,
 } from "../core/tauri-helper.js";
+import { reapplyAlignmentForScope } from "../ghost/command-handler/system/desktop.js";
 import {
 	updateCurrentGhostDisplay,
 	updateGhostCharacter,
@@ -376,6 +377,9 @@ export const ghostSurfaceMethods = {
 					} catch (_e) {}
 				}
 				applyCharacterScaleToDom(this.app);
+				if (!isAnimationFrame) {
+					void reapplyAlignmentForScope(scopeId);
+				}
 				if (isOverlayWindow() && scopeId === 0 && container) {
 					const fitW = Math.round(
 						Number.parseFloat(container.style.width) ||
@@ -441,6 +445,7 @@ export const ghostSurfaceMethods = {
 		const result = await applyImageSrc(imgUrl, fallbackSvgUrl, pnaUrl);
 		if (!isAnimationFrame && this.app) {
 			applyCharacterScaleToDom(this.app);
+			void reapplyAlignmentForScope(scopeId);
 		}
 
 		// サーフィス切り替え完了時、UKADOC OnSurfaceChange / OnOtherSurfaceChange を通知

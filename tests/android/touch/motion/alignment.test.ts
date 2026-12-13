@@ -5,8 +5,10 @@ import {
 	clearAllScopeAlignmentStates,
 	getAlignmentDragLock,
 	getScopeAlignmentState,
+	getScopeAlignmentTargetRect,
 	parseAlignmentSpec,
 	setScopeAlignmentState,
+	setScopeAlignmentTargetRect,
 	updateOsuwariDragRatio,
 } from "../../../../ui/ts/surface/interaction/drag/alignment.js";
 
@@ -174,9 +176,37 @@ describe("alignment engine (alignmenttodesktop / osuwari)", () => {
 		expect(pos2.x).toBe(500);
 	});
 
-	it("stores and retrieves per-scope alignment state", () => {
+	it("stores and retrieves per-scope alignment state and targetRect", () => {
 		setScopeAlignmentState(1, { mode: "top" });
 		expect(getScopeAlignmentState(1)).toEqual({ mode: "top" });
 		expect(getScopeAlignmentState(0)).toBeNull();
+
+		setScopeAlignmentTargetRect(0, { x: 100, y: 200, width: 600, height: 400 });
+		expect(getScopeAlignmentTargetRect(0)).toEqual({
+			x: 100,
+			y: 200,
+			width: 600,
+			height: 400,
+		});
+	});
+
+	it("clamps osuwari drag within targetRect when xmove is enabled and locks Y", () => {
+		const parsed = parseAlignmentSpec("osuwari,--origin=tl,--xmove");
+		if (parsed.type !== "mode") throw new Error("unexpected parse result");
+		const targetRect = { x: 300, y: 400, width: 800, height: 600 };
+		const res = applyAlignmentDragConstraint({
+			state: parsed.state,
+			rawX: 1500,
+			rawY: 999,
+			winWidth: 200,
+			winHeight: 300,
+			workArea: { x: 0, y: 0, width: 1920, height: 1040 },
+			targetRect,
+		});
+		// xmove は targetRect 内側 [300, 300+800-200=900] にクランプされ、Y はロックされて 400 になる
+		expect(res.x).toBe(900);
+		expect(res.y).toBe(400);
+		expect(res.lockX).toBe(false);
+		expect(res.lockY).toBe(true);
 	});
 });

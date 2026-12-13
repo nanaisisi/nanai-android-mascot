@@ -15,6 +15,7 @@ import {
 import {
 	applyAlignmentDragConstraint,
 	getScopeAlignmentState,
+	getScopeAlignmentTargetRect,
 	setScopeAlignmentState,
 	updateOsuwariDragRatio,
 } from "./alignment.js";
@@ -463,6 +464,7 @@ async function snapMainWindowOnDragEnd(
 			winWidth: size.width,
 			winHeight: size.height,
 			workArea,
+			targetRect: getScopeAlignmentTargetRect(0),
 		});
 		const snapThreshold = Math.max(1, Math.round(12 * workArea.scaleFactor));
 		const initialTarget = mainInitialPos ?? {

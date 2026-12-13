@@ -23,6 +23,7 @@ import {
 	getScopeAlignmentState,
 	type OsuwariOptions,
 	type OsuwariTargetSpec,
+	setScopeAlignmentTargetRect,
 } from "./alignment.js";
 import {
 	type MonitorLike,
@@ -154,6 +155,7 @@ async function runOsuwariTick(
 		if (targetRect?.hwnd) {
 			entry.lastHwnd = targetRect.hwnd;
 		}
+		setScopeAlignmentTargetRect(scopeId, targetRect);
 
 		const targetWin =
 			scopeId === 0
@@ -283,6 +285,7 @@ export function stopOsuwariLoop(scopeId: number): void {
 		clearInterval(existing.timerId);
 		activeLoops.delete(scopeId);
 	}
+	setScopeAlignmentTargetRect(scopeId, null);
 }
 
 export function stopAllOsuwariLoops(): void {

@@ -15,6 +15,7 @@ import {
 import {
 	applyAlignmentDragConstraint,
 	getScopeAlignmentState,
+	getScopeAlignmentTargetRect,
 } from "./alignment.js";
 import { DRAG_PADDING } from "./constants.js";
 import {
@@ -220,6 +221,7 @@ export function createNativeDragSession() {
 					winWidth: snapCtx.winWidth,
 					winHeight: snapCtx.winHeight,
 					workArea,
+					targetRect: getScopeAlignmentTargetRect(0),
 				});
 				const threshold = Math.max(1, Math.round(12 * workArea.scaleFactor));
 				const initialTarget = getMainInitialPosition() ?? {

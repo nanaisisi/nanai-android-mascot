@@ -19,13 +19,17 @@ import {
 	sendAppNotification,
 } from "../../../core/tauri-helper.js";
 import {
+	type AlignmentState,
 	type AlignmentSurfacePoints,
 	calculateAlignmentPosition,
+	clearAllScopeAlignmentStates,
+	getScopeAlignmentState,
 	parseAlignmentSpec,
 	setScopeAlignmentState,
 } from "../../../surface/interaction/drag/alignment.js";
 import {
 	startOsuwariLoop,
+	stopAllOsuwariLoops,
 	stopOsuwariLoop,
 } from "../../../surface/interaction/drag/osuwari-loop.js";
 import {
@@ -93,40 +97,12 @@ function resolveSurfacePointsFromHandler(
 	};
 }
 
-export async function applyAlignmentSpecForScope(
-	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
-	rawSpec: string,
-	scopeId: number = typeof handler?.currentScope === "number"
-		? handler.currentScope
-		: 0,
+async function applyAlignmentStatePosition(
+	state: AlignmentState,
+	scopeId: number,
+	surfacePoints?: AlignmentSurfacePoints,
 ): Promise<void> {
-	let parsed = parseAlignmentSpec(rawSpec);
-	if (parsed.type === "default") {
-		const defaultSpec =
-			handler?.app?.surfaceManager?.getAlignmentToDesktop?.(scopeId) ??
-			"bottom";
-		parsed = parseAlignmentSpec(defaultSpec);
-		if (parsed.type !== "mode") {
-			parsed = { type: "mode", state: { mode: "bottom" } };
-		}
-	}
-	if (parsed.type !== "mode") return;
-
-	const state = parsed.state;
-	setScopeAlignmentState(scopeId, state);
-	if (handler?.app) {
-		handler.app.alignmentToDesktop = state.mode;
-	}
-	if (state.mode === "osuwari") {
-		startOsuwariLoop(scopeId, state.osuwari?.interval ?? 100, {
-			resolveSurfacePoints: (sc) =>
-				resolveSurfacePointsFromHandler(handler, sc),
-		});
-		return;
-	}
-	stopOsuwariLoop(scopeId);
-	if (state.mode === "free") return;
-
+	if (state.mode === "free" || state.mode === "osuwari") return;
 	try {
 		if (!isTauriAvailable() || isAndroidMobile() || isOverlayIpcAvailable()) {
 			// Android / Web 環境ではプロバイダから安全領域（IME 含む）を取得し、対象なしフォールバックで算出可能
@@ -200,13 +176,65 @@ export async function applyAlignmentSpecForScope(
 			winHeight: size.height,
 			workArea,
 			desktopArea,
-			surfacePoints: resolveSurfacePointsFromHandler(handler, scopeId),
+			surfacePoints,
 		});
-		await targetWin.setPosition(new PhysicalPosition(nextPos.x, nextPos.y));
-		void invoke("sync_character_balloon", { scopeId }).catch(() => {});
+		if (nextPos.x !== pos.x || nextPos.y !== pos.y) {
+			await targetWin.setPosition(new PhysicalPosition(nextPos.x, nextPos.y));
+			void invoke("sync_character_balloon", { scopeId }).catch(() => {});
+		}
 	} catch (e) {
 		console.warn("alignmentondesktop 失敗:", e);
 	}
+}
+
+export async function reapplyAlignmentForScope(scopeId: number): Promise<void> {
+	const state = getScopeAlignmentState(scopeId);
+	if (!state || state.mode === "free" || state.mode === "osuwari") return;
+	await applyAlignmentStatePosition(state, scopeId);
+}
+
+export function resetAllAlignmentsOnShellChange(): void {
+	stopAllOsuwariLoops();
+	clearAllScopeAlignmentStates();
+}
+
+export async function applyAlignmentSpecForScope(
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
+	rawSpec: string,
+	scopeId: number = typeof handler?.currentScope === "number"
+		? handler.currentScope
+		: 0,
+): Promise<void> {
+	let parsed = parseAlignmentSpec(rawSpec);
+	if (parsed.type === "default") {
+		const defaultSpec =
+			handler?.app?.surfaceManager?.getAlignmentToDesktop?.(scopeId) ??
+			"bottom";
+		parsed = parseAlignmentSpec(defaultSpec);
+		if (parsed.type !== "mode") {
+			parsed = { type: "mode", state: { mode: "bottom" } };
+		}
+	}
+	if (parsed.type !== "mode") return;
+
+	const state = parsed.state;
+	setScopeAlignmentState(scopeId, state);
+	if (handler?.app) {
+		handler.app.alignmentToDesktop = state.mode;
+	}
+	if (state.mode === "osuwari") {
+		startOsuwariLoop(scopeId, state.osuwari?.interval ?? 100, {
+			resolveSurfacePoints: (sc) =>
+				resolveSurfacePointsFromHandler(handler, sc),
+		});
+		return;
+	}
+	stopOsuwariLoop(scopeId);
+	await applyAlignmentStatePosition(
+		state,
+		scopeId,
+		resolveSurfacePointsFromHandler(handler, scopeId),
+	);
 }
 
 export async function handleSetAlignmentOnDesktop(

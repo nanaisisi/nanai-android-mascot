@@ -26,11 +26,14 @@ export async function handleReloadShiori(
 	}
 }
 
+import { resetAllAlignmentsOnShellChange } from "./desktop.js";
+
 export async function handleReloadShell(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	_args: string[],
 ) {
 	console.log("🔄 Execute reload,shell triggered");
+	resetAllAlignmentsOnShellChange();
 	const gc = handler.app.ghostController;
 	if (gc?.currentGhost && gc?.currentShell) {
 		await gc.selectShell?.(gc.currentShell);
@@ -42,6 +45,7 @@ export async function handleReloadGhost(
 	_args: string[],
 ) {
 	console.log("🔄 Execute reload,ghost triggered");
+	resetAllAlignmentsOnShellChange();
 	const gc = handler.app.ghostController;
 	const currentName = gc?.currentGhost?.name;
 	if (gc && currentName) {

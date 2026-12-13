@@ -707,7 +707,25 @@ export function updateOsuwariDragRatio(
  * スコープごとの整列状態ストア（別ウィンドウ間同期のため profile state にも保存）
  */
 const scopeAlignmentStates = new Map<number, AlignmentState>();
+const scopeTargetRects = new Map<number, SnapWindowRect>();
 const ALIGNMENT_STATE_STORAGE_PREFIX = "nanai_alignment_state_";
+
+export function setScopeAlignmentTargetRect(
+	scopeId: number,
+	rect: SnapWindowRect | null,
+): void {
+	if (!rect) {
+		scopeTargetRects.delete(scopeId);
+		return;
+	}
+	scopeTargetRects.set(scopeId, rect);
+}
+
+export function getScopeAlignmentTargetRect(
+	scopeId = 0,
+): SnapWindowRect | null {
+	return scopeTargetRects.get(scopeId) ?? null;
+}
 
 export function getScopeAlignmentState(scopeId = 0): AlignmentState | null {
 	const cached = scopeAlignmentStates.get(scopeId);

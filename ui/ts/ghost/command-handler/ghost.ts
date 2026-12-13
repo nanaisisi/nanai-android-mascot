@@ -3,6 +3,8 @@
  * @brief ゴースト操作・イベント送信コマンド (\![raise,...], \![change,ghost,...], \![call,ghost,...])
  */
 
+import { resetAllAlignmentsOnShellChange } from "./system/desktop.js";
+
 export async function handleRaiseCommand(
 	handler: import("../sakura-command-handler.js").SakuraCommandHandler,
 	args: string[],
@@ -84,6 +86,7 @@ export async function handleVanishByMyself(
 	_args: string[],
 ) {
 	console.log("👻 Vanish by myself requested");
+	resetAllAlignmentsOnShellChange();
 	const gc = handler.app.ghostController;
 	if (gc?.sendShioriEvent) {
 		try {

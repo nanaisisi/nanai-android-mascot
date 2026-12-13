@@ -13,6 +13,7 @@ import {
 import {
 	applyAlignmentDragConstraint,
 	getScopeAlignmentState,
+	getScopeAlignmentTargetRect,
 	setScopeAlignmentState,
 	updateOsuwariDragRatio,
 } from "../interaction/drag/alignment.js";
@@ -260,6 +261,7 @@ export function computeCharacterSnapForPosition(options: {
 		winWidth: options.context.winWidth,
 		winHeight: options.context.winHeight,
 		workArea,
+		targetRect: getScopeAlignmentTargetRect(options.scopeId),
 	});
 	const snap = calculateCharacterSnap(
 		constrained.x,
@@ -319,6 +321,7 @@ export async function commitCharacterSnapOnDragEnd(options: {
 			winWidth: options.context.winWidth,
 			winHeight: options.context.winHeight,
 			workArea,
+			targetRect: getScopeAlignmentTargetRect(options.scopeId),
 		});
 		setScopeAlignmentState(
 			options.scopeId,

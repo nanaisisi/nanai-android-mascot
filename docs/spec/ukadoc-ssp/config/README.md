@@ -4,6 +4,7 @@
 
 | 項目                                     | 検索語        |  対応状況   |
 | :--------------------------------------- | :------------ | :---------: |
+| [設定：詳細設定](advanced.md)            | advanced      |  ❌ 未実装  |
 | [設定：接続(1)](conn1.md)                | conn1         |  ❌ 未実装  |
 | [設定：接続(2)](conn2.md)                | conn2         |  ❌ 未実装  |
 | [設定：開発/その他](dev.md)              | dev           |  ✅ 実装済  |
@@ -19,5 +20,6 @@
 | [設定](index.md)                         | index         |  ✅ 実装済  |
 | [設定：一般](ippan.md)                   | ippan         |  ❌ 未実装  |
 | [設定：メール](pop.md)                   | pop           | ⚠️ 一部対応 |
+| [設定：セーブデータ](saveshare.md)       | saveshare     |  ❌ 未実装  |
 | [設定：配信](streamingtool.md)           | streamingtool |  ❌ 未実装  |
 | [設定：喋り/バルーン](talk.md)           | talk          |  ✅ 実装済  |

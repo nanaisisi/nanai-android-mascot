@@ -10,3 +10,4 @@
 | [シェルの項目](section-04.md)       | section-04 | ✅ 実装済 |
 | [ヘッドラインの項目](section-05.md) | section-05 | ✅ 実装済 |
 | [プラグインの項目](section-06.md)   | section-06 | ✅ 実装済 |
+| [Language、カレンダースキン、スケジュールセンサの項目](section-07.md) | section-07 | ❌ 未実装 |

@@ -11,8 +11,9 @@
 | [pictureviewer](pictureviewer/README.md)           | 16件               |      -      |
 | [speech-recognition](speech-recognition/README.md) | 7件                |      -      |
 | [speech-synthesis](speech-synthesis/README.md)     | 5件                |      -      |
-| [windowmode](windowmode/README.md)                 | 7件                |      -      |
+| [windowmode](windowmode/README.md)                 | 9件                |      -      |
 | [アーカイブビューワ](archiveviewer.md)             | archiveviewer      | ⚠️ 一部対応 |
+| [バックログ](backlog.md)                           | backlog            | ⚠️ 一部対応 |
 | [機能](index.md)                                   | index              |  ✅ 実装済  |
 | [起動オプション一覧](option.md)                    | option             |  ✅ 実装済  |
 | [その他の機能](other.md)                           | other              |  ✅ 実装済  |

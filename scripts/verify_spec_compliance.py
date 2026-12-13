@@ -18,7 +18,7 @@ if _root_dir not in sys.path:
 from scripts.compliance.config import KNOWN_LAYERS
 from scripts.compliance.loader import load_codebase
 from scripts.compliance.audit_processor import process_audit_files
-from scripts.compliance.summary import update_summary
+from scripts.compliance.summary import update_summary, update_directory_summary
 from scripts.compliance.sync_readmes import sync_category_readmes
 from scripts.compliance.git_safety import detect_git_conflicts, validate_parallel_bulk_safety
 from scripts.compliance.cli import parse_args
@@ -71,6 +71,8 @@ def main():
         if not args.summary_only:
             print("Updating SUMMARY.md...")
         update_summary(report.category_stats, summary_path=args.summary_path)
+        dir_summary_path = os.path.join(os.path.dirname(args.summary_path) or '.', 'DIRECTORY_SUMMARY.md')
+        update_directory_summary(report.directory_stats, summary_path=dir_summary_path)
         if not args.summary_only:
             print("SUMMARY.md updated successfully.")
 

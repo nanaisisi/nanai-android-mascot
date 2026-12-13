@@ -13,8 +13,9 @@ from scripts.compliance.config import KNOWN_LAYERS
 class ComplianceReport:
     """Represents a compliance audit report with serialization support and regression tracking."""
 
-    def __init__(self, category_stats, updated_files=None, total_files=0, regressions=None, generated_at=None, perf_stats=None, layer_summary=None, list_audit=None):
+    def __init__(self, category_stats, updated_files=None, total_files=0, regressions=None, generated_at=None, perf_stats=None, layer_summary=None, list_audit=None, directory_stats=None):
         self.category_stats = category_stats
+        self.directory_stats = directory_stats or {}
         self.updated_files = updated_files or []
         self.total_files = total_files
         self.regressions = regressions or []

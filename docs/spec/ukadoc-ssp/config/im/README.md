@@ -5,4 +5,4 @@
 | 項目                                                            | 検索語                   |  対応状況   |
 | :-------------------------------------------------------------- | :----------------------- | :---------: |
 | [下部のボタン](bottom-buttons.md)                               | help, close              |  ❌ 未実装  |
-| [ブロードキャスト/マルチキャスト先指定](broadcast-multicast.md) | im, broadcast, multicast | ⚠️ 一部対応 |
+| [ブロードキャスト/マルチキャスト/その他通信先指定](broadcast-multicast.md) | im, broadcast, multicast | ⚠️ 一部対応 |

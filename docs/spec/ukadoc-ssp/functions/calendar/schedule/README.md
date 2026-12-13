@@ -9,3 +9,4 @@
 | [オプション項目](section-03.md)              | section-03 | ✅ 実装済 |
 | [ダイアログのボタン](section-04.md)          | section-04 | ✅ 実装済 |
 | [スケジュールを投稿](section-05.md)          | section-05 | ✅ 実装済 |
+| [編集できない予定](section-06.md)            | section-06 | ❌ 未実装 |

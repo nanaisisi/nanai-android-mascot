@@ -389,6 +389,7 @@ function initCharacterWindow() {
 						} catch {}
 						void refreshInitialPositionFromWindow();
 					}
+					renderSubcharCollisionCanvas();
 					scheduleCharacterHitMaskSync();
 				})
 				.catch(() => {});
@@ -1964,7 +1965,11 @@ function initCharacterWindow() {
 	globalThis.addEventListener("keydown", onKeyDown as EventListener);
 	globalThis.addEventListener("keyup", onKeyUp as EventListener);
 	globalThis.addEventListener("blur", onWindowBlur as EventListener);
-	globalThis.addEventListener("resize", scheduleCharacterHitMaskSync);
+	const onWindowResize = () => {
+		renderSubcharCollisionCanvas();
+		scheduleCharacterHitMaskSync();
+	};
+	globalThis.addEventListener("resize", onWindowResize);
 
 	if (typeof img?.addEventListener === "function") {
 		img.addEventListener("touchstart", onPointerDown as EventListener, {

@@ -40,6 +40,7 @@ import {
 	renderCollisionOverlay,
 } from "./collision-overlay-renderer.js";
 import { getOrBuildImageAlphaMask } from "./interaction/alpha-hit-mask.js";
+import { setScopeAlignmentDragging } from "./interaction/drag/alignment.js";
 import {
 	formatSnapTooltipText,
 	type SnapResult,
@@ -1119,10 +1120,12 @@ function initCharacterWindow() {
 			const hitPart = resolveHoveredCollisionPart(clientX, clientY, rect);
 			if (hitPart && nodragPartSet.has(hitPart.toLowerCase())) {
 				isInteracting = false;
+				setScopeAlignmentDragging(scopeId, false);
 				return;
 			}
 		}
 
+		setScopeAlignmentDragging(scopeId, true);
 		void getCurrentWindowPosition().then((position) => {
 			if (
 				isInteracting &&
@@ -1653,6 +1656,7 @@ function initCharacterWindow() {
 		snapContextPromise = null;
 
 		isInteracting = false;
+		setScopeAlignmentDragging(scopeId, false);
 		void setWindowHitLock(false);
 		hideCoordPopup();
 		stopDragFollowLoop();

@@ -21,6 +21,7 @@ import {
 	type AlignmentSurfacePoints,
 	calculateAlignmentPosition,
 	getScopeAlignmentState,
+	isScopeAlignmentDragging,
 	type OsuwariOptions,
 	type OsuwariTargetSpec,
 	setScopeAlignmentTargetRect,
@@ -155,7 +156,8 @@ async function runOsuwariTick(
 	entry: ActiveLoopEntry,
 	ctx: OsuwariLoopContext,
 ): Promise<void> {
-	if (entry.inFlight || osuwariPaused) return;
+	if (entry.inFlight || osuwariPaused || isScopeAlignmentDragging(scopeId))
+		return;
 	const state = getScopeAlignmentState(scopeId);
 	if (state?.mode !== "osuwari") {
 		stopOsuwariLoop(scopeId);

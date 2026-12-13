@@ -371,6 +371,27 @@ export async function executeBuiltinOsuwariSaori(
 	return { status: 200, result: "1" };
 }
 
+/**
+ * 代替 SAORI モジュール名から内蔵 SAORI を実行するディスパッチャ
+ * 未対応モジュールは `null` を返し、外部 DLL / WASM 実行経路へフォールバックする
+ */
+export async function dispatchBuiltinSaori(
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
+	moduleNameOrPath: string,
+	args: string[],
+	scopeId?: number,
+): Promise<{ status: number; result: string } | null> {
+	const baseName = moduleNameOrPath
+		.replace(/\\/g, "/")
+		.split("/")
+		.pop()
+		?.toLowerCase();
+	if (baseName === "osuwari" || baseName === "osuwari.dll") {
+		return executeBuiltinOsuwariSaori(handler, args, scopeId);
+	}
+	return null;
+}
+
 export async function applyAlignmentSpecForScope(
 	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
 	rawSpec: string,

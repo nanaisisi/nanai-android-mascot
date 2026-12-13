@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
 	applyShellDefaultAlignments,
+	dispatchBuiltinSaori,
 	executeBuiltinOsuwariSaori,
 } from "../../../../ui/ts/ghost/command-handler/system/desktop.js";
 import {
@@ -10,8 +11,10 @@ import {
 	getAlignmentDragLock,
 	getScopeAlignmentState,
 	getScopeAlignmentTargetRect,
+	isScopeAlignmentDragging,
 	parseAlignmentSpec,
 	parseOsuwariSaoriArgs,
+	setScopeAlignmentDragging,
 	setScopeAlignmentState,
 	setScopeAlignmentTargetRect,
 	updateOsuwariDragRatio,
@@ -333,5 +336,25 @@ describe("alignment engine (alignmenttodesktop / osuwari)", () => {
 			0,
 		);
 		expect(badRes).toEqual({ status: 400, result: "0" });
+
+		setScopeAlignmentDragging(0, true);
+		expect(isScopeAlignmentDragging(0)).toBe(true);
+		setScopeAlignmentDragging(0, false);
+		expect(isScopeAlignmentDragging(0)).toBe(false);
+
+		const saoriHit = await dispatchBuiltinSaori(
+			fakeHandler,
+			"saori\\Osuwari.dll",
+			["START", "fix"],
+			0,
+		);
+		expect(saoriHit).toEqual({ status: 200, result: "1" });
+		const saoriMiss = await dispatchBuiltinSaori(
+			fakeHandler,
+			"saori\\other.dll",
+			["GET"],
+			0,
+		);
+		expect(saoriMiss).toBeNull();
 	});
 });

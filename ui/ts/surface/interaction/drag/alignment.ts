@@ -789,7 +789,23 @@ export function updateOsuwariDragRatio(
  */
 const scopeAlignmentStates = new Map<number, AlignmentState>();
 const scopeTargetRects = new Map<number, SnapWindowRect>();
+const scopeDraggingFlags = new Set<number>();
 const ALIGNMENT_STATE_STORAGE_PREFIX = "nanai_alignment_state_";
+
+export function setScopeAlignmentDragging(
+	scopeId: number,
+	dragging: boolean,
+): void {
+	if (dragging) {
+		scopeDraggingFlags.add(scopeId);
+	} else {
+		scopeDraggingFlags.delete(scopeId);
+	}
+}
+
+export function isScopeAlignmentDragging(scopeId = 0): boolean {
+	return scopeDraggingFlags.has(scopeId);
+}
 
 export function setScopeAlignmentTargetRect(
 	scopeId: number,

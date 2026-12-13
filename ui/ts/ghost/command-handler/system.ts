@@ -4,6 +4,8 @@
  */
 
 export {
+	dispatchBuiltinSaori,
+	executeBuiltinOsuwariSaori,
 	handleExecuteResetBalloonPos,
 	handleExecuteResetWindowPos,
 	handleMoveCommand,

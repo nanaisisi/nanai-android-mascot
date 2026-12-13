@@ -47,7 +47,7 @@
 | `#347` | Consider support proposal Easing in SVG (RFC) | 長期 / 検討 | [svg-easing-rfc-study.md](../studies/svg-easing-rfc-study.md) |
 | `#350` | Add identify svg etc file type | v0.3.0（未実装） | SVG 等のファイル種別判定 |
 | `#351` | Add identify img lossless file | v0.3.0（未実装） | 可逆画像ファイルの種別判定 |
-| `#352` | Add alignment | 長期 / 検討 | Windows 先行（縦モニター対応含む）＋ 共通エンジン／Android プロバイダ整合を検討（[alignment-support-study.md](../studies/alignment-support-study.md)） |
+| `#352` | Add alignment | v0.3.0（実装済み・確認待ち） | `alignmenttodesktop` / `osuwari` / 軸ロック / Win32 DWM / Android `visualViewport` 追従を実装済み（[alignment-support-study.md](../studies/alignment-support-study.md)） |
 
 ### 1.3 Android・マルチプラットフォーム・性能（7 件）
 

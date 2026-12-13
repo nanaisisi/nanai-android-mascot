@@ -16,6 +16,7 @@ import {
 	applyAlignmentDragConstraint,
 	getScopeAlignmentState,
 	getScopeAlignmentTargetRect,
+	setScopeAlignmentDragging,
 } from "./alignment.js";
 import { DRAG_PADDING } from "./constants.js";
 import {
@@ -181,6 +182,7 @@ export function createNativeDragSession() {
 
 	const startNativeDrag = (isInteracting: () => unknown) => {
 		nativeDragStarted = true;
+		setScopeAlignmentDragging(0, true);
 		void loadMainSnapContext();
 		void getCurrentWindowPosition().then((position) => {
 			if (!isInteracting || isInteracting()) {
@@ -268,6 +270,7 @@ export function createNativeDragSession() {
 
 	const reset = () => {
 		nativeDragStarted = false;
+		setScopeAlignmentDragging(0, false);
 		nativeWindowOrigin = null;
 		snapCtx = null;
 		const popup =

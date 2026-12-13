@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+	applyShellDefaultAlignments,
+	executeBuiltinOsuwariSaori,
+} from "../../../../ui/ts/ghost/command-handler/system/desktop.js";
+import {
 	applyAlignmentDragConstraint,
 	calculateAlignmentPosition,
 	clearAllScopeAlignmentStates,
@@ -285,5 +289,49 @@ describe("alignment engine (alignmenttodesktop / osuwari)", () => {
 		// シェル側未設定時はゴースト側へフォールバック
 		expect(getAlignmentToDesktop(null, 0, ghostProps)).toBe("top");
 		expect(getAlignmentToDesktop(null, 1, ghostProps)).toBe("free");
+	});
+
+	it("executes builtin SAORI osuwari START/STOP and applies multi-scope shell defaults", async () => {
+		const fakeHandler = {
+			app: {
+				surfaceManager: {
+					shellManifest: {
+						descript: {
+							properties: {
+								"sakura.seriko.alignmenttodesktop": "bottom",
+								"char2.seriko.alignmenttodesktop": "top",
+							},
+						},
+					},
+					getAlignmentToDesktop: (sc: number) =>
+						sc === 0 ? "bottom" : sc === 2 ? "top" : undefined,
+				},
+			},
+			currentScope: 0,
+		} as unknown as Parameters<typeof executeBuiltinOsuwariSaori>[0];
+
+		await applyShellDefaultAlignments(fakeHandler.app);
+		expect(getScopeAlignmentState(0)?.mode).toBe("bottom");
+		expect(getScopeAlignmentState(2)?.mode).toBe("top");
+
+		const startRes = await executeBuiltinOsuwariSaori(
+			fakeHandler,
+			["START", "fix", "tl", "0", "0", "100", "xmove"],
+			0,
+		);
+		expect(startRes).toEqual({ status: 200, result: "1" });
+		expect(getScopeAlignmentState(0)?.mode).toBe("osuwari");
+		expect(getScopeAlignmentState(0)?.osuwari?.xmove).toBe(true);
+
+		const stopRes = await executeBuiltinOsuwariSaori(fakeHandler, ["STOP"], 0);
+		expect(stopRes).toEqual({ status: 200, result: "1" });
+		expect(getScopeAlignmentState(0)?.mode).toBe("bottom");
+
+		const badRes = await executeBuiltinOsuwariSaori(
+			fakeHandler,
+			["UNKNOWN"],
+			0,
+		);
+		expect(badRes).toEqual({ status: 400, result: "0" });
 	});
 });

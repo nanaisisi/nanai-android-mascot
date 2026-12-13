@@ -27,6 +27,7 @@ import {
 	getScopeAlignmentState,
 	getScopeAlignmentTargetRect,
 	parseAlignmentSpec,
+	parseOsuwariSaoriArgs,
 	setScopeAlignmentState,
 	updateOsuwariDragRatio,
 } from "../../../surface/interaction/drag/alignment.js";
@@ -272,6 +273,24 @@ export function resetAllAlignmentsOnShellChange(): void {
 	clearAllScopeAlignmentStates();
 }
 
+function collectAlignmentScopeIds(
+	shellProps?: Record<string, string> | null,
+	ghostProps?: Record<string, string> | null,
+): number[] {
+	const ids = new Set<number>([0, 1]);
+	for (const props of [shellProps, ghostProps]) {
+		if (!props) continue;
+		for (const key of Object.keys(props)) {
+			const m = /^char(\d+)\.seriko\.alignmenttodesktop$/i.exec(key);
+			if (m) {
+				const id = Number.parseInt(m[1], 10);
+				if (Number.isFinite(id) && id >= 0) ids.add(id);
+			}
+		}
+	}
+	return Array.from(ids).sort((a, b) => a - b);
+}
+
 export async function applyShellDefaultAlignments(
 	app:
 		| {
@@ -284,6 +303,9 @@ export async function applyShellDefaultAlignments(
 	resetAllAlignmentsOnShellChange();
 	const sm = app?.surfaceManager as
 		| {
+				shellManifest?: {
+					descript?: { properties?: Record<string, string> };
+				} | null;
 				getAlignmentToDesktop?: (scopeId: number) => string | undefined;
 		  }
 		| undefined;
@@ -292,12 +314,61 @@ export async function applyShellDefaultAlignments(
 		app,
 		currentScope: 0,
 	} as unknown as import("../../sakura-command-handler.js").SakuraCommandHandler;
-	for (const scopeId of [0, 1]) {
+	const scopeIds = collectAlignmentScopeIds(
+		sm.shellManifest?.descript?.properties,
+	);
+	for (const scopeId of scopeIds) {
 		const spec = sm.getAlignmentToDesktop(scopeId);
 		if (spec) {
 			await applyAlignmentSpecForScope(pseudoHandler, spec, scopeId);
 		}
 	}
+}
+
+/**
+ * 内蔵 SAORI `osuwari` (Osuwari.dll 互換) 実行ブリッジ
+ */
+export async function executeBuiltinOsuwariSaori(
+	handler: import("../../sakura-command-handler.js").SakuraCommandHandler,
+	args: string[],
+	scopeId: number = typeof handler?.currentScope === "number"
+		? handler.currentScope
+		: 0,
+): Promise<{ status: number; result: string }> {
+	const prevState = getScopeAlignmentState(scopeId);
+	const parsed = parseOsuwariSaoriArgs(
+		args,
+		prevState?.mode === "osuwari" ? prevState.osuwari : null,
+	);
+	if (parsed.type === "invalid") {
+		return { status: 400, result: "0" };
+	}
+	if (parsed.type === "default") {
+		await applyAlignmentSpecForScope(handler, "default", scopeId);
+		return { status: 200, result: "1" };
+	}
+	const state = parsed.state;
+	setScopeAlignmentState(scopeId, state);
+	if (handler?.app) {
+		handler.app.alignmentToDesktop = state.mode;
+	}
+	if (!isTauriAvailable() || isAndroidMobile() || isOverlayIpcAvailable()) {
+		ensureAndroidViewportSync();
+		applyDomAlignmentPosition(
+			state,
+			scopeId,
+			resolveSurfacePointsFromHandler(handler, scopeId),
+		);
+		return { status: 200, result: "1" };
+	}
+	startOsuwariLoop(scopeId, state.osuwari?.interval ?? 100, {
+		resolveSurfacePoints: (sc) => resolveSurfacePointsFromHandler(handler, sc),
+		isAlwaysOnTop: () =>
+			Boolean(
+				(handler?.app as { alwaysOnTop?: boolean } | undefined)?.alwaysOnTop,
+			),
+	});
+	return { status: 200, result: "1" };
 }
 
 export async function applyAlignmentSpecForScope(
@@ -337,6 +408,10 @@ export async function applyAlignmentSpecForScope(
 		startOsuwariLoop(scopeId, state.osuwari?.interval ?? 100, {
 			resolveSurfacePoints: (sc) =>
 				resolveSurfacePointsFromHandler(handler, sc),
+			isAlwaysOnTop: () =>
+				Boolean(
+					(handler?.app as { alwaysOnTop?: boolean } | undefined)?.alwaysOnTop,
+				),
 		});
 		return;
 	}
@@ -581,6 +656,7 @@ export async function handleExecuteResetWindowPos(
 	_args: string[],
 ) {
 	console.log("📍 Execute resetwindowpos triggered");
+	resetAllAlignmentsOnShellChange();
 	await handler.app.dispatchAction?.("reset-shell-position");
 	if (handler.app.ghostController?.sendShioriEvent) {
 		await handler.app.ghostController.sendShioriEvent("OnResetWindowPos", [

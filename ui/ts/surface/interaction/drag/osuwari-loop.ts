@@ -272,11 +272,14 @@ async function runOsuwariTick(
 			void invoke("sync_character_balloon", { scopeId }).catch(() => {});
 		}
 		if (targetRect?.hwnd && shouldApplyZorderForScope(scopeId)) {
+			const alwaysOnTop =
+				ctx.isAlwaysOnTop?.() ??
+				(await targetWin.isAlwaysOnTop().catch(() => false));
 			await invoke("apply_osuwari_window_zorder", {
 				windowLabel: targetWin.label,
 				targetHwnd: targetRect.hwnd,
 				zorder: opts.zorder,
-				alwaysOnTop: ctx.isAlwaysOnTop?.() ?? false,
+				alwaysOnTop,
 			}).catch(() => {});
 		}
 	} finally {

@@ -37,6 +37,8 @@ pub(crate) async fn load_ghost(
         let manifest =
             crate::ghost::scan::directory::manifest::parse_ghost_manifest(&ghost_dir, &ghost_name);
         *state.num_characters.lock() = manifest.num_characters();
+        #[cfg(desktop)]
+        crate::commands::window::taskbar_preview::invalidate_taskbar_preview(&app_handle);
 
         let ghost_master_dir = ghost_dir.join("ghost").join("master");
         let (engine, is_native_dynamic) = resolve_and_load_shiori_engine(&ghost_master_dir)?;

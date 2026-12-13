@@ -53,47 +53,76 @@ pub(crate) fn compute_combined_preview_bounds(rects: &[ScopePreviewRect]) -> Opt
     })
 }
 
-/// キャラクター間の過剰な空白を詰めて（最大 `max_gap` px）、サムネイル内でキャラが大きく見えるように再配置する。
-/// 未配置（非表示かつ `x == 0 && y == 0`）のスコープは左隣へ並べて余白膨張を防ぐ。
+/// キャラクター間の過剰な空白を詰めて（最大 `max_gap` px、最小 `4` px）、サムネイル内でキャラが大きく見えるように再配置する。
+/// 未配置（`!visible && x == 0 && y == 0`）のスコープは基準スコープ（`scope_id - 1` 等）の左隣へ仮置きしたうえで重複なく整列する。
 pub(crate) fn compact_rects_for_thumbnail(
     rects: &[ScopePreviewRect],
     max_gap: i32,
 ) -> Vec<ScopePreviewRect> {
-    if rects.is_empty() {
+    let valid: Vec<ScopePreviewRect> = rects
+        .iter()
+        .copied()
+        .filter(|r| r.width > 0 && r.height > 0)
+        .collect();
+    if valid.is_empty() {
         return Vec::new();
     }
 
-    let mut placed: Vec<ScopePreviewRect> = Vec::with_capacity(rects.len());
-    let mut fallback_anchor = rects
+    let mut placed: Vec<ScopePreviewRect> = valid
         .iter()
-        .find(|r| r.visible || r.x != 0 || r.y != 0)
         .copied()
-        .unwrap_or(rects[0]);
+        .filter(|r| r.visible || r.x != 0 || r.y != 0)
+        .collect();
+    let unplaced: Vec<ScopePreviewRect> = valid
+        .iter()
+        .copied()
+        .filter(|r| !r.visible && r.x == 0 && r.y == 0)
+        .collect();
 
-    for &r in rects {
-        if r.width <= 0 || r.height <= 0 {
-            continue;
-        }
-        if !r.visible && r.x == 0 && r.y == 0 {
-            let mut adjusted = r;
-            adjusted.width = r.width.min(64);
-            adjusted.x = fallback_anchor.x - adjusted.width - max_gap;
-            adjusted.y = fallback_anchor.y;
-            fallback_anchor = adjusted;
-            placed.push(adjusted);
-        } else if !r.visible {
-            let mut adjusted = r;
-            adjusted.width = r.width.min(64);
-            placed.push(adjusted);
-        } else {
+    if placed.is_empty() {
+        let mut cursor_x = 0_i32;
+        for mut r in unplaced {
+            r.width = r.width.clamp(100, 200);
+            r.height = r.height.max(120);
+            r.x = cursor_x;
+            r.y = 0;
+            cursor_x += r.width + max_gap;
             placed.push(r);
         }
+        return placed;
+    }
+
+    let ref_w = placed
+        .iter()
+        .map(|r| r.width)
+        .max()
+        .unwrap_or(140)
+        .clamp(100, 200);
+    let ref_h = placed
+        .iter()
+        .map(|r| r.height)
+        .max()
+        .unwrap_or(240)
+        .max(120);
+
+    for mut r in unplaced {
+        let anchor = placed
+            .iter()
+            .find(|p| p.scope_id == r.scope_id - 1)
+            .or_else(|| placed.iter().min_by_key(|p| p.x))
+            .copied()
+            .unwrap_or(placed[0]);
+        r.width = ref_w;
+        r.height = ref_h;
+        r.x = anchor.x - r.width - max_gap;
+        r.y = anchor.y;
+        placed.push(r);
     }
 
     placed.sort_by_key(|r| (r.x, r.scope_id));
 
-    let mut cursor_x = placed.first().map(|r| r.x).unwrap_or(0);
     let base_y = placed.iter().map(|r| r.y).min().unwrap_or(0);
+    let mut cursor_x = placed[0].x;
     for (idx, r) in placed.iter_mut().enumerate() {
         if idx == 0 {
             cursor_x = r.x + r.width;
@@ -101,6 +130,8 @@ pub(crate) fn compact_rects_for_thumbnail(
             let gap = r.x - cursor_x;
             if gap > max_gap {
                 r.x = cursor_x + max_gap;
+            } else if gap < 4 {
+                r.x = cursor_x + 4;
             }
             cursor_x = cursor_x.max(r.x + r.width);
         }
@@ -335,9 +366,14 @@ mod win32 {
     use super::CachedPreviewImage;
 
     static PREVIEW_IMAGE_CACHE: OnceLock<Mutex<HashMap<i32, CachedPreviewImage>>> = OnceLock::new();
+    static LAST_KNOWN_RECTS: OnceLock<Mutex<HashMap<i32, ScopePreviewRect>>> = OnceLock::new();
 
     fn preview_image_cache() -> &'static Mutex<HashMap<i32, CachedPreviewImage>> {
         PREVIEW_IMAGE_CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+    }
+
+    fn last_known_rects() -> &'static Mutex<HashMap<i32, ScopePreviewRect>> {
+        LAST_KNOWN_RECTS.get_or_init(|| Mutex::new(HashMap::new()))
     }
 
     pub fn update_preview_image_cache(scope_id: i32, src: &str) {
@@ -353,6 +389,9 @@ mod win32 {
 
     pub fn clear_extra_preview_images() {
         preview_image_cache()
+            .lock()
+            .retain(|&scope_id, _| scope_id < 2);
+        last_known_rects()
             .lock()
             .retain(|&scope_id, _| scope_id < 2);
     }
@@ -377,14 +416,34 @@ mod win32 {
                         scope_id,
                         x: 0,
                         y: 0,
-                        width: 64,
-                        height: 120,
+                        width: 100,
+                        height: 240,
                         visible: false,
                     },
                     None,
                 ));
                 continue;
             };
+            let is_minimized = win.is_minimized().unwrap_or(false);
+            if is_minimized {
+                if let Some(mut known) = last_known_rects().lock().get(&scope_id).copied() {
+                    known.visible = preview_image_cache().lock().contains_key(&scope_id);
+                    list.push((known, None));
+                    continue;
+                }
+                list.push((
+                    ScopePreviewRect {
+                        scope_id,
+                        x: 0,
+                        y: 0,
+                        width: 100,
+                        height: 240,
+                        visible: false,
+                    },
+                    None,
+                ));
+                continue;
+            }
             let Ok(pos) = win.outer_position() else {
                 continue;
             };
@@ -393,17 +452,35 @@ mod win32 {
             };
             let visible = win.is_visible().unwrap_or(false);
             let hwnd = win.hwnd().ok().map(|h| h.0 as HWND);
-            list.push((
-                ScopePreviewRect {
+            let rect = if visible {
+                let r = ScopePreviewRect {
                     scope_id,
                     x: pos.x,
                     y: pos.y,
                     width: size.width as i32,
                     height: size.height as i32,
-                    visible,
-                },
-                hwnd,
-            ));
+                    visible: true,
+                };
+                if pos.x > -30_000 && pos.y > -30_000 && r.width > 0 && r.height > 0 {
+                    last_known_rects().lock().insert(scope_id, r);
+                }
+                r
+            } else if let Some(mut known) = last_known_rects().lock().get(&scope_id).copied() {
+                // 一度表示された後に非表示になったスコープは、最後の正常座標とサイズを維持する
+                known.visible = false;
+                known
+            } else {
+                // まだ一度も表示されていないプリロード済みウィンドウは OS 仮座標を破棄して未配置扱いにする
+                ScopePreviewRect {
+                    scope_id,
+                    x: 0,
+                    y: 0,
+                    width: size.width as i32,
+                    height: size.height as i32,
+                    visible: false,
+                }
+            };
+            list.push((rect, hwnd));
         }
         list
     }
@@ -630,13 +707,14 @@ mod win32 {
         let mut captured: HashMap<i32, CapturedScope> = HashMap::new();
         let mut raw_rects: Vec<ScopePreviewRect> = Vec::with_capacity(items.len());
         for (rect, maybe_hwnd) in items {
-            if rect.visible
-                && let Some(cap) =
-                    unsafe { capture_scope_from_cache(screen_dc, rect) }.or_else(|| {
-                        maybe_hwnd
-                            .and_then(|h| unsafe { capture_scope_cropped(screen_dc, rect, h) })
-                    })
-            {
+            let cap_opt = unsafe { capture_scope_from_cache(screen_dc, rect) }.or_else(|| {
+                if rect.visible {
+                    maybe_hwnd.and_then(|h| unsafe { capture_scope_cropped(screen_dc, rect, h) })
+                } else {
+                    None
+                }
+            });
+            if let Some(cap) = cap_opt {
                 raw_rects.push(cap.rect);
                 captured.insert(rect.scope_id, cap);
             } else {
@@ -726,9 +804,6 @@ mod win32 {
         dst_pixels.fill(0);
 
         for rect in &compacted {
-            if !rect.visible {
-                continue;
-            }
             if let Some(cap) = captured.get(&rect.scope_id) {
                 let dx = offset_x + ((rect.x - bounds.x) as f64 * scale).round() as i32;
                 let dw = ((rect.width as f64) * scale).round().max(1.0) as i32;
@@ -813,6 +888,9 @@ mod win32 {
                 let left_end = offset_x
                     + ((pair[0].x + pair[0].width - bounds.x) as f64 * scale).round() as i32;
                 let right_start = offset_x + ((pair[1].x - bounds.x) as f64 * scale).round() as i32;
+                if right_start <= left_end + 1 {
+                    continue;
+                }
                 let sep_x = (left_end + right_start) / 2;
                 if sep_x > 0 && sep_x < canvas_w {
                     for py in pad_y..(canvas_h - pad_y) {
@@ -1137,7 +1215,49 @@ mod tests {
         let compacted = compact_rects_for_thumbnail(&rects, 16);
         let bounds = compute_combined_preview_bounds(&compacted).unwrap();
         // (0,0) まで広がらず、左隣のスペース＋最大16pxギャップに収まる
-        assert_eq!(bounds.x, 900);
-        assert!(bounds.width <= 200 + 16 + 180 + 16 + 200);
+        assert_eq!(bounds.x, 900 - 200 - 16);
+        assert_eq!(bounds.width, 200 + 16 + 180 + 16 + 200);
+    }
+
+    #[test]
+    fn test_compact_rects_does_not_overlap_when_visible_scopes_are_close() {
+        let rects = [
+            ScopePreviewRect {
+                scope_id: 0,
+                x: 1500,
+                y: 600,
+                width: 160,
+                height: 360,
+                visible: true,
+            },
+            ScopePreviewRect {
+                scope_id: 1,
+                x: 1320,
+                y: 620,
+                width: 150,
+                height: 320,
+                visible: true,
+            },
+            // 未配置 (0,0) の非表示 3 人目
+            ScopePreviewRect {
+                scope_id: 2,
+                x: 0,
+                y: 0,
+                width: 200,
+                height: 360,
+                visible: false,
+            },
+        ];
+
+        let compacted = compact_rects_for_thumbnail(&rects, 16);
+        assert_eq!(compacted.len(), 3);
+        // 左から scope 2, scope 1, scope 0 の順に重複なく並び、y 座標も崩れない
+        assert_eq!(compacted[0].scope_id, 2);
+        assert_eq!(compacted[1].scope_id, 1);
+        assert_eq!(compacted[2].scope_id, 0);
+        assert!(compacted[0].x + compacted[0].width + 16 <= compacted[1].x);
+        assert_eq!(compacted[0].y, 620);
+        let bounds = compute_combined_preview_bounds(&compacted).unwrap();
+        assert_eq!(bounds.height, 360);
     }
 }

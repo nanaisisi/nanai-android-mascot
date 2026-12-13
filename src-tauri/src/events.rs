@@ -191,6 +191,10 @@ pub fn handle_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
 
     if let tauri::WindowEvent::Destroyed = event {
         crate::commands::window::click_through::remove_window_hit_mask(window.label());
+    } else if let tauri::WindowEvent::Resized(_) = event
+        && window.label().starts_with("subchar_window_")
+    {
+        crate::commands::window::taskbar_preview::invalidate_taskbar_preview(window.app_handle());
     }
 
     if let tauri::WindowEvent::Focused(false) = event {

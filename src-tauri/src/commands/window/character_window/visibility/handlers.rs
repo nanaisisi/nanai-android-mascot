@@ -10,8 +10,15 @@ pub(crate) async fn show_character_window(
 ) -> Result<(), String> {
     #[cfg(desktop)]
     {
+        use tauri::Manager;
         let app_handle = _app_handle;
         let scope_id = params.scope_id();
+        if let Some(state) = app_handle.try_state::<crate::common::state::AppState>() {
+            let mut num_chars = state.num_characters.lock();
+            if scope_id + 1 > *num_chars {
+                *num_chars = scope_id + 1;
+            }
+        }
         let x = params.x();
         let y = params.y();
         let width = params.width();
@@ -21,7 +28,6 @@ pub(crate) async fn show_character_window(
             "🪟 [Rust Window] show_character_window 呼び出し: scope={}, width={:?}, height={:?}",
             scope_id, width, height
         );
-        use tauri::Manager;
         let win_width = width.unwrap_or(200.0).max(32.0);
         let win_height = height.unwrap_or(360.0).max(32.0);
         let label = format!("subchar_window_{}", scope_id);

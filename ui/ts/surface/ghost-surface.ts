@@ -229,11 +229,6 @@ export const ghostSurfaceMethods = {
 						src: "",
 						collisions: [],
 					}).catch(() => {});
-					void invoke("set_taskbar_preview_image", {
-						scopeId,
-						scope_id: scopeId,
-						src: "",
-					}).catch(() => {});
 					if (scopeId >= 1) {
 						await invoke("hide_subchar_window", {
 							scopeId,

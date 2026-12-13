@@ -19,3 +19,4 @@
 | [copy-to-originality-study.md](./copy-to-originality-study.md)                                           | SSP 丸パクリ感のある項目名を無理なく少し変えて独自性を出す検討           |
 | [3d-shell-support-plan.md](./3d-shell-support-plan.md)                                                   | 既存ベースウェア・デスクトップマスコットを参考にした 3D シェル（VRM 等）対応計画 |
 | [external-mascot-compat-plan.md](./external-mascot-compat-plan.md)                                       | 既存デスクトップマスコット等への互換システム提供計画（外部リポジトリ前提）     |
+| [svg-easing-rfc-study.md](./svg-easing-rfc-study.md)                                                     | SVG Easing RFC 対応方針・WebView 互換性の検討（`#347`）                       |

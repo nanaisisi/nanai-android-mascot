@@ -180,8 +180,8 @@
 | `ukadoc-ssp/dev/faq` |         0 |           0 |        10 |         0 |   10 |   0.0% |
 | `ukadoc-ssp/dev/index` |        11 |           0 |         0 |         0 |   11 | 100.0% |
 | `ukadoc-ssp/dev/links` |         0 |           0 |        11 |         0 |   11 |   0.0% |
-| `ukadoc-ssp/dev/palette` |        21 |           0 |         0 |         0 |   21 | 100.0% |
-| `ukadoc-ssp/dev/scriptlog` |         0 |           0 |         9 |         0 |    9 |   0.0% |
+| `ukadoc-ssp/dev/palette` |        22 |           0 |         0 |         0 |   22 | 100.0% |
+| `ukadoc-ssp/dev/scriptlog` |         0 |           0 |        12 |         0 |   12 |   0.0% |
 | `ukadoc-ssp/functions` |         5 |           5 |         0 |         0 |   10 |  50.0% |
 | `ukadoc-ssp/functions/archiveviewer` |         0 |           0 |        14 |         0 |   14 |   0.0% |
 | `ukadoc-ssp/functions/calendar` |         3 |           0 |         0 |         0 |    3 | 100.0% |
@@ -209,4 +209,4 @@
 | `ukadoc-ssp/howto/rclick` |         0 |           0 |        22 |         0 |   22 |   0.0% |
 | `ukadoc-ssp/howto/use` |         0 |          12 |         0 |         0 |   12 |   0.0% |
 | `ukadoc-ssp/howto/verup` |         0 |           0 |         7 |         0 |    7 |   0.0% |
-| **合計** |      1124 |         880 |       548 |         1 | 2553 |  44.0% |
+| **合計** |      1125 |         880 |       551 |         1 | 2557 |  44.0% |

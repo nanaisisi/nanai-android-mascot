@@ -18,6 +18,7 @@ Android オーバーレイで、メイン (scope 0) とサブキャラを 1 つ�
 ## 関連仕様
 
 - [android-window-architecture.md](../proposals/sensitive/android-window-architecture.md) - Android ウインドウアーキテクチャおよびオーバーレイ提供計画（個別／統合モードの位置づけ、ネイティブオーバーレイ構成、ワークエリア基準、メニュー維持方針）
+- [インアプリ・オーバーレイ連続性仕様.md](./platform/android-overlay-and-service-spec/インアプリ・オーバーレイ連続性仕様.md) - インアプリ表示⇔オーバーレイ表示の連続性仕様（`#319`）
 
 ## インアプリ表示⇔オーバーレイ表示の連続性（#319）
 

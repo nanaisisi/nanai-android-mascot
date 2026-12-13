@@ -12,10 +12,10 @@
 | ukadoc-spec/spec                     |        34 |          40 |        48 |         0 |  122 |
 | ukadoc-ssp/about                     |         3 |           0 |         2 |         0 |    5 |
 | ukadoc-ssp/config                    |        63 |          13 |        16 |         0 |   92 |
-| ukadoc-ssp/dev                       |        34 |           0 |        33 |         0 |   67 |
+| ukadoc-ssp/dev                       |        35 |           0 |        36 |         0 |   71 |
 | ukadoc-ssp/functions                 |        11 |           5 |       139 |         0 |  155 |
 | ukadoc-ssp/howto                     |        12 |          28 |        31 |         0 |   71 |
-| **合計** |      1124 |         880 |       548 |         1 | 2553 |
+| **合計** |      1125 |         880 |       551 |         1 | 2557 |
 
 ## 注意
 

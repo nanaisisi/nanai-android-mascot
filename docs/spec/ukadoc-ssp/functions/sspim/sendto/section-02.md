@@ -1,4 +1,4 @@
-# 送信
+# 送信する
 
 - **規格**: [sspim/sendto.md](../../../../../../docs/ukadoc-ssp/functions/sspim/sendto.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/sspim/sendto/))
 - **対応状況**: ❌ 未実装

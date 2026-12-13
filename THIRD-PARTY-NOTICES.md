@@ -504,7 +504,6 @@ The following notices and license texts are provided for the included dependenci
 | smallvec | 1.16.6 | rust | MIT License | https://github.com/smallvec/smallvec |
 | smappservice-rs | 0.1.3 | rust | MIT License | https://github.com/gethopp/smappservice-rs |
 | socket2 | 0.6.5 | rust | MIT License | https://github.com/rust-lang/socket2 |
-| softbuffer | 0.4.8 | rust | MIT License | https://github.com/rust-windowing/softbuffer |
 | soup3 | 0.9.0 | rust | MIT License | https://gitlab.gnome.org/World/Rust/soup3-rs |
 | soup3-sys | 0.9.0 | rust | MIT License | https://gitlab.gnome.org/World/Rust/soup3-rs |
 | specta | 2.0.0-rc.29 | rust | MIT License | https://github.com/specta-rs/specta |
@@ -532,11 +531,11 @@ The following notices and license texts are provided for the included dependenci
 | tar | 0.4.46 | rust | MIT License | https://github.com/composefs/tar-rs |
 | target-features | 0.1.6 | rust | MIT License | https://github.com/calebzulawski/target-features |
 | target-lexicon | 0.13.5 | rust | Apache License 2.0 | https://github.com/bytecodealliance/target-lexicon |
-| tauri | 2.13.0 | rust | MIT License | https://github.com/tauri-apps/tauri |
-| tauri-build | 2.8.0 | rust | MIT License | https://github.com/tauri-apps/tauri |
-| tauri-codegen | 2.8.0 | rust | MIT License | https://github.com/tauri-apps/tauri |
-| tauri-macros | 2.8.0 | rust | MIT License | https://github.com/tauri-apps/tauri |
-| tauri-plugin | 2.8.0 | rust | MIT License | https://github.com/tauri-apps/tauri |
+| tauri | 2.13.1 | rust | MIT License | https://github.com/tauri-apps/tauri |
+| tauri-build | 2.8.1 | rust | MIT License | https://github.com/tauri-apps/tauri |
+| tauri-codegen | 2.8.1 | rust | MIT License | https://github.com/tauri-apps/tauri |
+| tauri-macros | 2.8.1 | rust | MIT License | https://github.com/tauri-apps/tauri |
+| tauri-plugin | 2.8.1 | rust | MIT License | https://github.com/tauri-apps/tauri |
 | tauri-plugin-android-overlay | 0.1.0 | rust | MIT License | https://crates.io/crates/tauri-plugin-android-overlay |
 | tauri-plugin-autostart | 2.7.0 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
 | tauri-plugin-cli | 2.5.0 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
@@ -554,12 +553,12 @@ The following notices and license texts are provided for the included dependenci
 | tauri-plugin-store | 2.5.1 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
 | tauri-plugin-updater | 2.14.1 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
 | tauri-plugin-websocket | 2.5.1 | rust | MIT License | https://github.com/tauri-apps/plugins-workspace |
-| tauri-runtime | 2.13.0 | rust | MIT License | https://github.com/tauri-apps/tauri |
-| tauri-runtime-wry | 2.13.0 | rust | MIT License | https://github.com/tauri-apps/tauri |
+| tauri-runtime | 2.13.1 | rust | MIT License | https://github.com/tauri-apps/tauri |
+| tauri-runtime-wry | 2.14.0 | rust | MIT License | https://github.com/tauri-apps/tauri |
 | tauri-specta | 2.0.0-rc.30 | rust | MIT License | https://github.com/specta-rs/tauri-specta |
 | tauri-specta-macros | 2.0.0-rc.30 | rust | MIT License | https://github.com/specta-rs/tauri-specta |
 | tauri-specta-pin | 0.1.1 | rust | MIT License | https://github.com/specta-rs/tauri-specta |
-| tauri-utils | 2.11.0 | rust | MIT License | https://github.com/tauri-apps/tauri |
+| tauri-utils | 2.11.1 | rust | MIT License | https://github.com/tauri-apps/tauri |
 | tauri-winres | 0.3.7 | rust | MIT License | https://github.com/tauri-apps/winres |
 | tauri-winrt-notification | 0.8.1 | rust | MIT License | https://github.com/tauri-apps/winrt-notification |
 | tempfile | 3.27.0 | rust | MIT License | https://github.com/Stebalien/tempfile |
@@ -623,7 +622,7 @@ The following notices and license texts are provided for the included dependenci
 | vswhom | 0.1.0 | rust | MIT License | https://github.com/nabijaczleweli/vswhom.rs |
 | vswhom-sys | 0.1.3 | rust | MIT License | https://github.com/nabijaczleweli/vswhom-sys.rs |
 | walkdir | 2.5.1 | rust | MIT License | https://github.com/BurntSushi/walkdir |
-| walkdir | 3.1.0 | rust | MIT License | https://github.com/BurntSushi/walkdir |
+| walkdir | 3.1.1 | rust | MIT License | https://github.com/BurntSushi/walkdir |
 | want | 0.3.2 | rust | MIT License | https://github.com/seanmonstar/want |
 | wasi | 0.11.1+wasi-snapshot-preview1 | rust | MIT License | https://github.com/bytecodealliance/wasi |
 | wasip2 | 1.0.4+wasi-0.2.12 | rust | MIT License | https://github.com/bytecodealliance/wasi-rs |
@@ -7379,31 +7378,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [181] softbuffer 0.4.8
-
-```text
-Copyright 2022 Kirill Chibisov
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights to
-use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
-of the Software, and to permit persons to whom the Software is furnished to do
-so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
-THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-### [182] zerocopy 0.8.66, zerocopy-derive 0.8.66
+### [181] zerocopy 0.8.66, zerocopy-derive 0.8.66
 
 ```text
 Copyright 2023 The Fuchsia Authors
@@ -7433,7 +7408,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [183] multiversion_no_op 1.0.0, utf_types 1.0.0, utf8_iter 1.1.0
+### [182] multiversion_no_op 1.0.0, utf_types 1.0.0, utf8_iter 1.1.0
 
 ```text
 Copyright Mozilla Foundation
@@ -7463,7 +7438,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [184] 
+### [183] 
 
 ```text
 Copyright © 2008-2013 Kristian Høgsberg
@@ -7501,7 +7476,7 @@ The above is the version of the MIT "Expat" License used by X.org:
     http://cgit.freedesktop.org/xorg/xserver/tree/COPYING
 ```
 
-### [185] fax 0.2.7
+### [184] fax 0.2.7
 
 ```text
 Copyright © 2021 The pdf-rs contributers.
@@ -7513,7 +7488,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [186] field-offset 0.3.6
+### [185] field-offset 0.3.6
 
 ```text
 MIT License
@@ -7539,7 +7514,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [187] @tauri-apps/api 2.13.0, tauri 2.13.0, tauri-build 2.8.0, tauri-codegen 2.8.0, tauri-macros 2.8.0, tauri-runtime 2.13.0, tauri-runtime-wry 2.13.0, tauri-utils 2.11.0
+### [186] @tauri-apps/api 2.13.0, tauri 2.13.1, tauri-build 2.8.1, tauri-codegen 2.8.1, tauri-macros 2.8.1, tauri-runtime 2.13.1, tauri-runtime-wry 2.14.0, tauri-utils 2.11.1
 
 ```text
 MIT License
@@ -7565,7 +7540,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [188] tree_magic_mini 3.2.2
+### [187] tree_magic_mini 3.2.2
 
 ```text
 MIT License
@@ -7591,7 +7566,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [189] fs_extra 1.3.0
+### [188] fs_extra 1.3.0
 
 ```text
 MIT License
@@ -7617,7 +7592,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [190] precomputed-hash 0.1.1
+### [189] precomputed-hash 0.1.1
 
 ```text
 MIT License
@@ -7643,7 +7618,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [191] notify-rust 4.19.0
+### [190] notify-rust 4.19.0
 
 ```text
 MIT License
@@ -7669,7 +7644,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [192] json-patch 5.0.0
+### [191] json-patch 5.0.0
 
 ```text
 MIT License
@@ -7695,7 +7670,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [193] cfb 0.14.0
+### [192] cfb 0.14.0
 
 ```text
 MIT License
@@ -7721,7 +7696,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [194] darling 0.24.1, darling_core 0.24.1, darling_macro 0.24.1
+### [193] darling 0.24.1, darling_core 0.24.1, darling_macro 0.24.1
 
 ```text
 MIT License
@@ -7747,7 +7722,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [195] libappindicator 0.10.0
+### [194] libappindicator 0.10.0
 
 ```text
 MIT License
@@ -7774,7 +7749,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [196] built 0.8.1
+### [195] built 0.8.1
 
 ```text
 MIT License
@@ -7800,7 +7775,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [197] arg_enum_proc_macro 0.3.4, interpolate_name 0.2.4
+### [196] arg_enum_proc_macro 0.3.4, interpolate_name 0.2.4
 
 ```text
 MIT License
@@ -7826,7 +7801,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [198] ico 0.6.0
+### [197] ico 0.6.0
 
 ```text
 MIT License
@@ -7852,7 +7827,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [199] tiff 0.11.3
+### [198] tiff 0.11.3
 
 ```text
 MIT License
@@ -7878,7 +7853,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [200] crc32fast 1.5.6
+### [199] crc32fast 1.5.6
 
 ```text
 MIT License
@@ -7904,7 +7879,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [201] ordered-multimap 0.7.3
+### [200] ordered-multimap 0.7.3
 
 ```text
 MIT License
@@ -7930,7 +7905,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [202] infer 0.22.0
+### [201] infer 0.22.0
 
 ```text
 MIT License
@@ -7956,7 +7931,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [203] bytemuck 1.25.2
+### [202] bytemuck 1.25.2
 
 ```text
 MIT License
@@ -7970,7 +7945,7 @@ The above copyright notice and this permission notice (including the next paragr
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [204] schemars 0.8.22
+### [203] schemars 0.8.22
 
 ```text
 MIT License
@@ -7996,7 +7971,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [205] rgb 0.8.53
+### [204] rgb 0.8.53
 
 ```text
 MIT License
@@ -8022,7 +7997,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [206] noop_proc_macro 0.3.0
+### [205] noop_proc_macro 0.3.0
 
 ```text
 MIT License
@@ -8048,7 +8023,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [207] arbitrary 1.5.0, triomphe 0.1.17
+### [206] arbitrary 1.5.0, triomphe 0.1.17
 
 ```text
 MIT License
@@ -8080,7 +8055,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [208] av-scenechange 0.14.1
+### [207] av-scenechange 0.14.1
 
 ```text
 MIT License
@@ -8106,7 +8081,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [209] raw-window-handle 0.6.2
+### [208] raw-window-handle 0.6.2
 
 ```text
 MIT License
@@ -8132,7 +8107,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [210] tokio-macros 2.7.2
+### [209] tokio-macros 2.7.2
 
 ```text
 MIT License
@@ -8159,7 +8134,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [211] rfd 0.18.0
+### [210] rfd 0.18.0
 
 ```text
 MIT License
@@ -8185,7 +8160,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [212] 
+### [211] 
 
 ```text
 MIT License
@@ -8199,7 +8174,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [213] embed_plist 1.2.2
+### [212] embed_plist 1.2.2
 
 ```text
 MIT License
@@ -8225,7 +8200,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [214] normpath 1.5.2
+### [213] normpath 1.5.2
 
 ```text
 MIT License
@@ -8251,7 +8226,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [215] window-vibrancy 0.8.1
+### [214] window-vibrancy 0.8.1
 
 ```text
 MIT License
@@ -8277,7 +8252,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [216] wry 0.58.2
+### [215] wry 0.58.2
 
 ```text
 MIT License
@@ -8303,7 +8278,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [217] sys-locale 0.3.2
+### [216] sys-locale 0.3.2
 
 ```text
 MIT License
@@ -8329,7 +8304,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [218] serialize-to-javascript 0.1.2, serialize-to-javascript-impl 0.1.2
+### [217] serialize-to-javascript 0.1.2, serialize-to-javascript-impl 0.1.2
 
 ```text
 MIT License
@@ -8355,7 +8330,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [219] static_vcruntime 3.0.0
+### [218] static_vcruntime 3.0.0
 
 ```text
 MIT License
@@ -8369,7 +8344,7 @@ The above copyright notice and this permission notice (including the next paragr
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [220] maybe-rayon 0.1.1
+### [219] maybe-rayon 0.1.1
 
 ```text
 MIT License
@@ -8395,7 +8370,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [221] rust-i18n 4.2.4
+### [220] rust-i18n 4.2.4
 
 ```text
 MIT License
@@ -8421,7 +8396,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [222] urlpattern 0.6.0
+### [221] urlpattern 0.6.0
 
 ```text
 MIT License
@@ -8447,7 +8422,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [223] tao-macros 0.1.4
+### [222] tao-macros 0.1.4
 
 ```text
 MIT License
@@ -8473,7 +8448,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [224] rustls-platform-verifier 0.7.1
+### [223] rustls-platform-verifier 0.7.1
 
 ```text
 MIT License
@@ -8499,7 +8474,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [225] 
+### [224] 
 
 ```text
 MIT License
@@ -8525,7 +8500,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [226] jsonptr 0.8.2
+### [225] jsonptr 0.8.2
 
 ```text
 MIT License
@@ -8551,7 +8526,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [227] tauri-specta 2.0.0-rc.30
+### [226] tauri-specta 2.0.0-rc.30
 
 ```text
 MIT License
@@ -8577,7 +8552,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [228] dlv-list 0.5.2
+### [227] dlv-list 0.5.2
 
 ```text
 MIT License
@@ -8603,7 +8578,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [229] arboard 3.7.0
+### [228] arboard 3.7.0
 
 ```text
 MIT License
@@ -8629,7 +8604,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [230] aligned-vec 0.6.4
+### [229] aligned-vec 0.6.4
 
 ```text
 MIT License
@@ -8655,7 +8630,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [231] auto-launch 0.6.1
+### [230] auto-launch 0.6.1
 
 ```text
 MIT License
@@ -8681,7 +8656,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [232] muda 0.22.1, tray-icon 0.27.0
+### [231] muda 0.22.1, tray-icon 0.27.0
 
 ```text
 MIT License
@@ -8707,7 +8682,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [233] libredox 0.1.25
+### [232] libredox 0.1.25
 
 ```text
 MIT License
@@ -8733,7 +8708,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [234] dom_query 0.30.0
+### [233] dom_query 0.30.0
 
 ```text
 MIT License
@@ -8765,7 +8740,7 @@ derived from the "nipper" project (https://github.com/importcjj/nipper),
 developed by Chen Jiaju, licensed under the MIT License and the Apache License 2.0 (dual licensed).
 ```
 
-### [235] is-docker 0.2.0, is-wsl 0.4.0
+### [234] is-docker 0.2.0, is-wsl 0.4.0
 
 ```text
 MIT License
@@ -8791,7 +8766,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [236] web-time 1.1.0
+### [235] web-time 1.1.0
 
 ```text
 MIT License
@@ -8817,7 +8792,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [237] equator 0.4.2, equator-macro 0.4.2
+### [236] equator 0.4.2, equator-macro 0.4.2
 
 ```text
 MIT License
@@ -8843,7 +8818,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [238] smappservice-rs 0.1.3
+### [237] smappservice-rs 0.1.3
 
 ```text
 MIT License
@@ -8869,7 +8844,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [239] block2 0.6.2, brotli-decompressor 6.4.2, cargo_toml 1.0.1, cesu8 1.1.0, dispatch2 0.3.1, dlopen2 0.8.2, dlopen2_derive 0.4.3, gloo-utils 0.2.0, granit-parser 1.3.0, jni 0.22.4, jni-macros 0.22.4, jni-sys-macros 0.4.1, libappindicator-sys 0.10.0, mac-notification-sys 0.6.15, minisign-verify 0.3.0, nam-engine 0.1.0, nam-shiori-vm 0.1.0, nam-surface 0.1.0, nam-vfs 0.1.0, nanai-android-mascot 0.2.2, ndk 0.9.0, ndk-context 0.1.1, ndk-sys 0.6.0+11769913, objc2 0.6.5, objc2-app-kit 0.3.2, objc2-cloud-kit 0.3.2, objc2-core-data 0.3.2, objc2-core-foundation 0.3.2, objc2-core-graphics 0.3.2, objc2-core-image 0.3.2, objc2-core-location 0.3.2, objc2-core-text 0.3.2, objc2-encode 4.1.0, objc2-exception-helper 0.1.1, objc2-foundation 0.3.2, objc2-osa-kit 0.3.2, objc2-quartz-core 0.3.2, objc2-security 0.3.2, objc2-service-management 0.3.2, objc2-ui-kit 0.3.2, objc2-uniform-type-identifiers 0.3.2, objc2-user-notifications 0.3.2, objc2-web-kit 0.3.2, profiling 1.0.18, profiling-procmacros 1.0.18, r-efi 5.3.0, r-efi 6.0.0, rust-i18n-macro 4.2.4, rust-i18n-support 4.2.4, rustls-platform-verifier-android 0.2.0, simd_helpers 0.1.1, specta 2.0.0-rc.29, specta-macros 2.0.0-rc.29, specta-serde 0.0.16, specta-typescript 0.0.16, tauri-plugin 2.8.0, tauri-plugin-android-overlay 0.1.0, tauri-plugin-autostart 2.7.0, tauri-plugin-cli 2.5.0, tauri-plugin-clipboard-manager 2.5.0, tauri-plugin-deep-link 2.6.3, tauri-plugin-dialog 2.9.0, tauri-plugin-fs 2.8.0, tauri-plugin-log 2.10.2, tauri-plugin-notification 2.8.1, tauri-plugin-opener 2.7.3, tauri-plugin-os 2.4.0, tauri-plugin-persisted-scope 2.5.0, tauri-plugin-process 2.4.0, tauri-plugin-single-instance 2.5.5, tauri-plugin-store 2.5.1, tauri-plugin-updater 2.14.1, tauri-plugin-websocket 2.5.1, tauri-specta-macros 2.0.0-rc.30, tauri-specta-pin 0.1.1, tauri-winrt-notification 0.8.1, tsify 0.5.8, tsify-macros 0.5.8, webview2-com 0.39.1, webview2-com-macros 0.8.1, webview2-com-sys 0.39.1, winapi-i686-pc-windows-gnu 0.4.0, winapi-x86_64-pc-windows-gnu 0.4.0, windows 0.62.2, windows_aarch64_gnullvm 0.42.2, windows_aarch64_gnullvm 0.52.6, windows_aarch64_msvc 0.42.2, windows_aarch64_msvc 0.52.6, windows_i686_gnu 0.42.2, windows_i686_gnu 0.52.6, windows_i686_gnullvm 0.52.6, windows_i686_msvc 0.42.2, windows_i686_msvc 0.52.6, windows_x86_64_gnu 0.42.2, windows_x86_64_gnu 0.52.6, windows_x86_64_gnullvm 0.42.2, windows_x86_64_gnullvm 0.52.6, windows_x86_64_msvc 0.42.2, windows_x86_64_msvc 0.52.6, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.101.0, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.6.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.101.0, windows-sys 0.45.0, windows-sys 0.52.0, windows-sys 0.61.2, windows-targets 0.42.2, windows-targets 0.52.6, windows-threading 0.2.1, windows-version 0.1.7, zune-inflate 0.2.54
+### [238] block2 0.6.2, brotli-decompressor 6.4.2, cargo_toml 1.0.1, cesu8 1.1.0, dispatch2 0.3.1, dlopen2 0.8.2, dlopen2_derive 0.4.3, gloo-utils 0.2.0, granit-parser 1.3.0, jni 0.22.4, jni-macros 0.22.4, jni-sys-macros 0.4.1, libappindicator-sys 0.10.0, mac-notification-sys 0.6.15, minisign-verify 0.3.0, nam-engine 0.1.0, nam-shiori-vm 0.1.0, nam-surface 0.1.0, nam-vfs 0.1.0, nanai-android-mascot 0.2.2, ndk 0.9.0, ndk-context 0.1.1, ndk-sys 0.6.0+11769913, objc2 0.6.5, objc2-app-kit 0.3.2, objc2-cloud-kit 0.3.2, objc2-core-data 0.3.2, objc2-core-foundation 0.3.2, objc2-core-graphics 0.3.2, objc2-core-image 0.3.2, objc2-core-location 0.3.2, objc2-core-text 0.3.2, objc2-encode 4.1.0, objc2-exception-helper 0.1.1, objc2-foundation 0.3.2, objc2-osa-kit 0.3.2, objc2-quartz-core 0.3.2, objc2-security 0.3.2, objc2-service-management 0.3.2, objc2-ui-kit 0.3.2, objc2-uniform-type-identifiers 0.3.2, objc2-user-notifications 0.3.2, objc2-web-kit 0.3.2, profiling 1.0.18, profiling-procmacros 1.0.18, r-efi 5.3.0, r-efi 6.0.0, rust-i18n-macro 4.2.4, rust-i18n-support 4.2.4, rustls-platform-verifier-android 0.2.0, simd_helpers 0.1.1, specta 2.0.0-rc.29, specta-macros 2.0.0-rc.29, specta-serde 0.0.16, specta-typescript 0.0.16, tauri-plugin 2.8.1, tauri-plugin-android-overlay 0.1.0, tauri-plugin-autostart 2.7.0, tauri-plugin-cli 2.5.0, tauri-plugin-clipboard-manager 2.5.0, tauri-plugin-deep-link 2.6.3, tauri-plugin-dialog 2.9.0, tauri-plugin-fs 2.8.0, tauri-plugin-log 2.10.2, tauri-plugin-notification 2.8.1, tauri-plugin-opener 2.7.3, tauri-plugin-os 2.4.0, tauri-plugin-persisted-scope 2.5.0, tauri-plugin-process 2.4.0, tauri-plugin-single-instance 2.5.5, tauri-plugin-store 2.5.1, tauri-plugin-updater 2.14.1, tauri-plugin-websocket 2.5.1, tauri-specta-macros 2.0.0-rc.30, tauri-specta-pin 0.1.1, tauri-winrt-notification 0.8.1, tsify 0.5.8, tsify-macros 0.5.8, webview2-com 0.39.1, webview2-com-macros 0.8.1, webview2-com-sys 0.39.1, winapi-i686-pc-windows-gnu 0.4.0, winapi-x86_64-pc-windows-gnu 0.4.0, windows 0.62.2, windows_aarch64_gnullvm 0.42.2, windows_aarch64_gnullvm 0.52.6, windows_aarch64_msvc 0.42.2, windows_aarch64_msvc 0.52.6, windows_i686_gnu 0.42.2, windows_i686_gnu 0.52.6, windows_i686_gnullvm 0.52.6, windows_i686_msvc 0.42.2, windows_i686_msvc 0.52.6, windows_x86_64_gnu 0.42.2, windows_x86_64_gnu 0.52.6, windows_x86_64_gnullvm 0.42.2, windows_x86_64_gnullvm 0.52.6, windows_x86_64_msvc 0.42.2, windows_x86_64_msvc 0.52.6, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.101.0, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.6.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.101.0, windows-sys 0.45.0, windows-sys 0.52.0, windows-sys 0.61.2, windows-targets 0.42.2, windows-targets 0.52.6, windows-threading 0.2.1, windows-version 0.1.7, zune-inflate 0.2.54
 
 ```text
 MIT License
@@ -8892,7 +8867,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTI
 USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [240] tokio 1.54.2, tokio-util 0.7.20
+### [239] tokio 1.54.2, tokio-util 0.7.20
 
 ```text
 MIT License
@@ -8918,7 +8893,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [241] simd-adler32 0.3.10
+### [240] simd-adler32 0.3.10
 
 ```text
 MIT License
@@ -8944,7 +8919,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [242] zune-core 0.5.4, zune-jpeg 0.5.15
+### [241] zune-core 0.5.4, zune-jpeg 0.5.15
 
 ```text
 MIT License
@@ -8970,7 +8945,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [243] miniz_oxide 0.8.9, miniz_oxide 0.9.1
+### [242] miniz_oxide 0.8.9, miniz_oxide 0.9.1
 
 ```text
 MIT License
@@ -9000,7 +8975,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [244] 
+### [243] 
 
 ```text
 MIT License
@@ -9029,7 +9004,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [245] fdeflate 0.3.7, image 0.25.10, image-webp 0.2.5
+### [244] fdeflate 0.3.7, image 0.25.10, image-webp 0.2.5
 
 ```text
 MIT License
@@ -9059,7 +9034,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [246] half 2.7.1, ident_case 1.0.1, simdutf8 0.1.5
+### [245] half 2.7.1, ident_case 1.0.1, simdutf8 0.1.5
 
 ```text
 MIT License
@@ -9083,7 +9058,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [247] serde-wasm-bindgen 0.6.5
+### [246] serde-wasm-bindgen 0.6.5
 
 ```text
 MIT License
@@ -9109,7 +9084,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [248] nam-wasm 0.1.0
+### [247] nam-wasm 0.1.0
 
 ```text
 MIT License
@@ -9135,7 +9110,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [249] adler2 2.0.1, anyhow 1.0.105, async-channel 2.5.0, async-executor 1.14.1, async-io 2.6.0, async-lock 3.5.0, async-process 2.5.0, async-recursion 1.2.0, async-signal 0.2.14, async-task 4.8.0, async-trait 0.1.92, blocking 1.7.0, camino 1.2.6, cargo_metadata 0.23.1, cargo-platform 0.3.3, concurrent-queue 2.5.0, displaydoc 0.2.7, dtoa 1.0.11, dyn-clone 1.0.20, endi 1.1.1, erased-serde 0.4.11, event-listener 5.4.2, event-listener-strategy 0.5.4, fastrand 2.5.0, hermit-abi 0.5.3, itoa 1.0.19, linux-raw-sys 0.12.1, num_enum 0.7.6, num_enum_derive 0.7.6, once_cell 1.21.4, ordered-stream 0.2.0, parking 2.2.1, paste 1.0.15, pastey 0.1.1, pin-project-lite 0.2.19, piper 0.2.5, polling 3.12.0, portable-atomic 1.15.0, portable-atomic-util 0.2.8, proc-macro-crate 3.5.0, proc-macro2 1.0.107, quote 1.0.47, rustc-hash 2.1.3, rustix 1.1.6, rustversion 1.0.23, semver 1.0.28, serde 1.0.230, serde_core 1.0.230, serde_derive 1.0.230, serde_derive_internals 0.29.1, serde_json 1.0.157, serde_repr 0.1.21, serde-saphyr 1.3.0, serde-untagged 0.1.9, servo_arc 0.5.0, simd_cesu8 1.2.0, syn 2.0.119, syn 3.0.10, system-deps 7.0.8, system-deps 9.0.1, thiserror 1.0.69, thiserror 2.0.21, thiserror-impl 1.0.69, thiserror-impl 2.0.21, typed-path 0.13.0, typeid 1.0.3, unicode-ident 1.0.27, wasi 0.11.1+wasi-snapshot-preview1, wasip2 1.0.4+wasi-0.2.12, wasm-streams 0.5.0, wit-bindgen 0.57.1, x11 2.21.0, x11-dl 2.21.0, zmij 1.0.23, zvariant_utils 4.2.0
+### [248] adler2 2.0.1, anyhow 1.0.105, async-channel 2.5.0, async-executor 1.14.1, async-io 2.6.0, async-lock 3.5.0, async-process 2.5.0, async-recursion 1.2.0, async-signal 0.2.14, async-task 4.8.0, async-trait 0.1.92, blocking 1.7.0, camino 1.2.6, cargo_metadata 0.23.1, cargo-platform 0.3.3, concurrent-queue 2.5.0, displaydoc 0.2.7, dtoa 1.0.11, dyn-clone 1.0.20, endi 1.1.1, erased-serde 0.4.11, event-listener 5.4.2, event-listener-strategy 0.5.4, fastrand 2.5.0, hermit-abi 0.5.3, itoa 1.0.19, linux-raw-sys 0.12.1, num_enum 0.7.6, num_enum_derive 0.7.6, once_cell 1.21.4, ordered-stream 0.2.0, parking 2.2.1, paste 1.0.15, pastey 0.1.1, pin-project-lite 0.2.19, piper 0.2.5, polling 3.12.0, portable-atomic 1.15.0, portable-atomic-util 0.2.8, proc-macro-crate 3.5.0, proc-macro2 1.0.107, quote 1.0.47, rustc-hash 2.1.3, rustix 1.1.6, rustversion 1.0.23, semver 1.0.28, serde 1.0.230, serde_core 1.0.230, serde_derive 1.0.230, serde_derive_internals 0.29.1, serde_json 1.0.157, serde_repr 0.1.21, serde-saphyr 1.3.0, serde-untagged 0.1.9, servo_arc 0.5.0, simd_cesu8 1.2.0, syn 2.0.119, syn 3.0.10, system-deps 7.0.8, system-deps 9.0.1, thiserror 1.0.69, thiserror 2.0.21, thiserror-impl 1.0.69, thiserror-impl 2.0.21, typed-path 0.13.0, typeid 1.0.3, unicode-ident 1.0.27, wasi 0.11.1+wasi-snapshot-preview1, wasip2 1.0.4+wasi-0.2.12, wasm-streams 0.5.0, wit-bindgen 0.57.1, x11 2.21.0, x11-dl 2.21.0, zmij 1.0.23, zvariant_utils 4.2.0
 
 ```text
 Permission is hereby granted, free of charge, to any
@@ -9163,7 +9138,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [250] winnow 0.7.15, winnow 1.0.5
+### [249] winnow 0.7.15, winnow 1.0.5
 
 ```text
 Permission is hereby granted, free of charge, to any person obtaining
@@ -9186,7 +9161,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [251] atk 0.19.0, atk-sys 0.19.0, cairo-rs 0.22.11, cairo-sys-rs 0.22.9, gdk 0.19.0, gdk-pixbuf 0.22.11, gdk-pixbuf-sys 0.22.9, gdk-sys 0.19.0, gdkwayland-sys 0.19.0, gdkx11 0.19.0, gdkx11-sys 0.19.0, gio 0.22.11, gio-sys 0.22.11, glib 0.22.11, glib-macros 0.22.11, glib-sys 0.22.11, gobject-sys 0.22.9, gtk 0.19.0, gtk-sys 0.19.0, gtk3-macros 0.19.0, pango 0.22.9, pango-sys 0.22.11, siphasher 1.0.4
+### [250] atk 0.19.0, atk-sys 0.19.0, cairo-rs 0.22.11, cairo-sys-rs 0.22.9, gdk 0.19.0, gdk-pixbuf 0.22.11, gdk-pixbuf-sys 0.22.9, gdk-sys 0.19.0, gdkwayland-sys 0.19.0, gdkx11 0.19.0, gdkx11-sys 0.19.0, gio 0.22.11, gio-sys 0.22.11, glib 0.22.11, glib-macros 0.22.11, glib-sys 0.22.11, gobject-sys 0.22.9, gtk 0.19.0, gtk-sys 0.19.0, gtk3-macros 0.19.0, pango 0.22.9, pango-sys 0.22.11, siphasher 1.0.4
 
 ```text
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -9208,7 +9183,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [252] ctor 1.0.14, link-section 0.19.4
+### [251] ctor 1.0.14, link-section 0.19.4
 
 ```text
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -9218,7 +9193,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [253] android_system_properties 0.1.7
+### [252] android_system_properties 0.1.7
 
 ```text
 The MIT License (MIT)
@@ -9243,7 +9218,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [254] javascriptcore-rs-sys 2.1.0, soup3 0.9.0, soup3-sys 0.9.0
+### [253] javascriptcore-rs-sys 2.1.0, soup3 0.9.0, soup3-sys 0.9.0
 
 ```text
 The MIT License (MIT)
@@ -9269,7 +9244,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [255] javascriptcore-rs 2.1.0
+### [254] javascriptcore-rs 2.1.0
 
 ```text
 The MIT License (MIT)
@@ -9296,7 +9271,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [256] zip 9.9.0
+### [255] zip 9.9.0
 
 ```text
 The MIT License (MIT)
@@ -9322,7 +9297,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [257] typenum 1.20.1
+### [256] typenum 1.20.1
 
 ```text
 The MIT License (MIT)
@@ -9348,7 +9323,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [258] rust-ini 0.21.3
+### [257] rust-ini 0.21.3
 
 ```text
 The MIT License (MIT)
@@ -9362,7 +9337,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [259] phf 0.14.0, phf_codegen 0.14.0, phf_generator 0.14.0, phf_macros 0.14.0, phf_shared 0.14.0
+### [258] phf 0.14.0, phf_codegen 0.14.0, phf_generator 0.14.0, phf_macros 0.14.0, phf_shared 0.14.0
 
 ```text
 The MIT License (MIT)
@@ -9387,7 +9362,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [260] base64 0.21.7
+### [259] base64 0.21.7
 
 ```text
 The MIT License (MIT)
@@ -9413,7 +9388,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [261] aho-corasick 1.1.5, byteorder 1.5.1, byteorder-lite 0.1.0, encoding_rs_io 0.1.8, globset 0.4.22, ignore 0.4.35, jiff 1.1.1, jiff-core 1.1.1, jiff-tzdb 1.0.0, jiff-tzdb-platform 1.0.0, memchr 2.8.3, walkdir 2.5.1, walkdir 3.1.0
+### [260] aho-corasick 1.1.5, byteorder 1.5.1, byteorder-lite 0.1.0, encoding_rs_io 0.1.8, globset 0.4.22, ignore 0.4.35, jiff 1.1.1, jiff-core 1.1.1, jiff-tzdb 1.0.0, jiff-tzdb-platform 1.0.0, memchr 2.8.3, walkdir 2.5.1, walkdir 3.1.1
 
 ```text
 The MIT License (MIT)
@@ -9439,7 +9414,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [262] nix 0.31.4, nix 0.32.0
+### [261] nix 0.31.4, nix 0.32.0
 
 ```text
 The MIT License (MIT)
@@ -9465,7 +9440,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [263] strsim 0.11.1
+### [262] strsim 0.11.1
 
 ```text
 The MIT License (MIT)
@@ -9493,7 +9468,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [264] combine 4.6.9
+### [263] combine 4.6.9
 
 ```text
 The MIT License (MIT)
@@ -9519,7 +9494,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [265] shlex 2.0.1
+### [264] shlex 2.0.1
 
 ```text
 The MIT License (MIT)
@@ -9545,7 +9520,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [266] security-framework 3.7.0, security-framework-sys 2.17.0
+### [265] security-framework 3.7.0, security-framework-sys 2.17.0
 
 ```text
 The MIT License (MIT)
@@ -9570,7 +9545,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [267] gif 0.14.2
+### [266] gif 0.14.2
 
 ```text
 The MIT License (MIT)
@@ -9596,7 +9571,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [268] y4m 0.8.0
+### [267] y4m 0.8.0
 
 ```text
 The MIT License (MIT)
@@ -9623,7 +9598,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [269] data-encoding 2.11.1
+### [268] data-encoding 2.11.1
 
 ```text
 The MIT License (MIT)
@@ -9650,7 +9625,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [270] 
+### [269] 
 
 ```text
 The MIT License (MIT)
@@ -9677,7 +9652,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [271] derive_more 2.1.1, derive_more-impl 2.1.1
+### [270] derive_more 2.1.1, derive_more-impl 2.1.1
 
 ```text
 The MIT License (MIT)
@@ -9703,7 +9678,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [272] quick-xml 0.42.0, quick-xml 0.41.0
+### [271] quick-xml 0.42.0, quick-xml 0.41.0
 
 ```text
 The MIT License (MIT)
@@ -9731,7 +9706,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [273] bit_field 0.10.4
+### [272] bit_field 0.10.4
 
 ```text
 The MIT License (MIT)
@@ -9757,7 +9732,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [274] color_quant 1.1.0
+### [273] color_quant 1.1.0
 
 ```text
 The MIT License (MIT)
@@ -9783,7 +9758,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [275] jni 0.21.1
+### [274] jni 0.21.1
 
 ```text
 The MIT License (MIT)
@@ -9809,7 +9784,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [276] same-file 1.0.6, winapi-util 0.1.11
+### [275] same-file 1.0.6, winapi-util 0.1.11
 
 ```text
 The MIT License (MIT)
@@ -9835,7 +9810,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [277] redox_users 0.5.3
+### [276] redox_users 0.5.3
 
 ```text
 The MIT License (MIT)
@@ -9861,7 +9836,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [278] os_info 3.15.0
+### [277] os_info 3.15.0
 
 ```text
 The MIT License (MIT)
@@ -9887,7 +9862,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [279] embed-resource 3.0.12
+### [278] embed-resource 3.0.12
 
 ```text
 The MIT License (MIT)
@@ -9913,7 +9888,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [280] arraydeque 0.5.1
+### [279] arraydeque 0.5.1
 
 ```text
 The MIT License (MIT)
@@ -9939,7 +9914,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [281] bstr 1.14.0
+### [280] bstr 1.14.0
 
 ```text
 The MIT License (MIT)
@@ -9965,7 +9940,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [282] crossbeam-channel 0.5.17, crossbeam-deque 0.8.8, crossbeam-epoch 0.9.21, crossbeam-utils 0.8.23
+### [281] crossbeam-channel 0.5.17, crossbeam-deque 0.8.8, crossbeam-epoch 0.9.21, crossbeam-utils 0.8.23
 
 ```text
 The MIT License (MIT)
@@ -9997,7 +9972,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [283] vswhom 0.1.0, vswhom-sys 0.1.3
+### [282] vswhom 0.1.0, vswhom-sys 0.1.3
 
 ```text
 The MIT License (MIT)
@@ -10023,7 +9998,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [284] async-broadcast 0.7.2
+### [283] async-broadcast 0.7.2
 
 ```text
 The MIT License (MIT)
@@ -10049,7 +10024,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [285] tauri-winres 0.3.7
+### [284] tauri-winres 0.3.7
 
 ```text
 The MIT License (MIT)
@@ -10082,7 +10057,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [286] base64 0.23.1
+### [285] base64 0.23.1
 
 ```text
 The MIT License (MIT)
@@ -10108,7 +10083,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [287] weezl 0.1.12
+### [286] weezl 0.1.12
 
 ```text
 The MIT License (MIT)
@@ -10134,7 +10109,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [288] crunchy 0.2.4
+### [287] crunchy 0.2.4
 
 ```text
 The MIT License (MIT)
@@ -10160,7 +10135,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [289] os_pipe 1.2.4
+### [288] os_pipe 1.2.4
 
 ```text
 The MIT License (MIT)
@@ -10184,7 +10159,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [290] open 5.4.5
+### [289] open 5.4.5
 
 ```text
 The MIT License (MIT)
@@ -10214,7 +10189,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [291] version_check 0.9.5
+### [290] version_check 0.9.5
 
 ```text
 The MIT License (MIT)
@@ -10238,7 +10213,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [292] bincode 1.3.3
+### [291] bincode 1.3.3
 
 ```text
 The MIT License (MIT)
@@ -10264,7 +10239,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [293] urlencoding 2.1.3
+### [292] urlencoding 2.1.3
 
 ```text
 © 2016 Bertram Truong
@@ -10289,7 +10264,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [294] loop9 0.1.5
+### [293] loop9 0.1.5
 
 ```text
 © Kornel Lesiński
@@ -10301,7 +10276,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [295] dtoa-short 0.3.5
+### [294] dtoa-short 0.3.5
 
 ```text
 Mozilla Public License Version 2.0
@@ -10679,7 +10654,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 ```
 
-### [296] cssparser 0.38.0, cssparser-macros 0.7.1
+### [295] cssparser 0.38.0, cssparser-macros 0.7.1
 
 ```text
 Mozilla Public License Version 2.0
@@ -11057,7 +11032,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 ```
 
-### [297] option-ext 0.2.0, selectors 0.41.0
+### [296] option-ext 0.2.0, selectors 0.41.0
 
 ```text
 Mozilla Public License Version 2.0
@@ -11435,7 +11410,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 ```
 
-### [298] 
+### [297] 
 
 ```text
 University of Illinois/NCSA Open Source License
@@ -11455,7 +11430,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE CONTRIBUTORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS WITH THE SOFTWARE.
 ```
 
-### [299] 
+### [298] 
 
 ```text
 UNICODE LICENSE V3
@@ -11499,7 +11474,7 @@ dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 ```
 
-### [300] icu_collections 2.4.0, icu_locale_core 2.4.0, icu_normalizer 2.4.0, icu_normalizer_data 2.4.0, icu_properties 2.4.0, icu_properties_data 2.4.0, icu_provider 2.4.0, litemap 0.8.3, potential_utf 0.1.6, tinystr 0.8.5, writeable 0.6.4, yoke 0.8.4, yoke-derive 0.8.4, zerofrom 0.1.8, zerofrom-derive 0.1.8, zerotrie 0.2.5, zerovec 0.11.9, zerovec-derive 0.11.7
+### [299] icu_collections 2.4.0, icu_locale_core 2.4.0, icu_normalizer 2.4.0, icu_normalizer_data 2.4.0, icu_properties 2.4.0, icu_properties_data 2.4.0, icu_provider 2.4.0, litemap 0.8.3, potential_utf 0.1.6, tinystr 0.8.5, writeable 0.6.4, yoke 0.8.4, yoke-derive 0.8.4, zerofrom 0.1.8, zerofrom-derive 0.1.8, zerotrie 0.2.5, zerovec 0.11.9, zerovec-derive 0.11.7
 
 ```text
 UNICODE LICENSE V3
@@ -11550,7 +11525,7 @@ Portions of ICU4X may have been adapted from ICU4C and/or ICU4J.
 ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 ```
 
-### [301] zlib-rs 0.6.9
+### [300] zlib-rs 0.6.9
 
 ```text
 (C) 2024 Trifecta Tech Foundation 
@@ -11574,7 +11549,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 ```
 
-### [302] foldhash 0.1.5, foldhash 0.2.0
+### [301] foldhash 0.1.5, foldhash 0.2.0
 
 ```text
 Copyright (c) 2024 Orson Peters
@@ -11598,85 +11573,85 @@ the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 ```
 
-### [303] @tauri-apps/plugin-autostart 2.7.0
+### [302] @tauri-apps/plugin-autostart 2.7.0
 
 ```text
 @tauri-apps/plugin-autostart (2.7.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [304] @tauri-apps/plugin-cli 2.5.0
+### [303] @tauri-apps/plugin-cli 2.5.0
 
 ```text
 @tauri-apps/plugin-cli (2.5.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [305] @tauri-apps/plugin-clipboard-manager 2.5.0
+### [304] @tauri-apps/plugin-clipboard-manager 2.5.0
 
 ```text
 @tauri-apps/plugin-clipboard-manager (2.5.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [306] @tauri-apps/plugin-deep-link 2.6.3
+### [305] @tauri-apps/plugin-deep-link 2.6.3
 
 ```text
 @tauri-apps/plugin-deep-link (2.6.3) is licensed under MIT OR Apache-2.0.
 ```
 
-### [307] @tauri-apps/plugin-dialog 2.9.0
+### [306] @tauri-apps/plugin-dialog 2.9.0
 
 ```text
 @tauri-apps/plugin-dialog (2.9.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [308] @tauri-apps/plugin-fs 2.8.0
+### [307] @tauri-apps/plugin-fs 2.8.0
 
 ```text
 @tauri-apps/plugin-fs (2.8.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [309] @tauri-apps/plugin-log 2.10.2
+### [308] @tauri-apps/plugin-log 2.10.2
 
 ```text
 @tauri-apps/plugin-log (2.10.2) is licensed under MIT OR Apache-2.0.
 ```
 
-### [310] @tauri-apps/plugin-notification 2.8.1
+### [309] @tauri-apps/plugin-notification 2.8.1
 
 ```text
 @tauri-apps/plugin-notification (2.8.1) is licensed under MIT OR Apache-2.0.
 ```
 
-### [311] @tauri-apps/plugin-opener 2.7.3
+### [310] @tauri-apps/plugin-opener 2.7.3
 
 ```text
 @tauri-apps/plugin-opener (2.7.3) is licensed under MIT OR Apache-2.0.
 ```
 
-### [312] @tauri-apps/plugin-os 2.4.0
+### [311] @tauri-apps/plugin-os 2.4.0
 
 ```text
 @tauri-apps/plugin-os (2.4.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [313] @tauri-apps/plugin-process 2.4.0
+### [312] @tauri-apps/plugin-process 2.4.0
 
 ```text
 @tauri-apps/plugin-process (2.4.0) is licensed under MIT OR Apache-2.0.
 ```
 
-### [314] @tauri-apps/plugin-store 2.5.1
+### [313] @tauri-apps/plugin-store 2.5.1
 
 ```text
 @tauri-apps/plugin-store (2.5.1) is licensed under MIT OR Apache-2.0.
 ```
 
-### [315] @tauri-apps/plugin-updater 2.14.1
+### [314] @tauri-apps/plugin-updater 2.14.1
 
 ```text
 @tauri-apps/plugin-updater (2.14.1) is licensed under MIT OR Apache-2.0.
 ```
 
-### [316] @tauri-apps/plugin-websocket 2.5.1
+### [315] @tauri-apps/plugin-websocket 2.5.1
 
 ```text
 @tauri-apps/plugin-websocket (2.5.1) is licensed under MIT OR Apache-2.0.

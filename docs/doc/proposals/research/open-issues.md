@@ -1,78 +1,105 @@
 # Nanai Android Mascot - 課題・残タスク一覧 (Open Issues)
 
-本ドキュメントは、Nanai Android Mascot の実装進捗に伴い洗い出された現在の課題・検討事項・未実装タスクをまとめたものです。
+本ドキュメントは、GitHub Issues（Open 全 61 件 / 2026-12-13 時点）を基準に、現在の課題・検討事項・残タスクを整理した一覧です。リリース対象ごとの進捗・確認チェックリストは [v0.3.0-release-plan.md](../../developer/roadmap/v0.3.0-release-plan.md)、長期・後回しトラックは [deferred-implementation-plan.md](../../developer/roadmap/deferred-implementation-plan.md) を参照してください。
 
 ---
 
-## 🚨 1. 不具合・安定性課題 (Bug & Stability)
+## 1. GitHub Open Issues 一覧（全 61 件）
 
-### 1.1 Windows メッセージキューあふれエラー (Error code 0x80070718)
+### 1.1 仕様互換・コア挙動・SHIORI / SAORI（14 件）
 
-- **現象**:
-  `PostMessage failed ; is the messages queue full? Error code 0x80070718 - このコマンドを実行するための十分なクォータがありません。` が開発環境での実行中に出力される。
-- **原因と背景**:
-  Windows の Win32 メッセージキュー上限（10,000 件）に達した際に WebView2 / Tauri ランタイムから発生する。マウス追従、座標監視、タイマー、あるいは IPC イベント（`emit` / `invoke`）の高頻度送信・リスナー多重登録が要因となる。
-- **対策方針**:
-  1. マウス移動（ドラッグ・部位追従・ヒットテスト）イベントの `requestAnimationFrame` または 16ms〜33ms 単位でのスロットリング（間引き）。
-  2. 不要な IPC 通信の抑制（UI側で閉じる座標計算や DOM 更新は Rust を経由せず直接処理）。
-  3. ゴースト再ロード・ウィンドウ生成時のイベントリスナー解除・再登録のクリーンアップ徹底。
+| Issue | タイトル | 区分・状態 | 関連ドキュメント / 補足 |
+| :--- | :--- | :--- | :--- |
+| `#244` | broken n shell (3 or more) | 長期 / Phase 6 | 3 人目 `\p[2]` 以降の複数シェル表示・制御の安定化 |
+| `#248` | Add collision detection event | v0.3.0（実装済み・確認待ち） | 実ゴーストでの当たり判定整合確認 |
+| `#250` | Broken spec support | 長期 / Phase 6 | 規格サポートの破損箇所・未対応仕様の継続修正 |
+| `#284` | Improve any ghost and shiori | 長期 / Phase 6 | 多様なゴースト・SHIORI の動作安定化 |
+| `#308` | Consider any shiori | 長期 / 検討 | 各種 SHIORI エンジンの対応検討 |
+| `#311` | Support metainfo-standard | v0.3.0（未実装） | `ukatech/metainfo-standard` 対応 |
+| `#315` | Fix marker from shiori | v0.3.0（実装済み・確認待ち） | SHIORI マーカーおよびクロマキー透過確認 |
+| `#317` | Add menu finish after wait for ghost finish event. | v0.3.0（実装済み・確認待ち） | 終了イベント待機と安全終了確認 |
+| `#329` | Add ghost chenge wait for ghost change event. | v0.3.0（実装済み・確認待ち） | `OnGhostChanging` 待機確認 |
+| `#330` | Improve baseware ghost | v0.3.0（実装済み・確認待ち） | デフォルトゴースト改善確認 |
+| `#331` | Fix ghost update | v0.3.0（実装済み・確認待ち） | ゴーストネットワーク更新確認 |
+| `#333` | Add ghost setting keep | v0.3.0（実装済み・確認待ち） | ゴースト設定保持確認 |
+| `#334` | Add support 64bit dll | v0.3.0（実装済み・確認待ち） | 64bit SHIORI DLL プロキシ動作確認 |
+| `#345` | Add support alternative SAORI | v0.3.0（未実装） | 代替 SAORI サポート |
 
-### 1.2 独立ウィンドウ（バルーン・キャラクター）の生成・ロード順序および初期表示同期
+### 1.2 UI・シェル・バルーン・描画・メディア（19 件）
 
-- **現象**:
-  起動時イベント（`OnBoot`）等でサブキャラクター（\1）が表示されず、バルーン内のスクリプトメッセージが再生・同期されない。
-- **原因と背景**:
-  Tauri デスクトップ環境において、サブキャラクターウィンドウ (`character.html`) やバルーンウィンドウ (`balloon.html`) の生成（`invoke("show_subchar_window")`, `invoke("show_balloon_window")`）が非同期のまま先行し、Webview の DOM 構築およびリスナー登録が完了する前にスクリプト再生・画像 `emit` が送信完了していた。
-- **対策完了 (対応ファイル)**:
-  - `../../../ui/js/ghost/sakura-play.js`: バルーンウィンドウ表示完了を `await` 待機、スコープ単位での同期バッファリング。
-  - `../../../ui/js/surface/ghost-surface.js`: サブキャラクターウィンドウ表示完了の `await` 待機。
-  - `../../../ui/js/core/app-events.js`: `request-subchar-image` 受信時の画像キャッシュ直接 `emit` による即時同期。
+| Issue | タイトル | 区分・状態 | 関連ドキュメント / 補足 |
+| :--- | :--- | :--- | :--- |
+| `#285` | Add input boxes | v0.3.0（実装済み・確認待ち） | 主要入力ダイアログ確認 |
+| `#296` | Remake Calender modiable window | v0.3.0（実装済み・確認待ち） | カレンダー表示・編集・移動確認（[calendar-enhancement-study.md](../studies/calendar-enhancement-study.md)） |
+| `#316` | Improve util window design and move | v0.3.0（実装済み・確認待ち） | ユーティリティウィンドウ改善確認 |
+| `#322` | Fix kisekae | v0.3.0（実装済み・確認待ち） | 着せ替え切替・状態復元確認 |
+| `#325` | Improve chroma key etc | v0.3.0（実装済み・確認待ち） | PNA / クロマキー描画確認 |
+| `#326` | Improve close balloon | v0.3.0（実装済み・確認待ち） | バルーン終了・割り込み挙動確認 |
+| `#327` | Improve menu sidebar aspect ratio | v0.3.0（実装済み・確認待ち） | メニューサイドバーのアスペクト比維持確認 |
+| `#328` | Improve menu change between shell | v0.3.0（未実装） | シェル切替時のメニュー背景・サイズチラつき解消 |
+| `#332` | Add version display | v0.3.0（実装済み・確認待ち） | バージョン表示確認 |
+| `#336` | Add support multi tap pono-droid style | v0.3.0（未実装） | pono-droid 風マルチタップ対応 |
+| `#338` | Improve selected design to mark only, remove hover design | v0.3.0（実装済み・確認待ち） | マーク選択・ホバー削除確認 |
+| `#339` | Improve line break or font size | v0.3.0（実装済み・確認待ち） | 改行・フォントサイズ確認 |
+| `#341` | Add lite /dark theme mode menu etc original | v0.3.0（実装済み・確認待ち） | ライト／ダークテーマ確認 |
+| `#342` | Add hit transparent | v0.3.0（実装済み・確認待ち） | 透過領域クリックスルー確認（[hit-test-transparency-improvement-study.md](../studies/hit-test-transparency-improvement-study.md)） |
+| `#346` | Add support svg sound file | v0.3.0（未実装） | SVG サウンドファイル対応 |
+| `#347` | Consider support proposal Easing in SVG (RFC) | 長期 / 検討 | [svg-easing-rfc-study.md](../studies/svg-easing-rfc-study.md) |
+| `#350` | Add identify svg etc file type | v0.3.0（未実装） | SVG 等のファイル種別判定 |
+| `#351` | Add identify img lossless file | v0.3.0（未実装） | 可逆画像ファイルの種別判定 |
+| `#352` | Add alignment | 長期 / 検討 | Windows 先行（縦モニター対応含む）＋ 共通エンジン／Android プロバイダ整合を検討（[alignment-support-study.md](../studies/alignment-support-study.md)） |
+
+### 1.3 Android・マルチプラットフォーム・性能（7 件）
+
+| Issue | タイトル | 区分・状態 | 関連ドキュメント / 補足 |
+| :--- | :--- | :--- | :--- |
+| `#295` | Add android reusing tray img, persistent notifications and menu buttons at app display. | v0.3.0（未実装） | Android トレイ画像再利用・常駐通知・メニューボタン |
+| `#319` | Consider ensure continuity for both in-app and overlay displays. | v0.3.0（未実装） | Android インアプリ⇔オーバーレイ連続性 |
+| `#321` | Fix release build overlay | v0.3.0（実装済み・確認待ち） | Android リリースビルド実機でオーバーレイ確認 |
+| `#324` | Consider Android background sound | v0.3.0（未実装） | Android バックグラウンド音声制御 |
+| `#356` | Improve gpu accel | v0.3.0（未実装） | [gpu-acceleration-study.md](../studies/gpu-acceleration-study.md) |
+| `#357` | Improve async | v0.3.0（未実装） | [async-runtime-compio-study.md](../studies/async-runtime-compio-study.md) |
+| `#365` | Fix feature not windows | v0.3.0（未実装） | 非 Windows 環境向け機能の修正 |
+
+### 1.4 配布・更新・署名・構成管理（16 件）
+
+| Issue | タイトル | 区分・状態 | 関連ドキュメント / 補足 |
+| :--- | :--- | :--- | :--- |
+| `#299` | Support msstore for distribution | 長期 / Phase 5 | Microsoft Store 配布対応 |
+| `#300` | Support distribution | 長期 / Phase 5 | 配布チャネル全般（[distribution-strategy.md](../../developer/release-and-ops/distribution-strategy.md)） |
+| `#301` | Support Google Play for distribution | 長期 / Phase 5 | Google Play 配布対応 |
+| `#302` | Support winget for distribution | 長期 / Phase 5 | `winget-pkgs` 配布対応 |
+| `#304` | Support F-droid for distribution | 長期 / Phase 5 | F-Droid 配布対応 |
+| `#305` | Add sign | 長期 / Phase 5 | リリース署名基盤 |
+| `#306` | Add windows sign | 長期 / Phase 5 | Windows コード署名対応 |
+| `#335` | Rename helper areka like name | v0.3.0（実装済み・確認待ち） | ヘルパー名称変更確認（[binary-and-directory-naming-study.md](../studies/binary-and-directory-naming-study.md)） |
+| `#337` | Decup default ghost to user ghost repo | v0.3.0（実装済み・確認待ち） | デフォルトゴースト分離範囲確認 |
+| `#349` | Add support for creating nar files ci | v0.3.0（未実装） | CI での `.nar` ファイル生成対応 |
+| `#353` | Consider remove plugin | v0.3.0（未実装） | プラグイン機能の削除／再設計判断（[tauri-plugin-migration-study.md](../studies/tauri-plugin-migration-study.md)） |
+| `#354` | Add support quic/http3 | v0.3.0（未実装・一部確認） | HTTP/3 QUIC 通信（[quic-http3-support-study.md](../studies/quic-http3-support-study.md)） |
+| `#355` | Update not copy originality | v0.3.0（未実装） | [copy-to-originality-study.md](../studies/copy-to-originality-study.md) |
+| `#362` | Fix scoop update | v0.3.0（実装済み・確認待ち） | Scoop 版 `userData` 永続化（[user-data-directory.md](../../developer/release-and-ops/user-data-directory.md)） |
+| `#363` | Fix self update save data | v0.3.0（実装済み・確認待ち） | 自己更新時の保存データ維持 |
+| `#364` | Add support experimental settings | v0.3.0（未実装） | 実験的機能設定のサポート追加 |
+
+### 1.5 開発基盤・ドキュメント（5 件）
+
+| Issue | タイトル | 区分・状態 | 関連ドキュメント / 補足 |
+| :--- | :--- | :--- | :--- |
+| `#340` | Consider dev tool and skill | v0.3.0（実装済み・確認待ち） | 開発ツール・スキル整備確認 |
+| `#348` | Add doc spec index of spec doc directories | v0.3.0（実装済み・確認待ち） | 仕様ディレクトリ目次確認 |
+| `#359` | Improve repo project file | v0.3.0（実装済み・確認待ち） | プロジェクト設定整理確認 |
+| `#360` | Add release note struct | v0.3.0（実装済み・確認待ち） | リリースノート書式・生成確認 |
+| `#361` | Add doc plan v0.3.0 | v0.3.0（未実装） | v0.3.0 計画ドキュメント作成・合意 |
 
 ---
 
-## 🧩 2. SHIORI サブシステム & 規格対応課題 (SHIORI Subsystem)
+## 2. 従来の技術課題メモの整理・現在地
 
-### 2.1 C++ SHIORI 組み込みモジュール (`../../../src-tauri/src/shiori/cpp.rs`) の整理
+初期段階から追跡されていた技術課題の現在の位置付けは以下の通りです。
 
-- **現状**:
-  動的ローダー (`ShioriDynamicEngine`) により Windows DLL (32bit/64bit) および Linux/Android `.so` のロードが実現されたが、`src/shiori/cpp.rs` にスタブ（`SatoriyaEngine` 未実装等）や重複したステート管理が残存している。
-- **対策方針**:
-  - `ShioriDynamicEngine` への一本化、または静的リンク統合の目的・対象（WASM や特定環境向け）を明確化してリファクタリング。
-
-### 2.2 SSTP / イベントパラメータ規格の完全準拠
-
-- **現状**:
-  主要イベント（`OnBoot`, `OnClose`, `OnMouseClick`, `OnChoiceSelect`, `OnSecondChange` 等）は動作しているが、細部パラメータ（Ref値）の規格適合度を向上させる余地がある。
-- **対象項目**:
-  - `OnSecondChange` / `OnMinuteChange`: `Reference3` (見切れ判定 0/1), `Reference4` (最小化状態) などのヘッダ追従。
-  - `OnMouseMove`: カーソル追従・なで判定（`Reference4: 部位名`）の高精度化。
-
----
-
-## 📱 3. モバイル・マルチプラットフォーム課題 (Platform & Mobile)
-
-### 3.1 Android 常駐・オーバーレイ実装
-
-- **現状**:
-  デスクトップ互換コアが先行して動作中。Android 向けの常駐サービスおよび最前面オーバーレイ（`SYSTEM_ALERT_WINDOW`）は設計段階。
-- **対策方針**:
-  - Android 固有のバックグラウンド実行（Foreground Service）と通知領域連携の実装。
-  - Android のジェスチャー操作とドッキング退避の最適化。
-
-### 3.2 Linux / WASM 環境対応
-
-- **現状**:
-  Linux 向け `.so` 動的ロードの記述はあるが、CI / 実機での継続的テスト環境の整備が未完了。
-- **対策方針**:
-  - WebAssembly (WASM) SHIORI 実行環境のパッケージング（ブラウザ単体実行・セキュアサンドボックス向け）。
-
----
-
-## 🎨 4. シェル・描画・UI 拡張課題 (Shell & UI)
-
-### 4.1 レガシー画像フォーマット & バルーン定義
-
-- **PNA 透過マスク**:
-  24bit BMP + 8bit PNA マスクの合成処理の完全互換対応（現状はアルファ付き PNG を第一推奨）。
-- **`descript.txt` 座標解釈**:
-  レガシースキンの `origin.x` や `validrect` 矩形の自動解釈。
+- **Windows メッセージキューあふれ対策 (`0x80070718`)**: ドラッグ・追従ループの `requestAnimationFrame` コアレスおよび不要な IPC 削減へ統合（[performance-and-ipc-stabilization.md](../../developer/design-cache-and-async/performance-and-ipc-stabilization.md)）。
+- **独立ウィンドウ（バルーン・キャラクター）の初期表示同期**: `show_subchar_window` / `show_balloon_window` の `await` 待機および `request-subchar-image` キャッシュ同期で対策済み。
+- **C++ SHIORI 組み込みモジュールの整理**: Phase 3 でデッドコード整理を実施済み。今後の拡張は `#308`, `#334` へ引き継ぎ。
+- **SSTP / イベントパラメータ・当たり判定・レガシー画像形式**: `#248`, `#250`, `#284`, `#325`, `#351` の各 Issue として継続追跡中。
+- **Android 常駐・オーバーレイ・非 Windows 環境対応**: `#295`, `#319`, `#321`, `#324`, `#365` の各 Issue として継続追跡中。

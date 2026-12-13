@@ -2,60 +2,40 @@
 
 このプロジェクトへの貢献をお考えいただき、ありがとうございます。Nanai Android Mascot は AI 主導開発を採用したプロジェクトですが、コミュニティからの貢献を歓迎します。
 
-> **AI 関与について**: このドキュメントは GitHub
-> Copilot の支援により作成されました。キャラクター設定・仕様はオーナーユーザーと AI の協議により決定されています。
+> **AI 関与について**: このドキュメントは GitHub Copilot / Antigravity の支援により作成・更新されました。キャラクター設定・仕様はオーナーユーザーと AI の協議により決定されています。
+
+本プロジェクトに参加される方は、[行動規範](CODE_OF_CONDUCT.md) を遵守してください。セキュリティ上の脆弱性については公開 Issue ではなく、[セキュリティポリシー](SECURITY.md) に従ってご報告ください。
 
 ## 貢献の種類
 
-### ⚖️ 著作権・ライセンス・権利表記および管理体制に関するご意見・ご指摘（特に歓迎）
+### 著作権・ライセンス・権利表記および管理体制に関するご意見・ご指摘（特に歓迎）
 
 - 本体・組み込み SHIORI エンジン・サードパーティ依存・伺か関連仕様書の著作権表示やライセンス遵守に関する確認・改善案など、投げていただけると楽しく読めるので歓迎します（確認・対応できるかはお約束できません）。
-- `THIRD-PARTY-NOTICES.md` / [docs/credits-and-license.md](docs/credits-and-license.md) / アプリ内ライセンス表示の不備・改善点の指摘
+- [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) / [docs/credits-and-license.md](docs/credits-and-license.md) / アプリ内ライセンス表示の不備・改善点の指摘
 - リポジトリ構成・ドキュメント整理・開発運用などの **管理体制** に関するご意見・ご提案（こちらも確認・対応できるかはお約束できませんが、楽しく拝読します）
 
-### 🐛 バグ報告
+### バグ報告
 
-- 再現可能なバグの報告
-- 環境情報の詳細な記録
-- 期待される動作の説明
+- 再現可能なバグの報告（OS、アプリバージョン、使用ゴースト等を明記）
+- 期待される動作と実際の動作の説明
 
-### 💡 機能提案
+### 機能提案・ドキュメント改善・コード貢献
 
-- 新機能のアイデア
-- 既存機能の改善提案
-- ユーザビリティの向上
-
-### 📚 ドキュメント改善
-
-- 文書の誤字脱字の修正
-- 説明の明確化
-- 翻訳の追加
-
-### 🔧 コード貢献
-
-- バグ修正
-- 新機能の実装
-- パフォーマンス改善
+- 新機能のアイデアや既存機能の改善提案
+- 仕様書（`docs/`）およびドキュメントの誤字脱字修正・明確化・翻訳
+- バグ修正、新機能実装、テスト拡充、パフォーマンス改善
 
 ## 開発環境の準備
 
 ### 必要なツール
 
-```bash
-# Rust（最新 stable）
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+- [Rust](https://www.rust-lang.org/)（最新 stable。WASM 用ターゲット `wasm32-unknown-unknown`、Windows 32bit SHIORI DLL 対応時は `i686-pc-windows-msvc` を追加）
+- [wasm-pack](https://rustwasm.github.io/wasm-pack/)
+- [Node.js](https://nodejs.org/)（LTS 版）
+- [Git](https://git-scm.org/)
+- Android SDK / NDK（Android 版ビルド時のみ: [Android Studio](https://developer.android.com/studio)）
 
-# Node.js（LTS版）
-# https://nodejs.org/
-
-# Git
-# https://git-scm.com/
-
-# Android SDK（Android版ビルド用）
-# https://developer.android.com/studio
-```
-
-### プロジェクトの setup
+### プロジェクトのセットアップ
 
 ```bash
 # リポジトリのクローン
@@ -65,290 +45,101 @@ cd nanai-android-mascot
 # サブモジュールの初期化
 git submodule update --init
 
-# 依存関係のインストール
-cargo build
+# フロントエンド依存関係のインストール（初回のみ）
+npm install
 
-# 開発サーバーの起動
+# 開発モードでの起動（WASM ビルド + Vite + Tauri）
 cargo tauri dev
 ```
 
-## AI 主導開発での貢献方法
+## AI 主導開発・仕様駆動での貢献方法
 
-### 人間の役割
+本プロジェクトは [AGENTS.md](AGENTS.md) に基づき、仕様書ファーストおよび人間と AI の協調による開発を行っています。
 
-#### 1. 方針決定
-
-- プロジェクトの方向性
-- 機能の優先度
-- 品質基準
-
-#### 2. 品質管理
-
-- コードレビュー
-- テストの実行
-- 動作確認
-
-#### 3. 統合作業
-
-- 異なる実装の調整
-- 一貫性の確保
-- 文書の更新
-
-### AI 活用の推奨
-
-#### GitHub Copilot の使用
-
-- コード実装の支援
-- テストコードの生成
-- ドキュメントの作成
-
-#### プロンプトの例
-
-```md
-# 機能実装時
-
-現在のプロジェクト: Tauri + Rust のデスクトップマスコット
-実装箇所: [具体的な場所]
-要求: [具体的な機能]
-
-上記文脈で、[詳細な要求]を実装してください。
-```
+- **仕様書ファースト**: ウィンドウ位置制御・スナップ・ショートカット・SSP 互換動作・Android オーバーレイ仕様などを変更する場合は、実装前に `docs/doc/ssp-spec/` または `docs/doc/nam-spec/` 配下の該当仕様書を確認・更新してください。
+- **人間の役割**: 方針決定、仕様・品質基準の確認、レビューおよび統合判断。
+- **AI コーディングアシスタントの活用**: GitHub Copilot や Antigravity 等を用いた実装・テスト生成・ドキュメント更新を歓迎します。
 
 ## コーディング規約
 
 ### Rust
 
-#### Rust の基本方針
+- フォーマット: `cargo fmt --check --manifest-path src-tauri/Cargo.toml`
+- Lint / 構造チェック: `cargo clippy` および `npm run lint:rust`（`deslop-please` / `cargo-coupling`）
+- 命名規則: 関数・モジュールは `snake_case`、構造体・列挙型は `PascalCase`、定数は `UPPER_SNAKE_CASE`
+- 公開 API には doc コメント（`///`）を記述し、複雑な処理には「なぜそうするか」のコメントを添えてください（日本語可）。
 
-- `cargo fmt` によるフォーマット
-- `cargo clippy` による lint チェック
-- `cargo test` による単体テスト
+### TypeScript / フロントエンド
 
-#### Rust の命名規則
+- フロントエンドは TypeScript（`ui/ts/`）および HTML / CSS で構成されています。
+- フォーマット・Lint: `npx @biomejs/biome check`
+- 型チェック: `npm run typecheck`
+- 命名規則: 変数・関数は `camelCase`、クラス・型は `PascalCase`、定数は `UPPER_SNAKE_CASE`
 
-- 関数名: `snake_case`
-- 構造体名: `PascalCase`
-- 定数名: `UPPER_SNAKE_CASE`
-- モジュール名: `snake_case`
+### ドキュメント（Markdown）
 
-#### Rust のコメント
-
-- 公開 API には必ず doc コメント
-- 複雑な処理には説明コメント
-- 日本語での記述を推奨
-
-```rust
-/// ゴースト情報を取得する
-///
-/// # 引数
-/// * `ghost_name` - ゴースト名
-///
-/// # 戻り値
-/// * `Result<GhostInfo, Error>` - ゴースト情報または エラー
-pub fn get_ghost_info(ghost_name: &str) -> Result<GhostInfo, Error> {
-    // 実装
-}
-```
-
-### JavaScript
-
-#### JavaScript の基本方針
-
-- ES6+ の使用
-- async/await の活用
-- エラーハンドリングの徹底
-
-#### JavaScript の命名規則
-
-- 変数名: `camelCase`
-- 関数名: `camelCase`
-- クラス名: `PascalCase`
-- 定数名: `UPPER_SNAKE_CASE`
-
-#### JavaScript のコメント
-
-- 関数には JSDoc コメント
-- 複雑な処理には説明コメント
-
-```javascript
-/**
- * ゴースト情報を取得する
- * @param {string} ghostName - ゴースト名
- * @returns {Promise<Object>} ゴースト情報
- */
-async function getGhostInfo(ghostName) {
- // 実装
-}
-```
+- リポジトリ内の Markdown ファイルでは**リポジトリ内相対パスのみ**を使用してください（絶対パスや `file://` スキームは禁止）。
+- Markdown の表セル内での `<br>` タグおよび装飾用のインライン HTML タグは使用しないでください。
 
 ## プルリクエスト手順
 
-### 1. Issue の作成
-
-- 修正・追加内容の説明
-- 関連する Issue の参照
-- 期待される動作の記述
-
-### 2. ブランチの作成
+### 1. ブランチの作成
 
 ```bash
-# 機能追加の場合
 git checkout -b feature/機能名
-
-# バグ修正の場合
+# または
 git checkout -b fix/問題の説明
-
-# ドキュメント更新の場合
 git checkout -b docs/更新内容
 ```
 
-### 3. 実装とテスト
+### 2. 実装と検証
+
+変更内容に応じて、以下のコマンドで検証を行ってください。
 
 ```bash
-# コード変更
-# ...
+# TypeScript 型チェック・単体テスト・Biome チェック
+npm run typecheck
+npm test
+npx @biomejs/biome check
 
-# フォーマット
-cargo fmt
+# Rust フォーマット・テストコンパイル・構造リンター
+cargo fmt --check --manifest-path src-tauri/Cargo.toml
+cargo check --tests --manifest-path src-tauri/Cargo.toml
+npm run test:rust
+npm run lint:rust
 
-# Lint チェック
-cargo clippy
-
-# テスト実行
-cargo test
-
-# 動作確認
-cargo tauri dev
+# 仕様書（docs/）を更新した場合
+npm run verify:spec
 ```
 
-### 4. コミット
+> **Windows 環境での注意**: 環境によっては `cargo test` バイナリの直接実行が DLL エントリポイント制約（`0xc0000139`）で失敗する場合があります。その場合は `cargo check --tests --manifest-path src-tauri/Cargo.toml` や `npm run test:rust` を利用してください。
 
-```bash
-# 変更をステージング
-git add .
+### 3. コミットとプルリクエスト
 
-# コミット（日本語可）
-git commit -m "feat: 新機能の追加"
-git commit -m "fix: バグの修正"
-git commit -m "docs: ドキュメントの更新"
-```
-
-### 5. プルリクエスト
-
-- タイトルは簡潔に
-- 説明は詳細に
-- 関連 Issue の参照
-- 変更内容の説明
-
-#### プルリクエストテンプレート
-
-```markdown
-## 概要
-
-<!-- 変更の概要を記述 -->
-
-## 変更内容
-
-<!-- 具体的な変更内容を記述 -->
-
-- [ ] 機能 A の実装
-- [ ] バグ B の修正
-- [ ] ドキュメント更新
-
-## テスト
-
-<!-- テスト内容を記述 -->
-
-- [ ] 単体テスト
-- [ ] 統合テスト
-- [ ] 手動テスト
-
-## 関連 Issue
-
-<!-- 関連する Issue を記述 -->
-
-Closes #123
-
-## その他
-
-<!-- 追加の情報があれば記述 -->
-```
-
-## レビュープロセス
-
-### 自動チェック
-
-- CI/CD による自動テスト
-- コード品質チェック
-- セキュリティスキャン
-
-### 人間によるレビュー
-
-- 機能の適切性
-- コード品質
-- 一貫性の確保
-
-### AI 支援レビュー
-
-- GitHub Copilot によるコード提案
-- 自動生成されたテストの確認
-- ドキュメントの更新確認
-
-## 品質基準
-
-### 必須要件
-
-- [ ] 既存テストが通る
-- [ ] 新機能にはテストが含まれる
-- [ ] ドキュメントが更新されている
-- [ ] コーディング規約に準拠
-
-### 推奨要件
-
-- [ ] パフォーマンスの劣化なし
-- [ ] セキュリティ要件の遵守
-- [ ] アクセシビリティの考慮
-- [ ] 国際化対応
-
-## コミュニティガイドライン
-
-### 行動規範
-
-- 建設的なフィードバック
-- 多様性の尊重
-- 学習と成長の支援
-
-### コミュニケーション
-
-- 明確で丁寧な表現
-- 技術的な議論の奨励
-- 問題解決志向
+- コミットメッセージは変更内容が分かるよう簡潔に記述してください（日本語可。例: `feat: 新機能の追加`, `fix: バグの修正`, `docs: ドキュメントの更新`）。
+- プルリクエストでは、変更の概要・テスト結果・関連 Issue を明記してください。
 
 ## よくある質問
 
-### Q: AI 主導開発でどのように貢献できますか？
+### Q: AI ツールを使用する必要がありますか？
 
-A: 人間の判断力と創造性を活かした方針決定、品質管理、統合作業での貢献が重要です。
-
-### Q: GitHub Copilot を使用する必要がありますか？
-
-A: 必須ではありませんが、プロジェクトの開発手法を理解するために推奨します。
+A: 必須ではありません。人間のみによる通常のコード・ドキュメント貢献も歓迎します。
 
 ### Q: 日本語と英語のどちらを使用すべきですか？
 
-A: 日本語を基本としますが、国際的な貢献者のために英語も歓迎します。
+A: 日本語を基本としますが、国際的な貢献者のために英語での Issue・PR・コメントも歓迎します。
 
 ### Q: どのような貢献が最も価値がありますか？
 
-A: バグ報告、ドキュメント改善、テストの追加など、品質向上に関する貢献が特に価値があります。
+A: 再現手順付きのバグ報告、ライセンス・権利表記の確認、ドキュメント改善、テストの追加など、品質向上につながる貢献が特に助かります。
 
 ## 連絡先
 
 - GitHub Issues: 技術的な質問、バグ報告
 - Discussions: 一般的な議論、提案
-- プロジェクトメンテナー: @nanaisisi
+- プロジェクトメンテナー: `@nanaisisi`
 
 ---
 
 _このプロジェクトは AI 主導開発の実践例として、継続的に改善していきます。皆様の貢献をお待ちしています。_  
-_最終更新: 2025 年 7 月 11 日_
+_最終更新: 2026 年 12 月 13 日_

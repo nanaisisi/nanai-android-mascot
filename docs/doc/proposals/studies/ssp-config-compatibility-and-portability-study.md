@@ -1,14 +1,16 @@
-> **AI 関与について**: このドキュメントは Antigravity の支援により作成されました。本ドキュメントは NAM（Nanai Android Mascot）における設定管理の SSP 互換性向上・相互移植性・拡張子／形式の SSP 側への統一方針を検討するものであり、採用・実装を決定するものではありません。
+> **AI 関与について**: このドキュメントは Antigravity の支援により作成・更新されました。本ドキュメントは NAM（Nanai Android Mascot）における設定管理の SSP 互換性・相互移植性・UKADOC / SSP 仕様との対応方針および実装結果をまとめた記録です。
 
 # SSP 設定互換性・相互移植性 検討書
 
-> **ステータス**: 実装完了（`localStorage` 直接参照の撤廃・Rust バックエンド単一保持、`profiles/<slot>/setting/{general,ghost,ssp}.txt` 直接読み書き、thilmera 式スロット、ZIP / SSP 転送互換ツールすべて実装済み。実機 QA・クラウド API 直接連携のみ将来課題）  
+> **ステータス**: 実装完了（`localStorage` 直接参照の撤廃・Rust バックエンド単一保持、`profiles/<slot>/setting/{general,ghost,ssp}.txt` 直接読み書き、thilmera 式スロット、ZIP / SSP 転送互換ツールすべて実装済み。実機 QA・クラウド API 直接連携・`.ssg` 互換は将来課題）  
 > **対象スコープ**: `config.initial.toml` / `config.local.toml` / `localStorage` / `schedules.json` / `data_root.txt` 等を含む設定・永続化データ全般の、SSP 互換性およびプラットフォーム間・環境間の相互移植性向上。
 
 関連ドキュメント:
 
 - [toml-configuration.md](../../developer/release-and-ops/toml-configuration.md) - TOML 設定ファイル仕様（方針概要）
 - [windows-install-and-data-directory-study.md](./windows-install-and-data-directory-study.md) - Windows 版インストール先およびデータディレクトリ配置 検討書
+- [本体設定（configuration）体系.md](../../ssp-spec/implicit-specs/ssp-compatibility-reference/本体設定（configuration）体系.md) - SSP 本体設定ダイアログ体系（内部リファレンス）
+- [SSP 設定メニュー (ukadoc-ssp)](../../../ukadoc-ssp/config/index.md) / [フォルダ設定](../../../ukadoc-ssp/config/folder.md) / [セーブデータ共有](../../../ukadoc-ssp/config/saveshare.md) / [ゴーストごとの設定](../../../ukadoc-ssp/config/eachghost.md) - UKADOC / SSP 公式仕様リファレンス
 
 ---
 
@@ -37,7 +39,7 @@
 
 以下の設定・状態は以前 `localStorage` に分散していたが、`ui/ts/core/app-settings.ts` のプロファイルストアへ集約し、Tauri 実行時は `localStorage` を直接読み書きせず Rust バックエンド（`profiles/<slot>/profile.toml` および `setting/*.txt`）のみを単一ソースとする構成へ移行済みである（`localStorage` は非 Tauri／単体テスト時のフォールバックのみ）。
 
-| キー名                                                    | 主な参照・保存箇所                                                                                                                                                                                            | 内容・課題                                                             |
+| キー名                                                    | 主な参照・保存箇所                                                                                                                                                                                            | 移行前の内容・旧課題（現在は Rust バックエンドへ統合済み）             |
 | :-------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------- |
 | `nanai-android-mascot-settings`                           | [app-settings.ts](../../../../ui/ts/core/app-settings.ts), [modal-settings-handlers.ts](../../../../ui/ts/ui/modal/modal-settings-handlers.ts), [command-palette.ts](../../../../ui/ts/ui/command-palette.ts) | 設定モーダル全体の JSON（開発者モード・表示設定等）                    |
 | `nanai_shell_scale` / `nanai_balloon_scale`               | [app-settings.ts](../../../../ui/ts/core/app-settings.ts), [submenu.ts](../../../../ui/ts/ui/menu/submenu.ts)                                                                                                 | シェル・バルーン表示倍率（`nanai-android-mascot-settings` と二重管理） |
@@ -60,7 +62,7 @@ SSP は設定・状態ファイルをテキストベース（`setting/` 配下�
 | 層                           | 対象となる設定・データ                                                                               | 拡張子・配置方針                                              | 備考                                           |
 | :--------------------------- | :--------------------------------------------------------------------------------------------------- | :------------------------------------------------------------ | :--------------------------------------------- |
 | **伺か標準資産**             | ゴースト・シェル・バルーンの `descript.txt` / `surfaces.txt` 等                                      | **そのまま維持**                                              | UKADOC / SSP 標準形式を厳守                    |
-| **SSP 互換設定・状態層**       | ゴースト／シェル／バルーン状態、フォルダ設定、プロキシ、表示倍率、オフセット等                       | `profiles/<slot>/setting/{general,ghost,ssp}.txt` を直接読み書きし、`profile.toml` と同期維持（`ssp_port.rs` で外部 SSP フォルダとも相互変換） | SSP との相互移植・インポート／エクスポート対象 |
+| **SSP 互換設定・状態層**       | ゴースト／シェル／バルーン状態、フォルダ設定、プロキシ、表示倍率、オフセット等                       | `profiles/<slot>/setting/{general,ghost,ssp}.txt` を直接読み書きし、`profile.toml`（[profiles.rs](../../../../src-tauri/src/common/config_profiles/profiles.rs)）と同期維持（[setting_txt.rs](../../../../src-tauri/src/common/config_profiles/setting_txt.rs) / [ssp_port.rs](../../../../src-tauri/src/common/config_profiles/ssp_port.rs) で外部 SSP フォルダとも相互変換） | SSP との相互移植・インポート／エクスポート対象 |
 | **NAM 独自設定層**           | Android オーバーレイ設定、開発者モード、UI モーダル固有トグル、ブートストラップ（`data_root.txt`）等 | NAM 固有領域（`config.local.toml` / `.txt` 等）として分離維持 | SSP 非互換・NAM 専用機能を安全に隔離           |
 | **揮発キャッシュ層**         | `ui-cache.json`・`nanai_sakura_natural_height` 等                                                    | `cache/` へ隔離（再生成可能）                                 | バックアップ・移行対象から除外                 |
 
@@ -73,6 +75,17 @@ SSP は設定・状態ファイルをテキストベース（`setting/` 配下�
    - ウィンドウ座標（`char_bounds_*`）・バルーンオフセット（`nanai_balloon_offset_*`）・使用シェル・バルーンテーマを、ウィンドウラベル単位ではなく「ゴースト識別子／シェル名／スコープ番号」単位で保持し、SSP のゴースト別設定と対応付けやすくする。
 3. **ゴーストディレクトリ非汚染の徹底**:
    - ベースウェア固有の管理情報やキャッシュを `ghost/<name>/` 内部へ混入させず、`UserDataRoot/setting/` 側で管理することで、SSP と同一のゴースト・バルーンフォルダを共有・コピーしても競合しないようにする。
+
+### 3.3 UKADOC / SSP 公式仕様との対応整理
+
+SSP 公式ドキュメント（[設定メニュー](../../../ukadoc-ssp/config/index.md)）の体系と、NAM における互換・非互換の切り分けは以下のとおりである。
+
+| UKADOC / SSP 仕様領域 | SSP 側の仕様概要 | NAM 側の対応方針 |
+| :--- | :--- | :--- |
+| **本体設定カテゴリ**（[一般](../../../ukadoc-ssp/config/ippan.md)・[ゴースト](../../../ukadoc-ssp/config/ghost.md)・[表示](../../../ukadoc-ssp/config/disp.md)・[喋り/バルーン](../../../ukadoc-ssp/config/talk.md)・[接続](../../../ukadoc-ssp/config/conn1.md)・[国際化](../../../ukadoc-ssp/config/i18n.md)・[開発](../../../ukadoc-ssp/config/dev.md)） | 本体設定ダイアログ単位で SSP 全体設定を保持 | 共通概念を持つ項目（`last_ghost` / `last_shell` / `balloonTheme` / `shellScale` / `balloonScale` / `proxy` / `lang` / `developerMode` 等）を [setting_txt.rs](../../../../src-tauri/src/common/config_profiles/setting_txt.rs) で `setting/{general,ghost,ssp}.txt` にマッピングし、`profile.toml` と同期する |
+| **ゴーストごとの設定**（[eachghost.md](../../../ukadoc-ssp/config/eachghost.md)） | 個別ゴーストに対する文字コード・更新・挙動の個別上書き | ゴースト識別子・シェル名・スコープ番号単位の状態（オフセット・座標・使用シェル等）をプロファイル内で分離保持し、SSP のゴースト別設定概念と対応付ける |
+| **フォルダ設定**（[folder.md](../../../ukadoc-ssp/config/folder.md)） | `ssp.exe` 外のフォルダは絶対パス記憶を基本とし、フォルダ単位の切替・更新抑止フラグや `(temporary)` を持つ | Windows ↔ Android 間の相互移植性を優先し、絶対パス・ドライブ文字を保存せず `UserDataRoot` 基準の相対識別子で保持する |
+| **セーブデータ共有**（[saveshare.md](../../../ukadoc-ssp/config/saveshare.md)） | OneDrive / Dropbox / カスタムフォルダへ `ゴーストのID.ssg`（`yaya_variable.cfg`・`satori_savedata.txt` 等の圧縮アーカイブ）を書き出し、起動時・終了時の 5 秒差ルールで共有する Dev Preview 機能 | NAM のスロット ZIP エクスポートは「アプリ本体設定・状態」を対象とする。ゴーストの SHIORI セーブデータ自体は `ghost/<name>/ghost/master/` 配下の標準ファイルをそのまま維持し、`.ssg` 形式との直接連携は将来課題として切り分ける |
 
 ---
 
@@ -93,18 +106,19 @@ SSP は設定・状態ファイルをテキストベース（`setting/` 配下�
    - 単一の設定ファイルを直接上書きするだけでなく、**thilmera 式の設定スロット切り替え** を参考に、`UserDataRoot/profiles/<slot_name>/`（または `settings/<slot_name>/`）のように **複数の設定スロットを保持して切り替えられる構成** を採用する（アクティブスロット名はブートストラップ設定 `active_profile.txt` 等で管理）。
    - **安全なインポート・移行先**: バージョン間マイグレーションや SSP からのインポート、別 PC／Android からの設定取り込み時に既存スロットを上書きせず **別スロット（例: `ssp-imported` / `android`）として取り込み**、動作確認後に切り替え・不要なら削除・元スロットへ即戻しできるようにする。
    - **スロット単位のエクスポート／複製**: 用途別（通常用・開発検証用・端末別等）に設定を複製・書き出しでき、設定の移植とロールバックを最も安全・簡潔に行える。
-6. **クラウド保存・同期との連携余地（将来検討）**:
+6. **クラウド保存・同期・SSP セーブデータ共有との連携余地（将来検討）**:
    - 直接のクラウド API 連携（OAuth・競合解決・暗号化等）は実装・保守コストが高いため、まずは **設定スロットの ZIP エクスポート／インポート** と **OS 側の同期基盤活用**（Windows: OneDrive / Google Drive 同期フォルダへの `UserDataRoot` またはスロット配置、Android: SAF 経由でのクラウドドライブ入出力）で低コストに実現する。
+   - SSP 側の [セーブデータ共有](../../../ukadoc-ssp/config/saveshare.md)（`.ssg` ファイルと 5 秒ルールによる SHIORI セーブデータ同期）とは責務を分け、設定スロットは「ベースウェア設定」、`.ssg` 互換は「ゴースト側セーブデータ」の将来拡張として位置づける。
    - 将来的な直接連携（Google Drive / WebDAV / Git 等）を行う場合も、設定スロット単位のテキスト・自己完結構成にしておけば同期・差分マージの対象を最小化できる。
 
 ---
 
 ## 5. 段階的移行ロードマップ（進捗）
 
-1. **Step A（自己設定の単一ソース化・バージョン管理導入）— 実装済み**: `localStorage` 上の設定・位置・倍率キーを `profiles/<slot>/profile.toml`（`schema_version = 1`）へ同期・自動フラッシュする構成を実装済み（完全な `localStorage` 依存解消は今後継続）。
+1. **Step A（自己設定の単一ソース化・バージョン管理導入）— 実装済み**: `localStorage` 上の設定・位置・倍率キーを `profiles/<slot>/profile.toml`（`schema_version = 1`）へ統合・自動フラッシュする構成を実装済み（後続のフォローアップで直接 `localStorage` 参照も撤廃済み）。
 2. **Step B（独自設定と互換領域の分離・スロット／相対識別子化）— 実装済み**: `os_specific` セクション分離、相対識別子化、`active_profile.txt` による thilmera 式設定スロットの保持・複製・削除・`*.bak` ロールバック機構を実装済み。
-3. **Step C（移植 UI・SSP 向けエクスポーター／インポーター実装）— 実装済み**: 設定画面「フォルダ」タブでのスロット操作・ZIP 移植 UI、および `ssp_port.rs` による SSP 設定（`general.txt` / `ghost.txt` / `ssp.txt`）相互変換を実装済み。
+3. **Step C（移植 UI・SSP 向けエクスポーター／インポーター実装）— 実装済み**: 設定画面「フォルダ」タブでのスロット操作・ZIP 移植 UI、および [ssp_port.rs](../../../../src-tauri/src/common/config_profiles/ssp_port.rs) による SSP 設定（`general.txt` / `ghost.txt` / `ssp.txt`）相互変換を実装済み。
 4. **実装完了済みフォローアップ・残課題**:
-   - **`localStorage` の完全廃止（単一ソース化）— 実装済み**: `ui/ts/` 全域から直接の `localStorage` 呼び出しを撤廃し、`app-settings.ts` 経由の Rust バックエンド単一保持へ統一済み（非 Tauri／単体テスト用フォールバックのみ残存）。
-   - **`setting/*.txt` 直接運用への統合 — 実装済み**: `setting_txt.rs` により `profiles/<slot>/setting/{general,ghost,ssp}.txt` を直接読み書きする構成を実装済み。
-   - **残課題（QA・将来検討）**: Windows / Android 実機 QA（Phase 4: 別ドライブ移行・SAF 取り込み）、クラウド API 直接連携。
+   - **`localStorage` の完全廃止（単一ソース化）— 実装済み**: `ui/ts/` 全域から直接の `localStorage` 呼び出しを撤廃し、[app-settings.ts](../../../../ui/ts/core/app-settings.ts) 経由の Rust バックエンド単一保持へ統一済み（非 Tauri／単体テスト用フォールバックのみ残存）。
+   - **`setting/*.txt` 直接運用への統合 — 実装済み**: [setting_txt.rs](../../../../src-tauri/src/common/config_profiles/setting_txt.rs) により `profiles/<slot>/setting/{general,ghost,ssp}.txt` を直接読み書きする構成を実装済み。
+   - **残課題（QA・将来検討）**: Windows / Android 実機 QA（Phase 4: 別ドライブ移行・SAF 取り込み）、クラウド API 直接連携、SSP `.ssg` セーブデータ共有互換。

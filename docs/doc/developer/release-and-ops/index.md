@@ -13,5 +13,6 @@
 | [crate-versioning.md](./crate-versioning.md)                                     | クレートのバージョン管理方針 (Crate Versioning Policy)                    |
 | [distribution-strategy.md](./distribution-strategy.md)                           | 配布形態・チャネル戦略 (Distribution Strategy)                            |
 | [packaging-and-release.md](./packaging-and-release.md)                           | パッケージング・リリース方針 (Packaging & Release)                        |
+| [release-notes-format.md](./release-notes-format.md)                             | リリースノート書式・運用仕様 (Release Notes Format & Operations)          |
 | [strict-code-verification-system.md](./strict-code-verification-system.md)       | 厳密コード検証システム規定 (Strict Code Verification Protocol)            |
 | [toml-configuration.md](./toml-configuration.md)                                 | TOML 設定ファイル仕様 (`config.initial.toml` / `config.local.toml`)       |

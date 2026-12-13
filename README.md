@@ -14,7 +14,7 @@
 
 ## 注意事項
 
-本ソフトウェアは現在も開発段階（`v0.2.0`）であり、Windows デスクトップ版を中心に基盤機能の実装を進めつつ、Android 実機 QA および UKADOC / SSP 互換仕様の拡充を継続しています。
+本ソフトウェアは現在も開発段階（`v0.2.2`）であり、Windows デスクトップ版を中心に基盤機能の実装を進めつつ、Android 実機 QA および UKADOC / SSP 互換仕様の拡充を継続しています。
 
 > [!IMPORTANT]
 > **ご意見・ご指摘の募集（特に著作権・ライセンス回り、管理体制について）**:  
@@ -26,7 +26,7 @@
 - 📱 **クロスプラットフォーム** - Android OS向け互換ベースウェアとして、Windows デスクトップ検証（Windows First）から段階的に Android 環境へ適応
 - 🔧 **Tauri v2 + Rust + TypeScript / WASM** - 軽量・省メモリ・高速起動と、TypeScript / Vite / HTML5 Canvas / CSS3 および Rust WASM（`wasm-pack`）による高い拡張性を両立
 - 🛡️ **SHIORI 実行環境 & 動的モジュール戦略**:
-  - **同梱版（標準方針: 静的同梱 Static Linking）**: 定番 SHIORI（`cpp/satoriya-shiori`, `cpp/yaya-shiori`, `cpp/kawari`）の C++ ソースを Cargo `cc` / NDK で直接バイナリへ静的リンク（`dlopen()` 不要で確実・LTO により最速）。Windows 環境では既存 DLL 互換検証用の動的ロード（`libloading` / 32bit ホスト `shiori-host32`）も提供。
+  - **同梱版（標準方針: 静的同梱 Static Linking）**: 定番 SHIORI（`cpp/satoriya-shiori`, `cpp/yaya-shiori`, `cpp/kawari`）の C++ ソースを Cargo `cc` / NDK で直接バイナリへ静的リンク（`dlopen()` 不要で確実・LTO により最速）。Windows 環境では既存 DLL 互換検証用の動的ロード（`libloading` / x86・x64・ARM64 対応アウトプロセスホスト `nam-shiori-host`）も提供。
   - **配信ルート別の動的拡張 & WebView (V8) WASM**: Google Play 版の **Dynamic Feature Modules (DFM)** オンデマンド配信や、GitHub / 野良 APK 版の外部 `.so` サイドローディングに対応。WASM 実行は WebView (Chromium V8) の JIT 付き標準 `WebAssembly.instantiate`を採用。
 - 👻 **SSP風ゴースト情報 & ライセンス表示**: メニューの「情報」から現在のゴーストの名前・バージョン・作者・SHIORI・インストール先を確認でき、ゴースト・シェルの `readme.txt` / `terms.txt` もモーダルビューアで閲覧できます。また、アプリ本体および Rust / フロントエンド依存のライセンス一覧（検索・カテゴリフィルタ付き）もアプリ内モーダルで確認できます。
 - 🌐 **多言語対応（i18n） & 設定スロット / SSP 相互変換**: 日本語・英語（`auto` / `ja` / `en`）の UI 切り替えに対応しています。さらに、thilmera 式の設定スロット（`profiles/<slot>/profile.toml` および `setting/{general,ghost,ssp}.txt`）によるプロファイル管理、ZIP エクスポート／インポート、SSP 設定フォルダとの相互変換、`.nar` ファイル関連付け（SSP 優先）を備えています。
@@ -35,7 +35,7 @@
 
 ## 🛠️ 技術構成
 
-- **バックエンド / ワークスペース**: Rust 2024, Tauri v2 (`src-tauri`), ドメイン分割クレート群 (`crates/nam-engine`, `nam-wasm`, `nam-surface`, `nam-shiori-vm`, `nam-vfs`, `tauri-plugin-android-overlay`), `encoding_rs`, C++ (`cpp/` 配下 SHIORI 静的リンク & Windows 32bit/64bit DLL ローダー `shiori-host32`)
+- **バックエンド / ワークスペース**: Rust 2024, Tauri v2 (`src-tauri`), ドメイン分割クレート群 (`crates/nam-engine`, `nam-wasm`, `nam-surface`, `nam-shiori-vm`, `nam-vfs`, `tauri-plugin-android-overlay`), 独立ビルドクレート (`crates/nam-shiori-host` [x86/x64/ARM64 アウトプロセス SHIORI DLL ホスト], `crates/nam-mcp-bridge` [MCP サーバー向け stdio-to-TCP ブリッジ]), `encoding_rs`, C++ (`cpp/` 配下 SHIORI 静的リンク)
 - **フロントエンド / WebView (V8) & WASM コア**: TypeScript, Vite, HTML5 Canvas 2D, CSS3, WebView (V8) 標準 `WebAssembly.instantiate`, `wasm-pack` (`wasm-bindgen` / `tsify`) による `nam-wasm` WASM バインディング (`ui/ts/core/wasm/pkg`)
 - **ゴーストデータ**: 公式モックキャラクター `mock_nanai` 同梱（`assets/ghost/mock_nanai`）
 

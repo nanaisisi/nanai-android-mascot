@@ -404,7 +404,7 @@ jobs:
                 let notes = `Release ${tag}`;
                 try {
                   const prev = execFileSync("git", ["describe", "--tags", "--abbrev=0", `${tag}^`], { encoding: "utf8" }).trim();
-                  const raw = execFileSync("git", ["log", `${prev}..${tag}`, "--pretty=format:%h%x09%s"], { encoding: "utf8" }).trim();
+                  const raw = execFileSync("git", ["log", "--no-merges", `${prev}..${tag}`, "--pretty=format:%h%x09%s"], { encoding: "utf8" }).trim();
                   const commits = raw ? raw.split(/\r?\n/).map((l) => ({ sha: l.split("\t")[0], subject: l.split("\t").slice(1).join("\t") })) : [];
                   notes = buildConciseSummary({ tag, commits });
                 } catch {}
@@ -448,6 +448,7 @@ jobs:
           --assets-dir release_assets
           --npm-audit-json npm-audit.json
           --cargo-audit-json cargo-audit.json
+          --highlights-file RELEASE_HIGHLIGHTS.md
           --out release_notes.md
 
       - name: Detect prerelease tag
@@ -468,4 +469,4 @@ jobs:
           body_path: release_notes.md
           draft: ${{ inputs.draft_release != false }}
           prerelease: ${{ steps.tag_meta.outputs.is_prerelease == 'true' }}
-          generate_release_notes: true
+          generate_release_notes: false

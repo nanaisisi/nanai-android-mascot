@@ -3,6 +3,7 @@ import {
 	buildConciseSummary,
 	buildReleaseNotesMarkdown,
 	categorizeCommit,
+	classifyArtifact,
 	parseCargoAuditJson,
 	parseNpmAuditJson,
 	parseSha256Sums,
@@ -53,6 +54,32 @@ describe("categorizeCommit", () => {
 		);
 		expect(categorizeCommit("")).toBe("Other Changes");
 		expect(categorizeCommit("   ")).toBe("Other Changes");
+	});
+
+	it("classifies informal verb-first and domain-specific commit subjects", () => {
+		expect(categorizeCommit("Add http3 quic")).toBe("Features");
+		expect(categorizeCommit("Implement OnExecuteHTTPInfo")).toBe("Features");
+		expect(categorizeCommit("Fix overlay")).toBe("Bug Fixes");
+		expect(categorizeCommit("Resolve balloon clamp")).toBe("Bug Fixes");
+		expect(categorizeCommit("Improve repo project file")).toBe(
+			"Performance & Refactor",
+		);
+		expect(categorizeCommit("Decup x86 aarch helper")).toBe(
+			"Performance & Refactor",
+		);
+		expect(categorizeCommit("Delete crates/shiori-host32 directory")).toBe(
+			"Performance & Refactor",
+		);
+		expect(categorizeCommit("Add doc spec")).toBe("Documentation");
+		expect(categorizeCommit("Update README")).toBe("Documentation");
+		expect(categorizeCommit("Lint")).toBe("Tests & Quality");
+		expect(categorizeCommit("Add unit test for parser")).toBe(
+			"Tests & Quality",
+		);
+		expect(categorizeCommit("Add ci aarch64")).toBe("CI & Build");
+		expect(categorizeCommit("Update docs/ukadoc-ssp submodule")).toBe(
+			"CI & Build",
+		);
 	});
 });
 
@@ -135,11 +162,12 @@ describe("buildReleaseNotesMarkdown", () => {
 		);
 	});
 
-	it("renders categorized commits, sorted artifact table with checksums, and custom audit", () => {
+	it("renders categorized commits when groupCommitsByCategory is enabled and sorts artifacts by type", () => {
 		const md = buildReleaseNotesMarkdown({
 			tag: "v1.0.0",
 			previousTag: "v0.9.0",
 			isPrerelease: false,
+			groupCommitsByCategory: true,
 			commits: [
 				{ sha: "abc1234", subject: "docs: update changelog" },
 				{ sha: "def5678", subject: "feat: add release notes generator" },
@@ -168,6 +196,7 @@ describe("buildReleaseNotesMarkdown", () => {
 		});
 
 		expect(md).not.toContain("> **Pre-release**:");
+		expect(md).not.toContain("### 既知の制限・注意点");
 		expect(md).toContain("Changes since `v0.9.0`:");
 
 		// Category ordering: Features -> Bug Fixes -> Performance & Refactor -> Tests & Quality -> Documentation -> CI & Build -> Other Changes
@@ -190,16 +219,20 @@ describe("buildReleaseNotesMarkdown", () => {
 		expect(md).toContain("- `def5678` feat: add release notes generator");
 		expect(md).toContain("- misc commit without prefix");
 
-		// Artifact table sorted alphabetically
-		expect(md).toContain("| Artifact | Size | SHA-256 |");
+		// Artifact table sorted by platform/type then name
+		expect(md).toContain("| Type | Artifact | Size | SHA-256 |");
 		expect(md).toContain(
-			`| \`checksum-only.tar.gz\` | - | \`${"b".repeat(64)}\` |`,
+			`| Windows (NSIS Installer) | \`nanai-setup.exe\` | 15.0 MB | \`${SAMPLE_HASH_A}\` |`,
 		);
-		expect(md).toContain("| `latest.json` | 512 B | - |");
+		expect(md).toContain("| Android (APK) | `unsigned.apk` | 2.0 KB | - |");
+		expect(md).toContain("| Updater / Signature | `latest.json` | 512 B | - |");
 		expect(md).toContain(
-			`| \`nanai-setup.exe\` | 15.0 MB | \`${SAMPLE_HASH_A}\` |`,
+			`| Other | \`checksum-only.tar.gz\` | - | \`${"b".repeat(64)}\` |`,
 		);
-		expect(md).toContain("| `unsigned.apk` | 2.0 KB | - |");
+		expect(md.indexOf("nanai-setup.exe")).toBeLessThan(
+			md.indexOf("unsigned.apk"),
+		);
+		expect(md.indexOf("unsigned.apk")).toBeLessThan(md.indexOf("latest.json"));
 
 		// Custom audit section
 		expect(md).toContain(
@@ -213,6 +246,27 @@ describe("buildReleaseNotesMarkdown", () => {
 		expect(md).toContain(
 			"- **Updater & Signing**: `latest.json` updater manifest generated for signed Windows artifacts.",
 		);
+	});
+
+	it("renders development notice, collapsible commit log by default, and known limitations for v0.x", () => {
+		const md = buildReleaseNotesMarkdown({
+			tag: "v0.2.3",
+			previousTag: "v0.2.2",
+			commits: [
+				{ sha: "1111111", subject: "Add http3 quic" },
+				{ sha: "2222222", subject: "Fix overlay" },
+			],
+		});
+
+		expect(md).toContain("> **開発版に関するご注意**:");
+		expect(md).toContain("> **フィードバック募集**:");
+		expect(md).toContain("> **AI 関与について**:");
+		expect(md).toContain("### 既知の制限・注意点 (Known Limitations)");
+		expect(md).toContain("<details>");
+		expect(md).toContain(
+			"<summary>コミット一覧（2 件 / v0.2.2 以降・マージ除く）</summary>",
+		);
+		expect(md).not.toContain("#### Features");
 	});
 
 	it("renders structured npm and cargo audit results with vulnerability details", () => {
@@ -272,6 +326,49 @@ describe("buildReleaseNotesMarkdown", () => {
 		expect(md).toContain(
 			"    - `RUSTSEC-2026-0001` (`example-crate` 0.4.0): Sample Rust vulnerability",
 		);
+	});
+
+	it("renders highlights section before artifacts when provided", () => {
+		const md = buildReleaseNotesMarkdown({
+			tag: "v0.3.0",
+			previousTag: "v0.2.2",
+			highlights: "- Major UI overhaul\n- Added HTTP/3 support",
+			commits: [{ sha: "1234567", subject: "Add http3 quic" }],
+		});
+
+		const highlightsIdx = md.indexOf("### 主な変更点 (Highlights)");
+		const artifactsIdx = md.indexOf(
+			"### 配布物とチェックサム (Artifacts & Checksums)",
+		);
+		expect(highlightsIdx).toBeGreaterThan(-1);
+		expect(artifactsIdx).toBeGreaterThan(highlightsIdx);
+		expect(md).toContain("- Major UI overhaul\n- Added HTTP/3 support");
+	});
+});
+
+describe("classifyArtifact", () => {
+	it("classifies Windows, Android, and signature/updater artifacts", () => {
+		expect(classifyArtifact("nanai-android-mascot_0.2.2_x64-setup.exe")).toBe(
+			"Windows (NSIS Installer)",
+		);
+		expect(classifyArtifact("nanai-android-mascot_0.2.2_x64_en-US.msi")).toBe(
+			"Windows (MSI Installer)",
+		);
+		expect(
+			classifyArtifact(
+				"nanai-android-mascot-v0.2.2-windows-x86_64-portable.zip",
+			),
+		).toBe("Windows (Portable ZIP)");
+		expect(classifyArtifact("install.ps1")).toBe("Windows (PowerShell)");
+		expect(classifyArtifact("nanai-android-mascot-v0.2.2-android.apk")).toBe(
+			"Android (APK)",
+		);
+		expect(classifyArtifact("nanai-android-mascot-v0.2.2-android.aab")).toBe(
+			"Android (AAB)",
+		);
+		expect(classifyArtifact("latest.json")).toBe("Updater / Signature");
+		expect(classifyArtifact("setup.exe.sig")).toBe("Updater / Signature");
+		expect(classifyArtifact("app.apk.idsig")).toBe("Updater / Signature");
 	});
 });
 

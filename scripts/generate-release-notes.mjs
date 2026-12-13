@@ -25,20 +25,84 @@ const PREFIX_TO_CATEGORY = new Map([
 	["chore", "CI & Build"],
 ]);
 
+const DOMAIN_RULES = [
+	{
+		category: "CI & Build",
+		pattern:
+			/\b(ci|workflow|github\s+actions|release|deps?|dependencies|dependabot|submodules?|cargo\.lock|package-lock)\b/i,
+	},
+	{
+		category: "Documentation",
+		pattern:
+			/\b(docs?|readme|changelog|ukadoc|manual|guide|license|notices?)\b/i,
+	},
+	{
+		category: "Tests & Quality",
+		pattern:
+			/\b(tests?|testing|lint|linter|fmt|format|clippy|biome|coverage|audit|vitest)\b/i,
+	},
+];
+
+const VERB_RULES = [
+	{
+		category: "Bug Fixes",
+		pattern: /^(fix|fixes|fixed|resolve|prevent|harden|patch|correct)\b/i,
+	},
+	{
+		category: "Features",
+		pattern: /^(feat|add|implement|support|enable|introduce)\b/i,
+	},
+	{
+		category: "Performance & Refactor",
+		pattern:
+			/^(perf|refactor|improve|optimize|decup|decouple|clean|cleanup|simplify|rename|move|delete|remove|rm|drop|extract)\b/i,
+	},
+	{
+		category: "Tests & Quality",
+		pattern: /^(test|tests|lint|fmt|format|verify)\b/i,
+	},
+	{
+		category: "Documentation",
+		pattern: /^(docs?|readme)\b/i,
+	},
+	{
+		category: "CI & Build",
+		pattern: /^(ci|build|chore|bump|release|sync|ignore)\b/i,
+	},
+];
+
 /**
  * Categorize a git commit subject line into a release note section title.
+ * Supports both Conventional Commits (`feat:`, `fix:`, etc.) and informal
+ * verb-first / keyword commit messages.
  *
  * @param {string} subject
  * @returns {string}
  */
 export function categorizeCommit(subject) {
 	const text = String(subject ?? "").trim();
-	const match = text.match(/^([a-z]+)(?:\([^)]+\))?!?:/i);
-	if (!match) {
+	if (!text) {
 		return "Other Changes";
 	}
-	const prefix = match[1].toLowerCase();
-	return PREFIX_TO_CATEGORY.get(prefix) ?? "Other Changes";
+	const conventional = text.match(/^([a-z]+)(?:\([^)]+\))?!?:/i);
+	if (conventional) {
+		const prefix = conventional[1].toLowerCase();
+		return PREFIX_TO_CATEGORY.get(prefix) ?? "Other Changes";
+	}
+	if (/^merge\b/i.test(text)) {
+		return "Other Changes";
+	}
+	for (const rule of DOMAIN_RULES) {
+		if (rule.pattern.test(text)) {
+			return rule.category;
+		}
+	}
+	for (const rule of VERB_RULES) {
+		if (rule.pattern.test(text)) {
+			return rule.category;
+		}
+	}
+	return "Other Changes";
 }
 
 /**
@@ -206,6 +270,56 @@ export function parseCargoAuditJson(input) {
 	return { summary, details };
 }
 
+const ARTIFACT_ORDER = [
+	"Windows (NSIS Installer)",
+	"Windows (MSI Installer)",
+	"Windows (Portable ZIP)",
+	"Windows (PowerShell)",
+	"Android (APK)",
+	"Android (AAB)",
+	"Updater / Signature",
+	"Other",
+];
+
+/**
+ * Classify a release artifact filename into a user-facing platform/purpose label.
+ *
+ * @param {string} name
+ * @returns {string}
+ */
+export function classifyArtifact(name) {
+	const lower = String(name ?? "").toLowerCase();
+	if (
+		lower.endsWith(".sig") ||
+		lower.endsWith(".idsig") ||
+		lower === "latest.json"
+	) {
+		return "Updater / Signature";
+	}
+	if (
+		lower.endsWith("-setup.exe") ||
+		(lower.endsWith(".exe") && !lower.includes("portable"))
+	) {
+		return "Windows (NSIS Installer)";
+	}
+	if (lower.endsWith(".msi")) {
+		return "Windows (MSI Installer)";
+	}
+	if (lower.endsWith("-portable.zip") || lower.endsWith(".zip")) {
+		return "Windows (Portable ZIP)";
+	}
+	if (lower.endsWith(".ps1")) {
+		return "Windows (PowerShell)";
+	}
+	if (lower.endsWith(".apk")) {
+		return "Android (APK)";
+	}
+	if (lower.endsWith(".aab")) {
+		return "Android (AAB)";
+	}
+	return "Other";
+}
+
 /**
  * Format a byte count into a human-readable string.
  *
@@ -299,6 +413,8 @@ export function buildConciseSummary(options = {}) {
  * @param {boolean} [options.audit.hasThirdPartyNotices]
  * @param {boolean} [options.isPrerelease]
  * @param {boolean} [options.hasUpdaterJson]
+ * @param {string | null} [options.highlights]
+ * @param {boolean} [options.groupCommitsByCategory]
  * @returns {string}
  */
 export function buildReleaseNotesMarkdown(options = {}) {
@@ -309,15 +425,38 @@ export function buildReleaseNotesMarkdown(options = {}) {
 		typeof options.isPrerelease === "boolean"
 			? options.isPrerelease
 			: tag.includes("-");
+	const isDevelopmentRelease = /^v?0\./i.test(tag);
 	const hasUpdaterJson = Boolean(options.hasUpdaterJson);
+	const highlights =
+		typeof options.highlights === "string" ? options.highlights.trim() : "";
+	const groupCommitsByCategory = Boolean(options.groupCommitsByCategory);
 	const lines = [];
 
 	lines.push(`## Release ${tag}`);
 	lines.push("");
+	lines.push(
+		"デスクトップマスコット規格「**伺か（UKAGAKA）**」の Android 向け互換環境を目指す、Tauri v2 + Rust 製アプリケーション **Nanai Android Mascot** のリリースです。",
+	);
+	lines.push("");
 
 	if (isPrerelease) {
+		lines.push("> [!WARNING]");
 		lines.push(
-			"> **Pre-release**: This build is tagged as a pre-release and may contain experimental changes.",
+			"> **Pre-release**: 本ビルドはプレリリース版です。実験的な変更や未検証の不具合が含まれる場合があります。",
+		);
+		lines.push("");
+	} else if (isDevelopmentRelease) {
+		lines.push("> [!WARNING]");
+		lines.push(
+			"> **開発版に関するご注意**: 本バージョンは開発段階のビルドです。未実装・未検証の仕様が残っており、Windows 版は未署名のため SmartScreen 警告が表示される場合があります。",
+		);
+		lines.push("");
+	}
+
+	if (isPrerelease || isDevelopmentRelease) {
+		lines.push("> [!IMPORTANT]");
+		lines.push(
+			"> **フィードバック募集**: 著作権・ライセンス表記や管理体制、不具合報告は Issues / Discussions へお寄せください（個人開発のため対応可否はお約束できません）。",
 		);
 		lines.push("");
 	}
@@ -332,15 +471,100 @@ export function buildReleaseNotesMarkdown(options = {}) {
 		lines.push("");
 	}
 
-	// Categorized changes
-	const grouped = groupCommits(options.commits);
-	const hasAnyCommit = [...grouped.values()].some((list) => list.length > 0);
-	lines.push("### Changes");
+	if (highlights) {
+		lines.push("### 主な変更点 (Highlights)");
+		lines.push("");
+		lines.push(highlights);
+		lines.push("");
+	}
+
+	if (isPrerelease || isDevelopmentRelease) {
+		lines.push("### 既知の制限・注意点 (Known Limitations)");
+		lines.push("");
+		lines.push(
+			"- **Windows 版**: 商用コード署名未導入のため、起動時に SmartScreen 警告が表示される場合があります。",
+		);
+		lines.push(
+			"- **Android 版**: 実機・Release APK（R8 最適化有効）環境での継続 QA を進めている段階です。",
+		);
+		lines.push(
+			"- **伺か / SSP 互換性**: 一部仕様は未実装・部分実装です。詳細はリポジトリ内の `docs/spec/SUMMARY.md` を参照してください。",
+		);
+		lines.push("");
+	}
+
+	// Artifacts & Checksums (reference section after prose)
+	const parsedSums =
+		typeof options.sha256Sums === "string"
+			? parseSha256Sums(options.sha256Sums)
+			: (options.sha256Sums ?? []);
+	const sumByFile = new Map(parsedSums.map((s) => [s.file, s.hash]));
+	const artifactMap = new Map();
+
+	for (const artifact of options.artifacts ?? []) {
+		if (!artifact?.name) continue;
+		artifactMap.set(artifact.name, {
+			name: artifact.name,
+			category: classifyArtifact(artifact.name),
+			sizeBytes: artifact.sizeBytes,
+			hash: sumByFile.get(artifact.name) ?? null,
+		});
+	}
+	for (const sum of parsedSums) {
+		if (!artifactMap.has(sum.file)) {
+			artifactMap.set(sum.file, {
+				name: sum.file,
+				category: classifyArtifact(sum.file),
+				sizeBytes: undefined,
+				hash: sum.hash,
+			});
+		}
+	}
+
+	const mergedArtifacts = [...artifactMap.values()].sort((a, b) => {
+		const orderA = ARTIFACT_ORDER.indexOf(a.category);
+		const orderB = ARTIFACT_ORDER.indexOf(b.category);
+		if (orderA !== orderB) {
+			return orderA - orderB;
+		}
+		return a.name.localeCompare(b.name);
+	});
+	lines.push("### 配布物とチェックサム (Artifacts & Checksums)");
 	lines.push("");
-	if (!hasAnyCommit) {
-		lines.push("No commits found since the previous release.");
+	if (mergedArtifacts.length === 0) {
+		lines.push("No release artifacts found.");
 		lines.push("");
 	} else {
+		lines.push("| Type | Artifact | Size | SHA-256 |");
+		lines.push("| --- | --- | ---: | --- |");
+		for (const item of mergedArtifacts) {
+			const hashCell = item.hash ? `\`${item.hash}\`` : "-";
+			lines.push(
+				`| ${item.category} | \`${item.name}\` | ${formatBytes(item.sizeBytes)} | ${hashCell} |`,
+			);
+		}
+		lines.push("");
+	}
+
+	// Commit Log (collapsible by default because manual commits are concise)
+	const normalizedCommits = (options.commits ?? [])
+		.map((item) =>
+			typeof item === "string"
+				? { sha: "", subject: item.trim() }
+				: {
+						sha: String(item?.sha ?? "").trim(),
+						subject: String(item?.subject ?? "").trim(),
+					},
+		)
+		.filter((c) => c.subject.length > 0);
+
+	lines.push("### 変更履歴 (Commit Log)");
+	lines.push("");
+	if (normalizedCommits.length === 0) {
+		lines.push("No commits found since the previous release.");
+		lines.push("");
+	} else if (groupCommitsByCategory) {
+		const grouped = groupCommits(normalizedCommits);
 		for (const category of CATEGORY_ORDER) {
 			const entries = grouped.get(category);
 			if (!entries || entries.length === 0) {
@@ -354,51 +578,19 @@ export function buildReleaseNotesMarkdown(options = {}) {
 			}
 			lines.push("");
 		}
-	}
-
-	// Artifacts & Checksums
-	const parsedSums =
-		typeof options.sha256Sums === "string"
-			? parseSha256Sums(options.sha256Sums)
-			: (options.sha256Sums ?? []);
-	const sumByFile = new Map(parsedSums.map((s) => [s.file, s.hash]));
-	const artifactMap = new Map();
-
-	for (const artifact of options.artifacts ?? []) {
-		if (!artifact?.name) continue;
-		artifactMap.set(artifact.name, {
-			name: artifact.name,
-			sizeBytes: artifact.sizeBytes,
-			hash: sumByFile.get(artifact.name) ?? null,
-		});
-	}
-	for (const sum of parsedSums) {
-		if (!artifactMap.has(sum.file)) {
-			artifactMap.set(sum.file, {
-				name: sum.file,
-				sizeBytes: undefined,
-				hash: sum.hash,
-			});
-		}
-	}
-
-	const mergedArtifacts = [...artifactMap.values()].sort((a, b) =>
-		a.name.localeCompare(b.name),
-	);
-	lines.push("### Artifacts & Checksums");
-	lines.push("");
-	if (mergedArtifacts.length === 0) {
-		lines.push("No release artifacts found.");
-		lines.push("");
 	} else {
-		lines.push("| Artifact | Size | SHA-256 |");
-		lines.push("| --- | ---: | --- |");
-		for (const item of mergedArtifacts) {
-			const hashCell = item.hash ? `\`${item.hash}\`` : "-";
-			lines.push(
-				`| \`${item.name}\` | ${formatBytes(item.sizeBytes)} | ${hashCell} |`,
-			);
+		const summaryLabel = previousTag
+			? `コミット一覧（${normalizedCommits.length} 件 / ${previousTag} 以降・マージ除く）`
+			: `コミット一覧（${normalizedCommits.length} 件・マージ除く）`;
+		lines.push("<details>");
+		lines.push(`<summary>${summaryLabel}</summary>`);
+		lines.push("");
+		for (const entry of normalizedCommits) {
+			const shaPrefix = entry.sha ? `\`${entry.sha}\` ` : "";
+			lines.push(`- ${shaPrefix}${entry.subject}`);
 		}
+		lines.push("");
+		lines.push("</details>");
 		lines.push("");
 	}
 
@@ -456,6 +648,10 @@ export function buildReleaseNotesMarkdown(options = {}) {
 		`- **Updater & Signing**: ${hasUpdaterJson ? "`latest.json` updater manifest generated for signed Windows artifacts." : "No `latest.json` updater manifest generated (unsigned or missing `.sig` artifact)."}`,
 	);
 	lines.push("");
+	lines.push(
+		"> **AI 関与について**: 本リリースノートは自動生成スクリプト（`scripts/generate-release-notes.mjs`）および AI の支援により構成されています。",
+	);
+	lines.push("");
 
 	return `${lines.join("\n").trimEnd()}\n`;
 }
@@ -499,7 +695,10 @@ function resolveGitRef(tag, cwd) {
 function collectCommits(tag, previousTag, cwd) {
 	const targetRef = resolveGitRef(tag, cwd);
 	const range = previousTag ? `${previousTag}..${targetRef}` : targetRef;
-	const raw = runGit(["log", range, "--pretty=format:%h%x09%s"], cwd);
+	const raw = runGit(
+		["log", "--no-merges", range, "--pretty=format:%h%x09%s"],
+		cwd,
+	);
 	if (!raw) return [];
 	return raw
 		.split(/\r?\n/)
@@ -549,7 +748,13 @@ function readSpecSummary(projectRoot, runSpecCheck) {
 		.map((c) => c.trim())
 		.filter(Boolean);
 	if (cols.length >= 6) {
-		return `Implemented: ${cols[1]}, Partial: ${cols[2]}, Unimplemented: ${cols[3]}, Unknown: ${cols[4]} (Total: ${cols[5]}; source: \`docs/spec/SUMMARY.md\`)`;
+		const implNum = Number(cols[1].replace(/,/g, ""));
+		const totalNum = Number(cols[5].replace(/,/g, ""));
+		const rate =
+			Number.isFinite(implNum) && Number.isFinite(totalNum) && totalNum > 0
+				? ` (${((implNum / totalNum) * 100).toFixed(1)}%)`
+				: "";
+		return `Implemented: ${cols[1]} / ${cols[5]}${rate}, Partial: ${cols[2]}, Unimplemented: ${cols[3]}, Unknown: ${cols[4]} (source: \`docs/spec/SUMMARY.md\`)`;
 	}
 	return "Recorded in `docs/spec/SUMMARY.md`.";
 }
@@ -609,6 +814,7 @@ function parseArgs(argv) {
 		repo: process.env.GITHUB_REPOSITORY || "",
 		npmAuditJson: "",
 		cargoAuditJson: "",
+		highlightsFile: "",
 		runSpecCheck: false,
 		runAudit: false,
 	};
@@ -635,6 +841,9 @@ function parseArgs(argv) {
 			i += 1;
 		} else if (arg === "--cargo-audit-json" && next) {
 			parsed.cargoAuditJson = next;
+			i += 1;
+		} else if (arg === "--highlights-file" && next) {
+			parsed.highlightsFile = next;
 			i += 1;
 		} else if (arg === "--run-spec-check") {
 			parsed.runSpecCheck = true;
@@ -704,6 +913,13 @@ function main() {
 	const hasThirdPartyNotices = fs.existsSync(
 		path.join(projectRoot, "THIRD-PARTY-NOTICES.md"),
 	);
+	let highlights = null;
+	if (args.highlightsFile) {
+		const resolvedHighlights = path.resolve(projectRoot, args.highlightsFile);
+		if (fs.existsSync(resolvedHighlights)) {
+			highlights = fs.readFileSync(resolvedHighlights, "utf8");
+		}
+	}
 
 	const markdown = buildReleaseNotesMarkdown({
 		tag,
@@ -719,6 +935,7 @@ function main() {
 			hasThirdPartyNotices,
 		},
 		hasUpdaterJson,
+		highlights,
 	});
 
 	const outPath = path.resolve(projectRoot, args.out);

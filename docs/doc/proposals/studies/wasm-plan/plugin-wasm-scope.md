@@ -1,4 +1,4 @@
-# PLUGIN WASM でどこまでできるか (`plugin-wasm-scope.md`)
+# SSP 向け WASM ローダープラグイン（PLUGIN WASM）でどこまでできるか (`plugin-wasm-scope.md`)
 
 - **親目次**: [index.md](./index.md)
 - **関連実装**:
@@ -8,9 +8,10 @@
   - [ext.rs](../../../../../src-tauri/src/commands/ext.rs)
 - **関連仕様**: [plugin.md](../../../../ukadoc-spec/spec/plugin.md)
 
-## 1. 位置づけ：WebView WASM ローダー（正）と `plugin_wasm.dll`（互換代替）
+## 1. 位置づけ：SSP 上の WASM ローダープラグイン (`plugin_wasm.dll`)
 
-本計画では、**nam の WebView 側 WASM ローダー（WebAssembly + WebWorker）を基準仕様（正）** とし、WebView が存在しない **SSP 等の Windows ネイティブ環境向けに互換代替システムとして `plugin_wasm.dll`（Rust `cdylib` + `wasmi`）を提供する** 構成を採ります。
+本計画の中心は、**SSP に PLUGIN/2.0 準拠の WASM ローダープラグイン（`plugin_wasm.dll`）を載せたとき、どこまでできるか** を定義することです。
+nam の WebView 側 WASM ローダー（WebAssembly + WebWorker）を基準仕様（正）とし、WebView が存在しない **SSP 上で同じ `.wasm` プラグインを動かす互換代替システム** として `plugin_wasm.dll`（Rust `cdylib` + `wasmi`）を位置づけます。
 
 ```text
                 [共通パッケージ: .wasm プラグイン + descript.txt]

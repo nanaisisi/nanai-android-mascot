@@ -38,6 +38,8 @@ nam には WebView 側と Rust 側の双方に SHIORI WASM 実行の受け皿が
 
 ---
 
-## 4. 結論
+## 4. 実務上の位置づけと SSP での面白さ（結論）
 
-SHIORI WASM は **「オープンソース SHIORI エンジンを Android へ安全に持ち込む本命手段」** として非常に有効です。一方で、**既存の非公開 Win32 SHIORI DLL を無変換で動かす用途には向かない** ため、非公開 DLL はデスクトップ版でのネイティブ実行または代替エンジン（フォールバック）に委ねる線引きが現実的です。
+- **実務上の必要性は薄い**: nam 自体もデスクトップ版の標準 `.dll` および Android 版のネイティブ `.so`（組み込み SHIORI）で既に事足りており、既存の里々・YAYA 等を無理に WASM 化する実務上のメリットは限定的です。
+- **SSP でロードできるかの実験的価値**: 一方で、`plugin_wasm.dll` 用に構築する Rust コア（`wasmi` + VFS + Shift_JIS↔UTF-8 変換）は `SHIORI/3.0` ともプロトコルがほぼ共通であるため、そのまま **`shiori_wasm.dll` としてビルドすれば SSP でも WASM 製 SHIORI（Rust / Go / C 等で書いたオリジナル SHIORI）をロード・実行可能** です。
+- **SAORI との接続**: `shiori_wasm.dll` 側に `host_saori_call` ホスト関数を用意すれば、SSP 上では既存 Win32 SAORI DLL を `LoadLibrary` で代理呼び出しし、nam 側では `SaoriRouter` へ流すことで、**Windows（SSP）と Android（nam）で同一の `shiori.wasm` を動かす構成** も技術的には成立します（非公開 Win32 SHIORI DLL の変換は対象外）。

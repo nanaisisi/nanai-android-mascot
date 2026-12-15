@@ -1,4 +1,4 @@
-# WASM 拡張・互換プランまとめ (`doc/proposals/studies/wasm-plan/`)
+# SSP 向け WASM ローダープラグイン構想・互換プランまとめ (`doc/proposals/studies/wasm-plan/`)
 
 - **区分**: 通常検討（未決定）
 - **関連文書**:
@@ -6,9 +6,11 @@
   - [javascript-拡張機能（plugin-system）による可変性・拡張性の維持.md](../../../nam-spec/platform/wasm-and-plugin-extensibility/javascript-拡張機能（plugin-system）による可変性・拡張性の維持.md)
   - [saori（外部呼出しモジュール）の代替戦略.md](../../../nam-spec/shiori-script/plugin-and-shiori-fallback-spec/saori（外部呼出しモジュール）の代替戦略.md)
 
-## 1. 本ディレクトリの目的
+## 1. 本ディレクトリの目的（メインテーマ）
 
-nam（Android / Desktop）における **WASM 化の適用範囲（SHIORI / SAORI / PLUGIN）** と、**Firefox Mobile / WebExtension の権限・ライフサイクル思想を踏襲して Sakana Code / WIT 式へ適用する設計方針** を整理した検討ドキュメント群です。
+本検討群のメインテーマは、**「独自機能を実装するのではなく、既存ベースウェア（SSP）に WASM ローダープラグイン（`plugin_wasm.dll`）を組み込んだとき、WASM ランタイムという形で伺か拡張をどこまで『半標準化』できるか」** の見極めと設計整理です。
+
+nam 独自の拡張機能を増やすのではなく、**既存の伺かプロトコル（`PLUGIN/2.0` / `SAORI/1.0` / `SHIORI/3.0`）をそのまま WASM ランタイム境界へ写像する共通契約**（Firefox Mobile / WebExtension の権限制御思想を踏襲した Sakana Code / WIT 式）を定義することで、SSP（互換ローダー DLL）と nam（Android / Desktop）の双方で動く半標準基盤が成立するか・どこからが限界かをまとめています。
 
 ---
 

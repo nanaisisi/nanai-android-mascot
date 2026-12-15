@@ -18,6 +18,10 @@ nam 独自の拡張機能を増やすのではなく、**既存の伺かプロ�
 
 | ファイル | テーマ | 主な内容 |
 | :--- | :--- | :--- |
+| [ssp-wasm-capabilities.md](./ssp-wasm-capabilities.md) | **SSP で具体的に何ができるか** | `PLUGIN/2.0` ＋ホスト権限で実現できる具体例と構造的限界 |
+| [plugin-shiori-loading-impossibility.md](./plugin-shiori-loading-impossibility.md) | **プラグインで SHIORI をロードできない理由** | `PLUGIN/2.0` 経由で SHIORI をロードできない 5 つの構造的理由 |
+| [shiori-wasm-1set-operation.md](./shiori-wasm-1set-operation.md) | **SHIORI 1 セット運用案（32-bit）** | `shiori_wasm.dll` + `shiori.wasm` の 32-bit `wasmi` 運用構成 |
+| [wow64-outproc-proxy-note.md](./wow64-outproc-proxy-note.md) | **32-bit→64-bit 越境プロキシ案** | 32-bit DLL から 64-bit EXE を呼ぶ無法案と不採用理由 |
 | [shiori-wasm-scope.md](./shiori-wasm-scope.md) | **SHIORI WASM** | ゴースト本体頭脳の WASM 化でどこまでできるか・VFS/文字コード課題 |
 | [saori-wasm-scope.md](./saori-wasm-scope.md) | **SAORI WASM** | `FUNCTIONEX` 外部呼び出しの WASM 化と内蔵シム（`SaoriRouter`）との比較 |
 | [plugin-wasm-scope.md](./plugin-wasm-scope.md) | **PLUGIN WASM** | WebView WASM ローダー基準＋ `plugin_wasm.dll` 互換代替計画（`PLUGIN/2.0`） |

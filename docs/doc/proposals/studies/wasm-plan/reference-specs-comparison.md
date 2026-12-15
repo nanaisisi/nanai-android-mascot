@@ -5,13 +5,14 @@
   - [vscode-extension-scope.md](./vscode-extension-scope.md)
   - [firefox-webextension-scope.md](./firefox-webextension-scope.md)
   - [sakana-code-scope.md](./sakana-code-scope.md)
+  - [other-plugin-specs.md](./other-plugin-specs.md)
 - **関連仕様**:
   - [javascript-拡張機能（plugin-system）による可変性・拡張性の維持.md](../../../nam-spec/platform/wasm-and-plugin-extensibility/javascript-拡張機能（plugin-system）による可変性・拡張性の維持.md)
   - [plugin.md](../../../../ukadoc-spec/spec/plugin.md)
 
 ## 1. 比較の目的
 
-Nanai の拡張機能・プラグイン設計では、これまで **VSCode Extension** および **Firefox Mobile（WebExtension）** を原案としてきました。これに対し、今回は **Sakana Code（フロントエンド非依存 Rust コア + WASM ミドルウェア / プラグイン SDK）** の設計思想を加えた 3 つの参考規格を比較し、それぞれの採用範囲と限界を整理します。
+Nanai の拡張機能設計では、従来 **VSCode Extension** および **Firefox Mobile（WebExtension）** を原案としてきました。これに対し、**今回の WASM プラグインおよび互換ローダー構想では「Sakana Code（フロントエンド非依存 Rust コア + WASM ミドルウェア / プラグイン SDK）」を直接の原案** として据え、3 つの参考規格の採用範囲と限界を比較・整理します（その他の規格は [other-plugin-specs.md](./other-plugin-specs.md) を参照）。
 
 ---
 
@@ -48,11 +49,13 @@ Nanai の拡張機能・プラグイン設計では、これまで **VSCode Exte
 
 ---
 
-## 4. 総合方針：Nanai における統合構成
+## 4. 総合方針：Firefox/WebExtension を踏襲した Sakana Code / WIT 統合
 
-3 つの参考規格の長所を組み合わせ、用途に応じて以下の 2 本柱で整理します。
+これまでの比較を踏まえ、Nanai の WASM プラグイン基盤は **「Firefox Mobile / WebExtension の思想（権限・省電力ライフサイクル・Worker 隔離）を踏襲し、その実行・境界基盤を Sakana Code / WIT 式（フロントエンド非依存 Rust コア ＋ WIT 契約 ＋ WASM ミドルウェア）へ適用する」** 方針を採ります。
 
-| 用途・作りたいもの | 採用するベースモデル | 理由 |
+| 層 / 責務 | 踏襲・採用するモデル | 具体的な役割 |
 | :--- | :--- | :--- |
-| **専用ウィンドウ・設定画面・Web API 連携・UI カスタマイズ** | **WebExtension 式 + VSCode 遅延ロード**（JS/TS プラグイン） | HTML/CSS/JS やブラウザ API を直接使え、モバイル権限管理とも親和性が高いため |
-| **共通ロジック・ミドルウェア拡張・SSP 互換（`PLUGIN/2.0`）配布** | **Sakana Code 式（Rust/WASM 境界）+ 伺かプロトコルアダプタ** | WebView WASM ローダー（基準）と `plugin_wasm.dll`（互換代替）で同一 `.wasm` を動かせるため |
+| **権限・安全性・ライフサイクル** | **Firefox Mobile / WebExtension 式**（＋ VSCode 遅延ロード） | `permissions` による明示的権限宣言、イベント駆動起動、Worker / サンドボックス隔離、プラグイン単位の隔離 VFS（`storage.local` 相当） |
+| **コア構造・インターフェース契約** | **Sakana Code / WIT 式** | フロントエンド非依存の Rust コア、WIT による型付き境界契約、WASM ミドルウェアによるパイプライン拡張 |
+| **UI 拡張（WebView 専用）** | **WebExtension 式（JS/TS プラグイン）** | HTML/CSS/JS を用いた専用ウィンドウ・設定画面・リッチな Web API 連携 |
+| **SSP 互換配布（`PLUGIN/2.0`）** | **さくらコード / `plugin_wasm.dll` アダプタ** | WebView WASM ローダー（基準）と `plugin_wasm.dll`（互換代替）で同一 `.wasm` を実行 |

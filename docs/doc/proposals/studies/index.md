@@ -22,4 +22,4 @@
 | [external-mascot-compat-plan.md](./external-mascot-compat-plan.md)                                       | 既存デスクトップマスコット等への互換システム提供計画（外部リポジトリ前提）     |
 | [svg-easing-rfc-study.md](./svg-easing-rfc-study.md)                                                     | SVG Easing RFC 対応方針・WebView 互換性の検討（`#347`）                       |
 | [alignment-support-study.md](./alignment-support-study.md)                                               | Windows 向け整列（Alignment）機能および縦モニター対応検討（`#352`）           |
-| [wasm-plugin-loader-compat-plan.md](./wasm-plugin-loader-compat-plan.md)                                 | WebView WASM プラグインローダーを基準とした PLUGIN/2.0 互換代替システム計画   |
+| [wasm-plan/index.md](./wasm-plan/index.md)                                                               | WASM 拡張・互換プランまとめ（SHIORI / SAORI / PLUGIN・参考規格比較）    |

@@ -22,7 +22,7 @@ Nanai（Android / Desktop / Web）における **WASM 化の適用範囲（SHIOR
 | [reference-specs-comparison.md](./reference-specs-comparison.md) | **参考規格比較（まとめ）** | VSCode / Firefox Mobile WebExtension / Sakana Code 式の設計比較 |
 | [vscode-extension-scope.md](./vscode-extension-scope.md) | **VSCode Extension 規格** | 遅延ロード・宣言的登録などどこまで参考にできるか・限界 |
 | [firefox-webextension-scope.md](./firefox-webextension-scope.md) | **Firefox Mobile / WebExtension 規格** | 権限モデル・Worker 隔離などどこまで参考にできるか・限界 |
-| [sakana-code-scope.md](./sakana-code-scope.md) | **Sakana Code 式（今回原案）** | Rust コア＋ WASM ミドルウェア設計をどこまで参考にできるか・限界 |
+| [sakana-code-wit-scope.md](./sakana-code-wit-scope.md) | **Sakana Code / WIT 式（今回原案）** | Rust コア＋ WIT 契約＋ WASM ミドルウェア設計をどこまで参考にできるか・限界 |
 | [other-plugin-specs.md](./other-plugin-specs.md) | **その他参考規格** | Helix（Steel/WASM 教訓）・Extism・WIT・Zellij・Obsidian/Raycast の整理 |
 
 ---

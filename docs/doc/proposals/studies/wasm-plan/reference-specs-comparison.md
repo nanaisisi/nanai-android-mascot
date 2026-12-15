@@ -4,7 +4,7 @@
 - **個別検討**:
   - [vscode-extension-scope.md](./vscode-extension-scope.md)
   - [firefox-webextension-scope.md](./firefox-webextension-scope.md)
-  - [sakana-code-scope.md](./sakana-code-scope.md)
+  - [sakana-code-wit-scope.md](./sakana-code-wit-scope.md)
   - [other-plugin-specs.md](./other-plugin-specs.md)
 - **関連仕様**:
   - [javascript-拡張機能（plugin-system）による可変性・拡張性の維持.md](../../../nam-spec/platform/wasm-and-plugin-extensibility/javascript-拡張機能（plugin-system）による可変性・拡張性の維持.md)

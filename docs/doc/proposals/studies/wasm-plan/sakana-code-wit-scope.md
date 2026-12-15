@@ -1,4 +1,4 @@
-# Sakana Code 式（Rust コア + WASM ミドルウェア）をどこまで参考にできるか (`sakana-code-scope.md`)
+# Sakana Code / WIT 式（Rust コア + WASM ミドルウェア）をどこまで参考にできるか (`sakana-code-wit-scope.md`)
 
 - **親目次**: [index.md](./index.md)
 - **関連比較**: [reference-specs-comparison.md](./reference-specs-comparison.md)

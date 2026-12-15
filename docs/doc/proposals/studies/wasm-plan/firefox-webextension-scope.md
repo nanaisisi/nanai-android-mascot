@@ -6,13 +6,13 @@
 
 ## 1. 概要
 
-Firefox Mobile の WebExtension（Manifest V2/V3）は、モバイル端末（Android）上でサードパーティ拡張を安全・省電力に動かす実証済みモデルです。Nanai の JS/TS 拡張および WASM サンドボックスの権限設計において最も近い参考規格となります。
+Firefox Mobile の WebExtension（Manifest V2/V3）は、モバイル端末（Android）上でサードパーティ拡張を安全・省電力に動かす実証済みモデルです。nam の JS/TS 拡張および WASM サンドボックスの権限設計において最も近い参考規格となります。
 
 ---
 
 ## 2. 参考にできる点（取り入れるべき設計）
 
-| 要素 | Firefox Mobile / WebExtension での仕組み | Nanai での適用方法 |
+| 要素 | Firefox Mobile / WebExtension での仕組み | nam での適用方法 |
 | :--- | :--- | :--- |
 | **明示的権限モデル (`permissions`)** | `manifest.json` に必要権限（通信先ドメイン・ストレージ等）を宣言し、未許可 API を遮断 | `plugin.json` や WASM マニフェストで `network:fetch` や VFS 権限を宣言させ、未許可のホスト関数呼び出しを拒否する |
 | **イベント駆動の省電力ライフサイクル** | Background Script / Service Worker をイベント時のみ動かし、アイドル時は停止 | Android のバックグラウンド制限に合わせ、常時ポーリングを避けてイベント発火時のみ Worker / WASM を動かす |
@@ -28,7 +28,7 @@ Firefox Mobile の WebExtension（Manifest V2/V3）は、モバイル端末（An
 2. **Service Worker の厳格な強制終了モデル**
    - MV3 のように数分で Worker を強制破棄するルールを厳格適用すると、ゴーストと連携して状態を保持し続けるプラグインの体感と噛み合わない場面が出ます（VFS への状態退避が必須になります）。
 3. **既存伺か文化（SSP）との非互換**
-   - WebExtension 式の JS API（`PluginContext`）を使う拡張は SSP では動かず、Nanai 独自の拡張フォーマットになります。
+   - WebExtension 式の JS API（`PluginContext`）を使う拡張は SSP では動かず、nam 独自の拡張フォーマットになります。
 
 ---
 

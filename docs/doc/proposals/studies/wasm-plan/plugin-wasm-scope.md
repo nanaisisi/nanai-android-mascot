@@ -10,14 +10,14 @@
 
 ## 1. 位置づけ：WebView WASM ローダー（正）と `plugin_wasm.dll`（互換代替）
 
-本計画では、**Nanai の WebView 側 WASM ローダー（WebAssembly + WebWorker）を基準仕様（正）** とし、WebView が存在しない **SSP 等の Windows ネイティブ環境向けに互換代替システムとして `plugin_wasm.dll`（Rust `cdylib` + `wasmi`）を提供する** 構成を採ります。
+本計画では、**nam の WebView 側 WASM ローダー（WebAssembly + WebWorker）を基準仕様（正）** とし、WebView が存在しない **SSP 等の Windows ネイティブ環境向けに互換代替システムとして `plugin_wasm.dll`（Rust `cdylib` + `wasmi`）を提供する** 構成を採ります。
 
 ```text
                 [共通パッケージ: .wasm プラグイン + descript.txt]
                                       │
           ┌───────────────────────────┴───────────────────────────┐
           ▼                                                       ▼
- [基準: Nanai WebView 側]                              [互換代替: SSP / ネイティブ側]
+ [基準: nam WebView 側]                              [互換代替: SSP / ネイティブ側]
   WebView WASM ローダー                                 plugin_wasm.dll (Rust cdylib + wasmi)
    ├─ WebWorker + WebAssembly                            ├─ Win32 PLUGIN/2.0 ABI (load/request/unload)
    ├─ plugin.ts (raiseplugin / notifyplugin)             ├─ Shift_JIS ↔ UTF-8 境界変換

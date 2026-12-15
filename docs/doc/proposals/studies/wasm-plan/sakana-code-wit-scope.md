@@ -11,13 +11,13 @@
 
 **Sakana Code**（Sakana AI / Apache 2.0）は、**フロントエンド非依存の Rust コア（ハーネス）** の上に、**WebAssembly Component Model（WIT: Wasm Interface Types）式の Plugin SDK と WASM ミドルウェア** を組み合わせて制御ループ・ツールセット・UI を差し替え可能にする拡張アーキテクチャです。
 
-Nanai（`nam-engine` / `src-tauri` + WebView）における WASM プラグイン構想・互換ローダー設計へ、この Sakana Code（WIT）式をどこまで取り入れられるかを整理します。
+nam（`nam-engine` / `src-tauri` + WebView）における WASM プラグイン構想・互換ローダー設計へ、この Sakana Code（WIT）式をどこまで取り入れられるかを整理します。
 
 ---
 
 ## 2. 参考にできる点（取り入れるべき設計）
 
-| 要素 | Sakana Code での仕組み | Nanai での適用方法 |
+| 要素 | Sakana Code での仕組み | nam での適用方法 |
 | :--- | :--- | :--- |
 | **WIT（型付きインターフェース契約）** | `.wit` でホスト関数・プラグイン API の型やレコードを厳密に定義し、手動ポインタ操作を排除 | プラグインへ公開するホスト機能（VFS・ログ・HTTP・イベント通知）の契約を WIT 相当の型定義として明文化する（Zed Editor の `wit-bindgen` + `granted_extension_capabilities` による WIT・Capability 制御も実戦例として踏襲） |
 | **フロントエンド非依存の Rust コア** | UI から独立した Rust 製ハーネスが状態・ツール呼び出し・制御ループを統括 | [nam-engine](../../../../../crates/nam-engine/src/saori/mod.rs) やホスト側ローダー（`nam-wasm-loader`）を UI 非依存で構築し、WebView / Desktop / Android / CLI で共有する |
@@ -35,7 +35,7 @@ Nanai（`nam-engine` / `src-tauri` + WebView）における WASM プラグイン
 3. **コーディング支援向け OS ツール群の前提**
    - ローカルシェル実行や任意ファイル書き換えを前提とする開発支援ツール群は、Android サンドボックスおよび一般ユーザー向けゴースト配布の安全要件ではそのまま採用できません（VFS 限定の権限制御が必須）。
 4. **WebView 基準ローダーとの二重管理リスク**
-   - Nanai は WebView 側の `WebAssembly` + WebWorker ローダー（[wasm-shiori-loader.ts](../../../../../ui/ts/ghost/shiori/wasm-shiori-loader.ts)）を基準（正）としつつ、SSP 互換用に `plugin_wasm.dll` を代替提供する方針です。Rust ハーネス側だけで完結させず、WebView 側と共通のインターフェース契約で揃える必要があります。
+   - nam は WebView 側の `WebAssembly` + WebWorker ローダー（[wasm-shiori-loader.ts](../../../../../ui/ts/ghost/shiori/wasm-shiori-loader.ts)）を基準（正）としつつ、SSP 互換用に `plugin_wasm.dll` を代替提供する方針です。Rust ハーネス側だけで完結させず、WebView 側と共通のインターフェース契約で揃える必要があります。
 5. **SSP / 伺か標準プロトコルとの直接互換はない**
    - Sakana Code 独自の WIT / Plugin SDK そのままでは SSP の `PLUGIN/2.0` や `SAORI/1.0` と互換性がないため、境界に `PLUGIN/2.0` / `SAORI/1.0` アダプタ層（[plugin-wasm-scope.md](./plugin-wasm-scope.md)）を挟む必要があります。
 

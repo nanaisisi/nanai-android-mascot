@@ -8,7 +8,7 @@
 
 ## 1. 現状の実装基盤
 
-Nanai には WebView 側と Rust 側の双方に SHIORI WASM 実行の受け皿が存在します。
+nam には WebView 側と Rust 側の双方に SHIORI WASM 実行の受け皿が存在します。
 
 - **WebView 側**: [wasm-shiori-loader.ts](../../../../../ui/ts/ghost/shiori/wasm-shiori-loader.ts) にて、WebWorker 管理・仮想ファイルシステム（`mountVirtualFile`）・タイムアウト制御・サスペンド/レジュームの枠組みが実装済みです。
 - **Rust 側**: [wasm.rs](../../../../../src-tauri/src/shiori/wasm.rs) の `WasmShioriEngine` にて、仮想 FS マップおよび `call_saori`（`execute_saori_core` への中継）が定義されています（`request()` は現在 `204 No Content` を返すスタブ状態）。
@@ -18,7 +18,7 @@ Nanai には WebView 側と Rust 側の双方に SHIORI WASM 実行の受け皿�
 ## 2. SHIORI WASM で「できること」
 
 1. **オープンソース SHIORI の安全なマルチプラットフォーム実行**
-   - 里々・YAYA・華和梨など C/C++ 製 SHIORI を Emscripten / `wasm32-wasi` で `.wasm` 化し、Android / Web / Desktop で同一バイナリを動作させることが可能です。
+   - 里々・YAYA・華和梨など C/C++ 製 SHIORI を Emscripten / `wasm32-wasi` で `.wasm` 化し、Android / Desktop で同一バイナリを動作させることが可能です。
 2. **サンドボックス化された辞書実行**
    - ゴースト配下の辞書ファイルのみを VFS（MEMFS / IDBFS）にマウントすることで、端末内の他ファイルへの不正アクセスを構造上遮断できます。
 3. **Google Play 等ストア規約への適合**
@@ -40,4 +40,4 @@ Nanai には WebView 側と Rust 側の双方に SHIORI WASM 実行の受け皿�
 
 ## 4. 結論
 
-SHIORI WASM は **「オープンソース SHIORI エンジンを Android / Web へ安全に持ち込む本命手段」** として非常に有効です。一方で、**既存の非公開 Win32 SHIORI DLL を無変換で動かす用途には向かない** ため、非公開 DLL はデスクトップ版でのネイティブ実行または代替エンジン（フォールバック）に委ねる線引きが現実的です。
+SHIORI WASM は **「オープンソース SHIORI エンジンを Android へ安全に持ち込む本命手段」** として非常に有効です。一方で、**既存の非公開 Win32 SHIORI DLL を無変換で動かす用途には向かない** ため、非公開 DLL はデスクトップ版でのネイティブ実行または代替エンジン（フォールバック）に委ねる線引きが現実的です。

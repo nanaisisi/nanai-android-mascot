@@ -11,7 +11,7 @@ VSCode の拡張機能アーキテクチャ（Extension Host 分離、`package.j
 
 ## 2. 参考にできる点（取り入れるべき設計）
 
-| 要素 | VSCode での仕組み | Nanai での適用方法 |
+| 要素 | VSCode での仕組み | nam での適用方法 |
 | :--- | :--- | :--- |
 | **Activation Events（遅延ロード）** | 全拡張を起動時に読み込まず、特定コマンドやイベント発生時に初めて初期化 | 全プラグインを常駐させず、`OnMenuExec` や `\![raiseplugin]` 時に WASM/JS インスタンスを遅延起動する |
 | **Contribution Points（宣言的登録）** | `package.json` でメニュー・コマンド・設定項目を事前宣言し、本体側が UI を構築 | `descript.txt` や `plugin.json` でメニュー項目やフック対象イベントを事前宣言し、未起動でも一覧表示できる |
@@ -28,7 +28,7 @@ VSCode の拡張機能アーキテクチャ（Extension Host 分離、`package.j
 3. **エディタ特化のドメインモデル**
    - `TextDocument`・`Workspace`・`LanguageServer` といった概念は、伺か／マスコットアプリ（キャラクター・バルーン・ゴースト辞書）にはそのまま当てはまりません。
 4. **SSP との互換性欠如**
-   - VSCode 式の API を採用したプラグインは Nanai 専用となり、SSP 等の既存ベースウェアとは一切相互運用できません。
+   - VSCode 式の API を採用したプラグインは nam 専用となり、SSP 等の既存ベースウェアとは一切相互運用できません。
 
 ---
 

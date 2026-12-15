@@ -8,7 +8,7 @@
 
 ## 1. 現状の実装基盤
 
-Nanai の SAORI 実行は [saori.rs](../../../../../src-tauri/src/shiori/saori.rs)（`execute_saori_core`）および [mod.rs](../../../../../crates/nam-engine/src/saori/mod.rs)（`SaoriRouter`）で階層化されています。
+nam の SAORI 実行は [saori.rs](../../../../../src-tauri/src/shiori/saori.rs)（`execute_saori_core`）および [mod.rs](../../../../../crates/nam-engine/src/saori/mod.rs)（`SaoriRouter`）で階層化されています。
 
 1. **内蔵・互換シム (`SaoriRouter`)**: `internal_*`（暗号化・乱数・日時・テキスト・JWT 等）および `ssu`, `calc`, `string`, `httpc`, `saori_ip` 等の定番 SAORI を Rust でネイティブエミュレート。
 2. **ネイティブ DLL フォールバック**: 非 Android 環境のみ `execute_native_dll` で Win32 DLL / `.so` をロード。
@@ -25,7 +25,7 @@ SAORI/1.0 は SHIORI から `FUNCTIONEX("xxx.dll", arg0, ...)` で**同期的に
 2. **VFS 内のデータ参照**
    - 辞書データや設定ファイルを読み込むタイプの SAORI も、ホストから許可ディレクトリを VFS として渡せば動作します。
 3. **SSP 互換の維持**
-   - ゴースト同梱の `saori/my_calc.wasm` に対し、Nanai は内蔵 WASM ランタイムで直接実行し、SSP 向けには `saori_wasm.dll`（ローダー）経由で実行する構成が理論上可能です。
+   - ゴースト同梱の `saori/my_calc.wasm` に対し、nam は内蔵 WASM ランタイムで直接実行し、SSP 向けには `saori_wasm.dll`（ローダー）経由で実行する構成が理論上可能です。
 
 ---
 

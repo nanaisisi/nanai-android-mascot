@@ -12,7 +12,7 @@
 
 ## 1. 比較の目的
 
-Nanai の拡張機能設計では、従来 **VSCode Extension** および **Firefox Mobile（WebExtension）** を原案としてきました。これに対し、**今回の WASM プラグインおよび互換ローダー構想では「Sakana Code（フロントエンド非依存 Rust コア + WASM ミドルウェア / プラグイン SDK）」を直接の原案** として据え、3 つの参考規格の採用範囲と限界を比較・整理します（その他の規格は [other-plugin-specs.md](./other-plugin-specs.md) を参照）。
+nam の拡張機能設計では、従来 **VSCode Extension** および **Firefox Mobile（WebExtension）** を原案としてきました。これに対し、**今回の WASM プラグインおよび互換ローダー構想では「Sakana Code（フロントエンド非依存 Rust コア + WASM ミドルウェア / プラグイン SDK）」を直接の原案** として据え、3 つの参考規格の採用範囲と限界を比較・整理します（その他の規格は [other-plugin-specs.md](./other-plugin-specs.md) を参照）。
 
 ---
 
@@ -26,11 +26,11 @@ Nanai の拡張機能設計では、従来 **VSCode Extension** および **Fire
 | **UI 拡張の自由度** | 極めて高い（独自 Webview パネル、ツリービュー、ステータスバー） | 高い（独立ポップアップ、オプション画面、DOM 注入） | 低い（コアは UI 非依存。表示はアダプタ経由でバルーン／UI 層へ委譲） |
 | **イベント / ライフサイクル** | 遅延ロード（特定コマンド・ファイル種別時のみ起動） | イベント駆動（非アクティブ時はスリープし省メモリ） | ハーネスの制御ループ・フックポイントに対するミドルウェア介入 |
 | **Android / モバイル適性** | 拡張ホスト別プロセスが重く、モバイルではオーバースペック | モバイルブラウザ向けに省電力・権限分離が最適化されている | 純 Rust + 軽量 WASM ランタイム（または WebView WASM）で高効率 |
-| **SSP 互換性への応用** | なし（Nanai 独自） | なし（Nanai 独自） | コアの WASM 境界に `PLUGIN/2.0` / `SAORI/1.0` アダプタを置くことで互換ローダー（`plugin_wasm.dll`）へ応用可能 |
+| **SSP 互換性への応用** | なし（nam 独自） | なし（nam 独自） | コアの WASM 境界に `PLUGIN/2.0` / `SAORI/1.0` アダプタを置くことで互換ローダー（`plugin_wasm.dll`）へ応用可能 |
 
 ---
 
-## 3. 各モデルから Nanai へ取り入れる要素
+## 3. 各モデルから nam へ取り入れる要素
 
 ### 3.1 VSCode Extension 式から取り入れる要素
 
@@ -51,7 +51,7 @@ Nanai の拡張機能設計では、従来 **VSCode Extension** および **Fire
 
 ## 4. 総合方針：Firefox/WebExtension を踏襲した Sakana Code / WIT 統合
 
-これまでの比較を踏まえ、Nanai の WASM プラグイン基盤は **「Firefox Mobile / WebExtension の思想（権限・省電力ライフサイクル・Worker 隔離）を踏襲し、その実行・境界基盤を Sakana Code / WIT 式（フロントエンド非依存 Rust コア ＋ WIT 契約 ＋ WASM ミドルウェア）へ適用する」** 方針を採ります。
+これまでの比較を踏まえ、nam の WASM プラグイン基盤は **「Firefox Mobile / WebExtension の思想（権限・省電力ライフサイクル・Worker 隔離）を踏襲し、その実行・境界基盤を Sakana Code / WIT 式（フロントエンド非依存 Rust コア ＋ WIT 契約 ＋ WASM ミドルウェア）へ適用する」** 方針を採ります。
 
 | 層 / 責務 | 踏襲・採用するモデル | 具体的な役割 |
 | :--- | :--- | :--- |

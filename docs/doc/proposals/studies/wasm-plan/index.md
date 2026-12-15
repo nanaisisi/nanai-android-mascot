@@ -8,7 +8,7 @@
 
 ## 1. 本ディレクトリの目的
 
-Nanai（Android / Desktop / Web）における **WASM 化の適用範囲（SHIORI / SAORI / PLUGIN）** と、**Firefox Mobile / WebExtension の権限・ライフサイクル思想を踏襲して Sakana Code / WIT 式へ適用する設計方針** を整理した検討ドキュメント群です。
+nam（Android / Desktop）における **WASM 化の適用範囲（SHIORI / SAORI / PLUGIN）** と、**Firefox Mobile / WebExtension の権限・ライフサイクル思想を踏襲して Sakana Code / WIT 式へ適用する設計方針** を整理した検討ドキュメント群です。
 
 ---
 
@@ -44,7 +44,7 @@ Nanai（Android / Desktop / Web）における **WASM 化の適用範囲（SHIOR
 | **主な原案領域** | 拡張ホスト分離・Contribution Points | モバイル権限モデル・Manifest・サンドボックス | フロントエンド非依存 Rust コア・WASM ミドルウェア |
 | **UI 拡張力** | 高い（独自パネル・コマンド登録） | 中〜高（ポップアップ・設定画面・コンテンツ注入） | 低い（UI 非依存コアのためアダプタ経由で表現） |
 | **Android 親和性** | 構造は参考になるが重い | 非常に高い（WebView/Worker と相性良） | 高い（純 Rust + WASM サンドボックスで軽量） |
-| **SSP 互換性** | なし（Nanai 独自） | なし（Nanai 独自） | アダプタ層（`PLUGIN/2.0`）経由で互換構成可能 |
-| **Nanai での役割** | 遅延ロード・ライフサイクル設計の参考 | JS/TS 拡張（`plugin.json`）の基準モデル | WASM ミドルウェア・Rust/WebView 共通 ABI 設計の参考 |
+| **SSP 互換性** | なし（nam 独自） | なし（nam 独自） | アダプタ層（`PLUGIN/2.0`）経由で互換構成可能 |
+| **nam での役割** | 遅延ロード・ライフサイクル設計の参考 | JS/TS 拡張（`plugin.json`）の基準モデル | WASM ミドルウェア・Rust/WebView 共通 ABI 設計の参考 |
 
 詳細は [reference-specs-comparison.md](./reference-specs-comparison.md) を参照してください。

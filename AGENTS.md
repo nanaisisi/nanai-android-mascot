@@ -42,12 +42,17 @@
 - **TS / CSS / 生成バインディング**: 変更した TS/CSS/テストファイル（生成・更新した `ui/bindings.ts` を含む）に対して `npx @biomejs/biome check` を実行し、整形・import 順エラーを残さない。
 - **Android ネイティブ連携**: Rust 側コマンド（`src-tauri/src/commands/window/android.rs` 等）を追加した際、`MainActivity.kt` 等 Kotlin/Java 側のハンドラが未実装（スタブ状態）である場合は、未実装箇所と実機未検証である旨を明確に区別して扱う。
 
+## 5. Design & Extension Principles
+
+- **既存標準・先行ソフトウェアの踏襲**: 代替実装のインターフェイス設計、独自機能・拡張機能の追加、または仕様外の創造的な設計判断を行う際は、原則として既存の標準や先行ソフトウェア（伺か標準・SSP 等のベースウェア、Web 標準、C/Rust 等の言語イディオム・標準流儀）を踏襲する。
+- **独自仕様の抑制と遊び心の許容**: 既存標準から意図的に逸脱した独自設計を採用するのは、破綻なく一貫し明確に優位であると判断できる場合、または「多少変でも面白みがある」と意図して採用する場合に限定し、無自覚・安易な独自仕様や独自インターフェイスの乱立を避ける。
 
 # Agentic SDLC and Spec-Driven Development
 
 Kiro-style Spec-Driven Development on an agentic SDLC
 
 ## Project Memory
+
 Project memory keeps persistent guidance (steering, specs notes, component docs) so Antigravity honors your standards each run. Treat it as the long-lived source of truth for patterns, conventions, and decisions.
 
 - Use `.kiro/steering/` for project-wide policies: architecture principles, naming schemes, security constraints, tech stack decisions, api standards, etc.
@@ -57,6 +62,7 @@ Project memory keeps persistent guidance (steering, specs notes, component docs)
 ## Project Context
 
 ### Paths
+
 - Steering: `.kiro/steering/`
 - Specs: `.kiro/specs/`
 
@@ -66,6 +72,7 @@ Project memory keeps persistent guidance (steering, specs notes, component docs)
 **Specs** (`.kiro/specs/`) - Formalize development process for individual features
 
 ### Active Specifications
+
 - Check `.kiro/specs/` for active specifications
 - Use `/kiro-spec-status [feature-name]` to check progress
 
@@ -74,6 +81,7 @@ Project memory keeps persistent guidance (steering, specs notes, component docs)
 - Think in English, generate responses in English. All Markdown content written to project files (e.g., requirements.md, design.md, tasks.md, research.md, validation reports) MUST be written in the target language configured for this specification (see spec.json.language).
 
 ## Minimal Workflow
+
 - Phase 0 (optional): `/kiro-steering`, `/kiro-steering-custom`
 - Discovery: `/kiro-discovery "idea"` — determines action path, writes brief.md + roadmap.md for multi-spec projects
 - Phase 1 (Specification):
@@ -93,7 +101,9 @@ Project memory keeps persistent guidance (steering, specs notes, component docs)
 - Progress check: `/kiro-spec-status {feature}` (use anytime)
 
 ## Skills Structure
+
 Skills are located in `.agents/skills/kiro-*/SKILL.md`
+
 - Each skill is a directory with a `SKILL.md` file
 - Use `/skills` to inspect currently available skills
 - Invoke a skill directly with `/kiro-<skill-name>`
@@ -109,12 +119,14 @@ Antigravity supports native subagents on documented 2.0 / CLI surfaces. Use the 
 New cc-sdd installs use `.agents/skills`. Existing `.agent/skills` installations remain supported by Antigravity. Before upgrading, reconcile customized skills and any same-named skills used by other agents; the installer does not move or remove the old directory.
 
 ## Development Rules
+
 - 3-phase approval workflow: Requirements → Design → Tasks → Implementation
 - Human review required each phase; use `-y` only for intentional fast-track
 - Keep steering current and verify alignment with `/kiro-spec-status`
 - Follow the user's instructions precisely, and within that scope act autonomously: gather the necessary context and complete the requested work end-to-end in this run, asking questions only when essential information is missing or the instructions are critically ambiguous.
 
 ## Steering Configuration
+
 - For spec and implementation work, load the core steering files below from `.kiro/steering/`. Reuse current context rather than rereading unchanged files.
 - Load additional steering only when required by project rules or relevant to the task.
 - Default files: `product.md`, `tech.md`, `structure.md`

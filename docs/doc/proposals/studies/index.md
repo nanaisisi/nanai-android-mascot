@@ -23,3 +23,4 @@
 | [svg-easing-rfc-study.md](./svg-easing-rfc-study.md)                                                     | SVG Easing RFC 対応方針・WebView 互換性の検討（`#347`）                       |
 | [alignment-support-study.md](./alignment-support-study.md)                                               | Windows 向け整列（Alignment）機能および縦モニター対応検討（`#352`）           |
 | [wasm-plan/index.md](./wasm-plan/index.md)                                                               | SSP 向け WASM ローダープラグイン構想・互換プラン（どこまでできるか・規格比較） |
+| [bad-apple-ghost-plan.md](./bad-apple-ghost-plan.md)                                                   | `nanai-ghost` 外部化としての Bad Apple!! ゴースト実装・SSP 運用計画            |

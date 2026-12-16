@@ -68,6 +68,7 @@ zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 image = "0.25.10"
 cc = "1.14.0"
 libloading = "0.9.1"
+pasta_shiori = "0.6.6"
 rust-i18n = "4.2.4"
 sys-locale = "0.3.2"
 windows-sys = { version = "0.101.0", features = [

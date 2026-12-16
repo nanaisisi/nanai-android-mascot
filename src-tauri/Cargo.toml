@@ -37,6 +37,7 @@ encoding_rs = { workspace = true, features = ["std"] }
 nam-engine = { workspace = true }
 nam-vfs = { workspace = true }
 nam-surface = { workspace = true }
+pasta_shiori = { workspace = true }
 # SHIORI連携用 - C++統合
 libc = { workspace = true }
 walkdir = { workspace = true }

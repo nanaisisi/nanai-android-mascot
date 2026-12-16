@@ -10,7 +10,9 @@ use std::path::{Path, PathBuf};
 /// `descript.txt` の `shiori` 指定から静的/フォールバックエンジン種別名を判定
 pub(crate) fn detect_shiori_engine_name(shiori_spec: Option<&str>) -> &'static str {
     let lower = shiori_spec.unwrap_or_default().to_ascii_lowercase();
-    if lower.contains("satori") {
+    if lower.contains("pasta") {
+        "pasta"
+    } else if lower.contains("satori") {
         "satori"
     } else if lower.contains("yaya") || lower.contains("aya") {
         "yaya"
@@ -19,6 +21,28 @@ pub(crate) fn detect_shiori_engine_name(shiori_spec: Option<&str>) -> &'static s
     } else {
         "satori"
     }
+}
+
+/// `descript.txt` の `shiori` 指定と同梱ファイル（`pasta.toml` 等）からエンジン種別を判定
+pub(crate) fn detect_shiori_engine_for_dir(
+    ghost_master_dir: &Path,
+    shiori_spec: Option<&str>,
+) -> &'static str {
+    let lower = shiori_spec.unwrap_or_default().to_ascii_lowercase();
+    if lower.contains("pasta") {
+        return "pasta";
+    }
+    let has_explicit_other = lower.contains("satori")
+        || lower.contains("yaya")
+        || lower.contains("aya")
+        || lower.contains("kawari");
+    if !has_explicit_other
+        && (ghost_master_dir.join("pasta.toml").exists()
+            || resolve_vfs_path(ghost_master_dir, "pasta.toml").is_some())
+    {
+        return "pasta";
+    }
+    detect_shiori_engine_name(shiori_spec)
 }
 
 #[cfg(not(target_os = "android"))]
@@ -135,7 +159,26 @@ pub(crate) fn resolve_and_load_shiori_engine(
         PathBuf::new(),
     );
 
-    let engine_name = detect_shiori_engine_name(shiori_spec.as_deref());
+    let engine_name = detect_shiori_engine_for_dir(ghost_master_dir, shiori_spec.as_deref());
+
+    if engine_name == "pasta" {
+        let mut pasta_engine = crate::shiori::pasta::PastaShioriEngine::new();
+        match pasta_engine.load(ghost_master_dir) {
+            Ok(()) => {
+                println!(
+                    "🎉 Built-in Pasta SHIORI activated for {:?}",
+                    ghost_master_dir
+                );
+                return Ok((Box::new(pasta_engine), true));
+            }
+            Err(err) => {
+                eprintln!(
+                    "⚠️ Built-in Pasta SHIORI load failed for {:?}: {} (falling back to stub)",
+                    ghost_master_dir, err
+                );
+            }
+        }
+    }
 
     #[cfg(target_os = "android")]
     if engine_name == "yaya" {
@@ -164,4 +207,38 @@ pub(crate) fn resolve_and_load_shiori_engine(
         engine_name, ghost_master_dir
     );
     Ok((Box::new(static_engine), false))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn detects_pasta_from_shiori_spec() {
+        assert_eq!(detect_shiori_engine_name(Some("pasta.dll")), "pasta");
+        assert_eq!(detect_shiori_engine_name(Some("libpasta.so")), "pasta");
+        assert_eq!(detect_shiori_engine_name(Some("satori.dll")), "satori");
+    }
+
+    #[test]
+    fn detects_pasta_from_pasta_toml_with_generic_shiori_dll() {
+        let unique = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("time")
+            .as_nanos();
+        let temp_dir = std::env::temp_dir().join(format!("nam_pasta_detect_{unique}"));
+        std::fs::create_dir_all(&temp_dir).expect("create temp dir");
+        std::fs::write(temp_dir.join("pasta.toml"), "[ghost]\n").expect("write pasta.toml");
+
+        assert_eq!(
+            detect_shiori_engine_for_dir(&temp_dir, Some("shiori.dll")),
+            "pasta"
+        );
+        assert_eq!(
+            detect_shiori_engine_for_dir(&temp_dir, Some("satori.dll")),
+            "satori"
+        );
+
+        let _ = std::fs::remove_dir_all(&temp_dir);
+    }
 }

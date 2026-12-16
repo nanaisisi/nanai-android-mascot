@@ -7,6 +7,7 @@ pub mod fmo;
 pub mod headline;
 pub mod iconv_shim;
 pub mod makoto;
+pub mod pasta;
 pub mod property;
 pub mod saori;
 pub mod wasm;

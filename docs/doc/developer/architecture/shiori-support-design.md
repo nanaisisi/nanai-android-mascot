@@ -1,13 +1,14 @@
 > **AI 関与について**: このドキュメントは Antigravity の支援により作成されました。設計前提（単一ゴースト・複数キャラクター）および優先順位はオーナーユーザーと AI の協議により決定されています。
 
-# SHIORI 対応検討・実行アーキテクチャ設計（単一ゴースト複数キャラクター前提）
+# SHIORI 対応検討・実行アーキテクチャ設計（pono-droid 踏襲・単一ゴースト複数キャラクター前提）
 
-Nanai Android Mascot における SHIORI（および SAORI / MAKOTO）の実行方式・互換戦略・段階的実装ロードマップを定義します。
+Nanai Android Mascot における SHIORI（および SAORI / MAKOTO）の実行方式・互換戦略・段階的実装ロードマップを定義します。Android における SHIORI 導入方針は、先行 Android ベースウェアである **pono-droid（`ukagaka-irono/pono-droid`）** の実践的アプローチ（Windows DLL の直接実行に固執せず、ネイティブ組み込み／NDK `.so` 化・Android ストレージ対応・安全縮退を組み合わせる段階的互換）を踏襲します。
 
 関連ドキュメント:
 
 - [shiori-runtime-and-dynamic-module-policy.md](./shiori-runtime-and-dynamic-module-policy.md)
 - [ゴースト-shiori-の読込み・代替戦略.md](../../nam-spec/shiori-script/plugin-and-shiori-fallback-spec/ゴースト-shiori-の読込み・代替戦略.md)
+- [ukadoc-標準イベントとモバイル操作のマッピング仕様.md](../../nam-spec/shiori-script/shiori-integration/ukadoc-標準イベントとモバイル操作のマッピング仕様.md)
 - [baseware-comparison-plan.md](../../proposals/research/baseware-comparison-plan.md)
 - [android-window-architecture.md](../../proposals/sensitive/android-window-architecture.md)
 - [android-unified-overlay.md](../../nam-spec/android-unified-overlay.md)
@@ -18,14 +19,23 @@ Nanai Android Mascot における SHIORI（および SAORI / MAKOTO）の実行�
 
 ## 1. 前提方針とスコープ
 
-### 1.1 単一ゴースト・複数キャラクターモデル
+### 1.1 pono-droid を踏襲した SHIORI 導入の基本原則
+
+Android 環境では Windows 向け x86/x64 `.dll`（SHIORI / SAORI）をそのまま実行できないため、`pono-droid` の設計方針を踏襲して以下を基本原則とします。
+
+1. **ネイティブ組み込み／NDK ビルド優先（Win32 エミュレーション非必須）**: 初期導入段階から Wine や CPU 命令変換（Box64 等）を必須要件にせず、Rust ネイティブ統合（`Pasta` 等）および Android NDK でビルドしたオープンソースエンジン（`YAYA` / `里々` / `華和梨`）の組み込み・`.so` 化を主力とします。
+2. **未対応 DLL の安全縮退と明確な切り分け**: Windows 専用の独自 DLL・クローズドソース SHIORI・Windows API 依存 SAORI については、Windows 版では `libloading` / `shiori-host32` で直接実行し、Android 版ではクラッシュさせずに未対応通知＋フォールバック会話へ安全縮退させます。
+3. **Android ストレージ制約下の辞書読込・永続化**: `filesDir` 配下への展開、大文字・小文字の揺れを吸収する VFS、Shift_JIS ↔ UTF-8 変換、およびライフサイクルに同期したセーブデータ書き戻しを標準要件とします。
+4. **モバイル操作との統合**: タッチ／長押し／マルチタップを `pono-droid` 準拠のルール（[ukadoc-標準イベントとモバイル操作のマッピング仕様.md](../../nam-spec/shiori-script/shiori-integration/ukadoc-標準イベントとモバイル操作のマッピング仕様.md)）で標準マウス・SHIORI イベントへ変換し、既存ゴーストの辞書をそのまま駆動します。
+
+### 1.2 単一ゴースト・複数キャラクターモデル
 
 本設計では、同時アクティブなゴースト（SHIORI インスタンス）を **単一ゴースト（1 インスタンス）** に限定し、1 つのゴーストが持つ **複数キャラクタースコープ（`\0` / `\1` / `\p[N]`）** を駆動するモデルを採用します。
 
 - **SHIORI 層**: 同時にロード・稼働する SHIORI エンジンは常に 1 つとする。
 - **キャラクター表現層**: SHIORI が返却するさくらスクリプト内の `\0`（さくら側）・`\1`（うにゅう側）・`\p[N]`（追加キャラクター）をパースし、Windows ではマルチウィンドウ、Android では統合オーバーレイ／キャラクタービュー（[android-window-architecture.md](../../proposals/sensitive/android-window-architecture.md) / [android-unified-overlay.md](../../nam-spec/android-unified-overlay.md)）へディスパッチする。
 
-### 1.2 単一ゴースト前提による設計上の利点
+### 1.3 単一ゴースト前提による設計上の利点
 
 | 観点                               | 単一ゴースト前提のメリット                                                                                |
 | :--------------------------------- | :-------------------------------------------------------------------------------------------------------- |
@@ -45,6 +55,7 @@ Nanai Android Mascot における SHIORI（および SAORI / MAKOTO）の実行�
 | **Windows DLL ロード**               | [engine.rs](../../../../src-tauri/src/shiori/dynamic/engine.rs) / [build.rs](../../../../src-tauri/build.rs)                                       | **稼働可能**（64bit `libloading`、`loadu` 優先探索、`shiori-host32.exe` による 32bit DLL ブリッジ）                                         |
 | **C++ 統合（YAYA / 里々 / 華和梨）** | [build.rs](../../../../src-tauri/build.rs) / [cpp.rs](../../../../src-tauri/src/shiori/cpp.rs) / [mod.rs](../../../../src-tauri/src/shiori/mod.rs) | **スタブ段階**（`cpp/` に C++ ソースは存在するが、`build.rs` は `yaya_rust_interface_stub.cpp` のみビルドし、`shiori/mod.rs` からは未接続） |
 | **WASM SHIORI**                      | [wasm.rs](../../../../src-tauri/src/shiori/wasm.rs) / [lib.rs](../../../../crates/nanai-shiori-vm/src/lib.rs)                                      | **モック段階**（固定レスポンス返却のみで、WebView V8 の `WebAssembly.instantiate` ブリッジは未接続）                                        |
+| **Pasta (Rust 統合)**                | [pasta.rs](../../../../src-tauri/src/shiori/pasta.rs) / [mod.rs](../../../../src-tauri/src/commands/shiori_lifecycle/mod.rs)                       | **統合済み**（`pasta_shiori` の `ActorInstance` を `PastaShioriEngine` でラップし、Windows/Android 共通の組込エンジンとして接続）            |
 | **Android 動的ロード**               | [engine.rs](../../../../src-tauri/src/shiori/dynamic/engine.rs)                                                                                    | **未実装**（`target_os = "android"` では `Err(LibraryLoadAndroid)` を返す）                                                                 |
 
 ---
@@ -58,7 +69,7 @@ Nanai Android Mascot における SHIORI（および SAORI / MAKOTO）の実行�
 | **SSP (BUGFIX)**          | Win32/64 DLL 直接ロード（`loadu` / `load`）               | ライフサイクル・SAORI / MAKOTO 呼び出し規約の基準                  |
 | **ninix-kagari / ninixw** | POSIX `.so` / 独自インタープリタ / プロキシ / 必要時 Wine | DLL 名と実態からネイティブ代替エンジンへマッピングする判定ロジック |
 | **Utatane / Ourin**       | macOS 向け `.dylib` 移植版（YAYA / 里々 / 華和梨 等）     | POSIX 移植時の文字コード・パス区切り・SAORI 処理                   |
-| **pono-droid**            | Android 上でのネイティブ/移植エンジン実行                 | Android ストレージ制約下の辞書読込・セーブデータ永続化             |
+| **pono-droid**            | Android 上でのネイティブ／NDK エンジン実行・安全縮退      | Win32 DLL 非依存のエンジン組み込み、ストレージ制約下の辞書読込・永続化、タッチイベント変換 |
 | **Ikagaka / Engawa**      | ブラウザ上で WASM / JS 実装 SHIORI ＋ 仮想 FS             | WebView V8 WASM 実行時の非同期 I/O・仮想 FS・セーブ書き戻し        |
 | **areka**                 | Rust ベースでの DLL ロード＋モダン連携（MCP 等）          | 将来の外部プロセス / AI 連携型 SHIORI 拡張の参考                   |
 
@@ -71,7 +82,7 @@ Nanai Android Mascot における SHIORI（および SAORI / MAKOTO）の実行�
 | 対象プラットフォーム | 主力実行方式                                                                  | 補助 / フォールバック方式                                                       |
 | :------------------- | :---------------------------------------------------------------------------- | :------------------------------------------------------------------------------ |
 | **Windows**          | `libloading`（64bit）＋ `shiori-host32`（32bit）によるネイティブ DLL 直接実行 | 内蔵ネイティブエンジン / V8 WASM（非 Windows 互換テスト・Windows First 検証用） |
-| **Android**          | **APK 同梱のエンジン別 `.so`（`jniLibs` 経由 `dlopen` / `dlclose`）**         | V8 WASM（外部配布・旧バージョン固定・サンドボックス実行用）、フォールバック会話 |
+| **Android**          | **Rust 組込エンジン（`Pasta`）＋ APK 同梱のエンジン別 `.so`（`jniLibs` 経由 `dlopen` / `dlclose`）** | V8 WASM（外部配布・旧バージョン固定・サンドボックス実行用）、未対応 DLL の安全縮退＋フォールバック会話 |
 | **Web**              | WebView (V8) 上の `WebAssembly.instantiate`（WASM）＋ JS ブリッジ             | フォールバック会話                                                              |
 
 ### 4.2 Android で「エンジン別同梱 `.so`（`dlopen` / `dlclose`）」を推す理由
@@ -97,9 +108,9 @@ Nanai Android Mascot における SHIORI（および SAORI / MAKOTO）の実行�
 | **里々** (`Yet Another SATORI`)           | [ukatech/satoriya-shiori](https://github.com/ukatech/satoriya-shiori) | C++ / BSD-2-Clause（`cpp/satoriya-shiori` 同梱済） | 台本形式・`satori.dll` / `satori_conf.txt` / `dic*.txt`（`ssu` 依存強）                 | DLL 直接 + 内蔵検証                 | 同梱 `.so` (`libsatori.so`) + `ssu` シム | **Tier 1（最優先・`mock_nanai` 垂直貫通）** |
 | **華和梨** (`KAWARI`)                     | [ukatech/kawari](https://github.com/ukatech/kawari)                   | C++ / BSD-2-Clause（`cpp/kawari` 同梱済）          | プログラマブル準AI・KIS・SHIORI/2.x & 3.0・`shiori.dll` / `kawarirc.kis` / `kawari.ini` | DLL 直接 + 内蔵検証                 | 同梱 `.so` (`libkawari.so`)              | **Tier 1（優先・定番3大エンジン）**         |
 | **powershiori**                           | [ukatech/powershiori](https://github.com/ukatech/powershiori)         | PowerShell / リポジトリ参照                        | 純粋 PowerShell 製 SHIORI/3.0・`ps12exe` で DLL 化・`.dic.ps1`                          | DLL 直接（Windows PowerShell 依存） | 非対応（未対応通知＋フォールバック）     | **Windows のみ互換**                        |
-| **蒼空** (`aosora-shiori` / チーム外提供) | [kanadelab/aosora-shiori](https://github.com/kanadelab/aosora-shiori) | C++ / リポジトリ参照                               | 新世代 SHIORI・デモゴースト・VS Code 拡張あり                                           | DLL 直接                            | 同梱 `.so` または V8 WASM                | **Tier 2（次期対応）**                      |
-| **Pasta**（チーム外提供）                 | [ekicyou/pasta](https://github.com/ekicyou/pasta)                     | Rust / MIT                                         | 日本語 Pasta DSL 辞書を Lua に変換して実行（Rust 製で移植親和性高）                     | DLL 直接 / Rust 統合候補            | 同梱 `.so` または Rust 統合 / WASM       | **Tier 2（次期対応・Rust 親和性高）**       |
-| **湊** (`Minato` / チーム外提供)          | [mizuki-yura/minato](https://github.com/mizuki-yura/minato)           | Rust / MIT                                         | `.mnt` ファイルにセリフとロジックを同一ブロック記述（ベータ版・Rust 製）                | DLL 直接 / Rust 統合候補            | 仕様安定後に同梱 `.so` / Rust 統合検討   | **Tier 2〜3（仕様追従・Rust 親和性高）**    |
+| **蒼空** (`aosora-shiori` / チーム外提供) | [kanadelab/aosora-shiori](https://github.com/kanadelab/aosora-shiori) | C++ / リポジトリ参照 | 新世代 SHIORI・デモゴースト・VS Code 拡張あり | DLL 直接 | 非対応（未対応通知＋フォールバック） | **Windows のみ互換（Android 対象外）** |
+| **Pasta**（チーム外提供） | [ekicyou/pasta](https://github.com/ekicyou/pasta) | Rust / MIT | 日本語 Pasta DSL 辞書を Lua に変換して実行（`pasta_shiori` 統合済み） | DLL 直接 / Rust 組込（`PastaShioriEngine`） | Rust 組込（`PastaShioriEngine`） | **対応済み（Rust 組込エンジン）** |
+| **湊** (`Minato` / チーム外提供) | [mizuki-yura/minato](https://github.com/mizuki-yura/minato) | Rust / MIT | `.mnt` ファイルにセリフとロジックを同一ブロック記述（Rust 製） | DLL 直接 / Rust 組込候補 | Rust 組込（git 依存統合）または `.so` | **Tier 2（対応対象・Rust 統合候補）** |
 
 ### 5.2 コミュニティ OSS SHIORI（偽SiReFaSo `#ukagaka-shiori` 等）
 
@@ -136,7 +147,7 @@ Nanai Android Mascot における SHIORI（および SAORI / MAKOTO）の実行�
 | 優先度 | 判定材料                   | 判定例                                                                                                                                                                                                                      |
 | :----- | :------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1      | 明示拡張子 / 独自指定      | `*.wasm` → WASM、`*.js` → JS エンジン                                                                                                                                                                                       |
-| 2      | 同梱設定ファイル・辞書特徴 | `satori_conf.txt` / `dic*.txt` → 里々、`yaya.txt` / `aya.txt` / `yaya_variable.cfg` → YAYA、`kawarirc.kis` / `kawari.ini` → 華和梨、`.dic.ps1` → powershiori、`*.mnt` → 湊、Pasta 関連ファイル → Pasta、`misaka.txt` → 美坂 |
+| 2      | 同梱設定ファイル・辞書特徴 | `satori_conf.txt` / `dic*.txt` → 里々、`yaya.txt` / `aya.txt` / `yaya_variable.cfg` → YAYA、`kawarirc.kis` / `kawari.ini` → 華和梨、`.dic.ps1` → powershiori、`*.mnt` → 湊、`pasta.toml` → Pasta、`misaka.txt` → 美坂 |
 | 3      | DLL ファイル名・メタデータ | `satori.dll`、`yaya.dll` / `aya5.dll` / `aya.dll`、`misaka.dll` 等、またはバイナリ内文字列シグネチャ                                                                                                                        |
 
 ---
@@ -167,10 +178,10 @@ Nanai Android Mascot における SHIORI（および SAORI / MAKOTO）の実行�
 
 | Phase       | 目標                                       | 主な作業内容                                                                                                                                                                   |
 | :---------- | :----------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Phase 1** | 判定基盤と統一インターフェース整備         | `descript.txt`＋周辺ファイルによる SHIORI 自動判定、`ShioriEngine` 統一ルーティング、`ssu` シム用の SAORI インターセプト枠の実装                                               |
+| **Phase 1** | 判定基盤と Rust ネイティブ先行統合         | `descript.txt`＋`pasta.toml` 等による SHIORI 自動判定、`ShioriEngine` 統一ルーティング、Rust 組込 `PastaShioriEngine` 統合、`ssu` シム用の SAORI インターセプト枠の実装 |
 | **Phase 2** | 里々（`mock_nanai`）垂直貫通 PoC           | `satoriya-shiori` と `ssu` シムを Windows 上で「DLL を使わず内蔵エンジン経由」で動作させ、`OnBoot`・ランダムトーク・メニューを通す。その後 Android NDK（`libsatori.so`）へ展開 |
-| **Phase 3** | YAYA / 華和梨展開と Android 実機検証       | `libyaya.so` / `libkawari.so` の統合、ケースインセンシティブ VFS とセーブデータ永続化の実機検証                                                                                |
-| **Phase 4** | 蒼空・Pasta・湊 / WebView V8 WASM ブリッジ | Tier 2 エンジン（蒼空（Aosora）/ Pasta / 湊）対応および WebView V8 上の `WebAssembly.instantiate` 実行ブリッジを接続し、外部 WASM SHIORI / Web ターゲットへ拡張                |
+| **Phase 3** | YAYA / 華和梨展開と Android 実機検証       | `libyaya.so` / `libkawari.so` の統合、`pono-droid` 踏襲のケースインセンシティブ VFS・セーブデータ永続化・未対応 DLL 安全縮退の実機検証                                       |
+| **Phase 4** | 湊（Minato）統合 / WebView V8 WASM ブリッジ | 湊（`mizuki-yura/minato`）の Rust 統合（または `.so` 化）および WebView V8 上の `WebAssembly.instantiate` 実行ブリッジを接続し、外部 WASM SHIORI / Web ターゲットへ拡張 |
 
 ---
 

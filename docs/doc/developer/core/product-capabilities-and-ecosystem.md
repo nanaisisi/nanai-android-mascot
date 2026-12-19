@@ -70,7 +70,7 @@
 
 * **構造化設定とスロット管理**: TOML 形式の設定および設定スロット（プロファイル）の切替・複製・`.bak` 復元に対応しています。
 * **SSP との相互変換**: 本家 SSP の `general.txt` / `ghost.txt` / `ssp.txt` との双方向変換および ZIP バックアップ／インポート（[ssp_port.rs](../../../../src-tauri/src/common/config_profiles/ssp_port.rs)）を備え、既存 SSP 環境からの移行・併用を容易にしています。
-* **標準的な CLI ヘルプ挙動**: 引数なし `--help` でブラウザを開く SSP 式ではなく、一般的な CLI ツール同様にオプション一覧を標準出力へ表示して即終了する挙動を採用しています（[custom-features-summary.md](../../nam-spec/custom-features-summary.md)）。
+* **CLI ヘルプモード切替（`--help-mode`）**: 既定の SSP 厳密互換挙動（`ssp`）と、`--help-mode standard` / `NAM_HELP_MODE=standard` による一般的な標準出力 CLI ヘルプ挙動を切り替えて利用できる設計を採用しています（[custom-features-summary.md](../../nam-spec/custom-features-summary.md)）。
 
 ---
 

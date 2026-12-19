@@ -16,7 +16,7 @@
 | `architecture/`           | SHIORI 実行基盤・動的モジュールロード方針・複数キャラ前提の SHIORI 設計                                  | [architecture/index.md](./architecture/index.md)                     |
 | `design-ui/`              | UI・ウィンドウ設計、標準 UI・拡張メニュー仕様、CSS サイジング仕様、モックアップ仕様                      | [design-ui/index.md](./design-ui/index.md)                           |
 | `design-cache-and-async/` | キャッシュ・非同期・IPC 安定化、Web/WASM/Rust 統合、Android マルチランタイム・クレート整理               | [design-cache-and-async/index.md](./design-cache-and-async/index.md) |
-| `planning/`               | 仕様実装・動作保証通貫計画（保証レベル L0〜L4）、ローディング状態表示計画                                | [planning/index.md](./planning/index.md)                             |
+| `planning/`               | 仕様実装・動作保証通貫計画（保証レベル L0〜L4）、検証対象ゴースト一覧・方針、ローディング状態表示計画    | [planning/index.md](./planning/index.md)                             |
 | `process/`                | AI 駆動開発の手法、開発アプローチ・技術選定                                                              | [process/index.md](./process/index.md)                               |
 | `specs/`                  | 既知パッチ記録（`patches/dpi` クレート改変仕様 `#251` 等）                                               | [specs/index.md](./specs/index.md)                                   |
 

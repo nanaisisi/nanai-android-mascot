@@ -53,6 +53,8 @@
   - [ ] **【優先実装】Add input boxes**: 各種インプットボックス（`inputbox` / `passwordinput` / `textareabox` / `sliderinput` / `dateinput` / `timeinput` / `ipinput` / `teachbox` / `communicatebox` 等）の未対応仕様・オプション・ウィンドウ／Android 経路・イベント通知の仕上げと互換性検証を、後回し（Phase 6）内の最優先項目として先行実装する
   - [ ] **【強化方針】カレンダー（シェル・バルーン・メニュー系に次ぐ常駐デスクトップ表現）**: 現行の `main` 共用モーダルから専用ウィンドウ（`skip_taskbar: true`）へ分離し、カレンダースキン・プラグイン・スケジュール連携・常駐配置を含む主要機能として段階的に強化する（[calendar-enhancement-study.md](../../proposals/studies/calendar-enhancement-study.md), [windows-taskbar-and-preview-spec.md](../window-and-shell/windows-taskbar-and-preview-spec.md)）
   - [ ] `#284` Improve any ghost and shiori（多様なゴースト・SHIORI の動作安定化と互換性向上）
+    - **将来的な検証対象ゴースト方針**: 同梱の基準ゴースト（`assets/ghost/mock_nanai`）および自動検証用 Conformance Ghost に加え、**公式ゴースト**（SSP 同梱の `Emily/Phase4.5` や主要ベースウェア／SHIORI 公式・標準サンプル系）および**著名・代表的なゴースト**（YAYA / 里々 / 華和梨などの主要 SHIORI、着せ替え、3 人目以降の複数シェル、SAORI、特殊バルーン・表現を用いる代表作、ならびに下記の高負荷ゴースト）を将来的な互換性検証対象として位置づける（詳細: [verification-target-ghosts.md](../planning/verification-target-ghosts.md)）
+    - **配置・権利境界**: 第三者著作物を含む外部ゴーストはリポジトリへ同梱・コミットせず（`.gitignore` 管理外のローカル環境へ手動配置）、ローカル実機での手動／半自動互換検証および回帰確認に用いる
   - [ ] `#250` Broken spec support（規格サポートの破損箇所・未対応仕様の継続的な修正）
   - [ ] `#248` Add collision detection event（当たり判定イベントの網羅・整合性向上）
   - [x] `#244` broken n shell (3 or more)（3 人目 `\p[2]`・4 シェル表示およびバルーンサイズ同期を修正済み・`v0.3.0` 最終確認待ち）

@@ -51,10 +51,26 @@
 | :--- | :--- | :--- | :--- |
 | `Emily/Phase4.5`（`emily4`） | SSP 公式同梱 | `yaya.dll` / Shift_JIS / 3 キャラ（Emily・Teddy・Emilio `/ \p[2]`）・専用バルーン `Balloon for Emily/P4`・着せ替え・RSS | 複数スコープ表示と同期、`OnNotifySelfInfo` / `OnBalloonChange` のバルーン名連携、特殊マーカー（`\_b[...]`）、環境変数・単語辞書、オーナードローメニュー |
 | `紺野ややめ`（はろー YAYA わーるど / YAYA 新テンプレート） | 公式・定番テンプレート | 現行 YAYA 標準辞書・メニュー・選択肢・入力系・着せ替え | YAYA 32bit/64bit DLL および Android `libyaya.so` の基準動作、SHIORI/3.0 基本イベント往復、選択肢・InputBox |
-| `とらふぃっく☆とれいん`（`DE10_3001`） | 著名・現代の定番 | `yaya.dll` / UTF-8 / ラーシェ・ティセ / 推奨バルーン `てつどう！` / 多要素 SERIKO・豊富な切替反応 | UTF-8 辞書、`surfaces.txt` 複雑アニメーション・透過・PNA 合成、`OnGhostChanging` 切替反応、推奨バルーン連携 |
+| `とらふぃっく☆とれいん`（`DE10_3001`） | SSP 作者作・著名定番 | `yaya.dll` / UTF-8 / ラーシェ・ティセ / 推奨バルーン `てつどう！` / 多要素 SERIKO・豊富な切替反応 / SSP 拡張ネットワーク疎通確認・診断ツール群（`ping` / `traceroute` / MTU / `nslookup` / `http-get` / `saori/iptools.dll`） | UTF-8 辞書、`surfaces.txt` 複雑アニメーション・透過・PNA 合成、`OnGhostChanging` 切替反応、推奨バルーン連携、SSP 拡張ネットワーク診断コマンド群（ICMP・TTL・DF フラグ・DNS・非同期 HTTP）、`OnNetworkStatusChange` / `OnNetworkHeavy`、Windows 専用 SAORI（`iptools.dll`）連携および非 Windows 境界 |
 | `Taromati` / `Taromati2`（橘花＆斗和） | 著名・高機能会話系 | 時間経過・関係性変化・複雑な条件分岐・長文会話・状態データ | 長期状態保持とセーブデータ互換、複合イベント発火、長文バルーンの改行・スクロール・フォント描画 |
 | `SHIORIES`（YAYA 版） | 著名・システム系 | SHIORI 擬人化キャラクターによるシステム・仕様寄り対話構成 | SHIORI 情報取得、システムイベント・拡張通知の整合確認 |
 | `ssp_doom`（伺か DOOM） | 高負荷ベンチマーク | 7〜15+ FPS ゲームループ・低解像度拡大・別スコープステータス描画・BGM＋SE 多重再生 | 高頻度 SHIORI 往復の低遅延化、画像デコード／描画転送、ニアレストネイバー拡大補間、`OnKeyPress` / `OnMouseMove` 非ブロッキング処理 |
+
+#### 特記: `とらふぃっく☆とれいん`（`DE10_3001`）のネットワーク疎通確認・診断機能
+
+SSP 作者（ばぐとら研究所）制作ゴーストである `とらふぃっく☆とれいん` は、一般ゴーストではほとんど使われない SSP 独自の尖ったネットワーク拡張タグ・イベントと専用ネイティブ SAORI を実用メニューとして実装しており、**ネットワーク系 SSP 拡張仕様および OS 境界フォールバックの好適な検証対象**となる。
+
+- **SSP 独自 `\![execute,...]` ネットワーク診断コマンドと非同期進捗イベント**:
+  - **疎通確認（`ping`）**: `\![execute,ping,--host=...,--count=...,--timeout=...,--size=...,--event=...]` の実行と、`OnPingProgress` / `OnPingComplete`（および指定イベント名ベースの進捗・完了イベント）における `CHR(1)` 区切り結果・RTT 集計・リアルタイム再描画
+  - **経路調査（`traceroute`）**: `\![execute,ping,...--ttl=1..32]` を段階的にインクリメントしてホップ別遅延・TTL 超過（`EXPIRE`）応答を逐次表示し、途中中断や結果からの DNS / Whois 連鎖呼び出しを行う構成
+  - **MTU 調査（Path MTU 相当）**: `\![execute,ping,...--size=...,--df=true]`（Don't Fragment フラグ付き ICMP Echo）の二分探索による最大伝送単位測定
+  - **名前／IP 調査（`nslookup`）**: `\![execute,nslookup,--host=...,--event=...]` の正引き・逆引きおよび完了／失敗イベント（`*Complete` / `*CompleteFailure`）
+  - **非同期 HTTP 取得（`http-get`）**: `\![execute,http-get,...,--async=...,--file=...,--nodescript]` によるグローバル IP 取得・定期ステータス取得（`var/` 配下ファイル保存＋完了／失敗イベント）
+- **OS ネットワーク状態イベント**:
+  - `OnNetworkStatusChange`（`online` 状態・`CHR(1)` 区切り自 IP リスト）および `OnNetworkHeavy` の通知整合
+- **専用ネイティブ SAORI（`saori/iptools.dll`）とプラットフォーム境界**:
+  - `flushdns`（DNS キャッシュ削除）、`ipwhois_async`（`hwnd` 連携による非同期 Whois 調査）、`ras_enum` / `ras_dial` / `ras_hangup`（ダイヤルアップ／VPN 操作と非同期ステータス通知）を使用
+  - Windows 環境では SAORI 呼び出し・ウィンドウハンドル連携・ICMP オプション（TTL / DF フラグ）の実動作を確認し、Android などの非 Windows 環境では OS 権限制約（raw ICMP・RAS・Windows DLL 非対応）を踏まえた安全なエラー返却・代替／非対応フォールバックの検証ケースとして扱う
 
 ### 3.2 里々（`Yet Another SATORI` / `satori.dll`）
 
@@ -107,7 +123,7 @@ Phase 7（`kawari.ini`）から Phase 8 / 9（`kawarirc.kis`）までの構成�
 | SHIORI 判定・ライフサイクル | エンジン自動判定（`descript.txt`・辞書特徴・DLL）、32bit/64bit プロキシ、Android `.so`/Rust 組込/フォールバック、起動（`OnBoot` / `OnFirstBoot`）・終了待機・ゴースト切替（`OnGhostChanging`）、セーブデータ保持 |
 | サーフェス・当たり判定 | `surfaces.txt` 解析、PNA / クロマキー透過、SERIKO アニメーション、着せ替え（`bind`）、3 人目以降（`\p[2]`）、当たり判定（`collision` / `collisionex`）と透過クリックスルー |
 | バルーン・メニュー・UI | 推奨バルーン適用、`descript.txt` の座標・色・フォント・縦書き設定反映、マーカー・選択肢・アンカー、オーナードローメニュー、縦ボーダー制限と追従 |
-| SAORI / 外部連携 | `ssu` ほか主要 SAORI 呼び出し、`OnNotifySelfInfo` 等の Reference 整合、InputBox、SSTP / FMO / Communicate、`.nar` 導入・ネットワーク更新（`updates2.dau` / `updates.txt`） |
+| SAORI / 外部連携 | `ssu`・`iptools.dll` ほか主要 SAORI 呼び出し、`OnNotifySelfInfo` 等の Reference 整合、InputBox、SSP ネットワーク拡張（`\![execute,ping]` / `nslookup` / `http-get`・`OnNetworkStatusChange`）、SSTP / FMO / Communicate、`.nar` 導入・ネットワーク更新（`updates2.dau` / `updates.txt`） |
 | プラットフォーム差分 | Windows（x64 / ARM64）、Android（インアプリ表示・オーバーレイ表示・バックグラウンド音声）、非 Windows 環境での挙動差 |
 
 ---

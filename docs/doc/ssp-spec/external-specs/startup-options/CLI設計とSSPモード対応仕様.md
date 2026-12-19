@@ -10,6 +10,20 @@
 
 ---
 
+## 0. 現行実装（Before）と本仕様による変更点（After）
+
+現行の `nam` CLI（`src-tauri/src/setup/cli/help.rs`・`parser.rs`）は、引数なし `--help` で `clap` の標準出力ヘルプを出すなど**標準的な CLI 動作寄り**になっており、一方で SSP 起動オプションの大半はパースのみでランタイム未接続の状態にある。本仕様で定義する変更点は以下の通り。
+
+| 項目 | 現行実装（Before） | 本仕様による変更点（After） |
+| :--- | :--- | :--- |
+| **`nam --help` / `-h` / `/?`（引数なし）** | `clap` 標準ヘルプを標準出力へ出して即終了 | 既定（`--help-mode ssp`）をブラウザ起動へ変更し、現行の標準出力ヘルプは `--help-mode standard` / `NAM_HELP_MODE=standard` へ切替式で提供 |
+| **`nam --help <topic>`** | 組み込み 5 トピックは標準出力、URL／相対パスはブラウザ起動 | `ssp` 時はブラウザ起動、`standard` 時は標準出力（`self-update` トピック追加） |
+| **標準出力ヘルプの構成** | `CliArgs` 定義順のフラット一覧 | `help_heading` / `display_order` で「よく使う → ジャンル別 → その他」の 3 段構成へ整理 |
+| **SSP 起動オプション群** | パース済み・ランタイム未接続の項目が多数 | `readonly` / `kiosk` / `--ghost` / `--sstp-listen` / `--fmo-name` / `--time-shift` 等を各サブシステムへ結線 |
+| **自己更新 CLI** | `--check-update` / `--update` のみ | SSP 2.9.50 の `--self-update` 系と終了コード体系を追加し、既存 2 つを互換エイリアス化 |
+
+---
+
 ## 1. ヘルプモード切替（デフォルト = `ssp` 厳密互換 / サブ = `standard` 標準 CLI ヘルプ）
 
 `nam` の CLI は、**既定の挙動を本家 SSP（`ssp.exe`）厳密互換（`ssp`）** とし、一般的な CLI ツールとしての標準出力ヘルプを使いたい場合は **`--help-mode`（環境変数 `NAM_HELP_MODE`）** によってサブ（`standard`）へ切り替える構成を採用する。

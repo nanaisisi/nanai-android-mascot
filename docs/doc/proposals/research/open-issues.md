@@ -69,7 +69,7 @@
 | `#324` | Consider Android background sound | v0.3.0（未実装） | Android バックグラウンド音声制御 |
 | `#356` | Improve gpu accel | v0.3.0（未実装） | [gpu-acceleration-study.md](../studies/gpu-acceleration-study.md) |
 | `#357` | Improve async | v0.3.0（未実装） | [async-runtime-compio-study.md](../studies/async-runtime-compio-study.md) |
-| `#365` | Fix feature not windows | v0.3.0（未実装） | 非 Windows 環境向け機能の修正 |
+| `#365` | Improve feature not windows | v0.3.0（未実装） | `#[cfg(windows)]` 分岐の Linux / macOS 向け整理・改善 |
 
 ### 1.4 配布・更新・署名・構成管理（19 件）
 
@@ -90,7 +90,7 @@
 | `#355` | Update not copy originality | v0.3.0（未実装） | [copy-to-originality-study.md](../studies/copy-to-originality-study.md) |
 | `#362` | Fix scoop update | v0.3.0（実装済み・確認待ち） | Scoop 版 `userData` 永続化（[user-data-directory.md](../../developer/release-and-ops/user-data-directory.md)） |
 | `#363` | Fix self update save data | v0.3.0（実装済み・確認待ち） | 自己更新時の保存データ維持 |
-| `#364` | Add support experimental settings | v0.3.0（未実装） | 実験的機能設定のサポート追加 |
+| `#364` | Add support experimental settings | v0.3.0（未実装） | SSP 本家「設定：詳細設定（実験的な設定）」追随実装（`docs/ukadoc-ssp/config/advanced.md`） |
 | `#376` | Rename nam-* crates to nam-ukagaka-* and mark private crates publish = false | v0.3.0（未実装） | [v0.3.0-crates-publish-plan.md](../../developer/roadmap/v0.3.0-crates-publish-plan.md) |
 | `#377` | Prepare and publish initial crates to crates.io (vfs/surface/shiori-*) | v0.3.0（未実装） | [v0.3.0-crates-publish-plan.md](../../developer/roadmap/v0.3.0-crates-publish-plan.md) |
 | `#378` | Remove legacy nanai CLI alias from installers and Scoop manifest | v0.3.0（未実装） | [v0.3.0-crates-publish-plan.md](../../developer/roadmap/v0.3.0-crates-publish-plan.md) |

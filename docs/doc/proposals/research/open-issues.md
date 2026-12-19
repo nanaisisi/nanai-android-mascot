@@ -44,16 +44,16 @@
 | `#325` | Improve chroma key etc | v0.3.0（実装済み・確認待ち） | PNA / クロマキー描画確認 |
 | `#326` | Improve close balloon | v0.3.0（実装済み・確認待ち） | バルーン終了・割り込み挙動確認 |
 | `#327` | Improve menu sidebar aspect ratio | v0.3.0（実装済み・確認待ち） | メニューサイドバーのアスペクト比維持確認 |
-| `#328` | Improve menu change between shell | v0.3.0（未実装） | シェル切替時のメニュー背景・サイズチラつき解消 |
+| `#328` | Improve menu change between shell | v0.3.0（未実装） | メインキャラ・n キャラ・カレンダー間で縦の長さが異なるメニュー切替時のサイズ・描画改善 |
 | `#332` | Add version display | v0.3.0（実装済み・確認待ち） | バージョン表示確認 |
 | `#336` | Add support multi tap pono-droid style | v0.3.0（未実装） | pono-droid 風マルチタップ対応 |
 | `#338` | Improve selected design to mark only, remove hover design | v0.3.0（実装済み・確認待ち） | マーク選択・ホバー削除確認 |
 | `#339` | Improve line break or font size | v0.3.0（実装済み・確認待ち） | 改行・フォントサイズ確認 |
 | `#341` | Add lite /dark theme mode menu etc original | v0.3.0（実装済み・確認待ち） | ライト／ダークテーマ確認 |
 | `#342` | Add hit transparent | v0.3.0（実装済み・確認待ち） | 透過領域クリックスルー確認（[hit-test-transparency-improvement-study.md](../studies/hit-test-transparency-improvement-study.md)） |
-| `#346` | Add support svg sound file | v0.3.0（未実装） | SVG サウンドファイル対応 |
+| `#346` | Add support svg sound file | v0.3.0（未実装） | Qwen-SVG の CodeAudio 等の音声入り SVG サウンドファイル対応 |
 | `#347` | Consider support proposal Easing in SVG (RFC) | 長期 / 検討 | [svg-easing-rfc-study.md](../studies/svg-easing-rfc-study.md) |
-| `#350` | Add identify svg etc file type | v0.3.0（未実装） | SVG 等のファイル種別判定 |
+| `#350` | Add identify svg etc file type | v0.3.0（未実装） | Qwen-SVG 等の静止画・動画・文字・音声統合 SVG を含む SVG 等の内容ベース種別識別 |
 | `#351` | Add identify img lossless file | v0.3.0（未実装） | 可逆画像ファイルの種別判定 |
 | `#352` | Add alignment | v0.3.0（実装済み・確認待ち） | `alignmenttodesktop` / `osuwari` / 軸ロック / Win32 DWM / Android `visualViewport` 追従を実装済み（[alignment-support-study.md](../studies/alignment-support-study.md)） |
 | `#367` | Improve exproler, search etc | v0.3.0（進行中・一部実装済み） | エクスプローラー SSP スタイル改善済み（`ebf868b5` / `6b2e5773`）、検索等は継続 |
@@ -83,8 +83,8 @@
 | `#305` | Add sign | 長期 / Phase 5 | リリース署名基盤 |
 | `#306` | Add windows sign | 長期 / Phase 5 | Windows コード署名対応 |
 | `#335` | Rename helper areka like name | v0.3.0（実装済み・確認待ち） | ヘルパー名称変更確認（[binary-and-directory-naming-study.md](../studies/binary-and-directory-naming-study.md)） |
-| `#337` | Decup default ghost to user ghost repo | v0.3.0（実装済み・確認待ち） | デフォルトゴースト分離範囲確認 |
-| `#349` | Add support for creating nar files ci | v0.3.0（未実装） | CI での `.nar` ファイル生成対応 |
+| `#337` | Decup default ghost to user ghost repo | v0.3.0（一部実装済み・未完了） | `UserDataRoot` 初回シード分離のみ済。外部ユーザーゴーストリポジトリ（`nanai-ghost` 等）への切り出し・ビルド／CI 取得連携は未完了 |
+| `#349` | Add support for creating nar files ci | v0.3.0（未実装） | CI での `.nar` ファイル生成対応（GitHub Actions Marketplace 公開も視野に検討） |
 | `#353` | Consider remove plugin | v0.3.0（未実装） | プラグイン機能の削除／再設計判断（[tauri-plugin-migration-study.md](../studies/tauri-plugin-migration-study.md)） |
 | `#354` | Add support quic/http3 | v0.3.0（未実装・一部確認） | HTTP/3 QUIC 通信（[quic-http3-support-study.md](../studies/quic-http3-support-study.md)） |
 | `#355` | Update not copy originality | v0.3.0（未実装） | [copy-to-originality-study.md](../studies/copy-to-originality-study.md) |

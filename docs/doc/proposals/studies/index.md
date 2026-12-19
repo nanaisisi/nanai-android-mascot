@@ -28,3 +28,4 @@
 | [bad-apple-ghost-plan.md](./bad-apple-ghost-plan.md)                                                   | `nanai-ghost` 外部化としての Bad Apple!! ゴースト実装・SSP 運用計画            |
 | [v0.3-vs-v0.4-scope-study.md](./v0.3-vs-v0.4-scope-study.md)                                           | `v0.3.0` と `v0.4.0` 以降の実装範囲（UI 未リンク部分・規格対応）の検討         |
 | [v0.3-plan-c-detailed-scope-study.md](./v0.3-plan-c-detailed-scope-study.md)                             | 案 C（`v0.3.0` 一括収録案）の定量マトリクス・Wave 別詳細範囲検討               |
+| [gist-publication/advent-calendar-2026-commit-reconciliation.md](./gist-publication/advent-calendar-2026-commit-reconciliation.md) | Advent Calendar 2026 公開記事（Gist）の課題・所感と修正コミット・Issue の対照表 |

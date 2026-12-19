@@ -344,6 +344,20 @@ function formatBytes(bytes) {
 }
 
 /**
+ * Format an integer count with thousands separators.
+ *
+ * @param {number} value
+ * @returns {string}
+ */
+function formatCount(value) {
+	const num = Number(value);
+	if (!Number.isFinite(num)) {
+		return "0";
+	}
+	return Math.trunc(num).toLocaleString("en-US");
+}
+
+/**
  * Group commits into ordered category buckets.
  *
  * @param {Array<{ sha?: string, subject: string } | string>} commits
@@ -415,6 +429,7 @@ export function buildConciseSummary(options = {}) {
  * @param {boolean} [options.hasUpdaterJson]
  * @param {string | null} [options.highlights]
  * @param {boolean} [options.groupCommitsByCategory]
+ * @param {{ from?: string | null, to?: string, total: number, nonMerge: number, merge?: number } | null} [options.commitStats]
  * @returns {string}
  */
 export function buildReleaseNotesMarkdown(options = {}) {
@@ -560,6 +575,32 @@ export function buildReleaseNotesMarkdown(options = {}) {
 
 	lines.push("### 変更履歴 (Commit Log)");
 	lines.push("");
+	if (
+		options.commitStats &&
+		typeof options.commitStats === "object" &&
+		Number.isFinite(Number(options.commitStats.total))
+	) {
+		const total = Math.max(0, Math.trunc(Number(options.commitStats.total)));
+		const nonMerge = Math.max(
+			0,
+			Math.trunc(
+				Number.isFinite(Number(options.commitStats.nonMerge))
+					? Number(options.commitStats.nonMerge)
+					: normalizedCommits.length,
+			),
+		);
+		const merge =
+			typeof options.commitStats.merge === "number" &&
+			Number.isFinite(options.commitStats.merge)
+				? Math.max(0, Math.trunc(options.commitStats.merge))
+				: Math.max(0, total - nonMerge);
+		const sinceTag = options.commitStats.from ?? previousTag;
+		const scopeLabel = sinceTag ? `（\`${sinceTag}\` 以降）` : "";
+		lines.push(
+			`- **コミット数${scopeLabel}**: 全 ${formatCount(total)} 件（マージ除く ${formatCount(nonMerge)} 件 / マージ ${formatCount(merge)} 件）`,
+		);
+		lines.push("");
+	}
 	if (normalizedCommits.length === 0) {
 		lines.push("No commits found since the previous release.");
 		lines.push("");
@@ -707,6 +748,44 @@ function collectCommits(tag, previousTag, cwd) {
 			const [sha, ...rest] = line.split("\t");
 			return { sha: sha ?? "", subject: rest.join("\t") };
 		});
+}
+
+function countCommitsInRange(range, cwd, noMerges = false) {
+	const args = ["rev-list", "--count"];
+	if (noMerges) {
+		args.push("--no-merges");
+	}
+	args.push(range);
+	const raw = runGit(args, cwd);
+	const parsed = Number.parseInt(raw, 10);
+	return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+}
+
+/**
+ * Collect commit counts since the previous tag up to the target tag (or HEAD).
+ *
+ * @param {string} tag
+ * @param {string | null} previousTag
+ * @param {string} cwd
+ * @returns {{ from: string | null, to: string, total: number, nonMerge: number, merge: number } | null}
+ */
+export function collectReleaseCommitStats(tag, previousTag, cwd) {
+	const targetRef = resolveGitRef(tag, cwd);
+	const targetSha = runGit(["rev-parse", `${targetRef}^{commit}`], cwd);
+	if (!targetSha) {
+		return null;
+	}
+	const range = previousTag ? `${previousTag}..${targetRef}` : targetRef;
+	const total = countCommitsInRange(range, cwd, false);
+	const nonMerge = countCommitsInRange(range, cwd, true);
+	const merge = Math.max(0, total - nonMerge);
+	return {
+		from: previousTag || null,
+		to: tag || "HEAD",
+		total,
+		nonMerge,
+		merge,
+	};
 }
 
 function readSpecSummary(projectRoot, runSpecCheck) {
@@ -870,6 +949,11 @@ function main() {
 		previousTag,
 		projectRoot,
 	);
+	const commitStats = collectReleaseCommitStats(
+		tag === "HEAD" ? "" : tag,
+		previousTag,
+		projectRoot,
+	);
 
 	const assetsPath = path.resolve(projectRoot, args.assetsDir);
 	let artifacts = [];
@@ -936,6 +1020,7 @@ function main() {
 		},
 		hasUpdaterJson,
 		highlights,
+		commitStats,
 	});
 
 	const outPath = path.resolve(projectRoot, args.out);

@@ -1,10 +1,10 @@
 # Nanai Android Mascot - 課題・残タスク一覧 (Open Issues)
 
-本ドキュメントは、GitHub Issues（Open 全 80 件 / 2026-12-19 時点・`#366`〜`#384` 反映済み）を基準に、現在の課題・検討事項・残タスクを整理した一覧です。リリース対象ごとの進捗・確認チェックリストは [v0.3.0-release-plan.md](../../developer/roadmap/v0.3.0-release-plan.md)、長期・後回しトラックは [deferred-implementation-plan.md](../../developer/roadmap/deferred-implementation-plan.md) を参照してください。
+本ドキュメントは、GitHub Issues（Open 全 79 件 / 2026-12-19 時点・`#366`〜`#384` 反映済み、`#321` クローズ済み）を基準に、現在の課題・検討事項・残タスクを整理した一覧です。リリース対象ごとの進捗・確認チェックリストは [v0.3.0-release-plan.md](../../developer/roadmap/v0.3.0-release-plan.md)、長期・後回しトラックは [deferred-implementation-plan.md](../../developer/roadmap/deferred-implementation-plan.md) を参照してください。
 
 ---
 
-## 1. GitHub Open Issues 一覧（全 80 件）
+## 1. GitHub Open Issues 一覧（全 79 件）
 
 ### 1.1 仕様互換・コア挙動・SHIORI / SAORI（22 件）
 
@@ -60,13 +60,12 @@
 | `#370` | Fix cursor | v0.3.0（一部実装済み・確認待ち） | 修正コミット済み（`e1ae76cd` / `32f39b58`）・残件確認待ち |
 | `#371` | Fix support animation | v0.3.0（未実装） | アニメーション対応修正 |
 
-### 1.3 Android・マルチプラットフォーム・性能（7 件）
+### 1.3 Android・マルチプラットフォーム・性能（6 件）
 
 | Issue | タイトル | 区分・状態 | 関連ドキュメント / 補足 |
 | :--- | :--- | :--- | :--- |
 | `#295` | Add android reusing tray img, persistent notifications and menu buttons at app display. | v0.3.0（未実装） | Android トレイ画像再利用・常駐通知・メニューボタン |
 | `#319` | Consider ensure continuity for both in-app and overlay displays. | v0.3.0（未実装） | Android インアプリ⇔オーバーレイ連続性 |
-| `#321` | Fix release build overlay | v0.3.0（実装済み・確認待ち） | Android リリースビルド実機でオーバーレイ確認 |
 | `#324` | Consider Android background sound | v0.3.0（未実装） | Android バックグラウンド音声制御 |
 | `#356` | Improve gpu accel | v0.3.0（未実装） | [gpu-acceleration-study.md](../studies/gpu-acceleration-study.md) |
 | `#357` | Improve async | v0.3.0（未実装） | [async-runtime-compio-study.md](../studies/async-runtime-compio-study.md) |
@@ -121,4 +120,4 @@
 - **独立ウィンドウ（バルーン・キャラクター）の初期表示同期**: `show_subchar_window` / `show_balloon_window` の `await` 待機および `request-subchar-image` キャッシュ同期で対策済み。
 - **C++ SHIORI 組み込みモジュールの整理**: Phase 3 でデッドコード整理を実施済み。今後の拡張は `#308`, `#334` へ引き継ぎ。
 - **SSTP / イベントパラメータ・当たり判定・レガシー画像形式**: `#248`, `#250`, `#284`, `#325`, `#351` の各 Issue として継続追跡中。
-- **Android 常駐・オーバーレイ・非 Windows 環境対応**: `#295`, `#319`, `#321`, `#324`, `#365` の各 Issue として継続追跡中。
+- **Android 常駐・オーバーレイ・非 Windows 環境対応**: `#295`, `#319`, `#324`, `#365` の各 Issue として継続追跡中（`#321` は `v0.2.2` で修正済みとみなしてクローズ済み）。

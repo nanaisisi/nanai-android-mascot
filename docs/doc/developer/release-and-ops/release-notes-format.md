@@ -19,8 +19,9 @@
 | :--- | :--- | :--- |
 | 生成スクリプト | [generate-release-notes.mjs](../../../../scripts/generate-release-notes.mjs) | Release 本文と `latest.json` 用 `notes` を生成 |
 | リリースワークフロー | [release.yml](../../../../.github/workflows/release.yml) | タグ push 時に `npm audit` / `cargo audit` 実行後に呼び出し |
-| 単体テスト | [generate-release-notes.test.ts](../../../../tests/scripts/generate-release-notes.test.ts) | 書式・分類・SHA-256・Audit JSON パースの検証 |
+| 単体テスト | [generate-release-notes.test.ts](../../../../tests/scripts/generate-release-notes.test.ts) | 書式・分類・SHA-256・Audit JSON パース・前回タグからのコミット数集計の検証 |
 | PR ラベル分類設定 | [release.yml (.github)](../../../../.github/release.yml) | GitHub 標準リリースノート参照用のラベル定義 |
+| バージョン間コミット数集計 | [version-commit-history.md](./version-commit-history.md) | 初回〜各タグおよび `HEAD` までのバージョン間コミット数スナップショット |
 
 ---
 
@@ -36,7 +37,7 @@
 | 4 | 主な変更点 (`### 主な変更点 (Highlights)`) | `--highlights-file` あり | AI 生成の日本語要約（機能領域別の解説） |
 | 5 | 既知の制限 (`### 既知の制限・注意点`) | `isPrerelease` または `v0.` 系 | Windows 未署名、Android R8/実機 QA、仕様互換性の参照先 |
 | 6 | 配布物とチェックサム (`### 配布物とチェックサム`) | 常時 | 用途分類（`Type`）・ファイル名・サイズ・SHA-256 一覧 |
-| 7 | 変更履歴 (`### 変更履歴 (Commit Log)`) | 常時 | `--no-merges` で取得したコミット一覧（既定は折りたたみ） |
+| 7 | 変更履歴 (`### 変更履歴 (Commit Log)`) | 常時 | 前回リリースからのコミット数サマリー（全件・マージ除く・マージ）＋ `--no-merges` で取得したコミット一覧（既定は折りたたみ） |
 | 8 | 品質・監査情報 (`### Release Audit`) | 常時 | 仕様準拠・依存脆弱性・アーキテクチャ結合度・権利表記・署名状態 |
 | 9 | AI 関与注記 | 常時 | 自動生成スクリプトおよび AI 支援による構成である旨のフッター注記 |
 
@@ -53,9 +54,10 @@
 7. `Updater / Signature` — `latest.json`, `*.sig`, `*.idsig`
 8. `Other` — 上記以外
 
-### 3.2 コミット履歴の扱い
+### 3.2 コミット履歴・コミット数の扱い
 
-- `git log --no-merges` によりマージコミットを除外します。
+- **前回リリースからのコミット数**: `collectReleaseCommitStats` が `git rev-list --count`（全件および `--no-merges`）により、前回タグ（`previousTag`）から対象タグ（未タグ時は `HEAD`）までのコミット数（全件・マージ除く・マージ）を自動集計し、`### 変更履歴 (Commit Log)` 先頭へ 1 行サマリーとして出力します。全バージョンを通じた推移はリポジトリ内の [version-commit-history.md](./version-commit-history.md) で管理します。
+- **コミット一覧**: `git log --no-merges` によりマージコミットを除外します。
 - 既定（`groupCommitsByCategory: false`）では、コミット履歴を折りたたみリストとして出力します。
 - `categorizeCommit` 関数は Conventional Commits（`feat:`, `fix:` 等）に加えて動詞始まり・ドメインキーワードも判定可能ですが、リリースノート本文では `groupCommitsByCategory: true` を明示指定しない限りカテゴリ見出しを展開しません。
 
@@ -117,7 +119,7 @@
 
 ### 5.2 AI 要約付きリリース（マイナー / メジャー等）
 
-1. AI に前回タグからの差分（`git log --stat <prevTag>..HEAD` 等）を調査させ、第 4 節のガイドラインに沿ってリポジトリルートへ `RELEASE_HIGHLIGHTS.md` を作成します。
+1. AI に前回タグからの差分（`git log --stat <prevTag>..HEAD` 等）を調査させ、第 4 節のガイドラインに沿ってリポジトリルートへ `RELEASE_HIGHLIGHTS.md` を作成し、あわせて [version-commit-history.md](./version-commit-history.md) を更新します。
 2. コミットしてタグを push すると、CI が `--highlights-file RELEASE_HIGHLIGHTS.md` を自動読み込みしてリリースノートへ組み込みます。
 3. ドラフト内容を確認・公開した後、次期開発に向けて `RELEASE_HIGHLIGHTS.md` を削除（またはリセット）します。
 

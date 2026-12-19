@@ -22,7 +22,7 @@ Phase 1〜3 は完了しているため、直近のボトルネックは **実�
 1. **実装済み 31 件の Windows / Android 実機確認（Phase 4 QA）**
    - 破壊的変更・永続化・OS 連携が絡む項目を優先検証する（詳細は [v0.3.0-release-plan.md](./v0.3.0-release-plan.md) を参照）：
      - **Windows**: NSIS 導入、`tauri-plugin-updater` 実更新（`#363`）、Scoop 更新時の `userData` 永続化（`#362`）、ポータブルモード、タスクバー連結プレビュー、`.nar` 関連付け、`#352`（`alignmenttodesktop` / `osuwari` / 軸ロック）
-     - **Android**: Release APK（R8 難読化）でのオーバーレイ表示（`#321`）、`NanaiForegroundService`、SD カード移動、SAF 経由 `.nar` 取り込み
+     - **Android**: Release APK（R8 難読化）でのオーバーレイ表示確認（`#321` は修正済みとしてクローズ済み・`#380` で総合 QA）、`NanaiForegroundService`、SD カード移動、SAF 経由 `.nar` 取り込み
 2. **静的検証・テストゲートの通過**
    - `npm run verify:spec`
    - `cargo check --tests --manifest-path src-tauri/Cargo.toml` / `cargo fmt --check --manifest-path src-tauri/Cargo.toml` / `npm run lint:rust`

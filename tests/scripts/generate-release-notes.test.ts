@@ -344,6 +344,41 @@ describe("buildReleaseNotesMarkdown", () => {
 		expect(artifactsIdx).toBeGreaterThan(highlightsIdx);
 		expect(md).toContain("- Major UI overhaul\n- Added HTTP/3 support");
 	});
+
+	it("renders commit count summary since previous tag when commitStats is provided", () => {
+		const md = buildReleaseNotesMarkdown({
+			tag: "v0.3.0",
+			previousTag: "v0.2.2",
+			commits: [{ sha: "1234567", subject: "Add http3 quic" }],
+			commitStats: {
+				from: "v0.2.2",
+				to: "v0.3.0",
+				total: 172,
+				nonMerge: 163,
+			},
+		});
+
+		expect(md).toContain(
+			"- **コミット数（`v0.2.2` 以降）**: 全 172 件（マージ除く 163 件 / マージ 9 件）",
+		);
+		expect(md.indexOf("- **コミット数（`v0.2.2` 以降）**")).toBeLessThan(
+			md.indexOf("<details>"),
+		);
+
+		const initialMd = buildReleaseNotesMarkdown({
+			tag: "v0.1.0",
+			commits: [{ sha: "4a89e7a", subject: "init" }],
+			commitStats: {
+				from: null,
+				to: "v0.1.0",
+				total: 2596,
+				nonMerge: 2251,
+			},
+		});
+		expect(initialMd).toContain(
+			"- **コミット数**: 全 2,596 件（マージ除く 2,251 件 / マージ 345 件）",
+		);
+	});
 });
 
 describe("classifyArtifact", () => {

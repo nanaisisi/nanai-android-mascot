@@ -19,5 +19,6 @@
 | [strict-code-verification-system.md](./strict-code-verification-system.md)       | 厳密コード検証システム規定 (Strict Code Verification Protocol)            |
 | [toml-configuration.md](./toml-configuration.md)                                 | TOML 設定ファイル仕様 (`config.initial.toml` / `config.local.toml`)       |
 | [user-data-directory.md](./user-data-directory.md)                               | 保存ディレクトリ仕様 (`UserDataRoot` / Scoop 永続化 / 任意パス移行)       |
+| [version-commit-history.md](./version-commit-history.md)                         | バージョン間コミット数集計 (Version Commit History)                       |
 
 > 外部サービス別の公開・配布運用ドキュメント（`crates.io` を含む）は [docs/doc/publishing/](../../publishing/index.md) へ集約しています。

@@ -1,6 +1,6 @@
 # 配布形態・チャネル戦略 (Distribution Strategy)
 
-本文書では、Nanai Android Mascot における配布チャネル（アプリストア系 / 実行ファイル直接配布系）の比較、プラットフォーム別の採用方針、署名および将来的な拡張余地を整理します。ビルド・パッケージングの詳細は [packaging-and-release.md](./packaging-and-release.md)、デスクトップ版自動アップデーターの仕様は [app-updater.md](./app-updater.md) を参照してください。
+本文書では、Nanai Android Mascot における配布チャネル（アプリストア系 / 実行ファイル直接配布系）の比較、プラットフォーム別の採用方針、署名および将来的な拡張余地を整理します。ビルド・パッケージングの詳細は [packaging-and-release.md](./packaging-and-release.md)、デスクトップ版自動アップデーターの仕様は [app-updater.md](./app-updater.md)、各公開サービス別の個別運用ドキュメントは [docs/doc/publishing/](../../publishing/index.md) を参照してください。
 
 ---
 
@@ -14,7 +14,7 @@
 | アプリ本体自動アップデーター (`tauri-plugin-updater`)     | 実装済み（鍵設定で有効化）  | デスクトップ直接配布向け。Minisign 公開鍵・秘密鍵の登録で稼働                   |
 | アプリストア系 (Microsoft Store / Google Play / F-Droid)  | 非対応（将来検討）          | 審査・規約・再現ビルド要件のため現時点では対象外                                |
 | 商用コード署名・Android 配布署名運用 (Authenticode 等)    | 非対応（未署名 / 任意設定） | Windows は SmartScreen 回避手順を案内。Android は Secrets 設定時のみ署名        |
-| Scoop (独自バケット `scoop-bucket`)                       | 未構築（早期対応予定）      | 外部審査不要のため専用バケットリポジトリを作成し、ポータブル ZIP で早期提供予定 |
+| Scoop (独自バケット `nanai-android-mascot-scoop-bucket`)   | 対応（独自バケットのみ）    | 独自バケットで提供済み（公式グローバルバケット `main`/`extras` は未登録） |
 | その他パッケージ管理・CLI 配布 (`winget` / `install.ps1`) | 非対応（努力目標・検討枠）  | 登録やスクリプト提供は余力に応じたベストエフォート対象                          |
 | Cargo 配布 (`cargo install`)                              | 対象外                      | フロントエンド・アセット統合ビルドが必要なため非対応                            |
 
@@ -43,8 +43,8 @@
 | :------------ | :----------------------------------------------- | :------------------------------- | :---------------------------------------------------------------------------------------------------- |
 | Windows       | NSIS インストーラー (`*-setup.exe`)              | 生成中 (`bundle.targets: "all"`) | GitHub Releases 直接配布 / `tauri-plugin-updater` 自動更新 /（将来: `winget`, Microsoft Store Win32） |
 | Windows       | WiX MSI インストーラー (`*.msi`)                 | 生成中 (`bundle.targets: "all"`) | GitHub Releases 直接配布 / 企業・一括展開 /（将来: `winget`, Microsoft Store Win32）                  |
-| Windows       | ポータブル ZIP (`*-windows-x86_64-portable.zip`) | 生成中 (`release.yml`)           | GitHub Releases 直接配布 /（早期予定: Scoop 独自バケット）/（検討: `install.ps1`）                    |
-| Windows       | Scoop マニフェスト (`*.json`)                    | 未導入（早期対応予定）           | Scoop 独自バケット (`scoop-bucket`) 経由でポータブル ZIP 展開・`bin` エイリアス・`persist` 構成       |
+| Windows       | ポータブル ZIP (`*-windows-x86_64-portable.zip`) | 生成中 (`release.yml`)           | GitHub Releases 直接配布 / Scoop 独自バケット / `install.ps1`                                         |
+| Windows       | Scoop マニフェスト (`*.json`)                    | 対応（独自バケットのみ）         | `nanai-android-mascot-scoop-bucket` 経由でポータブル ZIP 展開・`bin` エイリアス・`persist` 構成       |
 | Windows       | PowerShell スクリプト (`install.ps1`)            | 未導入（検討中）                 | GitHub Releases 上からポータブル ZIP 取得・ハッシュ検証・`-InstallDir` 指定展開                       |
 | Windows       | MSIX パッケージ (`.msix`)                        | 未導入（将来検討）               | （将来: Microsoft Store 提出用、`windows.fullTrustProcess` 宣言構成）                                 |
 | Android       | APK (`*.apk`)                                    | 生成中 (`release.yml`)           | GitHub Releases 直接配布 /（将来: IzzyOnDroid, 自前 F-Droid リポジトリ）                              |
@@ -96,9 +96,9 @@
 - **winget (Windows Package Manager)**:
   - **配布方法**: GitHub Releases 上の NSIS（`*-setup.exe`）または MSI（`*.msi`）の URL と SHA256 ハッシュを `winget-pkgs` マニフェストに登録して配信する。
   - **更新・注意点**: ストアと異なり自己更新は禁止されていないが、`tauri-plugin-updater` 側で自動更新すると `winget list` 上のバージョン認識と一時的にずれる場合がある（多くの OSS アプリでは並存運用）。
-- **Scoop（独自バケット・早期対応予定）**:
-  - **配布方法**: 外部 PR 審査が不要なため、専用の GitHub リポジトリ（`scoop-bucket` トピック付き独自バケット）を作成し、[release.yml](../../../../.github/workflows/release.yml) で生成しているポータブル ZIP（`*-windows-x86_64-portable.zip`）と `SHA256SUMS.txt` を参照するマニフェスト（`autoupdate` 対応）を配置する。
-  - **特徴**: ユーザーは `scoop bucket add` だけで導入でき、SmartScreen 警告を回避しつつ `scoop update` で更新管理できる（ポータブル版は Tauri Updater の上書き対象外のため `scoop update` と競合しない）。また、`persist` 対象やポータブル `.portable` 運用と組み合わせることで更新時のデータ保持も両立しやすく、マニフェストの `"bin"` エイリアス（例: `nanai`）による CLI 起動・セルフアップデートコマンド連携（[app-updater.md](./app-updater.md) 参照）にも対応できる。
+- **Scoop（独自バケット対応済み / 公式グローバルバケット未登録）**:
+  - **配布方法**: 専用の GitHub リポジトリ（`https://github.com/nanaisisi/nanai-android-mascot-scoop-bucket`）で、[release.yml](../../../../.github/workflows/release.yml) が生成するポータブル ZIP（`*-windows-x86_64-portable.zip`）と `SHA256SUMS.txt` を参照するマニフェストを提供している。公式グローバルバケット（`main` / `extras` 等）には未登録のため、ユーザーは `scoop bucket add nanai` が必要（詳細は [scoop.md](../../publishing/scoop.md)）。
+  - **特徴**: SmartScreen 警告を回避しつつ `scoop update` で更新管理できる（ポータブル版は Tauri Updater の上書き対象外のため `scoop update` と競合しない）。また、`persist` 対象やポータブル `.portable` 運用と組み合わせることで更新時のデータ保持も両立しやすく、マニフェストの `"bin"` エイリアス（`nam` / `nanai`）による CLI 起動・セルフアップデートコマンド連携（[app-updater.md](./app-updater.md) 参照）にも対応している。
 - **Cargo (`cargo install` / crates.io)**:
   - **位置づけ**: 本アプリは `npm run build`（`wasm-pack` + Vite による `dist/` 生成）、`assets/` 同梱リソース、および `shiori-host32.exe` を `cargo tauri build` で統合する構成のため、単体の `cargo install` による配布には適さない。開発・コントリビュート用途はリポジトリをクローンしてビルドする前提とする。
 - **PowerShell インストーラー（`install.ps1`・検討案）**:

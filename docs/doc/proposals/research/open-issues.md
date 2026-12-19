@@ -1,12 +1,12 @@
 # Nanai Android Mascot - 課題・残タスク一覧 (Open Issues)
 
-本ドキュメントは、GitHub Issues（Open 全 61 件 / 2026-12-13 時点）を基準に、現在の課題・検討事項・残タスクを整理した一覧です。リリース対象ごとの進捗・確認チェックリストは [v0.3.0-release-plan.md](../../developer/roadmap/v0.3.0-release-plan.md)、長期・後回しトラックは [deferred-implementation-plan.md](../../developer/roadmap/deferred-implementation-plan.md) を参照してください。
+本ドキュメントは、GitHub Issues（Open 全 80 件 / 2026-12-19 時点・`#366`〜`#384` 反映済み）を基準に、現在の課題・検討事項・残タスクを整理した一覧です。リリース対象ごとの進捗・確認チェックリストは [v0.3.0-release-plan.md](../../developer/roadmap/v0.3.0-release-plan.md)、長期・後回しトラックは [deferred-implementation-plan.md](../../developer/roadmap/deferred-implementation-plan.md) を参照してください。
 
 ---
 
-## 1. GitHub Open Issues 一覧（全 61 件）
+## 1. GitHub Open Issues 一覧（全 80 件）
 
-### 1.1 仕様互換・コア挙動・SHIORI / SAORI（14 件）
+### 1.1 仕様互換・コア挙動・SHIORI / SAORI（22 件）
 
 | Issue | タイトル | 区分・状態 | 関連ドキュメント / 補足 |
 | :--- | :--- | :--- | :--- |
@@ -24,8 +24,16 @@
 | `#333` | Add ghost setting keep | v0.3.0（実装済み・確認待ち） | ゴースト設定保持確認 |
 | `#334` | Add support 64bit dll | v0.3.0（実装済み・確認待ち） | 64bit SHIORI DLL プロキシ動作確認 |
 | `#345` | Add support alternative SAORI | v0.3.0（未実装） | 代替 SAORI サポート |
+| `#369` | Add impl spec priority and other not spec fn | v0.3.0（進行中・一部実装済み） | 規格優先度は作成済み（`10094225` / `9dbd8453`）、非規格機能は定義途中 |
+| `#372` | Resolve ukadoc-spec/manual partial items (17) | v0.3.0（未実装・案 C Wave 2） | [v0.3-plan-c-detailed-scope-study.md](../studies/v0.3-plan-c-detailed-scope-study.md) |
+| `#373` | Wire ukadoc-spec/descript partial items to UI (178) | v0.3.0（未実装・案 C Wave 2） | [v0.3-plan-c-detailed-scope-study.md](../studies/v0.3-plan-c-detailed-scope-study.md) |
+| `#374` | Wire ukadoc-spec/list partial items & resolve 1 unconfirmed (580) | v0.3.0（未実装・案 C Wave 3） | [v0.3-plan-c-detailed-scope-study.md](../studies/v0.3-plan-c-detailed-scope-study.md) |
+| `#375` | Wire remaining partial spec items (dev/spec/ssp config/howto) | v0.3.0（未実装・案 C Wave 4） | [v0.3-plan-c-detailed-scope-study.md](../studies/v0.3-plan-c-detailed-scope-study.md) |
+| `#382` | Implement or mark unsupported 9 new system.* properties | v0.3.0（未実装） | `docs/spec/ukadoc-spec/list/propertysystem/property-system/` |
+| `#383` | Raise spec test traceability & assurance levels (L2 -> L3/L4) | 長期 / v0.4.0 | `#250` から分離したテスト・保証レベル向上 |
+| `#384` | Implement ukadoc-ssp/functions unimplemented items (139) | 長期 / v0.4.0 | 案 C から分離した `ukadoc-ssp/functions` 未実装分 |
 
-### 1.2 UI・シェル・バルーン・描画・メディア（19 件）
+### 1.2 UI・シェル・バルーン・描画・メディア（22 件）
 
 | Issue | タイトル | 区分・状態 | 関連ドキュメント / 補足 |
 | :--- | :--- | :--- | :--- |
@@ -48,6 +56,9 @@
 | `#350` | Add identify svg etc file type | v0.3.0（未実装） | SVG 等のファイル種別判定 |
 | `#351` | Add identify img lossless file | v0.3.0（未実装） | 可逆画像ファイルの種別判定 |
 | `#352` | Add alignment | v0.3.0（実装済み・確認待ち） | `alignmenttodesktop` / `osuwari` / 軸ロック / Win32 DWM / Android `visualViewport` 追従を実装済み（[alignment-support-study.md](../studies/alignment-support-study.md)） |
+| `#367` | Improve exproler, search etc | v0.3.0（進行中・一部実装済み） | エクスプローラー SSP スタイル改善済み（`ebf868b5` / `6b2e5773`）、検索等は継続 |
+| `#370` | Fix cursor | v0.3.0（一部実装済み・確認待ち） | 修正コミット済み（`e1ae76cd` / `32f39b58`）・残件確認待ち |
+| `#371` | Fix support animation | v0.3.0（未実装） | アニメーション対応修正 |
 
 ### 1.3 Android・マルチプラットフォーム・性能（7 件）
 
@@ -61,7 +72,7 @@
 | `#357` | Improve async | v0.3.0（未実装） | [async-runtime-compio-study.md](../studies/async-runtime-compio-study.md) |
 | `#365` | Fix feature not windows | v0.3.0（未実装） | 非 Windows 環境向け機能の修正 |
 
-### 1.4 配布・更新・署名・構成管理（16 件）
+### 1.4 配布・更新・署名・構成管理（19 件）
 
 | Issue | タイトル | 区分・状態 | 関連ドキュメント / 補足 |
 | :--- | :--- | :--- | :--- |
@@ -81,8 +92,11 @@
 | `#362` | Fix scoop update | v0.3.0（実装済み・確認待ち） | Scoop 版 `userData` 永続化（[user-data-directory.md](../../developer/release-and-ops/user-data-directory.md)） |
 | `#363` | Fix self update save data | v0.3.0（実装済み・確認待ち） | 自己更新時の保存データ維持 |
 | `#364` | Add support experimental settings | v0.3.0（未実装） | 実験的機能設定のサポート追加 |
+| `#376` | Rename nam-* crates to nam-ukagaka-* and mark private crates publish = false | v0.3.0（未実装） | [v0.3.0-crates-publish-plan.md](../../developer/roadmap/v0.3.0-crates-publish-plan.md) |
+| `#377` | Prepare and publish initial crates to crates.io (vfs/surface/shiori-*) | v0.3.0（未実装） | [v0.3.0-crates-publish-plan.md](../../developer/roadmap/v0.3.0-crates-publish-plan.md) |
+| `#378` | Remove legacy nanai CLI alias from installers and Scoop manifest | v0.3.0（未実装） | [v0.3.0-crates-publish-plan.md](../../developer/roadmap/v0.3.0-crates-publish-plan.md) |
 
-### 1.5 開発基盤・ドキュメント（5 件）
+### 1.5 開発基盤・ドキュメント・QA（10 件）
 
 | Issue | タイトル | 区分・状態 | 関連ドキュメント / 補足 |
 | :--- | :--- | :--- | :--- |
@@ -91,6 +105,11 @@
 | `#359` | Improve repo project file | v0.3.0（実装済み・確認待ち） | プロジェクト設定整理確認 |
 | `#360` | Add release note struct | v0.3.0（実装済み・確認待ち） | リリースノート書式・生成確認 |
 | `#361` | Add doc plan v0.3.0 | v0.3.0（未実装） | v0.3.0 計画ドキュメント作成・合意 |
+| `#366` | Improve auto qa | v0.3.0（一部実装済み・確認待ち） | `f1462e8a`（`Improve qa`）適用済み・残件確認待ち |
+| `#368` | Add doc guide refactoring | v0.3.0（実装済み・確認待ち） | `5c3b8451`（`Add doc guide slop refactoring`）作成済み |
+| `#379` | Decide & automate license notices freshness check in CI | v0.3.0（未実装） | [license-display-study.md](../studies/license-display-study.md) |
+| `#380` | v0.3.0 Android device QA | v0.3.0（未実装） | Android 実機総合動作確認 |
+| `#381` | v0.3.0 Windows release QA | v0.3.0（未実装） | Windows 実機総合動作確認 |
 
 ---
 

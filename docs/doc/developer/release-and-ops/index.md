@@ -11,7 +11,6 @@
 | [code-continuity-and-upgrade-policy.md](./code-continuity-and-upgrade-policy.md) | コードの継続性とアップデート互換性方針 (Code Continuity & Upgrade Policy) |
 | [coverage-tarpaulin.md](./coverage-tarpaulin.md)                                 | コードカバレッジ計測に関するドキュメント (Cargo-Tarpaulin)                |
 | [crate-versioning.md](./crate-versioning.md)                                     | クレートのバージョン管理方針 (Crate Versioning Policy)                    |
-| [crates-publishing.md](./crates-publishing.md)                                   | crates.io 公開運用ガイド (Crates Publishing Guide)                        |
 | [dev-troubleshooting.md](./dev-troubleshooting.md)                               | 開発時バグ・トラブル集 (Developer Troubleshooting)                        |
 | [distribution-strategy.md](./distribution-strategy.md)                           | 配布形態・チャネル戦略 (Distribution Strategy)                            |
 | [packaging-and-release.md](./packaging-and-release.md)                           | パッケージング・リリース方針 (Packaging & Release)                        |
@@ -20,3 +19,5 @@
 | [strict-code-verification-system.md](./strict-code-verification-system.md)       | 厳密コード検証システム規定 (Strict Code Verification Protocol)            |
 | [toml-configuration.md](./toml-configuration.md)                                 | TOML 設定ファイル仕様 (`config.initial.toml` / `config.local.toml`)       |
 | [user-data-directory.md](./user-data-directory.md)                               | 保存ディレクトリ仕様 (`UserDataRoot` / Scoop 永続化 / 任意パス移行)       |
+
+> 外部サービス別の公開・配布運用ドキュメント（`crates.io` を含む）は [docs/doc/publishing/](../../publishing/index.md) へ集約しています。

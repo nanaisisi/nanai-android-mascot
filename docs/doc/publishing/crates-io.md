@@ -4,10 +4,11 @@
 
 関連ドキュメント:
 
-- クレートのバージョン管理方針: [crate-versioning.md](./crate-versioning.md)
-- `v0.3.0` 公開・移行計画: [v0.3.0-crates-publish-plan.md](../roadmap/v0.3.0-crates-publish-plan.md)
-- 命名・プレフィックス再検討: [nam-alias-reassessment-study.md](../../proposals/studies/nam-alias-reassessment-study.md)
-- 他ベースウェアとの共通化検討: [external-crate-sharing-study.md](../../proposals/sensitive/external-crate-sharing-study.md)
+- クレートのバージョン管理方針: [crate-versioning.md](../developer/release-and-ops/crate-versioning.md)
+- `v0.3.0` 公開・移行計画: [v0.3.0-crates-publish-plan.md](../developer/roadmap/v0.3.0-crates-publish-plan.md)
+- 公開要不要の詳細評価: [crates-publish-necessity-study.md](../proposals/studies/crates-publish-necessity-study.md)
+- 命名・プレフィックス再検討: [nam-alias-reassessment-study.md](../proposals/studies/nam-alias-reassessment-study.md)
+- 他ベースウェアとの共通化検討: [external-crate-sharing-study.md](../proposals/sensitive/external-crate-sharing-study.md)
 
 ---
 
@@ -15,7 +16,7 @@
 
 - **命名規約**: 非公開クレートも含めて `nam-ukagaka-*` へ統一する（個人名 `nanai` は公開名・エイリアスに採用しない。`nam-*` 単独は Namada 系クレート群と混同されやすいため避ける）。
 - **誤公開防止**: アプリ固有クレートは `publish = false` を明示し、`cargo publish --workspace` 等の誤実行を防ぐ。
-- **バージョニング**: 各クレートは [crate-versioning.md](./crate-versioning.md) に従い独立 SemVer で管理する。
+- **バージョニング**: 各クレートは [crate-versioning.md](../developer/release-and-ops/crate-versioning.md) に従い独立 SemVer で管理する。
 
 | クレート（統一後） | 公開区分 | 公開順 | 備考 |
 | :-- | :-- | :-- | :-- |
@@ -37,11 +38,11 @@
 | 項目 | 基準 | 備考 |
 | :-- | :-- | :-- |
 | `name` | `nam-ukagaka-<role>` | crates.io 上でグローバル一意。初回公開前に空き確認を行う |
-| `version` | SemVer 2.0.0 | 原則 `0.y.z` 独立管理（[crate-versioning.md](./crate-versioning.md) 準拠） |
+| `version` | SemVer 2.0.0 | 原則 `0.y.z` 独立管理（[crate-versioning.md](../developer/release-and-ops/crate-versioning.md) 準拠） |
 | `edition` | `"2024"`（ワークスペース継承） | 独立クレートも `edition = "2024"` に統一 |
 | `license` | `"MIT OR Apache-2.0"` | ワークスペース方針と統一 |
 | `repository` | `repository.workspace = true` | 独立クレートは同じ URL を明示 |
-| `description` | 英語 1 行で役割を明記 | 個人名やアプリ宣伝を含めない |
+| `description` | 英語 1 行で役割を明記 | 略称 `NAM` の意味が分かるよう `for Nanai Android Mascot` 等の製品名表記を含めてよい |
 | `keywords` | 最大 5 個（例: `ukagaka`, `shiori`, `ghost`） | 検索性確保のためドメイン語を含める |
 | `categories` | crates.io 標準カテゴリから最大 5 個 | 例: `filesystem`, `encoding`, `parser-implementations` |
 | `readme` | `"README.md"` | クレート配下に配置する（ルート README 流用によるリンク切れを防ぐ） |
@@ -104,5 +105,5 @@
 
 - **クレート名と公開バージョンは削除不可**: crates.io に一度公開した名前・バージョンは完全削除できない（問題発生時は `cargo yank` で新規利用を止めるのみ）。そのため初回公開前の名前確定と `--dry-run` 確認を必須とする。
 - **非公開クレートの誤公開防止**: `nam-ukagaka-engine` / `nam-ukagaka-wasm` / `nam-ukagaka-mcp-bridge` は必ず `publish = false` を維持する。
-- **個人情報の非露出**: 公開クレートの `description`、`README.md`、サンプルコード、同梱ファイルにローカル絶対パスや作者個人名（`nanai`）を含めない。
+- **個人情報の非露出**: 公開クレートの `README.md`、サンプルコード、同梱ファイルにローカル絶対パスを含めない（製品名 `Nanai Android Mascot` の記載は可。単独の `nanai` エイリアス／クレート名は使わない）。
 - **ライセンスファイル整合**: `MIT OR Apache-2.0` を宣言するクレートには、配布パッケージ内にライセンス文（`LICENSE-MIT` / `LICENSE-APACHE` 等）が含まれていることを `cargo package --list` で確認する。

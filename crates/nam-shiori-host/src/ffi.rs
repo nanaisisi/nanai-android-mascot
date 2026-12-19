@@ -7,7 +7,7 @@ pub type RequestFn = unsafe extern "C" fn(H, *mut c_long) -> H;
 
 #[cfg(windows)]
 #[link(name = "kernel32")]
-extern "system" {
+unsafe extern "system" {
     pub fn GlobalAlloc(flags: u32, bytes: usize) -> H;
     pub fn GlobalFree(h: H) -> H;
     fn LoadLibraryExW(lpLibFileName: *const u16, hFile: H, dwFlags: u32) -> H;
@@ -26,7 +26,7 @@ extern "system" {
 }
 
 #[cfg(windows)]
-extern "C" {
+unsafe extern "C" {
     fn _open_osfhandle(osfhandle: isize, flags: i32) -> i32;
     fn _dup2(fd1: i32, fd2: i32) -> i32;
     fn _close(fd: i32) -> i32;
@@ -138,9 +138,11 @@ pub unsafe fn GlobalFree(h: H) -> H {
 }
 
 pub unsafe fn to_hglobal(data: &[u8]) -> H {
-    let h = GlobalAlloc(0, data.len() + 1);
-    assert!(!h.is_null(), "GlobalAlloc failed");
-    std::ptr::copy_nonoverlapping(data.as_ptr(), h as *mut u8, data.len());
-    *(h as *mut u8).add(data.len()) = 0;
-    h
+    unsafe {
+        let h = GlobalAlloc(0, data.len() + 1);
+        assert!(!h.is_null(), "GlobalAlloc failed");
+        std::ptr::copy_nonoverlapping(data.as_ptr(), h as *mut u8, data.len());
+        *(h as *mut u8).add(data.len()) = 0;
+        h
+    }
 }

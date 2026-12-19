@@ -55,7 +55,7 @@
   - [ ] `#284` Improve any ghost and shiori（多様なゴースト・SHIORI の動作安定化と互換性向上）
   - [ ] `#250` Broken spec support（規格サポートの破損箇所・未対応仕様の継続的な修正）
   - [ ] `#248` Add collision detection event（当たり判定イベントの網羅・整合性向上）
-  - [ ] `#244` broken n shell (3 or more)（3 人目 `\p[2]` 以降の複数シェル表示・制御の**段階的解消・確認中**）
+  - [x] `#244` broken n shell (3 or more)（3 人目 `\p[2]`・4 シェル表示およびバルーンサイズ同期を修正済み・`v0.3.0` 最終確認待ち）
   - [ ] [spec-implementation-and-assurance-plan.md](../planning/spec-implementation-and-assurance-plan.md) に沿い、未実装または Core/Backend Only に留まっている仕様項目の UI 接続・テスト紐付けを進める
   - [ ] `npm run verify:spec` で検出される未作成スペックや未マッピング見出しの整理を進め、保証レベル（L2 → L3 / L4）を引き上げる
   - [ ] ネットワーク更新（`updates2.dau` / `updates.txt`）や外部プロトコル（SAORI / SSTP / FMO / PLUGIN）のエッジケース互換検証を拡充する

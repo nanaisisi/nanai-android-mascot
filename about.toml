@@ -18,3 +18,12 @@ accepted = [
     "BSL-1.0",
     "CC0-1.0",
 ]
+
+# Upstream seahorse 2.2.0 only sets `license-file = "LICENSE"` (MIT) without `license`.
+# Remove once seahorse (or budouy's dependency on it) fixes the manifest.
+[seahorse.clarify]
+license = "MIT"
+[[seahorse.clarify.files]]
+path = "LICENSE"
+checksum = "d379d27dfb8a156e0f646587087ceb29044d32ded092e50eff51e39606f23de2"
+license = "MIT"

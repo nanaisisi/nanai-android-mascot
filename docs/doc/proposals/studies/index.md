@@ -6,6 +6,7 @@
 | :------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------- |
 | [windows-install-and-data-directory-study.md](./windows-install-and-data-directory-study.md)             | Windows 配置先・`UserDataRoot` 分離・マルチドライブ・`install.ps1` 検討 |
 | [binary-and-directory-naming-study.md](./binary-and-directory-naming-study.md)                           | 実行ファイル名・ディレクトリ名・CLI エイリアスの命名方針検討            |
+| [nam-alias-reassessment-study.md](./nam-alias-reassessment-study.md)                                     | crates.io 公開を中心とした `nam` プレフィックス・クレート命名方針の再検討 |
 | [ssp-config-compatibility-and-portability-study.md](./ssp-config-compatibility-and-portability-study.md) | SSP 設定互換性・相互移植性・拡張子統一の検討                            |
 | [license-display-study.md](./license-display-study.md)                                                   | ライセンス表示モーダル・配布/CI 統合方針の検討                          |
 | [tauri-plugin-migration-study.md](./tauri-plugin-migration-study.md)                                     | Tauri v2 全公式プラグイン 31 種および自作プラグイン化の移行検討         |
@@ -24,3 +25,5 @@
 | [alignment-support-study.md](./alignment-support-study.md)                                               | Windows 向け整列（Alignment）機能および縦モニター対応検討（`#352`）           |
 | [wasm-plan/index.md](./wasm-plan/index.md)                                                               | SSP 向け WASM ローダープラグイン構想・互換プラン（どこまでできるか・規格比較） |
 | [bad-apple-ghost-plan.md](./bad-apple-ghost-plan.md)                                                   | `nanai-ghost` 外部化としての Bad Apple!! ゴースト実装・SSP 運用計画            |
+| [v0.3-vs-v0.4-scope-study.md](./v0.3-vs-v0.4-scope-study.md)                                           | `v0.3.0` と `v0.4.0` 以降の実装範囲（UI 未リンク部分・規格対応）の検討         |
+| [v0.3-plan-c-detailed-scope-study.md](./v0.3-plan-c-detailed-scope-study.md)                             | 案 C（`v0.3.0` 一括収録案）の定量マトリクス・Wave 別詳細範囲検討               |

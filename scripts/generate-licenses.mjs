@@ -218,6 +218,47 @@ function readAndroidGradleDeps() {
 	return [...seen.values()];
 }
 
+function warnStaleAboutClarifications(raw) {
+	const aboutPath = path.join(projectRoot, "about.toml");
+	if (!fs.existsSync(aboutPath)) return;
+
+	const aboutText = fs.readFileSync(aboutPath, "utf8");
+	const clarifiedCrates = [];
+	for (const match of aboutText.matchAll(/^\[([^\].]+)\.clarify\]\s*$/gm)) {
+		clarifiedCrates.push(match[1].trim());
+	}
+	if (clarifiedCrates.length === 0) return;
+
+	const crateMap = new Map();
+	for (const lic of raw.licenses || []) {
+		for (const usage of lic.used_by || []) {
+			const crate = usage.crate;
+			if (!crate) continue;
+			if (!crateMap.has(crate.name)) {
+				crateMap.set(crate.name, []);
+			}
+			crateMap.get(crate.name).push(crate);
+		}
+	}
+
+	for (const crateName of clarifiedCrates) {
+		const crates = crateMap.get(crateName);
+		if (!crates || crates.length === 0) {
+			console.warn(
+				`[WARN] about.toml の [${crateName}.clarify] 対象クレートが依存関係にありません。不要なら削除してください。`,
+			);
+			continue;
+		}
+		for (const crate of crates) {
+			if (typeof crate.license === "string" && crate.license.trim() !== "") {
+				console.warn(
+					`[WARN] about.toml の [${crateName}.clarify] 対象クレート '${crate.name} ${crate.version}' に license フィールド (${crate.license}) が設定されています。修正済みなら削除を検討してください。`,
+				);
+			}
+		}
+	}
+}
+
 function generate() {
 	fs.mkdirSync(path.dirname(outJsonPath), { recursive: true });
 
@@ -240,6 +281,7 @@ function generate() {
 	if (fs.existsSync(tempCargoAboutJson)) {
 		fs.unlinkSync(tempCargoAboutJson);
 	}
+	warnStaleAboutClarifications(raw);
 
 	// Remove old uncompacted licenses.json if present
 	const legacyRawPath = path.join(

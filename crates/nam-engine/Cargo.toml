@@ -3,6 +3,9 @@ name = "nam-engine"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+description = "Core orchestration engine for Ukagaka desktop/Android mascot baseware"
+keywords = ["ukagaka", "shiori", "ghost", "mascot"]
 
 [lib]
 name = "nam_engine"

@@ -38,7 +38,7 @@
 | `ukadoc-spec/dev/shell-error` |         1 |           0 |         2 |         0 |    3 |  33.3% |
 | `ukadoc-spec/dev/update` |         0 |           6 |         2 |         0 |    8 |   0.0% |
 | `ukadoc-spec/list/plugin-event/plugin-event` |         8 |          10 |         1 |         0 |   19 |  42.1% |
-| `ukadoc-spec/list/propertysystem/property-system` |        20 |         137 |         3 |         0 |  160 |  12.5% |
+| `ukadoc-spec/list/propertysystem/property-system` |        20 |         137 |        12 |         0 |  169 |  11.8% |
 | `ukadoc-spec/list/propertysystem/property-system/general-property` |         9 |          11 |         1 |         0 |   21 |  42.9% |
 | `ukadoc-spec/list/propertysystem/property-system/sound-property` |         0 |           0 |        20 |         0 |   20 |   0.0% |
 | `ukadoc-spec/list/sakura-script` |         2 |           0 |         0 |         0 |    2 | 100.0% |
@@ -209,4 +209,4 @@
 | `ukadoc-ssp/howto/rclick` |         0 |           0 |        22 |         0 |   22 |   0.0% |
 | `ukadoc-ssp/howto/use` |         0 |          12 |         0 |         0 |   12 |   0.0% |
 | `ukadoc-ssp/howto/verup` |         0 |           0 |         7 |         0 |    7 |   0.0% |
-| **合計** |      1127 |         878 |       551 |         1 | 2557 |  44.1% |
+| **合計** |      1127 |         878 |       560 |         1 | 2566 |  43.9% |

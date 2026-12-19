@@ -1,8 +1,11 @@
 [package]
 name = "nam-shiori-host"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/nanaisisi/nanai-android-mascot"
 description = "Out-of-process SHIORI DLL host (x86/x64/arm64 stdio bridge for the main app)"
+keywords = ["ukagaka", "shiori", "ghost", "ffi"]
 
 # ルートワークスペースに含めない（i686 / x86_64 独立ビルド用）
 [workspace]

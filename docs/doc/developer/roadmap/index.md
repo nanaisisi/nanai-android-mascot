@@ -14,3 +14,5 @@ Phase 1〜6 の全体開発ロードマップ、近接タスク、後回しト�
 | [near-term-implementation-plan.md](./near-term-implementation-plan.md)             | 当面の細かい実装段階（Near-Term Implementation Plan）  |
 | [spec-compliance-priority.md](./spec-compliance-priority.md)                       | 規格対応の優先度（Spec Compliance Priority）           |
 | [v0.3.0-release-plan.md](./v0.3.0-release-plan.md)                                 | v0.3.0 リリース計画                                    |
+| [v0.3.0-crates-publish-plan.md](./v0.3.0-crates-publish-plan.md)                   | v0.3.0 crates.io 初回公開・`nam-ukagaka-*` 移行計画    |
+| [v0.3.0-spec-compliance-tasks.md](./v0.3.0-spec-compliance-tasks.md)               | v0.3.0 併行・規格対応タスク分類（Spec Compliance Tasks） |

@@ -10,7 +10,7 @@
 
 | Issue | タイトル | 区分・状態 | 関連ドキュメント / 補足 |
 | :--- | :--- | :--- | :--- |
-| `#244` | broken n shell (3 or more) | 長期 / Phase 6 | 3 人目 `\p[2]` 以降の複数シェル表示・制御の安定化 |
+| `#244` | broken n shell (3 or more) | v0.3.0（実装済み・確認待ち） | 3 人目 `\p[2]`・4 シェル表示およびバルーンサイズ同期の最終確認 |
 | `#248` | Add collision detection event | v0.3.0（実装済み・確認待ち） | 実ゴーストでの当たり判定整合確認 |
 | `#250` | Broken spec support | 長期 / Phase 6 | 規格サポートの破損箇所・未対応仕様の継続修正 |
 | `#284` | Improve any ghost and shiori | 長期 / Phase 6 | 多様なゴースト・SHIORI の動作安定化 |

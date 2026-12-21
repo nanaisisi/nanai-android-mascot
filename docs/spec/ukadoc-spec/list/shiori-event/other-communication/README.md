@@ -17,6 +17,13 @@
 | [OnExecuteICalComplete](OnExecuteICalComplete.md)               | OnExecuteICalComplete        | ⚠️ 一部対応 |
 | [OnExecuteICalFailure](OnExecuteICalFailure.md)                 | OnExecuteICalFailure         | ⚠️ 一部対応 |
 | [OnExecuteICalProgress](OnExecuteICalProgress.md)               | OnExecuteICalProgress        | ⚠️ 一部対応 |
+| [OnExecuteNetworkComplete](OnExecuteNetworkComplete.md)         | OnExecuteNetworkComplete     |  ❌ 未実装  |
+| [OnExecuteNetworkFailure](OnExecuteNetworkFailure.md)           | OnExecuteNetworkFailure      |  ❌ 未実装  |
+| [OnExecuteRDAP_Info](OnExecuteRDAP_Info.md)                     | OnExecuteRDAP_Info           |  ❌ 未実装  |
+| [OnExecuteRDAP_SSLInfo](OnExecuteRDAP_SSLInfo.md)               | OnExecuteRDAP_SSLInfo        |  ❌ 未実装  |
+| [OnExecuteRDAPComplete](OnExecuteRDAPComplete.md)               | OnExecuteRDAPComplete        |  ❌ 未実装  |
+| [OnExecuteRDAPFailure](OnExecuteRDAPFailure.md)                 | OnExecuteRDAPFailure         |  ❌ 未実装  |
+| [OnExecuteRDAPProgress](OnExecuteRDAPProgress.md)               | OnExecuteRDAPProgress        |  ❌ 未実装  |
 | [OnExecuteRSS_SSLInfo](OnExecuteRSS_SSLInfo.md)                 | OnExecuteRSS_SSLInfo         | ⚠️ 一部対応 |
 | [OnExecuteRSS_Info](OnExecuteRSS_Info.md)                       | OnExecuteRSS_Info            |  ❌ 未実装  |
 | [OnExecuteRSSComplete](OnExecuteRSSComplete.md)                 | OnExecuteRSSComplete         | ⚠️ 一部対応 |
@@ -31,6 +38,8 @@
 | [OnExecuteWebSocketOpen](OnExecuteWebSocketOpen.md)             | OnExecuteWebSocketOpen       |  ✅ 実装済  |
 | [OnExecuteWebSocketReceive](OnExecuteWebSocketReceive.md)       | OnExecuteWebSocketReceive    | ⚠️ 一部対応 |
 | [OnExecuteWebSocketReconnect](OnExecuteWebSocketReconnect.md)   | OnExecuteWebSocketReconnect  | ⚠️ 一部対応 |
+| [OnExecuteWhoisComplete](OnExecuteWhoisComplete.md)             | OnExecuteWhoisComplete       |  ❌ 未実装  |
+| [OnExecuteWhoisFailure](OnExecuteWhoisFailure.md)               | OnExecuteWhoisFailure        |  ❌ 未実装  |
 | [OnNSLookupComplete](OnNSLookupComplete.md)                     | OnNSLookupComplete           | ⚠️ 一部対応 |
 | [OnNSLookupFailure](OnNSLookupFailure.md)                       | OnNSLookupFailure            | ⚠️ 一部対応 |
 | [OnPingComplete](OnPingComplete.md)                             | OnPingComplete               | ⚠️ 一部対応 |

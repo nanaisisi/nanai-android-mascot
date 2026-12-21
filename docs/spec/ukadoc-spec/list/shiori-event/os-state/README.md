@@ -21,6 +21,7 @@
 | [OnDisplayPowerStatus](OnDisplayPowerStatus.md)             | OnDisplayPowerStatus       | ⚠️ 一部対応 |
 | [OnMemoryLoadHigh](OnMemoryLoadHigh.md)                     | OnMemoryLoadHigh           | ⚠️ 一部対応 |
 | [OnMemoryLoadLow](OnMemoryLoadLow.md)                       | OnMemoryLoadLow            | ⚠️ 一部対応 |
+| [OnNetworkAdapterChange](OnNetworkAdapterChange.md)         | OnNetworkAdapterChange     |  ❌ 未実装  |
 | [OnNetworkHeavy](OnNetworkHeavy.md)                         | OnNetworkHeavy             | ⚠️ 一部対応 |
 | [OnNetworkStatusChange](OnNetworkStatusChange.md)           | OnNetworkStatusChange      | ⚠️ 一部対応 |
 | [OnOSUpdateInfo](OnOSUpdateInfo.md)                         | OnOSUpdateInfo             | ⚠️ 一部対応 |

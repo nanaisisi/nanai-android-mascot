@@ -161,6 +161,7 @@
 | [system.monitor.power](system.monitor.power.md)                                                                                                  | system.monitor.power                    |  ❌ 未実装  |
 | [system.month](system.month.md)                                                                                                                  | system.month                            |  ✅ 実装済  |
 | [system.network.(キー)](system.network.md)                                                                                                       | system.network.                         | ⚠️ 一部対応 |
+| [system.network.adapter.(キー)](system.network.adapter.md)                                                                                       | system.network.adapter                  |  ❌ 未実装  |
 | [system.os.(キー)](system.os.md)                                                                                                                 | system.os.                              |  ✅ 実装済  |
 | [system.platform](system.platform.md)                                                                                                            | system.platform                         |  ❌ 未実装  |
 | [system.power.(キー)](system.power.md)                                                                                                           | system.power.                           | ⚠️ 一部対応 |

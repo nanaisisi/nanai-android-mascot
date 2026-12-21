@@ -38,7 +38,7 @@
 | `ukadoc-spec/dev/shell-error` |         1 |           0 |         2 |         0 |    3 |  33.3% |
 | `ukadoc-spec/dev/update` |         0 |           6 |         2 |         0 |    8 |   0.0% |
 | `ukadoc-spec/list/plugin-event/plugin-event` |         8 |          10 |         1 |         0 |   19 |  42.1% |
-| `ukadoc-spec/list/propertysystem/property-system` |        20 |         137 |        12 |         0 |  169 |  11.8% |
+| `ukadoc-spec/list/propertysystem/property-system` |        20 |         137 |        13 |         0 |  170 |  11.8% |
 | `ukadoc-spec/list/propertysystem/property-system/general-property` |         9 |          11 |         1 |         0 |   21 |  42.9% |
 | `ukadoc-spec/list/propertysystem/property-system/sound-property` |         0 |           0 |        20 |         0 |   20 |   0.0% |
 | `ukadoc-spec/list/sakura-script` |         2 |           0 |         0 |         0 |    2 | 100.0% |
@@ -49,7 +49,7 @@
 | `ukadoc-spec/list/sakura-script/event` |        40 |           6 |         1 |         0 |   47 |  85.1% |
 | `ukadoc-spec/list/sakura-script/font` |        18 |           0 |         0 |         0 |   18 | 100.0% |
 | `ukadoc-spec/list/sakura-script/gamepad` |         0 |           0 |         4 |         0 |    4 |   0.0% |
-| `ukadoc-spec/list/sakura-script/misc` |        50 |          22 |         0 |         0 |   72 |  69.4% |
+| `ukadoc-spec/list/sakura-script/misc` |        56 |          22 |         0 |         0 |   78 |  71.8% |
 | `ukadoc-spec/list/sakura-script/open` |         9 |          46 |         0 |         0 |   55 |  16.4% |
 | `ukadoc-spec/list/sakura-script/property-system-operation` |         0 |           2 |         0 |         0 |    2 |   0.0% |
 | `ukadoc-spec/list/sakura-script/scope` |         4 |           0 |         0 |         0 |    4 | 100.0% |
@@ -107,9 +107,9 @@
 | `ukadoc-spec/list/shiori-event/mouse` |        20 |           0 |         0 |         0 |   20 | 100.0% |
 | `ukadoc-spec/list/shiori-event/network-update` |         7 |          17 |         5 |         0 |   29 |  24.1% |
 | `ukadoc-spec/list/shiori-event/notify` |        19 |          15 |         0 |         0 |   34 |  55.9% |
-| `ukadoc-spec/list/shiori-event/os-state` |         7 |          24 |         0 |         0 |   31 |  22.6% |
+| `ukadoc-spec/list/shiori-event/os-state` |         7 |          24 |         1 |         0 |   32 |  21.9% |
 | `ukadoc-spec/list/shiori-event/other` |        10 |          18 |         2 |         0 |   30 |  33.3% |
-| `ukadoc-spec/list/shiori-event/other-communication` |         3 |          25 |         3 |         0 |   31 |   9.7% |
+| `ukadoc-spec/list/shiori-event/other-communication` |         3 |          25 |        12 |         0 |   40 |   7.5% |
 | `ukadoc-spec/list/shiori-event/overlap` |         4 |           0 |         0 |         0 |    4 | 100.0% |
 | `ukadoc-spec/list/shiori-event/select-region-mode` |         1 |           4 |         0 |         0 |    5 |  20.0% |
 | `ukadoc-spec/list/shiori-event/sntp` |         5 |           1 |         0 |         0 |    6 |  83.3% |
@@ -209,4 +209,4 @@
 | `ukadoc-ssp/howto/rclick` |         0 |           0 |        22 |         0 |   22 |   0.0% |
 | `ukadoc-ssp/howto/use` |         0 |          12 |         0 |         0 |   12 |   0.0% |
 | `ukadoc-ssp/howto/verup` |         0 |           0 |         7 |         0 |    7 |   0.0% |
-| **合計** |      1127 |         878 |       560 |         1 | 2566 |  43.9% |
+| **合計** |      1133 |         878 |       571 |         1 | 2583 |  43.9% |

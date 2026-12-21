@@ -312,7 +312,7 @@ The following notices and license texts are provided for the included dependenci
 | lebe | 0.5.3 | rust | BSD 3-Clause "New" or "Revised" License | https://github.com/johannesvollmer/lebe |
 | libappindicator | 0.10.0 | rust | MIT License | https://crates.io/crates/libappindicator |
 | libappindicator-sys | 0.10.0 | rust | MIT License | https://crates.io/crates/libappindicator-sys |
-| libc | 0.2.191 | rust | MIT License | https://github.com/rust-lang/libc |
+| libc | 0.2.192 | rust | MIT License | https://github.com/rust-lang/libc |
 | libdbus-sys | 0.2.7 | rust | MIT License | https://github.com/diwic/dbus-rs |
 | libfuzzer-sys | 0.4.13 | rust | MIT License | https://github.com/rust-fuzz/libfuzzer |
 | libloading | 0.9.1 | rust | ISC License | https://github.com/nagisa/rust_libloading/ |
@@ -417,10 +417,10 @@ The following notices and license texts are provided for the included dependenci
 | parking_lot | 0.13.0 | rust | MIT License | https://github.com/Amanieu/parking_lot |
 | parking_lot_core | 0.10.0 | rust | MIT License | https://github.com/Amanieu/parking_lot |
 | parking_lot_core | 0.9.12 | rust | MIT License | https://github.com/Amanieu/parking_lot |
-| pasta_core | 0.7.0 | rust | MIT License | https://github.com/ekicyou/pasta |
-| pasta_dsl | 0.7.0 | rust | MIT License | https://github.com/ekicyou/pasta |
-| pasta_lua | 0.7.0 | rust | MIT License | https://github.com/ekicyou/pasta |
-| pasta_shiori | 0.7.0 | rust | MIT License | https://github.com/ekicyou/pasta |
+| pasta_core | 0.7.1 | rust | MIT License | https://github.com/ekicyou/pasta |
+| pasta_dsl | 0.7.1 | rust | MIT License | https://github.com/ekicyou/pasta |
+| pasta_lua | 0.7.1 | rust | MIT License | https://github.com/ekicyou/pasta |
+| pasta_shiori | 0.7.1 | rust | MIT License | https://github.com/ekicyou/pasta |
 | paste | 1.0.15 | rust | MIT License | https://github.com/dtolnay/paste |
 | pastey | 0.1.1 | rust | MIT License | https://github.com/as1100k/pastey |
 | percent-encoding | 2.3.2 | rust | MIT License | https://github.com/servo/rust-url/ |
@@ -616,7 +616,7 @@ The following notices and license texts are provided for the included dependenci
 | tiny-keccak | 2.0.2 | rust | Creative Commons Zero v1.0 Universal | https://crates.io/crates/tiny-keccak |
 | tinystr | 0.8.5 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
 | tinyvec | 1.13.3 | rust | MIT License | https://github.com/Lokathor/tinyvec |
-| tokio | 1.54.2 | rust | MIT License | https://github.com/tokio-rs/tokio |
+| tokio | 1.55.0 | rust | MIT License | https://github.com/tokio-rs/tokio |
 | tokio-macros | 2.7.2 | rust | MIT License | https://github.com/tokio-rs/tokio |
 | tokio-rustls | 0.26.6 | rust | MIT License | https://github.com/rustls/tokio-rustls |
 | tokio-tungstenite | 0.30.0 | rust | MIT License | https://github.com/snapview/tokio-tungstenite |
@@ -772,7 +772,7 @@ The following notices and license texts are provided for the included dependenci
 | zerotrie | 0.2.5 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
 | zerovec | 0.11.9 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
 | zerovec-derive | 0.11.7 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| zip | 9.9.0 | rust | MIT License | https://github.com/zip-rs/zip2 |
+| zip | 9.10.0 | rust | MIT License | https://github.com/zip-rs/zip2 |
 | zlib-rs | 0.6.9 | rust | zlib License | https://github.com/trifectatechfoundation/zlib-rs |
 | zmij | 1.0.23 | rust | MIT License | https://github.com/dtolnay/zmij |
 | zocket | 0.2.1 | rust | MIT License | https://github.com/z-galaxy/zocket |
@@ -4371,7 +4371,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [62] pasta_lua 0.7.0
+### [62] pasta_lua 0.7.1
 
 ```text
 Copyright (c) 2013 Enrique García Cota, Eike Decker, Jeffrey Friedl
@@ -7699,7 +7699,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [183] libc 0.2.191
+### [183] libc 0.2.192
 
 ```text
 Copyright (c) The Rust Project Developers
@@ -9568,7 +9568,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [257] block2 0.6.2, brotli-decompressor 6.4.2, cargo_toml 1.0.1, cesu8 1.1.0, dispatch2 0.3.1, dlopen2 0.8.2, dlopen2_derive 0.4.3, entype-macros 0.1.0, gloo-utils 0.2.0, granit-parser 1.3.0, jni 0.22.5, jni-macros 0.22.5, jni-sys-macros 0.4.1, libappindicator-sys 0.10.0, lua-src 551.1.1, mac-notification-sys 0.6.16, md5 0.8.1, minisign-verify 0.3.2, mlua-sys 0.14.0, nam-engine 0.1.0, nam-shiori-vm 0.1.0, nam-surface 0.1.0, nam-vfs 0.1.0, nanai-android-mascot 0.2.2, ndk 0.9.0, ndk-context 0.1.1, ndk-sys 0.6.0+11769913, objc2 0.6.5, objc2-app-kit 0.3.2, objc2-cloud-kit 0.3.2, objc2-core-data 0.3.2, objc2-core-foundation 0.3.2, objc2-core-graphics 0.3.2, objc2-core-image 0.3.2, objc2-core-location 0.3.2, objc2-core-text 0.3.2, objc2-encode 4.1.0, objc2-exception-helper 0.1.1, objc2-foundation 0.3.2, objc2-osa-kit 0.3.2, objc2-quartz-core 0.3.2, objc2-security 0.3.2, objc2-service-management 0.3.2, objc2-ui-kit 0.3.2, objc2-uniform-type-identifiers 0.3.2, objc2-user-notifications 0.3.2, objc2-web-kit 0.3.2, pasta_core 0.7.0, pasta_dsl 0.7.0, pasta_shiori 0.7.0, profiling 1.0.18, profiling-procmacros 1.0.18, r-efi 5.3.0, r-efi 7.2.0, rust-i18n-macro 4.2.4, rust-i18n-support 4.2.4, rustls-platform-verifier-android 0.2.0, simd_helpers 0.1.1, specta 2.0.0-rc.29, specta-macros 2.0.0-rc.29, specta-serde 0.0.16, specta-typescript 0.0.16, tauri-plugin 2.8.1, tauri-plugin-android-overlay 0.1.0, tauri-plugin-autostart 2.7.0, tauri-plugin-cli 2.5.0, tauri-plugin-clipboard-manager 2.5.0, tauri-plugin-deep-link 2.6.3, tauri-plugin-dialog 2.9.0, tauri-plugin-fs 2.8.0, tauri-plugin-log 2.10.2, tauri-plugin-notification 2.8.1, tauri-plugin-opener 2.7.3, tauri-plugin-os 2.4.0, tauri-plugin-persisted-scope 2.5.0, tauri-plugin-process 2.4.0, tauri-plugin-single-instance 2.5.5, tauri-plugin-store 2.5.1, tauri-plugin-updater 2.14.1, tauri-plugin-websocket 2.5.1, tauri-specta-macros 2.0.0-rc.30, tauri-specta-pin 0.1.1, tauri-winrt-notification 0.8.1, template-quote-impl 0.5.2, tsify 0.5.8, tsify-macros 0.5.8, webview2-com 0.39.1, webview2-com-macros 0.8.1, webview2-com-sys 0.39.1, winapi-i686-pc-windows-gnu 0.4.0, winapi-x86_64-pc-windows-gnu 0.4.0, windows 0.62.2, windows_aarch64_gnullvm 0.42.2, windows_aarch64_gnullvm 0.52.6, windows_aarch64_msvc 0.42.2, windows_aarch64_msvc 0.52.6, windows_i686_gnu 0.42.2, windows_i686_gnu 0.52.6, windows_i686_gnullvm 0.52.6, windows_i686_msvc 0.42.2, windows_i686_msvc 0.52.6, windows_x86_64_gnu 0.42.2, windows_x86_64_gnu 0.52.6, windows_x86_64_gnullvm 0.42.2, windows_x86_64_gnullvm 0.52.6, windows_x86_64_msvc 0.42.2, windows_x86_64_msvc 0.52.6, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.100.0, windows-link 0.101.0, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.101.0, windows-registry 0.6.1, windows-result 0.101.0, windows-result 0.4.1, windows-strings 0.101.0, windows-strings 0.5.1, windows-sys 0.101.0, windows-sys 0.45.0, windows-sys 0.52.0, windows-sys 0.61.2, windows-targets 0.42.2, windows-targets 0.52.6, windows-threading 0.2.1, windows-version 0.1.7, zune-inflate 0.2.54
+### [257] block2 0.6.2, brotli-decompressor 6.4.2, cargo_toml 1.0.1, cesu8 1.1.0, dispatch2 0.3.1, dlopen2 0.8.2, dlopen2_derive 0.4.3, entype-macros 0.1.0, gloo-utils 0.2.0, granit-parser 1.3.0, jni 0.22.5, jni-macros 0.22.5, jni-sys-macros 0.4.1, libappindicator-sys 0.10.0, lua-src 551.1.1, mac-notification-sys 0.6.16, md5 0.8.1, minisign-verify 0.3.2, mlua-sys 0.14.0, nam-engine 0.1.0, nam-shiori-vm 0.1.0, nam-surface 0.1.0, nam-vfs 0.1.0, nanai-android-mascot 0.2.2, ndk 0.9.0, ndk-context 0.1.1, ndk-sys 0.6.0+11769913, objc2 0.6.5, objc2-app-kit 0.3.2, objc2-cloud-kit 0.3.2, objc2-core-data 0.3.2, objc2-core-foundation 0.3.2, objc2-core-graphics 0.3.2, objc2-core-image 0.3.2, objc2-core-location 0.3.2, objc2-core-text 0.3.2, objc2-encode 4.1.0, objc2-exception-helper 0.1.1, objc2-foundation 0.3.2, objc2-osa-kit 0.3.2, objc2-quartz-core 0.3.2, objc2-security 0.3.2, objc2-service-management 0.3.2, objc2-ui-kit 0.3.2, objc2-uniform-type-identifiers 0.3.2, objc2-user-notifications 0.3.2, objc2-web-kit 0.3.2, pasta_core 0.7.1, pasta_dsl 0.7.1, pasta_shiori 0.7.1, profiling 1.0.18, profiling-procmacros 1.0.18, r-efi 5.3.0, r-efi 7.2.0, rust-i18n-macro 4.2.4, rust-i18n-support 4.2.4, rustls-platform-verifier-android 0.2.0, simd_helpers 0.1.1, specta 2.0.0-rc.29, specta-macros 2.0.0-rc.29, specta-serde 0.0.16, specta-typescript 0.0.16, tauri-plugin 2.8.1, tauri-plugin-android-overlay 0.1.0, tauri-plugin-autostart 2.7.0, tauri-plugin-cli 2.5.0, tauri-plugin-clipboard-manager 2.5.0, tauri-plugin-deep-link 2.6.3, tauri-plugin-dialog 2.9.0, tauri-plugin-fs 2.8.0, tauri-plugin-log 2.10.2, tauri-plugin-notification 2.8.1, tauri-plugin-opener 2.7.3, tauri-plugin-os 2.4.0, tauri-plugin-persisted-scope 2.5.0, tauri-plugin-process 2.4.0, tauri-plugin-single-instance 2.5.5, tauri-plugin-store 2.5.1, tauri-plugin-updater 2.14.1, tauri-plugin-websocket 2.5.1, tauri-specta-macros 2.0.0-rc.30, tauri-specta-pin 0.1.1, tauri-winrt-notification 0.8.1, template-quote-impl 0.5.2, tsify 0.5.8, tsify-macros 0.5.8, webview2-com 0.39.1, webview2-com-macros 0.8.1, webview2-com-sys 0.39.1, winapi-i686-pc-windows-gnu 0.4.0, winapi-x86_64-pc-windows-gnu 0.4.0, windows 0.62.2, windows_aarch64_gnullvm 0.42.2, windows_aarch64_gnullvm 0.52.6, windows_aarch64_msvc 0.42.2, windows_aarch64_msvc 0.52.6, windows_i686_gnu 0.42.2, windows_i686_gnu 0.52.6, windows_i686_gnullvm 0.52.6, windows_i686_msvc 0.42.2, windows_i686_msvc 0.52.6, windows_x86_64_gnu 0.42.2, windows_x86_64_gnu 0.52.6, windows_x86_64_gnullvm 0.42.2, windows_x86_64_gnullvm 0.52.6, windows_x86_64_msvc 0.42.2, windows_x86_64_msvc 0.52.6, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.100.0, windows-link 0.101.0, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.101.0, windows-registry 0.6.1, windows-result 0.101.0, windows-result 0.4.1, windows-strings 0.101.0, windows-strings 0.5.1, windows-sys 0.101.0, windows-sys 0.45.0, windows-sys 0.52.0, windows-sys 0.61.2, windows-targets 0.42.2, windows-targets 0.52.6, windows-threading 0.2.1, windows-version 0.1.7, zune-inflate 0.2.54
 
 ```text
 MIT License
@@ -9591,7 +9591,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTI
 USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### [258] tokio 1.54.2, tokio-util 0.7.20
+### [258] tokio 1.55.0, tokio-util 0.7.20
 
 ```text
 MIT License
@@ -9995,7 +9995,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [274] spin 0.9.9, zip 9.9.0
+### [274] spin 0.9.9, zip 9.10.0
 
 ```text
 The MIT License (MIT)

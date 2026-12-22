@@ -3,6 +3,7 @@
 - **規格**: [OnURLDropping.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnURLDropping) (ukadoc-spec/list/shiori-event/url-drop/OnURLDropping.md)
 - **検索語**: OnURLDropping
 - **対応状況**: ⚠️ 一部対応
+- **プラットフォーム**: Desktop専用（OS直接URL D&D。AndroidはIntent共有で代替）
 
 ## 突合結果
 

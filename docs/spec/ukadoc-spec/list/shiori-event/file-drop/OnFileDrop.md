@@ -3,6 +3,7 @@
 - **規格**: [OnFileDrop.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnFileDrop) (ukadoc-spec/list/shiori-event/file-drop/OnFileDrop.md)
 - **検索語**: OnFileDrop
 - **対応状況**: ✅ 実装済
+- **プラットフォーム**: Desktop専用（OS直接ファイルD&D。AndroidはIntent共有/ファイルピッカーで代替）
 
 ## 突合結果
 

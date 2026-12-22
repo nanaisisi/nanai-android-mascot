@@ -2,6 +2,7 @@
 
 - **規格**: [functions/shortcut.md](https://ukatech.shillest.net/ukadoc-ssp/shortcut.html) (ukadoc-ssp/functions/shortcut.md)
 - **対応状況**: ✅ 実装済
+- **プラットフォーム**: Desktop専用（デスクトップキーボードショートカット。Androidはタッチ/メニュー操作で代替）
 
 ## 突合結果
 

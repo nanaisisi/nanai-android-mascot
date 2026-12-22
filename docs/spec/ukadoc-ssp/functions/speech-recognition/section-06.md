@@ -2,6 +2,7 @@
 
 - **規格**: [speech-recognition.md](../../../../../docs/ukadoc-ssp/functions/speech-recognition.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/speech_recognition.html))
 - **対応状況**: ❌ 未実装
+- **プラットフォーム**: OS代替仕様（OSネイティブ音声認識APIへ委譲）
 
 ## 突合結果
 

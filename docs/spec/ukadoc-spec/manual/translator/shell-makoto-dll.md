@@ -3,6 +3,7 @@
 - **規格**: [translator.md](../../../../ukadoc-spec/manual/translator.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_translator.html))
 - **検索語**: shell/master/makoto.dll
 - **対応状況**: ⚠️ 一部対応
+- **プラットフォーム**: Win32専用（makoto.dll Win32 FFI 依存。非Windowsでは非対応）
 
 ## 突合結果
 

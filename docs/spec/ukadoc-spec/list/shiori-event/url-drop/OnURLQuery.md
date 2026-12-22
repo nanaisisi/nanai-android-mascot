@@ -3,6 +3,7 @@
 - **規格**: [OnURLQuery.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnURLQuery) (ukadoc-spec/list/shiori-event/url-drop/OnURLQuery.md)
 - **検索語**: OnURLQuery
 - **対応状況**: ⚠️ 一部対応
+- **プラットフォーム**: Desktop専用（OS直接URL D&D。AndroidはIntent共有で代替）
 
 ## 突合結果
 

@@ -76,6 +76,7 @@ def main():
             summary_path=args.summary_path,
             assurance_levels=layer_sum.get("assurance_levels"),
             exclusion_reasons=layer_sum.get("exclusion_reasons"),
+            platform_scopes=layer_sum.get("platform_scopes"),
         )
         dir_summary_path = os.path.join(os.path.dirname(args.summary_path) or '.', 'DIRECTORY_SUMMARY.md')
         update_directory_summary(report.directory_stats, summary_path=dir_summary_path)
@@ -171,6 +172,14 @@ def main():
         if er:
             reason_summary = ", ".join(f"{k}={v}" for k, v in sorted(er.items(), key=lambda kv: (-kv[1], kv[0])))
             print(f"Exclusion Reasons : {reason_summary}")
+        ps = report.layer_summary.get("platform_scopes")
+        if ps:
+            order_map = {n: i for i, n in enumerate(("全OS共通", "Desktop専用", "Win32専用", "OS代替仕様", "Android固有"))}
+            ps_summary = ", ".join(
+                f"{k}={v.get('合計', 0)}"
+                for k, v in sorted(ps.items(), key=lambda kv: (order_map.get(kv[0], 99), kv[0]))
+            )
+            print(f"Platform Scopes   : {ps_summary}")
 
         # docs/ukadoc-spec と docs/ukadoc-ssp との差分検出 (各ターゲット正規化相対パス + カテゴリ別集計)
         for src_name in ("ukadoc-spec", "ukadoc-ssp"):

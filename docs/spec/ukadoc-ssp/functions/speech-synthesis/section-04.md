@@ -2,6 +2,7 @@
 
 - **規格**: [speech-synthesis.md](../../../../../docs/ukadoc-ssp/functions/speech-synthesis.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/speech_synthesis.html))
 - **対応状況**: ❌ 未実装
+- **プラットフォーム**: OS代替仕様（Web Speech API / Android TextToSpeech へ委譲）
 
 ## 突合結果
 

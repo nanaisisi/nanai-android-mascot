@@ -23,10 +23,12 @@ from scripts.compliance.report import ComplianceReport
 from scripts.compliance.verify import verify_comparison_lists
 from scripts.compliance.audit_helpers import (
     extract_exclusion_reason,
+    extract_platform_scope,
     is_excluded_status,
     is_false_positive_status,
     is_spec_audit_file,
     normalize_exclusion_category,
+    normalize_platform_scope,
 )
 
 
@@ -61,6 +63,7 @@ def process_audit_files(codebase, docs_dir='docs/spec', dry_run=False, target_ca
         "excluded": 0,
     }
     layer_summary["exclusion_reasons"] = {}
+    layer_summary["platform_scopes"] = {}
 
     prepped_codebase = []
     for item in codebase:
@@ -222,22 +225,27 @@ def process_audit_files(codebase, docs_dir='docs/spec', dry_run=False, target_ca
 
         is_fp = is_false_positive_status(new_status)
         if is_fp:
-            category_stats[cat]["❌"] += 1
-            directory_stats[dir_key]["❌"] += 1
+            status_bucket = "❌"
         elif "✅" in new_status:
-            category_stats[cat]["✅"] += 1
-            directory_stats[dir_key]["✅"] += 1
+            status_bucket = "✅"
         elif "⚠️" in new_status:
-            category_stats[cat]["⚠️"] += 1
-            directory_stats[dir_key]["⚠️"] += 1
+            status_bucket = "⚠️"
         elif "❓" in new_status or "📝" in new_status:
-            category_stats[cat]["❓"] += 1
-            directory_stats[dir_key]["❓"] += 1
+            status_bucket = "❓"
         else:
-            category_stats[cat]["❌"] += 1
-            directory_stats[dir_key]["❌"] += 1
+            status_bucket = "❌"
+        category_stats[cat][status_bucket] += 1
+        directory_stats[dir_key][status_bucket] += 1
         category_stats[cat]["合計"] += 1
         directory_stats[dir_key]["合計"] += 1
+
+        plat_scope = normalize_platform_scope(extract_platform_scope(content))
+        if plat_scope not in layer_summary["platform_scopes"]:
+            layer_summary["platform_scopes"][plat_scope] = {
+                "✅": 0, "⚠️": 0, "❌": 0, "❓": 0, "合計": 0
+            }
+        layer_summary["platform_scopes"][plat_scope][status_bucket] += 1
+        layer_summary["platform_scopes"][plat_scope]["合計"] += 1
 
         assurance_m = re.search(r'-\s*\*\*保証レベル\*\*:\s*(L[0-4])', content)
         if assurance_m and not is_fp:

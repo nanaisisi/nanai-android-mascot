@@ -2,6 +2,7 @@
 
 - **規格**: [functions/sspim/index.md](https://ukatech.shillest.net/ukadoc-ssp/sspim.html) (ukadoc-ssp/functions/sspim/index.md)
 - **対応状況**: ✅ 対応済
+- **プラットフォーム**: OS代替仕様（SSTP/ゴースト間メッセージング連携をOS別UIへ適応）
 
 ## 突合結果
 

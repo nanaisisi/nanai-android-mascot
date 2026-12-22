@@ -7,7 +7,18 @@ SUMMARY.md updates.
 import os
 
 
-def update_summary(category_stats, summary_path='docs/spec/SUMMARY.md', assurance_levels=None, exclusion_reasons=None):
+PLATFORM_SCOPE_ORDER = ("全OS共通", "Desktop専用", "Win32専用", "OS代替仕様", "Android固有")
+
+
+def _ordered_platform_scopes(platform_scopes):
+    order_map = {name: idx for idx, name in enumerate(PLATFORM_SCOPE_ORDER)}
+    return sorted(
+        platform_scopes.items(),
+        key=lambda kv: (order_map.get(kv[0], len(PLATFORM_SCOPE_ORDER)), kv[0]),
+    )
+
+
+def update_summary(category_stats, summary_path='docs/spec/SUMMARY.md', assurance_levels=None, exclusion_reasons=None, platform_scopes=None):
     lines = [
         "# ukadoc-spec & ukadoc-ssp 規格別 実装突合マスタサマリ",
         "",
@@ -77,12 +88,28 @@ def update_summary(category_stats, summary_path='docs/spec/SUMMARY.md', assuranc
         for rcat, rcnt in sorted(exclusion_reasons.items(), key=lambda kv: (-kv[1], kv[0])):
             lines.append(f"| {rcat} | {rcnt:d} |")
 
+    if platform_scopes:
+        lines.extend([
+            "",
+            "## プラットフォーム適用区分（OS 差）内訳",
+            "",
+            "実装対象項目（`対象合計`）における OS 適用区分別の集計です（未記載項目は `全OS共通` 扱い）。",
+            "",
+            "| プラットフォーム区分 | ✅ 実装済 | ⚠️ 一部対応 | ❌ 未実装 | ❓ 未確認 | 合計 |",
+            "| :--- | --------: | ----------: | --------: | --------: | ---: |",
+        ])
+        for pscope, pst in _ordered_platform_scopes(platform_scopes):
+            lines.append(
+                f"| {pscope} | {pst.get('✅', 0):9d} | {pst.get('⚠️', 0):11d} | {pst.get('❌', 0):9d} | {pst.get('❓', 0):9d} | {pst.get('合計', 0):4d} |"
+            )
+
     lines.extend([
         "",
         "## 注意",
         "",
         "- 実装率は **対象合計 (`合計 - ➖ 対象外`)** を分母として算出します。",
-        "- `➖ 対象外` はベースウェア責務外（外部アプリ/個別ゴースト/個別プラグイン固有イベント）、非実装ドキュメント（FAQ・リンク集・補足・配布ツール解説）、プラットフォーム制約、SSP固有方針外、廃止仕様など、意図的に仕様対応から除外した項目です（自動スキャンで上書きされません）。",
+        "- `➖ 対象外` は **全対象 OS 共通で**意図的に仕様対応から除外した項目（ベースウェア責務外・非実装ドキュメント・SSP固有方針外・廃止仕様・アーキテクチャ制約）です（自動スキャンで上書きされません）。",
+        "- 片側 OS のみ非対応・代替となる項目（Win32 専用 API、Desktop 専用機能、OS ネイティブ API 代替等）は `➖ 対象外` にせず、通常の対応状況を維持したうえで `- **プラットフォーム**:` メタデータで管理します。",
         "- `✅ 実装済` のうち個別適合検証が完了した項目は `- **保証レベル**: L3` / `L4` として区別し、キーワード自動検出のみの項目（`L2`）と分別して管理します。",
         "- `❌ 未実装` には、検索で見つからない項目 (処理が別名で存在する場合の見落とし) を含む場合があります。",
         "- `⚠️ 一部対応` のうち「読込のみ」は、値の読込までを確認し、動作への反映は未確認です。",

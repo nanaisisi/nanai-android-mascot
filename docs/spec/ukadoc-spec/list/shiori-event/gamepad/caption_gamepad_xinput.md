@@ -3,6 +3,7 @@
 - **規格**: [caption_gamepad_xinput.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#caption_gamepad_xinput) (ukadoc-spec/list/shiori-event/gamepad/caption_gamepad_xinput.md)
 - **検索語**: Windows
 - **対応状況**: ✅ 実装済
+- **プラットフォーム**: Win32専用（Windows XInput 固有仕様）
 
 ## 突合結果
 

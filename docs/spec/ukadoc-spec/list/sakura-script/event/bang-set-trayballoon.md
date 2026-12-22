@@ -3,6 +3,7 @@
 - **規格**: [bang-set-trayballoon.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-trayballoon) (ukadoc-spec/list/sakura-script/event/bang-set-trayballoon.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
+- **プラットフォーム**: Win32専用（Windows タスクトレイバルーン通知。Androidは常駐通知へ代替）
 
 ## 突合結果
 

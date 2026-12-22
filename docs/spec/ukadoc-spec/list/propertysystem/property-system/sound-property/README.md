@@ -4,8 +4,8 @@
 
 | 項目 | 検索語 | 対応状況 |
 | :--- | :----- | :------: |
-| [サウンドプロパティのメタデータ（meta.～）について \[2.8.73\]](notes_sound_meta.md) | meta. | ❌ 未実装(誤検出) |
-| [サウンドプロパティの書き込みについて \[2.8.72\]](notes_sound_propertyset.md) | 2.8.72 | ❌ 未実装 |
+| [サウンドプロパティのメタデータ（meta.～）について \[2.8.73\]](notes_sound_meta.md) | meta. | ➖ 対象外 |
+| [サウンドプロパティの書き込みについて \[2.8.72\]](notes_sound_propertyset.md) | 2.8.72 | ➖ 対象外 |
 | [duration](sound.duration.md) | duration | ❌ 未実装(誤検出) |
 | [error](sound.error.md) | error | ❌ 未実装(誤検出) |
 | [id](sound.id.md) | sound.id | ❌ 未実装 |

@@ -83,6 +83,9 @@ class ComplianceReport:
         exclusion_reasons = (self.layer_summary or {}).get("exclusion_reasons")
         if exclusion_reasons:
             summary_dict["exclusion_reasons"] = dict(sorted(exclusion_reasons.items()))
+        platform_scopes = (self.layer_summary or {}).get("platform_scopes")
+        if platform_scopes:
+            summary_dict["platform_scopes"] = platform_scopes
 
         data = {
             "generated_at": self.generated_at,
@@ -175,6 +178,21 @@ class ComplianceReport:
                 ])
                 for rcat, rcnt in sorted(excl_reasons.items(), key=lambda kv: (-kv[1], kv[0])):
                     lines.append(f"| {rcat} | {rcnt:d} |")
+
+            plat_scopes = self.layer_summary.get("platform_scopes")
+            if plat_scopes:
+                lines.extend([
+                    "",
+                    "## プラットフォーム適用区分（OS 差）内訳",
+                    "",
+                    "| プラットフォーム区分 | ✅ 実装済 | ⚠️ 一部対応 | ❌ 未実装 | ❓ 未確認 | 合計 |",
+                    "| :--- | --------: | ----------: | --------: | --------: | ---: |",
+                ])
+                order_map = {n: i for i, n in enumerate(("全OS共通", "Desktop専用", "Win32専用", "OS代替仕様", "Android固有"))}
+                for pscope, pst in sorted(plat_scopes.items(), key=lambda kv: (order_map.get(kv[0], 99), kv[0])):
+                    lines.append(
+                        f"| {pscope} | {pst.get('✅', 0):9d} | {pst.get('⚠️', 0):11d} | {pst.get('❌', 0):9d} | {pst.get('❓', 0):9d} | {pst.get('合計', 0):4d} |"
+                    )
 
             by_layer = self.layer_summary.get("by_layer", {})
             lines.extend([

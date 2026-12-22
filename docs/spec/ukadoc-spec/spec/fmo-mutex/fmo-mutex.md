@@ -2,6 +2,7 @@
 
 - **規格**: [fmo-mutex.md](https://ukatech.shillest.net/ukadoc-spec/spec_fmo_mutex.html#fmo-mutex) (ukadoc-spec/spec/fmo-mutex/fmo-mutex.md)
 - **対応状況**: ❌ 未実装
+- **プラットフォーム**: Win32専用（Win32 共有メモリ Sakura FMO / Named Mutex。非Windowsはアプリ内フォールバックのみ）
 
 ## 突合結果
 

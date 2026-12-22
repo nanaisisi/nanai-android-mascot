@@ -38,6 +38,20 @@ def normalize_exclusion_category(reason: str) -> str:
     return head or "理由未分類"
 
 
+def extract_platform_scope(content: str) -> str:
+    """Extracts the `- **プラットフォーム**: ...` metadata value if present."""
+    m = re.search(r"-\s*\*\*プラットフォーム\*\*:\s*([^\r\n]+)", content)
+    return m.group(1).strip() if m else ""
+
+
+def normalize_platform_scope(scope: str) -> str:
+    """Normalizes a platform scope label into its canonical category name."""
+    if not scope:
+        return "全OS共通"
+    head = re.split(r"[（(：:―—\-/]", scope, maxsplit=1)[0].strip()
+    return head or "全OS共通"
+
+
 def get_actual_filename(filepath: str) -> str:
     """Returns the exact-case filename stored on disk (handling Windows case-insensitivity)."""
     dirname = os.path.dirname(filepath) or "."

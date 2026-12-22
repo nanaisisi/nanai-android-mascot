@@ -3,6 +3,7 @@
 - **規格**: [OnPictureViewerOpen.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnPictureViewerOpen) (ukadoc-spec/list/shiori-event/file-drop/OnPictureViewerOpen.md)
 - **検索語**: OnPictureViewerOpen
 - **対応状況**: ⚠️ 一部対応
+- **プラットフォーム**: Desktop専用（OS直接ファイルD&D。AndroidはIntent共有/ファイルピッカーで代替）
 
 ## 突合結果
 

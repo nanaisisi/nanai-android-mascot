@@ -3,6 +3,7 @@
 - **規格**: [bang-set-wallpaper.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-wallpaper) (ukadoc-spec/list/sakura-script/event/bang-set-wallpaper.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
+- **プラットフォーム**: Win32専用（Windows 壁紙変更 API。Androidは非対応）
 
 ## 突合結果
 

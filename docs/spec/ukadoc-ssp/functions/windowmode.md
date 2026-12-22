@@ -2,6 +2,7 @@
 
 - **規格**: [windowmode.md](../../../../docs/ukadoc-ssp/functions/windowmode.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/windowmode.html))
 - **対応状況**: ⚠️ 一部対応
+- **プラットフォーム**: Desktop専用（デスクトップマルチウィンドウモード。Androidは単一統合オーバーレイへ適応）
 
 デスクトップ常駐 / モバイルフローティングオーバーレイ表示による代替
 

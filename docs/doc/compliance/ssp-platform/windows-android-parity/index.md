@@ -19,17 +19,20 @@ Nanai Android Mascot (`nam`) における **Windows（デスクトップ）実�
 
 ---
 
-## 2. 差異分類の凡例
+## 2. 差異分類の凡例（3 層プラットフォーム分離対応）
 
-本ディレクトリ群では、Windows と Android の実装関係を一貫して次の 5 区分で分類します。
+本ディレクトリ群では、将来的な Linux / macOS 対応（`cfg(desktop)` 共通化）も見据え、実装差異と `docs/spec/**/*.md` の `- **プラットフォーム**:` メタデータ（規定: [strict-code-verification-system.md](../../../developer/release-and-ops/strict-code-verification-system.md)）を次の 6 区分で一貫分類します。
 
-| 区分 | 意味 |
-| :--- | :--- |
-| **共通実装（Parity）** | プラットフォーム非依存の Rust コア・WASM・TS により同一仕様で動作する領域 |
-| **代替実装（Adapted）** | OS 構造の違いに合わせ、Android 固有 API（オーバーレイ・ForegroundService・タッチ操作等）で同等の体験を提供する領域 |
-| **部分対応（Partial）** | Android 側で基本経路は動作するが、一部機能や細部挙動に未実装・フォールバック・制約がある領域 |
-| **Windows 専用（Win-only）** | Win32 DLL・共有メモリ FMO・JumpList・CAB 展開・CLI 起動など、OS 制約または設計上 Windows のみを対象とする領域 |
-| **未実装 / 要実機検証** | Android 側コマンド・Kotlin ブリッジは存在するが実機検証が未完了、または将来対応待ちの領域 |
+| 区分 | `docs/spec/` 側ラベル | 意味 |
+| :--- | :--- | :--- |
+| **共通実装（Parity）** | `全OS共通`（既定） | プラットフォーム非依存の Rust コア・WASM・TS により全 OS 同一仕様で動作する領域 |
+| **代替実装（Adapted）** | `OS代替仕様` | OS 構造の違いに合わせ、Android 固有 API（オーバーレイ・ForegroundService・タッチ操作・Intent・ネイティブ音声 API 等）で同等の体験を提供する領域 |
+| **部分対応（Partial）** | `全OS共通` / `OS代替仕様` | Android 側で基本経路は動作するが、一部機能や細部挙動に未実装・フォールバック・権限/API 制約がある領域 |
+| **デスクトップ専用（Desktop-only）** | `Desktop専用` | `cfg(desktop)`（Windows および将来の Linux/macOS）を対象とし、Android では OS 構造・UI 制約上非該当または別機能で代替する領域（マルチウィンドウ・マルチモニター・直接 D&D・ホバー/カーソル・キーボードショートカット・CLI・MCP・外部アプリ設定・ごみ箱・自己アップデーター等） |
+| **Win32 専用（Win32-only）** | `Win32専用` | Win32 PE `.dll`・`makoto.dll`・共有メモリ FMO/Named Mutex・`.cab` (`expand.exe`)・JumpList・DWM タスクバープレビュー・レジストリ直読など、Windows 固有 API に依存し非 Windows（Android / Linux / macOS）で原理的に非対応の領域 |
+| **未実装 / 要実機検証** | 各区分 + 検証注記 | Android 側コマンド・Kotlin ブリッジは存在するが実機検証が未完了、または将来対応待ちの領域 |
+
+- **重要**: `Desktop専用` および `Win32専用` は「全 OS で実装しない仕様（`➖ 対象外`）」とは明確に区別します。個別仕様ファイルでは通常の対応状況（`✅` / `⚠️` / `❌`）を維持したまま `- **プラットフォーム**: Desktop専用` / `Win32専用` を付記し、Windows/Desktop 側の進捗と Android/非 Windows 側の非対応境界を同時に追跡します。
 
 ---
 

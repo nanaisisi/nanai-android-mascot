@@ -1,6 +1,6 @@
 # path
 
-- **規格**: [path.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/general-property/path/)
+- **規格**: [path.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#path)
 - **検索語**: path
 - **対応状況**: ✅ 実装済
 

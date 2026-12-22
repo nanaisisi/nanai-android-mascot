@@ -1,6 +1,6 @@
 # \![vanishbymyself]
 
-- **規格**: [bang-vanishbymyself.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/bang-vanishbymyself/) (ukadoc-spec/list/sakura-script/event/bang-vanishbymyself.md)
+- **規格**: [bang-vanishbymyself.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-vanishbymyself) (ukadoc-spec/list/sakura-script/event/bang-vanishbymyself.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

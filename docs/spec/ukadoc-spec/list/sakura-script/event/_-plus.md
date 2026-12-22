@@ -1,6 +1,6 @@
 # \_+
 
-- **規格**: [_-plus.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/_-plus/) (ukadoc-spec/list/sakura-script/event/_-plus.md)
+- **規格**: [_-plus.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#_-plus) (ukadoc-spec/list/sakura-script/event/_-plus.md)
 - **検索語**: Plus
 - **対応状況**: ⚠️ 一部対応
 

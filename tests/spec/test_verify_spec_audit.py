@@ -162,6 +162,67 @@ class TestVerifySpecAudit(unittest.TestCase):
         self.assertEqual(report.totals["❌"], 0)
         self.assertEqual(report.totals["✅"], 0)
 
+    def test_excluded_status_lock_and_conformance_levels(self):
+        spec_excluded = os.path.join(self.docs_dir, 'ukadoc-spec', 'spec', 'excluded.md')
+        with open(spec_excluded, 'w', encoding='utf-8') as f:
+            f.write(
+                "# External App Event\n\n"
+                "- **検索語**: custom_matched_fn\n"
+                "- **対応状況**: ➖ 対象外\n"
+                "- **除外理由**: ベースウェア責務外（外部アプリ固有イベント）\n"
+            )
+
+        spec_l3 = os.path.join(self.docs_dir, 'ukadoc-spec', 'spec', 'verified_l3.md')
+        with open(spec_l3, 'w', encoding='utf-8') as f:
+            f.write(
+                "# Verified Conformance Spec\n\n"
+                "- **検索語**: custom_matched_fn\n"
+                "- **対応状況**: ✅ 実装済\n"
+                "- **保証レベル**: L3\n"
+            )
+
+        spec_l2 = os.path.join(self.docs_dir, 'ukadoc-spec', 'spec', 'auto_l2.md')
+        with open(spec_l2, 'w', encoding='utf-8') as f:
+            f.write(
+                "# Auto Detected Spec\n\n"
+                "- **検索語**: custom_matched_fn\n"
+                "- **対応状況**: ❌ 未実装\n"
+            )
+
+        spec_fp = os.path.join(self.docs_dir, 'ukadoc-spec', 'spec', 'note-false-positive.md')
+        with open(spec_fp, 'w', encoding='utf-8') as f:
+            f.write(
+                "# False Positive Note\n\n"
+                "- **検索語**: 補足\n"
+                "- **対応状況**: ✅ 実装済(誤検出)\n"
+            )
+
+        codebase = [
+            ("crates/sample.rs", ["fn custom_matched_fn() {}\n"]),
+            ("tests/sample.test.ts", ["custom_matched_fn();\n"]),
+        ]
+        report = process_audit_files(codebase, docs_dir=self.docs_dir, dry_run=False)
+
+        # Excluded item must stay locked even though its keyword matches both prod and tests.
+        with open(spec_excluded, 'r', encoding='utf-8') as f:
+            self.assertIn("➖ 対象外", f.read())
+
+        self.assertEqual(report.totals["合計"], 4)
+        self.assertEqual(report.totals["➖"], 1)
+        self.assertEqual(report.totals["対象合計"], 3)
+        self.assertEqual(report.totals["✅"], 2)
+        self.assertEqual(report.totals["❌"], 1)
+        self.assertEqual(report.totals["compliance_rate_percent"], 66.67)
+        self.assertEqual(report.totals["conformance_verified"], 1)
+        self.assertEqual(report.totals["conformance_rate_percent"], 33.33)
+
+        al = report.layer_summary["assurance_levels"]
+        self.assertEqual(al["L3"], 1)
+        self.assertEqual(al["L2_unverified"], 1)
+        self.assertEqual(al["L0"], 1)
+        self.assertEqual(al["excluded"], 1)
+        self.assertEqual(report.layer_summary["exclusion_reasons"], {"ベースウェア責務外": 1})
+
 
 if __name__ == '__main__':
     unittest.main()

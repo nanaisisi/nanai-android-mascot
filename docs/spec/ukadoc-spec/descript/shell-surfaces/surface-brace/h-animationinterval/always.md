@@ -1,6 +1,6 @@
 # always
 
-- **規格**: [always.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/always/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/always.md)
+- **規格**: [always.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#always) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/always.md)
 - **検索語**: always
 - **対応状況**: ✅ 実装済
 

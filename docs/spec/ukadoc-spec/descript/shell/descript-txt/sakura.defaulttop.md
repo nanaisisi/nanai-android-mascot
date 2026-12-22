@@ -1,6 +1,6 @@
 ﻿# sakura.defaulttop,Y座標
 
-- **規格**: [sakura.defaulttop.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/sakura.defaulttop/) (ukadoc-spec/descript/shell/descript-txt/sakura.defaulttop.md)
+- **規格**: [sakura.defaulttop.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#sakura.defaulttop) (ukadoc-spec/descript/shell/descript-txt/sakura.defaulttop.md)
 - **検索語**: sakura.defaulttop
 - **対応状況**: ⚠️ 一部対応
 

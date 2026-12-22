@@ -1,6 +1,6 @@
 # refresh,数値
 
-- **規格**: [refresh.md](https://ukatech.shillest.net/ukadoc-spec/descript/install/install-txt/) (ukadoc-spec/descript/install/install-txt/refresh.md)
+- **規格**: [refresh.md](https://ukatech.shillest.net/ukadoc-spec/descript_install.html#install-txt) (ukadoc-spec/descript/install/install-txt/refresh.md)
 - **検索語**: refresh
 - **対応状況**: ✅ 実装済
 

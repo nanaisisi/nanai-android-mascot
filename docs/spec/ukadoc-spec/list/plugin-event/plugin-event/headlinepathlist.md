@@ -1,6 +1,6 @@
 # headlinepathlist
 
-- **規格**: [headlinepathlist.md](https://ukatech.shillest.net/ukadoc-spec/list/plugin-event/plugin-event/headlinepathlist/) (ukadoc-spec/list/plugin-event/plugin-event/headlinepathlist.md)
+- **規格**: [headlinepathlist.md](https://ukatech.shillest.net/ukadoc-spec/list_plugin_event.html#headlinepathlist) (ukadoc-spec/list/plugin-event/plugin-event/headlinepathlist.md)
 - **検索語**: headlinepathlist
 - **対応状況**: ⚠️ 一部対応
 

@@ -87,3 +87,6 @@ ndk-context = { workspace = true }
 tauri-plugin-cli = { workspace = true }
 tauri-plugin-single-instance = { workspace = true }
 tauri-plugin-autostart = { workspace = true }
+
+[lints]
+workspace = true

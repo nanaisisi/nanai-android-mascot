@@ -1,6 +1,6 @@
 # OnCompressArchiveFailure
 
-- **規格**: [OnCompressArchiveFailure.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnCompressArchiveFailure/) (ukadoc-spec/list/shiori-event/other/OnCompressArchiveFailure.md)
+- **規格**: [OnCompressArchiveFailure.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnCompressArchiveFailure) (ukadoc-spec/list/shiori-event/other/OnCompressArchiveFailure.md)
 - **検索語**: OnCompressArchiveFailure
 - **対応状況**: ⚠️ 一部対応
 

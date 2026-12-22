@@ -1,6 +1,6 @@
 # 設定：メール
 
-- **規格**: [config/pop.md](https://ukatech.shillest.net/ukadoc-ssp/config/pop/) (ukadoc-ssp/config/pop.md)
+- **規格**: [config/pop.md](https://ukatech.shillest.net/ukadoc-ssp/config-pop.html) (ukadoc-ssp/config/pop.md)
 - **対応状況**: ⚠️ 一部対応
 
 ## 突合結果

@@ -1,6 +1,6 @@
 # blend-color-burn
 
-- **規格**: [blend-color-burn.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-color-burn/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-color-burn.md)
+- **規格**: [blend-color-burn.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-color-burn.md)
 - **検索語**: blend-color-burn
 - **対応状況**: ✅ 実装済
 

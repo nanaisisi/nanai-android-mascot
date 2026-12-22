@@ -1,6 +1,6 @@
 # OnMouseDownEx
 
-- **規格**: [OnMouseDownEx.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/mouse/OnMouseDownEx/) (ukadoc-spec/list/shiori-event/mouse/OnMouseDownEx.md)
+- **規格**: [OnMouseDownEx.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnMouseDownEx) (ukadoc-spec/list/shiori-event/mouse/OnMouseDownEx.md)
 - **検索語**: OnMouseDownEx
 - **対応状況**: ✅ 実装済
 

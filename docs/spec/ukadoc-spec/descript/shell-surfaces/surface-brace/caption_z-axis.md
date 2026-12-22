@@ -1,6 +1,6 @@
 # 各要素の上下構造
 
-- **規格**: [caption_z-axis.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/caption_z-axis/) (ukadoc-spec/descript/shell-surfaces/surface-brace/caption_z-axis.md)
+- **規格**: [caption_z-axis.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#caption_z-axis) (ukadoc-spec/descript/shell-surfaces/surface-brace/caption_z-axis.md)
 - **検索語**: 各要素の上下構造
 - **対応状況**: ✅ 対応済 (surface-load.js)\n\n## 突合結果\n\nui/js/surface/surface-load.js の loadSurfacesTxt において surfaces.txt ファイル・エイリアス・アニメーション・衝突判定定義をパース・解決する実装が行われている。\n\n## 実装箇所
 

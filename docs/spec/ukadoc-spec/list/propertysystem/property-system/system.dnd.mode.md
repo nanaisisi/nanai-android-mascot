@@ -1,6 +1,6 @@
 # system.dnd.mode
 
-- **規格**: [system.dnd.mode.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.dnd.mode/) (ukadoc-spec/list/propertysystem/property-system/system.dnd.mode.md)
+- **規格**: [system.dnd.mode.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.dnd.mode) (ukadoc-spec/list/propertysystem/property-system/system.dnd.mode.md)
 - **検索語**: system.dnd.mode
 - **対応状況**: ✅ 実装済
 

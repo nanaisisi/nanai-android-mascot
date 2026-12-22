@@ -1,6 +1,6 @@
 # %me
 
-- **規格**: [pct-me.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/pct-me/) (ukadoc-spec/list/sakura-script/environment-variable/pct-me.md)
+- **規格**: [pct-me.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#pct-me) (ukadoc-spec/list/sakura-script/environment-variable/pct-me.md)
 - **検索語**: %me
 - **対応状況**: ⚠️ 一部対応
 

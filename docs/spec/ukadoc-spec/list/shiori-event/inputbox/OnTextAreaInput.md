@@ -1,6 +1,6 @@
 # OnTextAreaInput
 
-- **規格**: [OnTextAreaInput.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/inputbox/OnTextAreaInput/) (ukadoc-spec/list/shiori-event/inputbox/OnTextAreaInput.md)
+- **規格**: [OnTextAreaInput.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnTextAreaInput) (ukadoc-spec/list/shiori-event/inputbox/OnTextAreaInput.md)
 - **検索語**: OnTextAreaInput
 - **対応状況**: ✅ 実装済
 

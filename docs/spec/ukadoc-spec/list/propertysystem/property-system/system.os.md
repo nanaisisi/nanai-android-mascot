@@ -1,6 +1,6 @@
 # system.os.(キー)
 
-- **規格**: [system.os.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.os/) (ukadoc-spec/list/propertysystem/property-system/system.os.md)
+- **規格**: [system.os.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.os) (ukadoc-spec/list/propertysystem/property-system/system.os.md)
 - **検索語**: system.os.
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # ボタン名一覧
 
-- **規格**: [caption_gamepad_button.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/gamepad/caption_gamepad_button/) (ukadoc-spec/list/shiori-event/gamepad/caption_gamepad_button.md)
+- **規格**: [caption_gamepad_button.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#caption_gamepad_button) (ukadoc-spec/list/shiori-event/gamepad/caption_gamepad_button.md)
 - **検索語**: ボタン名一覧
 - **対応状況**: ❌ 未実装
 

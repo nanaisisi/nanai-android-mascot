@@ -1,6 +1,6 @@
 # OnNekodorifExist
 
-- **規格**: [OnNekodorifExist.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnNekodorifExist/) (ukadoc-spec/list/shiori-event/other/OnNekodorifExist.md)
+- **規格**: [OnNekodorifExist.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnNekodorifExist) (ukadoc-spec/list/shiori-event/other/OnNekodorifExist.md)
 - **検索語**: OnNekodorifExist
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # ヘッドラインセンサを追加する
 
-- **規格**: [headline.md](../../../../ukadoc-ssp/howto/headline.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/howto/headline/))
+- **規格**: [headline.md](../../../../ukadoc-ssp/howto/headline.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/howto-headline.html))
 - **検索語**: fetch_headline_feed
 - **対応状況**: ⚠️ 一部対応
 

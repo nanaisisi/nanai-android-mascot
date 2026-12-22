@@ -1,6 +1,6 @@
 # OnExecuteWebSocketFailure
 
-- **規格**: [OnExecuteWebSocketFailure.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnExecuteWebSocketFailure/) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteWebSocketFailure.md)
+- **規格**: [OnExecuteWebSocketFailure.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExecuteWebSocketFailure) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteWebSocketFailure.md)
 - **検索語**: OnExecuteWebSocketFailure
 - **対応状況**: ⚠️ 一部対応
 

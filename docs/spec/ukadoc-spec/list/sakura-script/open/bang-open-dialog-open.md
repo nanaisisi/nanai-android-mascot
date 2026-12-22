@@ -1,6 +1,6 @@
 # \![open,dialog,open,パラメータ]
 
-- **規格**: [bang-open-dialog-open.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-open-dialog-open/) (ukadoc-spec/list/sakura-script/open/bang-open-dialog-open.md)
+- **規格**: [bang-open-dialog-open.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-open-dialog-open) (ukadoc-spec/list/sakura-script/open/bang-open-dialog-open.md)
 - **検索語**: OpenDialog
 - **対応状況**: ⚠️ 一部対応
 

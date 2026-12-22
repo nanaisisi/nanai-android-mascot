@@ -1,6 +1,6 @@
 # \![get,property,イベント名,プロパティ名,プロパティ名,...]
 
-- **規格**: [bang-get-property.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/property-system-operation/bang-get-property/) (ukadoc-spec/list/sakura-script/property-system-operation/bang-get-property.md)
+- **規格**: [bang-get-property.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-get-property) (ukadoc-spec/list/sakura-script/property-system-operation/bang-get-property.md)
 - **検索語**: evaluate_property_query
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # SSP専用 複数インストール用パッケージ
 
-- **規格**: [install.md](../../../../ukadoc-spec/manual/install.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/install/))
+- **規格**: [install.md](../../../../ukadoc-spec/manual/install.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_install.html))
 - **検索語**: buildInstallCompleteAllArgs
 - **対応状況**: ✅ 実装済
 

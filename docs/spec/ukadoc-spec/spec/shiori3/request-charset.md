@@ -1,6 +1,6 @@
 ﻿# SHIORI/3.0 request: Charset
 
-- **規格**: [request.md](https://ukatech.shillest.net/ukadoc-spec/spec/shiori3/request/) (ukadoc-spec/spec/shiori3/request.md)
+- **規格**: [request.md](https://ukatech.shillest.net/ukadoc-spec/spec_shiori3.html#request) (ukadoc-spec/spec/shiori3/request.md)
 - **検索語**: Charset
 - **対応状況**: ✅ 実装済
 

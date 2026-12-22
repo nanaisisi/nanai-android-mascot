@@ -1,6 +1,6 @@
 # sakura.bind.menu
 
-- **規格**: [sakura.bind.menu.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/general-property/sakura.bind.menu/)
+- **規格**: [sakura.bind.menu.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#sakura.bind.menu)
 - **検索語**: sakura.bind.menu
 - **対応状況**: ⚠️ 一部対応
 

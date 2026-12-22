@@ -1,6 +1,6 @@
 # \![execute,http-get-URL-3]
 
-- **規格**: [bang-execute-http-get-URL-3.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-execute-http-get-URL-3/) (ukadoc-spec/list/sakura-script/misc/bang-execute-http-get-URL-3.md)
+- **規格**: [bang-execute-http-get-URL-3.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-execute-http-get-URL-3) (ukadoc-spec/list/sakura-script/misc/bang-execute-http-get-URL-3.md)
 - **検索語**: DownloadExec
 - **対応状況**: ⚠️ 一部対応
 

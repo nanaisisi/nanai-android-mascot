@@ -1,6 +1,6 @@
 # \c
 
-- **規格**: [c.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/balloon-text/c/) (ukadoc-spec/list/sakura-script/balloon-text/c.md)
+- **規格**: [c.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#c) (ukadoc-spec/list/sakura-script/balloon-text/c.md)
 - **検索語**: \c
 - **対応状況**: ⚠️ 一部対応
 

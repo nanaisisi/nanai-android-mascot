@@ -1,6 +1,6 @@
 # biffbutton.caption
 
-- **規格**: [biffbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/biffbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/biffbutton.caption.md)
+- **規格**: [biffbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#biffbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/biffbutton.caption.md)
 - **検索語**: biffbutton.caption
 - **対応状況**: ✅ 実装済
 

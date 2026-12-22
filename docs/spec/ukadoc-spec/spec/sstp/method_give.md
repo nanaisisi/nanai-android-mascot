@@ -1,6 +1,6 @@
 # sstp : GIVE
 
-- **規格**: [method_give.md](https://ukatech.shillest.net/ukadoc-spec/spec/sstp/method_give/) (ukadoc-spec/spec/sstp/method_give.md)
+- **規格**: [method_give.md](https://ukatech.shillest.net/ukadoc-spec/spec_sstp.html#method_give) (ukadoc-spec/spec/sstp/method_give.md)
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

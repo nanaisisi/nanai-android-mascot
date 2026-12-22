@@ -1,6 +1,6 @@
 # OnCacheRestore
 
-- **規格**: [OnCacheRestore.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/boot-close-change/OnCacheRestore/) (ukadoc-spec/list/shiori-event/boot-close-change/OnCacheRestore.md)
+- **規格**: [OnCacheRestore.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnCacheRestore) (ukadoc-spec/list/shiori-event/boot-close-change/OnCacheRestore.md)
 - **検索語**: OnCacheRestore
 - **対応状況**: ✅ 実装済
 

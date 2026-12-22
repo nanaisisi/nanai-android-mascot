@@ -1,6 +1,6 @@
 # \![execute,calendarplugin,カレンダープラグイン名]
 
-- **規格**: [bang-execute-calendarplugin.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/bang-execute-calendarplugin/) (ukadoc-spec/list/sakura-script/event/bang-execute-calendarplugin.md)
+- **規格**: [bang-execute-calendarplugin.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-execute-calendarplugin) (ukadoc-spec/list/sakura-script/event/bang-execute-calendarplugin.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

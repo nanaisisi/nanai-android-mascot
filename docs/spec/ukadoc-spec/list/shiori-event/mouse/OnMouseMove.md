@@ -1,6 +1,6 @@
 # OnMouseMove
 
-- **規格**: [OnMouseMove.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/mouse/OnMouseMove/) (ukadoc-spec/list/shiori-event/mouse/OnMouseMove.md)
+- **規格**: [OnMouseMove.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnMouseMove) (ukadoc-spec/list/shiori-event/mouse/OnMouseMove.md)
 - **検索語**: OnMouseMove
 - **対応状況**: ✅ 実装済
 

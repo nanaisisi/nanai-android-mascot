@@ -1,6 +1,6 @@
 # update-file : パスの扱い
 
-- **規格**: [path-handling.md](https://ukatech.shillest.net/ukadoc-spec/spec/update-file/path-handling/) (ukadoc-spec/spec/update-file/path-handling.md)
+- **規格**: [path-handling.md](https://ukatech.shillest.net/ukadoc-spec/spec_update_file.html#path-handling) (ukadoc-spec/spec/update-file/path-handling.md)
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

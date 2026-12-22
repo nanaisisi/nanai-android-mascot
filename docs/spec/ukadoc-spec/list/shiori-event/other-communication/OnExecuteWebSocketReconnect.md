@@ -1,6 +1,6 @@
 # OnExecuteWebSocketReconnect
 
-- **規格**: [OnExecuteWebSocketReconnect.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnExecuteWebSocketReconnect/) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteWebSocketReconnect.md)
+- **規格**: [OnExecuteWebSocketReconnect.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExecuteWebSocketReconnect) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteWebSocketReconnect.md)
 - **検索語**: OnExecuteWebSocketReconnect
 - **対応状況**: ⚠️ 一部対応
 

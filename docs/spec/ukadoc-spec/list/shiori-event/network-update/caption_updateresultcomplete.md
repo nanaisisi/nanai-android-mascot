@@ -1,6 +1,6 @@
 # ネットワーク更新成功理由
 
-- **規格**: [caption_updateresultcomplete.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/network-update/caption_updateresultcomplete/) (ukadoc-spec/list/shiori-event/network-update/caption_updateresultcomplete/)
+- **規格**: [caption_updateresultcomplete.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#caption_updateresultcomplete) (ukadoc-spec/list/shiori-event/network-update/caption_updateresultcomplete/)
 - **検索語**: ネットワーク更新成功理由
 - **対応状況**: ❌ 未実装
 

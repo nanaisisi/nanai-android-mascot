@@ -1,6 +1,6 @@
 # overlayfast
 
-- **規格**: [overlayfast.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/overlayfast/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/overlayfast.md)
+- **規格**: [overlayfast.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/overlayfast.md)
 - **検索語**: overlayfast
 - **対応状況**: ✅ 実装済
 

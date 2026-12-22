@@ -1,6 +1,6 @@
 # menu.frame.color.g
 
-- **規格**: [menu.frame.color.g.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-color/menu.frame.color.g/) (ukadoc-spec/list/shiori-resource/ownerdraw-color/menu.frame.color.g.md)
+- **規格**: [menu.frame.color.g.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#menu.frame.color.g) (ukadoc-spec/list/shiori-resource/ownerdraw-color/menu.frame.color.g.md)
 - **検索語**: menu.frame.color.g
 - **対応状況**: ⚠️ 一部対応
 

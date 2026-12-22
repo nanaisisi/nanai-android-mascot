@@ -1,6 +1,6 @@
 # \![execute,websocket-URL]
 
-- **規格**: [bang-execute-websocket-URL.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-execute-websocket-URL/) (ukadoc-spec/list/sakura-script/misc/bang-execute-websocket-URL.md)
+- **規格**: [bang-execute-websocket-URL.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-execute-websocket-URL) (ukadoc-spec/list/sakura-script/misc/bang-execute-websocket-URL.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

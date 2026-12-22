@@ -1,6 +1,6 @@
 # history.balloon(バルーン名/パス).汎用プロパティ名
 
-- **規格**: [history.balloon.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/history.balloon/) (ukadoc-spec/list/propertysystem/property-system/history.balloon.md)
+- **規格**: [history.balloon.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#history.balloon) (ukadoc-spec/list/propertysystem/property-system/history.balloon.md)
 - **検索語**: history.balloon
 - **対応状況**: ⚠️ 一部対応
 

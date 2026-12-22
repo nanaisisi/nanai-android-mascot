@@ -1,6 +1,6 @@
 # installedkeroname
 
-- **規格**: [installedkeroname.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/installedkeroname/) (ukadoc-spec/list/shiori-event/notify/installedkeroname.md)
+- **規格**: [installedkeroname.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#installedkeroname) (ukadoc-spec/list/shiori-event/notify/installedkeroname.md)
 - **検索語**: installedkeroname
 - **対応状況**: ✅ 実装済
 

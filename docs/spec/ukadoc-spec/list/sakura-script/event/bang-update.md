@@ -1,6 +1,6 @@
 # \![update,更新対象(,オプション,オプション...)]
 
-- **規格**: [bang-update.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/bang-update/) (ukadoc-spec/list/sakura-script/event/bang-update.md)
+- **規格**: [bang-update.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-update) (ukadoc-spec/list/sakura-script/event/bang-update.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

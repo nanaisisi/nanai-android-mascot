@@ -1,6 +1,6 @@
 # OnEmbryoExist
 
-- **規格**: [OnEmbryoExist.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnEmbryoExist/) (ukadoc-spec/list/shiori-event/other/OnEmbryoExist.md)
+- **規格**: [OnEmbryoExist.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnEmbryoExist) (ukadoc-spec/list/shiori-event/other/OnEmbryoExist.md)
 - **検索語**: OnEmbryoExist
 - **対応状況**: ⚠️ 一部対応
 

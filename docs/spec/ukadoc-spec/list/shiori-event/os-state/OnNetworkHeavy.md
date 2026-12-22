@@ -1,6 +1,6 @@
 # OnNetworkHeavy
 
-- **規格**: [OnNetworkHeavy.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnNetworkHeavy/) (ukadoc-spec/list/shiori-event/os-state/OnNetworkHeavy.md)
+- **規格**: [OnNetworkHeavy.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnNetworkHeavy) (ukadoc-spec/list/shiori-event/os-state/OnNetworkHeavy.md)
 - **検索語**: OnNetworkHeavy
 - **対応状況**: ⚠️ 一部対応
 

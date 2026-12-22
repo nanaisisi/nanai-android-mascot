@@ -1,6 +1,6 @@
 # スケジュールセンサの更新タイミングとイベント
 
-- **規格**: [caption_schedulesensetiming.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/calendar/caption_schedulesensetiming/) (ukadoc-spec/list/shiori-event/calendar/caption_schedulesensetiming.md)
+- **規格**: [caption_schedulesensetiming.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#caption_schedulesensetiming) (ukadoc-spec/list/shiori-event/calendar/caption_schedulesensetiming.md)
 - **検索語**: caption_schedulesensetiming
 - **対応状況**: ❌ 未実装
 

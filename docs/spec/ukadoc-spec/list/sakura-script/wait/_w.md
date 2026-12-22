@@ -1,6 +1,6 @@
 # \_w[時間]
 
-- **規格**: [_w.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/wait/_w/) (ukadoc-spec/list/sakura-script/wait/_w.md)
+- **規格**: [_w.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#_w) (ukadoc-spec/list/sakura-script/wait/_w.md)
 - **検索語**: Wait
 - **対応状況**: ✅ 実装済
 

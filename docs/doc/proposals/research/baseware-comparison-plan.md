@@ -1,13 +1,13 @@
 - **言及規格の元ドキュメント・権利者・ライセンス**:
   - **SHIORI 仕様 / 各種サブシステム**:
-    - **SHIORI/3.0 規格**: [ukadoc-spec: shiori3](https://ukatech.shillest.net/ukadoc-spec/spec/shiori3/) - © UKADOC project (CC BY 4.0)
+    - **SHIORI/3.0 規格**: [ukadoc-spec: shiori3](https://ukatech.shillest.net/ukadoc-spec/spec_shiori3.html) - © UKADOC project (CC BY 4.0)
     - **里々 (SATORI)**: [ukatech/satori-docs](https://ukatech.shillest.net/satori-docs/) - © Kusigahama Yagi / SEIBIHAN (BSD 2-Clause License)
     - **YAYA**: [YAYA-shiori/yaya-docs](https://yaya-shiori.github.io/yaya-docs/) - (The Unlicense / Public Domain)
     - **華和梨 (KAWARI)**: [ukatech/kawari-docs](https://ukatech.shillest.net/kawari-docs/) - © KAWARI Development Team (BSD 2-Clause License)
   - **SSP 拡張仕様 / メニュー規格**: [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) / [SSP BUG-SLIK-PRACTICE](http://ssp.shillest.net/) - © UKADOC project (CC BY 4.0) / © PONapook 氏
-  - **さくらスクリプト (Sakura Script)**: [ukadoc-spec: さくらスクリプト](https://ukatech.shillest.net/ukadoc-spec/spec/sakura-script/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
+  - **さくらスクリプト (Sakura Script)**: [ukadoc-spec: さくらスクリプト](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
   - **伺か標準仕様 / ゴースト / シェル**: [ukatech/ukadoc-spec (UKADOC project)](https://ukatech.shillest.net/ukadoc-spec/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
-  - **surfaces.txt / アニメーション合成 / 当たり判定**: [ukadoc-spec: surfaces.txt](https://ukatech.shillest.net/ukadoc-spec/spec/surfaces/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
+  - **surfaces.txt / アニメーション合成 / 当たり判定**: [ukadoc-spec: surfaces.txt](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
 
 > **AI 関与について**: このドキュメントは GitHub Copilot / Antigravity の支援により作成・更新されました。調査対象・比較軸・構成方針はオーナーユーザーと AI の協議により決定されています。
 
@@ -89,7 +89,7 @@
 - **5.1 本作の差別化ポイントと立ち位置の再定義**
   - Windows First 実証から Android 展開へ進む Tauri + WebView + Rust + WASM 構成の優位性と課題
 - **5.2 採用・参考にする設計パターン**
-  - Android オーバーレイ（[android-window-architecture.md](../sensitive/android-window-architecture.md) との突合）
+  - Android オーバーレイ（[android-window-architecture.md](../sensitive/android-window-architecture.md) および [pono-droid-all-overlay-comparison.md](./pono-droid-all-overlay-comparison.md) との突合）
   - Web 描画・バルーン表現・JS 互換ライブラリ知見（`Engawa` / `Ikagaka` 等の知見）
   - 非 Windows SHIORI 実行・フォールバック（`ninix-kagari` / `ninixw` / `Utatane` / `Ourin` 等の知見）
   - 新規ベースウェア設計思想（`areka` 等の知見）

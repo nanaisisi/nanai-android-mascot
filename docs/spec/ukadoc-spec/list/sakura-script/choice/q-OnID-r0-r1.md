@@ -1,6 +1,6 @@
 # \q[タイトル,OnID,r0,r1,...]
 
-- **規格**: [q-OnID-r0-r1.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice/q-OnID-r0-r1/) (ukadoc-spec/list/sakura-script/choice/q-OnID-r0-r1.md)
+- **規格**: [q-OnID-r0-r1.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#q-OnID-r0-r1) (ukadoc-spec/list/sakura-script/choice/q-OnID-r0-r1.md)
 - **検索語**: \q
 - **対応状況**: ✅ 実装済
 

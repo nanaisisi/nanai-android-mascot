@@ -1,6 +1,6 @@
 # OnUpdateCheckFailure
 
-- **規格**: [OnUpdateCheckFailure.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/network-update/OnUpdateCheckFailure/) (ukadoc-spec/list/shiori-event/network-update/OnUpdateCheckFailure/)
+- **規格**: [OnUpdateCheckFailure.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnUpdateCheckFailure) (ukadoc-spec/list/shiori-event/network-update/OnUpdateCheckFailure/)
 - **検索語**: OnUpdateCheckFailure
 - **対応状況**: ✅ 実装済
 

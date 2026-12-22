@@ -1,6 +1,6 @@
 # OnUserInput
 
-- **規格**: [OnUserInput.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/inputbox/OnUserInput/) (ukadoc-spec/list/shiori-event/inputbox/OnUserInput.md)
+- **規格**: [OnUserInput.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnUserInput) (ukadoc-spec/list/shiori-event/inputbox/OnUserInput.md)
 - **検索語**: OnUserInput
 - **対応状況**: ✅ 実装済
 

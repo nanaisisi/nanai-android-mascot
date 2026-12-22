@@ -1,6 +1,6 @@
 # OnMouseDragEnd
 
-- **規格**: [OnMouseDragEnd.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/mouse/OnMouseDragEnd/) (ukadoc-spec/list/shiori-event/mouse/OnMouseDragEnd.md)
+- **規格**: [OnMouseDragEnd.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnMouseDragEnd) (ukadoc-spec/list/shiori-event/mouse/OnMouseDragEnd.md)
 - **検索語**: OnMouseDragEnd
 - **対応状況**: ✅ 実装済
 

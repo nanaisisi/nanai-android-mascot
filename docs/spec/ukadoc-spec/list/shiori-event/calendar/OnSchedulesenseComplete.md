@@ -1,6 +1,6 @@
 # OnSchedulesenseComplete
 
-- **規格**: [OnSchedulesenseComplete.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/calendar/OnSchedulesenseComplete/) (ukadoc-spec/list/shiori-event/calendar/OnSchedulesenseComplete.md)
+- **規格**: [OnSchedulesenseComplete.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSchedulesenseComplete) (ukadoc-spec/list/shiori-event/calendar/OnSchedulesenseComplete.md)
 - **検索語**: OnSchedulesenseComplete
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # 動きのある着せ替え
 
-- **規格**: [bind.md](../../../../ukadoc-spec/dev/bind.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev/bind/))
+- **規格**: [bind.md](../../../../ukadoc-spec/dev/bind.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev_bind.html))
 - **検索語**: interval,bind
 - **対応状況**: ✅ 実装済
 

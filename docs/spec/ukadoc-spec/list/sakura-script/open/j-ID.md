@@ -1,6 +1,6 @@
 # \j[ID]
 
-- **規格**: [j-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/j-ID/) (ukadoc-spec/list/sakura-script/open/j-ID.md)
+- **規格**: [j-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#j-ID) (ukadoc-spec/list/sakura-script/open/j-ID.md)
 - **検索語**: Jump
 - **対応状況**: ✅ 実装済
 

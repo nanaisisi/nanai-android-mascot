@@ -1,6 +1,6 @@
 # username
 
-- **規格**: [username.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/general-property/username/)
+- **規格**: [username.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#username)
 - **検索語**: username
 - **対応状況**: ✅ 実装済
 

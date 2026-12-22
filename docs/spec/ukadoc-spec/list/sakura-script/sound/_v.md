@@ -1,6 +1,6 @@
 # \_v[ファイル名]
 
-- **規格**: [_v.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/sound/_v/) (ukadoc-spec/list/sakura-script/sound/_v.md)
+- **規格**: [_v.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#_v) (ukadoc-spec/list/sakura-script/sound/_v.md)
 - **検索語**: Voice
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # OnFileDropped
 
-- **規格**: [OnFileDropped.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/file-drop/OnFileDropped/) (ukadoc-spec/list/shiori-event/file-drop/OnFileDropped.md)
+- **規格**: [OnFileDropped.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnFileDropped) (ukadoc-spec/list/shiori-event/file-drop/OnFileDropped.md)
 - **検索語**: OnFileDropped
 - **対応状況**: ⚠️ 一部対応
 

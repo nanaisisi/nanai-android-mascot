@@ -1,6 +1,6 @@
 # \![execute,dumpballoon,ディレクトリ,スコープID,prefix,イベントID]
 
-- **規格**: [bang-execute-dumpballoon-ID-prefix-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-execute-dumpballoon-ID-prefix-ID/) (ukadoc-spec/list/sakura-script/misc/bang-execute-dumpballoon-ID-prefix-ID.md)
+- **規格**: [bang-execute-dumpballoon-ID-prefix-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-execute-dumpballoon-ID-prefix-ID) (ukadoc-spec/list/sakura-script/misc/bang-execute-dumpballoon-ID-prefix-ID.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

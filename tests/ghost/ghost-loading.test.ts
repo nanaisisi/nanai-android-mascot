@@ -104,3 +104,14 @@ test("stale ghost load cannot hide the next ghost's banner or boot", async () =>
 	await Promise.all([first, second]);
 	assert.equal(calls.filter((c) => c === "OnBoot").length, 1);
 });
+
+test("scanAndLoadFirstGhost skips fallback when no ghosts are installed", async () => {
+	const { gc } = setup();
+	gc.ghosts = [];
+	let selected: string | null = null;
+	gc.selectGhost = async (name: string) => {
+		selected = name;
+	};
+	await gc.scanAndLoadFirstGhost();
+	assert.equal(selected, null);
+});

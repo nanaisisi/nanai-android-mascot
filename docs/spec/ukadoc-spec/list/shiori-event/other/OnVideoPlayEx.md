@@ -1,6 +1,6 @@
 # OnVideoPlayEx
 
-- **規格**: [OnVideoPlayEx.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnVideoPlayEx/) (ukadoc-spec/list/shiori-event/other/OnVideoPlayEx.md)
+- **規格**: [OnVideoPlayEx.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnVideoPlayEx) (ukadoc-spec/list/shiori-event/other/OnVideoPlayEx.md)
 - **検索語**: OnVideoPlayEx
 - **対応状況**: ⚠️ 一部対応
 

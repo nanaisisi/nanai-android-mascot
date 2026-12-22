@@ -1,6 +1,6 @@
 # currentghost.balloon.scope(ID).count
 
-- **規格**: [currentghost.balloon.scope-ID-.count.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/currentghost.balloon.scope-ID-.count/) (ukadoc-spec/list/propertysystem/property-system/currentghost.balloon.scope-ID-.count.md)
+- **規格**: [currentghost.balloon.scope-ID-.count.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#currentghost.balloon.scope-ID-.count) (ukadoc-spec/list/propertysystem/property-system/currentghost.balloon.scope-ID-.count.md)
 - **検索語**: currentghost.balloon.scope
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # menu.sidebar.bitmap.filename
 
-- **規格**: [menu.sidebar.bitmap.filename.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-image/menu.sidebar.bitmap.filename/) (ukadoc-spec/list/shiori-resource/ownerdraw-image/menu.sidebar.bitmap.filename.md)
+- **規格**: [menu.sidebar.bitmap.filename.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#menu.sidebar.bitmap.filename) (ukadoc-spec/list/shiori-resource/ownerdraw-image/menu.sidebar.bitmap.filename.md)
 - **検索語**: menu.sidebar.bitmap.filename
 - **対応状況**: ⚠️ 一部対応
 

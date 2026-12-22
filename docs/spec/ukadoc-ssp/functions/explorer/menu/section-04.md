@@ -1,6 +1,6 @@
 # シェルの項目
 
-- **規格**: [explorer/menu.md](../../../../../../docs/ukadoc-ssp/functions/explorer/menu.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/explorer/menu/))
+- **規格**: [explorer/menu.md](../../../../../../docs/ukadoc-ssp/functions/explorer/menu.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/explorer-menu.html))
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

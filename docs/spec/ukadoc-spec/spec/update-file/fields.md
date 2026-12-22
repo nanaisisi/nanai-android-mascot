@@ -1,6 +1,6 @@
 # update-file : フィールド詳細
 
-- **規格**: [fields.md](https://ukatech.shillest.net/ukadoc-spec/spec/update-file/fields/) (ukadoc-spec/spec/update-file/fields.md)
+- **規格**: [fields.md](https://ukatech.shillest.net/ukadoc-spec/spec_update_file.html#fields) (ukadoc-spec/spec/update-file/fields.md)
 - **対応状況**: ⚠️ 一部対応
 
 ## 突合結果

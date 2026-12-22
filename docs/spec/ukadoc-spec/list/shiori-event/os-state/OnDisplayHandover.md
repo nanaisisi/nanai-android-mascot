@@ -1,6 +1,6 @@
 # OnDisplayHandover
 
-- **規格**: [OnDisplayHandover.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnDisplayHandover/) (ukadoc-spec/list/shiori-event/os-state/OnDisplayHandover.md)
+- **規格**: [OnDisplayHandover.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnDisplayHandover) (ukadoc-spec/list/shiori-event/os-state/OnDisplayHandover.md)
 - **検索語**: OnDisplayHandover
 - **対応状況**: ⚠️ 一部対応
 

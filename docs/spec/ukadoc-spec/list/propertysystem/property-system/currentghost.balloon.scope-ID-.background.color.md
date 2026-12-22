@@ -1,6 +1,6 @@
 # currentghost.balloon.scope(ID).background.color
 
-- **規格**: [currentghost.balloon.scope-ID-.background.color.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/currentghost.balloon.scope-ID-.background.color/) (ukadoc-spec/list/propertysystem/property-system/currentghost.balloon.scope-ID-.background.color.md)
+- **規格**: [currentghost.balloon.scope-ID-.background.color.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#currentghost.balloon.scope-ID-.background.color) (ukadoc-spec/list/propertysystem/property-system/currentghost.balloon.scope-ID-.background.color.md)
 - **検索語**: currentghost.balloon.scope
 - **対応状況**: ⚠️ 一部対応
 

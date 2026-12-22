@@ -30,3 +30,6 @@ serde_json = { workspace = true }
 [[bin]]
 name = "nam_engine_bin"
 path = "src/main.rs"
+
+[lints]
+workspace = true

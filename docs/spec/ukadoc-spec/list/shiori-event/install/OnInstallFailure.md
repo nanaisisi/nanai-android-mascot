@@ -1,6 +1,6 @@
 # OnInstallFailure
 
-- **規格**: [OnInstallFailure.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/install/OnInstallFailure/) (ukadoc-spec/list/shiori-event/install/OnInstallFailure.md)
+- **規格**: [OnInstallFailure.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnInstallFailure) (ukadoc-spec/list/shiori-event/install/OnInstallFailure.md)
 - **検索語**: OnInstallFailure
 - **対応状況**: ⚠️ 一部対応
 

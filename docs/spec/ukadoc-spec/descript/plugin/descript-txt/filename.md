@@ -1,6 +1,6 @@
 # filename,dll
 
-- **規格**: [filename.md](https://ukatech.shillest.net/ukadoc-spec/descript/plugin/descript-txt/) (ukadoc-spec/descript/plugin/descript-txt/filename.md)
+- **規格**: [filename.md](https://ukatech.shillest.net/ukadoc-spec/descript_plugin.html#descript-txt) (ukadoc-spec/descript/plugin/descript-txt/filename.md)
 - **検索語**: filename
 - **対応状況**: ✅ 実装済
 

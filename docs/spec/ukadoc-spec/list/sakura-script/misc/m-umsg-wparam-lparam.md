@@ -1,6 +1,6 @@
 # \m[umsg,wparam,lparam]
 
-- **規格**: [m-umsg-wparam-lparam.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/m-umsg-wparam-lparam/) (ukadoc-spec/list/sakura-script/misc/m-umsg-wparam-lparam.md)
+- **規格**: [m-umsg-wparam-lparam.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#m-umsg-wparam-lparam) (ukadoc-spec/list/sakura-script/misc/m-umsg-wparam-lparam.md)
 - **検索語**: \m
 - **対応状況**: ✅ 実装済
 

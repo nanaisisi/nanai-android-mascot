@@ -1,6 +1,6 @@
 # OnInstallRefuse
 
-- **規格**: [OnInstallRefuse.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/install/OnInstallRefuse/) (ukadoc-spec/list/shiori-event/install/OnInstallRefuse.md)
+- **規格**: [OnInstallRefuse.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnInstallRefuse) (ukadoc-spec/list/shiori-event/install/OnInstallRefuse.md)
 - **検索語**: OnInstallRefuse
 - **対応状況**: ⚠️ 一部対応
 

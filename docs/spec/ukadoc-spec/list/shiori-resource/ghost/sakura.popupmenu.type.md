@@ -1,6 +1,6 @@
 # sakura.popupmenu.type
 
-- **規格**: [sakura.popupmenu.type.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/sakura.popupmenu.type/) (ukadoc-spec/list/shiori-resource/ghost/sakura.popupmenu.type.md)
+- **規格**: [sakura.popupmenu.type.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#sakura.popupmenu.type) (ukadoc-spec/list/shiori-resource/ghost/sakura.popupmenu.type.md)
 - **検索語**: sakura.popupmenu.type
 - **対応状況**: ⚠️ 一部対応
 

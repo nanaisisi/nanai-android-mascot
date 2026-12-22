@@ -1,6 +1,6 @@
 # *.source.directory,ディレクトリ名
 
-- **規格**: [star-.source.directory.md](https://ukatech.shillest.net/ukadoc-spec/descript/install/install-txt/) (ukadoc-spec/descript/install/install-txt/star-.source.directory.md)
+- **規格**: [star-.source.directory.md](https://ukatech.shillest.net/ukadoc-spec/descript_install.html#install-txt) (ukadoc-spec/descript/install/install-txt/star-.source.directory.md)
 - **検索語**: *.source.directory
 - **対応状況**: ⚠️ 一部対応
 

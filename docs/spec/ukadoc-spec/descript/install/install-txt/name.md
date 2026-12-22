@@ -1,6 +1,6 @@
 # name,オブジェクト名
 
-- **規格**: [name.md](https://ukatech.shillest.net/ukadoc-spec/descript/install/install-txt/) (ukadoc-spec/descript/install/install-txt/name.md)
+- **規格**: [name.md](https://ukatech.shillest.net/ukadoc-spec/descript_install.html#install-txt) (ukadoc-spec/descript/install/install-txt/name.md)
 - **検索語**: name
 - **対応状況**: ✅ 対応済
 

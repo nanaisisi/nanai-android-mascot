@@ -1,6 +1,6 @@
 # switchmovetodefaultpositionbutton.caption
 
-- **規格**: [switchmovetodefaultpositionbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchmovetodefaultpositionbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchmovetodefaultpositionbutton.caption.md)
+- **規格**: [switchmovetodefaultpositionbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#switchmovetodefaultpositionbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchmovetodefaultpositionbutton.caption.md)
 - **検索語**: switchmovetodefaultpositionbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

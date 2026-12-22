@@ -28,15 +28,24 @@ class ComplianceReport:
         tot_partial = sum(st["⚠️"] for st in category_stats.values())
         tot_ng = sum(st["❌"] for st in category_stats.values())
         tot_unk = sum(st["❓"] for st in category_stats.values())
+        tot_excl = sum(st.get("➖", 0) for st in category_stats.values())
         tot_all = sum(st["合計"] for st in category_stats.values())
+        tot_applicable = max(0, tot_all - tot_excl)
+
+        al = (self.layer_summary or {}).get("assurance_levels") or {}
+        conformance_verified = al.get("L3", 0) + al.get("L4", 0)
 
         self.totals = {
             "✅": tot_ok,
             "⚠️": tot_partial,
             "❌": tot_ng,
             "❓": tot_unk,
+            "➖": tot_excl,
+            "対象合計": tot_applicable,
             "合計": tot_all,
-            "compliance_rate_percent": round((tot_ok / tot_all * 100), 2) if tot_all > 0 else 0.0
+            "compliance_rate_percent": round((tot_ok / tot_applicable * 100), 2) if tot_applicable > 0 else 0.0,
+            "conformance_verified": conformance_verified,
+            "conformance_rate_percent": round((conformance_verified / tot_applicable * 100), 2) if tot_applicable > 0 else 0.0,
         }
 
     def to_dict(self):
@@ -45,15 +54,35 @@ class ComplianceReport:
             st = self.category_stats[cat]
             total = st["合計"]
             ok = st["✅"]
-            rate = round((ok / total * 100), 2) if total > 0 else 0.0
+            excl = st.get("➖", 0)
+            applicable = max(0, total - excl)
+            rate = round((ok / applicable * 100), 2) if applicable > 0 else 0.0
             categories_dict[cat] = {
                 "implemented": ok,
                 "partial": st["⚠️"],
                 "missing": st["❌"],
                 "unverified": st["❓"],
+                "excluded": excl,
+                "applicable_total": applicable,
                 "total": total,
                 "compliance_rate_percent": rate
             }
+
+        summary_dict = {
+            "implemented": self.totals["✅"],
+            "partial": self.totals["⚠️"],
+            "missing": self.totals["❌"],
+            "unverified": self.totals["❓"],
+            "excluded": self.totals["➖"],
+            "applicable_total": self.totals["対象合計"],
+            "total": self.totals["合計"],
+            "compliance_rate_percent": self.totals["compliance_rate_percent"],
+            "conformance_verified": self.totals["conformance_verified"],
+            "conformance_rate_percent": self.totals["conformance_rate_percent"],
+        }
+        exclusion_reasons = (self.layer_summary or {}).get("exclusion_reasons")
+        if exclusion_reasons:
+            summary_dict["exclusion_reasons"] = dict(sorted(exclusion_reasons.items()))
 
         data = {
             "generated_at": self.generated_at,
@@ -61,14 +90,7 @@ class ComplianceReport:
             "updated_files_count": len(self.updated_files),
             "regressions_count": len(self.regressions),
             "regressions": self.regressions,
-            "summary": {
-                "implemented": self.totals["✅"],
-                "partial": self.totals["⚠️"],
-                "missing": self.totals["❌"],
-                "unverified": self.totals["❓"],
-                "total": self.totals["合計"],
-                "compliance_rate_percent": self.totals["compliance_rate_percent"]
-            },
+            "summary": summary_dict,
             "categories": categories_dict
         }
         if self.perf_stats:
@@ -87,8 +109,9 @@ class ComplianceReport:
             "# UKADOC 仕様適合監査レポート (Compliance Report)",
             "",
             f"- **生成日時**: {self.generated_at}",
-            f"- **監査対象総数**: {self.totals['合計']}",
-            f"- **全体適合率**: {self.totals['compliance_rate_percent']}%",
+            f"- **監査項目総数**: {self.totals['合計']}（実装対象: {self.totals['対象合計']} / 仕様対応除外: {self.totals['➖']}）",
+            f"- **実装率（対象母数基準）**: {self.totals['compliance_rate_percent']}%",
+            f"- **実装適合確認済 (L3+L4)**: {self.totals['conformance_verified']}件 ({self.totals['conformance_rate_percent']}%)",
             f"- **リグレッション検知数**: {len(self.regressions)}",
         ]
         if self.perf_stats:
@@ -104,22 +127,55 @@ class ComplianceReport:
             "",
             "## 規格別集計",
             "",
-            "| 規格 (カテゴリ) | ✅ 実装済 | ⚠️ 一部対応 | ❌ 未実装 | ❓ 未確認 | 適合率 | 合計 |",
-            "| :--- | --------: | ----------: | --------: | --------: | -----: | ---: |"
+            "| 規格 (カテゴリ) | ✅ 実装済 | ⚠️ 一部対応 | ❌ 未実装 | ❓ 未確認 | ➖ 対象外 | 対象合計 | 適合率 | 合計 |",
+            "| :--- | --------: | ----------: | --------: | --------: | --------: | -------: | -----: | ---: |"
         ])
 
         for cat in sorted(self.category_stats.keys()):
             st = self.category_stats[cat]
             ok, partial, ng, unk, total = st["✅"], st["⚠️"], st["❌"], st["❓"], st["合計"]
-            rate = round((ok / total * 100), 1) if total > 0 else 0.0
-            lines.append(f"| {cat:<36} | {ok:9d} | {partial:11d} | {ng:9d} | {unk:9d} | {rate:5.1f}% | {total:4d} |")
+            excl = st.get("➖", 0)
+            applicable = max(0, total - excl)
+            rate_str = f"{(ok / applicable * 100):5.1f}%" if applicable > 0 else "    -"
+            lines.append(
+                f"| {cat:<36} | {ok:9d} | {partial:11d} | {ng:9d} | {unk:9d} | {excl:9d} | {applicable:8d} | {rate_str} | {total:4d} |"
+            )
 
         tot = self.totals
+        tot_rate_str = f"{tot['compliance_rate_percent']:5.1f}%" if tot['対象合計'] > 0 else "    -"
         lines.append(
-            f"| **合計** | {tot['✅']:9d} | {tot['⚠️']:11d} | {tot['❌']:9d} | {tot['❓']:9d} | {tot['compliance_rate_percent']:5.1f}% | {tot['合計']:4d} |"
+            f"| **合計** | {tot['✅']:9d} | {tot['⚠️']:11d} | {tot['❌']:9d} | {tot['❓']:9d} | {tot['➖']:9d} | {tot['対象合計']:8d} | {tot_rate_str} | {tot['合計']:4d} |"
         )
 
         if self.layer_summary:
+            al = self.layer_summary.get("assurance_levels")
+            if al:
+                lines.extend([
+                    "",
+                    "## 実装適合（保証レベル）集計",
+                    "",
+                    "| 保証レベル | 区分 | 件数 |",
+                    "| :--- | :--- | ---: |",
+                    f"| `L4` | E2E・適合テスト完全検証済 | {al.get('L4', 0):d} |",
+                    f"| `L3` | 実装適合確認済（仕様1対1検証） | {al.get('L3', 0):d} |",
+                    f"| `L2` | 自動検出済（適合未検証） | {al.get('L2_unverified', 0):d} |",
+                    f"| `L1` | 一部対応・読込のみ | {al.get('L1', 0):d} |",
+                    f"| `L0` | 未実装 | {al.get('L0', 0):d} |",
+                    f"| `N/A` | 仕様対応除外（対象外） | {al.get('excluded', 0):d} |",
+                ])
+
+            excl_reasons = self.layer_summary.get("exclusion_reasons")
+            if excl_reasons:
+                lines.extend([
+                    "",
+                    "## 仕様対応除外（対象外）内訳",
+                    "",
+                    "| 除外カテゴリ | 件数 |",
+                    "| :--- | ---: |",
+                ])
+                for rcat, rcnt in sorted(excl_reasons.items(), key=lambda kv: (-kv[1], kv[0])):
+                    lines.append(f"| {rcat} | {rcnt:d} |")
+
             by_layer = self.layer_summary.get("by_layer", {})
             lines.extend([
                 "",
@@ -149,6 +205,8 @@ class ComplianceReport:
                 f"| リスト未掲載リーフ仕様数 (`unlisted_leaf_specs_count`) | {self.list_audit.get('unlisted_leaf_specs_count', 0):d} |",
                 f"| 検証済実装コードパス数 (`referenced_impl_paths_checked`) | {self.list_audit.get('referenced_impl_paths_checked', 0):d} |",
                 f"| 欠落実装コードパス数 (`missing_impl_paths_count`) | {self.list_audit.get('missing_impl_paths_count', 0):d} |",
+                f"| 検証済公式 Web リンク数 (`web_links_checked`) | {self.list_audit.get('web_links_checked', 0):d} |",
+                f"| 無効公式 Web リンク数 (`invalid_web_links_count`) | {self.list_audit.get('invalid_web_links_count', 0):d} |",
             ])
 
         if self.regressions:
@@ -165,10 +223,11 @@ class ComplianceReport:
         lines.extend([
             "",
             "## 凡例",
-            "- ✅ 実装済: コードベース内に該当キーワードまたはハンドラが実装されている項目",
+            "- ✅ 実装済: コードベース内に該当キーワードまたはハンドラが実装されている項目（`L3`/`L4` は個別適合検証済、`L2` は自動検出のみ）",
             "- ⚠️ 一部対応: 定義・読込など部分的な対応が確認されている項目",
-            "- ❌ 未実装: 実装が未検出の項目",
+            "- ❌ 未実装: 実装対象だが実装が未検出の項目",
             "- ❓ 未確認: 手動検証待ちの項目",
+            "- ➖ 対象外: 仕様対応除外（ベースウェア責務外・非実装ドキュメント・プラットフォーム制約・SSP固有方針外・廃止仕様等）。実装率の分母から除外",
             ""
         ])
         return "\n".join(lines)

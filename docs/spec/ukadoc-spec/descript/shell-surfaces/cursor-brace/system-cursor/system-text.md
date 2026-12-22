@@ -1,6 +1,6 @@
 # system:text
 
-- **規格**: [system-text.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-text/) (ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-text.md)
+- **規格**: [system-text.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#system-text) (ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-text.md)
 - **検索語**: system
 - **対応状況**: ✅ 実装済
 

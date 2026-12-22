@@ -1,6 +1,6 @@
 ﻿# version,1
 
-- **規格**: [version.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/descript-brace/version/) (ukadoc-spec/descript/shell-surfaces/descript-brace/version.md)
+- **規格**: [version.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#version) (ukadoc-spec/descript/shell-surfaces/descript-brace/version.md)
 - **検索語**: version
 - **対応状況**: ✅ 対応済 (surface-load.js)
 

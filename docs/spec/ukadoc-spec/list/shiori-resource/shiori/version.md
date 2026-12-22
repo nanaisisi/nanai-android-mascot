@@ -1,6 +1,6 @@
 # version
 
-- **規格**: [version.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/shiori/version/) (ukadoc-spec/list/shiori-resource/shiori/version.md)
+- **規格**: [version.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#version) (ukadoc-spec/list/shiori-resource/shiori/version.md)
 - **検索語**: version
 - **対応状況**: ✅ 実装済
 

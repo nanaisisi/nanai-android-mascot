@@ -1,6 +1,6 @@
 # OnHeadlinesense.OnFind
 
-- **規格**: [OnHeadlinesense.OnFind.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/headline-rss/OnHeadlinesense.OnFind/) (ukadoc-spec/list/shiori-event/headline-rss/OnHeadlinesense.OnFind.md)
+- **規格**: [OnHeadlinesense.OnFind.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnHeadlinesense.OnFind) (ukadoc-spec/list/shiori-event/headline-rss/OnHeadlinesense.OnFind.md)
 - **検索語**: OnHeadlinesense.OnFind
 - **対応状況**: ✅ 実装済
 

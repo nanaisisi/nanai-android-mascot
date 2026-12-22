@@ -10,7 +10,7 @@ import shutil
 import tempfile
 import unittest
 
-from scripts.compliance.summary import update_summary
+from scripts.compliance.summary import update_summary, update_directory_summary
 from scripts.compliance.sync_readmes import sync_category_readmes
 from scripts.compliance.audit_helpers import (
     is_spec_item_readme,
@@ -164,6 +164,43 @@ class TestVerifySpecSync(unittest.TestCase):
 
         updated_again = sync_category_readmes(docs_dir=self.docs_dir, dry_run=False)
         self.assertEqual(len(updated_again), 0)
+
+    def test_summary_and_directory_summary_with_exclusions(self):
+        summary_file = os.path.join(self.test_dir, 'SUMMARY.md')
+        dir_summary_file = os.path.join(self.test_dir, 'DIRECTORY_SUMMARY.md')
+        category_stats = {
+            "ukadoc-spec/list": {"✅": 2, "⚠️": 1, "❌": 1, "❓": 0, "➖": 6, "合計": 10},
+        }
+        directory_stats = {
+            "ukadoc-spec/list/active": {"✅": 2, "⚠️": 1, "❌": 1, "❓": 0, "➖": 0, "合計": 4},
+            "ukadoc-spec/list/excluded-only": {"✅": 0, "⚠️": 0, "❌": 0, "❓": 0, "➖": 6, "合計": 6},
+        }
+        assurance_levels = {
+            "L0": 1, "L1": 1, "L2_unverified": 1, "L3": 1, "L4": 0, "excluded": 6
+        }
+        exclusion_reasons = {"ベースウェア責務外": 6}
+
+        update_summary(
+            category_stats,
+            summary_path=summary_file,
+            assurance_levels=assurance_levels,
+            exclusion_reasons=exclusion_reasons,
+        )
+        update_directory_summary(directory_stats, summary_path=dir_summary_file)
+
+        with open(summary_file, 'r', encoding='utf-8') as f:
+            summary_text = f.read()
+        self.assertIn("➖ 対象外", summary_text)
+        self.assertIn("対象合計", summary_text)
+        self.assertIn("50.0%", summary_text)
+        self.assertIn("## 実装適合（保証レベル）サマリ", summary_text)
+        self.assertIn("## 仕様対応除外（対象外）内訳", summary_text)
+        self.assertIn("ベースウェア責務外", summary_text)
+
+        with open(dir_summary_file, 'r', encoding='utf-8') as f:
+            dir_text = f.read()
+        self.assertIn("ukadoc-spec/list/excluded-only", dir_text)
+        self.assertIn("|      - |", dir_text)
 
 
 if __name__ == '__main__':

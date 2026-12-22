@@ -1,6 +1,6 @@
 # descript.txt（Shellの）
 
-- **規格**: [introduction_descript.txt.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/introduction_descript.txt/) (ukadoc-spec/descript/shell/descript-txt/introduction_descript.txt.md)
+- **規格**: [introduction_descript.txt.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#introduction_descript.txt) (ukadoc-spec/descript/shell/descript-txt/introduction_descript.txt.md)
 - **検索語**: descript.txt
 - **対応状況**: ✅ 実装済
 

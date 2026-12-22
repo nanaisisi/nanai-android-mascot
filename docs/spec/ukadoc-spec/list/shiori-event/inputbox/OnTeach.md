@@ -1,6 +1,6 @@
 ﻿# OnTeach
 
-- **規格**: [OnTeach.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/inputbox/OnTeach/) (ukadoc-spec/list/shiori-event/inputbox/OnTeach.md)
+- **規格**: [OnTeach.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnTeach) (ukadoc-spec/list/shiori-event/inputbox/OnTeach.md)
 - **検索語**: OnTeach
 - **対応状況**: ✅ 実装済
 

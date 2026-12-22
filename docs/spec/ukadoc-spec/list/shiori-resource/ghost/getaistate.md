@@ -1,6 +1,6 @@
 # getaistate
 
-- **規格**: [getaistate.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/getaistate/) (ukadoc-spec/list/shiori-resource/ghost/getaistate.md)
+- **規格**: [getaistate.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#getaistate) (ukadoc-spec/list/shiori-resource/ghost/getaistate.md)
 - **検索語**: getaistate
 - **対応状況**: ⚠️ 一部対応
 

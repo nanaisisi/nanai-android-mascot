@@ -1,6 +1,6 @@
 # %mp
 
-- **規格**: [pct-mp.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/pct-mp/) (ukadoc-spec/list/sakura-script/environment-variable/pct-mp.md)
+- **規格**: [pct-mp.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#pct-mp) (ukadoc-spec/list/sakura-script/environment-variable/pct-mp.md)
 - **検索語**: %mp
 - **対応状況**: ⚠️ 一部対応
 

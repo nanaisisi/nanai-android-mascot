@@ -1,6 +1,6 @@
 # fmo-mutex : FMO用Mutex
 
-- **規格**: [fmo-mutex.md](https://ukatech.shillest.net/ukadoc-spec/spec/fmo-mutex/fmo-mutex/) (ukadoc-spec/spec/fmo-mutex/fmo-mutex.md)
+- **規格**: [fmo-mutex.md](https://ukatech.shillest.net/ukadoc-spec/spec_fmo_mutex.html#fmo-mutex) (ukadoc-spec/spec/fmo-mutex/fmo-mutex.md)
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

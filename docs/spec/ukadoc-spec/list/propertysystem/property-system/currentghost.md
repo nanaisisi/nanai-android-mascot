@@ -1,6 +1,6 @@
 # currentghost.汎用プロパティ名
 
-- **規格**: [currentghost.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/currentghost/) (ukadoc-spec/list/propertysystem/property-system/currentghost.md)
+- **規格**: [currentghost.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#currentghost) (ukadoc-spec/list/propertysystem/property-system/currentghost.md)
 - **検索語**: currentghost.
 - **対応状況**: ✅ 実装済
 

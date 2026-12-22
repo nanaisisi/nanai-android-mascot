@@ -1,6 +1,6 @@
 # \![sound,resume,ファイル名]
 
-- **規格**: [bang-sound-resume.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/sound/bang-sound-resume/) (ukadoc-spec/list/sakura-script/sound/bang-sound-resume.md)
+- **規格**: [bang-sound-resume.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-sound-resume) (ukadoc-spec/list/sakura-script/sound/bang-sound-resume.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

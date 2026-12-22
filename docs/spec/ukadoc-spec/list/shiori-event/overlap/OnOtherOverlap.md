@@ -1,6 +1,6 @@
 # OnOtherOverlap
 
-- **規格**: [OnOtherOverlap.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/overlap/OnOtherOverlap/) (ukadoc-spec/list/shiori-event/overlap/OnOtherOverlap.md)
+- **規格**: [OnOtherOverlap.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnOtherOverlap) (ukadoc-spec/list/shiori-event/overlap/OnOtherOverlap.md)
 - **検索語**: OnOtherOverlap
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # 補足
 
-- **規格**: [note-1.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/balloon-text/note-1/) (ukadoc-spec/list/sakura-script/balloon-text/note-1.md)
+- **規格**: [note-1.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#balloon-text-note-1) (ukadoc-spec/list/sakura-script/balloon-text/note-1.md)
 - **検索語**: 補足
 - **対応状況**: ✅ 実装済
 

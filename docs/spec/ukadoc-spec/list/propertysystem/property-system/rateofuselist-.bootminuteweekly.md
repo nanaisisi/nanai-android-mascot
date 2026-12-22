@@ -1,6 +1,6 @@
 # rateofuselist(名前).bootminuteweekly
 
-- **規格**: [rateofuselist-.bootminuteweekly.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/rateofuselist-.bootminuteweekly/) (ukadoc-spec/list/propertysystem/property-system/rateofuselist-.bootminuteweekly.md)
+- **規格**: [rateofuselist-.bootminuteweekly.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#rateofuselist-.bootminuteweekly) (ukadoc-spec/list/propertysystem/property-system/rateofuselist-.bootminuteweekly.md)
 - **検索語**: rateofuselist
 - **対応状況**: ⚠️ 一部対応
 

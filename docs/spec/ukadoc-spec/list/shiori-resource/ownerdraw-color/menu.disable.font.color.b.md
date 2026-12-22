@@ -1,6 +1,6 @@
 # menu.disable.font.color.b
 
-- **規格**: [menu.disable.font.color.b.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-color/menu.disable.font.color.b/) (ukadoc-spec/list/shiori-resource/ownerdraw-color/menu.disable.font.color.b.md)
+- **規格**: [menu.disable.font.color.b.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#menu.disable.font.color.b) (ukadoc-spec/list/shiori-resource/ownerdraw-color/menu.disable.font.color.b.md)
 - **検索語**: menu.disable.font.color.b
 - **対応状況**: ⚠️ 一部対応
 

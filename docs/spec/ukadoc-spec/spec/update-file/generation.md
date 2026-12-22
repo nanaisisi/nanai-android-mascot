@@ -1,6 +1,6 @@
 # update-file : 生成処理
 
-- **規格**: [generation.md](https://ukatech.shillest.net/ukadoc-spec/spec/update-file/generation/) (ukadoc-spec/spec/update-file/generation.md)
+- **規格**: [generation.md](https://ukatech.shillest.net/ukadoc-spec/spec_update_file.html#generation) (ukadoc-spec/spec/update-file/generation.md)
 - **対応状況**: ⚠️ 一部対応
 
 ## 突合結果

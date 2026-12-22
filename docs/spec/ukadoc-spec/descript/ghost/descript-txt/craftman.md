@@ -1,6 +1,6 @@
 # craftman,作者名
 
-- **規格**: [craftman.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/craftman.md)
+- **規格**: [craftman.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/craftman.md)
 - **検索語**: craftman
 - **対応状況**: ✅ 実装済
 

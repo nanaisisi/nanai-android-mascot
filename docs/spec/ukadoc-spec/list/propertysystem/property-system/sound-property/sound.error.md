@@ -1,6 +1,6 @@
 # error
 
-- **規格**: [sound.error.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/sound-property/sound.error/)
+- **規格**: [sound.error.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#sound.error)
 - **検索語**: error
 - **対応状況**: ❌ 未実装(誤検出)
 

@@ -1,6 +1,6 @@
 # OnExtractArchiveComplete
 
-- **規格**: [OnExtractArchiveComplete.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnExtractArchiveComplete/) (ukadoc-spec/list/shiori-event/other/OnExtractArchiveComplete.md)
+- **規格**: [OnExtractArchiveComplete.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExtractArchiveComplete) (ukadoc-spec/list/shiori-event/other/OnExtractArchiveComplete.md)
 - **検索語**: OnExtractArchiveComplete
 - **対応状況**: ⚠️ 一部対応
 

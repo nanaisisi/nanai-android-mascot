@@ -1,6 +1,6 @@
 # 同時インストール
 
-- **規格**: [introduction_install_multi.md](https://ukatech.shillest.net/ukadoc-spec/descript/install/install-txt/) (ukadoc-spec/descript/install/install-txt/introduction_install_multi.md)
+- **規格**: [introduction_install_multi.md](https://ukatech.shillest.net/ukadoc-spec/descript_install.html#install-txt) (ukadoc-spec/descript/install/install-txt/introduction_install_multi.md)
 - **検索語**: 同時インストール
 - **対応状況**: ✅ 実装済
 

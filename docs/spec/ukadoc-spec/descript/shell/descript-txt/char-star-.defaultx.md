@@ -1,6 +1,6 @@
 ﻿# char\*.defaultx,X座標
 
-- **規格**: [char-star-.defaultx.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/char-star-.defaultx/) (ukadoc-spec/descript/shell/descript-txt/char-star-.defaultx.md)
+- **規格**: [char-star-.defaultx.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#char-star-.defaultx) (ukadoc-spec/descript/shell/descript-txt/char-star-.defaultx.md)
 - **検索語**: char
 - **対応状況**: ✅ 実装済
 

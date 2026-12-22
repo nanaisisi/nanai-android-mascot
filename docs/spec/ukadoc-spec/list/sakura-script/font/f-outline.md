@@ -1,6 +1,6 @@
 # \f[outline,パラメータ]
 
-- **規格**: [f-outline.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/font/f-outline/) (ukadoc-spec/list/sakura-script/font/f-outline.md)
+- **規格**: [f-outline.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#f-outline) (ukadoc-spec/list/sakura-script/font/f-outline.md)
 - **検索語**: \f
 - **対応状況**: ✅ 実装済
 

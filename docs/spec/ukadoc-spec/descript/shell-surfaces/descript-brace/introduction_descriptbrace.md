@@ -1,6 +1,6 @@
 ﻿# descriptブレス記述例
 
-- **規格**: [introduction_descriptbrace.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/descript-brace/introduction_descriptbrace/) (ukadoc-spec/descript/shell-surfaces/descript-brace/introduction_descriptbrace.md)
+- **規格**: [introduction_descriptbrace.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#introduction_descriptbrace) (ukadoc-spec/descript/shell-surfaces/descript-brace/introduction_descriptbrace.md)
 - **検索語**: descript
 - **対応状況**: ✅ 実装済
 

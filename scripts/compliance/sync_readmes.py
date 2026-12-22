@@ -7,11 +7,18 @@ Category README synchronization logic.
 import os
 import re
 from scripts.compliance.audit_helpers import (
+    is_excluded_status,
+    is_false_positive_status,
     is_spec_audit_file,
     is_spec_item_readme,
     is_category_table_index,
 )
 from scripts.compliance.verify import has_corrupted_table_rows
+
+
+def _sanitize_table_title(title: str) -> str:
+    """Strips nested markdown links from item titles so table cell links remain valid."""
+    return re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', title).strip()
 
 
 def sync_category_readmes(docs_dir='docs/spec', dry_run=False, target_category=None):
@@ -104,20 +111,29 @@ def sync_category_readmes(docs_dir='docs/spec', dry_run=False, target_category=N
                     os.path.join(sub_path, sf) for sf in sub_entries
                     if sf.endswith('.md') and is_spec_audit_file(os.path.join(sub_path, sf))
                 ]
-                ok_c = part_c = ng_c = 0
+                ok_c = part_c = ng_c = excl_c = 0
                 for sf in sub_specs:
                     with open(sf, 'r', encoding='utf-8') as f:
                         sc = f.read()
                     st_m = re.search(r'-\s*\*\*対応状況\*\*:\s*([^\r\n]+)', sc)
                     st_val = st_m.group(1).strip() if st_m else ''
-                    if '✅' in st_val:
+                    if is_excluded_status(st_val):
+                        excl_c += 1
+                    elif is_false_positive_status(st_val):
+                        ng_c += 1
+                    elif '✅' in st_val:
                         ok_c += 1
                     elif '⚠️' in st_val:
                         part_c += 1
                     else:
                         ng_c += 1
                 total_c = len(sub_specs)
-                status_str = f'✅ {ok_c} / ⚠️ {part_c} / ❌ {ng_c}' if total_c > 0 else '✅ 対応済'
+                if total_c > 0:
+                    status_str = f'✅ {ok_c} / ⚠️ {part_c} / ❌ {ng_c}'
+                    if excl_c > 0:
+                        status_str += f' / ➖ {excl_c}'
+                else:
+                    status_str = '✅ 対応済'
                 lines.append(f'| [{sub}]({sub}/{target_doc}) | {total_c}件 | {status_str} |')
 
             for mf in md_files:
@@ -126,7 +142,7 @@ def sync_category_readmes(docs_dir='docs/spec', dry_run=False, target_category=N
                 with open(mf, 'r', encoding='utf-8') as f:
                     content = f.read()
                 title_m = re.search(r'^#\s*([^\r\n]+)', content)
-                item_title = title_m.group(1).strip() if title_m else name_no_ext
+                item_title = _sanitize_table_title(title_m.group(1)) if title_m else name_no_ext
                 kw_m = re.search(r'-\s*\*\*検索語\*\*:\s*([^\r\n]+)', content)
                 keyword = kw_m.group(1).strip() if kw_m else name_no_ext
                 st_m = re.search(r'-\s*\*\*対応状況\*\*:\s*([^\r\n]+)', content)
@@ -162,7 +178,7 @@ def sync_category_readmes(docs_dir='docs/spec', dry_run=False, target_category=N
                     content = f.read()
 
                 title_m = re.search(r'^#\s*([^\r\n]+)', content)
-                item_title = title_m.group(1).strip() if title_m else name_no_ext
+                item_title = _sanitize_table_title(title_m.group(1)) if title_m else name_no_ext
 
                 kw_m = re.search(r'-\s*\*\*検索語\*\*:\s*([^\r\n]+)', content)
                 keyword = kw_m.group(1).strip() if kw_m else name_no_ext

@@ -1,6 +1,6 @@
 # OnNarCreating
 
-- **規格**: [OnNarCreating.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/file-drop/OnNarCreating/) (ukadoc-spec/list/shiori-event/file-drop/OnNarCreating.md)
+- **規格**: [OnNarCreating.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnNarCreating) (ukadoc-spec/list/shiori-event/file-drop/OnNarCreating.md)
 - **検索語**: OnNarCreating
 - **対応状況**: ⚠️ 一部対応
 

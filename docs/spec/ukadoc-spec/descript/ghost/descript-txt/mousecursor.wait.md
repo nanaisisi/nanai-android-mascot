@@ -1,6 +1,6 @@
 # mousecursor.wait,ファイル名
 
-- **規格**: [mousecursor.wait.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/mousecursor.wait/) (ukadoc-spec/descript/ghost/descript-txt/mousecursor.wait.md)
+- **規格**: [mousecursor.wait.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/mousecursor.wait.md)
 - **検索語**: mousecursor.wait
 - **対応状況**: ⚠️ 一部対応
 

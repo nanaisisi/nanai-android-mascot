@@ -1,6 +1,6 @@
 # OnShellScaling
 
-- **規格**: [OnShellScaling.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnShellScaling/) (ukadoc-spec/list/shiori-event/other/OnShellScaling.md)
+- **規格**: [OnShellScaling.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnShellScaling) (ukadoc-spec/list/shiori-event/other/OnShellScaling.md)
 - **検索語**: OnShellScaling
 - **対応状況**: ⚠️ 一部対応
 

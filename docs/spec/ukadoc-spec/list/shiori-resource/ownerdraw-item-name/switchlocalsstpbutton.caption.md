@@ -1,6 +1,6 @@
 # switchlocalsstpbutton.caption
 
-- **規格**: [switchlocalsstpbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchlocalsstpbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchlocalsstpbutton.caption.md)
+- **規格**: [switchlocalsstpbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#switchlocalsstpbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchlocalsstpbutton.caption.md)
 - **検索語**: switchlocalsstpbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

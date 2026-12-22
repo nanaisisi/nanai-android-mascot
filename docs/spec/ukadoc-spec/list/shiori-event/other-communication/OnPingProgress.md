@@ -1,6 +1,6 @@
 # OnPingProgress
 
-- **規格**: [OnPingProgress.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnPingProgress/) (ukadoc-spec/list/shiori-event/other-communication/OnPingProgress.md)
+- **規格**: [OnPingProgress.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnPingProgress) (ukadoc-spec/list/shiori-event/other-communication/OnPingProgress.md)
 - **検索語**: OnPingProgress
 - **対応状況**: ⚠️ 一部対応
 

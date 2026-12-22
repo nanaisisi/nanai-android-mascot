@@ -1,6 +1,6 @@
 ﻿# kero.bindoption\*.group,カテゴリ名,オプション
 
-- **規格**: [kero.bindoption-star-.group.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/kero.bindoption-star-.group/) (ukadoc-spec/descript/shell/descript-txt/kero.bindoption-star-.group.md)
+- **規格**: [kero.bindoption-star-.group.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#kero.bindoption-star-.group) (ukadoc-spec/descript/shell/descript-txt/kero.bindoption-star-.group.md)
 - **検索語**: kero.bindoption
 - **対応状況**: ✅ 実装済
 

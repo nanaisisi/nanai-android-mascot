@@ -1,6 +1,6 @@
 # %ms
 
-- **規格**: [pct-ms.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/pct-ms/) (ukadoc-spec/list/sakura-script/environment-variable/pct-ms.md)
+- **規格**: [pct-ms.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#pct-ms) (ukadoc-spec/list/sakura-script/environment-variable/pct-ms.md)
 - **検索語**: %ms
 - **対応状況**: ✅ 実装済
 

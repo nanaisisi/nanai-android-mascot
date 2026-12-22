@@ -1,6 +1,6 @@
 # sstp : keep-alive
 
-- **規格**: [keepalive.md](https://ukatech.shillest.net/ukadoc-spec/spec/sstp/keepalive/) (ukadoc-spec/spec/sstp/keepalive.md)
+- **規格**: [keepalive.md](https://ukatech.shillest.net/ukadoc-spec/spec_sstp.html#keepalive) (ukadoc-spec/spec/sstp/keepalive.md)
 - **対応状況**: ⚠️ 一部対応
 
 ## 突合結果

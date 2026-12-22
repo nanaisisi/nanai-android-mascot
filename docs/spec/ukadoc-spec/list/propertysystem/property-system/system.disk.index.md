@@ -1,6 +1,6 @@
 # system.disk.index(ID).(キー)
 
-- **規格**: [system.disk.index.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.disk.index/) (ukadoc-spec/list/propertysystem/property-system/system.disk.index.md)
+- **規格**: [system.disk.index.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.disk.index) (ukadoc-spec/list/propertysystem/property-system/system.disk.index.md)
 - **検索語**: system.disk.index
 - **対応状況**: ⚠️ 一部対応
 

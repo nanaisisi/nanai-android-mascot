@@ -1,6 +1,6 @@
 # legacyinterface
 
-- **規格**: [legacyinterface.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/legacyinterface/) (ukadoc-spec/list/shiori-resource/ghost/legacyinterface.md)
+- **規格**: [legacyinterface.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#legacyinterface) (ukadoc-spec/list/shiori-resource/ghost/legacyinterface.md)
 - **検索語**: legacyinterface
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # \![call,ghost,ゴースト名(,--option=raise-event)]
 
-- **規格**: [bang-call-ghost-option-eq-raise-event.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/bang-call-ghost-option-eq-raise-event/) (ukadoc-spec/list/sakura-script/event/bang-call-ghost-option-eq-raise-event.md)
+- **規格**: [bang-call-ghost-option-eq-raise-event.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-call-ghost-option-eq-raise-event) (ukadoc-spec/list/sakura-script/event/bang-call-ghost-option-eq-raise-event.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

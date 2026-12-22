@@ -1,6 +1,6 @@
 # \![raiseplugin]および\![notifyplugin]に指定された任意名イベント
 
-- **規格**: [bang-raiseplugin-bang-notifyplugin.md](https://ukatech.shillest.net/ukadoc-spec/list/plugin-event/plugin-event/bang-raiseplugin-bang-notifyplugin/) (ukadoc-spec/list/plugin-event/plugin-event/bang-raiseplugin-bang-notifyplugin.md)
+- **規格**: [bang-raiseplugin-bang-notifyplugin.md](https://ukatech.shillest.net/ukadoc-spec/list_plugin_event.html#bang-raiseplugin-bang-notifyplugin) (ukadoc-spec/list/plugin-event/plugin-event/bang-raiseplugin-bang-notifyplugin.md)
 - **検索語**: raiseplugin
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # rateofuselist.index(順位).name
 
-- **規格**: [rateofuselist.index-.name.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/rateofuselist.index-.name/) (ukadoc-spec/list/propertysystem/property-system/rateofuselist.index-.name.md)
+- **規格**: [rateofuselist.index-.name.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#rateofuselist.index-.name) (ukadoc-spec/list/propertysystem/property-system/rateofuselist.index-.name.md)
 - **検索語**: rateofuselist.index
 - **対応状況**: ⚠️ 一部対応
 

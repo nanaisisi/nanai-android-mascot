@@ -1,6 +1,6 @@
 # OnSNTPCompareEx
 
-- **規格**: [OnSNTPCompareEx.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/sntp/OnSNTPCompareEx/) (ukadoc-spec/list/shiori-event/sntp/OnSNTPCompareEx.md)
+- **規格**: [OnSNTPCompareEx.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSNTPCompareEx) (ukadoc-spec/list/shiori-event/sntp/OnSNTPCompareEx.md)
 - **検索語**: OnSNTPCompareEx
 - **対応状況**: ✅ 実装済
 

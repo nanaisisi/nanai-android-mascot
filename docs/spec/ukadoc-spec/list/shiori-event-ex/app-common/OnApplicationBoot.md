@@ -1,6 +1,6 @@
 # OnApplicationBoot
 
-- **規格**: [OnApplicationBoot.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event-ex/app-common/OnApplicationBoot/) (ukadoc-spec/list/shiori-event-ex/app-common/OnApplicationBoot.md)
+- **規格**: [OnApplicationBoot.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event_ex.html#OnApplicationBoot) (ukadoc-spec/list/shiori-event-ex/app-common/OnApplicationBoot.md)
 - **検索語**: notifyApplicationBoot
 - **対応状況**: ⚠️ 一部対応
 

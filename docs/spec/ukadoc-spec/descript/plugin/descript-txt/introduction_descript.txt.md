@@ -1,6 +1,6 @@
 # descript.txt（Pluginの）
 
-- **規格**: [introduction_descript.txt.md](https://ukatech.shillest.net/ukadoc-spec/descript/plugin/descript-txt/) (ukadoc-spec/descript/plugin/descript-txt/introduction_descript.txt.md)
+- **規格**: [introduction_descript.txt.md](https://ukatech.shillest.net/ukadoc-spec/descript_plugin.html#descript-txt) (ukadoc-spec/descript/plugin/descript-txt/introduction_descript.txt.md)
 - **検索語**: descript.txt
 - **対応状況**: ✅ 実装済
 

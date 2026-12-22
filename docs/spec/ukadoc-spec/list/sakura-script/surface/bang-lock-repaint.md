@@ -1,6 +1,6 @@
 # \![lock,repaint]
 
-- **規格**: [bang-lock-repaint.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/bang-lock-repaint/) (ukadoc-spec/list/sakura-script/surface/bang-lock-repaint.md)
+- **規格**: [bang-lock-repaint.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-lock-repaint) (ukadoc-spec/list/sakura-script/surface/bang-lock-repaint.md)
 - **検索語**: LockBalloonRepaint
 - **対応状況**: ⚠️ 一部対応
 

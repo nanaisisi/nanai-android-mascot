@@ -1,6 +1,6 @@
 # updates.txt
 
-- **規格**: [update.md](../../../../ukadoc-spec/manual/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/update/))
+- **規格**: [update.md](../../../../ukadoc-spec/manual/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_update.html))
 - **検索語**: updates.txt, parse_update_definition
 - **対応状況**: ✅ 実装済
 

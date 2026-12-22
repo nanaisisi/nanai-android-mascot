@@ -1,6 +1,6 @@
 # 環境変数の指定方法
 
-- **規格**: [notes_environmentvariable.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/notes_environmentvariable/) (ukadoc-spec/list/sakura-script/environment-variable/notes_environmentvariable.md)
+- **規格**: [notes_environmentvariable.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#notes_environmentvariable) (ukadoc-spec/list/sakura-script/environment-variable/notes_environmentvariable.md)
 - **検索語**: notes_environmentvariable.md
 - **対応状況**: ✅ 実装済
 

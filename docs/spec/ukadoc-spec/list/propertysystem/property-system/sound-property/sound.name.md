@@ -1,6 +1,6 @@
 # name
 
-- **規格**: [sound.name.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/sound-property/sound.name/)
+- **規格**: [sound.name.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#sound.name)
 - **検索語**: name
 - **対応状況**: ❌ 未実装(誤検出)
 

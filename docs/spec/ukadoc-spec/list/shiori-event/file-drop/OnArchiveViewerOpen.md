@@ -1,6 +1,6 @@
 # OnArchiveViewerOpen
 
-- **規格**: [OnArchiveViewerOpen.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/file-drop/OnArchiveViewerOpen/) (ukadoc-spec/list/shiori-event/file-drop/OnArchiveViewerOpen.md)
+- **規格**: [OnArchiveViewerOpen.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnArchiveViewerOpen) (ukadoc-spec/list/shiori-event/file-drop/OnArchiveViewerOpen.md)
 - **検索語**: OnArchiveViewerOpen
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # \![open,communicatebox]
 
-- **規格**: [bang-open-communicatebox.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-open-communicatebox/) (ukadoc-spec/list/sakura-script/open/bang-open-communicatebox.md)
+- **規格**: [bang-open-communicatebox.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-open-communicatebox) (ukadoc-spec/list/sakura-script/open/bang-open-communicatebox.md)
 - **検索語**: OpenDialog
 - **対応状況**: ⚠️ 一部対応
 

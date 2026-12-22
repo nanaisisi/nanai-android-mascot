@@ -1,6 +1,6 @@
 # install.txt（概要）
 
-- **規格**: [introduction_install.txt.md](https://ukatech.shillest.net/ukadoc-spec/descript/install/install-txt/) (ukadoc-spec/descript/install/install-txt/introduction_install.txt.md)
+- **規格**: [introduction_install.txt.md](https://ukatech.shillest.net/ukadoc-spec/descript_install.html#install-txt) (ukadoc-spec/descript/install/install-txt/introduction_install.txt.md)
 - **検索語**: install.txt
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # 声が出ない時は
 
-- **規格**: [speech-synthesis.md](../../../../../docs/ukadoc-ssp/functions/speech-synthesis.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/speech-synthesis/))
+- **規格**: [speech-synthesis.md](../../../../../docs/ukadoc-ssp/functions/speech-synthesis.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/speech_synthesis.html))
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

@@ -1,6 +1,6 @@
 # OnApplicationClose
 
-- **規格**: [OnApplicationClose.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event-ex/app-common/OnApplicationClose/) (ukadoc-spec/list/shiori-event-ex/app-common/OnApplicationClose.md)
+- **規格**: [OnApplicationClose.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event_ex.html#OnApplicationClose) (ukadoc-spec/list/shiori-event-ex/app-common/OnApplicationClose.md)
 - **検索語**: notifyApplicationClose
 - **対応状況**: ⚠️ 一部対応
 

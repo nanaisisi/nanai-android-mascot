@@ -1,6 +1,6 @@
 ﻿# sakura.bindoption\*.group,カテゴリ名,オプション
 
-- **規格**: [sakura.bindoption-star-.group.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/sakura.bindoption-star-.group/) (ukadoc-spec/descript/shell/descript-txt/sakura.bindoption-star-.group.md)
+- **規格**: [sakura.bindoption-star-.group.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#sakura.bindoption-star-.group) (ukadoc-spec/descript/shell/descript-txt/sakura.bindoption-star-.group.md)
 - **検索語**: sakura.bindoption
 - **対応状況**: ✅ 実装済
 

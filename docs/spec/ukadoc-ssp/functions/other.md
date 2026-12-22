@@ -1,6 +1,6 @@
 # その他の機能
 
-- **規格**: [other.md](../../../../docs/ukadoc-ssp/functions/other.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/other/))
+- **規格**: [other.md](../../../../docs/ukadoc-ssp/functions/other.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/other.html))
 - **対応状況**: ✅ 実装済
 
 タスクトレイ格納（Android 常駐通知・スナップ退避）

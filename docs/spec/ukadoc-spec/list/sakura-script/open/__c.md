@@ -1,6 +1,6 @@
 # \__c
 
-- **規格**: [__c.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/__c/) (ukadoc-spec/list/sakura-script/open/__c.md)
+- **規格**: [__c.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#__c) (ukadoc-spec/list/sakura-script/open/__c.md)
 - **検索語**: \__c
 - **対応状況**: ⚠️ 一部対応
 

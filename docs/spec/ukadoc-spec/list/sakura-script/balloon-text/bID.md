@@ -1,6 +1,6 @@
 # \bID番号
 
-- **規格**: [bID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/balloon-text/bID/) (ukadoc-spec/list/sakura-script/balloon-text/bID.md)
+- **規格**: [bID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bID) (ukadoc-spec/list/sakura-script/balloon-text/bID.md)
 - **検索語**: \b
 - **対応状況**: ✅ 実装済
 

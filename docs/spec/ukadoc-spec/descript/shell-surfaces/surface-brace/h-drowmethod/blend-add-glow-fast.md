@@ -1,6 +1,6 @@
 # blend-add-glow-fast
 
-- **規格**: [blend-add-glow-fast.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-add-glow-fast/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-add-glow-fast.md)
+- **規格**: [blend-add-glow-fast.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-add-glow-fast.md)
 - **検索語**: blend-add-glow-fast
 - **対応状況**: ❌ 未実装
 

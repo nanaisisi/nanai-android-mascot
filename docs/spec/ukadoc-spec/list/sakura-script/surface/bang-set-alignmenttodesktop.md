@@ -1,6 +1,6 @@
 # \![set,alignmenttodesktop,方向]
 
-- **規格**: [bang-set-alignmenttodesktop.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/bang-set-alignmenttodesktop/) (ukadoc-spec/list/sakura-script/surface/bang-set-alignmenttodesktop.md)
+- **規格**: [bang-set-alignmenttodesktop.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-alignmenttodesktop) (ukadoc-spec/list/sakura-script/surface/bang-set-alignmenttodesktop.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

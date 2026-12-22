@@ -1,6 +1,6 @@
 # OnVanishButtonHold
 
-- **規格**: [OnVanishButtonHold.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/vanish/OnVanishButtonHold/) (ukadoc-spec/list/shiori-event/vanish/OnVanishButtonHold.md)
+- **規格**: [OnVanishButtonHold.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnVanishButtonHold) (ukadoc-spec/list/shiori-event/vanish/OnVanishButtonHold.md)
 - **検索語**: OnVanishButtonHold
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 ﻿# sakura.defaultleft,X座標
 
-- **規格**: [sakura.defaultleft.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/sakura.defaultleft/) (ukadoc-spec/descript/shell/descript-txt/sakura.defaultleft.md)
+- **規格**: [sakura.defaultleft.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#sakura.defaultleft) (ukadoc-spec/descript/shell/descript-txt/sakura.defaultleft.md)
 - **検索語**: sakura.defaultleft
 - **対応状況**: ⚠️ 一部対応
 

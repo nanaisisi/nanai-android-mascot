@@ -1,6 +1,6 @@
 # openurl,URL
 
-- **規格**: [openurl.md](https://ukatech.shillest.net/ukadoc-spec/descript/headline/descript-txt/) (ukadoc-spec/descript/headline/descript-txt/openurl.md)
+- **規格**: [openurl.md](https://ukatech.shillest.net/ukadoc-spec/descript_headline.html#descript-txt) (ukadoc-spec/descript/headline/descript-txt/openurl.md)
 - **検索語**: openurl
 - **対応状況**: ⚠️ 一部対応
 

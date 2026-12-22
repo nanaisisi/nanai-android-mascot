@@ -1,6 +1,6 @@
 # mousewheel\*,当たり判定ID,ファイル名
 
-- **規格**: [mousewheel-star.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/cursor-brace/mousewheel-star/) (ukadoc-spec/descript/shell-surfaces/cursor-brace/mousewheel-star.md)
+- **規格**: [mousewheel-star.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#mousewheel-star) (ukadoc-spec/descript/shell-surfaces/cursor-brace/mousewheel-star.md)
 - **検索語**: mousewheel
 - **対応状況**: ⚠️ 一部対応
 

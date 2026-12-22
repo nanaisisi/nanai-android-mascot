@@ -1,6 +1,6 @@
 # OnMouseDoubleClick
 
-- **規格**: [OnMouseDoubleClick.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/mouse/OnMouseDoubleClick/) (ukadoc-spec/list/shiori-event/mouse/OnMouseDoubleClick.md)
+- **規格**: [OnMouseDoubleClick.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnMouseDoubleClick) (ukadoc-spec/list/shiori-event/mouse/OnMouseDoubleClick.md)
 - **検索語**: OnMouseDoubleClick
 - **対応状況**: ✅ 実装済
 

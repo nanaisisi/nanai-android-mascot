@@ -1,6 +1,6 @@
 # OnMouseUpEx
 
-- **規格**: [OnMouseUpEx.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/mouse/OnMouseUpEx/) (ukadoc-spec/list/shiori-event/mouse/OnMouseUpEx.md)
+- **規格**: [OnMouseUpEx.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnMouseUpEx) (ukadoc-spec/list/shiori-event/mouse/OnMouseUpEx.md)
 - **検索語**: OnMouseUpEx
 - **対応状況**: ✅ 実装済
 

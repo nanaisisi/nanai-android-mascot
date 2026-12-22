@@ -1,6 +1,6 @@
 # 補足
 
-- **規格**: [note-1.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event-ex/note-1/)
+- **規格**: [note-1.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event_ex.html#note-1)
 - **検索語**: 補足
 - **対応状況**: ✅ 実装済
 

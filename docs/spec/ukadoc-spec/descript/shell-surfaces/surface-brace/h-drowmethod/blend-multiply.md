@@ -1,6 +1,6 @@
 # blend-multiply
 
-- **規格**: [blend-multiply.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-multiply/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-multiply.md)
+- **規格**: [blend-multiply.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-multiply.md)
 - **検索語**: blend-multiply
 - **対応状況**: ✅ 実装済
 

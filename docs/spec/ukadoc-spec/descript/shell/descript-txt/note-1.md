@@ -1,6 +1,6 @@
 # 補足
 
-- **規格**: [note-1.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/note-1/) (ukadoc-spec/descript/shell/descript-txt/note-1.md)
+- **規格**: [note-1.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#note-1) (ukadoc-spec/descript/shell/descript-txt/note-1.md)
 - **検索語**: 補足
 - **対応状況**: ✅ 実装済
 

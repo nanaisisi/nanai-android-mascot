@@ -1,6 +1,6 @@
 # \f[cursormethod,描画方法]
 
-- **規格**: [f-cursormethod.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice-marker/f-cursormethod/) (ukadoc-spec/list/sakura-script/choice-marker/f-cursormethod.md)
+- **規格**: [f-cursormethod.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#f-cursormethod) (ukadoc-spec/list/sakura-script/choice-marker/f-cursormethod.md)
 - **検索語**: \f
 - **対応状況**: ✅ 実装済
 

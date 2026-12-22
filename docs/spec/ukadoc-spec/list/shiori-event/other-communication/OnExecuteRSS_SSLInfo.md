@@ -1,6 +1,6 @@
 # OnExecuteRSS_SSLInfo
 
-- **規格**: [OnExecuteRSS_SSLInfo.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnExecuteRSS_SSLInfo/) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteRSS_SSLInfo.md)
+- **規格**: [OnExecuteRSS_SSLInfo.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExecuteRSS_SSLInfo) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteRSS_SSLInfo.md)
 - **検索語**: OnExecuteRSS_SSLInfo
 - **対応状況**: ⚠️ 一部対応
 

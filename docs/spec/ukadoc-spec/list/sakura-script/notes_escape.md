@@ -1,6 +1,6 @@
 # さくらスクリプトのエスケープ
 
-- **規格**: [notes_escape.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/notes_escape/)
+- **規格**: [notes_escape.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#notes_escape)
 - **検索語**: notes_escape.md
 - **対応状況**: ✅ 実装済
 

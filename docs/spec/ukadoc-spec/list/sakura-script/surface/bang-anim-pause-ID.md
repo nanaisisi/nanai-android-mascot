@@ -1,6 +1,6 @@
 # \![anim,pause,ID]
 
-- **規格**: [bang-anim-pause-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/bang-anim-pause-ID/) (ukadoc-spec/list/sakura-script/surface/bang-anim-pause-ID.md)
+- **規格**: [bang-anim-pause-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-anim-pause-ID) (ukadoc-spec/list/sakura-script/surface/bang-anim-pause-ID.md)
 - **検索語**: Animation
 - **対応状況**: ✅ 実装済
 

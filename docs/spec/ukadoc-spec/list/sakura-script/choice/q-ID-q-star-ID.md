@@ -1,6 +1,6 @@
 # \q[ID][タイトル]または\q*[ID][タイトル]
 
-- **規格**: [q-ID-q-star-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice/q-ID-q-star-ID/) (ukadoc-spec/list/sakura-script/choice/q-ID-q-star-ID.md)
+- **規格**: [q-ID-q-star-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#q-ID-q-star-ID) (ukadoc-spec/list/sakura-script/choice/q-ID-q-star-ID.md)
 - **検索語**: \q
 - **対応状況**: ✅ 実装済
 

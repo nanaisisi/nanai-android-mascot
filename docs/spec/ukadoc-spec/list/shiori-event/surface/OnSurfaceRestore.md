@@ -1,6 +1,6 @@
 # OnSurfaceRestore
 
-- **規格**: [OnSurfaceRestore.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/surface/OnSurfaceRestore/) (ukadoc-spec/list/shiori-event/surface/OnSurfaceRestore.md)
+- **規格**: [OnSurfaceRestore.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSurfaceRestore) (ukadoc-spec/list/shiori-event/surface/OnSurfaceRestore.md)
 - **検索語**: OnSurfaceRestore
 - **対応状況**: ⚠️ 一部対応
 

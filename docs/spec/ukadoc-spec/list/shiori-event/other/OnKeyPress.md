@@ -1,6 +1,6 @@
 # OnKeyPress
 
-- **規格**: [OnKeyPress.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnKeyPress/) (ukadoc-spec/list/shiori-event/other/OnKeyPress.md)
+- **規格**: [OnKeyPress.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnKeyPress) (ukadoc-spec/list/shiori-event/other/OnKeyPress.md)
 - **検索語**: OnKeyPress
 - **対応状況**: ✅ 実装済
 

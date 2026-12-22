@@ -1,6 +1,6 @@
 # history.headline.count
 
-- **規格**: [history.headline.count.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/history.headline.count/) (ukadoc-spec/list/propertysystem/property-system/history.headline.count.md)
+- **規格**: [history.headline.count.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#history.headline.count) (ukadoc-spec/list/propertysystem/property-system/history.headline.count.md)
 - **検索語**: history.headline.count
 - **対応状況**: ⚠️ 一部対応
 

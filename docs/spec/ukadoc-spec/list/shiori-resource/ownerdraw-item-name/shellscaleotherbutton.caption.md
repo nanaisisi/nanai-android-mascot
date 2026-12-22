@@ -1,6 +1,6 @@
 # shellscaleotherbutton.caption
 
-- **規格**: [shellscaleotherbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/shellscaleotherbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/shellscaleotherbutton.caption.md)
+- **規格**: [shellscaleotherbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#shellscaleotherbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/shellscaleotherbutton.caption.md)
 - **検索語**: shellscaleotherbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

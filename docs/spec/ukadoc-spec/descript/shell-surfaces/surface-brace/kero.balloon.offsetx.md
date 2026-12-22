@@ -1,6 +1,6 @@
 ﻿# kero.balloon.offsetx,座標
 
-- **規格**: [kero.balloon.offsetx.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/kero.balloon.offsetx/) (ukadoc-spec/descript/shell-surfaces/surface-brace/kero.balloon.offsetx.md)
+- **規格**: [kero.balloon.offsetx.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#kero.balloon.offsetx) (ukadoc-spec/descript/shell-surfaces/surface-brace/kero.balloon.offsetx.md)
 - **検索語**: kero.balloon.offsetx
 - **対応状況**: ✅ 実装済
 

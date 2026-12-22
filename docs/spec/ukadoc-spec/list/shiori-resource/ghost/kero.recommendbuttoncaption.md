@@ -1,6 +1,6 @@
 # kero.recommendbuttoncaption
 
-- **規格**: [kero.recommendbuttoncaption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/kero.recommendbuttoncaption/) (ukadoc-spec/list/shiori-resource/ghost/kero.recommendbuttoncaption.md)
+- **規格**: [kero.recommendbuttoncaption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#kero.recommendbuttoncaption) (ukadoc-spec/list/shiori-resource/ghost/kero.recommendbuttoncaption.md)
 - **検索語**: kero.recommendbuttoncaption
 - **対応状況**: ⚠️ 一部対応
 

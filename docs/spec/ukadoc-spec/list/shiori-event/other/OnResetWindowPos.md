@@ -1,6 +1,6 @@
 # OnResetWindowPos
 
-- **規格**: [OnResetWindowPos.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnResetWindowPos/) (ukadoc-spec/list/shiori-event/other/OnResetWindowPos.md)
+- **規格**: [OnResetWindowPos.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnResetWindowPos) (ukadoc-spec/list/shiori-event/other/OnResetWindowPos.md)
 - **検索語**: OnResetWindowPos
 - **対応状況**: ✅ 実装済
 

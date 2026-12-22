@@ -1,6 +1,6 @@
 # blend-divide-fast
 
-- **規格**: [blend-divide-fast.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-divide-fast/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-divide-fast.md)
+- **規格**: [blend-divide-fast.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-divide-fast.md)
 - **検索語**: blend-divide-fast
 - **対応状況**: ❌ 未実装
 

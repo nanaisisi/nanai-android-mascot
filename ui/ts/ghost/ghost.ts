@@ -261,7 +261,9 @@ export class GhostController {
 		if (this.ghosts.length > 0) {
 			await this.selectGhost(this.ghosts[0].name);
 		} else {
-			await this.selectGhost(AppConfig.paths.fallbackGhostName);
+			console.info(
+				"ℹ️ ゴーストが見つからないため、自動読み込みをスキップしました (.nar の導入やゴーストフォルダ設定を行ってください)",
+			);
 		}
 	}
 

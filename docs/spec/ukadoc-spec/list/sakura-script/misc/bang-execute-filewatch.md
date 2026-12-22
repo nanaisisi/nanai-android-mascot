@@ -1,6 +1,6 @@
 # \![execute,filewatch,パス,オプション...]
 
-- **規格**: [bang-execute-filewatch.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-execute-filewatch/) (ukadoc-spec/list/sakura-script/misc/bang-execute-filewatch.md)
+- **規格**: [bang-execute-filewatch.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-execute-filewatch) (ukadoc-spec/list/sakura-script/misc/bang-execute-filewatch.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

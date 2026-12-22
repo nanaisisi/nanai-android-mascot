@@ -1,6 +1,6 @@
 # history.plugin(プラグイン名/パス/ID).汎用プロパティ名
 
-- **規格**: [history.plugin-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/history.plugin-ID/) (ukadoc-spec/list/propertysystem/property-system/history.plugin-ID.md)
+- **規格**: [history.plugin-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#history.plugin-ID) (ukadoc-spec/list/propertysystem/property-system/history.plugin-ID.md)
 - **検索語**: history.plugin
 - **対応状況**: ⚠️ 一部対応
 

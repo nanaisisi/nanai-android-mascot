@@ -1,6 +1,6 @@
 ﻿# balloon.offsety,座標
 
-- **規格**: [balloon.offsety.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/balloon.offsety/) (ukadoc-spec/descript/shell-surfaces/surface-brace/balloon.offsety.md)
+- **規格**: [balloon.offsety.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#balloon.offsety) (ukadoc-spec/descript/shell-surfaces/surface-brace/balloon.offsety.md)
 - **検索語**: balloon.offsety
 - **対応状況**: ✅ 実装済
 

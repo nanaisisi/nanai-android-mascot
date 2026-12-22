@@ -1,6 +1,6 @@
 # \![create,shortcut]
 
-- **規格**: [bang-create-shortcut.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-create-shortcut/) (ukadoc-spec/list/sakura-script/misc/bang-create-shortcut.md)
+- **規格**: [bang-create-shortcut.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-create-shortcut) (ukadoc-spec/list/sakura-script/misc/bang-create-shortcut.md)
 - **検索語**: CreateShortcut
 - **対応状況**: ⚠️ 一部対応
 

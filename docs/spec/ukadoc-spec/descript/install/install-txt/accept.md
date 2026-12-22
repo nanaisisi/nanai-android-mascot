@@ -1,6 +1,6 @@
 # accept,本体側名
 
-- **規格**: [accept.md](https://ukatech.shillest.net/ukadoc-spec/descript/install/install-txt/) (ukadoc-spec/descript/install/install-txt/accept.md)
+- **規格**: [accept.md](https://ukatech.shillest.net/ukadoc-spec/descript_install.html#install-txt) (ukadoc-spec/descript/install/install-txt/accept.md)
 - **検索語**: accept
 - **対応状況**: ✅ 実装済
 

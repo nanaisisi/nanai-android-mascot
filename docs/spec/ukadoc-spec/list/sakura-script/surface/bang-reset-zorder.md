@@ -1,6 +1,6 @@
 # \![reset,zorder]
 
-- **規格**: [bang-reset-zorder.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/bang-reset-zorder/) (ukadoc-spec/list/sakura-script/surface/bang-reset-zorder.md)
+- **規格**: [bang-reset-zorder.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-reset-zorder) (ukadoc-spec/list/sakura-script/surface/bang-reset-zorder.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

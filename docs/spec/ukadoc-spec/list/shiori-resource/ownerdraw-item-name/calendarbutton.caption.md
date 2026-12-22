@@ -1,6 +1,6 @@
 # calendarbutton.caption
 
-- **規格**: [calendarbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/calendarbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/calendarbutton.caption.md)
+- **規格**: [calendarbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#calendarbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/calendarbutton.caption.md)
 - **検索語**: calendarbutton.caption
 - **対応状況**: ✅ 実装済
 

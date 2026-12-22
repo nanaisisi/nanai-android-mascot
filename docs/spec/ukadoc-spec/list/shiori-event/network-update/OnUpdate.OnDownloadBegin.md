@@ -1,6 +1,6 @@
 # OnUpdate.OnDownloadBegin
 
-- **規格**: [OnUpdate.OnDownloadBegin.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/network-update/OnUpdate.OnDownloadBegin/) (ukadoc-spec/list/shiori-event/network-update/OnUpdate.OnDownloadBegin/)
+- **規格**: [OnUpdate.OnDownloadBegin.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnUpdate.OnDownloadBegin) (ukadoc-spec/list/shiori-event/network-update/OnUpdate.OnDownloadBegin/)
 - **検索語**: OnUpdate.OnDownloadBegin
 - **対応状況**: ✅ 実装済
 

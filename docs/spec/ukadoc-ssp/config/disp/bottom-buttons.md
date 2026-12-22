@@ -1,6 +1,6 @@
 # 下部のボタン
 
-- **規格**: [disp.md](../../../../ukadoc-ssp/config/disp.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config/disp/))
+- **規格**: [disp.md](../../../../ukadoc-ssp/config/disp.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config-disp.html))
 - **検索語**: help, close
 - **対応状況**: ✅ 実装済
 

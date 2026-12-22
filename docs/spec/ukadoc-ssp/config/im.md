@@ -1,6 +1,6 @@
 # 設定：IM
 
-- **規格**: [config/im.md](https://ukatech.shillest.net/ukadoc-ssp/config/im/) (ukadoc-ssp/config/im.md)
+- **規格**: [config/im.md](https://ukatech.shillest.net/ukadoc-ssp/config-im.html) (ukadoc-ssp/config/im.md)
 - **対応状況**: ⚠️ 一部対応
 
 ## 突合結果

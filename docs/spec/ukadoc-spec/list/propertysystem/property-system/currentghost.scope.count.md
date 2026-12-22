@@ -1,6 +1,6 @@
 # currentghost.scope.count
 
-- **規格**: [currentghost.scope.count.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/currentghost.scope.count/) (ukadoc-spec/list/propertysystem/property-system/currentghost.scope.count.md)
+- **規格**: [currentghost.scope.count.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#currentghost.scope.count) (ukadoc-spec/list/propertysystem/property-system/currentghost.scope.count.md)
 - **検索語**: currentghost.scope.count
 - **対応状況**: ⚠️ 一部対応
 

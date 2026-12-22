@@ -1,6 +1,6 @@
 # アドレスを指定して登録する
 
-- **規格**: [sspim/addto.md](../../../../../../docs/ukadoc-ssp/functions/sspim/addto.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/sspim/addto/))
+- **規格**: [sspim/addto.md](../../../../../../docs/ukadoc-ssp/functions/sspim/addto.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/sspim-addto.html))
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

@@ -1,6 +1,6 @@
 ﻿# ghost/master/*.cur
 
-- **規格**: [ghost.md](../../../../ukadoc-spec/manual/ghost.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/ghost/))
+- **規格**: [ghost.md](../../../../ukadoc-spec/manual/ghost.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_ghost.html))
 - **検索語**: ghost/master/*.cur
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # 設定：配信
 
-- **規格**: [config/streamingtool.md](https://ukatech.shillest.net/ukadoc-ssp/config/streamingtool/) (ukadoc-ssp/config/streamingtool.md)
+- **規格**: [config/streamingtool.md](https://ukatech.shillest.net/ukadoc-ssp/config-streamingtool.html) (ukadoc-ssp/config/streamingtool.md)
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

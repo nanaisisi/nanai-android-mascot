@@ -13,6 +13,7 @@
 | Cargo ワークスペース | [Cargo.toml](../../../../Cargo.toml)                     | Rust クレート群のワークスペース定義・共通依存                      |
 | Tauri Rust クレート  | [src-tauri/Cargo.toml](../../../../src-tauri/Cargo.toml) | アプリ本体クレート設定・Cargo features (`cacheless-menu` 等)       |
 | Tauri アプリ設定     | [tauri.conf.json](../../../../src-tauri/tauri.conf.json) | `beforeDevCommand` / `beforeBuildCommand` / バンドルリソース定義   |
+| Tauri 最小配布設定   | [tauri.minimal.conf.json](../../../../src-tauri/tauri.minimal.conf.json) | ninix スタイル最小配布版向けの `--config` オーバーレイ定義         |
 
 ---
 
@@ -85,7 +86,12 @@
 - `build.devUrl`: `http://localhost:1420`
 - `build.frontendDist`: `../dist`
 - `app.withGlobalTauri`: `true`
-- `bundle.resources`: `assets/ghost/mock_nanai`、`assets/balloon/nam`、`assets/balloon/nam_vertical` を同梱。
+- `bundle.resources`: `assets/ghost/mock_nanai`、`assets/balloon/nam`、`assets/balloon/nam_vertical`、`assets/calendar/skin/default` およびライセンス文書を同梱。
+- 最小配布版（ninix スタイル）をビルドする場合は `--config src-tauri/tauri.minimal.conf.json` を指定する（既定ゴースト・バルーンのみ除外し、フロントエンド組み込みの標準メニュー画像 `ui/assets/menu_*.svg`・カレンダースキン・ライセンス文書は保持）。
+
+```bash
+cargo tauri build --config src-tauri/tauri.minimal.conf.json
+```
 
 ### Cargo Features (`src-tauri/Cargo.toml`)
 

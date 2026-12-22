@@ -1,6 +1,6 @@
 # \![updatebymyself(,オプション,オプション...)]
 
-- **規格**: [bang-updatebymyself.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/bang-updatebymyself/) (ukadoc-spec/list/sakura-script/event/bang-updatebymyself.md)
+- **規格**: [bang-updatebymyself.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-updatebymyself) (ukadoc-spec/list/sakura-script/event/bang-updatebymyself.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

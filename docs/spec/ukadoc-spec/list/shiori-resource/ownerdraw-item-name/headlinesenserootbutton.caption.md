@@ -1,6 +1,6 @@
 # headlinesenserootbutton.caption
 
-- **規格**: [headlinesenserootbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/headlinesenserootbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/headlinesenserootbutton.caption.md)
+- **規格**: [headlinesenserootbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#headlinesenserootbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/headlinesenserootbutton.caption.md)
 - **検索語**: headlinesenserootbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

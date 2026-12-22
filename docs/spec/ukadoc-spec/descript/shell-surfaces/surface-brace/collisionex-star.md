@@ -1,6 +1,6 @@
 ﻿# collisionex\*,ID,タイプ,座標1,座標2...
 
-- **規格**: [collisionex-star.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/collisionex-star/) (ukadoc-spec/descript/shell-surfaces/surface-brace/collisionex-star.md)
+- **規格**: [collisionex-star.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#collisionex-star) (ukadoc-spec/descript/shell-surfaces/surface-brace/collisionex-star.md)
 - **検索語**: collisionex
 - **対応状況**: ⚠️ 一部対応
 

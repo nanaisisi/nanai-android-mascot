@@ -1,6 +1,6 @@
 # pluginlist.index(ID).汎用プロパティ名
 
-- **規格**: [pluginlist.index-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/pluginlist.index-ID/) (ukadoc-spec/list/propertysystem/property-system/pluginlist.index-ID.md)
+- **規格**: [pluginlist.index-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#pluginlist.index-ID) (ukadoc-spec/list/propertysystem/property-system/pluginlist.index-ID.md)
 - **検索語**: pluginlist.index
 - **対応状況**: ⚠️ 一部対応
 

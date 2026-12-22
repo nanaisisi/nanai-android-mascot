@@ -1,6 +1,6 @@
 # hwnd
 
-- **規格**: [hwnd.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/hwnd/) (ukadoc-spec/list/shiori-event/notify/hwnd.md)
+- **規格**: [hwnd.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#hwnd) (ukadoc-spec/list/shiori-event/notify/hwnd.md)
 - **検索語**: hwnd
 - **対応状況**: ✅ 実装済
 

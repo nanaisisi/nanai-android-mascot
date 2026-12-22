@@ -1,6 +1,6 @@
 # sakura.defaultx
 
-- **規格**: [sakura.defaultx.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/sakura.defaultx/) (ukadoc-spec/list/shiori-resource/ghost/sakura.defaultx.md)
+- **規格**: [sakura.defaultx.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#sakura.defaultx) (ukadoc-spec/list/shiori-resource/ghost/sakura.defaultx.md)
 - **検索語**: sakura.defaultx
 - **対応状況**: ⚠️ 一部対応
 

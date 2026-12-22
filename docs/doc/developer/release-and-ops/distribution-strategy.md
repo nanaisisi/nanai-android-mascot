@@ -44,6 +44,7 @@
 | Windows       | NSIS インストーラー (`*-setup.exe`)              | 生成中 (`bundle.targets: "all"`) | GitHub Releases 直接配布 / `tauri-plugin-updater` 自動更新 /（将来: `winget`, Microsoft Store Win32） |
 | Windows       | WiX MSI インストーラー (`*.msi`)                 | 生成中 (`bundle.targets: "all"`) | GitHub Releases 直接配布 / 企業・一括展開 /（将来: `winget`, Microsoft Store Win32）                  |
 | Windows       | ポータブル ZIP (`*-windows-x86_64-portable.zip`) | 生成中 (`release.yml`)           | GitHub Releases 直接配布 / Scoop 独自バケット / `install.ps1`                                         |
+| Windows       | 最小ポータブル ZIP (`*-windows-x86_64-minimal-portable.zip`) | 生成中 (`release.yml`) | GitHub Releases 直接配布（ninix スタイル：既定ゴースト・バルーン除外、UI 組み込みメニュー画像同梱） |
 | Windows       | Scoop マニフェスト (`*.json`)                    | 対応（独自バケットのみ）         | `nanai-android-mascot-scoop-bucket` 経由でポータブル ZIP 展開・`bin` エイリアス・`persist` 構成       |
 | Windows       | PowerShell スクリプト (`install.ps1`)            | 未導入（検討中）                 | GitHub Releases 上からポータブル ZIP 取得・ハッシュ検証・`-InstallDir` 指定展開                       |
 | Windows       | MSIX パッケージ (`.msix`)                        | 未導入（将来検討）               | （将来: Microsoft Store 提出用、`windows.fullTrustProcess` 宣言構成）                                 |
@@ -135,6 +136,7 @@
 - **同梱ゴーストへの書き込み分離**: `resource_dir` 側の初期アセットへ直接 SHIORI セーブデータ（`yaya_variable.cfg` 等）を書き込む構成は、本体アップデート時の差し替えや権限制約と競合するリスクがあるため、初期リソース（読み取り専用）と書き込み先（`app_data_dir` 等）を分離する前提とする。
 - **単一フォルダ構成への移行時**: 将来的に [windows-install-and-data-directory-study.md](../../proposals/studies/windows-install-and-data-directory-study.md) で検討している `%LOCALAPPDATA%\Programs\NAM` 等の SSP 型単一フォルダ構成へ移行する場合は、インストーラー／アップデーター側で `ghost/`・`balloon/`・`plugin/`・`config/` を削除・上書きしない保護境界を明示する必要がある。
 - **ストア審査・ライセンス・サイズ管理**: 本体には最小限の自作既定アセットとライセンス文書のみを同梱し、追加ゴースト・バルーンは `.nar` やネットワーク更新でユーザー側が導入する方針を維持する（各ストアの権利・サイズ審査との衝突を防ぐため）。
+- **最小配布版（ninix スタイル）**: 既定ゴースト（`ghost/mock_nanai`）および既定バルーン（`balloon/nam`, `balloon/nam_vertical`）を除外し、ユーザーが独自に導入したゴースト・バルーンで運用する配布バリエーションを提供する。フロントエンド標準のメニュー画像（`ui/assets/menu_background*.svg`, `menu_foreground*.svg`, `menu_sidebar.svg` 等）は `dist/` に組み込み済みのため、最小配布版でもメニュー表示は維持される。カレンダースキン（`calendar/skin/default`）およびライセンス文書（`LICENSE-MIT`, `LICENSE-APACHE`, `THIRD-PARTY-NOTICES.md`）は引き続き同梱する。
 
 ---
 

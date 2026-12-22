@@ -1,6 +1,6 @@
 # installedballoonname
 
-- **規格**: [installedballoonname.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/installedballoonname/) (ukadoc-spec/list/shiori-event/notify/installedballoonname.md)
+- **規格**: [installedballoonname.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#installedballoonname) (ukadoc-spec/list/shiori-event/notify/installedballoonname.md)
 - **検索語**: installedballoonname
 - **対応状況**: ✅ 実装済
 

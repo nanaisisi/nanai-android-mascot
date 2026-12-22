@@ -1,6 +1,6 @@
 # blend-difference-fast
 
-- **規格**: [blend-difference-fast.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-difference-fast/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-difference-fast.md)
+- **規格**: [blend-difference-fast.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-difference-fast.md)
 - **検索語**: blend-difference-fast
 - **対応状況**: ✅ 実装済
 

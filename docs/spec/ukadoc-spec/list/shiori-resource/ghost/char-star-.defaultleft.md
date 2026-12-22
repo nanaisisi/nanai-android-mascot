@@ -1,6 +1,6 @@
 # char\*.defaultleft
 
-- **規格**: [char-star-.defaultleft.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/char-star-.defaultleft/) (ukadoc-spec/list/shiori-resource/ghost/char-star-.defaultleft.md)
+- **規格**: [char-star-.defaultleft.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#char-star-.defaultleft) (ukadoc-spec/list/shiori-resource/ghost/char-star-.defaultleft.md)
 - **検索語**: char.defaultleft
 - **対応状況**: ⚠️ 一部対応
 

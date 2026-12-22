@@ -1,6 +1,6 @@
 # switchduivisiblebutton.caption
 
-- **規格**: [switchduivisiblebutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchduivisiblebutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchduivisiblebutton.caption.md)
+- **規格**: [switchduivisiblebutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#switchduivisiblebutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchduivisiblebutton.caption.md)
 - **検索語**: switchduivisiblebutton.caption
 - **対応状況**: ⚠️ 一部対応
 

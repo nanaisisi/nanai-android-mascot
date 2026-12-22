@@ -1,6 +1,6 @@
 # currentghost.seriko.surfacelist.all
 
-- **規格**: [currentghost.seriko.surfacelist.all.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/currentghost.seriko.surfacelist.all/) (ukadoc-spec/list/propertysystem/property-system/currentghost.seriko.surfacelist.all.md)
+- **規格**: [currentghost.seriko.surfacelist.all.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#currentghost.seriko.surfacelist.all) (ukadoc-spec/list/propertysystem/property-system/currentghost.seriko.surfacelist.all.md)
 - **検索語**: currentghost.seriko.surfacelist.all
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # \__t
 
-- **規格**: [__t.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/__t/) (ukadoc-spec/list/sakura-script/open/__t.md)
+- **規格**: [__t.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#__t) (ukadoc-spec/list/sakura-script/open/__t.md)
 - **検索語**: \__t
 - **対応状況**: ⚠️ 一部対応
 

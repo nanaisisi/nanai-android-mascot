@@ -1,6 +1,6 @@
 # OnCommunicate
 
-- **規格**: [OnCommunicate.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/inputbox/OnCommunicate/) (ukadoc-spec/list/shiori-event/inputbox/OnCommunicate.md)
+- **規格**: [OnCommunicate.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnCommunicate) (ukadoc-spec/list/shiori-event/inputbox/OnCommunicate.md)
 - **検索語**: OnCommunicate
 - **対応状況**: ✅ 実装済
 

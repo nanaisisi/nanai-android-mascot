@@ -1,6 +1,6 @@
 # switchreloadtempghostbutton.caption
 
-- **規格**: [switchreloadtempghostbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchreloadtempghostbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchreloadtempghostbutton.caption.md)
+- **規格**: [switchreloadtempghostbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#switchreloadtempghostbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchreloadtempghostbutton.caption.md)
 - **検索語**: switchreloadtempghostbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

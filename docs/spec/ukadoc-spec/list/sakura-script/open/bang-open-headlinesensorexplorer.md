@@ -1,6 +1,6 @@
 # \![open,headlinesensorexplorer]
 
-- **規格**: [bang-open-headlinesensorexplorer.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-open-headlinesensorexplorer/) (ukadoc-spec/list/sakura-script/open/bang-open-headlinesensorexplorer.md)
+- **規格**: [bang-open-headlinesensorexplorer.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-open-headlinesensorexplorer) (ukadoc-spec/list/sakura-script/open/bang-open-headlinesensorexplorer.md)
 - **検索語**: OpenDialog
 - **対応状況**: ⚠️ 一部対応
 

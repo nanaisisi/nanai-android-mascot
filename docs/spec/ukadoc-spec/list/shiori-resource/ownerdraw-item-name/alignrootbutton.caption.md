@@ -1,6 +1,6 @@
 # alignrootbutton.caption
 
-- **規格**: [alignrootbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/alignrootbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/alignrootbutton.caption.md)
+- **規格**: [alignrootbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#alignrootbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/alignrootbutton.caption.md)
 - **検索語**: alignrootbutton.caption
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # \z
 
-- **規格**: [z.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice/z/) (ukadoc-spec/list/sakura-script/choice/z.md)
+- **規格**: [z.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#z) (ukadoc-spec/list/sakura-script/choice/z.md)
 - **検索語**: \z
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # \![anim,offset,ID,x座標,y座標]
 
-- **規格**: [bang-anim-offset-ID-x-y.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/bang-anim-offset-ID-x-y/) (ukadoc-spec/list/sakura-script/surface/bang-anim-offset-ID-x-y.md)
+- **規格**: [bang-anim-offset-ID-x-y.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-anim-offset-ID-x-y) (ukadoc-spec/list/sakura-script/surface/bang-anim-offset-ID-x-y.md)
 - **検索語**: Animation
 - **対応状況**: ✅ 実装済
 

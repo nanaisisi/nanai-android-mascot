@@ -1,6 +1,6 @@
 # alias.txt
 
-- **規格**: [caption_aliastxt.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-alias-brace/caption_aliastxt/) (ukadoc-spec/descript/shell-surfaces/surface-alias-brace/caption_aliastxt.md)
+- **規格**: [caption_aliastxt.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#caption_aliastxt) (ukadoc-spec/descript/shell-surfaces/surface-alias-brace/caption_aliastxt.md)
 - **検索語**: alias.txt
 - **対応状況**: ⚠️ 一部対応
 

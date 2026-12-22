@@ -1,6 +1,6 @@
 # SSPメッセンジャ
 
-- **規格**: [functions/sspim/index.md](https://ukatech.shillest.net/ukadoc-ssp/functions/sspim/index/) (ukadoc-ssp/functions/sspim/index.md)
+- **規格**: [functions/sspim/index.md](https://ukatech.shillest.net/ukadoc-ssp/sspim.html) (ukadoc-ssp/functions/sspim/index.md)
 - **対応状況**: ✅ 対応済
 
 ## 突合結果

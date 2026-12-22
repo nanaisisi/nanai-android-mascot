@@ -1,6 +1,6 @@
 # SSPのみの機能
 
-- **規格**: [memo.md](../../../../ukadoc-spec/memo/memo.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/memo/memo/))
+- **規格**: [memo.md](../../../../ukadoc-spec/memo/memo.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/memo.html))
 - **検索語**: SSP
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # 下部のボタン
 
-- **規格**: [i18n.md](../../../../ukadoc-ssp/config/i18n.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config/i18n/))
+- **規格**: [i18n.md](../../../../ukadoc-ssp/config/i18n.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config-i18n.html))
 - **検索語**: help, close
 - **対応状況**: ✅ 実装済
 

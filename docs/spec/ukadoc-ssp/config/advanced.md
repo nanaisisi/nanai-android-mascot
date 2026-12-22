@@ -1,6 +1,6 @@
 # 設定：詳細設定
 
-- **規格**: [config/advanced.md](https://ukatech.shillest.net/ukadoc-ssp/config/advanced/) (ukadoc-ssp/config/advanced.md)
+- **規格**: [config/advanced.md](https://ukatech.shillest.net/ukadoc-ssp/config-advanced.html) (ukadoc-ssp/config/advanced.md)
 - **対応状況**: ✅ 実装済
 
 ## 突合結果

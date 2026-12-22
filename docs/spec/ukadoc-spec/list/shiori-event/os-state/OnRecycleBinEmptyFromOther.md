@@ -1,6 +1,6 @@
 # OnRecycleBinEmptyFromOther
 
-- **規格**: [OnRecycleBinEmptyFromOther.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnRecycleBinEmptyFromOther/) (ukadoc-spec/list/shiori-event/os-state/OnRecycleBinEmptyFromOther.md)
+- **規格**: [OnRecycleBinEmptyFromOther.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnRecycleBinEmptyFromOther) (ukadoc-spec/list/shiori-event/os-state/OnRecycleBinEmptyFromOther.md)
 - **検索語**: OnRecycleBinEmptyFromOther
 - **対応状況**: ⚠️ 一部対応
 

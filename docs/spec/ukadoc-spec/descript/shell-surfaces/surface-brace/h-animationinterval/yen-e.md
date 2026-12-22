@@ -1,6 +1,6 @@
 # yen-e
 
-- **規格**: [yen-e.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/yen-e/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/yen-e.md)
+- **規格**: [yen-e.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#yen-e) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/yen-e.md)
 - **検索語**: yen-e
 - **対応状況**: ❌ 未実装
 

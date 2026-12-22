@@ -1,6 +1,6 @@
 # \![set,position,x,y,スコープID]
 
-- **規格**: [bang-set-position-x-y-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/bang-set-position-x-y-ID/) (ukadoc-spec/list/sakura-script/surface/bang-set-position-x-y-ID.md)
+- **規格**: [bang-set-position-x-y-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-position-x-y-ID) (ukadoc-spec/list/sakura-script/surface/bang-set-position-x-y-ID.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

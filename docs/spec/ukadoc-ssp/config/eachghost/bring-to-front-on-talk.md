@@ -1,6 +1,6 @@
 # 喋る時に手前に出て来る
 
-- **規格**: [eachghost.md](../../../../ukadoc-ssp/config/eachghost.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config/eachghost/))
+- **規格**: [eachghost.md](../../../../ukadoc-ssp/config/eachghost.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config-eachghost.html))
 - **検索語**: eachghost, activate
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # ListModulesCompat
 
-- **規格**: [internal_system.ListModulesCompat.md](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/internal_system/internal_system.ListModulesCompat/) (ukadoc-spec/spec/saori-ex/internal_system/internal_system.ListModulesCompat.md)
+- **規格**: [internal_system.ListModulesCompat.md](https://ukatech.shillest.net/ukadoc-spec/spec_saori_ex.html#internal_system.ListModulesCompat) (ukadoc-spec/spec/saori-ex/internal_system/internal_system.ListModulesCompat.md)
 - **検索語**: ListModulesCompat
 - **対応状況**: ❌ 未実装
 

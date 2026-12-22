@@ -1,6 +1,6 @@
 # `nar / zip / lzh / cab / exe` アーカイブ形式
 
-- **規格**: [install.md](../../../../ukadoc-spec/manual/install.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/install/))
+- **規格**: [install.md](../../../../ukadoc-spec/manual/install.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_install.html))
 - **検索語**: install_ghost_archive, unlha32
 - **対応状況**: ⚠️ 一部対応
 

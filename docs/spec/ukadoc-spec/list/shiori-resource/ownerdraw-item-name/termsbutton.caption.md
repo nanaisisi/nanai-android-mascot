@@ -1,6 +1,6 @@
 # termsbutton.caption
 
-- **規格**: [termsbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/termsbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/termsbutton.caption.md)
+- **規格**: [termsbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#termsbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/termsbutton.caption.md)
 - **検索語**: termsbutton.caption
 - **対応状況**: ✅ 実装済
 

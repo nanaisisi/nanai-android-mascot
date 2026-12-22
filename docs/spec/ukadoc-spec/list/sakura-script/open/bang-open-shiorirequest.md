@@ -1,6 +1,6 @@
 # \![open,shiorirequest]
 
-- **規格**: [bang-open-shiorirequest.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-open-shiorirequest/) (ukadoc-spec/list/sakura-script/open/bang-open-shiorirequest.md)
+- **規格**: [bang-open-shiorirequest.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-open-shiorirequest) (ukadoc-spec/list/sakura-script/open/bang-open-shiorirequest.md)
 - **検索語**: OpenDialog
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # \f[cursornotselectstyle,形状]
 
-- **規格**: [f-cursornotselectstyle.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice-marker/f-cursornotselectstyle/) (ukadoc-spec/list/sakura-script/choice-marker/f-cursornotselectstyle.md)
+- **規格**: [f-cursornotselectstyle.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#f-cursornotselectstyle) (ukadoc-spec/list/sakura-script/choice-marker/f-cursornotselectstyle.md)
 - **検索語**: \f
 - **対応状況**: ✅ 実装済
 

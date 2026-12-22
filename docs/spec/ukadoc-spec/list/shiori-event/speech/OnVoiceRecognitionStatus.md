@@ -1,6 +1,6 @@
 # OnVoiceRecognitionStatus
 
-- **規格**: [OnVoiceRecognitionStatus.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/speech/OnVoiceRecognitionStatus/) (ukadoc-spec/list/shiori-event/speech/OnVoiceRecognitionStatus.md)
+- **規格**: [OnVoiceRecognitionStatus.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnVoiceRecognitionStatus) (ukadoc-spec/list/shiori-event/speech/OnVoiceRecognitionStatus.md)
 - **検索語**: OnVoiceRecognitionStatus
 - **対応状況**: ⚠️ 一部対応
 

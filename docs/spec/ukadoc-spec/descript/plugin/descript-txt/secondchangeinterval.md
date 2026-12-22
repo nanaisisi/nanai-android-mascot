@@ -1,6 +1,6 @@
 # secondchangeinterval,秒数
 
-- **規格**: [secondchangeinterval.md](https://ukatech.shillest.net/ukadoc-spec/descript/plugin/descript-txt/) (ukadoc-spec/descript/plugin/descript-txt/secondchangeinterval.md)
+- **規格**: [secondchangeinterval.md](https://ukatech.shillest.net/ukadoc-spec/descript_plugin.html#descript-txt) (ukadoc-spec/descript/plugin/descript-txt/secondchangeinterval.md)
 - **検索語**: secondchangeinterval
 - **対応状況**: ⚠️ 一部対応
 

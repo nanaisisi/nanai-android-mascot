@@ -1,6 +1,6 @@
 # base
 
-- **規格**: [base.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/base/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/base.md)
+- **規格**: [base.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/base.md)
 - **検索語**: base
 - **対応状況**: ✅ 実装済
 

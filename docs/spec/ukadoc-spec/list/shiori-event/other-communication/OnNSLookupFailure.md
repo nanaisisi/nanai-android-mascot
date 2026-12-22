@@ -1,6 +1,6 @@
 # OnNSLookupFailure
 
-- **規格**: [OnNSLookupFailure.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnNSLookupFailure/) (ukadoc-spec/list/shiori-event/other-communication/OnNSLookupFailure.md)
+- **規格**: [OnNSLookupFailure.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnNSLookupFailure) (ukadoc-spec/list/shiori-event/other-communication/OnNSLookupFailure.md)
 - **検索語**: OnNSLookupFailure
 - **対応状況**: ⚠️ 一部対応
 

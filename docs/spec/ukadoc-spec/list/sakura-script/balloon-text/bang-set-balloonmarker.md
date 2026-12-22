@@ -1,6 +1,6 @@
 # \![set,balloonmarker,マーカー表示文字列]
 
-- **規格**: [bang-set-balloonmarker.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/balloon-text/bang-set-balloonmarker/) (ukadoc-spec/list/sakura-script/balloon-text/bang-set-balloonmarker.md)
+- **規格**: [bang-set-balloonmarker.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-balloonmarker) (ukadoc-spec/list/sakura-script/balloon-text/bang-set-balloonmarker.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

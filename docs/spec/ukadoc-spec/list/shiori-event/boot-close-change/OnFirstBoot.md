@@ -1,6 +1,6 @@
 # OnFirstBoot
 
-- **規格**: [OnFirstBoot.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/boot-close-change/OnFirstBoot/) (ukadoc-spec/list/shiori-event/boot-close-change/OnFirstBoot.md)
+- **規格**: [OnFirstBoot.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnFirstBoot) (ukadoc-spec/list/shiori-event/boot-close-change/OnFirstBoot.md)
 - **検索語**: OnFirstBoot
 - **対応状況**: ⚠️ 一部対応
 

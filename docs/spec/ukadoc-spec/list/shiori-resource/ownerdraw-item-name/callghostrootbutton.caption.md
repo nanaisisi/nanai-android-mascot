@@ -1,6 +1,6 @@
 # callghostrootbutton.caption
 
-- **規格**: [callghostrootbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/callghostrootbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/callghostrootbutton.caption.md)
+- **規格**: [callghostrootbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#callghostrootbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/callghostrootbutton.caption.md)
 - **検索語**: callghostrootbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # random,数値
 
-- **規格**: [random.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/random/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/random.md)
+- **規格**: [random.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#random) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/random.md)
 - **検索語**: random
 - **対応状況**: ✅ 実装済
 

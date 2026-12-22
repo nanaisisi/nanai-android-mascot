@@ -1,6 +1,6 @@
 # \a
 
-- **規格**: [a.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/a/) (ukadoc-spec/list/sakura-script/event/a.md)
+- **規格**: [a.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#a) (ukadoc-spec/list/sakura-script/event/a.md)
 - **検索語**: AudioWait
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # \![execute,http-post-URL]
 
-- **規格**: [bang-execute-http-post-URL.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-execute-http-post-URL/) (ukadoc-spec/list/sakura-script/misc/bang-execute-http-post-URL.md)
+- **規格**: [bang-execute-http-post-URL.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-execute-http-post-URL) (ukadoc-spec/list/sakura-script/misc/bang-execute-http-post-URL.md)
 - **検索語**: UploadExec
 - **対応状況**: ⚠️ 一部対応
 

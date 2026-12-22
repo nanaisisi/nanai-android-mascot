@@ -1,6 +1,6 @@
 # OnSchedule5MinutesToGo
 
-- **規格**: [OnSchedule5MinutesToGo.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/calendar/OnSchedule5MinutesToGo/) (ukadoc-spec/list/shiori-event/calendar/OnSchedule5MinutesToGo.md)
+- **規格**: [OnSchedule5MinutesToGo.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSchedule5MinutesToGo) (ukadoc-spec/list/shiori-event/calendar/OnSchedule5MinutesToGo.md)
 - **検索語**: OnSchedule5MinutesToGo
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # \![set,scaling,横倍率,縦倍率]
 
-- **規格**: [bang-set-scaling-2.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/bang-set-scaling-2/) (ukadoc-spec/list/sakura-script/surface/bang-set-scaling-2.md)
+- **規格**: [bang-set-scaling-2.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-scaling-2) (ukadoc-spec/list/sakura-script/surface/bang-set-scaling-2.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

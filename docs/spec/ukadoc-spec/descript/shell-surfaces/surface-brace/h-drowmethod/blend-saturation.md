@@ -1,6 +1,6 @@
 # blend-saturation
 
-- **規格**: [blend-saturation.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-saturation/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-saturation.md)
+- **規格**: [blend-saturation.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-saturation.md)
 - **検索語**: blend-saturation
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # \![move]、\![moveasync]について
 
-- **規格**: [notes_move.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/notes_move/) (ukadoc-spec/list/sakura-script/surface/notes_move.md)
+- **規格**: [notes_move.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#surface) (ukadoc-spec/list/sakura-script/surface/notes_move.md)
 - **検索語**: notes_move.md
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # system.theme.app.mode
 
-- **規格**: [system.theme.app.mode.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.theme.app.mode/) (ukadoc-spec/list/propertysystem/property-system/system.theme.app.mode.md)
+- **規格**: [system.theme.app.mode.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.theme.app.mode) (ukadoc-spec/list/propertysystem/property-system/system.theme.app.mode.md)
 - **検索語**: system.theme.app.mode
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # animation\*.interval,インターバル
 
-- **規格**: [animation-star-.interval.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/animation-star-.interval/) (ukadoc-spec/descript/shell-surfaces/surface-brace/animation-star-.interval.md)
+- **規格**: [animation-star-.interval.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#animation-star-.interval) (ukadoc-spec/descript/shell-surfaces/surface-brace/animation-star-.interval.md)
 - **検索語**: animation
 - **対応状況**: ✅ 実装済
 

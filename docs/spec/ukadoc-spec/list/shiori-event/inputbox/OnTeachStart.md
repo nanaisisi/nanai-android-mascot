@@ -1,6 +1,6 @@
 ﻿# OnTeachStart
 
-- **規格**: [OnTeachStart.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/inputbox/OnTeachStart/) (ukadoc-spec/list/shiori-event/inputbox/OnTeachStart.md)
+- **規格**: [OnTeachStart.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnTeachStart) (ukadoc-spec/list/shiori-event/inputbox/OnTeachStart.md)
 - **検索語**: OnTeachStart
 - **対応状況**: ✅ 実装済
 

@@ -8,7 +8,7 @@ Android およびクロスプラットフォーム向け伺か（UKAGAKA）互�
 - **対応状況**: ✅ 実装済
 - **関連ソースコード**: `ShioriDynamicEngine` (src-tauri/src/shiori/dynamic)
 - **関連ドキュメント**:
-  - [UKADOC: SHIORI/3.0 規格](https://ukatech.shillest.net/ukadoc-spec/spec/shiori3/)
+  - [UKADOC: SHIORI/3.0 規格](https://ukatech.shillest.net/ukadoc-spec/spec_shiori3.html)
 
 > **AI 関与について**: このドキュメントは GitHub Copilot / LLM エージェントの支援により作成・整理されました。
 

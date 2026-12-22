@@ -11,3 +11,6 @@ categories = ["filesystem", "encoding"]
 [dependencies]
 encoding_rs = { workspace = true }
 entype = { workspace = true }
+
+[lints]
+workspace = true

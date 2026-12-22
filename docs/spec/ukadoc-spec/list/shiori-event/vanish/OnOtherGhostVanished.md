@@ -1,6 +1,6 @@
 # OnOtherGhostVanished
 
-- **規格**: [OnOtherGhostVanished.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/vanish/OnOtherGhostVanished/) (ukadoc-spec/list/shiori-event/vanish/OnOtherGhostVanished.md)
+- **規格**: [OnOtherGhostVanished.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnOtherGhostVanished) (ukadoc-spec/list/shiori-event/vanish/OnOtherGhostVanished.md)
 - **検索語**: OnOtherGhostVanished
 - **対応状況**: ⚠️ 一部対応
 

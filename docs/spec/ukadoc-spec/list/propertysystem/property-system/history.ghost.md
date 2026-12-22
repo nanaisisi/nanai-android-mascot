@@ -1,6 +1,6 @@
 # history.ghost(ゴースト名/パス).汎用プロパティ名
 
-- **規格**: [history.ghost.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/history.ghost/) (ukadoc-spec/list/propertysystem/property-system/history.ghost.md)
+- **規格**: [history.ghost.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#history.ghost) (ukadoc-spec/list/propertysystem/property-system/history.ghost.md)
 - **検索語**: history.ghost
 - **対応状況**: ⚠️ 一部対応
 

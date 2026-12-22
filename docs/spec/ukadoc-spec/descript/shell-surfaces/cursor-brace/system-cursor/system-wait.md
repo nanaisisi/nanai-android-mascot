@@ -1,6 +1,6 @@
 # system:wait
 
-- **規格**: [system-wait.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-wait/) (ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-wait.md)
+- **規格**: [system-wait.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#system-wait) (ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-wait.md)
 - **検索語**: system
 - **対応状況**: ✅ 実装済
 

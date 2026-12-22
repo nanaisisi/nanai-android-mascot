@@ -1,6 +1,6 @@
 # OnExecuteHTTPComplete
 
-- **規格**: [OnExecuteHTTPComplete.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnExecuteHTTPComplete/) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteHTTPComplete.md)
+- **規格**: [OnExecuteHTTPComplete.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExecuteHTTPComplete) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteHTTPComplete.md)
 - **検索語**: OnExecuteHTTPComplete
 - **対応状況**: ✅ 実装済
 

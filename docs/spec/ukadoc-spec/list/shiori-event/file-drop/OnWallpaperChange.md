@@ -1,6 +1,6 @@
 # OnWallpaperChange
 
-- **規格**: [OnWallpaperChange.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/file-drop/OnWallpaperChange/) (ukadoc-spec/list/shiori-event/file-drop/OnWallpaperChange.md)
+- **規格**: [OnWallpaperChange.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnWallpaperChange) (ukadoc-spec/list/shiori-event/file-drop/OnWallpaperChange.md)
 - **検索語**: OnWallpaperChange
 - **対応状況**: ⚠️ 一部対応
 

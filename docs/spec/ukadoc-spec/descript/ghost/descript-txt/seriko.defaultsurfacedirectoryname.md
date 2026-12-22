@@ -1,6 +1,6 @@
 # seriko.defaultsurfacedirectoryname,ディレクトリ名
 
-- **規格**: [seriko.defaultsurfacedirectoryname.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/seriko.defaultsurfacedirectoryname.md)
+- **規格**: [seriko.defaultsurfacedirectoryname.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/seriko.defaultsurfacedirectoryname.md)
 - **検索語**: seriko.defaultsurfacedirectoryname
 - **対応状況**: ⚠️ 一部対応
 

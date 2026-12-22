@@ -1,6 +1,6 @@
 # kero.popupmenu.visible
 
-- **規格**: [kero.popupmenu.visible.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/kero.popupmenu.visible/) (ukadoc-spec/list/shiori-resource/ghost/kero.popupmenu.visible.md)
+- **規格**: [kero.popupmenu.visible.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#kero.popupmenu.visible) (ukadoc-spec/list/shiori-resource/ghost/kero.popupmenu.visible.md)
 - **検索語**: kero.popupmenu.visible
 - **対応状況**: ⚠️ 一部対応
 

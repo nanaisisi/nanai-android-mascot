@@ -1,6 +1,6 @@
 # ネットワーク更新対象の種別
 
-- **規格**: [caption_updatetype.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/network-update/caption_updatetype/) (ukadoc-spec/list/shiori-event/network-update/caption_updatetype/)
+- **規格**: [caption_updatetype.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#caption_updatetype) (ukadoc-spec/list/shiori-event/network-update/caption_updatetype/)
 - **検索語**: ネットワーク更新対象の種別
 - **対応状況**: ❌ 未実装
 

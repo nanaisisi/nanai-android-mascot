@@ -1,6 +1,6 @@
 # switchtalkghostbutton.caption
 
-- **規格**: [switchtalkghostbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchtalkghostbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchtalkghostbutton.caption.md)
+- **規格**: [switchtalkghostbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#switchtalkghostbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchtalkghostbutton.caption.md)
 - **検索語**: switchtalkghostbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

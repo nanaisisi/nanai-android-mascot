@@ -1,6 +1,6 @@
 # char\*.bind.menu
 
-- **規格**: [char-star-.bind.menu.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/general-property/char-star-.bind.menu/)
+- **規格**: [char-star-.bind.menu.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#char-star-.bind.menu)
 - **検索語**: char
 - **対応状況**: ✅ 実装済
 

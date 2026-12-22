@@ -1,6 +1,6 @@
 # SAORI/1.0の概要
 
-- **規格**: [saori.md](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/saori/)
+- **規格**: [saori.md](https://ukatech.shillest.net/ukadoc-spec/spec_saori_ex.html#saori)
 - **検索語**: SAORI
 - **対応状況**: ✅ 実装済
 

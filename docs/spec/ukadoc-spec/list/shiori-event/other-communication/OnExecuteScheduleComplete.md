@@ -1,6 +1,6 @@
 # OnExecuteScheduleComplete
 
-- **規格**: [OnExecuteScheduleComplete.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnExecuteScheduleComplete/) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteScheduleComplete.md)
+- **規格**: [OnExecuteScheduleComplete.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExecuteScheduleComplete) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteScheduleComplete.md)
 - **検索語**: OnExecuteScheduleComplete
 - **対応状況**: ⚠️ 一部対応
 

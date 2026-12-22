@@ -1,6 +1,6 @@
 # kero.defaultx,X座標
 
-- **規格**: [kero.defaultx.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/kero.defaultx.md)
+- **規格**: [kero.defaultx.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/kero.defaultx.md)
 - **検索語**: kero.defaultx
 - **対応状況**: ⚠️ 一部対応
 

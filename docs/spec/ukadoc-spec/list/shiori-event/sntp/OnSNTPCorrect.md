@@ -1,6 +1,6 @@
 # OnSNTPCorrect
 
-- **規格**: [OnSNTPCorrect.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/sntp/OnSNTPCorrect/) (ukadoc-spec/list/shiori-event/sntp/OnSNTPCorrect.md)
+- **規格**: [OnSNTPCorrect.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSNTPCorrect) (ukadoc-spec/list/shiori-event/sntp/OnSNTPCorrect.md)
 - **検索語**: OnSNTPCorrect
 - **対応状況**: ✅ 実装済
 

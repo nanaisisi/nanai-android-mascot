@@ -1,6 +1,6 @@
 # OnChoiceTimeout
 
-- **規格**: [OnChoiceTimeout.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/choice/OnChoiceTimeout/) (ukadoc-spec/list/shiori-event/choice/OnChoiceTimeout.md)
+- **規格**: [OnChoiceTimeout.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnChoiceTimeout) (ukadoc-spec/list/shiori-event/choice/OnChoiceTimeout.md)
 - **検索語**: OnChoiceTimeout
 - **対応状況**: ✅ 実装済
 

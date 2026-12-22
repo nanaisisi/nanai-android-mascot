@@ -1,6 +1,6 @@
 # sakura.defaultleft
 
-- **規格**: [sakura.defaultleft.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/sakura.defaultleft/) (ukadoc-spec/list/shiori-resource/ghost/sakura.defaultleft.md)
+- **規格**: [sakura.defaultleft.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#sakura.defaultleft) (ukadoc-spec/list/shiori-resource/ghost/sakura.defaultleft.md)
 - **検索語**: sakura.defaultleft
 - **対応状況**: ⚠️ 一部対応
 

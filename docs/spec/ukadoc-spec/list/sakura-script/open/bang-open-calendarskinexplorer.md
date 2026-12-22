@@ -1,6 +1,6 @@
 # \![open,calendarskinexplorer]
 
-- **規格**: [bang-open-calendarskinexplorer.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-open-calendarskinexplorer/) (ukadoc-spec/list/sakura-script/open/bang-open-calendarskinexplorer.md)
+- **規格**: [bang-open-calendarskinexplorer.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-open-calendarskinexplorer) (ukadoc-spec/list/sakura-script/open/bang-open-calendarskinexplorer.md)
 - **検索語**: OpenDialog
 - **対応状況**: ⚠️ 一部対応
 

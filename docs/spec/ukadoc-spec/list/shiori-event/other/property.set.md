@@ -1,6 +1,6 @@
 # property.set
 
-- **規格**: [property.set.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/property.set/) (ukadoc-spec/list/shiori-event/other/property.set.md)
+- **規格**: [property.set.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#property.set) (ukadoc-spec/list/shiori-event/other/property.set.md)
 - **検索語**: property.set
 - **対応状況**: ⚠️ 一部対応
 

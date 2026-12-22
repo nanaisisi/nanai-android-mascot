@@ -1,6 +1,6 @@
 # \![reload,shiori]
 
-- **規格**: [bang-reload-shiori.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-reload-shiori/) (ukadoc-spec/list/sakura-script/misc/bang-reload-shiori.md)
+- **規格**: [bang-reload-shiori.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-reload-shiori) (ukadoc-spec/list/sakura-script/misc/bang-reload-shiori.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

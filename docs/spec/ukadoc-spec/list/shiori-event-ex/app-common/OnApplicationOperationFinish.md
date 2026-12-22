@@ -1,6 +1,6 @@
 # OnApplicationOperationFinish
 
-- **規格**: [OnApplicationOperationFinish.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event-ex/app-common/OnApplicationOperationFinish/) (ukadoc-spec/list/shiori-event-ex/app-common/OnApplicationOperationFinish.md)
+- **規格**: [OnApplicationOperationFinish.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event_ex.html#OnApplicationOperationFinish) (ukadoc-spec/list/shiori-event-ex/app-common/OnApplicationOperationFinish.md)
 - **検索語**: notifyApplicationOperationFinish
 - **対応状況**: ⚠️ 一部対応
 

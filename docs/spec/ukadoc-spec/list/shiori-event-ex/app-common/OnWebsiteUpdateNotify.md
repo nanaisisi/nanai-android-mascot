@@ -1,6 +1,6 @@
 # OnWebsiteUpdateNotify
 
-- **規格**: [OnWebsiteUpdateNotify.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event-ex/app-common/OnWebsiteUpdateNotify/) (ukadoc-spec/list/shiori-event-ex/app-common/OnWebsiteUpdateNotify.md)
+- **規格**: [OnWebsiteUpdateNotify.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event_ex.html#OnWebsiteUpdateNotify) (ukadoc-spec/list/shiori-event-ex/app-common/OnWebsiteUpdateNotify.md)
 - **検索語**: notifyWebsiteUpdate
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # currentghost.seriko.tooltip.scope(ID).textlist(当たり判定名).text
 
-- **規格**: [currentghost.seriko.tooltip.scope-ID-.textlist-.text.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/currentghost.seriko.tooltip.scope-ID-.textlist-.text/) (ukadoc-spec/list/propertysystem/property-system/currentghost.seriko.tooltip.scope-ID-.textlist-.text.md)
+- **規格**: [currentghost.seriko.tooltip.scope-ID-.textlist-.text.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#currentghost.seriko.tooltip.scope-ID-.textlist-.text) (ukadoc-spec/list/propertysystem/property-system/currentghost.seriko.tooltip.scope-ID-.textlist-.text.md)
 - **検索語**: currentghost.seriko.tooltip.scope
 - **対応状況**: ⚠️ 一部対応
 

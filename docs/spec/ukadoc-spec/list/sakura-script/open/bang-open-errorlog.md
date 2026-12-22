@@ -1,6 +1,6 @@
 # \![open,errorlog]
 
-- **規格**: [bang-open-errorlog.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-open-errorlog/) (ukadoc-spec/list/sakura-script/open/bang-open-errorlog.md)
+- **規格**: [bang-open-errorlog.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-open-errorlog) (ukadoc-spec/list/sakura-script/open/bang-open-errorlog.md)
 - **検索語**: OpenDialog
 - **対応状況**: ⚠️ 一部対応
 

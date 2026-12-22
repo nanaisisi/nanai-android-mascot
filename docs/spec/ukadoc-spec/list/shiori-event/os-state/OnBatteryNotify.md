@@ -1,6 +1,6 @@
 # OnBatteryNotify
 
-- **規格**: [OnBatteryNotify.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnBatteryNotify/) (ukadoc-spec/list/shiori-event/os-state/OnBatteryNotify.md)
+- **規格**: [OnBatteryNotify.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnBatteryNotify) (ukadoc-spec/list/shiori-event/os-state/OnBatteryNotify.md)
 - **検索語**: OnBatteryNotify
 - **対応状況**: ⚠️ 一部対応
 

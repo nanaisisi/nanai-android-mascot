@@ -1,6 +1,6 @@
 # property.get
 
-- **規格**: [property.get.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/property.get/) (ukadoc-spec/list/shiori-event/other/property.get.md)
+- **規格**: [property.get.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#property.get) (ukadoc-spec/list/shiori-event/other/property.get.md)
 - **検索語**: property.get
 - **対応状況**: ✅ 実装済
 

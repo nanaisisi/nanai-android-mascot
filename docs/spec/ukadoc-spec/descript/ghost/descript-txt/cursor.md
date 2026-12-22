@@ -1,6 +1,6 @@
 # cursor,ファイル名 / mousecursor,ファイル名
 
-- **規格**: [cursor.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/cursor/) (ukadoc-spec/descript/ghost/descript-txt/cursor.md)
+- **規格**: [cursor.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/cursor.md)
 - **検索語**: cursor, mousecursor
 - **対応状況**: ✅ 実装済
 

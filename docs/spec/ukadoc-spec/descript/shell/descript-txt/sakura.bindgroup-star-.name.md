@@ -1,6 +1,6 @@
 ﻿# sakura.bindgroup\*.name,カテゴリ名,パーツ名,サムネイル名
 
-- **規格**: [sakura.bindgroup-star-.name.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/sakura.bindgroup-star-.name/) (ukadoc-spec/descript/shell/descript-txt/sakura.bindgroup-star-.name.md)
+- **規格**: [sakura.bindgroup-star-.name.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#sakura.bindgroup-star-.name) (ukadoc-spec/descript/shell/descript-txt/sakura.bindgroup-star-.name.md)
 - **検索語**: sakura.bindgroup
 - **対応状況**: ⚠️ 一部対応
 

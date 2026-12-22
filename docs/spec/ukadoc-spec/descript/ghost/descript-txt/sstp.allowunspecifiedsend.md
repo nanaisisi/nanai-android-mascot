@@ -1,6 +1,6 @@
 # sstp.allowunspecifiedsend,数値
 
-- **規格**: [sstp.allowunspecifiedsend.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/sstp.allowunspecifiedsend.md)
+- **規格**: [sstp.allowunspecifiedsend.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/sstp.allowunspecifiedsend.md)
 - **検索語**: sstp.allowunspecifiedsend
 - **対応状況**: ⚠️ 一部対応
 

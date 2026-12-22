@@ -1,6 +1,6 @@
 # currentghost.scope(ID).seriko.defaultsurface
 
-- **規格**: [currentghost.scope-ID-.seriko.defaultsurface.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/currentghost.scope-ID-.seriko.defaultsurface/) (ukadoc-spec/list/propertysystem/property-system/currentghost.scope-ID-.seriko.defaultsurface.md)
+- **規格**: [currentghost.scope-ID-.seriko.defaultsurface.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#currentghost.scope-ID-.seriko.defaultsurface) (ukadoc-spec/list/propertysystem/property-system/currentghost.scope-ID-.seriko.defaultsurface.md)
 - **検索語**: currentghost.scope
 - **対応状況**: ⚠️ 一部対応
 

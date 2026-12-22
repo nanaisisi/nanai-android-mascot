@@ -1,6 +1,6 @@
 # sstpmessage.y,座標
 
-- **規格**: [sstpmessage.y.md](https://ukatech.shillest.net/ukadoc-spec/descript/balloon/) (ukadoc-spec/descript/balloon/descript-txt/sstpmessage.y.md)
+- **規格**: [sstpmessage.y.md](https://ukatech.shillest.net/ukadoc-spec/descript_balloon.html#sstpmessage.y) (ukadoc-spec/descript/balloon/descript-txt/sstpmessage.y.md)
 - **検索語**: sstpmessage.y
 - **対応状況**: ✅ 実装済
 

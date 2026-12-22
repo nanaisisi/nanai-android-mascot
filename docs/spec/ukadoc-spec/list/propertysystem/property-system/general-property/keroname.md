@@ -1,6 +1,6 @@
 # keroname
 
-- **規格**: [keroname.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/general-property/keroname/)
+- **規格**: [keroname.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#keroname)
 - **検索語**: keroname
 - **対応状況**: ✅ 実装済
 

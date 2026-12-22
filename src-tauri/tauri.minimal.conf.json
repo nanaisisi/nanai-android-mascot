@@ -1,0 +1,9 @@
+{
+	"bundle": {
+		"resources": {
+			"../assets/ghost/mock_nanai": null,
+			"../assets/balloon/nam": null,
+			"../assets/balloon/nam_vertical": null
+		}
+	}
+}

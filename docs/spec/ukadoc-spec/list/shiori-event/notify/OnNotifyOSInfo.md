@@ -1,6 +1,6 @@
 # OnNotifyOSInfo
 
-- **規格**: [OnNotifyOSInfo.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/OnNotifyOSInfo/) (ukadoc-spec/list/shiori-event/notify/OnNotifyOSInfo.md)
+- **規格**: [OnNotifyOSInfo.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnNotifyOSInfo) (ukadoc-spec/list/shiori-event/notify/OnNotifyOSInfo.md)
 - **検索語**: OnNotifyOSInfo
 - **対応状況**: ✅ 実装済
 

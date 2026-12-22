@@ -1,6 +1,6 @@
 # \![execute,ical-post-URL]
 
-- **規格**: [bang-execute-ical-post-URL.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-execute-ical-post-URL/) (ukadoc-spec/list/sakura-script/misc/bang-execute-ical-post-URL.md)
+- **規格**: [bang-execute-ical-post-URL.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-execute-ical-post-URL) (ukadoc-spec/list/sakura-script/misc/bang-execute-ical-post-URL.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

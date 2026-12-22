@@ -1,6 +1,6 @@
 # \![sound,stop,ファイル名]
 
-- **規格**: [bang-sound-stop.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/sound/bang-sound-stop/) (ukadoc-spec/list/sakura-script/sound/bang-sound-stop.md)
+- **規格**: [bang-sound-stop.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-sound-stop) (ukadoc-spec/list/sakura-script/sound/bang-sound-stop.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

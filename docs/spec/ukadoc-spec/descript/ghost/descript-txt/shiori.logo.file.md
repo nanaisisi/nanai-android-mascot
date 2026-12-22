@@ -1,6 +1,6 @@
 # shiori.logo.file,ファイル名
 
-- **規格**: [shiori.logo.file.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/shiori.logo.file.md)
+- **規格**: [shiori.logo.file.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/shiori.logo.file.md)
 - **検索語**: shiori.logo.file
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # 補足
 
-- **規格**: [note-1.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/note-1/) (ukadoc-spec/list/propertysystem/property-system/note-1.md)
+- **規格**: [note-1.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#note-1) (ukadoc-spec/list/propertysystem/property-system/note-1.md)
 - **検索語**: 補足
 - **対応状況**: ✅ 実装済
 

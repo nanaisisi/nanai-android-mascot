@@ -1,6 +1,6 @@
 # regionenabledbutton.caption
 
-- **規格**: [regionenabledbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/regionenabledbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/regionenabledbutton.caption.md)
+- **規格**: [regionenabledbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#regionenabledbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/regionenabledbutton.caption.md)
 - **検索語**: regionenabledbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # delete.txt
 
-- **規格**: [introduction_delete.txt.md](https://ukatech.shillest.net/ukadoc-spec/descript/install/delete.txt/introduction_delete.txt/) (ukadoc-spec/descript/install/delete.txt/introduction_delete.txt.md)
+- **規格**: [introduction_delete.txt.md](https://ukatech.shillest.net/ukadoc-spec/descript_install.html#introduction_delete.txt) (ukadoc-spec/descript/install/delete.txt/introduction_delete.txt.md)
 - **検索語**: delete.txt
 - **対応状況**: ⚠️ 一部対応
 

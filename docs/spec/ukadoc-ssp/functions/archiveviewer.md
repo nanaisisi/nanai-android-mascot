@@ -1,6 +1,6 @@
 # アーカイブビューワ
 
-- **規格**: [archiveviewer.md](../../../../docs/ukadoc-ssp/functions/archiveviewer.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/archiveviewer/))
+- **規格**: [archiveviewer.md](../../../../docs/ukadoc-ssp/functions/archiveviewer.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/archiveviewer.html))
 - **対応状況**: ⚠️ 一部対応
 
 VFS 内部ファイル（nar/zip）のプレビューツール（計画中）

@@ -1,6 +1,6 @@
 # \![move]
 
-- **規格**: [bang-move.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/bang-move/) (ukadoc-spec/list/sakura-script/surface/bang-move.md)
+- **規格**: [bang-move.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-move) (ukadoc-spec/list/sakura-script/surface/bang-move.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

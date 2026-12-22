@@ -1,6 +1,6 @@
 # `ok_down.png / ok_up.png`
 
-- **規格**: [balloon.md](../../../../ukadoc-spec/manual/balloon.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/balloon/))
+- **規格**: [balloon.md](../../../../ukadoc-spec/manual/balloon.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_balloon.html))
 - **検索語**: ok_down.png, ok_up.png
 - **対応状況**: ✅ 対応済み
 

@@ -1,6 +1,6 @@
 # \![reloadsurface]
 
-- **規格**: [bang-reloadsurface.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-reloadsurface/) (ukadoc-spec/list/sakura-script/misc/bang-reloadsurface.md)
+- **規格**: [bang-reloadsurface.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-reloadsurface) (ukadoc-spec/list/sakura-script/misc/bang-reloadsurface.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

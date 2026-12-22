@@ -1,6 +1,6 @@
 # delete.txt / delete1.txt
 
-- **規格**: [update.md](../../../../ukadoc-spec/manual/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/update/))
+- **規格**: [update.md](../../../../ukadoc-spec/manual/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_update.html))
 - **検索語**: delete.txt, parse_delete_txt, process_delete_txt
 - **対応状況**: ✅ 実装済
 

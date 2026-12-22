@@ -1,6 +1,6 @@
 # configuredbiffname
 
-- **規格**: [configuredbiffname.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/configuredbiffname/) (ukadoc-spec/list/shiori-event/notify/configuredbiffname.md)
+- **規格**: [configuredbiffname.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#configuredbiffname) (ukadoc-spec/list/shiori-event/notify/configuredbiffname.md)
 - **検索語**: configuredbiffname
 - **対応状況**: ⚠️ 一部対応
 

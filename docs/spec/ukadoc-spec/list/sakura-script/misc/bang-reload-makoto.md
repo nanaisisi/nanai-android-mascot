@@ -1,6 +1,6 @@
 # \![reload,makoto]
 
-- **規格**: [bang-reload-makoto.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-reload-makoto/) (ukadoc-spec/list/sakura-script/misc/bang-reload-makoto.md)
+- **規格**: [bang-reload-makoto.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-reload-makoto) (ukadoc-spec/list/sakura-script/misc/bang-reload-makoto.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

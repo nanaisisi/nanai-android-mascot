@@ -1,6 +1,6 @@
 # readmebutton.caption
 
-- **規格**: [readmebutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/readmebutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/readmebutton.caption.md)
+- **規格**: [readmebutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#readmebutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/readmebutton.caption.md)
 - **検索語**: readmebutton.caption
 - **対応状況**: ⚠️ 一部対応
 

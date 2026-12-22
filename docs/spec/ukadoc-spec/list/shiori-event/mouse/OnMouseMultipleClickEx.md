@@ -1,6 +1,6 @@
 # OnMouseMultipleClickEx
 
-- **規格**: [OnMouseMultipleClickEx.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/mouse/OnMouseMultipleClickEx/) (ukadoc-spec/list/shiori-event/mouse/OnMouseMultipleClickEx.md)
+- **規格**: [OnMouseMultipleClickEx.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnMouseMultipleClickEx) (ukadoc-spec/list/shiori-event/mouse/OnMouseMultipleClickEx.md)
 - **検索語**: OnMouseMultipleClickEx
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # 送信側の手順
 
-- **規格**: [sender.md](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/sender/)
+- **規格**: [sender.md](https://ukatech.shillest.net/ukadoc-spec/spec_saori_ex.html#sender)
 - **検索語**: 送信側の手順
 - **対応状況**: ❌ 未実装
 

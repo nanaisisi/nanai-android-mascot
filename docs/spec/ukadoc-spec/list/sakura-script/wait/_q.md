@@ -1,6 +1,6 @@
 # \_q
 
-- **規格**: [_q.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/wait/_q/) (ukadoc-spec/list/sakura-script/wait/_q.md)
+- **規格**: [_q.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#_q) (ukadoc-spec/list/sakura-script/wait/_q.md)
 - **検索語**: Quick
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # menu.background.alignment,位置
 
-- **規格**: [menu.background.alignment.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/menu.background.alignment/) (ukadoc-spec/descript/shell/descript-txt/menu.background.alignment.md)
+- **規格**: [menu.background.alignment.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#menu.background.alignment) (ukadoc-spec/descript/shell/descript-txt/menu.background.alignment.md)
 - **検索語**: menu.background.alignment
 - **対応状況**: ⚠️ 一部対応
 

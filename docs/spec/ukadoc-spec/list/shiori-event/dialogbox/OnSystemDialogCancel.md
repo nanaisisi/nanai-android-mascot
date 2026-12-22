@@ -1,6 +1,6 @@
 # OnSystemDialogCancel
 
-- **規格**: [OnSystemDialogCancel.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/dialogbox/OnSystemDialogCancel/) (ukadoc-spec/list/shiori-event/dialogbox/OnSystemDialogCancel.md)
+- **規格**: [OnSystemDialogCancel.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSystemDialogCancel) (ukadoc-spec/list/shiori-event/dialogbox/OnSystemDialogCancel.md)
 - **検索語**: OnSystemDialogCancel
 - **対応状況**: ✅ 実装済
 

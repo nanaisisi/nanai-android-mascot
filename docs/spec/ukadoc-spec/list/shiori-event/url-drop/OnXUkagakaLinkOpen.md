@@ -1,6 +1,6 @@
 # OnXUkagakaLinkOpen
 
-- **規格**: [OnXUkagakaLinkOpen.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/url-drop/OnXUkagakaLinkOpen/) (ukadoc-spec/list/shiori-event/url-drop/OnXUkagakaLinkOpen.md)
+- **規格**: [OnXUkagakaLinkOpen.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnXUkagakaLinkOpen) (ukadoc-spec/list/shiori-event/url-drop/OnXUkagakaLinkOpen.md)
 - **検索語**: OnXUkagakaLinkOpen
 - **対応状況**: ⚠️ 一部対応
 

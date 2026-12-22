@@ -1,6 +1,6 @@
 # system.year
 
-- **規格**: [system.year.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.year/) (ukadoc-spec/list/propertysystem/property-system/system.year.md)
+- **規格**: [system.year.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.year) (ukadoc-spec/list/propertysystem/property-system/system.year.md)
 - **検索語**: system.year
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 ﻿# point.kinoko.centery,座標
 
-- **規格**: [point.kinoko.centery.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/point.kinoko.centery/) (ukadoc-spec/descript/shell-surfaces/surface-brace/point.kinoko.centery.md)
+- **規格**: [point.kinoko.centery.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#point.kinoko.centery) (ukadoc-spec/descript/shell-surfaces/surface-brace/point.kinoko.centery.md)
 - **検索語**: point.kinoko.centery
 - **対応状況**: ❌ 未実装
 

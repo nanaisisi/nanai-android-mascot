@@ -1,6 +1,6 @@
 # rateofuselist(名前).percent
 
-- **規格**: [rateofuselist-.percent.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/rateofuselist-.percent/) (ukadoc-spec/list/propertysystem/property-system/rateofuselist-.percent.md)
+- **規格**: [rateofuselist-.percent.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#rateofuselist-.percent) (ukadoc-spec/list/propertysystem/property-system/rateofuselist-.percent.md)
 - **検索語**: rateofuselist
 - **対応状況**: ⚠️ 一部対応
 

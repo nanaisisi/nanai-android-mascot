@@ -1,6 +1,6 @@
 # 更新用URLを設定する
 
-- **規格**: [update.md](../../../../ukadoc-spec/dev/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev/update/))
+- **規格**: [update.md](../../../../ukadoc-spec/dev/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev_update.html))
 - **検索語**: homeurl
 - **対応状況**: ⚠️ 一部対応
 

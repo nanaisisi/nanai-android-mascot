@@ -1,6 +1,6 @@
 # OnRecycleBinStatusUpdate
 
-- **規格**: [OnRecycleBinStatusUpdate.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnRecycleBinStatusUpdate/) (ukadoc-spec/list/shiori-event/os-state/OnRecycleBinStatusUpdate.md)
+- **規格**: [OnRecycleBinStatusUpdate.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnRecycleBinStatusUpdate) (ukadoc-spec/list/shiori-event/os-state/OnRecycleBinStatusUpdate.md)
 - **検索語**: OnRecycleBinStatusUpdate
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # icon,ファイル名
 
-- **規格**: [icon.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/icon.md)
+- **規格**: [icon.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/icon.md)
 - **検索語**: icon
 - **対応状況**: ✅ 実装済
 

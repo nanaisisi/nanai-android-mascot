@@ -1,6 +1,6 @@
 ﻿# kero.defaultleft,X座標
 
-- **規格**: [kero.defaultleft.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/kero.defaultleft/) (ukadoc-spec/descript/shell/descript-txt/kero.defaultleft.md)
+- **規格**: [kero.defaultleft.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#kero.defaultleft) (ukadoc-spec/descript/shell/descript-txt/kero.defaultleft.md)
 - **検索語**: kero.defaultleft
 - **対応状況**: ⚠️ 一部対応
 

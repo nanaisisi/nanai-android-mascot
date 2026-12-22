@@ -1,6 +1,6 @@
 # char\*.recommendsites
 
-- **規格**: [char-star-.recommendsites.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/char-star-.recommendsites/) (ukadoc-spec/list/shiori-resource/ghost/char-star-.recommendsites.md)
+- **規格**: [char-star-.recommendsites.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#char-star-.recommendsites) (ukadoc-spec/list/shiori-resource/ghost/char-star-.recommendsites.md)
 - **検索語**: char.recommendsites
 - **対応状況**: ⚠️ 一部対応
 

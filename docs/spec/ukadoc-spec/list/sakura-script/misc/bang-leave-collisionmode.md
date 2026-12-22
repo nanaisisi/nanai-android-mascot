@@ -1,6 +1,6 @@
 # \![leave,collisionmode]
 
-- **規格**: [bang-leave-collisionmode.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-leave-collisionmode/) (ukadoc-spec/list/sakura-script/misc/bang-leave-collisionmode.md)
+- **規格**: [bang-leave-collisionmode.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-leave-collisionmode) (ukadoc-spec/list/sakura-script/misc/bang-leave-collisionmode.md)
 - **検索語**: ModeChange
 - **対応状況**: ⚠️ 一部対応
 

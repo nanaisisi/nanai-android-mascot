@@ -1,6 +1,6 @@
 # clickwaitmarker.y,座標
 
-- **規格**: [clickwaitmarker.y.md](https://ukatech.shillest.net/ukadoc-spec/descript/balloon/) (ukadoc-spec/descript/balloon/descript-txt/clickwaitmarker.y.md)
+- **規格**: [clickwaitmarker.y.md](https://ukatech.shillest.net/ukadoc-spec/descript_balloon.html#clickwaitmarker.y) (ukadoc-spec/descript/balloon/descript-txt/clickwaitmarker.y.md)
 - **検索語**: clickwaitmarker.y
 - **対応状況**: ✅ 実装済
 

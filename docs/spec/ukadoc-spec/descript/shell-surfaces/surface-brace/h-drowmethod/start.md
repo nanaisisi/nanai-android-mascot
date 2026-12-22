@@ -1,6 +1,6 @@
 # start,ID
 
-- **規格**: [start.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/start/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/start.md)
+- **規格**: [start.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/start.md)
 - **検索語**: start
 - **対応状況**: ✅ 実装済
 

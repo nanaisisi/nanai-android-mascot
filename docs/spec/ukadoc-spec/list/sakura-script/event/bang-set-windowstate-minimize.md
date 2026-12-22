@@ -1,6 +1,6 @@
 # \![set,windowstate,minimize]
 
-- **規格**: [bang-set-windowstate-minimize.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/bang-set-windowstate-minimize/) (ukadoc-spec/list/sakura-script/event/bang-set-windowstate-minimize.md)
+- **規格**: [bang-set-windowstate-minimize.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-windowstate-minimize) (ukadoc-spec/list/sakura-script/event/bang-set-windowstate-minimize.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

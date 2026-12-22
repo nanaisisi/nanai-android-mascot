@@ -1,6 +1,6 @@
 # OnAnchorHover
 
-- **規格**: [OnAnchorHover.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/choice/OnAnchorHover/) (ukadoc-spec/list/shiori-event/choice/OnAnchorHover.md)
+- **規格**: [OnAnchorHover.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnAnchorHover) (ukadoc-spec/list/shiori-event/choice/OnAnchorHover.md)
 - **検索語**: OnAnchorHover
 - **対応状況**: ⚠️ 一部対応
 

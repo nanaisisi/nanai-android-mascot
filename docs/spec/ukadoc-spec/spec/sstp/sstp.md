@@ -1,6 +1,6 @@
 # sstp : 概要
 
-- **規格**: [sstp.md](https://ukatech.shillest.net/ukadoc-spec/spec/sstp/sstp/) (ukadoc-spec/spec/sstp/sstp.md)
+- **規格**: [sstp.md](https://ukatech.shillest.net/ukadoc-spec/spec_sstp.html#sstp) (ukadoc-spec/spec/sstp/sstp.md)
 - **対応状況**: ✅ 実装済
 
 ## 突合結果

@@ -1,6 +1,6 @@
 # OnApplicationExist
 
-- **規格**: [OnApplicationExist.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event-ex/app-common/OnApplicationExist/) (ukadoc-spec/list/shiori-event-ex/app-common/OnApplicationExist.md)
+- **規格**: [OnApplicationExist.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event_ex.html#OnApplicationExist) (ukadoc-spec/list/shiori-event-ex/app-common/OnApplicationExist.md)
 - **検索語**: checkApplicationExist
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # position
 
-- **規格**: [sound.position.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/sound-property/sound.position/)
+- **規格**: [sound.position.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#sound.position)
 - **検索語**: position
 - **対応状況**: ❌ 未実装(誤検出)
 

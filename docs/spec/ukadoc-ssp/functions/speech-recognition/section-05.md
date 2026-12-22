@@ -1,6 +1,6 @@
 # お願い
 
-- **規格**: [speech-recognition.md](../../../../../docs/ukadoc-ssp/functions/speech-recognition.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/speech-recognition/))
+- **規格**: [speech-recognition.md](../../../../../docs/ukadoc-ssp/functions/speech-recognition.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/speech_recognition.html))
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

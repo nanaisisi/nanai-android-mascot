@@ -1,6 +1,6 @@
 # char\*.popupmenu.type
 
-- **規格**: [char-star-.popupmenu.type.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/char-star-.popupmenu.type/) (ukadoc-spec/list/shiori-resource/ghost/char-star-.popupmenu.type.md)
+- **規格**: [char-star-.popupmenu.type.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#char-star-.popupmenu.type) (ukadoc-spec/list/shiori-resource/ghost/char-star-.popupmenu.type.md)
 - **検索語**: char.popupmenu.type
 - **対応状況**: ⚠️ 一部対応
 

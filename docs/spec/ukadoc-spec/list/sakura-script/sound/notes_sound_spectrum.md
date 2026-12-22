@@ -1,6 +1,6 @@
 # sound の --spectrum= で通知される帯域とレベル \[2.9.18\]
 
-- **規格**: [notes_sound_spectrum.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/sound/notes_sound_spectrum/) (ukadoc-spec/list/sakura-script/sound/notes_sound_spectrum.md)
+- **規格**: [notes_sound_spectrum.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#sound) (ukadoc-spec/list/sakura-script/sound/notes_sound_spectrum.md)
 - **検索語**: notes_sound_spectrum.md
 - **対応状況**: ✅ 実装済
 

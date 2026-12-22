@@ -1,6 +1,6 @@
 # \![timemachine,set,値]
 
-- **規格**: [bang-timemachine-set-value.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-timemachine-set-value/) (ukadoc-spec/list/sakura-script/misc/bang-timemachine-set-value.md)
+- **規格**: [bang-timemachine-set-value.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-timemachine-set-value) (ukadoc-spec/list/sakura-script/misc/bang-timemachine-set-value.md)
 - **検索語**: timemachine
 - **対応状況**: ✅ 実装済
 - **保証レベル**: L3

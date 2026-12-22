@@ -1,6 +1,6 @@
 # resettodefaultbutton.caption
 
-- **規格**: [resettodefaultbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/resettodefaultbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/resettodefaultbutton.caption.md)
+- **規格**: [resettodefaultbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#resettodefaultbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/resettodefaultbutton.caption.md)
 - **検索語**: resettodefaultbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

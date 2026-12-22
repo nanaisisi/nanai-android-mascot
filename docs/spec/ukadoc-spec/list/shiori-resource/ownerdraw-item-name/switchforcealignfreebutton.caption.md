@@ -1,6 +1,6 @@
 # switchforcealignfreebutton.caption
 
-- **規格**: [switchforcealignfreebutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchforcealignfreebutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchforcealignfreebutton.caption.md)
+- **規格**: [switchforcealignfreebutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#switchforcealignfreebutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchforcealignfreebutton.caption.md)
 - **検索語**: switchforcealignfreebutton.caption
 - **対応状況**: ⚠️ 一部対応
 

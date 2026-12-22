@@ -1,6 +1,6 @@
 # currentghost.mousecursor.wait
 
-- **規格**: [currentghost.mousecursor.wait.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/currentghost.mousecursor.wait/) (ukadoc-spec/list/propertysystem/property-system/currentghost.mousecursor.wait.md)
+- **規格**: [currentghost.mousecursor.wait.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#currentghost.mousecursor.wait) (ukadoc-spec/list/propertysystem/property-system/currentghost.mousecursor.wait.md)
 - **検索語**: currentghost.mousecursor.wait
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # OnGhostBoot
 
-- **規格**: [OnGhostBoot.md](https://ukatech.shillest.net/ukadoc-spec/list/plugin-event/plugin-event/OnGhostBoot/) (ukadoc-spec/list/plugin-event/plugin-event/OnGhostBoot.md)
+- **規格**: [OnGhostBoot.md](https://ukatech.shillest.net/ukadoc-spec/list_plugin_event.html#OnGhostBoot) (ukadoc-spec/list/plugin-event/plugin-event/OnGhostBoot.md)
 - **検索語**: OnGhostBoot
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # sstp : request/response
 
-- **規格**: [req_res.md](https://ukatech.shillest.net/ukadoc-spec/spec/sstp/req_res/) (ukadoc-spec/spec/sstp/req_res.md)
+- **規格**: [req_res.md](https://ukatech.shillest.net/ukadoc-spec/spec_sstp.html#req_res) (ukadoc-spec/spec/sstp/req_res.md)
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

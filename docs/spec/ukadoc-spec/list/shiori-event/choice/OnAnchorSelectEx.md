@@ -1,6 +1,6 @@
 # OnAnchorSelectEx
 
-- **規格**: [OnAnchorSelectEx.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/choice/OnAnchorSelectEx/) (ukadoc-spec/list/shiori-event/choice/OnAnchorSelectEx.md)
+- **規格**: [OnAnchorSelectEx.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnAnchorSelectEx) (ukadoc-spec/list/shiori-event/choice/OnAnchorSelectEx.md)
 - **検索語**: OnAnchorSelectEx
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # OnCPULoadLow
 
-- **規格**: [OnCPULoadLow.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnCPULoadLow/) (ukadoc-spec/list/shiori-event/os-state/OnCPULoadLow.md)
+- **規格**: [OnCPULoadLow.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnCPULoadLow) (ukadoc-spec/list/shiori-event/os-state/OnCPULoadLow.md)
 - **検索語**: OnCPULoadLow
 - **対応状況**: ⚠️ 一部対応
 

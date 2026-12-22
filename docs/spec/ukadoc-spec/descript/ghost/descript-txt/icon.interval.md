@@ -1,6 +1,6 @@
 # icon.interval,再生間隔
 
-- **規格**: [icon.interval.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/icon.interval.md)
+- **規格**: [icon.interval.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/icon.interval.md)
 - **検索語**: icon.interval
 - **対応状況**: ❌ 未実装
 

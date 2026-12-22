@@ -1,6 +1,6 @@
 # OnMemoryLoadHigh
 
-- **規格**: [OnMemoryLoadHigh.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnMemoryLoadHigh/) (ukadoc-spec/list/shiori-event/os-state/OnMemoryLoadHigh.md)
+- **規格**: [OnMemoryLoadHigh.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnMemoryLoadHigh) (ukadoc-spec/list/shiori-event/os-state/OnMemoryLoadHigh.md)
 - **検索語**: OnMemoryLoadHigh
 - **対応状況**: ⚠️ 一部対応
 

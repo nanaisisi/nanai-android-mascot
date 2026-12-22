@@ -1,7 +1,7 @@
 # Ukagaka Tech Team (ukadoc-spec/dev) 開発者向け詳細規格・実例コンプライアンス (Dev Specification Compliance)
 
 - **言及規格の元ドキュメント・権利者・ライセンス**:
-  - **ukadoc-spec/dev (開発者向け詳細・実例解説)**: [ukatech/ukadoc-spec/dev](https://ukatech.shillest.net/ukadoc-spec/dev/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
+  - **ukadoc-spec/dev (開発者向け詳細・実例解説)**: [ukatech/ukadoc-spec/dev](https://ukatech.shillest.net/ukadoc-spec/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
 
 Nanai Android Mascot における、ukadoc-spec の `dev/` ディレクトリ（開発者向け詳細実例・オーナードローメニュー・着せ替え・NAR作成・更新仕様）に対する対応状況の監査レポートである。
 

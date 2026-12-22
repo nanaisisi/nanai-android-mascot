@@ -1,6 +1,6 @@
 # カレンダースキン
 
-- **規格**: [calendar/index.md](../../../../../../docs/ukadoc-ssp/functions/calendar/index.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/calendar/))
+- **規格**: [calendar/index.md](../../../../../../docs/ukadoc-ssp/functions/calendar/index.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/calendar.html))
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

@@ -1,6 +1,6 @@
 # id
 
-- **規格**: [sound.id.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/sound-property/sound.id/)
+- **規格**: [sound.id.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#sound.id)
 - **検索語**: sound.id
 - **対応状況**: ❌ 未実装
 

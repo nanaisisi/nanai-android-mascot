@@ -1,6 +1,6 @@
 # collisionoptionブレス記述例
 
-- **規格**: [introduction_collisionoptionbrace.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/collisionoption-brace/introduction_collisionoptionbrace/) (ukadoc-spec/descript/shell-surfaces/collisionoption-brace/introduction_collisionoptionbrace.md)
+- **規格**: [introduction_collisionoptionbrace.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#introduction_collisionoptionbrace) (ukadoc-spec/descript/shell-surfaces/collisionoption-brace/introduction_collisionoptionbrace.md)
 - **検索語**: collisionoption
 - **対応状況**: ✅ 実装済
 - **保証レベル**: L3

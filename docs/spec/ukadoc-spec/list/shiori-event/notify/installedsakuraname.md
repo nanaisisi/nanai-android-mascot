@@ -1,6 +1,6 @@
 # installedsakuraname
 
-- **規格**: [installedsakuraname.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/installedsakuraname/) (ukadoc-spec/list/shiori-event/notify/installedsakuraname.md)
+- **規格**: [installedsakuraname.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#installedsakuraname) (ukadoc-spec/list/shiori-event/notify/installedsakuraname.md)
 - **検索語**: installedsakuraname
 - **対応状況**: ⚠️ 一部対応
 

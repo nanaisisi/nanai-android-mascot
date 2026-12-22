@@ -1,6 +1,6 @@
 # tooltip
 
-- **規格**: [tooltip.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/tooltip/tooltip/) (ukadoc-spec/list/shiori-resource/tooltip/tooltip.md)
+- **規格**: [tooltip.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#tooltip-tooltip) (ukadoc-spec/list/shiori-resource/tooltip/tooltip.md)
 - **検索語**: tooltip
 - **対応状況**: ✅ 実装済
 

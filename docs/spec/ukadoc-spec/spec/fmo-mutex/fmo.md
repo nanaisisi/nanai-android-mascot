@@ -1,6 +1,6 @@
 # fmo-mutex : FMO (File Mapping Object)
 
-- **規格**: [fmo.md](https://ukatech.shillest.net/ukadoc-spec/spec/fmo-mutex/fmo/) (ukadoc-spec/spec/fmo-mutex/fmo.md)
+- **規格**: [fmo.md](https://ukatech.shillest.net/ukadoc-spec/spec_fmo_mutex.html#fmo) (ukadoc-spec/spec/fmo-mutex/fmo.md)
 - **対応状況**: ✅ 実装済
 
 ## 突合結果

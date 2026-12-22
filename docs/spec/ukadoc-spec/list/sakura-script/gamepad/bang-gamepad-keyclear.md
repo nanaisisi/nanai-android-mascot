@@ -1,6 +1,6 @@
 # \![gamepad,keyclear]
 
-- **規格**: [bang-gamepad-keyclear.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/gamepad/bang-gamepad-keyclear/) (ukadoc-spec/list/sakura-script/gamepad/bang-gamepad-keyclear.md)
+- **規格**: [bang-gamepad-keyclear.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-gamepad-keyclear) (ukadoc-spec/list/sakura-script/gamepad/bang-gamepad-keyclear.md)
 - **検索語**: keyclear
 - **対応状況**: ❌ 未実装
 

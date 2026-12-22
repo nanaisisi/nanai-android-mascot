@@ -1,6 +1,6 @@
 # balloonlist.index(ID).汎用プロパティ名
 
-- **規格**: [balloonlist.index-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/balloonlist.index-ID/) (ukadoc-spec/list/propertysystem/property-system/balloonlist.index-ID.md)
+- **規格**: [balloonlist.index-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#balloonlist.index-ID) (ukadoc-spec/list/propertysystem/property-system/balloonlist.index-ID.md)
 - **検索語**: balloonlist.index
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # 全体の構成 (manual/directory.md)
 
-- **規格**: [directory.md](../../../ukadoc-spec/manual/directory.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/directory/))
+- **規格**: [directory.md](../../../ukadoc-spec/manual/directory.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_directory.html))
 - **検索語**: scan_ghost_directory
 - **対応状況**: ✅ 実装済
 

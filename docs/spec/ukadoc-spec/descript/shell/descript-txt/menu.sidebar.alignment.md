@@ -1,6 +1,6 @@
 # menu.sidebar.alignment,位置
 
-- **規格**: [menu.sidebar.alignment.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/menu.sidebar.alignment/) (ukadoc-spec/descript/shell/descript-txt/menu.sidebar.alignment.md)
+- **規格**: [menu.sidebar.alignment.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#menu.sidebar.alignment) (ukadoc-spec/descript/shell/descript-txt/menu.sidebar.alignment.md)
 - **検索語**: menu.sidebar.alignment
 - **対応状況**: ⚠️ 一部対応
 

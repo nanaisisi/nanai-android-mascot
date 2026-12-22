@@ -1,8 +1,9 @@
 # OnMglBattle
 
-- **規格**: [OnMglBattle.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event-ex/ghost-magilutorie/OnMglBattle/) (ukadoc-spec/list/shiori-event-ex/ghost-magilutorie/OnMglBattle.md)
+- **規格**: [OnMglBattle.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event_ex.html#OnMglBattle) (ukadoc-spec/list/shiori-event-ex/ghost-magilutorie/OnMglBattle.md)
 - **検索語**: OnMglBattle
-- **対応状況**: ❌ 未実装
+- **対応状況**: ➖ 対象外
+- **除外理由**: ベースウェア責務外（個別ゴースト固有イベント: ghost-magilutorie）
 
 ## 突合結果
 

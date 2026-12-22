@@ -1,6 +1,6 @@
 # キー名一覧
 
-- **規格**: [caption_keyname.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/caption_keyname/) (ukadoc-spec/list/shiori-event/other/caption_keyname.md)
+- **規格**: [caption_keyname.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#caption_keyname) (ukadoc-spec/list/shiori-event/other/caption_keyname.md)
 - **検索語**: キー名一覧
 - **対応状況**: ❌ 未実装
 

@@ -1,6 +1,6 @@
 # OnNetworkStatusChange
 
-- **規格**: [OnNetworkStatusChange.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnNetworkStatusChange/) (ukadoc-spec/list/shiori-event/os-state/OnNetworkStatusChange.md)
+- **規格**: [OnNetworkStatusChange.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnNetworkStatusChange) (ukadoc-spec/list/shiori-event/os-state/OnNetworkStatusChange.md)
 - **検索語**: OnNetworkStatusChange
 - **対応状況**: ⚠️ 一部対応
 

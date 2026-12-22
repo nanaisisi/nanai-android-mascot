@@ -1,6 +1,6 @@
 # OnRaisePluginFailure
 
-- **規格**: [OnRaisePluginFailure.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/event-send-failure/OnRaisePluginFailure/) (ukadoc-spec/list/shiori-event/event-send-failure/OnRaisePluginFailure.md)
+- **規格**: [OnRaisePluginFailure.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnRaisePluginFailure) (ukadoc-spec/list/shiori-event/event-send-failure/OnRaisePluginFailure.md)
 - **検索語**: OnRaisePluginFailure
 - **対応状況**: ⚠️ 一部対応
 

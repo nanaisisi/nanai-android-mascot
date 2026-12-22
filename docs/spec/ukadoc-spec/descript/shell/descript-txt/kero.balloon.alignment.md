@@ -1,6 +1,6 @@
 # kero.balloon.alignment,位置情報
 
-- **規格**: [kero.balloon.alignment.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/kero.balloon.alignment/) (ukadoc-spec/descript/shell/descript-txt/kero.balloon.alignment.md)
+- **規格**: [kero.balloon.alignment.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#kero.balloon.alignment) (ukadoc-spec/descript/shell/descript-txt/kero.balloon.alignment.md)
 - **検索語**: kero.balloon.alignment
 - **対応状況**: ✅ 実装済
 

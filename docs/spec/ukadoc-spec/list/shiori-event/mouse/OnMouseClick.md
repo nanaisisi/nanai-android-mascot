@@ -1,6 +1,6 @@
 # OnMouseClick
 
-- **規格**: [OnMouseClick.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/mouse/OnMouseClick/) (ukadoc-spec/list/shiori-event/mouse/OnMouseClick.md)
+- **規格**: [OnMouseClick.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnMouseClick) (ukadoc-spec/list/shiori-event/mouse/OnMouseClick.md)
 - **検索語**: OnMouseClick
 - **対応状況**: ✅ 実装済
 

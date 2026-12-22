@@ -1,6 +1,6 @@
 # menu.sidebar.bitmap.filename,ファイル名
 
-- **規格**: [menu.sidebar.bitmap.filename.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/menu.sidebar.bitmap.filename/) (ukadoc-spec/descript/shell/descript-txt/menu.sidebar.bitmap.filename.md)
+- **規格**: [menu.sidebar.bitmap.filename.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#menu.sidebar.bitmap.filename) (ukadoc-spec/descript/shell/descript-txt/menu.sidebar.bitmap.filename.md)
 - **検索語**: menu.sidebar.bitmap.filename
 - **対応状況**: ⚠️ 一部対応
 

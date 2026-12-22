@@ -1,6 +1,6 @@
 # センサー/位置情報利用
 
-- **規格**: [ippan.md](../../../../ukadoc-ssp/config/ippan.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config/ippan/))
+- **規格**: [ippan.md](../../../../ukadoc-ssp/config/ippan.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config-ippan.html))
 - **検索語**: ippan, sensor, location
 - **対応状況**: ✅ 実装済
 

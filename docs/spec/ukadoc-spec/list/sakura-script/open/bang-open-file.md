@@ -1,6 +1,6 @@
 # \![open,file,ファイル名]
 
-- **規格**: [bang-open-file.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-open-file/) (ukadoc-spec/list/sakura-script/open/bang-open-file.md)
+- **規格**: [bang-open-file.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-open-file) (ukadoc-spec/list/sakura-script/open/bang-open-file.md)
 - **検索語**: OpenDialog
 - **対応状況**: ⚠️ 一部対応
 

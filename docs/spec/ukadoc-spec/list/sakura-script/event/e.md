@@ -1,6 +1,6 @@
 # \e
 
-- **規格**: [e.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/e/) (ukadoc-spec/list/sakura-script/event/e.md)
+- **規格**: [e.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#e) (ukadoc-spec/list/sakura-script/event/e.md)
 - **検索語**: \e
 - **対応状況**: ✅ 実装済
 

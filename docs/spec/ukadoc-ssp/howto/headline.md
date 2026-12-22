@@ -1,6 +1,6 @@
 # 基本的な使い方：RSS/ヘッドライン
 
-- **規格**: [howto/headline.md](https://ukatech.shillest.net/ukadoc-ssp/howto/headline/) (howto/headline.md)
+- **規格**: [howto/headline.md](https://ukatech.shillest.net/ukadoc-ssp/howto-headline.html) (howto/headline.md)
 - **対応状況**: ✅ 実装済
 
 ## 突合結果

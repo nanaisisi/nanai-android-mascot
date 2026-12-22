@@ -1,6 +1,6 @@
 # \![save,wallpaper]
 
-- **規格**: [bang-save-wallpaper.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/bang-save-wallpaper/) (ukadoc-spec/list/sakura-script/event/bang-save-wallpaper.md)
+- **規格**: [bang-save-wallpaper.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-save-wallpaper) (ukadoc-spec/list/sakura-script/event/bang-save-wallpaper.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

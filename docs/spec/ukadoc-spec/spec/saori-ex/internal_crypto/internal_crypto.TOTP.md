@@ -1,6 +1,6 @@
 # TOTP
 
-- **規格**: [internal_crypto.TOTP.md](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/internal_crypto/internal_crypto.TOTP/) (ukadoc-spec/spec/saori-ex/internal_crypto/internal_crypto.TOTP.md)
+- **規格**: [internal_crypto.TOTP.md](https://ukatech.shillest.net/ukadoc-spec/spec_saori_ex.html#internal_crypto.TOTP) (ukadoc-spec/spec/saori-ex/internal_crypto/internal_crypto.TOTP.md)
 - **検索語**: TOTP
 - **対応状況**: ❌ 未実装
 

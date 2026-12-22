@@ -1,6 +1,6 @@
 # sstpmessage.xr,座標
 
-- **規格**: [sstpmessage.xr.md](https://ukatech.shillest.net/ukadoc-spec/descript/balloon/) (ukadoc-spec/descript/balloon/descript-txt/sstpmessage.xr.md)
+- **規格**: [sstpmessage.xr.md](https://ukatech.shillest.net/ukadoc-spec/descript_balloon.html#sstpmessage.xr) (ukadoc-spec/descript/balloon/descript-txt/sstpmessage.xr.md)
 - **検索語**: sstpmessage.xr
 - **対応状況**: ✅ 実装済
 

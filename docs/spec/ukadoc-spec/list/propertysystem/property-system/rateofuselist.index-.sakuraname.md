@@ -1,6 +1,6 @@
 # rateofuselist.index(順位).sakuraname
 
-- **規格**: [rateofuselist.index-.sakuraname.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/rateofuselist.index-.sakuraname/) (ukadoc-spec/list/propertysystem/property-system/rateofuselist.index-.sakuraname.md)
+- **規格**: [rateofuselist.index-.sakuraname.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#rateofuselist.index-.sakuraname) (ukadoc-spec/list/propertysystem/property-system/rateofuselist.index-.sakuraname.md)
 - **検索語**: rateofuselist.index
 - **対応状況**: ⚠️ 一部対応
 

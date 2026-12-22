@@ -1,6 +1,6 @@
 # kero.balloon.offsety,座標
 
-- **規格**: [kero.balloon.offsety.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/kero.balloon.offsety/) (ukadoc-spec/descript/shell/descript-txt/kero.balloon.offsety.md)
+- **規格**: [kero.balloon.offsety.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#kero.balloon.offsety) (ukadoc-spec/descript/shell/descript-txt/kero.balloon.offsety.md)
 - **検索語**: kero.balloon.offsety
 - **対応状況**: ✅ 実装済
 

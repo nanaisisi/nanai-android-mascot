@@ -1,6 +1,6 @@
 # ある着せ替えが他の着せ替えの前後にまたがる三次元構造の場合
 
-- **規格**: [bind.md](../../../../ukadoc-spec/dev/bind.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev/bind/))
+- **規格**: [bind.md](../../../../ukadoc-spec/dev/bind.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev_bind.html))
 - **検索語**: bindgroup
 - **対応状況**: ⚠️ 一部対応
 

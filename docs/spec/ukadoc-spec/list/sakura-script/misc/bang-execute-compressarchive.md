@@ -1,6 +1,6 @@
 # \![execute,compressarchive,ファイル名,ディレクトリ名,オプション...]
 
-- **規格**: [bang-execute-compressarchive.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-execute-compressarchive/) (ukadoc-spec/list/sakura-script/misc/bang-execute-compressarchive.md)
+- **規格**: [bang-execute-compressarchive.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-execute-compressarchive) (ukadoc-spec/list/sakura-script/misc/bang-execute-compressarchive.md)
 - **検索語**: ArchiveExec
 - **対応状況**: ⚠️ 一部対応
 

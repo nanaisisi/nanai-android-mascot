@@ -1,6 +1,6 @@
 # sakura.balloon.defaultsurface,数値
 
-- **規格**: [sakura.balloon.defaultsurface.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/sakura.balloon.defaultsurface.md)
+- **規格**: [sakura.balloon.defaultsurface.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/sakura.balloon.defaultsurface.md)
 - **検索語**: sakura.balloon.defaultsurface
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # サーバを用意する
 
-- **規格**: [update.md](../../../../ukadoc-spec/dev/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev/update/))
+- **規格**: [update.md](../../../../ukadoc-spec/dev/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev_update.html))
 - **検索語**: http / https
 - **対応状況**: ❌ 未実装
 

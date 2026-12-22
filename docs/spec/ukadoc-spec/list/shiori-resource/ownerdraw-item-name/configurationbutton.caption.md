@@ -1,6 +1,6 @@
 # configurationbutton.caption
 
-- **規格**: [configurationbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/configurationbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/configurationbutton.caption.md)
+- **規格**: [configurationbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#configurationbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/configurationbutton.caption.md)
 - **検索語**: configurationbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

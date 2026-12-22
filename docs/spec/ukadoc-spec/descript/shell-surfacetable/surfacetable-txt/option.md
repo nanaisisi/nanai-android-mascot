@@ -1,6 +1,6 @@
 # option,オプション1,オプション2,...
 
-- **規格**: [option.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/option/) (ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/option.md)
+- **規格**: [option.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfacetable.html#option) (ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/option.md)
 - **検索語**: option
 - **対応状況**: ✅ 実装済
 

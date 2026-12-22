@@ -1,6 +1,6 @@
 # 画像ビューワ
 
-- **規格**: [pictureviewer.md](../../../../docs/ukadoc-ssp/functions/pictureviewer.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/pictureviewer/))
+- **規格**: [pictureviewer.md](../../../../docs/ukadoc-ssp/functions/pictureviewer.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/pictureviewer.html))
 - **対応状況**: ⚠️ 一部対応
 
 サーフィスおよび画像アセットのプレビュー・ビューワモーダル機能の実装完了。

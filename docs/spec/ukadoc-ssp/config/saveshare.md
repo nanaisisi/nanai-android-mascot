@@ -1,6 +1,6 @@
 # 設定：セーブデータ
 
-- **規格**: [config/saveshare.md](https://ukatech.shillest.net/ukadoc-ssp/config/saveshare/) (ukadoc-ssp/config/saveshare.md)
+- **規格**: [config/saveshare.md](https://ukatech.shillest.net/ukadoc-ssp/config-saveshare.html) (ukadoc-ssp/config/saveshare.md)
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

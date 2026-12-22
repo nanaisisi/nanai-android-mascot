@@ -1,6 +1,6 @@
 # OnMinuteChange
 
-- **規格**: [OnMinuteChange.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/time/OnMinuteChange/) (ukadoc-spec/list/shiori-event/time/OnMinuteChange.md)
+- **規格**: [OnMinuteChange.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnMinuteChange) (ukadoc-spec/list/shiori-event/time/OnMinuteChange.md)
 - **検索語**: OnMinuteChange
 - **対応状況**: ✅ 実装済
 

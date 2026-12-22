@@ -1,6 +1,6 @@
 # \![open,inputbox,ID,表示時間,テキスト,オプション,...]
 
-- **規格**: [bang-open-inputbox-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-open-inputbox-ID/) (ukadoc-spec/list/sakura-script/open/bang-open-inputbox-ID.md)
+- **規格**: [bang-open-inputbox-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-open-inputbox-ID) (ukadoc-spec/list/sakura-script/open/bang-open-inputbox-ID.md)
 - **検索語**: OpenDialog
 - **対応状況**: ⚠️ 一部対応
 

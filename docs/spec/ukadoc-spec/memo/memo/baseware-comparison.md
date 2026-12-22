@@ -1,6 +1,6 @@
 # ベースウェアの機能比較
 
-- **規格**: [memo.md](../../../../ukadoc-spec/memo/memo.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/memo/memo/))
+- **規格**: [memo.md](../../../../ukadoc-spec/memo/memo.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/memo.html))
 - **検索語**: baseware
 - **対応状況**: ✅ 対応済
 

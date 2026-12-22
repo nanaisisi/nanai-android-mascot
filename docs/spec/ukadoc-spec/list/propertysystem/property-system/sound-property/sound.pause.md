@@ -1,6 +1,6 @@
 # pause
 
-- **規格**: [sound.pause.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/sound-property/sound.pause/)
+- **規格**: [sound.pause.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#sound.pause)
 - **検索語**: pause
 - **対応状況**: ❌ 未実装(誤検出)
 

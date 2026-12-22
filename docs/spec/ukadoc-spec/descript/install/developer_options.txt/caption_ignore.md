@@ -1,6 +1,6 @@
 # 自動的に除外される対象
 
-- **規格**: [caption_ignore.md](https://ukatech.shillest.net/ukadoc-spec/descript/install/developer_options.txt/caption_ignore/) (ukadoc-spec/descript/install/developer_options.txt/caption_ignore.md)
+- **規格**: [caption_ignore.md](https://ukatech.shillest.net/ukadoc-spec/descript_install.html#caption_ignore) (ukadoc-spec/descript/install/developer_options.txt/caption_ignore.md)
 - **検索語**: 自動的に除外される対象
 - **対応状況**: ✅ 実装済
 

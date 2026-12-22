@@ -1,6 +1,6 @@
 # OnOtherObjectDropping
 
-- **規格**: [OnOtherObjectDropping.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/file-drop/OnOtherObjectDropping/) (ukadoc-spec/list/shiori-event/file-drop/OnOtherObjectDropping.md)
+- **規格**: [OnOtherObjectDropping.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnOtherObjectDropping) (ukadoc-spec/list/shiori-event/file-drop/OnOtherObjectDropping.md)
 - **検索語**: OnOtherObjectDropping
 - **対応状況**: ⚠️ 一部対応
 

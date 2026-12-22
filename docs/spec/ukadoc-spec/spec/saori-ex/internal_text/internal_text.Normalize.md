@@ -1,6 +1,6 @@
 # Normalize
 
-- **規格**: [internal_text.Normalize.md](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/internal_text/internal_text.Normalize/) (ukadoc-spec/spec/saori-ex/internal_text/internal_text.Normalize.md)
+- **規格**: [internal_text.Normalize.md](https://ukatech.shillest.net/ukadoc-spec/spec_saori_ex.html#internal_text.Normalize) (ukadoc-spec/spec/saori-ex/internal_text/internal_text.Normalize.md)
 - **検索語**: Normalize
 - **対応状況**: ⚠️ 一部対応
 

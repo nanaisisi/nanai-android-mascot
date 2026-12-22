@@ -1,6 +1,6 @@
 # OnNotifyInternationalInfo
 
-- **規格**: [OnNotifyInternationalInfo.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/OnNotifyInternationalInfo/) (ukadoc-spec/list/shiori-event/notify/OnNotifyInternationalInfo.md)
+- **規格**: [OnNotifyInternationalInfo.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnNotifyInternationalInfo) (ukadoc-spec/list/shiori-event/notify/OnNotifyInternationalInfo.md)
 - **検索語**: OnNotifyInternationalInfo
 - **対応状況**: ✅ 実装済
 

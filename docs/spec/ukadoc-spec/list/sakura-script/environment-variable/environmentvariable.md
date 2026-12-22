@@ -1,6 +1,6 @@
 # 環境変数の記述例
 
-- **規格**: [environmentvariable.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/environmentvariable/) (ukadoc-spec/list/sakura-script/environment-variable/environmentvariable.md)
+- **規格**: [environmentvariable.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#environmentvariable) (ukadoc-spec/list/sakura-script/environment-variable/environmentvariable.md)
 - **検索語**: environmentvariable.md
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # `sstp_new.png / sstp_newk.png / sstp_newp*def.png`
 
-- **規格**: [balloon.md](../../../../ukadoc-spec/manual/balloon.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/balloon/))
+- **規格**: [balloon.md](../../../../ukadoc-spec/manual/balloon.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_balloon.html))
 - **検索語**: sstp_new.png, sstp_newk.png, sstp_newp
 - **対応状況**: ✅ 実装済
 

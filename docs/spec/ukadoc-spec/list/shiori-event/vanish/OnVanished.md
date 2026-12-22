@@ -1,6 +1,6 @@
 # OnVanished
 
-- **規格**: [OnVanished.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/vanish/OnVanished/) (ukadoc-spec/list/shiori-event/vanish/OnVanished.md)
+- **規格**: [OnVanished.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnVanished) (ukadoc-spec/list/shiori-event/vanish/OnVanished.md)
 - **検索語**: OnVanished
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # 着せ替え（MAYUNA）
 
-- **規格**: [introduction_mayuna.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/introduction_mayuna/) (ukadoc-spec/descript/shell-surfaces/surface-brace/introduction_mayuna.md)
+- **規格**: [introduction_mayuna.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#introduction_mayuna) (ukadoc-spec/descript/shell-surfaces/surface-brace/introduction_mayuna.md)
 - **検索語**: MAYUNA
 - **対応状況**: ❌ 未実装
   - 描画反映の接続設計は [composition-plan-integration-spec](../../../../doc/nam-spec/ui/composition-plan-integration-spec/index.md) 参照

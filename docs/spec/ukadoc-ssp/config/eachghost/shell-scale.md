@@ -1,6 +1,6 @@
 # シェル倍率 [シェル個別]
 
-- **規格**: [eachghost.md](../../../../ukadoc-ssp/config/eachghost.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config/eachghost/))
+- **規格**: [eachghost.md](../../../../ukadoc-ssp/config/eachghost.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config-eachghost.html))
 - **検索語**: eachghost, scale
 - **対応状況**: ✅ 実装済
 

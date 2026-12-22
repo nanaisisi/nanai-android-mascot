@@ -1,6 +1,6 @@
 # sakura.balloon.offsety,座標
 
-- **規格**: [sakura.balloon.offsety.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/sakura.balloon.offsety/) (ukadoc-spec/descript/shell/descript-txt/sakura.balloon.offsety.md)
+- **規格**: [sakura.balloon.offsety.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#sakura.balloon.offsety) (ukadoc-spec/descript/shell/descript-txt/sakura.balloon.offsety.md)
 - **検索語**: sakura.balloon.offsety
 - **対応状況**: ✅ 実装済
 

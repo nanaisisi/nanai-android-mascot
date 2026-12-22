@@ -1,6 +1,6 @@
 # %month
 
-- **規格**: [pct-month.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/pct-month/) (ukadoc-spec/list/sakura-script/environment-variable/pct-month.md)
+- **規格**: [pct-month.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#pct-month) (ukadoc-spec/list/sakura-script/environment-variable/pct-month.md)
 - **検索語**: month
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # type,種別
 
-- **規格**: [type.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/type.md)
+- **規格**: [type.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/type.md)
 - **検索語**: type
 - **対応状況**: ✅ 対応済
 

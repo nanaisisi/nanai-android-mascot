@@ -1,6 +1,6 @@
 # \_l[x,y]
 
-- **規格**: [_l-x-y.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/balloon-text/l-x-y/) (ukadoc-spec/spec/ukadoc-spec/list/sakura-script/balloon-text/_l-x-y.md)
+- **規格**: [_l-x-y.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#balloon-text) (ukadoc-spec/spec/ukadoc-spec/list/sakura-script/balloon-text/_l-x-y.md)
 - **検索語**: \_l
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # balloon,バルーン名
 
-- **規格**: [balloon.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/recommended-balloon/balloon/) (ukadoc-spec/descript/ghost/recommended-balloon/balloon.md)
+- **規格**: [balloon.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#balloon) (ukadoc-spec/descript/ghost/recommended-balloon/balloon.md)
 - **検索語**: balloon
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # developer.log.ログ種別.count
 
-- **規格**: [developer.log.-.count.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/developer.log.-.count/) (ukadoc-spec/list/propertysystem/property-system/developer.log.-.count.md)
+- **規格**: [developer.log.-.count.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#developer.log.-.count) (ukadoc-spec/list/propertysystem/property-system/developer.log.-.count.md)
 - **検索語**: developer.log.
 - **対応状況**: ⚠️ 一部対応
 

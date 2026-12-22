@@ -1,6 +1,6 @@
 # OnRecommendsiteChoice
 
-- **規格**: [OnRecommendsiteChoice.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnRecommendsiteChoice/) (ukadoc-spec/list/shiori-event/other/OnRecommendsiteChoice.md)
+- **規格**: [OnRecommendsiteChoice.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnRecommendsiteChoice) (ukadoc-spec/list/shiori-event/other/OnRecommendsiteChoice.md)
 - **検索語**: OnRecommendsiteChoice
 - **対応状況**: ⚠️ 一部対応
 

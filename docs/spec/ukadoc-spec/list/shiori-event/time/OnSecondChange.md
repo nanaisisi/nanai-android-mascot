@@ -1,6 +1,6 @@
 # OnSecondChange
 
-- **規格**: [OnSecondChange.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/time/OnSecondChange/) (ukadoc-spec/list/shiori-event/time/OnSecondChange.md)
+- **規格**: [OnSecondChange.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSecondChange) (ukadoc-spec/list/shiori-event/time/OnSecondChange.md)
 - **検索語**: OnSecondChange
 - **対応状況**: ✅ 実装済
 

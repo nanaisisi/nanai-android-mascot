@@ -1,6 +1,6 @@
 # kero.seriko.alignmenttodesktop,位置情報
 
-- **規格**: [kero.seriko.alignmenttodesktop.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/kero.seriko.alignmenttodesktop/) (ukadoc-spec/descript/shell/descript-txt/kero.seriko.alignmenttodesktop.md)
+- **規格**: [kero.seriko.alignmenttodesktop.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#kero.seriko.alignmenttodesktop) (ukadoc-spec/descript/shell/descript-txt/kero.seriko.alignmenttodesktop.md)
 - **検索語**: kero.seriko.alignmenttodesktop
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # 設定：一般
 
-- **規格**: [config/ippan.md](https://ukatech.shillest.net/ukadoc-ssp/config/ippan/) (ukadoc-ssp/config/ippan.md)
+- **規格**: [config/ippan.md](https://ukatech.shillest.net/ukadoc-ssp/config-ippan.html) (ukadoc-ssp/config/ippan.md)
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

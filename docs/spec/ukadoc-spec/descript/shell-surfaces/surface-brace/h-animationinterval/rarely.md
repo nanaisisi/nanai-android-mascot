@@ -1,6 +1,6 @@
 # rarely
 
-- **規格**: [rarely.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/rarely/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/rarely.md)
+- **規格**: [rarely.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#rarely) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/rarely.md)
 - **検索語**: rarely
 - **対応状況**: ⚠️ 一部対応
 

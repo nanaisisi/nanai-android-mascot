@@ -1,6 +1,6 @@
 ﻿# developer_options.txt
 
-- **規格**: [directory.md](../../../../ukadoc-spec/manual/directory.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/directory/))
+- **規格**: [directory.md](../../../../ukadoc-spec/manual/directory.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_directory.html))
 - **検索語**: developer_options.txt
 - **対応状況**: ✅ 実装済
 

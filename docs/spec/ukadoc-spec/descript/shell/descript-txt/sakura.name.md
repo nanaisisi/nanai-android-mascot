@@ -1,6 +1,6 @@
 # sakura.name,名前
 
-- **規格**: [sakura.name.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/sakura.name/) (ukadoc-spec/descript/shell/descript-txt/sakura.name.md)
+- **規格**: [sakura.name.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#sakura.name) (ukadoc-spec/descript/shell/descript-txt/sakura.name.md)
 - **検索語**: sakura.name
 - **対応状況**: ✅ 実装済
 

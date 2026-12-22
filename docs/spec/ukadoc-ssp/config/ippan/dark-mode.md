@@ -1,6 +1,6 @@
 # ダークモード
 
-- **規格**: [ippan.md](../../../../ukadoc-ssp/config/ippan.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config/ippan/))
+- **規格**: [ippan.md](../../../../ukadoc-ssp/config/ippan.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config-ippan.html))
 - **検索語**: ippan, dark_mode
 - **対応状況**: ❌ 未実装
 

@@ -1,6 +1,6 @@
 # OnSchedulesenseFailure
 
-- **規格**: [OnSchedulesenseFailure.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/calendar/OnSchedulesenseFailure/) (ukadoc-spec/list/shiori-event/calendar/OnSchedulesenseFailure.md)
+- **規格**: [OnSchedulesenseFailure.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSchedulesenseFailure) (ukadoc-spec/list/shiori-event/calendar/OnSchedulesenseFailure.md)
 - **検索語**: OnSchedulesenseFailure
 - **対応状況**: ⚠️ 一部対応
 

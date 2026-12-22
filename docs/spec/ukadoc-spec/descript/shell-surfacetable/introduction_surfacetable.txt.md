@@ -1,6 +1,6 @@
 # surfacetable.txt
 
-- **規格**: [introduction_surfacetable.txt.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfacetable/introduction_surfacetable.txt/) (ukadoc-spec/descript/shell-surfacetable/introduction_surfacetable.txt.md)
+- **規格**: [introduction_surfacetable.txt.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfacetable.html#introduction_surfacetable.txt) (ukadoc-spec/descript/shell-surfacetable/introduction_surfacetable.txt.md)
 - **検索語**: surfacetable.txt
 - **対応状況**: ⚠️ 一部対応
 

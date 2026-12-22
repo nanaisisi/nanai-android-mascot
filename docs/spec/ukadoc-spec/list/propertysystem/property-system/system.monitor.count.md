@@ -1,6 +1,6 @@
 # system.monitor.count
 
-- **規格**: [system.monitor.count.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.monitor.count/) (ukadoc-spec/list/propertysystem/property-system/system.monitor.count.md)
+- **規格**: [system.monitor.count.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.monitor.count) (ukadoc-spec/list/propertysystem/property-system/system.monitor.count.md)
 - **検索語**: system.monitor.count
 - **対応状況**: ✅ 実装済
 

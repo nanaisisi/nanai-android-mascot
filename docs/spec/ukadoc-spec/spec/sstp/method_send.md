@@ -1,6 +1,6 @@
 # sstp : SEND
 
-- **規格**: [method_send.md](https://ukatech.shillest.net/ukadoc-spec/spec/sstp/method_send/) (ukadoc-spec/spec/sstp/method_send.md)
+- **規格**: [method_send.md](https://ukatech.shillest.net/ukadoc-spec/spec_sstp.html#method_send) (ukadoc-spec/spec/sstp/method_send.md)
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

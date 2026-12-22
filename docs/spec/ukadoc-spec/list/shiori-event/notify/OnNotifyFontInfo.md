@@ -1,6 +1,6 @@
 # OnNotifyFontInfo
 
-- **規格**: [OnNotifyFontInfo.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/OnNotifyFontInfo/) (ukadoc-spec/list/shiori-event/notify/OnNotifyFontInfo.md)
+- **規格**: [OnNotifyFontInfo.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnNotifyFontInfo) (ukadoc-spec/list/shiori-event/notify/OnNotifyFontInfo.md)
 - **検索語**: OnNotifyFontInfo
 - **対応状況**: ✅ 実装済
 

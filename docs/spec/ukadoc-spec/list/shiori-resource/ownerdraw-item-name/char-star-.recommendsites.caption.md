@@ -1,6 +1,6 @@
 # char\*.recommendsites.caption
 
-- **規格**: [char-star-.recommendsites.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/char-star-.recommendsites.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/char-star-.recommendsites.caption.md)
+- **規格**: [char-star-.recommendsites.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#char-star-.recommendsites.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/char-star-.recommendsites.caption.md)
 - **検索語**: char
 - **対応状況**: ✅ 実装済
 

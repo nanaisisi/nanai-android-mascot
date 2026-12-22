@@ -1,6 +1,6 @@
 # shellrootbutton.caption
 
-- **規格**: [shellrootbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/shellrootbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/shellrootbutton.caption.md)
+- **規格**: [shellrootbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#shellrootbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/shellrootbutton.caption.md)
 - **検索語**: shellrootbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

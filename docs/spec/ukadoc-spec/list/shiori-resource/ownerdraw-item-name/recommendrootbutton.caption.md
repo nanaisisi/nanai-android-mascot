@@ -1,6 +1,6 @@
 # recommendrootbutton.caption
 
-- **規格**: [recommendrootbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/recommendrootbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/recommendrootbutton.caption.md)
+- **規格**: [recommendrootbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#recommendrootbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/recommendrootbutton.caption.md)
 - **検索語**: recommendrootbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

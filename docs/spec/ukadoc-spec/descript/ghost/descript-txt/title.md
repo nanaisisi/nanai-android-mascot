@@ -1,6 +1,6 @@
 # title,表示名
 
-- **規格**: [title.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/title.md)
+- **規格**: [title.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/title.md)
 - **検索語**: title
 - **対応状況**: ✅ 対応済
 

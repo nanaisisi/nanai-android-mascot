@@ -1,6 +1,6 @@
 # rateofusegraph
 
-- **規格**: [rateofusegraph.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/rateofusegraph/) (ukadoc-spec/list/shiori-event/notify/rateofusegraph.md)
+- **規格**: [rateofusegraph.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#rateofusegraph) (ukadoc-spec/list/shiori-event/notify/rateofusegraph.md)
 - **検索語**: rateofusegraph
 - **対応状況**: ⚠️ 一部対応
 

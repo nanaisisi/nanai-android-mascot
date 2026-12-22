@@ -1,6 +1,6 @@
 # SSTPポートの設定
 
-- **規格**: [conn2.md](../../../../ukadoc-ssp/config/conn2.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config/conn2/))
+- **規格**: [conn2.md](../../../../ukadoc-ssp/config/conn2.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config-conn2.html))
 - **検索語**: sstp, port, loopback
 - **対応状況**: ✅ 実装済
 

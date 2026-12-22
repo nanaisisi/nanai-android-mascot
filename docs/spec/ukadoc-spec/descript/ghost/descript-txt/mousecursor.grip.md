@@ -1,6 +1,6 @@
 # mousecursor.grip,ファイル名
 
-- **規格**: [mousecursor.grip.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/mousecursor.grip/) (ukadoc-spec/descript/ghost/descript-txt/mousecursor.grip.md)
+- **規格**: [mousecursor.grip.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/mousecursor.grip.md)
 - **検索語**: mousecursor.grip
 - **対応状況**: ⚠️ 一部対応
 

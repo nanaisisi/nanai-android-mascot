@@ -1,6 +1,6 @@
 # \n[half]
 
-- **規格**: [n-half.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/balloon-text/n-half/) (ukadoc-spec/list/sakura-script/balloon-text/n-half.md)
+- **規格**: [n-half.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#n-half) (ukadoc-spec/list/sakura-script/balloon-text/n-half.md)
 - **検索語**: \n
 - **対応状況**: ✅ 実装済
 

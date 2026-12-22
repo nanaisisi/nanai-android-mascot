@@ -1,6 +1,6 @@
 # シェル (manual/shell.md)
 
-- **規格**: [shell.md](../../../ukadoc-spec/manual/shell.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/shell/))
+- **規格**: [shell.md](../../../ukadoc-spec/manual/shell.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_shell.html))
 - **検索語**: surfaces.txt, load_surface_image, load_surface_pna, surfacetable.txt
 - **対応状況**: ⚠️ 一部対応
 

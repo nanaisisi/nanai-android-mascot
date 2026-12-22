@@ -1,6 +1,6 @@
 # helpbutton.caption
 
-- **規格**: [helpbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/helpbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/helpbutton.caption.md)
+- **規格**: [helpbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#helpbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/helpbutton.caption.md)
 - **検索語**: helpbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

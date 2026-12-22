@@ -1,6 +1,6 @@
 # char*.defaulttop,Y座標
 
-- **規格**: [char-star-.defaulttop.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/char-star-.defaulttop.md)
+- **規格**: [char-star-.defaulttop.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/char-star-.defaulttop.md)
 - **検索語**: char*.defaulttop
 - **対応状況**: ⚠️ 一部対応
 

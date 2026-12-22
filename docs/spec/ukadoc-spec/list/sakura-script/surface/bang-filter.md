@@ -1,6 +1,6 @@
 # \![filter,プラグイン名,起動時間,パラメータ]
 
-- **規格**: [bang-filter.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/bang-filter/) (ukadoc-spec/list/sakura-script/surface/bang-filter.md)
+- **規格**: [bang-filter.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-filter) (ukadoc-spec/list/sakura-script/surface/bang-filter.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

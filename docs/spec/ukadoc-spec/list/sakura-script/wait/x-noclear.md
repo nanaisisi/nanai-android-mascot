@@ -1,6 +1,6 @@
 # \x[noclear]
 
-- **規格**: [x-noclear.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/wait/x-noclear/) (ukadoc-spec/list/sakura-script/wait/x-noclear.md)
+- **規格**: [x-noclear.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#x-noclear) (ukadoc-spec/list/sakura-script/wait/x-noclear.md)
 - **検索語**: ClickWait
 - **対応状況**: ✅ 実装済
 

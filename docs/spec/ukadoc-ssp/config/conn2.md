@@ -1,6 +1,6 @@
 # 設定：接続(2)
 
-- **規格**: [config/conn2.md](https://ukatech.shillest.net/ukadoc-ssp/config/conn2/) (ukadoc-ssp/config/conn2.md)
+- **規格**: [config/conn2.md](https://ukatech.shillest.net/ukadoc-ssp/config-conn2.html) (ukadoc-ssp/config/conn2.md)
 - **対応状況**: ⚠️ 一部対応
 
 ## 突合結果

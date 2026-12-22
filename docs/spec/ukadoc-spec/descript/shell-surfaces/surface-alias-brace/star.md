@@ -1,6 +1,6 @@
 ﻿# *（任意のエイリアス名）
 
-- **規格**: [star.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-alias-brace/star/) (ukadoc-spec/descript/shell-surfaces/surface-alias-brace/star.md)
+- **規格**: [star.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#star) (ukadoc-spec/descript/shell-surfaces/surface-alias-brace/star.md)
 - **検索語**: *
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # sakura.seriko.alignmenttodesktop,位置情報
 
-- **規格**: [sakura.seriko.alignmenttodesktop.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/sakura.seriko.alignmenttodesktop.md)
+- **規格**: [sakura.seriko.alignmenttodesktop.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/sakura.seriko.alignmenttodesktop.md)
 - **検索語**: sakura.seriko.alignmenttodesktop
 - **対応状況**: ✅ 実装済
 

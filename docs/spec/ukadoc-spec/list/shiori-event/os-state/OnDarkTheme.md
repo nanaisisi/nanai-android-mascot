@@ -1,6 +1,6 @@
 # OnDarkTheme
 
-- **規格**: [OnDarkTheme.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnDarkTheme/) (ukadoc-spec/list/shiori-event/os-state/OnDarkTheme.md)
+- **規格**: [OnDarkTheme.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnDarkTheme) (ukadoc-spec/list/shiori-event/os-state/OnDarkTheme.md)
 - **検索語**: OnDarkTheme
 - **対応状況**: ✅ 実装済
 

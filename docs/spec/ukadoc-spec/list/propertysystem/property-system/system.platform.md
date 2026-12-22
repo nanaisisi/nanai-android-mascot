@@ -1,6 +1,6 @@
 # system.platform
 
-- **規格**: [system.platform.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.platform/) (ukadoc-spec/list/propertysystem/property-system/system.platform.md)
+- **規格**: [system.platform.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.platform) (ukadoc-spec/list/propertysystem/property-system/system.platform.md)
 - **検索語**: system.platform
 - **対応状況**: ❌ 未実装
 

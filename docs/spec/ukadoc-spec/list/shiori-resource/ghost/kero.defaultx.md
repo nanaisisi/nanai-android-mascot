@@ -1,6 +1,6 @@
 # kero.defaultx
 
-- **規格**: [kero.defaultx.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/kero.defaultx/) (ukadoc-spec/list/shiori-resource/ghost/kero.defaultx.md)
+- **規格**: [kero.defaultx.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#kero.defaultx) (ukadoc-spec/list/shiori-resource/ghost/kero.defaultx.md)
 - **検索語**: kero.defaultx
 - **対応状況**: ⚠️ 一部対応
 

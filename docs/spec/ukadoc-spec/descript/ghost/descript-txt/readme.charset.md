@@ -1,6 +1,6 @@
 # readme.charset,文字コード
 
-- **規格**: [readme.charset.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/readme.charset.md)
+- **規格**: [readme.charset.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/readme.charset.md)
 - **検索語**: readme.charset
 - **対応状況**: ✅ 実装済
 

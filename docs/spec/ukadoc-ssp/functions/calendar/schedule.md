@@ -1,6 +1,6 @@
 # カレンダー：スケジュール編集
 
-- **規格**: [calendar/schedule.md](../../../../../docs/ukadoc-ssp/functions/calendar/schedule.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/calendar/schedule/))
+- **規格**: [calendar/schedule.md](../../../../../docs/ukadoc-ssp/functions/calendar/schedule.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/calendar-schedule.html))
 - **対応状況**: ✅ 実装済
 
 ゴースト発話によるスケジュール通知 (`OnSchedule5MinutesToGo`, `OnScheduleTodayNotify`) および `\![execute,schedule-add,...]` のパース・登録処理の実装完了。

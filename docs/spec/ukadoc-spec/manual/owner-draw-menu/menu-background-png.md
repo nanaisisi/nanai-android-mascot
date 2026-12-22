@@ -1,6 +1,6 @@
 # `menu_background.png`
 
-- **規格**: [owner-draw-menu.md](../../../../ukadoc-spec/manual/owner-draw-menu.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/owner-draw-menu/))
+- **規格**: [owner-draw-menu.md](../../../../ukadoc-spec/manual/owner-draw-menu.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_owner_draw_menu.html))
 - **検索語**: menu_background.png
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # \-
 
-- **規格**: [entry.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/entry/) (ukadoc-spec/list/sakura-script/event/entry.md)
+- **規格**: [entry.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#entry) (ukadoc-spec/list/sakura-script/event/entry.md)
 - **検索語**: Halt
 - **対応状況**: ✅ 実装済
 

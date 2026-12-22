@@ -1,6 +1,6 @@
 # %hour
 
-- **規格**: [pct-hour.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/pct-hour/) (ukadoc-spec/list/sakura-script/environment-variable/pct-hour.md)
+- **規格**: [pct-hour.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#pct-hour) (ukadoc-spec/list/sakura-script/environment-variable/pct-hour.md)
 - **検索語**: hour
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # OnChoiceEnter
 
-- **規格**: [OnChoiceEnter.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/choice/OnChoiceEnter/) (ukadoc-spec/list/shiori-event/choice/OnChoiceEnter.md)
+- **規格**: [OnChoiceEnter.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnChoiceEnter) (ukadoc-spec/list/shiori-event/choice/OnChoiceEnter.md)
 - **検索語**: OnChoiceEnter
 - **対応状況**: ⚠️ 一部対応
 

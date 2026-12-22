@@ -1,6 +1,6 @@
 # マルチページ・アニメーション
 
-- **規格**: [pictureviewer.md](../../../../../docs/ukadoc-ssp/functions/pictureviewer.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/pictureviewer/))
+- **規格**: [pictureviewer.md](../../../../../docs/ukadoc-ssp/functions/pictureviewer.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/pictureviewer.html))
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

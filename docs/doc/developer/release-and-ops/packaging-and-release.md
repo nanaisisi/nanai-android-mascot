@@ -9,6 +9,7 @@
 | リリースワークフロー   | [release.yml](../../../../.github/workflows/release.yml)                   | タグ push / 手動実行での Windows・Android ビルドと GitHub Release 作成 |
 | CI ワークフロー        | [ci.yml](../../../../.github/workflows/ci.yml)                             | PR / push 時のフロントエンド・Rust・Android ビルド検証                 |
 | Tauri 共通設定         | [tauri.conf.json](../../../../src-tauri/tauri.conf.json)                   | `productName`、`version`、`bundle.targets`、共通同梱リソース定義       |
+| Tauri 最小配布オーバーレイ | [tauri.minimal.conf.json](../../../../src-tauri/tauri.minimal.conf.json) | ninix スタイル最小配布版（既定ゴースト・バルーン除外）用 `--config` 設定 |
 | Tauri Windows 設定     | [tauri.windows.conf.json](../../../../src-tauri/tauri.windows.conf.json)   | Windows 固有の同梱リソース（`nam-shiori-host.{x86,x64}.exe`）定義    |
 | Tauri ビルドスクリプト | [build.rs](../../../../src-tauri/build.rs)                                 | `nam-shiori-host.exe` のビルド、Android YAYA スタブ/ネイティブ連携     |
 | Android Gradle 設定    | [build.gradle.kts](../../../../src-tauri/gen/android/app/build.gradle.kts) | `compileSdk` / `targetSdk`、R8/ProGuard、リリース最適化設定            |
@@ -33,7 +34,8 @@
 - **SHIORI ヘルパー (`nam-shiori-host`)**:
   - [build.rs](../../../../src-tauri/build.rs) が Windows ビルド時に `crates/nam-shiori-host/Cargo.toml` を `i686` / `x86_64` ターゲットで `--target-dir ../target_shiori_host` へリリースビルドします（`aarch64` ヘルパーは本体が `aarch64` ターゲットの場合のみビルド）。
   - [tauri.windows.conf.json](../../../../src-tauri/tauri.windows.conf.json) が `nam-shiori-host.x86.exe` / `nam-shiori-host.x64.exe`（および `nam-mcp-bridge.exe`）をリソース同梱します。
-- **成果物**: `bundle.targets: "all"` により NSIS インストーラー（`*-setup.exe`）および WiX インストーラー（`*.msi`）を生成し、加えて本体 `.exe`・ヘルパー群・同梱アセットをまとめたポータブル版（`*-windows-x86_64-portable.zip`）を生成して GitHub Actions Artifact (`windows-x86_64`) として収集します。
+- **成果物**: `bundle.targets: "all"` により NSIS インストーラー（`*-setup.exe`）および WiX インストーラー（`*.msi`）を生成し、加えて本体 `.exe`・ヘルパー群・同梱アセットをまとめた標準ポータブル版（`*-windows-x86_64-portable.zip`）と、既定ゴースト・バルーンを除外した最小ポータブル版（`*-windows-x86_64-minimal-portable.zip`）を生成して GitHub Actions Artifact (`windows-x86_64`) として収集します。
+- **最小配布版（ninix スタイル）**: `cargo tauri build --config src-tauri/tauri.minimal.conf.json` を指定することで、標準メニュー画像（`ui/assets/` 経由で `dist/` 同梱）、`calendar/skin/default`、ライセンス文書を残したまま `ghost/mock_nanai`・`balloon/nam`・`balloon/nam_vertical` を除外したインストーラーも生成できます。
 - **ヘルパー重複ビルドの解消**: `release.yml` 側の事前ビルドは行わず、`cargo tauri build --ci` 内の `build.rs` によるビルドへ一本化しています。
 - **コード署名**: 現状は未署名です。
 

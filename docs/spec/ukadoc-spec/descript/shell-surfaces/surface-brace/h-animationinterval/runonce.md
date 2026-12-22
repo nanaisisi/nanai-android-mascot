@@ -1,6 +1,6 @@
 # runonce
 
-- **規格**: [runonce.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/runonce/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/runonce.md)
+- **規格**: [runonce.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#runonce) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/runonce.md)
 - **検索語**: runonce
 - **対応状況**: ✅ 実装済
 

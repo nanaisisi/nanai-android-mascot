@@ -1,6 +1,6 @@
 ﻿# char\*.bindgroup\*.default,数値
 
-- **規格**: [char-star-.bindgroup-star-.default.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/char-star-.bindgroup-star-.default/) (ukadoc-spec/descript/shell/descript-txt/char-star-.bindgroup-star-.default.md)
+- **規格**: [char-star-.bindgroup-star-.default.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#char-star-.bindgroup-star-.default) (ukadoc-spec/descript/shell/descript-txt/char-star-.bindgroup-star-.default.md)
 - **検索語**: char
 - **対応状況**: ✅ 実装済
 

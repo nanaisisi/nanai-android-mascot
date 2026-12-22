@@ -1,6 +1,6 @@
 # *.directory,ディレクトリ名
 
-- **規格**: [star-.directory.md](https://ukatech.shillest.net/ukadoc-spec/descript/install/install-txt/) (ukadoc-spec/descript/install/install-txt/star-.directory.md)
+- **規格**: [star-.directory.md](https://ukatech.shillest.net/ukadoc-spec/descript_install.html#install-txt) (ukadoc-spec/descript/install/install-txt/star-.directory.md)
 - **検索語**: *.directory
 - **対応状況**: ✅ 実装済
 

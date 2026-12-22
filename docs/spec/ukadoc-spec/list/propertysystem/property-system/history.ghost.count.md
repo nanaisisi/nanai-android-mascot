@@ -1,6 +1,6 @@
 # history.ghost.count
 
-- **規格**: [history.ghost.count.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/history.ghost.count/) (ukadoc-spec/list/propertysystem/property-system/history.ghost.count.md)
+- **規格**: [history.ghost.count.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#history.ghost.count) (ukadoc-spec/list/propertysystem/property-system/history.ghost.count.md)
 - **検索語**: history.ghost.count
 - **対応状況**: ⚠️ 一部対応
 

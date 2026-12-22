@@ -1,6 +1,6 @@
 # switchignoreserikomovebutton.caption
 
-- **規格**: [switchignoreserikomovebutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchignoreserikomovebutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchignoreserikomovebutton.caption.md)
+- **規格**: [switchignoreserikomovebutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#switchignoreserikomovebutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchignoreserikomovebutton.caption.md)
 - **検索語**: switchignoreserikomovebutton.caption
 - **対応状況**: ⚠️ 一部対応
 

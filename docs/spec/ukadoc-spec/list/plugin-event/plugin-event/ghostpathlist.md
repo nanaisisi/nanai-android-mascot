@@ -1,6 +1,6 @@
 # ghostpathlist
 
-- **規格**: [ghostpathlist.md](https://ukatech.shillest.net/ukadoc-spec/list/plugin-event/plugin-event/ghostpathlist/) (ukadoc-spec/list/plugin-event/plugin-event/ghostpathlist.md)
+- **規格**: [ghostpathlist.md](https://ukatech.shillest.net/ukadoc-spec/list_plugin_event.html#ghostpathlist) (ukadoc-spec/list/plugin-event/plugin-event/ghostpathlist.md)
 - **検索語**: ghostpathlist
 - **対応状況**: ✅ 実装済
 

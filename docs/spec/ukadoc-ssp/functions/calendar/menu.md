@@ -1,6 +1,6 @@
 # カレンダー：メニュー
 
-- **規格**: [calendar/menu.md](../../../../../docs/ukadoc-ssp/functions/calendar/menu.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/calendar/menu/))
+- **規格**: [calendar/menu.md](../../../../../docs/ukadoc-ssp/functions/calendar/menu.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/calendar-menu.html))
 - **対応状況**: ✅ 実装済
 
 カレンダー操作メニューおよびイベントトリガー連携 (`trigger_calendar_event`) の実装完了。

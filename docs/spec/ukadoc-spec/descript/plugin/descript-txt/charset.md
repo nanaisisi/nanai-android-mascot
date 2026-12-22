@@ -1,6 +1,6 @@
 # charset,文字コード
 
-- **規格**: [charset.md](https://ukatech.shillest.net/ukadoc-spec/descript/plugin/descript-txt/) (ukadoc-spec/descript/plugin/descript-txt/charset.md)
+- **規格**: [charset.md](https://ukatech.shillest.net/ukadoc-spec/descript_plugin.html#descript-txt) (ukadoc-spec/descript/plugin/descript-txt/charset.md)
 - **検索語**: charset
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # update-file : updates.txt (Version 3)
 
-- **規格**: [updatestxt.md](https://ukatech.shillest.net/ukadoc-spec/spec/update-file/updatestxt/) (ukadoc-spec/spec/update-file/updatestxt.md)
+- **規格**: [updatestxt.md](https://ukatech.shillest.net/ukadoc-spec/spec_update_file.html#updatestxt) (ukadoc-spec/spec/update-file/updatestxt.md)
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

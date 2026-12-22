@@ -1,6 +1,6 @@
 # system.hour
 
-- **規格**: [system.hour.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.hour/) (ukadoc-spec/list/propertysystem/property-system/system.hour.md)
+- **規格**: [system.hour.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.hour) (ukadoc-spec/list/propertysystem/property-system/system.hour.md)
 - **検索語**: system.hour
 - **対応状況**: ✅ 実装済
 

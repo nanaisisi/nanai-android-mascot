@@ -1,6 +1,6 @@
 # baseware.name
 
-- **規格**: [baseware.name.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/baseware.name/) (ukadoc-spec/list/propertysystem/property-system/baseware.name.md)
+- **規格**: [baseware.name.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#baseware.name) (ukadoc-spec/list/propertysystem/property-system/baseware.name.md)
 - **検索語**: baseware.name
 - **対応状況**: ✅ 実装済
 

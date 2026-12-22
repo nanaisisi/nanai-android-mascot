@@ -1,6 +1,6 @@
 # sakuraname
 
-- **規格**: [sakuraname.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/general-property/sakuraname/)
+- **規格**: [sakuraname.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#sakuraname)
 - **検索語**: sakuraname
 - **対応状況**: ⚠️ 一部対応
 

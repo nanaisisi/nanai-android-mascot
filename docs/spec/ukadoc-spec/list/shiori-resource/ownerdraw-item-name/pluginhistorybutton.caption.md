@@ -1,6 +1,6 @@
 # pluginhistorybutton.caption
 
-- **規格**: [pluginhistorybutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/pluginhistorybutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/pluginhistorybutton.caption.md)
+- **規格**: [pluginhistorybutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#pluginhistorybutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/pluginhistorybutton.caption.md)
 - **検索語**: pluginhistorybutton.caption
 - **対応状況**: ⚠️ 一部対応
 

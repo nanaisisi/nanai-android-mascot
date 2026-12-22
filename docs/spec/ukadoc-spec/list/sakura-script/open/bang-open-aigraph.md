@@ -1,6 +1,6 @@
 # \![open,aigraph]
 
-- **規格**: [bang-open-aigraph.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-open-aigraph/) (ukadoc-spec/list/sakura-script/open/bang-open-aigraph.md)
+- **規格**: [bang-open-aigraph.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-open-aigraph) (ukadoc-spec/list/sakura-script/open/bang-open-aigraph.md)
 - **検索語**: OpenDialog
 - **対応状況**: ⚠️ 一部対応
 

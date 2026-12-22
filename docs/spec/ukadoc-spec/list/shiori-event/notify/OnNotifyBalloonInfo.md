@@ -1,6 +1,6 @@
 # OnNotifyBalloonInfo
 
-- **規格**: [OnNotifyBalloonInfo.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/OnNotifyBalloonInfo/) (ukadoc-spec/list/shiori-event/notify/OnNotifyBalloonInfo.md)
+- **規格**: [OnNotifyBalloonInfo.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnNotifyBalloonInfo) (ukadoc-spec/list/shiori-event/notify/OnNotifyBalloonInfo.md)
 - **検索語**: OnNotifyBalloonInfo
 - **対応状況**: ✅ 実装済
 

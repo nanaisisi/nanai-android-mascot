@@ -1,6 +1,6 @@
 ﻿# animation\*.collision\*,当たり判定定義 animation\*.collisionex\*,当たり判定定義(ex)
 
-- **規格**: [animation-star-.collision-star.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/animation-star-.collision-star/) (ukadoc-spec/descript/shell-surfaces/surface-brace/animation-star-.collision-star.md)
+- **規格**: [animation-star-.collision-star.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#animation-star-.collision-star) (ukadoc-spec/descript/shell-surfaces/surface-brace/animation-star-.collision-star.md)
 - **検索語**: animation
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # never
 
-- **規格**: [never.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/never/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/never.md)
+- **規格**: [never.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#never) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/never.md)
 - **検索語**: never
 - **対応状況**: ✅ 実装済
 

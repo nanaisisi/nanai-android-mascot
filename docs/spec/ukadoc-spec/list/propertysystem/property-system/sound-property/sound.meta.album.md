@@ -1,6 +1,6 @@
 # meta.album
 
-- **規格**: [sound.meta.album.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/sound-property/sound.meta.album/)
+- **規格**: [sound.meta.album.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#sound.meta.album)
 - **検索語**: meta.album
 - **対応状況**: ❌ 未実装
 

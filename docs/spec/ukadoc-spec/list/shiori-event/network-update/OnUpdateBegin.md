@@ -1,6 +1,6 @@
 # OnUpdateBegin
 
-- **規格**: [OnUpdateBegin.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/network-update/OnUpdateBegin/) (ukadoc-spec/list/shiori-event/network-update/OnUpdateBegin.md)
+- **規格**: [OnUpdateBegin.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnUpdateBegin) (ukadoc-spec/list/shiori-event/network-update/OnUpdateBegin.md)
 - **検索語**: OnUpdateBegin
 - **対応状況**: ⚠️ 一部対応
 

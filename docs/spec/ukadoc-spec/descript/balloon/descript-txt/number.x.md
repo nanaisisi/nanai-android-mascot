@@ -1,6 +1,6 @@
 # number.x,座標
 
-- **規格**: [number.x.md](https://ukatech.shillest.net/ukadoc-spec/descript/balloon/) (ukadoc-spec/descript/balloon/descript-txt/number.x.md)
+- **規格**: [number.x.md](https://ukatech.shillest.net/ukadoc-spec/descript_balloon.html#number.x) (ukadoc-spec/descript/balloon/descript-txt/number.x.md)
 - **検索語**: number.x
 - **対応状況**: ✅ 実装済
 

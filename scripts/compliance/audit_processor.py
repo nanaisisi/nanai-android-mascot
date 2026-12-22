@@ -21,7 +21,13 @@ from scripts.compliance.search import (
 )
 from scripts.compliance.report import ComplianceReport
 from scripts.compliance.verify import verify_comparison_lists
-from scripts.compliance.audit_helpers import is_spec_audit_file
+from scripts.compliance.audit_helpers import (
+    extract_exclusion_reason,
+    is_excluded_status,
+    is_false_positive_status,
+    is_spec_audit_file,
+    normalize_exclusion_category,
+)
 
 
 def process_audit_files(codebase, docs_dir='docs/spec', dry_run=False, target_category=None, use_cache=True, compliance_dir=None, base_dir='.'):
@@ -52,7 +58,9 @@ def process_audit_files(codebase, docs_dir='docs/spec', dry_run=False, target_ca
         "L2_unverified": 0,
         "L3": 0,
         "L4": 0,
+        "excluded": 0,
     }
+    layer_summary["exclusion_reasons"] = {}
 
     prepped_codebase = []
     for item in codebase:
@@ -90,10 +98,10 @@ def process_audit_files(codebase, docs_dir='docs/spec', dry_run=False, target_ca
                 continue
 
         if cat not in category_stats:
-            category_stats[cat] = {"✅": 0, "⚠️": 0, "❌": 0, "❓": 0, "合計": 0}
+            category_stats[cat] = {"✅": 0, "⚠️": 0, "❌": 0, "❓": 0, "➖": 0, "合計": 0}
         dir_key = os.path.dirname(rel_path).replace('\\', '/') or '(root)'
         if dir_key not in directory_stats:
-            directory_stats[dir_key] = {"✅": 0, "⚠️": 0, "❌": 0, "❓": 0, "合計": 0}
+            directory_stats[dir_key] = {"✅": 0, "⚠️": 0, "❌": 0, "❓": 0, "➖": 0, "合計": 0}
 
         with open(filepath, 'r', encoding='utf-8') as f:
             content = f.read()
@@ -117,6 +125,20 @@ def process_audit_files(codebase, docs_dir='docs/spec', dry_run=False, target_ca
 
         if content != normalized_content:
             content = normalized_content
+
+        # Excluded (仕様対応除外 / 対象外) items are locked against automatic status overwrite
+        # and accounted separately from applicable implementation metrics.
+        if is_excluded_status(curr_status):
+            category_stats[cat]["➖"] += 1
+            directory_stats[dir_key]["➖"] += 1
+            category_stats[cat]["合計"] += 1
+            directory_stats[dir_key]["合計"] += 1
+            layer_summary["assurance_levels"]["excluded"] += 1
+            reason_cat = normalize_exclusion_category(extract_exclusion_reason(content))
+            layer_summary["exclusion_reasons"][reason_cat] = (
+                layer_summary["exclusion_reasons"].get(reason_cat, 0) + 1
+            )
+            continue
 
         matches = search_keyword(keyword, prepped_codebase, cache=term_cache, stats=perf_stats)
 
@@ -198,7 +220,11 @@ def process_audit_files(codebase, docs_dir='docs/spec', dry_run=False, target_ca
         if file_changed:
             updated_files.append(filepath)
 
-        if "✅" in new_status:
+        is_fp = is_false_positive_status(new_status)
+        if is_fp:
+            category_stats[cat]["❌"] += 1
+            directory_stats[dir_key]["❌"] += 1
+        elif "✅" in new_status:
             category_stats[cat]["✅"] += 1
             directory_stats[dir_key]["✅"] += 1
         elif "⚠️" in new_status:
@@ -214,13 +240,13 @@ def process_audit_files(codebase, docs_dir='docs/spec', dry_run=False, target_ca
         directory_stats[dir_key]["合計"] += 1
 
         assurance_m = re.search(r'-\s*\*\*保証レベル\*\*:\s*(L[0-4])', content)
-        if assurance_m:
+        if assurance_m and not is_fp:
             al = assurance_m.group(1)
             if al == "L2":
                 layer_summary["assurance_levels"]["L2_unverified"] += 1
             elif al in layer_summary["assurance_levels"]:
                 layer_summary["assurance_levels"][al] += 1
-        elif "❌" in new_status:
+        elif is_fp or "❌" in new_status:
             layer_summary["assurance_levels"]["L0"] += 1
         elif "✅" in new_status:
             layer_summary["assurance_levels"]["L2_unverified"] += 1

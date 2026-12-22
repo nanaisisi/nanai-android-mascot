@@ -1,6 +1,6 @@
 # rateofuselist.index(順位).bootminutemonthly
 
-- **規格**: [rateofuselist.index-.bootminutemonthly.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/rateofuselist.index-.bootminutemonthly/) (ukadoc-spec/list/propertysystem/property-system/rateofuselist.index-.bootminutemonthly.md)
+- **規格**: [rateofuselist.index-.bootminutemonthly.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#rateofuselist.index-.bootminutemonthly) (ukadoc-spec/list/propertysystem/property-system/rateofuselist.index-.bootminutemonthly.md)
 - **検索語**: rateofuselist.index
 - **対応状況**: ⚠️ 一部対応
 

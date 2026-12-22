@@ -1,6 +1,6 @@
 # OnSelectModeBegin
 
-- **規格**: [OnSelectModeBegin.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/select-region-mode/OnSelectModeBegin/) (ukadoc-spec/list/shiori-event/select-region-mode/OnSelectModeBegin.md)
+- **規格**: [OnSelectModeBegin.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSelectModeBegin) (ukadoc-spec/list/shiori-event/select-region-mode/OnSelectModeBegin.md)
 - **検索語**: OnSelectModeBegin
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # OnSecondChange
 
-- **規格**: [OnSecondChange.md](https://ukatech.shillest.net/ukadoc-spec/list/plugin-event/plugin-event/OnSecondChange/) (ukadoc-spec/list/plugin-event/plugin-event/OnSecondChange.md)
+- **規格**: [OnSecondChange.md](https://ukatech.shillest.net/ukadoc-spec/list_plugin_event.html#OnSecondChange) (ukadoc-spec/list/plugin-event/plugin-event/OnSecondChange.md)
 - **検索語**: OnSecondChange
 - **対応状況**: ✅ 実装済
 

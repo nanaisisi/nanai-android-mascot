@@ -1,6 +1,6 @@
 # headlinelist.count
 
-- **規格**: [headlinelist.count.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/headlinelist.count/) (ukadoc-spec/list/propertysystem/property-system/headlinelist.count.md)
+- **規格**: [headlinelist.count.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#headlinelist.count) (ukadoc-spec/list/propertysystem/property-system/headlinelist.count.md)
 - **検索語**: headlinelist.count
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # \f[anchormethod,描画方法]
 
-- **規格**: [f-anchormethod.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice-marker/f-anchormethod/) (ukadoc-spec/list/sakura-script/choice-marker/f-anchormethod.md)
+- **規格**: [f-anchormethod.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#f-anchormethod) (ukadoc-spec/list/sakura-script/choice-marker/f-anchormethod.md)
 - **検索語**: \f
 - **対応状況**: ✅ 実装済
 

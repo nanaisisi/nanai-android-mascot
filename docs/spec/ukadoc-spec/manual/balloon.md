@@ -1,6 +1,6 @@
 # バルーン (manual/balloon.md)
 
-- **規格**: [balloon.md](../../../ukadoc-spec/manual/balloon.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/balloon/))
+- **規格**: [balloon.md](../../../ukadoc-spec/manual/balloon.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_balloon.html))
 - **検索語**: load_balloon_image
 - **対応状況**: ✅ 実装済
 

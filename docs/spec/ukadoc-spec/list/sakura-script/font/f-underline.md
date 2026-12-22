@@ -1,6 +1,6 @@
 # \f[underline,パラメータ]
 
-- **規格**: [f-underline.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/font/f-underline/) (ukadoc-spec/list/sakura-script/font/f-underline.md)
+- **規格**: [f-underline.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#f-underline) (ukadoc-spec/list/sakura-script/font/f-underline.md)
 - **検索語**: \f
 - **対応状況**: ✅ 実装済
 

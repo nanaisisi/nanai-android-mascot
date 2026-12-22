@@ -1,6 +1,6 @@
 # SSPの着せ替えメニュー設定あれこれ
 
-- **規格**: [bind.md](../../../../ukadoc-spec/dev/bind.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev/bind/))
+- **規格**: [bind.md](../../../../ukadoc-spec/dev/bind.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev_bind.html))
 - **検索語**: bind.menu
 - **対応状況**: ⚠️ 一部対応
 

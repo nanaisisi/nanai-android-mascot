@@ -1,6 +1,6 @@
 # OnVanishSelected
 
-- **規格**: [OnVanishSelected.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/vanish/OnVanishSelected/) (ukadoc-spec/list/shiori-event/vanish/OnVanishSelected.md)
+- **規格**: [OnVanishSelected.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnVanishSelected) (ukadoc-spec/list/shiori-event/vanish/OnVanishSelected.md)
 - **検索語**: OnVanishSelected
 - **対応状況**: ✅ 実装済
 

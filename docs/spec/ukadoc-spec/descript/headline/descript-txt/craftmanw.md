@@ -1,6 +1,6 @@
 # craftmanw,作者名
 
-- **規格**: [craftmanw.md](https://ukatech.shillest.net/ukadoc-spec/descript/headline/descript-txt/) (ukadoc-spec/descript/headline/descript-txt/craftmanw.md)
+- **規格**: [craftmanw.md](https://ukatech.shillest.net/ukadoc-spec/descript_headline.html#descript-txt) (ukadoc-spec/descript/headline/descript-txt/craftmanw.md)
 - **検索語**: craftmanw
 - **対応状況**: ⚠️ 一部対応
 

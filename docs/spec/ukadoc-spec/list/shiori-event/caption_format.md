@@ -1,6 +1,6 @@
 # このページの書式について
 
-- **規格**: [caption_format.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/caption_format/)
+- **規格**: [caption_format.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#caption_format)
 - **検索語**: このページの書式について
 - **対応状況**: ❌ 未実装
 

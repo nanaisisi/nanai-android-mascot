@@ -1,6 +1,6 @@
 # rateofuseballoonbutton.caption
 
-- **規格**: [rateofuseballoonbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/rateofuseballoonbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/rateofuseballoonbutton.caption.md)
+- **規格**: [rateofuseballoonbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#rateofuseballoonbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/rateofuseballoonbutton.caption.md)
 - **検索語**: rateofuseballoonbutton.caption
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # %property\[プロパティ名\]
 
-- **規格**: [pct-property.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/pct-property/) (ukadoc-spec/list/sakura-script/environment-variable/pct-property.md)
+- **規格**: [pct-property.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#pct-property) (ukadoc-spec/list/sakura-script/environment-variable/pct-property.md)
 - **検索語**: property
 - **対応状況**: ✅ 実装済
 

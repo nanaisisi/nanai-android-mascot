@@ -1,6 +1,6 @@
 # developer.log.ログ種別.index(ID).ログプロパティ名
 
-- **規格**: [developer.log.-.index-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/developer.log.-.index-ID/) (ukadoc-spec/list/propertysystem/property-system/developer.log.-.index-ID.md)
+- **規格**: [developer.log.-.index-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#developer.log.-.index-ID) (ukadoc-spec/list/propertysystem/property-system/developer.log.-.index-ID.md)
 - **検索語**: developer.log.
 - **対応状況**: ⚠️ 一部対応
 

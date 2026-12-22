@@ -1,6 +1,6 @@
 # OnClose
 
-- **規格**: [OnClose.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/boot-close-change/OnClose/) (ukadoc-spec/list/shiori-event/boot-close-change/OnClose.md)
+- **規格**: [OnClose.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnClose) (ukadoc-spec/list/shiori-event/boot-close-change/OnClose.md)
 - **検索語**: OnClose
 - **対応状況**: ✅ 実装済
 

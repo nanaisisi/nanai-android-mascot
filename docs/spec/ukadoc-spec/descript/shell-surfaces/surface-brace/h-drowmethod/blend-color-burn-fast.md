@@ -1,6 +1,6 @@
 # blend-color-burn-fast
 
-- **規格**: [blend-color-burn-fast.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-color-burn-fast/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-color-burn-fast.md)
+- **規格**: [blend-color-burn-fast.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-color-burn-fast.md)
 - **検索語**: blend-color-burn-fast
 - **対応状況**: ✅ 実装済
 

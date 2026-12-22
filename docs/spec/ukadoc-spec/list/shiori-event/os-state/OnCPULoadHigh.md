@@ -1,6 +1,6 @@
 # OnCPULoadHigh
 
-- **規格**: [OnCPULoadHigh.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnCPULoadHigh/) (ukadoc-spec/list/shiori-event/os-state/OnCPULoadHigh.md)
+- **規格**: [OnCPULoadHigh.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnCPULoadHigh) (ukadoc-spec/list/shiori-event/os-state/OnCPULoadHigh.md)
 - **検索語**: OnCPULoadHigh
 - **対応状況**: ✅ 実装済
 

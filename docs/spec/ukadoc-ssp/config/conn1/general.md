@@ -1,6 +1,6 @@
 # 全般
 
-- **規格**: [conn1.md](../../../../ukadoc-ssp/config/conn1.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config/conn1/))
+- **規格**: [conn1.md](../../../../ukadoc-ssp/config/conn1.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config-conn1.html))
 - **検索語**: conn1, protocol, ssl
 - **対応状況**: ✅ 実装済
 

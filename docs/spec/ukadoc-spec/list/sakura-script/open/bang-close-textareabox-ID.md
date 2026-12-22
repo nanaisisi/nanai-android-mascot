@@ -1,6 +1,6 @@
 # \![close,textareabox,ID]
 
-- **規格**: [bang-close-textareabox-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-close-textareabox-ID/) (ukadoc-spec/list/sakura-script/open/bang-close-textareabox-ID.md)
+- **規格**: [bang-close-textareabox-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-close-textareabox-ID) (ukadoc-spec/list/sakura-script/open/bang-close-textareabox-ID.md)
 - **検索語**: Close
 - **対応状況**: ✅ 実装済
 

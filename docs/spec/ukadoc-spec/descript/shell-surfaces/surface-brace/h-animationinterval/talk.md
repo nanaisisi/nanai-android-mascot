@@ -1,6 +1,6 @@
 # talk,数値
 
-- **規格**: [talk.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/talk/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/talk.md)
+- **規格**: [talk.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#talk) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/talk.md)
 - **検索語**: talk
 - **対応状況**: ✅ 実装済
 

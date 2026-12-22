@@ -1,6 +1,6 @@
 # トランスレート実行順序・タイミング
 
-- **規格**: [translator.md](../../../../ukadoc-spec/manual/translator.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/translator/))
+- **規格**: [translator.md](../../../../ukadoc-spec/manual/translator.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_translator.html))
 - **検索語**: send_on_translate, OnTranslate, playSakuraScript
 - **対応状況**: ⚠️ 一部対応
 

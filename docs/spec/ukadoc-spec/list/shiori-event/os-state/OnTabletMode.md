@@ -1,6 +1,6 @@
 # OnTabletMode
 
-- **規格**: [OnTabletMode.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnTabletMode/) (ukadoc-spec/list/shiori-event/os-state/OnTabletMode.md)
+- **規格**: [OnTabletMode.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnTabletMode) (ukadoc-spec/list/shiori-event/os-state/OnTabletMode.md)
 - **検索語**: OnTabletMode
 - **対応状況**: ⚠️ 一部対応
 

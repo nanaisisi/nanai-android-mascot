@@ -1,6 +1,6 @@
 # OnTextAreaInputCancel
 
-- **規格**: [OnTextAreaInputCancel.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/inputbox/OnTextAreaInputCancel/) (ukadoc-spec/list/shiori-event/inputbox/OnTextAreaInputCancel.md)
+- **規格**: [OnTextAreaInputCancel.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnTextAreaInputCancel) (ukadoc-spec/list/shiori-event/inputbox/OnTextAreaInputCancel.md)
 - **検索語**: OnTextAreaInputCancel
 - **対応状況**: ✅ 実装済
 

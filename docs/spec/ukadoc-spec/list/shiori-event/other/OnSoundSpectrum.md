@@ -1,6 +1,6 @@
 # OnSoundSpectrum
 
-- **規格**: [OnSoundSpectrum.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnSoundSpectrum/) (ukadoc-spec/list/shiori-event/other/OnSoundSpectrum.md)
+- **規格**: [OnSoundSpectrum.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSoundSpectrum) (ukadoc-spec/list/shiori-event/other/OnSoundSpectrum.md)
 - **検索語**: OnSoundSpectrum
 - **対応状況**: ⚠️ 一部対応
 

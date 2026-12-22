@@ -1,6 +1,6 @@
 # system.tablet.mode
 
-- **規格**: [system.tablet.mode.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.tablet.mode/) (ukadoc-spec/list/propertysystem/property-system/system.tablet.mode.md)
+- **規格**: [system.tablet.mode.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.tablet.mode) (ukadoc-spec/list/propertysystem/property-system/system.tablet.mode.md)
 - **検索語**: system.tablet.mode
 - **対応状況**: ❌ 未実装
 

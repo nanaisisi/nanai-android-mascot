@@ -1,6 +1,6 @@
 # mouseup\*,当たり判定ID,ファイル名
 
-- **規格**: [mouseup-star.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/cursor-brace/mouseup-star/) (ukadoc-spec/descript/shell-surfaces/cursor-brace/mouseup-star.md)
+- **規格**: [mouseup-star.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#mouseup-star) (ukadoc-spec/descript/shell-surfaces/cursor-brace/mouseup-star.md)
 - **検索語**: mouseup
 - **対応状況**: ✅ 実装済
 

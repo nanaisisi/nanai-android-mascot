@@ -1,6 +1,6 @@
 # sakura.recommendsites
 
-- **規格**: [sakura.recommendsites.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/sakura.recommendsites/) (ukadoc-spec/list/shiori-resource/ghost/sakura.recommendsites.md)
+- **規格**: [sakura.recommendsites.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#sakura.recommendsites) (ukadoc-spec/list/shiori-resource/ghost/sakura.recommendsites.md)
 - **検索語**: sakura.recommendsites
 - **対応状況**: ⚠️ 一部対応
 

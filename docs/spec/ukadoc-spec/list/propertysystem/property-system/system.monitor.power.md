@@ -1,6 +1,6 @@
 # system.monitor.power
 
-- **規格**: [system.monitor.power.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.monitor.power/) (ukadoc-spec/list/propertysystem/property-system/system.monitor.power.md)
+- **規格**: [system.monitor.power.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.monitor.power) (ukadoc-spec/list/propertysystem/property-system/system.monitor.power.md)
 - **検索語**: system.monitor.power
 - **対応状況**: ❌ 未実装
 

@@ -1,6 +1,6 @@
 # OnNSLookupComplete
 
-- **規格**: [OnNSLookupComplete.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnNSLookupComplete/) (ukadoc-spec/list/shiori-event/other-communication/OnNSLookupComplete.md)
+- **規格**: [OnNSLookupComplete.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnNSLookupComplete) (ukadoc-spec/list/shiori-event/other-communication/OnNSLookupComplete.md)
 - **検索語**: OnNSLookupComplete
 - **対応状況**: ⚠️ 一部対応
 

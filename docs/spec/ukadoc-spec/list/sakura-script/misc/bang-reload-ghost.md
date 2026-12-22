@@ -1,6 +1,6 @@
 # \![reload,ghost]
 
-- **規格**: [bang-reload-ghost.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-reload-ghost/) (ukadoc-spec/list/sakura-script/misc/bang-reload-ghost.md)
+- **規格**: [bang-reload-ghost.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-reload-ghost) (ukadoc-spec/list/sakura-script/misc/bang-reload-ghost.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

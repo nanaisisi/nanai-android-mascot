@@ -1,6 +1,6 @@
 # \![set,balloontimeout,時間]
 
-- **規格**: [bang-set-balloontimeout.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/balloon-text/bang-set-balloontimeout/) (ukadoc-spec/list/sakura-script/balloon-text/bang-set-balloontimeout.md)
+- **規格**: [bang-set-balloontimeout.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-balloontimeout) (ukadoc-spec/list/sakura-script/balloon-text/bang-set-balloontimeout.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

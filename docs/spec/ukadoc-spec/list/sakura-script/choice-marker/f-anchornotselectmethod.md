@@ -1,6 +1,6 @@
 # \f[anchornotselectmethod,描画方法]
 
-- **規格**: [f-anchornotselectmethod.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice-marker/f-anchornotselectmethod/) (ukadoc-spec/list/sakura-script/choice-marker/f-anchornotselectmethod.md)
+- **規格**: [f-anchornotselectmethod.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#f-anchornotselectmethod) (ukadoc-spec/list/sakura-script/choice-marker/f-anchornotselectmethod.md)
 - **検索語**: \f
 - **対応状況**: ✅ 実装済
 

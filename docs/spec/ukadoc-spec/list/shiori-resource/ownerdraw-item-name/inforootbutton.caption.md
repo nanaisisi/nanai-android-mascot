@@ -1,6 +1,6 @@
 # inforootbutton.caption
 
-- **規格**: [inforootbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/inforootbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/inforootbutton.caption.md)
+- **規格**: [inforootbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#inforootbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/inforootbutton.caption.md)
 - **検索語**: inforootbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

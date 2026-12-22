@@ -1,6 +1,6 @@
 # headlinepathlist
 
-- **規格**: [headlinepathlist.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/headlinepathlist/) (ukadoc-spec/list/shiori-event/notify/headlinepathlist.md)
+- **規格**: [headlinepathlist.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#headlinepathlist) (ukadoc-spec/list/shiori-event/notify/headlinepathlist.md)
 - **検索語**: headlinepathlist
 - **対応状況**: ⚠️ 一部対応
 

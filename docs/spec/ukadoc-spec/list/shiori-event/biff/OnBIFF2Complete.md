@@ -1,6 +1,6 @@
 # OnBIFF2Complete
 
-- **規格**: [OnBIFF2Complete.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/biff/OnBIFF2Complete/) (ukadoc-spec/list/shiori-event/biff/OnBIFF2Complete.md)
+- **規格**: [OnBIFF2Complete.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnBIFF2Complete) (ukadoc-spec/list/shiori-event/biff/OnBIFF2Complete.md)
 - **検索語**: OnBIFF2Complete
 - **対応状況**: ✅ 実装済
 

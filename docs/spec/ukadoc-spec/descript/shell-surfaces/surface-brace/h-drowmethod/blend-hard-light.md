@@ -1,6 +1,6 @@
 # blend-hard-light
 
-- **規格**: [blend-hard-light.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-hard-light/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-hard-light.md)
+- **規格**: [blend-hard-light.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-hard-light.md)
 - **検索語**: blend-hard-light
 - **対応状況**: ✅ 実装済
 

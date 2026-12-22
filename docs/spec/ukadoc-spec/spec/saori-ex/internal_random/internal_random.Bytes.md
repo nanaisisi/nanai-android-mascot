@@ -1,6 +1,6 @@
 # Bytes
 
-- **規格**: [internal_random.Bytes.md](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/internal_random/internal_random.Bytes/) (ukadoc-spec/spec/saori-ex/internal_random/internal_random.Bytes.md)
+- **規格**: [internal_random.Bytes.md](https://ukatech.shillest.net/ukadoc-spec/spec_saori_ex.html#internal_random.Bytes) (ukadoc-spec/spec/saori-ex/internal_random/internal_random.Bytes.md)
 - **検索語**: Bytes
 - **対応状況**: ❌ 未実装
 

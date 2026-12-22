@@ -1,6 +1,6 @@
 # \![reset,position]
 
-- **規格**: [bang-reset-position.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/bang-reset-position/) (ukadoc-spec/list/sakura-script/surface/bang-reset-position.md)
+- **規格**: [bang-reset-position.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-reset-position) (ukadoc-spec/list/sakura-script/surface/bang-reset-position.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

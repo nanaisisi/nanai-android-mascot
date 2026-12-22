@@ -1,6 +1,6 @@
 # OnNotifyUserInfo
 
-- **規格**: [OnNotifyUserInfo.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/OnNotifyUserInfo/) (ukadoc-spec/list/shiori-event/notify/OnNotifyUserInfo.md)
+- **規格**: [OnNotifyUserInfo.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnNotifyUserInfo) (ukadoc-spec/list/shiori-event/notify/OnNotifyUserInfo.md)
 - **検索語**: OnNotifyUserInfo
 - **対応状況**: ✅ 実装済
 

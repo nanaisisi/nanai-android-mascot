@@ -1,6 +1,6 @@
 # 相対パス,ignore
 
-- **規格**: [entry.md](https://ukatech.shillest.net/ukadoc-spec/descript/install/updates_def-txt/entry/) (ukadoc-spec/descript/install/updates_def-txt/entry.md)
+- **規格**: [entry.md](https://ukatech.shillest.net/ukadoc-spec/descript_install.html#updates_def-txt-entry) (ukadoc-spec/descript/install/updates_def-txt/entry.md)
 - **検索語**: ignore
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # OnBatteryLow
 
-- **規格**: [OnBatteryLow-kinoko.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event-ex/app-kinoko/OnBatteryLow-kinoko/) (ukadoc-spec/list/shiori-event-ex/app-kinoko/OnBatteryLow-kinoko.md)
+- **規格**: [OnBatteryLow-kinoko.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event_ex.html#OnBatteryLow-kinoko) (ukadoc-spec/list/shiori-event-ex/app-kinoko/OnBatteryLow-kinoko.md)
 - **検索語**: OnBatteryLow
 - **対応状況**: ⚠️ 一部対応
 

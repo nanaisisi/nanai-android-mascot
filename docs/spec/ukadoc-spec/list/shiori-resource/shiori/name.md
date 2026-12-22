@@ -1,6 +1,6 @@
 # name
 
-- **規格**: [name.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/shiori/name/) (ukadoc-spec/list/shiori-resource/shiori/name.md)
+- **規格**: [name.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#name) (ukadoc-spec/list/shiori-resource/shiori/name.md)
 - **検索語**: name
 - **対応状況**: ✅ 実装済
 

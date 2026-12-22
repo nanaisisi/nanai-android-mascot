@@ -1,6 +1,6 @@
 # \![set,choicetimeout,時間]
 
-- **規格**: [bang-set-choicetimeout.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice/bang-set-choicetimeout/) (ukadoc-spec/list/sakura-script/choice/bang-set-choicetimeout.md)
+- **規格**: [bang-set-choicetimeout.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-choicetimeout) (ukadoc-spec/list/sakura-script/choice/bang-set-choicetimeout.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

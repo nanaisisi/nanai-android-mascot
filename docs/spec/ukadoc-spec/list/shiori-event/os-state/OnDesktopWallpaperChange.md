@@ -1,6 +1,6 @@
 # OnDesktopWallpaperChange
 
-- **規格**: [OnDesktopWallpaperChange.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnDesktopWallpaperChange/) (ukadoc-spec/list/shiori-event/os-state/OnDesktopWallpaperChange.md)
+- **規格**: [OnDesktopWallpaperChange.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnDesktopWallpaperChange) (ukadoc-spec/list/shiori-event/os-state/OnDesktopWallpaperChange.md)
 - **検索語**: OnDesktopWallpaperChange
 - **対応状況**: ⚠️ 一部対応
 

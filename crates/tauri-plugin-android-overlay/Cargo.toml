@@ -15,3 +15,6 @@ thiserror = { workspace = true }
 
 [build-dependencies]
 tauri-plugin = { workspace = true, features = ["build"] }
+
+[lints]
+workspace = true

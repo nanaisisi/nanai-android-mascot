@@ -1,6 +1,6 @@
 # OnExtractArchiveFailure
 
-- **規格**: [OnExtractArchiveFailure.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnExtractArchiveFailure/) (ukadoc-spec/list/shiori-event/other/OnExtractArchiveFailure.md)
+- **規格**: [OnExtractArchiveFailure.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExtractArchiveFailure) (ukadoc-spec/list/shiori-event/other/OnExtractArchiveFailure.md)
 - **検索語**: OnExtractArchiveFailure
 - **対応状況**: ⚠️ 一部対応
 

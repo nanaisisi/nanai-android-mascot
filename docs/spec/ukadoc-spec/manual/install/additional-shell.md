@@ -1,6 +1,6 @@
 # 標準的な追加シェル構成
 
-- **規格**: [install.md](../../../../ukadoc-spec/manual/install.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/install/))
+- **規格**: [install.md](../../../../ukadoc-spec/manual/install.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_install.html))
 - **検索語**: assets/shell
 - **対応状況**: ✅ 実装済
 

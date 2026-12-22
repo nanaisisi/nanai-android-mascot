@@ -1,6 +1,6 @@
 # OnGhostCallComplete
 
-- **規格**: [OnGhostCallComplete.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/boot-close-change/OnGhostCallComplete/) (ukadoc-spec/list/shiori-event/boot-close-change/OnGhostCallComplete.md)
+- **規格**: [OnGhostCallComplete.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnGhostCallComplete) (ukadoc-spec/list/shiori-event/boot-close-change/OnGhostCallComplete.md)
 - **検索語**: OnGhostCallComplete
 - **対応状況**: ✅ 実装済
 

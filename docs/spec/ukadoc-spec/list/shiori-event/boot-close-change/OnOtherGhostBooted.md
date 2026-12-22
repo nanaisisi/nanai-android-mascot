@@ -1,6 +1,6 @@
 # OnOtherGhostBooted
 
-- **規格**: [OnOtherGhostBooted.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/boot-close-change/OnOtherGhostBooted/) (ukadoc-spec/list/shiori-event/boot-close-change/OnOtherGhostBooted.md)
+- **規格**: [OnOtherGhostBooted.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnOtherGhostBooted) (ukadoc-spec/list/shiori-event/boot-close-change/OnOtherGhostBooted.md)
 - **検索語**: OnOtherGhostBooted
 - **対応状況**: ✅ 実装済
 

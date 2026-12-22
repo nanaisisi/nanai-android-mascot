@@ -1,6 +1,6 @@
 # \pID番号
 
-- **規格**: [pID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/scope/pID/) (ukadoc-spec/list/sakura-script/scope/pID.md)
+- **規格**: [pID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#pID) (ukadoc-spec/list/sakura-script/scope/pID.md)
 - **検索語**: Target
 - **対応状況**: ✅ 実装済
 

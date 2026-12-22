@@ -1,6 +1,6 @@
 ﻿# SHIORI/3.0 request: SenderType [SSP拡張]
 
-- **規格**: [request.md](https://ukatech.shillest.net/ukadoc-spec/spec/shiori3/request/) (ukadoc-spec/spec/shiori3/request.md)
+- **規格**: [request.md](https://ukatech.shillest.net/ukadoc-spec/spec_shiori3.html#request) (ukadoc-spec/spec/shiori3/request.md)
 - **検索語**: SenderType
 - **対応状況**: ⚠️ 一部対応
 

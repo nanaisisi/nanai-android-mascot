@@ -1,6 +1,6 @@
 ﻿# animation\*.name,定義名
 
-- **規格**: [animation-star-.name.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/animation-star-.name/) (ukadoc-spec/descript/shell-surfaces/surface-brace/animation-star-.name.md)
+- **規格**: [animation-star-.name.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#animation-star-.name) (ukadoc-spec/descript/shell-surfaces/surface-brace/animation-star-.name.md)
 - **検索語**: animation
 - **対応状況**: ✅ 実装済
 

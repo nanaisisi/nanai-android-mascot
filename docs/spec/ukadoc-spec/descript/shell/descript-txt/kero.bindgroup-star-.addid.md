@@ -1,6 +1,6 @@
 ﻿# kero.bindgroup\*.addid,ID
 
-- **規格**: [kero.bindgroup-star-.addid.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/kero.bindgroup-star-.addid/) (ukadoc-spec/descript/shell/descript-txt/kero.bindgroup-star-.addid.md)
+- **規格**: [kero.bindgroup-star-.addid.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#kero.bindgroup-star-.addid) (ukadoc-spec/descript/shell/descript-txt/kero.bindgroup-star-.addid.md)
 - **検索語**: kero.bindgroup
 - **対応状況**: ⚠️ 一部対応
 

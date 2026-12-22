@@ -1,6 +1,6 @@
 # OnUpdateResultExplorer
 
-- **規格**: [OnUpdateResultExplorer.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/network-update/OnUpdateResultExplorer/) (ukadoc-spec/list/shiori-event/network-update/OnUpdateResultExplorer.md)
+- **規格**: [OnUpdateResultExplorer.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnUpdateResultExplorer) (ukadoc-spec/list/shiori-event/network-update/OnUpdateResultExplorer.md)
 - **検索語**: OnUpdateResultExplorer
 - **対応状況**: ⚠️ 一部対応
 

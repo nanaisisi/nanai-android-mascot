@@ -1,6 +1,6 @@
 ﻿# name,定義名
 
-- **規格**: [name.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/name/) (ukadoc-spec/descript/shell-surfaces/surface-brace/name.md)
+- **規格**: [name.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#name) (ukadoc-spec/descript/shell-surfaces/surface-brace/name.md)
 - **検索語**: name
 - **対応状況**: ⚠️ 一部対応 (Rust パーサー `crates/ui/src/surfaces.rs` で解析・データ化実装済 / 描画・実行への反映は別レイヤー)
 

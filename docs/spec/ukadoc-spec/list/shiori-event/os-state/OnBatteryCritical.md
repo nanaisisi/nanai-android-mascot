@@ -1,6 +1,6 @@
 # OnBatteryCritical
 
-- **規格**: [OnBatteryCritical.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnBatteryCritical/) (ukadoc-spec/list/shiori-event/os-state/OnBatteryCritical.md)
+- **規格**: [OnBatteryCritical.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnBatteryCritical) (ukadoc-spec/list/shiori-event/os-state/OnBatteryCritical.md)
 - **検索語**: OnBatteryCritical
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # homeurl
 
-- **規格**: [homeurl.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/homeurl/) (ukadoc-spec/list/shiori-resource/ghost/homeurl.md)
+- **規格**: [homeurl.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#homeurl) (ukadoc-spec/list/shiori-resource/ghost/homeurl.md)
 - **検索語**: homeurl
 - **対応状況**: ⚠️ 一部対応
 

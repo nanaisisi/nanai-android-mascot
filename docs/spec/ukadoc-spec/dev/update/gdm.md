@@ -1,8 +1,9 @@
 # ゴースト配布系自動化システム(GDM)について
 
-- **規格**: [update.md](../../../../ukadoc-spec/dev/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev/update/))
+- **規格**: [update.md](../../../../ukadoc-spec/dev/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev_update.html))
 - **検索語**: GDM
-- **対応状況**: ❌ 未実装
+- **対応状況**: ➖ 対象外
+- **除外理由**: 非実装ドキュメント（配布側自動化ツールGDM解説）
 
 ## 突合結果
 

@@ -1,6 +1,6 @@
 # alwaysdisplay,数値
 
-- **規格**: [alwaysdisplay.md](https://ukatech.shillest.net/ukadoc-spec/descript/headline/descript-txt/) (ukadoc-spec/descript/headline/descript-txt/alwaysdisplay.md)
+- **規格**: [alwaysdisplay.md](https://ukatech.shillest.net/ukadoc-spec/descript_headline.html#descript-txt) (ukadoc-spec/descript/headline/descript-txt/alwaysdisplay.md)
 - **検索語**: alwaysdisplay
 - **対応状況**: ⚠️ 一部対応
 

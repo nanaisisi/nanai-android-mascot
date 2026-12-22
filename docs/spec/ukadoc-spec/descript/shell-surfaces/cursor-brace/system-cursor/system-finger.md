@@ -1,6 +1,6 @@
 # system:finger
 
-- **規格**: [system-finger.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-finger/) (ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-finger.md)
+- **規格**: [system-finger.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#system-finger) (ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-finger.md)
 - **検索語**: system
 - **対応状況**: ✅ 実装済
 

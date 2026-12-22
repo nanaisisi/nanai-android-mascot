@@ -1,6 +1,6 @@
 # OnFullScreenAppRestore
 
-- **規格**: [OnFullScreenAppRestore.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/boot-close-change/OnFullScreenAppRestore/) (ukadoc-spec/list/shiori-event/boot-close-change/OnFullScreenAppRestore.md)
+- **規格**: [OnFullScreenAppRestore.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnFullScreenAppRestore) (ukadoc-spec/list/shiori-event/boot-close-change/OnFullScreenAppRestore.md)
 - **検索語**: OnFullScreenAppRestore
 - **対応状況**: ✅ 実装済
 

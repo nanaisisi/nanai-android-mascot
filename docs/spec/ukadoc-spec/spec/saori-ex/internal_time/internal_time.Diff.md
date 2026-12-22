@@ -1,6 +1,6 @@
 # Diff
 
-- **規格**: [internal_time.Diff.md](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/internal_time/internal_time.Diff/) (ukadoc-spec/spec/saori-ex/internal_time/internal_time.Diff.md)
+- **規格**: [internal_time.Diff.md](https://ukatech.shillest.net/ukadoc-spec/spec_saori_ex.html#internal_time.Diff) (ukadoc-spec/spec/saori-ex/internal_time/internal_time.Diff.md)
 - **検索語**: Diff
 - **対応状況**: ⚠️ 一部対応
 

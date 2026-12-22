@@ -1,6 +1,6 @@
 # OnNotifySelfInfo
 
-- **規格**: [OnNotifySelfInfo.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/OnNotifySelfInfo/) (ukadoc-spec/list/shiori-event/notify/OnNotifySelfInfo.md)
+- **規格**: [OnNotifySelfInfo.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnNotifySelfInfo) (ukadoc-spec/list/shiori-event/notify/OnNotifySelfInfo.md)
 - **検索語**: OnNotifySelfInfo
 - **対応状況**: ✅ 実装済
 

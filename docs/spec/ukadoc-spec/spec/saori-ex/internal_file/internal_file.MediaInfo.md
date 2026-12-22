@@ -1,6 +1,6 @@
 # MediaInfo
 
-- **規格**: [internal_file.MediaInfo.md](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/internal_file/internal_file.MediaInfo/) (ukadoc-spec/spec/saori-ex/internal_file/internal_file.MediaInfo.md)
+- **規格**: [internal_file.MediaInfo.md](https://ukatech.shillest.net/ukadoc-spec/spec_saori_ex.html#internal_file.MediaInfo) (ukadoc-spec/spec/saori-ex/internal_file/internal_file.MediaInfo.md)
 - **検索語**: MediaInfo
 - **対応状況**: ❌ 未実装
 

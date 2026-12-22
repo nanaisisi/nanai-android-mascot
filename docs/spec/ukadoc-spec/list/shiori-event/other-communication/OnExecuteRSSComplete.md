@@ -1,6 +1,6 @@
 # OnExecuteRSSComplete
 
-- **規格**: [OnExecuteRSSComplete.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnExecuteRSSComplete/) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteRSSComplete.md)
+- **規格**: [OnExecuteRSSComplete.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExecuteRSSComplete) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteRSSComplete.md)
 - **検索語**: OnExecuteRSSComplete
 - **対応状況**: ⚠️ 一部対応
 

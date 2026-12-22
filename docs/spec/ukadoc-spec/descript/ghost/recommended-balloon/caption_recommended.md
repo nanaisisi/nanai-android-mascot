@@ -1,6 +1,6 @@
 # 標準と推奨の使い分け
 
-- **規格**: [caption_recommended.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/recommended-balloon/) (ukadoc-spec/descript/ghost/recommended-balloon/caption_recommended.md)
+- **規格**: [caption_recommended.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#recommended-balloon) (ukadoc-spec/descript/ghost/recommended-balloon/caption_recommended.md)
 - **検索語**: 標準と推奨の使い分け
 - **対応状況**: ✅ 対応済
 

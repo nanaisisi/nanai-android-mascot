@@ -1,6 +1,6 @@
 # OnExecuteICalProgress
 
-- **規格**: [OnExecuteICalProgress.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnExecuteICalProgress/) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteICalProgress.md)
+- **規格**: [OnExecuteICalProgress.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExecuteICalProgress) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteICalProgress.md)
 - **検索語**: OnExecuteICalProgress
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # OnInstallCompleteAll
 
-- **規格**: [OnInstallCompleteAll.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/install/OnInstallCompleteAll/) (ukadoc-spec/list/shiori-event/install/OnInstallCompleteAll.md)
+- **規格**: [OnInstallCompleteAll.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnInstallCompleteAll) (ukadoc-spec/list/shiori-event/install/OnInstallCompleteAll.md)
 - **検索語**: OnInstallCompleteAll
 - **対応状況**: ⚠️ 一部対応
 

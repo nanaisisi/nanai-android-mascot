@@ -1,6 +1,6 @@
 # system.memory.(キー)
 
-- **規格**: [system.memory.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.memory/) (ukadoc-spec/list/propertysystem/property-system/system.memory.md)
+- **規格**: [system.memory.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.memory) (ukadoc-spec/list/propertysystem/property-system/system.memory.md)
 - **検索語**: system.memory.
 - **対応状況**: ✅ 実装済
 

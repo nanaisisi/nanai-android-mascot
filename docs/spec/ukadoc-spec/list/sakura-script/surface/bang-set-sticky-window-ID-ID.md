@@ -1,6 +1,6 @@
 # \![set,sticky-window,スコープID,スコープID,...]
 
-- **規格**: [bang-set-sticky-window-ID-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/bang-set-sticky-window-ID-ID/) (ukadoc-spec/list/sakura-script/surface/bang-set-sticky-window-ID-ID.md)
+- **規格**: [bang-set-sticky-window-ID-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-sticky-window-ID-ID) (ukadoc-spec/list/sakura-script/surface/bang-set-sticky-window-ID-ID.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

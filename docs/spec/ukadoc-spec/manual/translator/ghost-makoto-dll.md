@@ -1,6 +1,6 @@
 # ゴースト側 makoto.dll (ghost/master/makoto.dll)
 
-- **規格**: [translator.md](../../../../ukadoc-spec/manual/translator.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/translator/))
+- **規格**: [translator.md](../../../../ukadoc-spec/manual/translator.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_translator.html))
 - **検索語**: makoto, loadMakoto, handleLoadMakoto
 - **対応状況**: ⚠️ 一部対応
 

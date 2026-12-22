@@ -1,6 +1,6 @@
 # SSPの基本情報
 
-- **規格**: [about/ssp.md](https://ukatech.shillest.net/ukadoc-ssp/about/ssp/) (ukadoc-ssp/about/ssp.md)
+- **規格**: [about/ssp.md](https://ukatech.shillest.net/ukadoc-ssp/aboutssp.html) (ukadoc-ssp/about/ssp.md)
 - **対応状況**: ✅ 実装済
 
 ## 突合結果

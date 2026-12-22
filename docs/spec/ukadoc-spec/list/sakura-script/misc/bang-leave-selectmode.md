@@ -1,6 +1,6 @@
 # \![leave,selectmode]
 
-- **規格**: [bang-leave-selectmode.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-leave-selectmode/) (ukadoc-spec/list/sakura-script/misc/bang-leave-selectmode.md)
+- **規格**: [bang-leave-selectmode.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-leave-selectmode) (ukadoc-spec/list/sakura-script/misc/bang-leave-selectmode.md)
 - **検索語**: ModeChange
 - **対応状況**: ⚠️ 一部対応
 

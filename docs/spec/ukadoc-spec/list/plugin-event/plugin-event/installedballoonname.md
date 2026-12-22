@@ -1,6 +1,6 @@
 # installedballoonname
 
-- **規格**: [installedballoonname.md](https://ukatech.shillest.net/ukadoc-spec/list/plugin-event/plugin-event/installedballoonname/) (ukadoc-spec/list/plugin-event/plugin-event/installedballoonname.md)
+- **規格**: [installedballoonname.md](https://ukatech.shillest.net/ukadoc-spec/list_plugin_event.html#installedballoonname) (ukadoc-spec/list/plugin-event/plugin-event/installedballoonname.md)
 - **検索語**: installedballoonname
 - **対応状況**: ✅ 実装済
 

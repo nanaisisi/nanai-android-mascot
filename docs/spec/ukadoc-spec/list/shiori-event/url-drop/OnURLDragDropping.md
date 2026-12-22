@@ -1,6 +1,6 @@
 # OnURLDragDropping
 
-- **規格**: [OnURLDragDropping.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/url-drop/OnURLDragDropping/) (ukadoc-spec/list/shiori-event/url-drop/OnURLDragDropping.md)
+- **規格**: [OnURLDragDropping.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnURLDragDropping) (ukadoc-spec/list/shiori-event/url-drop/OnURLDragDropping.md)
 - **検索語**: OnURLDragDropping
 - **対応状況**: ⚠️ 一部対応
 

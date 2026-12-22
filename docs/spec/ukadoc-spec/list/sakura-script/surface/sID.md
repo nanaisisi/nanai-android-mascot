@@ -1,6 +1,6 @@
 # \sID番号
 
-- **規格**: [sID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/sID/) (ukadoc-spec/list/sakura-script/surface/sID.md)
+- **規格**: [sID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#sID) (ukadoc-spec/list/sakura-script/surface/sID.md)
 - **検索語**: Surface
 - **対応状況**: ✅ 実装済
 

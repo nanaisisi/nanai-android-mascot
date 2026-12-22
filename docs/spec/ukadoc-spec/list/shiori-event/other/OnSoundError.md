@@ -1,6 +1,6 @@
 # OnSoundError
 
-- **規格**: [OnSoundError.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnSoundError/) (ukadoc-spec/list/shiori-event/other/OnSoundError.md)
+- **規格**: [OnSoundError.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSoundError) (ukadoc-spec/list/shiori-event/other/OnSoundError.md)
 - **検索語**: OnSoundError
 - **対応状況**: ✅ 実装済
 

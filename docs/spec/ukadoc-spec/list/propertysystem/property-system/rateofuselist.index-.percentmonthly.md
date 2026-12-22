@@ -1,6 +1,6 @@
 # rateofuselist.index(順位).percentmonthly
 
-- **規格**: [rateofuselist.index-.percentmonthly.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/rateofuselist.index-.percentmonthly/) (ukadoc-spec/list/propertysystem/property-system/rateofuselist.index-.percentmonthly.md)
+- **規格**: [rateofuselist.index-.percentmonthly.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#rateofuselist.index-.percentmonthly) (ukadoc-spec/list/propertysystem/property-system/rateofuselist.index-.percentmonthly.md)
 - **検索語**: rateofuselist.index
 - **対応状況**: ⚠️ 一部対応
 

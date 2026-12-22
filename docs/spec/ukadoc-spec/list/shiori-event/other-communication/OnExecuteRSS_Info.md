@@ -1,6 +1,6 @@
 # OnExecuteRSS_Info
 
-- **規格**: [OnExecuteRSS_Info.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnExecuteRSS_Info/) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteRSS_Info.md)
+- **規格**: [OnExecuteRSS_Info.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExecuteRSS_Info) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteRSS_Info.md)
 - **検索語**: OnExecuteRSS_Info
 - **対応状況**: ❌ 未実装
 

@@ -1,6 +1,6 @@
 # OnSchedulepostComplete
 
-- **規格**: [OnSchedulepostComplete.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/calendar/OnSchedulepostComplete/) (ukadoc-spec/list/shiori-event/calendar/OnSchedulepostComplete.md)
+- **規格**: [OnSchedulepostComplete.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSchedulepostComplete) (ukadoc-spec/list/shiori-event/calendar/OnSchedulepostComplete.md)
 - **検索語**: OnSchedulepostComplete
 - **対応状況**: ⚠️ 一部対応
 

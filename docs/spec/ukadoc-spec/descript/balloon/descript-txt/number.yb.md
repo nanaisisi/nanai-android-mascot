@@ -1,6 +1,6 @@
 # number.yb,座標
 
-- **規格**: [number.yb.md](https://ukatech.shillest.net/ukadoc-spec/descript/balloon/) (ukadoc-spec/descript/balloon/descript-txt/number.yb.md)
+- **規格**: [number.yb.md](https://ukatech.shillest.net/ukadoc-spec/descript_balloon.html#number.yb) (ukadoc-spec/descript/balloon/descript-txt/number.yb.md)
 - **検索語**: number.yb
 - **対応状況**: ✅ 実装済
 

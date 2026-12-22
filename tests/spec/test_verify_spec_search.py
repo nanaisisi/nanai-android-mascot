@@ -149,6 +149,23 @@ class TestVerifySpecSearch(unittest.TestCase):
         rep_layers = {classify_layer(m[0]) for m in reps}
         self.assertEqual(rep_layers, {"core", "backend", "ui_logic", "ui_view", "tests"})
 
+    def test_compound_comma_command_not_split_into_generic_prefix(self):
+        codebase = [
+            ("crates/saori/codec.rs", ["pub fn execute(args: Vec<String>) {}\n"]),
+            ("tests/saori.test.ts", ["execute(['ping']);\n"]),
+        ]
+        # `execute,rdap-get` must NOT match generic `execute(...)`.
+        self.assertEqual(search_keyword("execute,rdap-get", codebase), [])
+        self.assertEqual(search_keyword("execute,network,connect", codebase), [])
+        self.assertEqual(search_keyword("cancel,whois-get", codebase), [])
+
+        codebase_with_impl = codebase + [
+            ("crates/sakura.rs", ['let cmd = "execute,rdap-get";\n']),
+        ]
+        hits = search_keyword("execute,rdap-get", codebase_with_impl)
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0][0], "crates/sakura.rs")
+
 
 if __name__ == '__main__':
     unittest.main()

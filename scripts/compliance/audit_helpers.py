@@ -7,6 +7,36 @@ Audit file inspection and identification helpers.
 import os
 import re
 
+from scripts.compliance.config import EXCLUDED_STATUS_MARKERS
+
+
+def is_excluded_status(status_text: str) -> bool:
+    """Returns True if a status string marks the spec item as excluded (仕様対応除外 / 対象外)."""
+    if not status_text:
+        return False
+    return any(marker in status_text for marker in EXCLUDED_STATUS_MARKERS)
+
+
+def is_false_positive_status(status_text: str) -> bool:
+    """Returns True if a status string is explicitly annotated as a false positive (誤検出)."""
+    if not status_text:
+        return False
+    return "誤検出" in status_text
+
+
+def extract_exclusion_reason(content: str) -> str:
+    """Extracts the `- **除外理由**: ...` metadata value if present."""
+    m = re.search(r"-\s*\*\*除外理由\*\*:\s*([^\r\n]+)", content)
+    return m.group(1).strip() if m else ""
+
+
+def normalize_exclusion_category(reason: str) -> str:
+    """Normalizes an exclusion reason into its top-level category name."""
+    if not reason:
+        return "理由未分類"
+    head = re.split(r"[（(：:―—\-/]", reason, maxsplit=1)[0].strip()
+    return head or "理由未分類"
+
 
 def get_actual_filename(filepath: str) -> str:
     """Returns the exact-case filename stored on disk (handling Windows case-insensitivity)."""

@@ -1,6 +1,6 @@
 # OnMoveComplete
 
-- **規格**: [OnMoveComplete.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/surface/OnMoveComplete/) (ukadoc-spec/list/shiori-event/surface/OnMoveComplete.md)
+- **規格**: [OnMoveComplete.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnMoveComplete) (ukadoc-spec/list/shiori-event/surface/OnMoveComplete.md)
 - **検索語**: OnMoveComplete
 - **対応状況**: ❌ 未実装
 

@@ -1,6 +1,6 @@
 # \f[cursorfontcolor,色指定]
 
-- **規格**: [f-cursorfontcolor.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice-marker/f-cursorfontcolor/) (ukadoc-spec/list/sakura-script/choice-marker/f-cursorfontcolor.md)
+- **規格**: [f-cursorfontcolor.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#f-cursorfontcolor) (ukadoc-spec/list/sakura-script/choice-marker/f-cursorfontcolor.md)
 - **検索語**: \f
 - **対応状況**: ✅ 実装済
 

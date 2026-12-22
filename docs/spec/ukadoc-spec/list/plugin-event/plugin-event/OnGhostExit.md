@@ -1,6 +1,6 @@
 # OnGhostExit
 
-- **規格**: [OnGhostExit.md](https://ukatech.shillest.net/ukadoc-spec/list/plugin-event/plugin-event/OnGhostExit/) (ukadoc-spec/list/plugin-event/plugin-event/OnGhostExit.md)
+- **規格**: [OnGhostExit.md](https://ukatech.shillest.net/ukadoc-spec/list_plugin_event.html#OnGhostExit) (ukadoc-spec/list/plugin-event/plugin-event/OnGhostExit.md)
 - **検索語**: OnGhostExit
 - **対応状況**: ⚠️ 一部対応
 

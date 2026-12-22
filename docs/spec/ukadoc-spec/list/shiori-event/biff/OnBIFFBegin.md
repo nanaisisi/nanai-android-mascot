@@ -1,6 +1,6 @@
 # OnBIFFBegin
 
-- **規格**: [OnBIFFBegin.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/biff/OnBIFFBegin/) (ukadoc-spec/list/shiori-event/biff/OnBIFFBegin.md)
+- **規格**: [OnBIFFBegin.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnBIFFBegin) (ukadoc-spec/list/shiori-event/biff/OnBIFFBegin.md)
 - **検索語**: OnBIFFBegin
 - **対応状況**: ✅ 実装済
 

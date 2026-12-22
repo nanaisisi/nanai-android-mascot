@@ -1,6 +1,6 @@
 # ghostexplorerbutton.caption
 
-- **規格**: [ghostexplorerbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/ghostexplorerbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/ghostexplorerbutton.caption.md)
+- **規格**: [ghostexplorerbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#ghostexplorerbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/ghostexplorerbutton.caption.md)
 - **検索語**: ghostexplorerbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

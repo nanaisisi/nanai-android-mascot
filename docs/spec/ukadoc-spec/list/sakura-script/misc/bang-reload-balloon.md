@@ -1,6 +1,6 @@
 # \![reload,balloon]
 
-- **規格**: [bang-reload-balloon.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-reload-balloon/) (ukadoc-spec/list/sakura-script/misc/bang-reload-balloon.md)
+- **規格**: [bang-reload-balloon.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-reload-balloon) (ukadoc-spec/list/sakura-script/misc/bang-reload-balloon.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # import,ファイル名,ウエイトmsec,X,Y
 
-- **規格**: [import.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/import/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/import.md)
+- **規格**: [import.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/import.md)
 - **検索語**: import
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # ウインドウモード
 
-- **規格**: [windowmode.md](../../../../docs/ukadoc-ssp/functions/windowmode.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/windowmode/))
+- **規格**: [windowmode.md](../../../../docs/ukadoc-ssp/functions/windowmode.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/windowmode.html))
 - **対応状況**: ⚠️ 一部対応
 
 デスクトップ常駐 / モバイルフローティングオーバーレイ表示による代替

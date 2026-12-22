@@ -1,6 +1,6 @@
 # OnUserInputCancel
 
-- **規格**: [OnUserInputCancel.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/inputbox/OnUserInputCancel/) (ukadoc-spec/list/shiori-event/inputbox/OnUserInputCancel.md)
+- **規格**: [OnUserInputCancel.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnUserInputCancel) (ukadoc-spec/list/shiori-event/inputbox/OnUserInputCancel.md)
 - **検索語**: OnUserInputCancel
 - **対応状況**: ✅ 実装済
 

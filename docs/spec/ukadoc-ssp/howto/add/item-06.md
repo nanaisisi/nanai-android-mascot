@@ -1,6 +1,6 @@
 # バルーンの追加
 
-- **規格**: [add.md](../../../../ukadoc-ssp/howto/add.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/howto/add/))
+- **規格**: [add.md](../../../../ukadoc-ssp/howto/add.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/howto-add.html))
 - **検索語**: install_ghost_archive
 - **対応状況**: ⚠️ 一部対応
 

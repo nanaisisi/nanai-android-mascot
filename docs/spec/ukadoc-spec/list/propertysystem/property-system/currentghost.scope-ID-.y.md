@@ -1,6 +1,6 @@
 # currentghost.scope(ID).y
 
-- **規格**: [currentghost.scope-ID-.y.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/currentghost.scope-ID-.y/) (ukadoc-spec/list/propertysystem/property-system/currentghost.scope-ID-.y.md)
+- **規格**: [currentghost.scope-ID-.y.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#currentghost.scope-ID-.y) (ukadoc-spec/list/propertysystem/property-system/currentghost.scope-ID-.y.md)
 - **検索語**: currentghost.scope
 - **対応状況**: ⚠️ 一部対応
 

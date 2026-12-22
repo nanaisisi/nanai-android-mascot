@@ -1,6 +1,6 @@
 # OnGhostCalled
 
-- **規格**: [OnGhostCalled.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/boot-close-change/OnGhostCalled/) (ukadoc-spec/list/shiori-event/boot-close-change/OnGhostCalled.md)
+- **規格**: [OnGhostCalled.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnGhostCalled) (ukadoc-spec/list/shiori-event/boot-close-change/OnGhostCalled.md)
 - **検索語**: OnGhostCalled
 - **対応状況**: ✅ 実装済
 

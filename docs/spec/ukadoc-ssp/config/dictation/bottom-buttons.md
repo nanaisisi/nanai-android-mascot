@@ -1,6 +1,6 @@
 # 下部のボタン
 
-- **規格**: [dictation.md](../../../../ukadoc-ssp/config/dictation.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config/dictation/))
+- **規格**: [dictation.md](../../../../ukadoc-ssp/config/dictation.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config-dictation.html))
 - **検索語**: help, close
 - **対応状況**: ✅ 実装済
 

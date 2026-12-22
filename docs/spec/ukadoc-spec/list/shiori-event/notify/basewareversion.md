@@ -1,6 +1,6 @@
 # basewareversion
 
-- **規格**: [basewareversion.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/basewareversion/) (ukadoc-spec/list/shiori-event/notify/basewareversion.md)
+- **規格**: [basewareversion.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#basewareversion) (ukadoc-spec/list/shiori-event/notify/basewareversion.md)
 - **検索語**: basewareversion
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # OnChoiceSelect(Ex)/OnAnchorSelect(Ex)/\q等に指定された任意名イベント
 
-- **規格**: [OnChoiceSelect-Ex-OnAnchorSelect-Ex-q.md](https://ukatech.shillest.net/ukadoc-spec/list/plugin-event/plugin-event/OnChoiceSelect-Ex-OnAnchorSelect-Ex-q/) (ukadoc-spec/list/plugin-event/plugin-event/OnChoiceSelect-Ex-OnAnchorSelect-Ex-q.md)
+- **規格**: [OnChoiceSelect-Ex-OnAnchorSelect-Ex-q.md](https://ukatech.shillest.net/ukadoc-spec/list_plugin_event.html#OnChoiceSelect-Ex-OnAnchorSelect-Ex-q) (ukadoc-spec/list/plugin-event/plugin-event/OnChoiceSelect-Ex-OnAnchorSelect-Ex-q.md)
 - **検索語**: OnChoiceSelect
 - **対応状況**: ✅ 実装済
 

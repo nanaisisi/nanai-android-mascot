@@ -1,6 +1,6 @@
 # \![execute,nslookup,パラメータ1,パラメータ2,...]
 
-- **規格**: [bang-execute-nslookup-1-2.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-execute-nslookup-1-2/) (ukadoc-spec/list/sakura-script/misc/bang-execute-nslookup-1-2.md)
+- **規格**: [bang-execute-nslookup-1-2.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-execute-nslookup-1-2) (ukadoc-spec/list/sakura-script/misc/bang-execute-nslookup-1-2.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

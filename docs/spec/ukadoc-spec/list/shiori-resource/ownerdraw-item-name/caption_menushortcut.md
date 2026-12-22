@@ -1,6 +1,6 @@
 # ショートカットキー
 
-- **規格**: [caption_menushortcut.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/caption_menushortcut/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/caption_menushortcut.md)
+- **規格**: [caption_menushortcut.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#caption_menushortcut) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/caption_menushortcut.md)
 - **検索語**: ショートカットキー
 - **対応状況**: 📝 コメントのみ(未実装の可能性大)
 

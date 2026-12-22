@@ -1,6 +1,6 @@
 # number.font.color.g,数値
 
-- **規格**: [number.font.color.g.md](https://ukatech.shillest.net/ukadoc-spec/descript/balloon/)
+- **規格**: [number.font.color.g.md](https://ukatech.shillest.net/ukadoc-spec/descript_balloon.html#number.font.color.g)
 - **検索語**: number.font.color.g
 - **対応状況**: ✅ 実装済
 

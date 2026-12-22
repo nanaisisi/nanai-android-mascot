@@ -1,6 +1,6 @@
 # OnSelectModeMouseDown
 
-- **規格**: [OnSelectModeMouseDown.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/select-region-mode/OnSelectModeMouseDown/) (ukadoc-spec/list/shiori-event/select-region-mode/OnSelectModeMouseDown.md)
+- **規格**: [OnSelectModeMouseDown.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSelectModeMouseDown) (ukadoc-spec/list/shiori-event/select-region-mode/OnSelectModeMouseDown.md)
 - **検索語**: OnSelectModeMouseDown
 - **対応状況**: ⚠️ 一部対応
 

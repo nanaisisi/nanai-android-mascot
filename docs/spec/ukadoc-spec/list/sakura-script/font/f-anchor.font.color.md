@@ -1,6 +1,6 @@
 # \f[anchor.font.color,色指定]
 
-- **規格**: [f-anchor.font.color.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/font/f-anchor.font.color/) (ukadoc-spec/list/sakura-script/font/f-anchor.font.color.md)
+- **規格**: [f-anchor.font.color.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#f-anchor.font.color) (ukadoc-spec/list/sakura-script/font/f-anchor.font.color.md)
 - **検索語**: \f
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # \__w[animation,ID]
 
-- **規格**: [__w-animation-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/__w-animation-ID/) (ukadoc-spec/list/sakura-script/surface/__w-animation-ID.md)
+- **規格**: [__w-animation-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#__w-animation-ID) (ukadoc-spec/list/sakura-script/surface/__w-animation-ID.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

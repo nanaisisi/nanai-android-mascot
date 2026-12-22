@@ -1,6 +1,6 @@
 # OnInstallReroute
 
-- **規格**: [OnInstallReroute.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/install/OnInstallReroute/) (ukadoc-spec/list/shiori-event/install/OnInstallReroute.md)
+- **規格**: [OnInstallReroute.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnInstallReroute) (ukadoc-spec/list/shiori-event/install/OnInstallReroute.md)
 - **検索語**: OnInstallReroute
 - **対応状況**: ⚠️ 一部対応
 

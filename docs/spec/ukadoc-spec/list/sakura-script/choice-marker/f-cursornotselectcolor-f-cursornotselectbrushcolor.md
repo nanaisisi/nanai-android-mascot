@@ -1,6 +1,6 @@
 # \f[cursornotselectcolor,色指定]もしくは\f[cursornotselectbrushcolor,色指定]
 
-- **規格**: [f-cursornotselectcolor-f-cursornotselectbrushcolor.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice-marker/f-cursornotselectcolor-f-cursornotselectbrushcolor/) (ukadoc-spec/list/sakura-script/choice-marker/f-cursornotselectcolor-f-cursornotselectbrushcolor.md)
+- **規格**: [f-cursornotselectcolor-f-cursornotselectbrushcolor.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#f-cursornotselectcolor-f-cursornotselectbrushcolor) (ukadoc-spec/list/sakura-script/choice-marker/f-cursornotselectcolor-f-cursornotselectbrushcolor.md)
 - **検索語**: \f
 - **対応状況**: ✅ 実装済
 

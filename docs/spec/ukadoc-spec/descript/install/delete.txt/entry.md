@@ -1,6 +1,6 @@
 # 相対パス
 
-- **規格**: [entry.md](https://ukatech.shillest.net/ukadoc-spec/descript/install/delete.txt/entry/) (ukadoc-spec/descript/install/delete.txt/entry.md)
+- **規格**: [entry.md](https://ukatech.shillest.net/ukadoc-spec/descript_install.html#delete.txt-entry) (ukadoc-spec/descript/install/delete.txt/entry.md)
 - **検索語**: 相対パス
 - **対応状況**: ✅ 対応済
 

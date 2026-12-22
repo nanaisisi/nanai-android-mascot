@@ -1,6 +1,6 @@
 # \_!
 
-- **規格**: [_-bang.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/balloon-text/-bang/)
+- **規格**: [_-bang.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#balloon-text)
 - **検索語**: \_!
 - **対応状況**: ⚠️ 一部対応
 

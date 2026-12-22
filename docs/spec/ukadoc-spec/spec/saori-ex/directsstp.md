@@ -1,6 +1,6 @@
 # SAORI over DirectSSTP
 
-- **規格**: [directsstp.md](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/directsstp/)
+- **規格**: [directsstp.md](https://ukatech.shillest.net/ukadoc-spec/spec_saori_ex.html#directsstp)
 - **検索語**: SAORI
 - **対応状況**: ✅ 実装済
 

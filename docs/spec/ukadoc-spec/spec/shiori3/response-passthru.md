@@ -1,6 +1,6 @@
 ﻿# SHIORI/3.0 response: X-SSTP-PassThru-*
 
-- **規格**: [response.md](https://ukatech.shillest.net/ukadoc-spec/spec/shiori3/response/) (ukadoc-spec/spec/shiori3/response.md)
+- **規格**: [response.md](https://ukatech.shillest.net/ukadoc-spec/spec_shiori3.html#response) (ukadoc-spec/spec/shiori3/response.md)
 - **検索語**: X-SSTP-PassThru
 - **対応状況**: ⚠️ 一部対応
 

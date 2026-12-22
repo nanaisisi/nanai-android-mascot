@@ -1,6 +1,6 @@
 # OnMediaPlayerOpen
 
-- **規格**: [OnMediaPlayerOpen.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/file-drop/OnMediaPlayerOpen/) (ukadoc-spec/list/shiori-event/file-drop/OnMediaPlayerOpen.md)
+- **規格**: [OnMediaPlayerOpen.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnMediaPlayerOpen) (ukadoc-spec/list/shiori-event/file-drop/OnMediaPlayerOpen.md)
 - **検索語**: OnMediaPlayerOpen
 - **対応状況**: ⚠️ 一部対応
 

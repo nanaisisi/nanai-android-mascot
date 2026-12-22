@@ -1,6 +1,6 @@
 # OnPingComplete
 
-- **規格**: [OnPingComplete.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnPingComplete/) (ukadoc-spec/list/shiori-event/other-communication/OnPingComplete.md)
+- **規格**: [OnPingComplete.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnPingComplete) (ukadoc-spec/list/shiori-event/other-communication/OnPingComplete.md)
 - **検索語**: OnPingComplete
 - **対応状況**: ⚠️ 一部対応
 

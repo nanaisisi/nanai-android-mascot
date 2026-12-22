@@ -1,6 +1,6 @@
 # %dms
 
-- **規格**: [pct-dms.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/pct-dms/) (ukadoc-spec/list/sakura-script/environment-variable/pct-dms.md)
+- **規格**: [pct-dms.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#pct-dms) (ukadoc-spec/list/sakura-script/environment-variable/pct-dms.md)
 - **検索語**: %dms
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # resetballoonpositionbutton.caption
 
-- **規格**: [resetballoonpositionbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/resetballoonpositionbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/resetballoonpositionbutton.caption.md)
+- **規格**: [resetballoonpositionbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#resetballoonpositionbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/resetballoonpositionbutton.caption.md)
 - **検索語**: resetballoonpositionbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

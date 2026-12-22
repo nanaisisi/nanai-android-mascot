@@ -1,6 +1,6 @@
 # ヘッドラインセンスOnFindフェーズ
 
-- **規格**: [caption_headlinesensephase.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/headline-rss/caption_headlinesensephase/) (ukadoc-spec/list/shiori-event/headline-rss/caption_headlinesensephase.md)
+- **規格**: [caption_headlinesensephase.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#caption_headlinesensephase) (ukadoc-spec/list/shiori-event/headline-rss/caption_headlinesensephase.md)
 - **検索語**: OnFind
 - **対応状況**: ✅ 実装済
 

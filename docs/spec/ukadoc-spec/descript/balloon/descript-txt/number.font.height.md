@@ -1,6 +1,6 @@
 # number.font.height,数値
 
-- **規格**: [number.font.height.md](https://ukatech.shillest.net/ukadoc-spec/descript/balloon/)
+- **規格**: [number.font.height.md](https://ukatech.shillest.net/ukadoc-spec/descript_balloon.html#number.font.height)
 - **検索語**: number.font.height
 - **対応状況**: ✅ 実装済
 

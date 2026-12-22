@@ -1,6 +1,6 @@
 # \*
 
-- **規格**: [star.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice/star/) (ukadoc-spec/list/sakura-script/choice/star.md)
+- **規格**: [star.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#star) (ukadoc-spec/list/sakura-script/choice/star.md)
 - **検索語**: \*
 - **対応状況**: ⚠️ 一部対応
 

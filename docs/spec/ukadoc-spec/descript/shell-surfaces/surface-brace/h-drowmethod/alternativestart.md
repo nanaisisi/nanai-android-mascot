@@ -1,6 +1,6 @@
 # alternativestart,(ID1,ID2...)
 
-- **規格**: [alternativestart.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/alternativestart/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/alternativestart.md)
+- **規格**: [alternativestart.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/alternativestart.md)
 - **検索語**: alternativestart
 - **対応状況**: ⚠️ 一部対応
 

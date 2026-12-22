@@ -1,6 +1,6 @@
 # ファイルを開く / ファイルを保存 / フォルダ選択 / カラーパレット選択 パラメータ
 
-- **規格**: [notes_selectfile.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/notes_selectfile/) (ukadoc-spec/list/sakura-script/open/notes_selectfile.md)
+- **規格**: [notes_selectfile.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#open) (ukadoc-spec/list/sakura-script/open/notes_selectfile.md)
 - **検索語**: notes_selectfile.md
 - **対応状況**: ✅ 実装済
 

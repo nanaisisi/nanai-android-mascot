@@ -1,6 +1,6 @@
 # char\*.menu,autoまたはhidden
 
-- **規格**: [char-star-.menu.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/char-star-.menu/) (ukadoc-spec/descript/shell/descript-txt/char-star-.menu.md)
+- **規格**: [char-star-.menu.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#char-star-.menu) (ukadoc-spec/descript/shell/descript-txt/char-star-.menu.md)
 - **検索語**: char
 - **対応状況**: ✅ 実装済
 

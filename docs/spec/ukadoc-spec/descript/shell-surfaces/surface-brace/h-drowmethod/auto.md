@@ -1,6 +1,6 @@
 # auto
 
-- **規格**: [auto.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/auto/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/auto.md)
+- **規格**: [auto.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/auto.md)
 - **検索語**: auto
 - **対応状況**: ✅ 実装済
 

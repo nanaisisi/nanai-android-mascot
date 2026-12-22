@@ -1,6 +1,6 @@
 # \q[タイトル,ID1,ID2,ID3...]
 
-- **規格**: [q-ID1-ID2-ID3.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice/q-ID1-ID2-ID3/) (ukadoc-spec/list/sakura-script/choice/q-ID1-ID2-ID3.md)
+- **規格**: [q-ID1-ID2-ID3.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#q-ID1-ID2-ID3) (ukadoc-spec/list/sakura-script/choice/q-ID1-ID2-ID3.md)
 - **検索語**: \q
 - **対応状況**: ✅ 実装済
 

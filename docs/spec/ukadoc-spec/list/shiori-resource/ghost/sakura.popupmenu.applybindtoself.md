@@ -1,6 +1,6 @@
 # sakura.popupmenu.applybindtoself
 
-- **規格**: [sakura.popupmenu.applybindtoself.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/sakura.popupmenu.applybindtoself/) (ukadoc-spec/list/shiori-resource/ghost/sakura.popupmenu.applybindtoself.md)
+- **規格**: [sakura.popupmenu.applybindtoself.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#sakura.popupmenu.applybindtoself) (ukadoc-spec/list/shiori-resource/ghost/sakura.popupmenu.applybindtoself.md)
 - **検索語**: sakura.popupmenu.applybindtoself
 - **対応状況**: ⚠️ 一部対応
 

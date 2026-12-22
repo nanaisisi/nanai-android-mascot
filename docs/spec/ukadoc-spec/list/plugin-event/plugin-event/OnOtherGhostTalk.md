@@ -1,6 +1,6 @@
 # OnOtherGhostTalk
 
-- **規格**: [OnOtherGhostTalk.md](https://ukatech.shillest.net/ukadoc-spec/list/plugin-event/plugin-event/OnOtherGhostTalk/) (ukadoc-spec/list/plugin-event/plugin-event/OnOtherGhostTalk.md)
+- **規格**: [OnOtherGhostTalk.md](https://ukatech.shillest.net/ukadoc-spec/list_plugin_event.html#OnOtherGhostTalk) (ukadoc-spec/list/plugin-event/plugin-event/OnOtherGhostTalk.md)
 - **検索語**: OnOtherGhostTalk
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # MediaInfoを実装するベースウェア向けの注記
 
-- **規格**: [internal_file_impl.md](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/internal_file/internal_file_impl/) (ukadoc-spec/spec/saori-ex/internal_file/internal_file_impl.md)
+- **規格**: [internal_file_impl.md](https://ukatech.shillest.net/ukadoc-spec/spec_saori_ex.html#internal_file_impl) (ukadoc-spec/spec/saori-ex/internal_file/internal_file_impl.md)
 - **検索語**: MediaInfo
 - **対応状況**: ❌ 未実装
 

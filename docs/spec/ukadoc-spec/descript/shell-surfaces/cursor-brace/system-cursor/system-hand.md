@@ -1,6 +1,6 @@
 # system:hand
 
-- **規格**: [system-hand.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-hand/) (ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-hand.md)
+- **規格**: [system-hand.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#system-hand) (ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-hand.md)
 - **検索語**: system
 - **対応状況**: ✅ 実装済
 

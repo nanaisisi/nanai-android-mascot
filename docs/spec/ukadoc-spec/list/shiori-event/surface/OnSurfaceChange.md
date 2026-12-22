@@ -1,6 +1,6 @@
 # OnSurfaceChange
 
-- **規格**: [OnSurfaceChange.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/surface/OnSurfaceChange/) (ukadoc-spec/list/shiori-event/surface/OnSurfaceChange.md)
+- **規格**: [OnSurfaceChange.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSurfaceChange) (ukadoc-spec/list/shiori-event/surface/OnSurfaceChange.md)
 - **検索語**: OnSurfaceChange
 - **対応状況**: ✅ 実装済
 

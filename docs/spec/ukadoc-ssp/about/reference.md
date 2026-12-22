@@ -1,6 +1,6 @@
 # 用語説明
 
-- **規格**: [about/reference.md](https://ukatech.shillest.net/ukadoc-ssp/about/reference/) (ukadoc-ssp/about/reference.md)
+- **規格**: [about/reference.md](https://ukatech.shillest.net/ukadoc-ssp/reference.html) (ukadoc-ssp/about/reference.md)
 - **対応状況**: ✅ 実装済
 
 ## 突合結果

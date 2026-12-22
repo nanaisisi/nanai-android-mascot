@@ -1,6 +1,6 @@
 # \_a[ID,r2,r3...]
 
-- **規格**: [_a-ID-r2-r3.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice/_a-ID-r2-r3/) (ukadoc-spec/list/sakura-script/choice/_a-ID-r2-r3.md)
+- **規格**: [_a-ID-r2-r3.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#_a-ID-r2-r3) (ukadoc-spec/list/sakura-script/choice/_a-ID-r2-r3.md)
 - **検索語**: \_a
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # ghostlist(ゴースト名/本体側名/パス).汎用プロパティ名
 
-- **規格**: [ghostlist.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/ghostlist/) (ukadoc-spec/list/propertysystem/property-system/ghostlist.md)
+- **規格**: [ghostlist.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#ghostlist) (ukadoc-spec/list/propertysystem/property-system/ghostlist.md)
 - **検索語**: ghostlist
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # OnScheduleRead
 
-- **規格**: [OnScheduleRead.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/calendar/OnScheduleRead/) (ukadoc-spec/list/shiori-event/calendar/OnScheduleRead.md)
+- **規格**: [OnScheduleRead.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnScheduleRead) (ukadoc-spec/list/shiori-event/calendar/OnScheduleRead.md)
 - **検索語**: OnScheduleRead
 - **対応状況**: ⚠️ 一部対応
 

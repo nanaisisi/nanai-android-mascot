@@ -1,6 +1,6 @@
 # shiori.変数名
 
-- **規格**: [shiori.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/general-property/shiori/)
+- **規格**: [shiori.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#shiori)
 - **検索語**: shiori.
 - **対応状況**: ✅ 実装済
 

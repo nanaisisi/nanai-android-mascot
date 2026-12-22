@@ -1,6 +1,6 @@
 # capability
 
-- **規格**: [capability.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/capability/) (ukadoc-spec/list/shiori-event/notify/capability.md)
+- **規格**: [capability.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#capability) (ukadoc-spec/list/shiori-event/notify/capability.md)
 - **検索語**: capability
 - **対応状況**: ✅ 実装済
 

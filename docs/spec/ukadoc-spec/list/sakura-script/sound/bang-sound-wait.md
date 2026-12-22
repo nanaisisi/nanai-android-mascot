@@ -1,6 +1,6 @@
 # \![sound,wait]
 
-- **規格**: [bang-sound-wait.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/sound/bang-sound-wait/) (ukadoc-spec/list/sakura-script/sound/bang-sound-wait.md)
+- **規格**: [bang-sound-wait.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-sound-wait) (ukadoc-spec/list/sakura-script/sound/bang-sound-wait.md)
 - **検索語**: AudioWait
 - **対応状況**: ⚠️ 一部対応
 

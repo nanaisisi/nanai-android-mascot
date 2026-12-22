@@ -1,6 +1,6 @@
 # currentghost.shelllist.index(ID).汎用プロパティ名
 
-- **規格**: [currentghost.shelllist.index-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/currentghost.shelllist.index-ID/) (ukadoc-spec/list/propertysystem/property-system/currentghost.shelllist.index-ID.md)
+- **規格**: [currentghost.shelllist.index-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#currentghost.shelllist.index-ID) (ukadoc-spec/list/propertysystem/property-system/currentghost.shelllist.index-ID.md)
 - **検索語**: currentghost.shelllist.index
 - **対応状況**: ⚠️ 一部対応
 

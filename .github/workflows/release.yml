@@ -162,6 +162,22 @@ jobs:
           cp -r assets/balloon/nam "$PORTABLE_DIR/balloon/"
           cp -r assets/balloon/nam_vertical "$PORTABLE_DIR/balloon/"
           7z a -tzip "stage_release/nanai-android-mascot-${VERSION}-windows-x86_64-portable.zip" "$PORTABLE_DIR"
+
+          # Package minimal (ninix-style) portable ZIP without default ghost/balloon
+          MINIMAL_PORTABLE_DIR="$RUNNER_TEMP/portable-minimal/nanai-android-mascot-${VERSION}-windows-x86_64-minimal"
+          mkdir -p "$MINIMAL_PORTABLE_DIR/ghost" "$MINIMAL_PORTABLE_DIR/balloon" "$MINIMAL_PORTABLE_DIR/calendar/skin"
+          cp "$PORTABLE_DIR/nanai-android-mascot.exe" "$MINIMAL_PORTABLE_DIR/"
+          for helper_exe in nam-shiori-host.x86.exe nam-shiori-host.x64.exe nam-shiori-host.arm64.exe nam-mcp-bridge.exe; do
+            if [ -f "$PORTABLE_DIR/$helper_exe" ]; then
+              cp "$PORTABLE_DIR/$helper_exe" "$MINIMAL_PORTABLE_DIR/"
+            fi
+          done
+          if [ -d assets/calendar/skin/default ]; then
+            cp -r assets/calendar/skin/default "$MINIMAL_PORTABLE_DIR/calendar/skin/"
+          fi
+          cp LICENSE-MIT LICENSE-APACHE THIRD-PARTY-NOTICES.md "$MINIMAL_PORTABLE_DIR/"
+          7z a -tzip "stage_release/nanai-android-mascot-${VERSION}-windows-x86_64-minimal-portable.zip" "$MINIMAL_PORTABLE_DIR"
+          rm -rf "$RUNNER_TEMP/portable-minimal"
           rm -rf "$RUNNER_TEMP/portable"
           cp install.ps1 stage_release/install.ps1
 

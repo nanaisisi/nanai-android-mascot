@@ -1,6 +1,6 @@
 # surface\*ブレスで可能なID指定
 
-- **規格**: [caption_surfacebraceid.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/caption_surfacebraceid/) (ukadoc-spec/descript/shell-surfaces/surface-brace/caption_surfacebraceid.md)
+- **規格**: [caption_surfacebraceid.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#caption_surfacebraceid) (ukadoc-spec/descript/shell-surfaces/surface-brace/caption_surfacebraceid.md)
 - **検索語**: surface
 - **対応状況**: ✅ 実装済
 

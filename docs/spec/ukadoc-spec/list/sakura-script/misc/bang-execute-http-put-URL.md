@@ -1,6 +1,6 @@
 # \![execute,http-put-URL]
 
-- **規格**: [bang-execute-http-put-URL.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-execute-http-put-URL/) (ukadoc-spec/list/sakura-script/misc/bang-execute-http-put-URL.md)
+- **規格**: [bang-execute-http-put-URL.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-execute-http-put-URL) (ukadoc-spec/list/sakura-script/misc/bang-execute-http-put-URL.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

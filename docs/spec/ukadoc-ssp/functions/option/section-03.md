@@ -1,6 +1,6 @@
 # オプション一覧
 
-- **規格**: [option.md](../../../../../docs/ukadoc-ssp/functions/option.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/option/))
+- **規格**: [option.md](../../../../../docs/ukadoc-ssp/functions/option.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/option.html))
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

@@ -1,6 +1,6 @@
 ﻿# char\*.bindgroup\*.name,カテゴリ名,パーツ名,サムネイル名
 
-- **規格**: [char-star-.bindgroup-star-.name.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/char-star-.bindgroup-star-.name/) (ukadoc-spec/descript/shell/descript-txt/char-star-.bindgroup-star-.name.md)
+- **規格**: [char-star-.bindgroup-star-.name.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#char-star-.bindgroup-star-.name) (ukadoc-spec/descript/shell/descript-txt/char-star-.bindgroup-star-.name.md)
 - **検索語**: char
 - **対応状況**: ✅ 実装済
 

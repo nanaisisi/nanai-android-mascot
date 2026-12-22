@@ -1,6 +1,6 @@
 # 話を聞く
 
-- **規格**: [use.md](../../../../ukadoc-ssp/howto/use.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/howto/use/))
+- **規格**: [use.md](../../../../ukadoc-ssp/howto/use.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/howto-use.html))
 - **検索語**: balloon_descript
 - **対応状況**: ⚠️ 一部対応
 

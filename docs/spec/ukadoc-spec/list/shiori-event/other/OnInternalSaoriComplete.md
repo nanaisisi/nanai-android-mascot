@@ -1,6 +1,6 @@
 # OnInternalSaoriComplete
 
-- **規格**: [OnInternalSaoriComplete.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnInternalSaoriComplete/) (ukadoc-spec/list/shiori-event/other/OnInternalSaoriComplete.md)
+- **規格**: [OnInternalSaoriComplete.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnInternalSaoriComplete) (ukadoc-spec/list/shiori-event/other/OnInternalSaoriComplete.md)
 - **検索語**: OnInternalSaoriComplete
 - **対応状況**: ⚠️ 一部対応
 

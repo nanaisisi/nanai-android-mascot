@@ -1,6 +1,6 @@
 # meta.track
 
-- **規格**: [sound.meta.track.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/sound-property/sound.meta.track/)
+- **規格**: [sound.meta.track.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#sound.meta.track)
 - **検索語**: meta.track
 - **対応状況**: ❌ 未実装
 

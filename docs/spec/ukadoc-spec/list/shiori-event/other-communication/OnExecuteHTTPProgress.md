@@ -1,6 +1,6 @@
 # OnExecuteHTTPProgress
 
-- **規格**: [OnExecuteHTTPProgress.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnExecuteHTTPProgress/) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteHTTPProgress.md)
+- **規格**: [OnExecuteHTTPProgress.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExecuteHTTPProgress) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteHTTPProgress.md)
 - **検索語**: OnExecuteHTTPProgress
 - **対応状況**: ⚠️ 一部対応
 

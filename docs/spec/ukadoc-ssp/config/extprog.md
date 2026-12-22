@@ -1,6 +1,6 @@
 # 設定：外部アプリ
 
-- **規格**: [config/extprog.md](https://ukatech.shillest.net/ukadoc-ssp/config/extprog/) (ukadoc-ssp/config/extprog.md)
+- **規格**: [config/extprog.md](https://ukatech.shillest.net/ukadoc-ssp/config-extprog.html) (ukadoc-ssp/config/extprog.md)
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

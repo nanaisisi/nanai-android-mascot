@@ -1,6 +1,6 @@
 # スケジュールタイプ
 
-- **規格**: [caption_scheduletype.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/calendar/caption_scheduletype/) (ukadoc-spec/list/shiori-event/calendar/caption_scheduletype.md)
+- **規格**: [caption_scheduletype.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#caption_scheduletype) (ukadoc-spec/list/shiori-event/calendar/caption_scheduletype.md)
 - **検索語**: caption_scheduletype
 - **対応状況**: ❌ 未実装
 

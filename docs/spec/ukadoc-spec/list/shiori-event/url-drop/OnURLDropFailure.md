@@ -1,6 +1,6 @@
 # OnURLDropFailure
 
-- **規格**: [OnURLDropFailure.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/url-drop/OnURLDropFailure/) (ukadoc-spec/list/shiori-event/url-drop/OnURLDropFailure.md)
+- **規格**: [OnURLDropFailure.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnURLDropFailure) (ukadoc-spec/list/shiori-event/url-drop/OnURLDropFailure.md)
 - **検索語**: OnURLDropFailure
 - **対応状況**: ⚠️ 一部対応
 

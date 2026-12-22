@@ -1,6 +1,6 @@
 # name.allowoverride,数値
 
-- **規格**: [name.allowoverride.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/name.allowoverride.md)
+- **規格**: [name.allowoverride.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/name.allowoverride.md)
 - **検索語**: name.allowoverride
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # \![set,serikotalk,true/false]
 
-- **規格**: [bang-set-serikotalk-true-false.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/balloon-text/bang-set-serikotalk-true-false/) (ukadoc-spec/list/sakura-script/balloon-text/bang-set-serikotalk-true-false.md)
+- **規格**: [bang-set-serikotalk-true-false.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-serikotalk-true-false) (ukadoc-spec/list/sakura-script/balloon-text/bang-set-serikotalk-true-false.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # OnLanguageChange
 
-- **規格**: [OnLanguageChange.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnLanguageChange/) (ukadoc-spec/list/shiori-event/other/OnLanguageChange.md)
+- **規格**: [OnLanguageChange.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnLanguageChange) (ukadoc-spec/list/shiori-event/other/OnLanguageChange.md)
 - **検索語**: OnLanguageChange
 - **対応状況**: ⚠️ 一部対応
 

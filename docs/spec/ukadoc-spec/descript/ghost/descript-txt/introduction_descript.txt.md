@@ -1,6 +1,6 @@
 # descript.txt（Ghostの）
 
-- **規格**: [introduction_descript.txt.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/introduction_descript.txt.md)
+- **規格**: [introduction_descript.txt.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/introduction_descript.txt.md)
 - **検索語**: descript.txt
 - **対応状況**: ✅ 実装済
 

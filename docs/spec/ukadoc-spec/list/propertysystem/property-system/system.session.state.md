@@ -1,6 +1,6 @@
 # system.session.state
 
-- **規格**: [system.session.state.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.session.state/) (ukadoc-spec/list/propertysystem/property-system/system.session.state.md)
+- **規格**: [system.session.state.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.session.state) (ukadoc-spec/list/propertysystem/property-system/system.session.state.md)
 - **検索語**: system.session.state
 - **対応状況**: ❌ 未実装
 

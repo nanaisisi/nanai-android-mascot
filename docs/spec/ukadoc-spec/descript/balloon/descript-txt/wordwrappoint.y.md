@@ -1,6 +1,6 @@
 # wordwrappoint.y,座標
 
-- **規格**: [wordwrappoint.y.md](https://ukatech.shillest.net/ukadoc-spec/descript/balloon/) (ukadoc-spec/descript/balloon/descript-txt/wordwrappoint.y.md)
+- **規格**: [wordwrappoint.y.md](https://ukatech.shillest.net/ukadoc-spec/descript_balloon.html#wordwrappoint.y) (ukadoc-spec/descript/balloon/descript-txt/wordwrappoint.y.md)
 - **検索語**: wordwrappoint.y
 - **対応状況**: ✅ 実装済
 

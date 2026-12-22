@@ -1,6 +1,6 @@
 # surface\*ブレスとsurface.append\*ブレス
 
-- **規格**: [caption_surface.append.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/caption_surface.append/) (ukadoc-spec/descript/shell-surfaces/surface-brace/caption_surface.append.md)
+- **規格**: [caption_surface.append.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#caption_surface.append) (ukadoc-spec/descript/shell-surfaces/surface-brace/caption_surface.append.md)
 - **検索語**: surface
 - **対応状況**: ✅ 実装済
 

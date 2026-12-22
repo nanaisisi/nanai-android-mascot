@@ -1,6 +1,6 @@
 # メーラの設定
 
-- **規格**: [extprog.md](../../../../ukadoc-ssp/config/extprog.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config/extprog/))
+- **規格**: [extprog.md](../../../../ukadoc-ssp/config/extprog.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config-extprog.html))
 - **検索語**: extprog, mailer
 - **対応状況**: ❌ 未実装
 

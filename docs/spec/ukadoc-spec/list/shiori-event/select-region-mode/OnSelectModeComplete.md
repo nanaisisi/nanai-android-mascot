@@ -1,6 +1,6 @@
 # OnSelectModeComplete
 
-- **規格**: [OnSelectModeComplete.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/select-region-mode/OnSelectModeComplete/) (ukadoc-spec/list/shiori-event/select-region-mode/OnSelectModeComplete.md)
+- **規格**: [OnSelectModeComplete.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSelectModeComplete) (ukadoc-spec/list/shiori-event/select-region-mode/OnSelectModeComplete.md)
 - **検索語**: OnSelectModeComplete
 - **対応状況**: ⚠️ 一部対応
 

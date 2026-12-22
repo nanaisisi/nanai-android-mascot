@@ -1,6 +1,6 @@
 # system.theme.os.mode
 
-- **規格**: [system.theme.os.mode.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.theme.os.mode/) (ukadoc-spec/list/propertysystem/property-system/system.theme.os.mode.md)
+- **規格**: [system.theme.os.mode.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.theme.os.mode) (ukadoc-spec/list/propertysystem/property-system/system.theme.os.mode.md)
 - **検索語**: system.theme.os.mode
 - **対応状況**: ⚠️ 一部対応
 

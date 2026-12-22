@@ -1,6 +1,6 @@
 # \t
 
-- **規格**: [t.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/wait/t/) (ukadoc-spec/list/sakura-script/wait/t.md)
+- **規格**: [t.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#t) (ukadoc-spec/list/sakura-script/wait/t.md)
 - **検索語**: Timeout
 - **対応状況**: ✅ 実装済
 

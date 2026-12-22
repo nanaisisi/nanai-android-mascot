@@ -1,6 +1,6 @@
 # 内蔵モジュールの共通規約
 
-- **規格**: [internal.md](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/internal/)
+- **規格**: [internal.md](https://ukatech.shillest.net/ukadoc-spec/spec_saori_ex.html#internal)
 - **検索語**: 内蔵モジュールの共通規約
 - **対応状況**: ❌ 未実装
 

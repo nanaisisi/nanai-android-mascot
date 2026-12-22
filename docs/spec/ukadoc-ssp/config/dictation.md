@@ -1,6 +1,6 @@
 # 設定：音声認識/合成
 
-- **規格**: [config/dictation.md](https://ukatech.shillest.net/ukadoc-ssp/config/dictation/) (ukadoc-ssp/config/dictation.md)
+- **規格**: [config/dictation.md](https://ukatech.shillest.net/ukadoc-ssp/config-dictation.html) (ukadoc-ssp/config/dictation.md)
 - **対応状況**: ✅ 実装済
 
 ## 突合結果

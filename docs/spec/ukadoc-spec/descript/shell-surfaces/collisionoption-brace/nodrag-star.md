@@ -1,6 +1,6 @@
 # nodrag*,当たり判定名
 
-- **規格**: [nodrag-star.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/collisionoption-brace/nodrag-star/) (ukadoc-spec/descript/shell-surfaces/collisionoption-brace/nodrag-star.md)
+- **規格**: [nodrag-star.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#nodrag-star) (ukadoc-spec/descript/shell-surfaces/collisionoption-brace/nodrag-star.md)
 - **検索語**: nodrag
 - **対応状況**: ✅ 実装済
 - **保証レベル**: L3

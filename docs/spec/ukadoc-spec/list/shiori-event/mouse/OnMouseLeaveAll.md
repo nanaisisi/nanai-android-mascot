@@ -1,6 +1,6 @@
 # OnMouseLeaveAll
 
-- **規格**: [OnMouseLeaveAll.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/mouse/OnMouseLeaveAll/) (ukadoc-spec/list/shiori-event/mouse/OnMouseLeaveAll.md)
+- **規格**: [OnMouseLeaveAll.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnMouseLeaveAll) (ukadoc-spec/list/shiori-event/mouse/OnMouseLeaveAll.md)
 - **検索語**: OnMouseLeaveAll
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # sakura.portalbuttoncaption
 
-- **規格**: [sakura.portalbuttoncaption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/sakura.portalbuttoncaption/) (ukadoc-spec/list/shiori-resource/ghost/sakura.portalbuttoncaption.md)
+- **規格**: [sakura.portalbuttoncaption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#sakura.portalbuttoncaption) (ukadoc-spec/list/shiori-resource/ghost/sakura.portalbuttoncaption.md)
 - **検索語**: sakura.portalbuttoncaption
 - **対応状況**: ⚠️ 一部対応
 

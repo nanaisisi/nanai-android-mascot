@@ -1,6 +1,6 @@
 # プロパティシステム
 
-- **規格**: [introduction_propertysystem.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/introduction_propertysystem/) (ukadoc-spec/list/propertysystem/property-system/introduction_propertysystem.md)
+- **規格**: [introduction_propertysystem.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#introduction_propertysystem) (ukadoc-spec/list/propertysystem/property-system/introduction_propertysystem.md)
 - **検索語**: プロパティシステム
 - **対応状況**: ✅ 一部対応
 

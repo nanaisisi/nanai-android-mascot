@@ -1,6 +1,6 @@
 # updatebutton.caption
 
-- **規格**: [updatebutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/updatebutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/updatebutton.caption.md)
+- **規格**: [updatebutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#updatebutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/updatebutton.caption.md)
 - **検索語**: updatebutton.caption
 - **対応状況**: ⚠️ 一部対応
 

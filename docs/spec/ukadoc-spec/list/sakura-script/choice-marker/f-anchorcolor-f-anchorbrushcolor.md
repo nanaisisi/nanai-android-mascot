@@ -1,6 +1,6 @@
 # \f[anchorcolor,色指定]もしくは\f[anchorbrushcolor,色指定]
 
-- **規格**: [f-anchorcolor-f-anchorbrushcolor.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice-marker/f-anchorcolor-f-anchorbrushcolor/) (ukadoc-spec/list/sakura-script/choice-marker/f-anchorcolor-f-anchorbrushcolor.md)
+- **規格**: [f-anchorcolor-f-anchorbrushcolor.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#f-anchorcolor-f-anchorbrushcolor) (ukadoc-spec/list/sakura-script/choice-marker/f-anchorcolor-f-anchorbrushcolor.md)
 - **検索語**: \f
 - **対応状況**: ✅ 実装済
 

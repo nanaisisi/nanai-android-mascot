@@ -1,6 +1,6 @@
 # OnScreenSaverStart
 
-- **規格**: [OnScreenSaverStart.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnScreenSaverStart/) (ukadoc-spec/list/shiori-event/os-state/OnScreenSaverStart.md)
+- **規格**: [OnScreenSaverStart.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnScreenSaverStart) (ukadoc-spec/list/shiori-event/os-state/OnScreenSaverStart.md)
 - **検索語**: OnScreenSaverStart
 - **対応状況**: ✅ 実装済
 

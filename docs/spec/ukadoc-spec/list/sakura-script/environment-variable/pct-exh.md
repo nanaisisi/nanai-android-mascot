@@ -1,6 +1,6 @@
 # %exh
 
-- **規格**: [pct-exh.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/pct-exh/) (ukadoc-spec/list/sakura-script/environment-variable/pct-exh.md)
+- **規格**: [pct-exh.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#pct-exh) (ukadoc-spec/list/sakura-script/environment-variable/pct-exh.md)
 - **検索語**: %exh
 - **対応状況**: ⚠️ 一部対応
 

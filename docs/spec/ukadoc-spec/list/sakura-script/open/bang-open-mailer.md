@@ -1,6 +1,6 @@
 # \![open,mailer,パラメータ]
 
-- **規格**: [bang-open-mailer.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-open-mailer/) (ukadoc-spec/list/sakura-script/open/bang-open-mailer.md)
+- **規格**: [bang-open-mailer.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-open-mailer) (ukadoc-spec/list/sakura-script/open/bang-open-mailer.md)
 - **検索語**: OpenDialog
 - **対応状況**: ⚠️ 一部対応
 

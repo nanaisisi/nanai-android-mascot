@@ -1,6 +1,6 @@
 # OnCompressArchiveComplete
 
-- **規格**: [OnCompressArchiveComplete.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnCompressArchiveComplete/) (ukadoc-spec/list/shiori-event/other/OnCompressArchiveComplete.md)
+- **規格**: [OnCompressArchiveComplete.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnCompressArchiveComplete) (ukadoc-spec/list/shiori-event/other/OnCompressArchiveComplete.md)
 - **検索語**: OnCompressArchiveComplete
 - **対応状況**: ⚠️ 一部対応
 

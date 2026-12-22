@@ -1,6 +1,6 @@
 # 開発よくある質問
 
-- **規格**: [index.md](../../../../ukadoc-ssp/dev/index.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/dev/index/))
+- **規格**: [index.md](../../../../ukadoc-ssp/dev/index.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/dev.html))
 - **検索語**: dev-palette
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # OnURLDropped
 
-- **規格**: [OnURLDropped.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/url-drop/OnURLDropped/) (ukadoc-spec/list/shiori-event/url-drop/OnURLDropped.md)
+- **規格**: [OnURLDropped.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnURLDropped) (ukadoc-spec/list/shiori-event/url-drop/OnURLDropped.md)
 - **検索語**: OnURLDropped
 - **対応状況**: ✅ 実装済
 

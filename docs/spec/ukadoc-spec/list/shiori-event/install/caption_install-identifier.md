@@ -1,6 +1,6 @@
 # インストールの識別子
 
-- **規格**: [caption_install-identifier.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/install/caption_install-identifier/) (ukadoc-spec/list/shiori-event/install/caption_install-identifier.md)
+- **規格**: [caption_install-identifier.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#caption_install-identifier) (ukadoc-spec/list/shiori-event/install/caption_install-identifier.md)
 - **検索語**: インストールの識別子
 - **対応状況**: ✅ 実装済
 

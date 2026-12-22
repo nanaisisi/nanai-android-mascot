@@ -1,6 +1,6 @@
 # OnExecuteICalComplete
 
-- **規格**: [OnExecuteICalComplete.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnExecuteICalComplete/) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteICalComplete.md)
+- **規格**: [OnExecuteICalComplete.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExecuteICalComplete) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteICalComplete.md)
 - **検索語**: OnExecuteICalComplete
 - **対応状況**: ⚠️ 一部対応
 

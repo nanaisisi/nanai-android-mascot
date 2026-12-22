@@ -1,6 +1,6 @@
 # \![execute,resetwindowpos]
 
-- **規格**: [bang-execute-resetwindowpos.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/bang-execute-resetwindowpos/) (ukadoc-spec/list/sakura-script/surface/bang-execute-resetwindowpos.md)
+- **規格**: [bang-execute-resetwindowpos.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-execute-resetwindowpos) (ukadoc-spec/list/sakura-script/surface/bang-execute-resetwindowpos.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

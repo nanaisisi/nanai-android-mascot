@@ -1,6 +1,6 @@
 # \![open,rateofusegraphballoon]
 
-- **規格**: [bang-open-rateofusegraphballoon.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-open-rateofusegraphballoon/) (ukadoc-spec/list/sakura-script/open/bang-open-rateofusegraphballoon.md)
+- **規格**: [bang-open-rateofusegraphballoon.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-open-rateofusegraphballoon) (ukadoc-spec/list/sakura-script/open/bang-open-rateofusegraphballoon.md)
 - **検索語**: OpenDialog
 - **対応状況**: ⚠️ 一部対応
 

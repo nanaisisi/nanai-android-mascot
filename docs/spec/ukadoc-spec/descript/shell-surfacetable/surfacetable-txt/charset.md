@@ -1,6 +1,6 @@
 # charset,文字コード
 
-- **規格**: [charset.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/charset/) (ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/charset.md)
+- **規格**: [charset.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfacetable.html#charset) (ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/charset.md)
 - **検索語**: charset
 - **対応状況**: ✅ 実装済
 

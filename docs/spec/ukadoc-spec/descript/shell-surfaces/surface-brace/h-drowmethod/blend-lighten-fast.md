@@ -1,6 +1,6 @@
 # blend-lighten-fast
 
-- **規格**: [blend-lighten-fast.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-lighten-fast/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-lighten-fast.md)
+- **規格**: [blend-lighten-fast.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-lighten-fast.md)
 - **検索語**: blend-lighten-fast
 - **対応状況**: ✅ 実装済
 

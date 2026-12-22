@@ -1,6 +1,6 @@
 ﻿# surfaces.txt
 
-- **規格**: [introduction_surfaces.txt.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/introduction_surfaces.txt/) (ukadoc-spec/descript/shell-surfaces/introduction_surfaces.txt.md)
+- **規格**: [introduction_surfaces.txt.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#introduction_surfaces.txt) (ukadoc-spec/descript/shell-surfaces/introduction_surfaces.txt.md)
 - **検索語**: surfaces.txt
 - **対応状況**: ✅ 実装済
 

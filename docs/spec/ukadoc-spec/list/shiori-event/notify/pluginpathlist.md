@@ -1,6 +1,6 @@
 # pluginpathlist
 
-- **規格**: [pluginpathlist.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/pluginpathlist/) (ukadoc-spec/list/shiori-event/notify/pluginpathlist.md)
+- **規格**: [pluginpathlist.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#pluginpathlist) (ukadoc-spec/list/shiori-event/notify/pluginpathlist.md)
 - **検索語**: pluginpathlist
 - **対応状況**: ⚠️ 一部対応
 

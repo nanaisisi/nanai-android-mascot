@@ -43,6 +43,7 @@ def verify_comparison_lists(docs_dir='docs/spec', compliance_dir='docs/doc/compl
         is_category_table_index,
         is_spec_audit_file,
     )
+    from scripts.compliance.web_links import UkatechUrlResolver, UKATECH_URL_RE
 
     master_files = []
     for mname in ('SUMMARY.md', 'ukadoc-and-ssp-master-comparison.md'):
@@ -191,6 +192,35 @@ def verify_comparison_lists(docs_dir='docs/spec', compliance_dir='docs/doc/compl
                     "path": clean_path
                 })
 
+    invalid_web_links = []
+    web_links_checked = 0
+    resolver = UkatechUrlResolver(base_dir=base_dir)
+    if resolver.has_upstream_docs():
+        web_check_files = set(all_list_files)
+        if os.path.isdir(docs_dir):
+            for root, _dirs, files in os.walk(docs_dir):
+                for fn in files:
+                    if fn.endswith(".md"):
+                        web_check_files.add(os.path.join(root, fn))
+        for wfile in sorted(web_check_files):
+            rel_wfile = to_rel(wfile)
+            try:
+                with open(wfile, "r", encoding="utf-8", errors="ignore") as f:
+                    lines = f.read().splitlines()
+            except Exception:
+                continue
+            for line_no, line in enumerate(lines, 1):
+                for wm in UKATECH_URL_RE.finditer(line):
+                    url = wm.group(0)
+                    web_links_checked += 1
+                    if resolver.is_invalid_web_url(url):
+                        invalid_web_links.append({
+                            "file": rel_wfile,
+                            "line": line_no,
+                            "url": url,
+                            "suggested": resolver.resolve_url_for_file(url, wfile),
+                        })
+
     return {
         "master_files_checked": len(master_files),
         "category_list_files_checked": len(category_list_files),
@@ -205,4 +235,7 @@ def verify_comparison_lists(docs_dir='docs/spec', compliance_dir='docs/doc/compl
         "referenced_impl_paths_checked": referenced_impl_paths_checked,
         "missing_impl_paths_count": len(missing_impl_paths),
         "missing_impl_paths": missing_impl_paths,
+        "web_links_checked": web_links_checked,
+        "invalid_web_links_count": len(invalid_web_links),
+        "invalid_web_links": invalid_web_links,
     }

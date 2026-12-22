@@ -1,6 +1,6 @@
 # version,数値
 
-- **規格**: [version.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/version/) (ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/version.md)
+- **規格**: [version.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfacetable.html#version) (ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/version.md)
 - **検索語**: version
 - **対応状況**: ✅ 対応済 (`surfacetable/parser.rs`, `types.rs`)
 

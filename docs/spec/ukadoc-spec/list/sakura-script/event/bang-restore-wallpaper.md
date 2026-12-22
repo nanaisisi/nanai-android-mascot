@@ -1,6 +1,6 @@
 # \![restore,wallpaper]
 
-- **規格**: [bang-restore-wallpaper.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/bang-restore-wallpaper/) (ukadoc-spec/list/sakura-script/event/bang-restore-wallpaper.md)
+- **規格**: [bang-restore-wallpaper.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-restore-wallpaper) (ukadoc-spec/list/sakura-script/event/bang-restore-wallpaper.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # \![execute,dumpsurface,ディレクトリ,スコープID,サーフェスリスト,prefix,イベントID,ゼロ位置切り出し,アニメーションID]
 
-- **規格**: [bang-execute-dumpsurface-ID-prefix-ID-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-execute-dumpsurface-ID-prefix-ID-ID/) (ukadoc-spec/list/sakura-script/misc/bang-execute-dumpsurface-ID-prefix-ID-ID.md)
+- **規格**: [bang-execute-dumpsurface-ID-prefix-ID-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-execute-dumpsurface-ID-prefix-ID-ID) (ukadoc-spec/list/sakura-script/misc/bang-execute-dumpsurface-ID-prefix-ID-ID.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

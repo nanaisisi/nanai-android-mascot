@@ -1,6 +1,6 @@
 # OnGamepadAxisMove
 
-- **規格**: [OnGamepadAxisMove.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/gamepad/OnGamepadAxisMove/) (ukadoc-spec/list/shiori-event/gamepad/OnGamepadAxisMove.md)
+- **規格**: [OnGamepadAxisMove.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnGamepadAxisMove) (ukadoc-spec/list/shiori-event/gamepad/OnGamepadAxisMove.md)
 - **検索語**: OnGamepadAxisMove
 - **対応状況**: ⚠️ 一部対応
 

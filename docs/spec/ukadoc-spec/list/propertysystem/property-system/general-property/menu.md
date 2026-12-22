@@ -1,6 +1,6 @@
 # menu
 
-- **規格**: [menu.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/general-property/menu/)
+- **規格**: [menu.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#menu)
 - **検索語**: menu
 - **対応状況**: ✅ 実装済
 

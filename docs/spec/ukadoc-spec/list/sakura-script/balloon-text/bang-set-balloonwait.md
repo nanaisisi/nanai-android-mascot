@@ -1,6 +1,6 @@
 # \![set,balloonwait,倍率]
 
-- **規格**: [bang-set-balloonwait.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/balloon-text/bang-set-balloonwait/) (ukadoc-spec/list/sakura-script/balloon-text/bang-set-balloonwait.md)
+- **規格**: [bang-set-balloonwait.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-balloonwait) (ukadoc-spec/list/sakura-script/balloon-text/bang-set-balloonwait.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

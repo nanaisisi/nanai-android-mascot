@@ -1,6 +1,6 @@
 # \![sound,cdplay,トラックNo.]
 
-- **規格**: [bang-sound-cdplay-No.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/sound/bang-sound-cdplay-No/) (ukadoc-spec/list/sakura-script/sound/bang-sound-cdplay-No.md)
+- **規格**: [bang-sound-cdplay-No.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-sound-cdplay-No) (ukadoc-spec/list/sakura-script/sound/bang-sound-cdplay-No.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

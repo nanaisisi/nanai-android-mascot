@@ -1,6 +1,6 @@
 # \![set,shioridebugmode,(true/false)]
 
-- **規格**: [bang-set-shioridebugmode-true-false.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-set-shioridebugmode-true-false/) (ukadoc-spec/list/sakura-script/misc/bang-set-shioridebugmode-true-false.md)
+- **規格**: [bang-set-shioridebugmode-true-false.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-shioridebugmode-true-false) (ukadoc-spec/list/sakura-script/misc/bang-set-shioridebugmode-true-false.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

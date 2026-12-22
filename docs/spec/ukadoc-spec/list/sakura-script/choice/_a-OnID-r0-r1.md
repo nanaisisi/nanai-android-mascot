@@ -1,6 +1,6 @@
 # \_a[OnID,r0,r1...]
 
-- **規格**: [_a-OnID-r0-r1.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice/_a-OnID-r0-r1/) (ukadoc-spec/list/sakura-script/choice/_a-OnID-r0-r1.md)
+- **規格**: [_a-OnID-r0-r1.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#_a-OnID-r0-r1) (ukadoc-spec/list/sakura-script/choice/_a-OnID-r0-r1.md)
 - **検索語**: \_a
 - **対応状況**: ✅ 実装済
 

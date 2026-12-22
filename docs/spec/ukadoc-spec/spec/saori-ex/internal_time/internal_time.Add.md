@@ -1,6 +1,6 @@
 # Add
 
-- **規格**: [internal_time.Add.md](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/internal_time/internal_time.Add/) (ukadoc-spec/spec/saori-ex/internal_time/internal_time.Add.md)
+- **規格**: [internal_time.Add.md](https://ukatech.shillest.net/ukadoc-spec/spec_saori_ex.html#internal_time.Add) (ukadoc-spec/spec/saori-ex/internal_time/internal_time.Add.md)
 - **検索語**: Add
 - **対応状況**: ❌ 未実装
 

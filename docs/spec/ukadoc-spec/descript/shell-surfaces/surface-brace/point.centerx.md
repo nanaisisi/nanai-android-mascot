@@ -1,6 +1,6 @@
 ﻿# point.centerx,座標
 
-- **規格**: [point.centerx.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/point.centerx/) (ukadoc-spec/descript/shell-surfaces/surface-brace/point.centerx.md)
+- **規格**: [point.centerx.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#point.centerx) (ukadoc-spec/descript/shell-surfaces/surface-brace/point.centerx.md)
 - **検索語**: point.centerx
 - **対応状況**: ❌ 未実装
 

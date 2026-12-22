@@ -1,6 +1,6 @@
 # OnConfigurationDialogHelp
 
-- **規格**: [OnConfigurationDialogHelp.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/dialogbox/OnConfigurationDialogHelp/) (ukadoc-spec/list/shiori-event/dialogbox/OnConfigurationDialogHelp.md)
+- **規格**: [OnConfigurationDialogHelp.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnConfigurationDialogHelp) (ukadoc-spec/list/shiori-event/dialogbox/OnConfigurationDialogHelp.md)
 - **検索語**: OnConfigurationDialogHelp
 - **対応状況**: ✅ 実装済
 

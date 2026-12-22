@@ -1,6 +1,6 @@
 # ゾーン（--tz=）
 
-- **規格**: [zone-tz.md](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/internal_time/zone-tz/) (ukadoc-spec/spec/saori-ex/internal_time/zone-tz.md)
+- **規格**: [zone-tz.md](https://ukatech.shillest.net/ukadoc-spec/spec_saori_ex.html#zone-tz) (ukadoc-spec/spec/saori-ex/internal_time/zone-tz.md)
 - **検索語**: --tz
 - **対応状況**: ❌ 未実装
 

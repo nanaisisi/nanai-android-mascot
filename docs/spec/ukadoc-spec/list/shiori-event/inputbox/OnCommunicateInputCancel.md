@@ -1,6 +1,6 @@
 # OnCommunicateInputCancel
 
-- **規格**: [OnCommunicateInputCancel.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/inputbox/OnCommunicateInputCancel/) (ukadoc-spec/list/shiori-event/inputbox/OnCommunicateInputCancel.md)
+- **規格**: [OnCommunicateInputCancel.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnCommunicateInputCancel) (ukadoc-spec/list/shiori-event/inputbox/OnCommunicateInputCancel.md)
 - **検索語**: OnCommunicateInputCancel
 - **対応状況**: ✅ 実装済
 

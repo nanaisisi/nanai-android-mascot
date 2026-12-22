@@ -1,8 +1,8 @@
 # \![cancel,rdap-get,クエリ]
 
-- **規格**: [bang-cancel-rdap-query.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-cancel-rdap-query/) (ukadoc-spec/list/sakura-script/misc/bang-cancel-rdap-query.md)
+- **規格**: [bang-cancel-rdap-query.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-cancel-rdap-query) (ukadoc-spec/list/sakura-script/misc/bang-cancel-rdap-query.md)
 - **検索語**: cancel,rdap-get
-- **対応状況**: ✅ 実装済
+- **対応状況**: ❌ 未実装
 
 ## 突合結果
 
@@ -11,9 +11,4 @@
 
 ## 実装箇所
 
-- `crates/nam-engine/src/script/parser/tests.rs:60` `\\![cancel,service,target]\`
-- `ui/ts/core/actions/ghost-install-action.ts:138` `input.addEventListener("cancel", () => {`
-- `ui/css/balloon-window.css:467` `.balloon-cancel-btn {`
-- `tests/core/wasm/async-parallel.test.ts:261` `pool.clear("Custom cancel");`
-- `crates/nam-engine/src/script/parser/brackets/handlers/raiselike/execution.rs:217` `"cancel".to_string(),`
-- `ui/ts/core/actions/install-protocol.ts:215` `lower.includes("cancel") ||`
+実装コード内に「cancel,rdap-get」は検出されませんでした。

@@ -1,6 +1,6 @@
 # name
 
-- **規格**: [name.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/general-property/name/)
+- **規格**: [name.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#name)
 - **検索語**: name
 - **対応状況**: ✅ 実装済
 

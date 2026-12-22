@@ -1,6 +1,6 @@
 # craftman
 
-- **規格**: [craftman.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/shiori/craftman/) (ukadoc-spec/list/shiori-resource/shiori/craftman.md)
+- **規格**: [craftman.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#craftman) (ukadoc-spec/list/shiori-resource/shiori/craftman.md)
 - **検索語**: craftman
 - **対応状況**: ✅ 実装済
 

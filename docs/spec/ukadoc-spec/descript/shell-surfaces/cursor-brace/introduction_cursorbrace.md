@@ -1,6 +1,6 @@
 # cursorブレス記述例
 
-- **規格**: [introduction_cursorbrace.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/cursor-brace/introduction_cursorbrace/) (ukadoc-spec/descript/shell-surfaces/cursor-brace/introduction_cursorbrace.md)
+- **規格**: [introduction_cursorbrace.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#introduction_cursorbrace) (ukadoc-spec/descript/shell-surfaces/cursor-brace/introduction_cursorbrace.md)
 - **検索語**: cursor
 - **対応状況**: ✅ 実装済
 

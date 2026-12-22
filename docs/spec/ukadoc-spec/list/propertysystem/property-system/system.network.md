@@ -1,6 +1,6 @@
 # system.network.(キー)
 
-- **規格**: [system.network.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.network/) (ukadoc-spec/list/propertysystem/property-system/system.network.md)
+- **規格**: [system.network.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.network) (ukadoc-spec/list/propertysystem/property-system/system.network.md)
 - **検索語**: system.network.
 - **対応状況**: ⚠️ 一部対応
 

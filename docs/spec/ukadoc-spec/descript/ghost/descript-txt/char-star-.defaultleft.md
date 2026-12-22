@@ -1,6 +1,6 @@
 # char*.defaultleft,X座標
 
-- **規格**: [char-star-.defaultleft.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/char-star-.defaultleft.md)
+- **規格**: [char-star-.defaultleft.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/char-star-.defaultleft.md)
 - **検索語**: char*.defaultleft
 - **対応状況**: ⚠️ 一部対応
 

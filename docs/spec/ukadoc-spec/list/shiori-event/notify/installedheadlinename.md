@@ -1,6 +1,6 @@
 # installedheadlinename
 
-- **規格**: [installedheadlinename.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/installedheadlinename/) (ukadoc-spec/list/shiori-event/notify/installedheadlinename.md)
+- **規格**: [installedheadlinename.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#installedheadlinename) (ukadoc-spec/list/shiori-event/notify/installedheadlinename.md)
 - **検索語**: installedheadlinename
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # system.monitor.index(ID).work
 
-- **規格**: [system.monitor.index-ID-.work.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.monitor.index-ID-.work/) (ukadoc-spec/list/propertysystem/property-system/system.monitor.index-ID-.work.md)
+- **規格**: [system.monitor.index-ID-.work.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.monitor.index-ID-.work) (ukadoc-spec/list/propertysystem/property-system/system.monitor.index-ID-.work.md)
 - **検索語**: system.monitor.index
 - **対応状況**: ⚠️ 一部対応
 

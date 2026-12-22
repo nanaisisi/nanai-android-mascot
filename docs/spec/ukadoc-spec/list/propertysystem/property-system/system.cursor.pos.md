@@ -1,6 +1,6 @@
 # system.cursor.pos
 
-- **規格**: [system.cursor.pos.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.cursor.pos/) (ukadoc-spec/list/propertysystem/property-system/system.cursor.pos.md)
+- **規格**: [system.cursor.pos.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.cursor.pos) (ukadoc-spec/list/propertysystem/property-system/system.cursor.pos.md)
 - **検索語**: system.cursor.pos
 - **対応状況**: ✅ 実装済
 

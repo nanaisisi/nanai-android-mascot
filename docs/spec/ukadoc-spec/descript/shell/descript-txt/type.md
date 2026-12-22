@@ -1,6 +1,6 @@
 ﻿# type,種別
 
-- **規格**: [type.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/type/) (ukadoc-spec/descript/shell/descript-txt/type.md)
+- **規格**: [type.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#type) (ukadoc-spec/descript/shell/descript-txt/type.md)
 - **検索語**: type
 - **対応状況**: ✅ 実装済 (Rust `crates/ui/src/descript.rs` Descript 解析 / `crates/ui/src/shell.rs` Shell::load)
 

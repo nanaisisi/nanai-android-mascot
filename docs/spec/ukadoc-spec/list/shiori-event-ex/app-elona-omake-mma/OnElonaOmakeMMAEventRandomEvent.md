@@ -1,8 +1,9 @@
 # OnElonaOmakeMMAEventRandomEvent
 
-- **規格**: [OnElonaOmakeMMAEventRandomEvent.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event-ex/app-elona-omake-mma/OnElonaOmakeMMAEventRandomEvent/) (ukadoc-spec/list/shiori-event-ex/app-elona-omake-mma/OnElonaOmakeMMAEventRandomEvent.md)
+- **規格**: [OnElonaOmakeMMAEventRandomEvent.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event_ex.html#OnElonaOmakeMMAEventRandomEvent) (ukadoc-spec/list/shiori-event-ex/app-elona-omake-mma/OnElonaOmakeMMAEventRandomEvent.md)
 - **検索語**: OnElonaOmakeMMAEventRandomEvent
-- **対応状況**: ❌ 未実装
+- **対応状況**: ➖ 対象外
+- **除外理由**: ベースウェア責務外（外部アプリ固有イベント: app-elona-omake-mma）
 
 ## 突合結果
 

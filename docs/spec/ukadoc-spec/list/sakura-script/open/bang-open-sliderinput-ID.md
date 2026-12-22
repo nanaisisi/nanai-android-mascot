@@ -1,6 +1,6 @@
 # \![open,sliderinput,ID,表示時間,現在値,最小,最大,オプション]
 
-- **規格**: [bang-open-sliderinput-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-open-sliderinput-ID/) (ukadoc-spec/list/sakura-script/open/bang-open-sliderinput-ID.md)
+- **規格**: [bang-open-sliderinput-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-open-sliderinput-ID) (ukadoc-spec/list/sakura-script/open/bang-open-sliderinput-ID.md)
 - **検索語**: OpenDialog
 - **対応状況**: ⚠️ 一部対応
 

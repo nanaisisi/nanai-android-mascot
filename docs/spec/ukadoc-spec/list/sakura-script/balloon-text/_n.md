@@ -1,6 +1,6 @@
 # \_n
 
-- **規格**: [_n.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/balloon-text/n/) (ukadoc-spec/spec/ukadoc-spec/list/sakura-script/balloon-text/_n.md)
+- **規格**: [_n.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#n) (ukadoc-spec/spec/ukadoc-spec/list/sakura-script/balloon-text/_n.md)
 - **検索語**: \_n
 - **対応状況**: ⚠️ 一部対応
 

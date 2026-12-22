@@ -1,6 +1,6 @@
 ﻿# `shell/master/readme.txt`
 
-- **規格**: [shell.md](../../../../ukadoc-spec/manual/shell.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/shell/))
+- **規格**: [shell.md](../../../../ukadoc-spec/manual/shell.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_shell.html))
 - **検索語**: read_shell_readme, get_shell_readme
 - **対応状況**: ✅ 実装済
 

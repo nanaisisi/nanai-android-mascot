@@ -1,6 +1,6 @@
 # %wronghour
 
-- **規格**: [pct-wronghour.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/pct-wronghour/) (ukadoc-spec/list/sakura-script/environment-variable/pct-wronghour.md)
+- **規格**: [pct-wronghour.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#pct-wronghour) (ukadoc-spec/list/sakura-script/environment-variable/pct-wronghour.md)
 - **検索語**: wronghour
 - **対応状況**: ⚠️ 一部対応
 

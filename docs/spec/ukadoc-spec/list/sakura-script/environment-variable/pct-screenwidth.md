@@ -1,6 +1,6 @@
 # %screenwidth
 
-- **規格**: [pct-screenwidth.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/pct-screenwidth/) (ukadoc-spec/list/sakura-script/environment-variable/pct-screenwidth.md)
+- **規格**: [pct-screenwidth.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#pct-screenwidth) (ukadoc-spec/list/sakura-script/environment-variable/pct-screenwidth.md)
 - **検索語**: screenwidth
 - **対応状況**: ⚠️ 一部対応
 

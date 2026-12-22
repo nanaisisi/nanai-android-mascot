@@ -1,6 +1,6 @@
 # balloonlist.count
 
-- **規格**: [balloonlist.count.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/balloonlist.count/) (ukadoc-spec/list/propertysystem/property-system/balloonlist.count.md)
+- **規格**: [balloonlist.count.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#balloonlist.count) (ukadoc-spec/list/propertysystem/property-system/balloonlist.count.md)
 - **検索語**: balloonlist.count
 - **対応状況**: ⚠️ 一部対応
 

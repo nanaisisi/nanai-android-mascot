@@ -1,6 +1,6 @@
 # OnSNTPFailure
 
-- **規格**: [OnSNTPFailure.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/sntp/OnSNTPFailure/) (ukadoc-spec/list/shiori-event/sntp/OnSNTPFailure.md)
+- **規格**: [OnSNTPFailure.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSNTPFailure) (ukadoc-spec/list/shiori-event/sntp/OnSNTPFailure.md)
 - **検索語**: OnSNTPFailure
 - **対応状況**: ⚠️ 一部対応
 

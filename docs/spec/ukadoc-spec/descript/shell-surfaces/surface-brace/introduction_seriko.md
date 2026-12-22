@@ -1,6 +1,6 @@
 # アニメーション（SERIKO）
 
-- **規格**: [introduction_seriko.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/introduction_seriko/) (ukadoc-spec/descript/shell-surfaces/surface-brace/introduction_seriko.md)
+- **規格**: [introduction_seriko.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#introduction_seriko) (ukadoc-spec/descript/shell-surfaces/surface-brace/introduction_seriko.md)
 - **検索語**: SERIKO
 - **対応状況**: ✅ 実装済
 

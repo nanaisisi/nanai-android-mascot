@@ -1,6 +1,6 @@
 # OnUpdateOther.OnMD5CompareBegin
 
-- **規格**: [OnUpdateOther.OnMD5CompareBegin.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/network-update/OnUpdateOther.OnMD5CompareBegin/) (ukadoc-spec/list/shiori-event/network-update/OnUpdateOther.OnMD5CompareBegin.md)
+- **規格**: [OnUpdateOther.OnMD5CompareBegin.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnUpdateOther.OnMD5CompareBegin) (ukadoc-spec/list/shiori-event/network-update/OnUpdateOther.OnMD5CompareBegin.md)
 - **検索語**: OnUpdateOther.OnMD5CompareBegin
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # \![bind-noevent,カテゴリ名,パーツ名,数値]
 
-- **規格**: [bang-bind-noevent.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/bang-bind-noevent/) (ukadoc-spec/list/sakura-script/surface/bang-bind-noevent.md)
+- **規格**: [bang-bind-noevent.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-bind-noevent) (ukadoc-spec/list/sakura-script/surface/bang-bind-noevent.md)
 - **検索語**: Bind
 - **対応状況**: ✅ 実装済
 

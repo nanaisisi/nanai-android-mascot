@@ -1,6 +1,6 @@
 # menu.foreground.font.color.r
 
-- **規格**: [menu.foreground.font.color.r.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-color/menu.foreground.font.color.r/) (ukadoc-spec/list/shiori-resource/ownerdraw-color/menu.foreground.font.color.r.md)
+- **規格**: [menu.foreground.font.color.r.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#menu.foreground.font.color.r) (ukadoc-spec/list/shiori-resource/ownerdraw-color/menu.foreground.font.color.r.md)
 - **検索語**: menu.foreground.font.color.r
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # communicatebox.placeholder.color.g,数値
 
-- **規格**: [communicatebox.placeholder.color.g.md](https://ukatech.shillest.net/ukadoc-spec/descript/balloon/)
+- **規格**: [communicatebox.placeholder.color.g.md](https://ukatech.shillest.net/ukadoc-spec/descript_balloon.html#communicatebox.placeholder.color.g)
 - **検索語**: communicatebox.placeholder.color.g
 - **対応状況**: ⚠️ 一部対応
 

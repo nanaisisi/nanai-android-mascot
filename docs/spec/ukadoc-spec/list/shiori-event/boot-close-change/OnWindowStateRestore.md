@@ -1,6 +1,6 @@
 # OnWindowStateRestore
 
-- **規格**: [OnWindowStateRestore.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/boot-close-change/OnWindowStateRestore/) (ukadoc-spec/list/shiori-event/boot-close-change/OnWindowStateRestore.md)
+- **規格**: [OnWindowStateRestore.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnWindowStateRestore) (ukadoc-spec/list/shiori-event/boot-close-change/OnWindowStateRestore.md)
 - **検索語**: OnWindowStateRestore
 - **対応状況**: ✅ 実装済
 

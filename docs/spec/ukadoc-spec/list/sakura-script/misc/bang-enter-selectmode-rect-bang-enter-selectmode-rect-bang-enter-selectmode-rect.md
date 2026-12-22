@@ -1,6 +1,6 @@
 # \![enter,selectmode,モード(rect),左,上,右,下]\![enter,selectmode,モード(rect),当たり判定名]\![enter,selectmode,モード(rect)]
 
-- **規格**: [bang-enter-selectmode-rect-bang-enter-selectmode-rect-bang-enter-selectmode-rect.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-enter-selectmode-rect-bang-enter-selectmode-rect-bang-enter-selectmode-rect/) (ukadoc-spec/list/sakura-script/misc/bang-enter-selectmode-rect-bang-enter-selectmode-rect-bang-enter-selectmode-rect.md)
+- **規格**: [bang-enter-selectmode-rect-bang-enter-selectmode-rect-bang-enter-selectmode-rect.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-enter-selectmode-rect-bang-enter-selectmode-rect-bang-enter-selectmode-rect) (ukadoc-spec/list/sakura-script/misc/bang-enter-selectmode-rect-bang-enter-selectmode-rect-bang-enter-selectmode-rect.md)
 - **検索語**: ModeChange
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # OnDisplayChange
 
-- **規格**: [OnDisplayChange.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnDisplayChange/) (ukadoc-spec/list/shiori-event/os-state/OnDisplayChange.md)
+- **規格**: [OnDisplayChange.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnDisplayChange) (ukadoc-spec/list/shiori-event/os-state/OnDisplayChange.md)
 - **検索語**: OnDisplayChange
 - **対応状況**: ✅ 実装済
 

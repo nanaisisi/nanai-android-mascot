@@ -1,6 +1,6 @@
 # OnBatteryChargingStop
 
-- **規格**: [OnBatteryChargingStop.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnBatteryChargingStop/) (ukadoc-spec/list/shiori-event/os-state/OnBatteryChargingStop.md)
+- **規格**: [OnBatteryChargingStop.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnBatteryChargingStop) (ukadoc-spec/list/shiori-event/os-state/OnBatteryChargingStop.md)
 - **検索語**: OnBatteryChargingStop
 - **対応状況**: ⚠️ 一部対応
 

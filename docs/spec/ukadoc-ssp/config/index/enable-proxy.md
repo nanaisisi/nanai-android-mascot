@@ -1,6 +1,6 @@
 # プロキシサーバを有効にする
 
-- **規格**: [index.md](../../../../ukadoc-ssp/config/index.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config/index/))
+- **規格**: [index.md](../../../../ukadoc-ssp/config/index.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config.html))
 - **検索語**: proxy
 - **対応状況**: ✅ 実装済
 

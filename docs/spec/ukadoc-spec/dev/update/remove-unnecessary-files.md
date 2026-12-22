@@ -1,6 +1,6 @@
 # 不要なファイルを取り除く
 
-- **規格**: [update.md](../../../../ukadoc-spec/dev/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev/update/))
+- **規格**: [update.md](../../../../ukadoc-spec/dev/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev_update.html))
 - **検索語**: delete.txt
 - **対応状況**: ⚠️ 一部対応
 

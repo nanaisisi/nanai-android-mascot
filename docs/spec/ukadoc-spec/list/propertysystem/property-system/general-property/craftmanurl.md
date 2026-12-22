@@ -1,6 +1,6 @@
 # craftmanurl
 
-- **規格**: [craftmanurl.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/general-property/craftmanurl/)
+- **規格**: [craftmanurl.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#craftmanurl)
 - **検索語**: craftmanurl
 - **対応状況**: ⚠️ 一部対応
 

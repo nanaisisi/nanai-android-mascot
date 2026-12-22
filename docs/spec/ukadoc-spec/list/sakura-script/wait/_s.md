@@ -1,6 +1,6 @@
 # \_s
 
-- **規格**: [_s.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/wait/_s/) (ukadoc-spec/list/sakura-script/wait/_s.md)
+- **規格**: [_s.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#_s) (ukadoc-spec/list/sakura-script/wait/_s.md)
 - **検索語**: Sync
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # currentghost.scope(ID).scaling
 
-- **規格**: [currentghost.scope-ID-.scaling.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/currentghost.scope-ID-.scaling/) (ukadoc-spec/list/propertysystem/property-system/currentghost.scope-ID-.scaling.md)
+- **規格**: [currentghost.scope-ID-.scaling.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#currentghost.scope-ID-.scaling) (ukadoc-spec/list/propertysystem/property-system/currentghost.scope-ID-.scaling.md)
 - **検索語**: currentghost.scope
 - **対応状況**: ⚠️ 一部対応
 

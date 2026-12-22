@@ -1,6 +1,6 @@
 # OnWindowStateMinimize
 
-- **規格**: [OnWindowStateMinimize.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/boot-close-change/OnWindowStateMinimize/) (ukadoc-spec/list/shiori-event/boot-close-change/OnWindowStateMinimize.md)
+- **規格**: [OnWindowStateMinimize.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnWindowStateMinimize) (ukadoc-spec/list/shiori-event/boot-close-change/OnWindowStateMinimize.md)
 - **検索語**: OnWindowStateMinimize
 - **対応状況**: ✅ 実装済
 

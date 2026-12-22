@@ -1,6 +1,6 @@
 # kero.name,名前
 
-- **規格**: [kero.name.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/kero.name.md)
+- **規格**: [kero.name.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/kero.name.md)
 - **検索語**: kero.name
 - **対応状況**: ⚠️ 一部対応
 

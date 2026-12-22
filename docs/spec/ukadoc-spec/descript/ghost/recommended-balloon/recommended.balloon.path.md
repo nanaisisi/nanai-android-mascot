@@ -1,6 +1,6 @@
 ﻿# recommended.balloon.path,パス
 
-- **規格**: [recommended.balloon.path.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/recommended-balloon/) (ukadoc-spec/descript/ghost/recommended-balloon/recommended.balloon.path.md)
+- **規格**: [recommended.balloon.path.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#recommended-balloon) (ukadoc-spec/descript/ghost/recommended-balloon/recommended.balloon.path.md)
 - **検索語**: recommended.balloon.path
 - **対応状況**: ⚠️ 一部対応
 

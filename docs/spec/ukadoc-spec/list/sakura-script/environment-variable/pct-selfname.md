@@ -1,6 +1,6 @@
 # %selfname
 
-- **規格**: [pct-selfname.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/pct-selfname/) (ukadoc-spec/list/sakura-script/environment-variable/pct-selfname.md)
+- **規格**: [pct-selfname.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#pct-selfname) (ukadoc-spec/list/sakura-script/environment-variable/pct-selfname.md)
 - **検索語**: selfname
 - **対応状況**: ✅ 実装済
 

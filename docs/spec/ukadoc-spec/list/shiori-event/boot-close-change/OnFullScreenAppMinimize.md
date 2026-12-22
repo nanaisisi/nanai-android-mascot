@@ -1,6 +1,6 @@
 # OnFullScreenAppMinimize
 
-- **規格**: [OnFullScreenAppMinimize.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/boot-close-change/OnFullScreenAppMinimize/) (ukadoc-spec/list/shiori-event/boot-close-change/OnFullScreenAppMinimize.md)
+- **規格**: [OnFullScreenAppMinimize.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnFullScreenAppMinimize) (ukadoc-spec/list/shiori-event/boot-close-change/OnFullScreenAppMinimize.md)
 - **検索語**: OnFullScreenAppMinimize
 - **対応状況**: ✅ 実装済
 

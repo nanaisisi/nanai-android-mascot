@@ -1,6 +1,6 @@
 # system.second
 
-- **規格**: [system.second.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.second/) (ukadoc-spec/list/propertysystem/property-system/system.second.md)
+- **規格**: [system.second.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.second) (ukadoc-spec/list/propertysystem/property-system/system.second.md)
 - **検索語**: system.second
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # \![set,trayballoon,オプション,オプション,オプション...]
 
-- **規格**: [bang-set-trayballoon.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/bang-set-trayballoon/) (ukadoc-spec/list/sakura-script/event/bang-set-trayballoon.md)
+- **規格**: [bang-set-trayballoon.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-trayballoon) (ukadoc-spec/list/sakura-script/event/bang-set-trayballoon.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

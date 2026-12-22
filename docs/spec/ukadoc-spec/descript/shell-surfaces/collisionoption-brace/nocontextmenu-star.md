@@ -1,6 +1,6 @@
 # nocontextmenu*,当たり判定名
 
-- **規格**: [nocontextmenu-star.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/collisionoption-brace/nocontextmenu-star/) (ukadoc-spec/descript/shell-surfaces/collisionoption-brace/nocontextmenu-star.md)
+- **規格**: [nocontextmenu-star.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#nocontextmenu-star) (ukadoc-spec/descript/shell-surfaces/collisionoption-brace/nocontextmenu-star.md)
 - **検索語**: nocontextmenu
 - **対応状況**: ✅ 実装済
 - **保証レベル**: L3

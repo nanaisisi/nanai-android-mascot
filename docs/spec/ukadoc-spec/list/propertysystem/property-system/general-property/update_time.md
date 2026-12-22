@@ -1,6 +1,6 @@
 # update_time
 
-- **規格**: [update_time.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/general-property/update_time/)
+- **規格**: [update_time.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#update_time)
 - **検索語**: update_time
 - **対応状況**: ⚠️ 一部対応
 

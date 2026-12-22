@@ -1,6 +1,6 @@
 # ゴーストからの背景の変更
 
-- **規格**: [windowmode.md](../../../../../docs/ukadoc-ssp/functions/windowmode.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/windowmode/))
+- **規格**: [windowmode.md](../../../../../docs/ukadoc-ssp/functions/windowmode.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/windowmode.html))
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

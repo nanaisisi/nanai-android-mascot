@@ -1,6 +1,6 @@
 # shiori.forceencoding,文字コード
 
-- **規格**: [shiori.forceencoding.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/shiori.forceencoding.md)
+- **規格**: [shiori.forceencoding.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/shiori.forceencoding.md)
 - **検索語**: shiori.forceencoding
 - **対応状況**: ⚠️ 一部対応
 

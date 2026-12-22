@@ -1,6 +1,6 @@
 # OnBalloonTimeout
 
-- **規格**: [OnBalloonTimeout.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/balloon/OnBalloonTimeout/) (ukadoc-spec/list/shiori-event/balloon/OnBalloonTimeout.md)
+- **規格**: [OnBalloonTimeout.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnBalloonTimeout) (ukadoc-spec/list/shiori-event/balloon/OnBalloonTimeout.md)
 - **検索語**: OnBalloonTimeout
 - **対応状況**: ⚠️ 一部対応
 

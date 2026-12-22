@@ -1,6 +1,6 @@
 # currentghost.seriko.cursor.scope(ID).mouse????list.count
 
-- **規格**: [currentghost.seriko.cursor.scope-ID-.mouse-q-q-q-q-list.count.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/currentghost.seriko.cursor.scope-ID-.mouse-q-q-q-q-list.count/) (ukadoc-spec/list/propertysystem/property-system/currentghost.seriko.cursor.scope-ID-.mouse-q-q-q-q-list.count.md)
+- **規格**: [currentghost.seriko.cursor.scope-ID-.mouse-q-q-q-q-list.count.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#currentghost.seriko.cursor.scope-ID-.mouse-q-q-q-q-list.count) (ukadoc-spec/list/propertysystem/property-system/currentghost.seriko.cursor.scope-ID-.mouse-q-q-q-q-list.count.md)
 - **検索語**: currentghost.seriko.cursor.scope
 - **対応状況**: ⚠️ 一部対応
 

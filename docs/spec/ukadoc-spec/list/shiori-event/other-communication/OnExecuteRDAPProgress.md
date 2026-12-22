@@ -1,6 +1,6 @@
 # OnExecuteRDAPProgress
 
-- **規格**: [OnExecuteRDAPProgress.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnExecuteRDAPProgress/) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteRDAPProgress.md)
+- **規格**: [OnExecuteRDAPProgress.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExecuteRDAPProgress) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteRDAPProgress.md)
 - **検索語**: OnExecuteRDAPProgress
 - **対応状況**: ❌ 未実装
 

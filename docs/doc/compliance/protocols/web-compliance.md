@@ -1,8 +1,8 @@
 # Web関連規格対応仕様 (Web & Network Compliance)
 
-- **仕様リファレンス**: [ukatech/ukadoc-spec: Web関連](https://ukatech.shillest.net/ukadoc-spec/spec/web/)
+- **仕様リファレンス**: [ukatech/ukadoc-spec: Web関連](https://ukatech.shillest.net/ukadoc-spec/spec_web.html)
 - **言及規格の元ドキュメント・権利者・ライセンス**:
-  - **さくらスクリプト (Sakura Script)**: [ukadoc-spec: さくらスクリプト](https://ukatech.shillest.net/ukadoc-spec/spec/sakura-script/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
+  - **さくらスクリプト (Sakura Script)**: [ukadoc-spec: さくらスクリプト](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
   - **伺か標準仕様 / ゴースト / シェル**: [ukatech/ukadoc-spec (UKADOC project)](https://ukatech.shillest.net/ukadoc-spec/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
 
 - **インターフェース**: NAR インストール, `updates2.dau`, ネットワーク更新, Web 連携

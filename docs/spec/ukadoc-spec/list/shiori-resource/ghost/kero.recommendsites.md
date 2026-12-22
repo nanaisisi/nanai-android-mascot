@@ -1,6 +1,6 @@
 # kero.recommendsites
 
-- **規格**: [kero.recommendsites.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/kero.recommendsites/) (ukadoc-spec/list/shiori-resource/ghost/kero.recommendsites.md)
+- **規格**: [kero.recommendsites.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#kero.recommendsites) (ukadoc-spec/list/shiori-resource/ghost/kero.recommendsites.md)
 - **検索語**: kero.recommendsites
 - **対応状況**: ⚠️ 一部対応
 

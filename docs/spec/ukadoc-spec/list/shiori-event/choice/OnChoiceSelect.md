@@ -1,6 +1,6 @@
 # OnChoiceSelect
 
-- **規格**: [OnChoiceSelect.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/choice/OnChoiceSelect/) (ukadoc-spec/list/shiori-event/choice/OnChoiceSelect.md)
+- **規格**: [OnChoiceSelect.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnChoiceSelect) (ukadoc-spec/list/shiori-event/choice/OnChoiceSelect.md)
 - **検索語**: OnChoiceSelect
 - **対応状況**: ✅ 実装済
 

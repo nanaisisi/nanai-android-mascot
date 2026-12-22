@@ -1,6 +1,6 @@
 ﻿# animation\*.pattern\*,描画メソッド,サーフェス番号,ウェイト,X座標,Y座標(,オプション...)
 
-- **規格**: [animation-star-.pattern-star.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/animation-star-.pattern-star/) (ukadoc-spec/descript/shell-surfaces/surface-brace/animation-star-.pattern-star.md)
+- **規格**: [animation-star-.pattern-star.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#animation-star-.pattern-star) (ukadoc-spec/descript/shell-surfaces/surface-brace/animation-star-.pattern-star.md)
 - **検索語**: animation
 - **対応状況**: ✅ 実装済
 

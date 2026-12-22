@@ -1,6 +1,6 @@
 # OnGhostCalling
 
-- **規格**: [OnGhostCalling.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/boot-close-change/OnGhostCalling/) (ukadoc-spec/list/shiori-event/boot-close-change/OnGhostCalling.md)
+- **規格**: [OnGhostCalling.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnGhostCalling) (ukadoc-spec/list/shiori-event/boot-close-change/OnGhostCalling.md)
 - **検索語**: OnGhostCalling
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # installedcalendarpluginname
 
-- **規格**: [installedcalendarpluginname.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/installedcalendarpluginname/) (ukadoc-spec/list/shiori-event/notify/installedcalendarpluginname.md)
+- **規格**: [installedcalendarpluginname.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#installedcalendarpluginname) (ukadoc-spec/list/shiori-event/notify/installedcalendarpluginname.md)
 - **検索語**: installedcalendarpluginname
 - **対応状況**: ⚠️ 一部対応
 

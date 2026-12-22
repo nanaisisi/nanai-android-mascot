@@ -1,6 +1,6 @@
 # balloonlist(バルーン名/パス).汎用プロパティ名
 
-- **規格**: [balloonlist.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/balloonlist/) (ukadoc-spec/list/propertysystem/property-system/balloonlist.md)
+- **規格**: [balloonlist.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#balloonlist) (ukadoc-spec/list/propertysystem/property-system/balloonlist.md)
 - **検索語**: balloonlist
 - **対応状況**: ⚠️ 一部対応
 

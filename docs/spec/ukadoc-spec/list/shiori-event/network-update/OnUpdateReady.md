@@ -1,6 +1,6 @@
 # OnUpdateReady
 
-- **規格**: [OnUpdateReady.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/network-update/OnUpdateReady/) (ukadoc-spec/list/shiori-event/network-update/OnUpdateReady.md)
+- **規格**: [OnUpdateReady.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnUpdateReady) (ukadoc-spec/list/shiori-event/network-update/OnUpdateReady.md)
 - **検索語**: OnUpdateReady
 - **対応状況**: ⚠️ 一部対応
 

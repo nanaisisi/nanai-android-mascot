@@ -1,6 +1,6 @@
 # version
 
-- **規格**: [version.md](https://ukatech.shillest.net/ukadoc-spec/list/plugin-event/plugin-event/version/) (ukadoc-spec/list/plugin-event/plugin-event/version.md)
+- **規格**: [version.md](https://ukatech.shillest.net/ukadoc-spec/list_plugin_event.html#version) (ukadoc-spec/list/plugin-event/plugin-event/version.md)
 - **検索語**: version
 - **対応状況**: ❌ 未実装(誤検出)
 

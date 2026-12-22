@@ -1,6 +1,6 @@
 # currentghost.status
 
-- **規格**: [currentghost.status.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/currentghost.status/) (ukadoc-spec/list/propertysystem/property-system/currentghost.status.md)
+- **規格**: [currentghost.status.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#currentghost.status) (ukadoc-spec/list/propertysystem/property-system/currentghost.status.md)
 - **検索語**: currentghost.status
 - **対応状況**: ⚠️ 一部対応
 

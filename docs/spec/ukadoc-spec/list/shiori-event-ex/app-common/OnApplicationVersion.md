@@ -1,6 +1,6 @@
 # OnApplicationVersion
 
-- **規格**: [OnApplicationVersion.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event-ex/app-common/OnApplicationVersion/) (ukadoc-spec/list/shiori-event-ex/app-common/OnApplicationVersion.md)
+- **規格**: [OnApplicationVersion.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event_ex.html#OnApplicationVersion) (ukadoc-spec/list/shiori-event-ex/app-common/OnApplicationVersion.md)
 - **検索語**: notifyApplicationVersion
 - **対応状況**: ⚠️ 一部対応
 

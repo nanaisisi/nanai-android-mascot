@@ -1,6 +1,6 @@
 # \![close,websocket,URL]
 
-- **規格**: [bang-close-websocket-URL.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-close-websocket-URL/) (ukadoc-spec/list/sakura-script/misc/bang-close-websocket-URL.md)
+- **規格**: [bang-close-websocket-URL.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-close-websocket-URL) (ukadoc-spec/list/sakura-script/misc/bang-close-websocket-URL.md)
 - **検索語**: Close
 - **対応状況**: ✅ 実装済
 

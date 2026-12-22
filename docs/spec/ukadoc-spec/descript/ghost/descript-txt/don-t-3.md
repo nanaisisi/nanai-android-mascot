@@ -1,6 +1,6 @@
 # don't need seriko talk,数値
 
-- **規格**: [don-t-3.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/don-t-3.md)
+- **規格**: [don-t-3.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/don-t-3.md)
 - **検索語**: don't need seriko talk
 - **対応状況**: ⚠️ 一部対応
 

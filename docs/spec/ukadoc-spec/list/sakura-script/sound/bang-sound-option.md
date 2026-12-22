@@ -1,6 +1,6 @@
 # \!\[sound,option,ファイル名,[オプション](notes_sound.md)...\]
 
-- **規格**: [bang-sound-option.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/sound/bang-sound-option/) (ukadoc-spec/list/sakura-script/sound/bang-sound-option.md)
+- **規格**: [bang-sound-option.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-sound-option) (ukadoc-spec/list/sakura-script/sound/bang-sound-option.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

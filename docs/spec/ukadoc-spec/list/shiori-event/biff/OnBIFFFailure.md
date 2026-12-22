@@ -1,6 +1,6 @@
 # OnBIFFFailure
 
-- **規格**: [OnBIFFFailure.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/biff/OnBIFFFailure/) (ukadoc-spec/list/shiori-event/biff/OnBIFFFailure.md)
+- **規格**: [OnBIFFFailure.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnBIFFFailure) (ukadoc-spec/list/shiori-event/biff/OnBIFFFailure.md)
 - **検索語**: OnBIFFFailure
 - **対応状況**: ✅ 実装済
 

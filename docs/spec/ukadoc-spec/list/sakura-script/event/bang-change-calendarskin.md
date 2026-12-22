@@ -1,6 +1,6 @@
 # \![change,calendarskin,カレンダースキン名]
 
-- **規格**: [bang-change-calendarskin.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/bang-change-calendarskin/) (ukadoc-spec/list/sakura-script/event/bang-change-calendarskin.md)
+- **規格**: [bang-change-calendarskin.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-change-calendarskin) (ukadoc-spec/list/sakura-script/event/bang-change-calendarskin.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

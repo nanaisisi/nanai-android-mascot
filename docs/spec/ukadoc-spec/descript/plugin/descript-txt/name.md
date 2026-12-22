@@ -1,6 +1,6 @@
 # name,プラグイン名
 
-- **規格**: [name.md](https://ukatech.shillest.net/ukadoc-spec/descript/plugin/descript-txt/) (ukadoc-spec/descript/plugin/descript-txt/name.md)
+- **規格**: [name.md](https://ukatech.shillest.net/ukadoc-spec/descript_plugin.html#descript-txt) (ukadoc-spec/descript/plugin/descript-txt/name.md)
 - **検索語**: name
 - **対応状況**: ✅ 対応済
 

@@ -1,6 +1,6 @@
 # balloonpathlist
 
-- **規格**: [balloonpathlist.md](https://ukatech.shillest.net/ukadoc-spec/list/plugin-event/plugin-event/balloonpathlist/) (ukadoc-spec/list/plugin-event/plugin-event/balloonpathlist.md)
+- **規格**: [balloonpathlist.md](https://ukatech.shillest.net/ukadoc-spec/list_plugin_event.html#balloonpathlist) (ukadoc-spec/list/plugin-event/plugin-event/balloonpathlist.md)
 - **検索語**: balloonpathlist
 - **対応状況**: ✅ 実装済
 

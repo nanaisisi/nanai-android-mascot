@@ -1,6 +1,6 @@
 # 機能
 
-- **規格**: [index.md](../../../../docs/ukadoc-ssp/functions/index.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/))
+- **規格**: [index.md](../../../../docs/ukadoc-ssp/functions/index.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions.html))
 - **対応状況**: ✅ 実装済
 
 機能一覧インデックスの整理

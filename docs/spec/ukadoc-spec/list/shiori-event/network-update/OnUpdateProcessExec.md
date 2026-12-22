@@ -1,6 +1,6 @@
 # OnUpdateProcessExec
 
-- **規格**: [OnUpdateProcessExec.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/network-update/OnUpdateProcessExec/) (ukadoc-spec/list/shiori-event/network-update/OnUpdateProcessExec.md)
+- **規格**: [OnUpdateProcessExec.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnUpdateProcessExec) (ukadoc-spec/list/shiori-event/network-update/OnUpdateProcessExec.md)
 - **検索語**: OnUpdateProcessExec
 - **対応状況**: ✅ 実装済
 

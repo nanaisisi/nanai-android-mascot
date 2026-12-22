@@ -1,6 +1,6 @@
 # ゴーストのネットワーク更新ファイル配置
 
-- **規格**: [update.md](../../../../ukadoc-spec/manual/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/update/))
+- **規格**: [update.md](../../../../ukadoc-spec/manual/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_update.html))
 - **検索語**: check_ghost_update, execute_ghost_update, startNetworkUpdate
 - **対応状況**: ✅ 実装済
 

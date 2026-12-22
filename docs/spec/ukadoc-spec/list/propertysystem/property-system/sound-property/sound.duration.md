@@ -1,6 +1,6 @@
 # duration
 
-- **規格**: [sound.duration.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/sound-property/sound.duration/)
+- **規格**: [sound.duration.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#sound.duration)
 - **検索語**: duration
 - **対応状況**: ❌ 未実装(誤検出)
 

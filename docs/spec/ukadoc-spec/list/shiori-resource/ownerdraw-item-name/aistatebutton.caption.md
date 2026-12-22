@@ -1,6 +1,6 @@
 # aistatebutton.caption
 
-- **規格**: [aistatebutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/aistatebutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/aistatebutton.caption.md)
+- **規格**: [aistatebutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#aistatebutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/aistatebutton.caption.md)
 - **検索語**: aistatebutton.caption
 - **対応状況**: ⚠️ 一部対応
 

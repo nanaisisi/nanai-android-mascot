@@ -1,6 +1,6 @@
 # OnExecuteWebSocketClose
 
-- **規格**: [OnExecuteWebSocketClose.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnExecuteWebSocketClose/) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteWebSocketClose.md)
+- **規格**: [OnExecuteWebSocketClose.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExecuteWebSocketClose) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteWebSocketClose.md)
 - **検索語**: OnExecuteWebSocketClose
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # \![open,pictureviewer,(ファイル名)]
 
-- **規格**: [bang-open-pictureviewer.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-open-pictureviewer/) (ukadoc-spec/list/sakura-script/open/bang-open-pictureviewer.md)
+- **規格**: [bang-open-pictureviewer.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-open-pictureviewer) (ukadoc-spec/list/sakura-script/open/bang-open-pictureviewer.md)
 - **検索語**: OpenDialog
 - **対応状況**: ⚠️ 一部対応
 

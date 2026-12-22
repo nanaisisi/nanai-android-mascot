@@ -1,6 +1,6 @@
 # \![reload,shell]
 
-- **規格**: [bang-reload-shell.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-reload-shell/) (ukadoc-spec/list/sakura-script/misc/bang-reload-shell.md)
+- **規格**: [bang-reload-shell.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-reload-shell) (ukadoc-spec/list/sakura-script/misc/bang-reload-shell.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

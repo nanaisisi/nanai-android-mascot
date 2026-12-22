@@ -22,3 +22,6 @@ default = ["target-web"]
 target-web = []
 target-android = []
 target-desktop = []
+
+[lints]
+workspace = true

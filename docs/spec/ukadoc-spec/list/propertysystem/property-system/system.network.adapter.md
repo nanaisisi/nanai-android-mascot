@@ -1,6 +1,6 @@
 # system.network.adapter.(キー)
 
-- **規格**: [system.network.adapter.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.network.adapter/) (ukadoc-spec/list/propertysystem/property-system/system.network.adapter.md)
+- **規格**: [system.network.adapter.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.network.adapter) (ukadoc-spec/list/propertysystem/property-system/system.network.adapter.md)
 - **検索語**: system.network.adapter
 - **対応状況**: ❌ 未実装
 

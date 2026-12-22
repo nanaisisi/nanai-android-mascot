@@ -1,6 +1,6 @@
 ﻿# surfaceブレス記述例
 
-- **規格**: [introduction_surfacebrace.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/introduction_surfacebrace/) (ukadoc-spec/descript/shell-surfaces/surface-brace/introduction_surfacebrace.md)
+- **規格**: [introduction_surfacebrace.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#introduction_surfacebrace) (ukadoc-spec/descript/shell-surfaces/surface-brace/introduction_surfacebrace.md)
 - **検索語**: surface
 - **対応状況**: ✅ 実装済
 

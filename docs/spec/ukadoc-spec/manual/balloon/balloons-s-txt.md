@@ -1,6 +1,6 @@
 # `balloons*s.txt / balloonk*s.txt / balloonp*def*s.txt / balloonc*s.txt`
 
-- **規格**: [balloon.md](../../../../ukadoc-spec/manual/balloon.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/balloon/))
+- **規格**: [balloon.md](../../../../ukadoc-spec/manual/balloon.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_balloon.html))
 - **検索語**: balloons0s.txt, balloonk0s.txt, parse_balloon_options_text
 - **対応状況**: ✅ 実装済
 

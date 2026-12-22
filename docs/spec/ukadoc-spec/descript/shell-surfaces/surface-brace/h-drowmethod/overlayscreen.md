@@ -1,6 +1,6 @@
 # overlayscreen
 
-- **規格**: [overlayscreen.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/overlayscreen/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/overlayscreen.md)
+- **規格**: [overlayscreen.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/overlayscreen.md)
 - **検索語**: overlayscreen
 - **対応状況**: ⚠️ 一部対応
 

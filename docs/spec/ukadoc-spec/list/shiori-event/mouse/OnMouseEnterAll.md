@@ -1,6 +1,6 @@
 # OnMouseEnterAll
 
-- **規格**: [OnMouseEnterAll.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/mouse/OnMouseEnterAll/) (ukadoc-spec/list/shiori-event/mouse/OnMouseEnterAll.md)
+- **規格**: [OnMouseEnterAll.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnMouseEnterAll) (ukadoc-spec/list/shiori-event/mouse/OnMouseEnterAll.md)
 - **検索語**: OnMouseEnterAll
 - **対応状況**: ✅ 実装済
 

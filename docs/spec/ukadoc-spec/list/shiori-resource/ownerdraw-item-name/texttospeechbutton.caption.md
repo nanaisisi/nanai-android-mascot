@@ -1,6 +1,6 @@
 # texttospeechbutton.caption
 
-- **規格**: [texttospeechbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/texttospeechbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/texttospeechbutton.caption.md)
+- **規格**: [texttospeechbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#texttospeechbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/texttospeechbutton.caption.md)
 - **検索語**: texttospeechbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

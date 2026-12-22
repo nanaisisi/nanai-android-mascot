@@ -1,6 +1,6 @@
 # balloonhistorybutton.caption
 
-- **規格**: [balloonhistorybutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/balloonhistorybutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/balloonhistorybutton.caption.md)
+- **規格**: [balloonhistorybutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#balloonhistorybutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/balloonhistorybutton.caption.md)
 - **検索語**: balloonhistorybutton.caption
 - **対応状況**: ✅ 実装済
 

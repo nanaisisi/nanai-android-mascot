@@ -1,6 +1,6 @@
 # update_result
 
-- **規格**: [update_result.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/general-property/update_result/)
+- **規格**: [update_result.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#update_result)
 - **検索語**: update_result
 - **対応状況**: ⚠️ 一部対応
 

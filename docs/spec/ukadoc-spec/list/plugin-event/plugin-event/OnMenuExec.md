@@ -1,6 +1,6 @@
 # OnMenuExec
 
-- **規格**: [OnMenuExec.md](https://ukatech.shillest.net/ukadoc-spec/list/plugin-event/plugin-event/OnMenuExec/) (ukadoc-spec/list/plugin-event/plugin-event/OnMenuExec.md)
+- **規格**: [OnMenuExec.md](https://ukatech.shillest.net/ukadoc-spec/list_plugin_event.html#OnMenuExec) (ukadoc-spec/list/plugin-event/plugin-event/OnMenuExec.md)
 - **検索語**: OnMenuExec
 - **対応状況**: ⚠️ 一部対応
 

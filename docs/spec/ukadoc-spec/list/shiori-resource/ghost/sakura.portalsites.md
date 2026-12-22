@@ -1,6 +1,6 @@
 # sakura.portalsites
 
-- **規格**: [sakura.portalsites.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/sakura.portalsites/) (ukadoc-spec/list/shiori-resource/ghost/sakura.portalsites.md)
+- **規格**: [sakura.portalsites.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#sakura.portalsites) (ukadoc-spec/list/shiori-resource/ghost/sakura.portalsites.md)
 - **検索語**: sakura.portalsites
 - **対応状況**: ⚠️ 一部対応
 

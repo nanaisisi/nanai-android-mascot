@@ -1,6 +1,6 @@
 # 各機能の詳細
 
-- **規格**: [archiveviewer.md](../../../../../docs/ukadoc-ssp/functions/archiveviewer.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/archiveviewer/))
+- **規格**: [archiveviewer.md](../../../../../docs/ukadoc-ssp/functions/archiveviewer.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/archiveviewer.html))
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

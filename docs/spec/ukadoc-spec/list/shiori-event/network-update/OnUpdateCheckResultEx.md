@@ -1,6 +1,6 @@
 # OnUpdateCheckResultEx
 
-- **規格**: [OnUpdateCheckResultEx.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/network-update/OnUpdateCheckResultEx/) (ukadoc-spec/list/shiori-event/network-update/OnUpdateCheckResultEx/)
+- **規格**: [OnUpdateCheckResultEx.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnUpdateCheckResultEx) (ukadoc-spec/list/shiori-event/network-update/OnUpdateCheckResultEx/)
 - **検索語**: OnUpdateCheckResultEx
 - **対応状況**: ⚠️ 一部対応
 

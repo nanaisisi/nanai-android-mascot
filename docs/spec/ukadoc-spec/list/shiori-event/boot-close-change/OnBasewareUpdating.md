@@ -1,6 +1,6 @@
 # OnBasewareUpdating
 
-- **規格**: [OnBasewareUpdating.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/boot-close-change/OnBasewareUpdating/) (ukadoc-spec/list/shiori-event/boot-close-change/OnBasewareUpdating.md)
+- **規格**: [OnBasewareUpdating.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnBasewareUpdating) (ukadoc-spec/list/shiori-event/boot-close-change/OnBasewareUpdating.md)
 - **検索語**: OnBasewareUpdating
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # 追加シェルのネットワーク更新ファイル配置
 
-- **規格**: [update.md](../../../../ukadoc-spec/manual/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual/update/))
+- **規格**: [update.md](../../../../ukadoc-spec/manual/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/manual_update.html))
 - **検索語**: update_shell
 - **対応状況**: ✅ 実装済
 

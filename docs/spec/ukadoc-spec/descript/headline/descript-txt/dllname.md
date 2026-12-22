@@ -1,6 +1,6 @@
 # dllname,ファイル名
 
-- **規格**: [dllname.md](https://ukatech.shillest.net/ukadoc-spec/descript/headline/descript-txt/) (ukadoc-spec/descript/headline/descript-txt/dllname.md)
+- **規格**: [dllname.md](https://ukatech.shillest.net/ukadoc-spec/descript_headline.html#descript-txt) (ukadoc-spec/descript/headline/descript-txt/dllname.md)
 - **検索語**: dllname
 - **対応状況**: ⚠️ 一部対応
 

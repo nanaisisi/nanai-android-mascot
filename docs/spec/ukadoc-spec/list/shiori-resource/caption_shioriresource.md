@@ -1,6 +1,6 @@
 # SHIORI Resource
 
-- **規格**: [caption_shioriresource.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/caption_shioriresource/)
+- **規格**: [caption_shioriresource.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#caption_shioriresource)
 - **検索語**: SHIORI
 - **対応状況**: ✅ 実装済
 

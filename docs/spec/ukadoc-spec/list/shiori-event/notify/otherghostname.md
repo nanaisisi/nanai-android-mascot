@@ -1,6 +1,6 @@
 # otherghostname
 
-- **規格**: [otherghostname.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/otherghostname/) (ukadoc-spec/list/shiori-event/notify/otherghostname.md)
+- **規格**: [otherghostname.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#otherghostname) (ukadoc-spec/list/shiori-event/notify/otherghostname.md)
 - **検索語**: otherghostname
 - **対応状況**: ⚠️ 一部対応
 

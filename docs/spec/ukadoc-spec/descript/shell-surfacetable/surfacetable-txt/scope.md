@@ -1,6 +1,6 @@
 # scope,数値
 
-- **規格**: [scope.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/scope/) (ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/scope.md)
+- **規格**: [scope.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfacetable.html#scope) (ukadoc-spec/descript/shell-surfacetable/surfacetable-txt/scope.md)
 - **検索語**: scope
 - **対応状況**: ✅ 対応済 (`surfacetable/parser.rs`, `types.rs`, `modal-settings-handlers.ts`)
 

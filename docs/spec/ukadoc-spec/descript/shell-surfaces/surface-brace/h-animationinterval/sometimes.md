@@ -1,6 +1,6 @@
 # sometimes
 
-- **規格**: [sometimes.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/sometimes/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/sometimes.md)
+- **規格**: [sometimes.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#sometimes) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/sometimes.md)
 - **検索語**: sometimes
 - **対応状況**: ⚠️ 一部対応
 

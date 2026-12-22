@@ -1,6 +1,6 @@
 # \![set,windowstate,!stayontop]
 
-- **規格**: [bang-set-windowstate-bang-stayontop.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/bang-set-windowstate-bang-stayontop/) (ukadoc-spec/list/sakura-script/event/bang-set-windowstate-bang-stayontop.md)
+- **規格**: [bang-set-windowstate-bang-stayontop.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-windowstate-bang-stayontop) (ukadoc-spec/list/sakura-script/event/bang-set-windowstate-bang-stayontop.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

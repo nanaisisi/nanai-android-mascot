@@ -1,6 +1,6 @@
 # \![open,calendarpluginexplorer]
 
-- **規格**: [bang-open-calendarpluginexplorer.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-open-calendarpluginexplorer/) (ukadoc-spec/list/sakura-script/open/bang-open-calendarpluginexplorer.md)
+- **規格**: [bang-open-calendarpluginexplorer.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-open-calendarpluginexplorer) (ukadoc-spec/list/sakura-script/open/bang-open-calendarpluginexplorer.md)
 - **検索語**: OpenDialog
 - **対応状況**: ⚠️ 一部対応
 

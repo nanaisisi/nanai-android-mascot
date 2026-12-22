@@ -1,6 +1,6 @@
 # mousedown\*,当たり判定ID,ファイル名
 
-- **規格**: [mousedown-star.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/cursor-brace/mousedown-star/) (ukadoc-spec/descript/shell-surfaces/cursor-brace/mousedown-star.md)
+- **規格**: [mousedown-star.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#mousedown-star) (ukadoc-spec/descript/shell-surfaces/cursor-brace/mousedown-star.md)
 - **検索語**: mousedown
 - **対応状況**: ✅ 実装済
 

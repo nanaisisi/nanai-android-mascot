@@ -1,6 +1,6 @@
 # \__q[ID,...]
 
-- **規格**: [__q-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice/__q-ID/) (ukadoc-spec/list/sakura-script/choice/__q-ID.md)
+- **規格**: [__q-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#__q-ID) (ukadoc-spec/list/sakura-script/choice/__q-ID.md)
 - **検索語**: \__q
 - **対応状況**: ⚠️ 一部対応
 

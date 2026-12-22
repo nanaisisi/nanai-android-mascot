@@ -1,6 +1,6 @@
 # \i[ID,wait]
 
-- **規格**: [i-ID-wait.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/i-ID-wait/) (ukadoc-spec/list/sakura-script/surface/i-ID-wait.md)
+- **規格**: [i-ID-wait.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#i-ID-wait) (ukadoc-spec/list/sakura-script/surface/i-ID-wait.md)
 - **検索語**: Animation
 - **対応状況**: ✅ 実装済
 

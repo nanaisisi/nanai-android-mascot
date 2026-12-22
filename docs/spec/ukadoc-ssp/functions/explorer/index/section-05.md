@@ -1,6 +1,6 @@
 # 種類
 
-- **規格**: [explorer/index.md](../../../../../../docs/ukadoc-ssp/functions/explorer/index.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/explorer/))
+- **規格**: [explorer/index.md](../../../../../../docs/ukadoc-ssp/functions/explorer/index.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/explorer.html))
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

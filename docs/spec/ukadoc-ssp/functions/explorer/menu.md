@@ -1,6 +1,6 @@
 # エクスプローラ：右クリック/機能メニュー
 
-- **規格**: [explorer/menu.md](../../../../../docs/ukadoc-ssp/functions/explorer/menu.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/explorer/menu/))
+- **規格**: [explorer/menu.md](../../../../../docs/ukadoc-ssp/functions/explorer/menu.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/explorer-menu.html))
 - **対応状況**: ✅ 実装済
 
 docs/ukadoc-ssp/functions/explorer/menu.md の仕様項目一覧。

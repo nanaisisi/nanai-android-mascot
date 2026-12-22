@@ -1,6 +1,6 @@
 # \![open,backlogviewer]
 
-- **規格**: [bang-open-backlogviewer.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-open-backlogviewer/) (ukadoc-spec/list/sakura-script/open/bang-open-backlogviewer.md)
+- **規格**: [bang-open-backlogviewer.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-open-backlogviewer) (ukadoc-spec/list/sakura-script/open/bang-open-backlogviewer.md)
 - **検索語**: OpenDialog
 - **対応状況**: ⚠️ 一部対応
 

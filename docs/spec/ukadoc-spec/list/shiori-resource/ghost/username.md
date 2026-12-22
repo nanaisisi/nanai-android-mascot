@@ -1,6 +1,6 @@
 # username
 
-- **規格**: [username.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/username/) (ukadoc-spec/list/shiori-resource/ghost/username.md)
+- **規格**: [username.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#username) (ukadoc-spec/list/shiori-resource/ghost/username.md)
 - **検索語**: username
 - **対応状況**: ✅ 実装済
 

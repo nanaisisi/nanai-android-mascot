@@ -1,6 +1,6 @@
 # OnAnchorEnter
 
-- **規格**: [OnAnchorEnter.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/choice/OnAnchorEnter/) (ukadoc-spec/list/shiori-event/choice/OnAnchorEnter.md)
+- **規格**: [OnAnchorEnter.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnAnchorEnter) (ukadoc-spec/list/shiori-event/choice/OnAnchorEnter.md)
 - **検索語**: OnAnchorEnter
 - **対応状況**: ⚠️ 一部対応
 

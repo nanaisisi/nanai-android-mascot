@@ -1,6 +1,6 @@
 # kero.balloon.defaultsurface,数値
 
-- **規格**: [kero.balloon.defaultsurface.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/kero.balloon.defaultsurface.md)
+- **規格**: [kero.balloon.defaultsurface.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/kero.balloon.defaultsurface.md)
 - **検索語**: kero.balloon.defaultsurface
 - **対応状況**: ⚠️ 一部対応
 

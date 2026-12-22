@@ -70,7 +70,13 @@ def main():
     if (not args.dry_run or args.update_summary_only) and not args.target_category:
         if not args.summary_only:
             print("Updating SUMMARY.md...")
-        update_summary(report.category_stats, summary_path=args.summary_path)
+        layer_sum = report.layer_summary or {}
+        update_summary(
+            report.category_stats,
+            summary_path=args.summary_path,
+            assurance_levels=layer_sum.get("assurance_levels"),
+            exclusion_reasons=layer_sum.get("exclusion_reasons"),
+        )
         dir_summary_path = os.path.join(os.path.dirname(args.summary_path) or '.', 'DIRECTORY_SUMMARY.md')
         update_directory_summary(report.directory_stats, summary_path=dir_summary_path)
         if not args.summary_only:
@@ -116,7 +122,12 @@ def main():
             f.write(report.to_markdown())
         print(f"Markdown compliance report saved to {args.report_path}")
 
-    print(f"Audit complete. Processed {report.totals['合計']} items. Implemented: {report.totals['✅']} ({report.totals['compliance_rate_percent']}%)")
+    print(
+        f"Audit complete. Processed {report.totals['合計']} items "
+        f"(Applicable: {report.totals['対象合計']}, Excluded: {report.totals['➖']}). "
+        f"Implemented: {report.totals['✅']} ({report.totals['compliance_rate_percent']}%), "
+        f"Conformance L3+L4: {report.totals['conformance_verified']} ({report.totals['conformance_rate_percent']}%)"
+    )
     if args.update_summary_only:
         print("[Safe-update] SUMMARY.md updated. 0 individual audit markdown files modified.")
     elif args.dry_run:
@@ -153,8 +164,13 @@ def main():
         if al:
             print(
                 f"Assurance Levels  : L0={al.get('L0', 0)}, L1={al.get('L1', 0)}, "
-                f"L2(unverified)={al.get('L2_unverified', 0)}, L3={al.get('L3', 0)}, L4={al.get('L4', 0)}"
+                f"L2(unverified)={al.get('L2_unverified', 0)}, L3={al.get('L3', 0)}, "
+                f"L4={al.get('L4', 0)}, Excluded={al.get('excluded', 0)}"
             )
+        er = report.layer_summary.get("exclusion_reasons")
+        if er:
+            reason_summary = ", ".join(f"{k}={v}" for k, v in sorted(er.items(), key=lambda kv: (-kv[1], kv[0])))
+            print(f"Exclusion Reasons : {reason_summary}")
 
         # docs/ukadoc-spec と docs/ukadoc-ssp との差分検出 (各ターゲット正規化相対パス + カテゴリ別集計)
         for src_name in ("ukadoc-spec", "ukadoc-ssp"):
@@ -278,6 +294,7 @@ def main():
         print(f"Broken .md Links       : {la.get('broken_links_count', 0)}")
         print(f"Unlisted Leaf Specs    : {la.get('unlisted_leaf_specs_count', 0)}")
         print(f"Impl Paths Verified    : {la.get('referenced_impl_paths_checked', 0)} (Missing: {la.get('missing_impl_paths_count', 0)})")
+        print(f"Official Web Links     : {la.get('web_links_checked', 0)} (Invalid: {la.get('invalid_web_links_count', 0)})")
         if args.check_lists:
             for cr in la.get("corrupted_rows", []):
                 print(f"  [Corrupted Row] {cr['file']}:{cr['line']} -> {cr['row']}")
@@ -289,6 +306,10 @@ def main():
                 print(f"    [Scaffold] | [{stem}]({Path(ul).name}) | {stem} | ❌ 未実装 |")
             for mp in la.get("missing_impl_paths", []):
                 print(f"  [Missing Impl Path] {mp['file']} -> {mp['path']}")
+            for wl in la.get("invalid_web_links", [])[:20]:
+                print(f"  [Invalid Web Link] {wl['file']}:{wl['line']} -> {wl['url']} (expected: {wl['suggested']})")
+            if len(la.get("invalid_web_links", [])) > 20:
+                print(f"  ... and {len(la['invalid_web_links']) - 20} more invalid web link(s)")
         print("--------------------------------------\n")
 
     total_end = datetime.datetime.now(datetime.timezone.utc)
@@ -315,6 +336,7 @@ def main():
             + la.get("broken_links_count", 0)
             + la.get("unlisted_leaf_specs_count", 0)
             + la.get("missing_impl_paths_count", 0)
+            + la.get("invalid_web_links_count", 0)
         )
         if defects > 0:
             print(
@@ -322,7 +344,8 @@ def main():
                 f"(corrupted={la.get('corrupted_rows_count', 0)}, "
                 f"broken_links={la.get('broken_links_count', 0)}, "
                 f"unlisted={la.get('unlisted_leaf_specs_count', 0)}, "
-                f"missing_impl={la.get('missing_impl_paths_count', 0)})."
+                f"missing_impl={la.get('missing_impl_paths_count', 0)}, "
+                f"invalid_web_links={la.get('invalid_web_links_count', 0)})."
             )
             sys.exit(1)
 

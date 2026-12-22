@@ -1,6 +1,6 @@
 # kero.defaultleft
 
-- **規格**: [kero.defaultleft.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/kero.defaultleft/) (ukadoc-spec/list/shiori-resource/ghost/kero.defaultleft.md)
+- **規格**: [kero.defaultleft.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#kero.defaultleft) (ukadoc-spec/list/shiori-resource/ghost/kero.defaultleft.md)
 - **検索語**: kero.defaultleft
 - **対応状況**: ⚠️ 一部対応
 

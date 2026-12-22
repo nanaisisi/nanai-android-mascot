@@ -1,6 +1,6 @@
 # \![cancel,http,URL]
 
-- **規格**: [bang-cancel-http-URL.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-cancel-http-URL/) (ukadoc-spec/list/sakura-script/misc/bang-cancel-http-URL.md)
+- **規格**: [bang-cancel-http-URL.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-cancel-http-URL) (ukadoc-spec/list/sakura-script/misc/bang-cancel-http-URL.md)
 - **検索語**: Cancel
 - **対応状況**: ✅ 実装済
 

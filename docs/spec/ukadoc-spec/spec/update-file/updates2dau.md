@@ -1,6 +1,6 @@
 # update-file : updates2.dau (Version 2)
 
-- **規格**: [updates2dau.md](https://ukatech.shillest.net/ukadoc-spec/spec/update-file/updates2dau/) (ukadoc-spec/spec/update-file/updates2dau.md)
+- **規格**: [updates2dau.md](https://ukatech.shillest.net/ukadoc-spec/spec_update_file.html#updates2dau) (ukadoc-spec/spec/update-file/updates2dau.md)
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

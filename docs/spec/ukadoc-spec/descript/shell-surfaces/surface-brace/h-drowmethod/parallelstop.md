@@ -1,6 +1,6 @@
 # parallelstop,(ID1,ID2...)
 
-- **規格**: [parallelstop.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/parallelstop/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/parallelstop.md)
+- **規格**: [parallelstop.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/parallelstop.md)
 - **検索語**: parallelstop
 - **対応状況**: ⚠️ 一部対応
 

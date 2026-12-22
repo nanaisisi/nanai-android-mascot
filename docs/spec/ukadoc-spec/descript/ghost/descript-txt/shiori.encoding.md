@@ -1,6 +1,6 @@
 # shiori.encoding,文字コード
 
-- **規格**: [shiori.encoding.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/shiori.encoding.md)
+- **規格**: [shiori.encoding.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/shiori.encoding.md)
 - **検索語**: shiori.encoding
 - **対応状況**: ⚠️ 一部対応
 

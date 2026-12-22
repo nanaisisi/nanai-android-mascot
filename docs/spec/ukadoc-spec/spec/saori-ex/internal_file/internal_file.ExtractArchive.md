@@ -1,6 +1,6 @@
 # ExtractArchive
 
-- **規格**: [internal_file.ExtractArchive.md](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/internal_file/internal_file.ExtractArchive/) (ukadoc-spec/spec/saori-ex/internal_file/internal_file.ExtractArchive.md)
+- **規格**: [internal_file.ExtractArchive.md](https://ukatech.shillest.net/ukadoc-spec/spec_saori_ex.html#internal_file.ExtractArchive) (ukadoc-spec/spec/saori-ex/internal_file/internal_file.ExtractArchive.md)
 - **検索語**: ExtractArchive
 - **対応状況**: ⚠️ 一部対応
 

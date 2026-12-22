@@ -1,6 +1,6 @@
 # \f[shadowcolor,色指定]
 
-- **規格**: [f-shadowcolor.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/font/f-shadowcolor/) (ukadoc-spec/list/sakura-script/font/f-shadowcolor.md)
+- **規格**: [f-shadowcolor.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#f-shadowcolor) (ukadoc-spec/list/sakura-script/font/f-shadowcolor.md)
 - **検索語**: \f
 - **対応状況**: ✅ 実装済
 

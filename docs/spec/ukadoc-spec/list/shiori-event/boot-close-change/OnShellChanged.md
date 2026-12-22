@@ -1,6 +1,6 @@
 # OnShellChanged
 
-- **規格**: [OnShellChanged.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/boot-close-change/OnShellChanged/) (ukadoc-spec/list/shiori-event/boot-close-change/OnShellChanged.md)
+- **規格**: [OnShellChanged.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnShellChanged) (ukadoc-spec/list/shiori-event/boot-close-change/OnShellChanged.md)
 - **検索語**: OnShellChanged
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # system.monitor.index(ID).dpi
 
-- **規格**: [system.monitor.index-ID-.dpi.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.monitor.index-ID-.dpi/) (ukadoc-spec/list/propertysystem/property-system/system.monitor.index-ID-.dpi.md)
+- **規格**: [system.monitor.index-ID-.dpi.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.monitor.index-ID-.dpi) (ukadoc-spec/list/propertysystem/property-system/system.monitor.index-ID-.dpi.md)
 - **検索語**: system.monitor.index
 - **対応状況**: ⚠️ 一部対応
 

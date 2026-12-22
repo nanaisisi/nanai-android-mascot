@@ -1,6 +1,6 @@
 # 設定：表示
 
-- **規格**: [config/disp.md](https://ukatech.shillest.net/ukadoc-ssp/config/disp/) (ukadoc-ssp/config/disp.md)
+- **規格**: [config/disp.md](https://ukatech.shillest.net/ukadoc-ssp/config-disp.html) (ukadoc-ssp/config/disp.md)
 - **対応状況**: ⚠️ 一部対応
 
 ## 突合結果

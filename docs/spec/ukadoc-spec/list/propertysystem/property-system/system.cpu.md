@@ -1,6 +1,6 @@
 # system.cpu.(キー)
 
-- **規格**: [system.cpu.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.cpu/) (ukadoc-spec/list/propertysystem/property-system/system.cpu.md)
+- **規格**: [system.cpu.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.cpu) (ukadoc-spec/list/propertysystem/property-system/system.cpu.md)
 - **検索語**: system.cpu.
 - **対応状況**: ✅ 実装済
 

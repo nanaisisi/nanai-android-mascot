@@ -1,6 +1,6 @@
 # OnVirtualDesktopChanged
 
-- **規格**: [OnVirtualDesktopChanged.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/boot-close-change/OnVirtualDesktopChanged/) (ukadoc-spec/list/shiori-event/boot-close-change/OnVirtualDesktopChanged.md)
+- **規格**: [OnVirtualDesktopChanged.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnVirtualDesktopChanged) (ukadoc-spec/list/shiori-event/boot-close-change/OnVirtualDesktopChanged.md)
 - **検索語**: OnVirtualDesktopChanged
 - **対応状況**: ✅ 実装済
 

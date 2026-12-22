@@ -1,6 +1,6 @@
 # OnUpdateCheckComplete
 
-- **規格**: [OnUpdateCheckComplete.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/network-update/OnUpdateCheckComplete/) (ukadoc-spec/list/shiori-event/network-update/OnUpdateCheckComplete/)
+- **規格**: [OnUpdateCheckComplete.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnUpdateCheckComplete) (ukadoc-spec/list/shiori-event/network-update/OnUpdateCheckComplete/)
 - **検索語**: OnUpdateCheckComplete
 - **対応状況**: ✅ 実装済
 

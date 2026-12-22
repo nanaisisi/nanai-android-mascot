@@ -1,6 +1,6 @@
 # \![effect2,追加サーフェスID,プラグイン名,速度倍率,パラメータ]
 
-- **規格**: [bang-effect2-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/bang-effect2-ID/) (ukadoc-spec/list/sakura-script/surface/bang-effect2-ID.md)
+- **規格**: [bang-effect2-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-effect2-ID) (ukadoc-spec/list/sakura-script/surface/bang-effect2-ID.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

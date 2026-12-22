@@ -1,6 +1,6 @@
 # iCal絞り込みオプション \[2.8.90\]
 
-- **規格**: [notes_executeical.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/notes_executeical/) (ukadoc-spec/list/sakura-script/misc/notes_executeical.md)
+- **規格**: [notes_executeical.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#misc) (ukadoc-spec/list/sakura-script/misc/notes_executeical.md)
 - **検索語**: notes_executeical.md
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # historyrootbutton.caption
 
-- **規格**: [historyrootbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/historyrootbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/historyrootbutton.caption.md)
+- **規格**: [historyrootbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#historyrootbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/historyrootbutton.caption.md)
 - **検索語**: historyrootbutton.caption
 - **対応状況**: ✅ 実装済
 

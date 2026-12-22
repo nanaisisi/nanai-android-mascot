@@ -1,6 +1,6 @@
 # バックログ
 
-- **規格**: [functions/backlog.md](https://ukatech.shillest.net/ukadoc-ssp/functions/backlog/) (ukadoc-ssp/functions/backlog.md)
+- **規格**: [functions/backlog.md](https://ukatech.shillest.net/ukadoc-ssp/backlog.html) (ukadoc-ssp/functions/backlog.md)
 - **対応状況**: ✅ 実装済
 
 ## 突合結果

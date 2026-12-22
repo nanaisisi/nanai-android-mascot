@@ -1,6 +1,6 @@
 # switchremotesstpbutton.caption
 
-- **規格**: [switchremotesstpbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchremotesstpbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchremotesstpbutton.caption.md)
+- **規格**: [switchremotesstpbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#switchremotesstpbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchremotesstpbutton.caption.md)
 - **検索語**: switchremotesstpbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

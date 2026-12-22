@@ -1,6 +1,6 @@
 # \c[char,数値,開始位置]
 
-- **規格**: [c-char-2.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/balloon-text/c-char-2/) (ukadoc-spec/list/sakura-script/balloon-text/c-char-2.md)
+- **規格**: [c-char-2.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#c-char-2) (ukadoc-spec/list/sakura-script/balloon-text/c-char-2.md)
 - **検索語**: \c
 - **対応状況**: ⚠️ 一部対応
 

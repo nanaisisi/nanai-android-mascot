@@ -1,6 +1,6 @@
 # Decrypt
 
-- **規格**: [internal_crypto.Decrypt.md](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/internal_crypto/internal_crypto.Decrypt/) (ukadoc-spec/spec/saori-ex/internal_crypto/internal_crypto.Decrypt.md)
+- **規格**: [internal_crypto.Decrypt.md](https://ukatech.shillest.net/ukadoc-spec/spec_saori_ex.html#internal_crypto.Decrypt) (ukadoc-spec/spec/saori-ex/internal_crypto/internal_crypto.Decrypt.md)
 - **検索語**: Decrypt
 - **対応状況**: ❌ 未実装
 

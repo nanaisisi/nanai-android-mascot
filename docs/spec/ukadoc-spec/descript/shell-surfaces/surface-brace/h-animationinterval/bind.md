@@ -1,6 +1,6 @@
 # bind
 
-- **規格**: [bind.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/bind/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/bind.md)
+- **規格**: [bind.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#surface-brace-h-animationinterval-bind) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/bind.md)
 - **検索語**: bind
 - **対応状況**: ✅ 実装済
 

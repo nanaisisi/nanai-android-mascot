@@ -1,6 +1,6 @@
 # rateofuselist(名前).keroname
 
-- **規格**: [rateofuselist-.keroname.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/rateofuselist-.keroname/) (ukadoc-spec/list/propertysystem/property-system/rateofuselist-.keroname.md)
+- **規格**: [rateofuselist-.keroname.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#rateofuselist-.keroname) (ukadoc-spec/list/propertysystem/property-system/rateofuselist-.keroname.md)
 - **検索語**: rateofuselist
 - **対応状況**: ⚠️ 一部対応
 

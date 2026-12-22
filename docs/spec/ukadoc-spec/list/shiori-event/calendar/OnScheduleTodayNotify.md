@@ -1,6 +1,6 @@
 # OnScheduleTodayNotify
 
-- **規格**: [OnScheduleTodayNotify.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/calendar/OnScheduleTodayNotify/) (ukadoc-spec/list/shiori-event/calendar/OnScheduleTodayNotify.md)
+- **規格**: [OnScheduleTodayNotify.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnScheduleTodayNotify) (ukadoc-spec/list/shiori-event/calendar/OnScheduleTodayNotify.md)
 - **検索語**: OnScheduleTodayNotify
 - **対応状況**: ⚠️ 一部対応
 

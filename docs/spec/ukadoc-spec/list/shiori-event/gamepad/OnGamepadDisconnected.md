@@ -1,6 +1,6 @@
 # OnGamepadDisconnected
 
-- **規格**: [OnGamepadDisconnected.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/gamepad/OnGamepadDisconnected/) (ukadoc-spec/list/shiori-event/gamepad/OnGamepadDisconnected.md)
+- **規格**: [OnGamepadDisconnected.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnGamepadDisconnected) (ukadoc-spec/list/shiori-event/gamepad/OnGamepadDisconnected.md)
 - **検索語**: OnGamepadDisconnected
 - **対応状況**: ⚠️ 一部対応
 

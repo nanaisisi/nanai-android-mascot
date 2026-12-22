@@ -1,6 +1,6 @@
 # OnAITalk
 
-- **規格**: [OnAITalk.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnAITalk/) (ukadoc-spec/list/shiori-event/other/OnAITalk.md)
+- **規格**: [OnAITalk.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnAITalk) (ukadoc-spec/list/shiori-event/other/OnAITalk.md)
 - **検索語**: OnAITalk
 - **対応状況**: ✅ 実装済
 

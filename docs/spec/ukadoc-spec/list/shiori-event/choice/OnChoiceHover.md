@@ -1,6 +1,6 @@
 # OnChoiceHover
 
-- **規格**: [OnChoiceHover.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/choice/OnChoiceHover/) (ukadoc-spec/list/shiori-event/choice/OnChoiceHover.md)
+- **規格**: [OnChoiceHover.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnChoiceHover) (ukadoc-spec/list/shiori-event/choice/OnChoiceHover.md)
 - **検索語**: OnChoiceHover
 - **対応状況**: ⚠️ 一部対応
 

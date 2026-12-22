@@ -1,6 +1,6 @@
 # purgeghostcachebutton.caption
 
-- **規格**: [purgeghostcachebutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/purgeghostcachebutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/purgeghostcachebutton.caption.md)
+- **規格**: [purgeghostcachebutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#purgeghostcachebutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/purgeghostcachebutton.caption.md)
 - **検索語**: purgeghostcachebutton.caption
 - **対応状況**: ⚠️ 一部対応
 

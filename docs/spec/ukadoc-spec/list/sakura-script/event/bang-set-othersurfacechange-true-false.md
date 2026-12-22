@@ -1,6 +1,6 @@
 # \![set,othersurfacechange,trueかfalse]
 
-- **規格**: [bang-set-othersurfacechange-true-false.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/bang-set-othersurfacechange-true-false/) (ukadoc-spec/list/sakura-script/event/bang-set-othersurfacechange-true-false.md)
+- **規格**: [bang-set-othersurfacechange-true-false.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-othersurfacechange-true-false) (ukadoc-spec/list/sakura-script/event/bang-set-othersurfacechange-true-false.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

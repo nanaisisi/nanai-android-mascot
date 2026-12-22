@@ -1,6 +1,6 @@
 # sakura.recommendbuttoncaption
 
-- **規格**: [sakura.recommendbuttoncaption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/sakura.recommendbuttoncaption/) (ukadoc-spec/list/shiori-resource/ghost/sakura.recommendbuttoncaption.md)
+- **規格**: [sakura.recommendbuttoncaption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#sakura.recommendbuttoncaption) (ukadoc-spec/list/shiori-resource/ghost/sakura.recommendbuttoncaption.md)
 - **検索語**: sakura.recommendbuttoncaption
 - **対応状況**: ⚠️ 一部対応
 

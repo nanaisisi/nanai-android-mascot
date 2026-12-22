@@ -1,6 +1,6 @@
 # OnExecuteWebSocketReceive
 
-- **規格**: [OnExecuteWebSocketReceive.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnExecuteWebSocketReceive/) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteWebSocketReceive.md)
+- **規格**: [OnExecuteWebSocketReceive.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExecuteWebSocketReceive) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteWebSocketReceive.md)
 - **検索語**: OnExecuteWebSocketReceive
 - **対応状況**: ⚠️ 一部対応
 

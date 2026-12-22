@@ -1,6 +1,6 @@
 # seriko.overlap.ratio,縮小率
 
-- **規格**: [seriko.overlap.ratio.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/seriko.overlap.ratio/) (ukadoc-spec/descript/shell/descript-txt/seriko.overlap.ratio.md)
+- **規格**: [seriko.overlap.ratio.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#seriko.overlap.ratio) (ukadoc-spec/descript/shell/descript-txt/seriko.overlap.ratio.md)
 - **検索語**: seriko.overlap.ratio
 - **対応状況**: ❌ 未実装
 

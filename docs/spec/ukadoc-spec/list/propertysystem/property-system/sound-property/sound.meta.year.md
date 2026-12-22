@@ -1,6 +1,6 @@
 # meta.year
 
-- **規格**: [sound.meta.year.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/sound-property/sound.meta.year/)
+- **規格**: [sound.meta.year.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#sound.meta.year)
 - **検索語**: meta.year
 - **対応状況**: ❌ 未実装
 

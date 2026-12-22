@@ -1,6 +1,6 @@
 # \![close,inputbox,ID]
 
-- **規格**: [bang-close-inputbox-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-close-inputbox-ID/) (ukadoc-spec/list/sakura-script/open/bang-close-inputbox-ID.md)
+- **規格**: [bang-close-inputbox-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-close-inputbox-ID) (ukadoc-spec/list/sakura-script/open/bang-close-inputbox-ID.md)
 - **検索語**: Close
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # system.monitor.index(ID).wallpaper.(キー)
 
-- **規格**: [system.monitor.index-ID-.wallpaper.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.monitor.index-ID-.wallpaper/) (ukadoc-spec/list/propertysystem/property-system/system.monitor.index-ID-.wallpaper.md)
+- **規格**: [system.monitor.index-ID-.wallpaper.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.monitor.index-ID-.wallpaper) (ukadoc-spec/list/propertysystem/property-system/system.monitor.index-ID-.wallpaper.md)
 - **検索語**: system.monitor.index(ID).wallpaper.
 - **対応状況**: ❌ 未実装
 

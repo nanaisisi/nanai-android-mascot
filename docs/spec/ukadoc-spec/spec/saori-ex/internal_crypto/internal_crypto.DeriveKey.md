@@ -1,6 +1,6 @@
 # DeriveKey
 
-- **規格**: [internal_crypto.DeriveKey.md](https://ukatech.shillest.net/ukadoc-spec/spec/saori-ex/internal_crypto/internal_crypto.DeriveKey/) (ukadoc-spec/spec/saori-ex/internal_crypto/internal_crypto.DeriveKey.md)
+- **規格**: [internal_crypto.DeriveKey.md](https://ukatech.shillest.net/ukadoc-spec/spec_saori_ex.html#internal_crypto.DeriveKey) (ukadoc-spec/spec/saori-ex/internal_crypto/internal_crypto.DeriveKey.md)
 - **検索語**: DeriveKey
 - **対応状況**: ❌ 未実装
 

@@ -1,6 +1,6 @@
 # \f[height,数値]
 
-- **規格**: [f-height.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/font/f-height/) (ukadoc-spec/list/sakura-script/font/f-height.md)
+- **規格**: [f-height.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#f-height) (ukadoc-spec/list/sakura-script/font/f-height.md)
 - **検索語**: \f
 - **対応状況**: ✅ 実装済
 

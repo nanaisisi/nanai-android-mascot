@@ -1,6 +1,6 @@
 # InputBoxのID
 
-- **規格**: [notes_inputbox-id.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/notes_inputbox-id/) (ukadoc-spec/list/sakura-script/open/notes_inputbox-id.md)
+- **規格**: [notes_inputbox-id.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#open) (ukadoc-spec/list/sakura-script/open/notes_inputbox-id.md)
 - **検索語**: notes_inputbox-id.md
 - **対応状況**: ✅ 実装済
 

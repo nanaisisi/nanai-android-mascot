@@ -1,6 +1,6 @@
 # 3. インストール画面で確認する
 
-- **規格**: [boot.md](../../../../ukadoc-ssp/howto/boot.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/howto/boot/))
+- **規格**: [boot.md](../../../../ukadoc-ssp/howto/boot.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/howto-boot.html))
 - **検索語**: install
 - **対応状況**: ✅ 実装済
 

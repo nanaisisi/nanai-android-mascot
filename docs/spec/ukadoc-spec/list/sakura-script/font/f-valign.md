@@ -1,6 +1,6 @@
 # \f[valign,寄せる側]
 
-- **規格**: [f-valign.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/font/f-valign/) (ukadoc-spec/list/sakura-script/font/f-valign.md)
+- **規格**: [f-valign.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#f-valign) (ukadoc-spec/list/sakura-script/font/f-valign.md)
 - **検索語**: \f
 - **対応状況**: ✅ 実装済
 

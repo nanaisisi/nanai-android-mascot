@@ -1,6 +1,6 @@
 # system.screensaver.state
 
-- **規格**: [system.screensaver.state.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.screensaver.state/) (ukadoc-spec/list/propertysystem/property-system/system.screensaver.state.md)
+- **規格**: [system.screensaver.state.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.screensaver.state) (ukadoc-spec/list/propertysystem/property-system/system.screensaver.state.md)
 - **検索語**: system.screensaver.state
 - **対応状況**: ❌ 未実装
 

@@ -1,6 +1,6 @@
 # blend-hard-mix-fast
 
-- **規格**: [blend-hard-mix-fast.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-hard-mix-fast/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-hard-mix-fast.md)
+- **規格**: [blend-hard-mix-fast.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-hard-mix-fast.md)
 - **検索語**: blend-hard-mix-fast
 - **対応状況**: ❌ 未実装
 

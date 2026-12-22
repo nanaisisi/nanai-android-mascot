@@ -1,6 +1,6 @@
 # char\*.defaultx
 
-- **規格**: [char-star-.defaultx.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/char-star-.defaultx/) (ukadoc-spec/list/shiori-resource/ghost/char-star-.defaultx.md)
+- **規格**: [char-star-.defaultx.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#char-star-.defaultx) (ukadoc-spec/list/shiori-resource/ghost/char-star-.defaultx.md)
 - **検索語**: char.defaultx
 - **対応状況**: ⚠️ 一部対応
 

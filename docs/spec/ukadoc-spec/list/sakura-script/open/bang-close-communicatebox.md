@@ -1,6 +1,6 @@
 # \![close,communicatebox]
 
-- **規格**: [bang-close-communicatebox.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-close-communicatebox/) (ukadoc-spec/list/sakura-script/open/bang-close-communicatebox.md)
+- **規格**: [bang-close-communicatebox.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-close-communicatebox) (ukadoc-spec/list/sakura-script/open/bang-close-communicatebox.md)
 - **検索語**: Close
 - **対応状況**: ✅ 実装済
 

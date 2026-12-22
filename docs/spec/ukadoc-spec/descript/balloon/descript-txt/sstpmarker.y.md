@@ -1,6 +1,6 @@
 # sstpmarker.y,座標
 
-- **規格**: [sstpmarker.y.md](https://ukatech.shillest.net/ukadoc-spec/descript/balloon/) (ukadoc-spec/descript/balloon/descript-txt/sstpmarker.y.md)
+- **規格**: [sstpmarker.y.md](https://ukatech.shillest.net/ukadoc-spec/descript_balloon.html#sstpmarker.y) (ukadoc-spec/descript/balloon/descript-txt/sstpmarker.y.md)
 - **検索語**: sstpmarker.y
 - **対応状況**: ✅ 実装済
 

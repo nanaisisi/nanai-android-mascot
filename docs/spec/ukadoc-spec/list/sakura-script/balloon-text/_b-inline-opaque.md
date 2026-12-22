@@ -1,6 +1,6 @@
 # \_b[ファイルパス,inline,opaque]
 
-- **規格**: [_b-inline-opaque.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/balloon-text/_b-inline-opaque/)
+- **規格**: [_b-inline-opaque.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#_b-inline-opaque)
 - **検索語**: \_b
 - **対応状況**: ⚠️ 一部対応
 

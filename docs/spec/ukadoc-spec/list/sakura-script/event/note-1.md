@@ -1,8 +1,9 @@
 # 補足
 
-- **規格**: [note-1.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/note-1/) (ukadoc-spec/list/sakura-script/event/note-1.md)
+- **規格**: [note-1.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#event-note-1) (ukadoc-spec/list/sakura-script/event/note-1.md)
 - **検索語**: 補足
-- **対応状況**: ✅ 実装済(誤検出)
+- **対応状況**: ➖ 対象外
+- **除外理由**: 非実装ドキュメント（仕様補足注記）
 
 ## 突合結果
 

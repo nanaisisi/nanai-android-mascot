@@ -1,6 +1,6 @@
 # OnMusicPlay
 
-- **規格**: [OnMusicPlay.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event-ex/app-yunasoft-sexyfont-plugin/OnMusicPlay/) (ukadoc-spec/list/shiori-event-ex/app-yunasoft-sexyfont-plugin/OnMusicPlay.md)
+- **規格**: [OnMusicPlay.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event_ex.html#OnMusicPlay) (ukadoc-spec/list/shiori-event-ex/app-yunasoft-sexyfont-plugin/OnMusicPlay.md)
 - **検索語**: OnMusicPlay
 - **対応状況**: ⚠️ 一部対応
 

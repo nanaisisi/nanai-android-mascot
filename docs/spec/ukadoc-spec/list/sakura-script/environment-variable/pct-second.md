@@ -1,6 +1,6 @@
 # %second
 
-- **規格**: [pct-second.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/pct-second/) (ukadoc-spec/list/sakura-script/environment-variable/pct-second.md)
+- **規格**: [pct-second.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#pct-second) (ukadoc-spec/list/sakura-script/environment-variable/pct-second.md)
 - **検索語**: second
 - **対応状況**: ✅ 実装済
 

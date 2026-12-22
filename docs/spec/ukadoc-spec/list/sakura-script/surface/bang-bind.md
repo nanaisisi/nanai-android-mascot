@@ -1,6 +1,6 @@
 # \![bind,カテゴリ名,パーツ名,数値]
 
-- **規格**: [bang-bind.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/bang-bind/) (ukadoc-spec/list/sakura-script/surface/bang-bind.md)
+- **規格**: [bang-bind.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-bind) (ukadoc-spec/list/sakura-script/surface/bang-bind.md)
 - **検索語**: Bind
 - **対応状況**: ✅ 実装済
 

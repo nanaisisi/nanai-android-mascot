@@ -1,6 +1,6 @@
 # pluginrootbutton.caption
 
-- **規格**: [pluginrootbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/pluginrootbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/pluginrootbutton.caption.md)
+- **規格**: [pluginrootbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#pluginrootbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/pluginrootbutton.caption.md)
 - **検索語**: pluginrootbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

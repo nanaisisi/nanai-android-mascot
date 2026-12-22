@@ -1,6 +1,6 @@
 # \__v[オプション]
 
-- **規格**: [__v.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/balloon-text/__v/)
+- **規格**: [__v.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#__v)
 - **検索語**: \__v
 - **対応状況**: ⚠️ 一部対応
 

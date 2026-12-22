@@ -1,6 +1,6 @@
 # bootghost,ディレクトリ名
 
-- **規格**: [bootghost.md](https://ukatech.shillest.net/ukadoc-spec/descript/install/install-txt/) (ukadoc-spec/descript/install/install-txt/bootghost.md)
+- **規格**: [bootghost.md](https://ukatech.shillest.net/ukadoc-spec/descript_install.html#install-txt) (ukadoc-spec/descript/install/install-txt/bootghost.md)
 - **検索語**: bootghost
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # SHIORI/3.0 capability: 実装対応状況の検知
 
-- **規格**: [capability.md](https://ukatech.shillest.net/ukadoc-spec/spec/shiori3/capability/) (ukadoc-spec/spec/shiori3/capability.md)
+- **規格**: [capability.md](https://ukatech.shillest.net/ukadoc-spec/spec_shiori3.html#capability) (ukadoc-spec/spec/shiori3/capability.md)
 - **対応状況**: ✅ 実装済
 
 ## 突合結果

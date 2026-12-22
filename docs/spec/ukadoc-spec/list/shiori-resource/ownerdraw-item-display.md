@@ -1,6 +1,6 @@
 # オーナードローメニュー項目表示
 
-- **規格**: [ownerdraw-item-display.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-display/)
+- **規格**: [ownerdraw-item-display.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#ownerdraw-item-display)
 - **検索語**: オーナードローメニュー
 - **対応状況**: ✅ 対応済
 

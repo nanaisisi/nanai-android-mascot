@@ -1,6 +1,6 @@
 # char\*.seriko.alignmenttodesktop,位置情報
 
-- **規格**: [char-star-.seriko.alignmenttodesktop.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/char-star-.seriko.alignmenttodesktop/) (ukadoc-spec/descript/shell/descript-txt/char-star-.seriko.alignmenttodesktop.md)
+- **規格**: [char-star-.seriko.alignmenttodesktop.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#char-star-.seriko.alignmenttodesktop) (ukadoc-spec/descript/shell/descript-txt/char-star-.seriko.alignmenttodesktop.md)
 - **検索語**: char
 - **対応状況**: ✅ 実装済
 

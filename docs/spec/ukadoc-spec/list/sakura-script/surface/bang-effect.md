@@ -1,6 +1,6 @@
 # \![effect,プラグイン名,速度倍率,パラメータ]
 
-- **規格**: [bang-effect.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/bang-effect/) (ukadoc-spec/list/sakura-script/surface/bang-effect.md)
+- **規格**: [bang-effect.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-effect) (ukadoc-spec/list/sakura-script/surface/bang-effect.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

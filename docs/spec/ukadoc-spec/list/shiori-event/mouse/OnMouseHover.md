@@ -1,6 +1,6 @@
 # OnMouseHover
 
-- **規格**: [OnMouseHover.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/mouse/OnMouseHover/) (ukadoc-spec/list/shiori-event/mouse/OnMouseHover.md)
+- **規格**: [OnMouseHover.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnMouseHover) (ukadoc-spec/list/shiori-event/mouse/OnMouseHover.md)
 - **検索語**: OnMouseHover
 - **対応状況**: ✅ 実装済
 

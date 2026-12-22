@@ -1,6 +1,6 @@
 # \![enter,nouserbreakmode]
 
-- **規格**: [bang-enter-nouserbreakmode.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/balloon-text/bang-enter-nouserbreakmode/) (ukadoc-spec/list/sakura-script/balloon-text/bang-enter-nouserbreakmode.md)
+- **規格**: [bang-enter-nouserbreakmode.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-enter-nouserbreakmode) (ukadoc-spec/list/sakura-script/balloon-text/bang-enter-nouserbreakmode.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

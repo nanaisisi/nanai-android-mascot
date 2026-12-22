@@ -1,6 +1,6 @@
 # OnMouseGesture
 
-- **規格**: [OnMouseGesture.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/mouse/OnMouseGesture/) (ukadoc-spec/list/shiori-event/mouse/OnMouseGesture.md)
+- **規格**: [OnMouseGesture.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnMouseGesture) (ukadoc-spec/list/shiori-event/mouse/OnMouseGesture.md)
 - **検索語**: OnMouseGesture
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # OnBatteryLow
 
-- **規格**: [OnBatteryLow.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnBatteryLow/) (ukadoc-spec/list/shiori-event/os-state/OnBatteryLow.md)
+- **規格**: [OnBatteryLow.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnBatteryLow) (ukadoc-spec/list/shiori-event/os-state/OnBatteryLow.md)
 - **検索語**: OnBatteryLow
 - **対応状況**: ⚠️ 一部対応
 

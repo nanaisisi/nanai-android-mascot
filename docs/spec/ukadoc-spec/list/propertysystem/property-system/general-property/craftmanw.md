@@ -1,6 +1,6 @@
 # craftmanw
 
-- **規格**: [craftmanw.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/general-property/craftmanw/)
+- **規格**: [craftmanw.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#craftmanw)
 - **検索語**: craftmanw
 - **対応状況**: ⚠️ 一部対応
 

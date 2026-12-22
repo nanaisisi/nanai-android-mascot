@@ -1,6 +1,6 @@
 # OnExecuteRSSFailure
 
-- **規格**: [OnExecuteRSSFailure.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnExecuteRSSFailure/) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteRSSFailure.md)
+- **規格**: [OnExecuteRSSFailure.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExecuteRSSFailure) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteRSSFailure.md)
 - **検索語**: OnExecuteRSSFailure
 - **対応状況**: ⚠️ 一部対応
 

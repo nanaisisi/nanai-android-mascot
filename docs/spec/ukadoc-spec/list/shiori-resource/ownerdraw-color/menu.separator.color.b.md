@@ -1,6 +1,6 @@
 # menu.separator.color.b
 
-- **規格**: [menu.separator.color.b.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-color/menu.separator.color.b/) (ukadoc-spec/list/shiori-resource/ownerdraw-color/menu.separator.color.b.md)
+- **規格**: [menu.separator.color.b.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#menu.separator.color.b) (ukadoc-spec/list/shiori-resource/ownerdraw-color/menu.separator.color.b.md)
 - **検索語**: menu.separator.color.b
 - **対応状況**: ⚠️ 一部対応
 

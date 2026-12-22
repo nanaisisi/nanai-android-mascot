@@ -1,6 +1,6 @@
 # periodic,数値
 
-- **規格**: [periodic.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/periodic/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/periodic.md)
+- **規格**: [periodic.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#periodic) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/periodic.md)
 - **検索語**: periodic
 - **対応状況**: ⚠️ 一部対応
 

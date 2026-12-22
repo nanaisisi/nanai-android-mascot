@@ -1,8 +1,9 @@
 # OnElonaOmakeMMAEventHour
 
-- **規格**: [OnElonaOmakeMMAEventHour.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event-ex/app-elona-omake-mma/OnElonaOmakeMMAEventHour/) (ukadoc-spec/list/shiori-event-ex/app-elona-omake-mma/OnElonaOmakeMMAEventHour.md)
+- **規格**: [OnElonaOmakeMMAEventHour.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event_ex.html#OnElonaOmakeMMAEventHour) (ukadoc-spec/list/shiori-event-ex/app-elona-omake-mma/OnElonaOmakeMMAEventHour.md)
 - **検索語**: OnElonaOmakeMMAEventHour
-- **対応状況**: ❌ 未実装
+- **対応状況**: ➖ 対象外
+- **除外理由**: ベースウェア責務外（外部アプリ固有イベント: app-elona-omake-mma）
 
 ## 突合結果
 

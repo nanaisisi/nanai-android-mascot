@@ -1,6 +1,6 @@
 # \![set,property,プロパティ名,値]
 
-- **規格**: [bang-set-property.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/property-system-operation/bang-set-property/) (ukadoc-spec/list/sakura-script/property-system-operation/bang-set-property.md)
+- **規格**: [bang-set-property.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-property) (ukadoc-spec/list/sakura-script/property-system-operation/bang-set-property.md)
 - **検索語**: evaluate_property_query
 - **対応状況**: ⚠️ 一部対応
 

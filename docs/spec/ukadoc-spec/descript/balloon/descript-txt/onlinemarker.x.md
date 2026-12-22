@@ -1,6 +1,6 @@
 # onlinemarker.x,座標
 
-- **規格**: [onlinemarker.x.md](https://ukatech.shillest.net/ukadoc-spec/descript/balloon/) (ukadoc-spec/descript/balloon/descript-txt/onlinemarker.x.md)
+- **規格**: [onlinemarker.x.md](https://ukatech.shillest.net/ukadoc-spec/descript_balloon.html#onlinemarker.x) (ukadoc-spec/descript/balloon/descript-txt/onlinemarker.x.md)
 - **検索語**: onlinemarker.x
 - **対応状況**: ✅ 実装済
 

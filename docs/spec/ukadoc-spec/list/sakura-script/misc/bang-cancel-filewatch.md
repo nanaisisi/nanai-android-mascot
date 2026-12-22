@@ -1,6 +1,6 @@
 # \![cancel,filewatch,パス]
 
-- **規格**: [bang-cancel-filewatch.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-cancel-filewatch/) (ukadoc-spec/list/sakura-script/misc/bang-cancel-filewatch.md)
+- **規格**: [bang-cancel-filewatch.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-cancel-filewatch) (ukadoc-spec/list/sakura-script/misc/bang-cancel-filewatch.md)
 - **検索語**: Cancel
 - **対応状況**: ✅ 実装済
 

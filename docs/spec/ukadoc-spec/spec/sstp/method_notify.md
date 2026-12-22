@@ -1,6 +1,6 @@
 # sstp : NOTIFY
 
-- **規格**: [method_notify.md](https://ukatech.shillest.net/ukadoc-spec/spec/sstp/method_notify/) (ukadoc-spec/spec/sstp/method_notify.md)
+- **規格**: [method_notify.md](https://ukatech.shillest.net/ukadoc-spec/spec_sstp.html#method_notify) (ukadoc-spec/spec/sstp/method_notify.md)
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

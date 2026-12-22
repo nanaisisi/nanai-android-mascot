@@ -1,6 +1,6 @@
 # char\*.icon.frame.color.r,数値
 
-- **規格**: [char-star-.icon.frame.color.r.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/char-star-.icon.frame.color.r/) (ukadoc-spec/descript/shell/descript-txt/char-star-.icon.frame.color.r.md)
+- **規格**: [char-star-.icon.frame.color.r.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#char-star-.icon.frame.color.r) (ukadoc-spec/descript/shell/descript-txt/char-star-.icon.frame.color.r.md)
 - **検索語**: char
 - **対応状況**: ✅ 実装済
 

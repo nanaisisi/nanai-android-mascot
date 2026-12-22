@@ -1,6 +1,6 @@
 # OnExecuteICal_SSLInfo
 
-- **規格**: [OnExecuteICal_SSLInfo.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnExecuteICal_SSLInfo/) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteICal_SSLInfo.md)
+- **規格**: [OnExecuteICal_SSLInfo.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExecuteICal_SSLInfo) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteICal_SSLInfo.md)
 - **検索語**: OnExecuteICal_SSLInfo
 - **対応状況**: ⚠️ 一部対応
 

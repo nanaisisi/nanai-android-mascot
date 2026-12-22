@@ -1,6 +1,6 @@
 # craftmanw
 
-- **規格**: [craftmanw.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/shiori/craftmanw/) (ukadoc-spec/list/shiori-resource/shiori/craftmanw.md)
+- **規格**: [craftmanw.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#craftmanw) (ukadoc-spec/list/shiori-resource/shiori/craftmanw.md)
 - **検索語**: craftmanw
 - **対応状況**: ⚠️ 一部対応
 

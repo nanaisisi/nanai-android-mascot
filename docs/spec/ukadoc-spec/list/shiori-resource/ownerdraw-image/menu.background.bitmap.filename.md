@@ -1,6 +1,6 @@
 # menu.background.bitmap.filename
 
-- **規格**: [menu.background.bitmap.filename.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-image/menu.background.bitmap.filename/) (ukadoc-spec/list/shiori-resource/ownerdraw-image/menu.background.bitmap.filename.md)
+- **規格**: [menu.background.bitmap.filename.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#menu.background.bitmap.filename) (ukadoc-spec/list/shiori-resource/ownerdraw-image/menu.background.bitmap.filename.md)
 - **検索語**: menu.background.bitmap.filename
 - **対応状況**: ✅ 実装済
 

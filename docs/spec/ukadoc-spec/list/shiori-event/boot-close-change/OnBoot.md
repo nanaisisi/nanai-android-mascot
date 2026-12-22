@@ -1,6 +1,6 @@
 # OnBoot
 
-- **規格**: [OnBoot.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/boot-close-change/OnBoot/) (ukadoc-spec/list/shiori-event/boot-close-change/OnBoot.md)
+- **規格**: [OnBoot.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnBoot) (ukadoc-spec/list/shiori-event/boot-close-change/OnBoot.md)
 - **検索語**: OnBoot
 - **対応状況**: ✅ 実装済
 

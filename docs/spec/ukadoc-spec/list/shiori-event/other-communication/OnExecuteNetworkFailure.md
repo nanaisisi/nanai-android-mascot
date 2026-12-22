@@ -1,6 +1,6 @@
 # OnExecuteNetworkFailure
 
-- **規格**: [OnExecuteNetworkFailure.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnExecuteNetworkFailure/) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteNetworkFailure.md)
+- **規格**: [OnExecuteNetworkFailure.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExecuteNetworkFailure) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteNetworkFailure.md)
 - **検索語**: OnExecuteNetworkFailure
 - **対応状況**: ❌ 未実装
 

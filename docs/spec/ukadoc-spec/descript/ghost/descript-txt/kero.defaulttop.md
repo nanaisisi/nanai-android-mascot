@@ -1,6 +1,6 @@
 # kero.defaulttop,Y座標
 
-- **規格**: [kero.defaulttop.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/kero.defaulttop.md)
+- **規格**: [kero.defaulttop.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/kero.defaulttop.md)
 - **検索語**: kero.defaulttop
 - **対応状況**: ⚠️ 一部対応
 

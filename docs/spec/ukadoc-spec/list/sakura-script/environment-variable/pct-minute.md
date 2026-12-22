@@ -1,6 +1,6 @@
 # %minute
 
-- **規格**: [pct-minute.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/pct-minute/) (ukadoc-spec/list/sakura-script/environment-variable/pct-minute.md)
+- **規格**: [pct-minute.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#pct-minute) (ukadoc-spec/list/sakura-script/environment-variable/pct-minute.md)
 - **検索語**: minute
 - **対応状況**: ✅ 実装済
 

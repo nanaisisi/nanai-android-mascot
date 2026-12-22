@@ -1,6 +1,6 @@
 # OnDressupChanged
 
-- **規格**: [OnDressupChanged.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/boot-close-change/OnDressupChanged/) (ukadoc-spec/list/shiori-event/boot-close-change/OnDressupChanged.md)
+- **規格**: [OnDressupChanged.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnDressupChanged) (ukadoc-spec/list/shiori-event/boot-close-change/OnDressupChanged.md)
 - **検索語**: OnDressupChanged
 - **対応状況**: ✅ 実装済
 

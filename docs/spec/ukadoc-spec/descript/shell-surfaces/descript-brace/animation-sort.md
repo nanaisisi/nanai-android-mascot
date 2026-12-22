@@ -1,6 +1,6 @@
 ﻿# animation-sort,ソート順序
 
-- **規格**: [animation-sort.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/descript-brace/animation-sort/) (ukadoc-spec/descript/shell-surfaces/descript-brace/animation-sort.md)
+- **規格**: [animation-sort.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#animation-sort) (ukadoc-spec/descript/shell-surfaces/descript-brace/animation-sort.md)
 - **検索語**: animation-sort
 - **対応状況**: ⚠️ 一部対応
 

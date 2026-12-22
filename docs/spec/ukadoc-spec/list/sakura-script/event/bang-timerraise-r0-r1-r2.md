@@ -1,6 +1,6 @@
 # \![timerraise,時間,繰り返すか否か,イベント名,r0,r1,r2...]
 
-- **規格**: [bang-timerraise-r0-r1-r2.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/bang-timerraise-r0-r1-r2/) (ukadoc-spec/list/sakura-script/event/bang-timerraise-r0-r1-r2.md)
+- **規格**: [bang-timerraise-r0-r1-r2.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-timerraise-r0-r1-r2) (ukadoc-spec/list/sakura-script/event/bang-timerraise-r0-r1-r2.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

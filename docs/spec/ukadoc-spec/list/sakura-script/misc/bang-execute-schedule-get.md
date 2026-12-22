@@ -1,6 +1,6 @@
 # \![execute,schedule-get,オプション,オプション,オプション...]
 
-- **規格**: [bang-execute-schedule-get.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-execute-schedule-get/) (ukadoc-spec/list/sakura-script/misc/bang-execute-schedule-get.md)
+- **規格**: [bang-execute-schedule-get.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-execute-schedule-get) (ukadoc-spec/list/sakura-script/misc/bang-execute-schedule-get.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

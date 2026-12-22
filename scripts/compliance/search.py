@@ -7,6 +7,7 @@ match selection, and layer reachability summary initialization.
 
 import re
 from scripts.compliance.config import (
+    COMPOUND_COMMA_PREFIXES,
     GENERIC_KEYWORDS,
     KNOWN_LAYERS,
     LAYER_ORDER,
@@ -62,15 +63,37 @@ def select_representative_matches(matches, max_lines=MAX_IMPL_LOCATIONS):
     return selected
 
 
+def _is_compound_comma_command(part: str) -> bool:
+    """Checks whether a comma-containing token is a compound command (e.g. `execute,rdap-get`) rather than OR aliases."""
+    if "," not in part or ", " in part or " ," in part:
+        return False
+    segments = [seg.strip() for seg in part.split(",")]
+    if len(segments) < 2 or not all(segments):
+        return False
+    first = segments[0].lstrip("\\![").lower()
+    return first in COMPOUND_COMMA_PREFIXES
+
+
 def parse_keywords(keyword_str):
-    """Splits a keyword string by comma, slash, or pipe into distinct search terms."""
+    """Splits a keyword string by pipe or alias commas into distinct search terms while preserving compound commands."""
     if not keyword_str:
         return []
     if r'\n' in keyword_str:
         keyword_str = keyword_str.split(r'\n')[0]
-    parts = re.split(r'[,|]', keyword_str)
+
+    # Split by pipe first; for each segment, keep tight compound commands like `execute,rdap-get` intact.
+    raw_parts = []
+    for pipe_part in keyword_str.split('|'):
+        stripped = pipe_part.strip()
+        if not stripped:
+            continue
+        if _is_compound_comma_command(stripped):
+            raw_parts.append(stripped)
+        else:
+            raw_parts.extend(stripped.split(','))
+
     terms = []
-    for p in parts:
+    for p in raw_parts:
         term = p.strip()
         if term and term.lower() not in GENERIC_KEYWORDS:
             terms.append(term)

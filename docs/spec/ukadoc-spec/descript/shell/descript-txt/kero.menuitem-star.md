@@ -1,6 +1,6 @@
 # kero.menuitem\*,ID
 
-- **規格**: [kero.menuitem-star.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/kero.menuitem-star/) (ukadoc-spec/descript/shell/descript-txt/kero.menuitem-star.md)
+- **規格**: [kero.menuitem-star.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#kero.menuitem-star) (ukadoc-spec/descript/shell/descript-txt/kero.menuitem-star.md)
 - **検索語**: kero.menuitem
 - **対応状況**: ⚠️ 一部対応
 

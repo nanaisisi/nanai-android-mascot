@@ -1,6 +1,6 @@
 # system:cross
 
-- **規格**: [system-cross.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-cross/) (ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-cross.md)
+- **規格**: [system-cross.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#system-cross) (ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-cross.md)
 - **検索語**: system
 - **対応状況**: ✅ 実装済
 

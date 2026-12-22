@@ -1,6 +1,6 @@
 # updates2.dauを作る
 
-- **規格**: [update.md](../../../../ukadoc-spec/dev/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev/update/))
+- **規格**: [update.md](../../../../ukadoc-spec/dev/update.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev_update.html))
 - **検索語**: updates2.dau
 - **対応状況**: ⚠️ 一部対応
 

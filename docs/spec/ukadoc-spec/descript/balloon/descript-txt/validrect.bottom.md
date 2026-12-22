@@ -1,6 +1,6 @@
 # validrect.bottom,座標
 
-- **規格**: [validrect.bottom.md](https://ukatech.shillest.net/ukadoc-spec/descript/balloon/) (ukadoc-spec/descript/balloon/descript-txt/validrect.bottom.md)
+- **規格**: [validrect.bottom.md](https://ukatech.shillest.net/ukadoc-spec/descript_balloon.html#validrect.bottom) (ukadoc-spec/descript/balloon/descript-txt/validrect.bottom.md)
 - **検索語**: validrect.bottom
 - **対応状況**: ✅ 実装済
 

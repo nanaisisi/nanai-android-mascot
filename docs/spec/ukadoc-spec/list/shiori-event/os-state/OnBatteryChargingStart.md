@@ -1,6 +1,6 @@
 # OnBatteryChargingStart
 
-- **規格**: [OnBatteryChargingStart.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnBatteryChargingStart/) (ukadoc-spec/list/shiori-event/os-state/OnBatteryChargingStart.md)
+- **規格**: [OnBatteryChargingStart.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnBatteryChargingStart) (ukadoc-spec/list/shiori-event/os-state/OnBatteryChargingStart.md)
 - **検索語**: OnBatteryChargingStart
 - **対応状況**: ⚠️ 一部対応
 

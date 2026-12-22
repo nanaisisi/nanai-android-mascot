@@ -1,6 +1,6 @@
 # OnSessionUnlock
 
-- **規格**: [OnSessionUnlock.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnSessionUnlock/) (ukadoc-spec/list/shiori-event/os-state/OnSessionUnlock.md)
+- **規格**: [OnSessionUnlock.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSessionUnlock) (ukadoc-spec/list/shiori-event/os-state/OnSessionUnlock.md)
 - **検索語**: OnSessionUnlock
 - **対応状況**: ⚠️ 一部対応
 

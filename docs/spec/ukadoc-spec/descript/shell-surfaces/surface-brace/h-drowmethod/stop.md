@@ -1,6 +1,6 @@
 # stop,ID
 
-- **規格**: [stop.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/stop/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/stop.md)
+- **規格**: [stop.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/stop.md)
 - **検索語**: stop
 - **対応状況**: ✅ 実装済
 

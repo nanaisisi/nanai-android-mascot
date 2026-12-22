@@ -1,6 +1,6 @@
 # OnExecuteFileWatchFailure
 
-- **規格**: [OnExecuteFileWatchFailure.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other-communication/OnExecuteFileWatchFailure/) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteFileWatchFailure.md)
+- **規格**: [OnExecuteFileWatchFailure.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnExecuteFileWatchFailure) (ukadoc-spec/list/shiori-event/other-communication/OnExecuteFileWatchFailure.md)
 - **検索語**: OnExecuteFileWatchFailure
 - **対応状況**: ⚠️ 一部対応
 

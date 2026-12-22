@@ -1,6 +1,6 @@
 # \![open,balloonexplorer]
 
-- **規格**: [bang-open-balloonexplorer.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-open-balloonexplorer/) (ukadoc-spec/list/sakura-script/open/bang-open-balloonexplorer.md)
+- **規格**: [bang-open-balloonexplorer.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-open-balloonexplorer) (ukadoc-spec/list/sakura-script/open/bang-open-balloonexplorer.md)
 - **検索語**: OpenDialog
 - **対応状況**: ⚠️ 一部対応
 

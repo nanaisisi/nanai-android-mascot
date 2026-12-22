@@ -1,6 +1,6 @@
 # \![quicksection,true]
 
-- **規格**: [bang-quicksection-true.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/wait/bang-quicksection-true/) (ukadoc-spec/list/sakura-script/wait/bang-quicksection-true.md)
+- **規格**: [bang-quicksection-true.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-quicksection-true) (ukadoc-spec/list/sakura-script/wait/bang-quicksection-true.md)
 - **検索語**: Quick
 - **対応状況**: ✅ 実装済
 

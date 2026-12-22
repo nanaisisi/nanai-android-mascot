@@ -1,6 +1,6 @@
 # id,ID名
 
-- **規格**: [id.md](https://ukatech.shillest.net/ukadoc-spec/descript/headline/descript-txt/) (ukadoc-spec/descript/headline/descript-txt/id.md)
+- **規格**: [id.md](https://ukatech.shillest.net/ukadoc-spec/descript_headline.html#descript-txt) (ukadoc-spec/descript/headline/descript-txt/id.md)
 - **検索語**: id
 - **対応状況**: ✅ 対応済
 

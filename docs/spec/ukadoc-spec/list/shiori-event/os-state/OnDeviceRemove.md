@@ -1,6 +1,6 @@
 # OnDeviceRemove
 
-- **規格**: [OnDeviceRemove.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnDeviceRemove/) (ukadoc-spec/list/shiori-event/os-state/OnDeviceRemove.md)
+- **規格**: [OnDeviceRemove.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnDeviceRemove) (ukadoc-spec/list/shiori-event/os-state/OnDeviceRemove.md)
 - **検索語**: OnDeviceRemove
 - **対応状況**: ⚠️ 一部対応
 

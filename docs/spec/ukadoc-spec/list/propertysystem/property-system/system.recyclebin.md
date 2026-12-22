@@ -1,6 +1,6 @@
 # system.recyclebin.(キー)
 
-- **規格**: [system.recyclebin.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.recyclebin/) (ukadoc-spec/list/propertysystem/property-system/system.recyclebin.md)
+- **規格**: [system.recyclebin.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.recyclebin) (ukadoc-spec/list/propertysystem/property-system/system.recyclebin.md)
 - **検索語**: system.recyclebin.
 - **対応状況**: ❌ 未実装
 

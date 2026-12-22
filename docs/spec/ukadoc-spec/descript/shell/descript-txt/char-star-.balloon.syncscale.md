@@ -1,6 +1,6 @@
 # char\*.balloon.syncscale,true
 
-- **規格**: [char-star-.balloon.syncscale.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/char-star-.balloon.syncscale/) (ukadoc-spec/descript/shell/descript-txt/char-star-.balloon.syncscale.md)
+- **規格**: [char-star-.balloon.syncscale.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#char-star-.balloon.syncscale) (ukadoc-spec/descript/shell/descript-txt/char-star-.balloon.syncscale.md)
 - **検索語**: char
 - **対応状況**: ✅ 実装済
 

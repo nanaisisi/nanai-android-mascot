@@ -1,6 +1,6 @@
 # *.refreshundeletemask,ファイル名1:ファイル名2...
 
-- **規格**: [star-.refreshundeletemask.md](https://ukatech.shillest.net/ukadoc-spec/descript/install/install-txt/) (ukadoc-spec/descript/install/install-txt/star-.refreshundeletemask.md)
+- **規格**: [star-.refreshundeletemask.md](https://ukatech.shillest.net/ukadoc-spec/descript_install.html#install-txt) (ukadoc-spec/descript/install/install-txt/star-.refreshundeletemask.md)
 - **検索語**: *.refreshundeletemask
 - **対応状況**: ⚠️ 一部対応
 

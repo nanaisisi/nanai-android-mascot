@@ -1,6 +1,6 @@
 # menu.font.name,フォント名
 
-- **規格**: [menu.font.name.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/menu.font.name.md)
+- **規格**: [menu.font.name.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/menu.font.name.md)
 - **検索語**: menu.font.name
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # loop
 
-- **規格**: [sound.loop.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/sound-property/sound.loop/)
+- **規格**: [sound.loop.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#sound.loop)
 - **検索語**: loop
 - **対応状況**: ❌ 未実装(誤検出)
 

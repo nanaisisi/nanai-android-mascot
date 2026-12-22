@@ -1,6 +1,6 @@
 # キーアサインについて
 
-- **規格**: [notes_gamepad_keyassign.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/gamepad/notes_gamepad_keyassign/) (ukadoc-spec/list/sakura-script/gamepad/notes_gamepad_keyassign.md)
+- **規格**: [notes_gamepad_keyassign.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#notes_gamepad_keyassign) (ukadoc-spec/list/sakura-script/gamepad/notes_gamepad_keyassign.md)
 - **検索語**: キーアサインについて
 - **対応状況**: ❌ 未実装
 

@@ -1,6 +1,6 @@
 # char\*.menuitemex\*,メニュー名,ID
 
-- **規格**: [char-star-.menuitemex-star.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/char-star-.menuitemex-star/) (ukadoc-spec/descript/shell/descript-txt/char-star-.menuitemex-star.md)
+- **規格**: [char-star-.menuitemex-star.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#char-star-.menuitemex-star) (ukadoc-spec/descript/shell/descript-txt/char-star-.menuitemex-star.md)
 - **検索語**: char
 - **対応状況**: ✅ 実装済
 

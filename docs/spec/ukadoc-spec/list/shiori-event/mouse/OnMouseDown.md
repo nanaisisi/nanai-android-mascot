@@ -1,6 +1,6 @@
 # OnMouseDown
 
-- **規格**: [OnMouseDown.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/mouse/OnMouseDown/) (ukadoc-spec/list/shiori-event/mouse/OnMouseDown.md)
+- **規格**: [OnMouseDown.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnMouseDown) (ukadoc-spec/list/shiori-event/mouse/OnMouseDown.md)
 - **検索語**: OnMouseDown
 - **対応状況**: ✅ 実装済
 

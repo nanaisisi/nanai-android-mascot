@@ -1,6 +1,6 @@
 # 前月・次月・今月
 
-- **規格**: [calendar/menu.md](../../../../../../docs/ukadoc-ssp/functions/calendar/menu.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/calendar/menu/))
+- **規格**: [calendar/menu.md](../../../../../../docs/ukadoc-ssp/functions/calendar/menu.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/calendar-menu.html))
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

@@ -1,6 +1,6 @@
 # thumbnail
 
-- **規格**: [thumbnail.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/general-property/thumbnail/)
+- **規格**: [thumbnail.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#thumbnail)
 - **検索語**: thumbnail
 - **対応状況**: ⚠️ 一部対応
 

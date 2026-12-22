@@ -1,6 +1,6 @@
 # \![reload,descript]
 
-- **規格**: [bang-reload-descript.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-reload-descript/) (ukadoc-spec/list/sakura-script/misc/bang-reload-descript.md)
+- **規格**: [bang-reload-descript.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-reload-descript) (ukadoc-spec/list/sakura-script/misc/bang-reload-descript.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

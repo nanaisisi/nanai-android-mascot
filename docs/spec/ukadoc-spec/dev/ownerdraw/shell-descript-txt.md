@@ -1,6 +1,6 @@
 # シェルのdescript.txtで設定する
 
-- **規格**: [ownerdraw.md](../../../../ukadoc-spec/dev/ownerdraw.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev/ownerdraw/))
+- **規格**: [ownerdraw.md](../../../../ukadoc-spec/dev/ownerdraw.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/dev_ownerdraw.html))
 - **検索語**: menu.background.bitmap.filename
 - **対応状況**: ✅ 実装済
 

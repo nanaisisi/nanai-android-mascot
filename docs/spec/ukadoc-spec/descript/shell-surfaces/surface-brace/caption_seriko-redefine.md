@@ -1,6 +1,6 @@
 # SERIKOの旧定義と新定義について
 
-- **規格**: [caption_seriko-redefine.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/caption_seriko-redefine/) (ukadoc-spec/descript/shell-surfaces/surface-brace/caption_seriko-redefine.md)
+- **規格**: [caption_seriko-redefine.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#caption_seriko-redefine) (ukadoc-spec/descript/shell-surfaces/surface-brace/caption_seriko-redefine.md)
 - **検索語**: SERIKO
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # メール着信時に鳴らす音の指定
 
-- **規格**: [pop.md](../../../../ukadoc-ssp/config/pop.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config/pop/))
+- **規格**: [pop.md](../../../../ukadoc-ssp/config/pop.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config-pop.html))
 - **検索語**: pop, biff, sound
 - **対応状況**: ✅ 実装済
 

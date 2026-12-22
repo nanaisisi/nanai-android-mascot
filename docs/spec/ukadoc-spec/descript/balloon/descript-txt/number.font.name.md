@@ -1,6 +1,6 @@
 # number.font.name,フォント名
 
-- **規格**: [number.font.name.md](https://ukatech.shillest.net/ukadoc-spec/descript/balloon/)
+- **規格**: [number.font.name.md](https://ukatech.shillest.net/ukadoc-spec/descript_balloon.html#number.font.name)
 - **検索語**: number.font.name
 - **対応状況**: ✅ 実装済
 

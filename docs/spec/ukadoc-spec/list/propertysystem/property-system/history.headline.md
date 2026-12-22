@@ -1,6 +1,6 @@
 # history.headline(ヘッドライン名/パス).汎用プロパティ名
 
-- **規格**: [history.headline.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/history.headline/) (ukadoc-spec/list/propertysystem/property-system/history.headline.md)
+- **規格**: [history.headline.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#history.headline) (ukadoc-spec/list/propertysystem/property-system/history.headline.md)
 - **検索語**: history.headline
 - **対応状況**: ⚠️ 一部対応
 

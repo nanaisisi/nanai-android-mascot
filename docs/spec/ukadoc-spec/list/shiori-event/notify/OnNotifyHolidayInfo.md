@@ -1,6 +1,6 @@
 # OnNotifyHolidayInfo
 
-- **規格**: [OnNotifyHolidayInfo.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/OnNotifyHolidayInfo/) (ukadoc-spec/list/shiori-event/notify/OnNotifyHolidayInfo.md)
+- **規格**: [OnNotifyHolidayInfo.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnNotifyHolidayInfo) (ukadoc-spec/list/shiori-event/notify/OnNotifyHolidayInfo.md)
 - **検索語**: OnNotifyHolidayInfo
 - **対応状況**: ✅ 実装済
 

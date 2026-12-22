@@ -1,6 +1,6 @@
 # system:move
 
-- **規格**: [system-move.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-move/) (ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-move.md)
+- **規格**: [system-move.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#system-move) (ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-move.md)
 - **検索語**: system
 - **対応状況**: ✅ 実装済
 

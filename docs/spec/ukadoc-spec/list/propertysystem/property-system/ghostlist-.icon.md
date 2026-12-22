@@ -1,6 +1,6 @@
 # ghostlist(ゴースト名/本体側名/パス).icon
 
-- **規格**: [ghostlist-.icon.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/ghostlist-.icon/) (ukadoc-spec/list/propertysystem/property-system/ghostlist-.icon.md)
+- **規格**: [ghostlist-.icon.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#ghostlist-.icon) (ukadoc-spec/list/propertysystem/property-system/ghostlist-.icon.md)
 - **検索語**: ghostlist
 - **対応状況**: ⚠️ 一部対応
 

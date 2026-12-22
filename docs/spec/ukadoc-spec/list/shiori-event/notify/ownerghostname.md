@@ -1,6 +1,6 @@
 # ownerghostname
 
-- **規格**: [ownerghostname.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/ownerghostname/) (ukadoc-spec/list/shiori-event/notify/ownerghostname.md)
+- **規格**: [ownerghostname.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#ownerghostname) (ukadoc-spec/list/shiori-event/notify/ownerghostname.md)
 - **検索語**: ownerghostname
 - **対応状況**: ⚠️ 一部対応
 

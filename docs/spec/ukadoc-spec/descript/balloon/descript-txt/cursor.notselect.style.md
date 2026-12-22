@@ -1,6 +1,6 @@
 # cursor.notselect.style,形状
 
-- **規格**: [cursor.notselect.style.md](https://ukatech.shillest.net/ukadoc-spec/descript/balloon/) (ukadoc-spec/descript/balloon/descript-txt/cursor.notselect.style.md)
+- **規格**: [cursor.notselect.style.md](https://ukatech.shillest.net/ukadoc-spec/descript_balloon.html#cursor.notselect.style) (ukadoc-spec/descript/balloon/descript-txt/cursor.notselect.style.md)
 - **検索語**: cursor.notselect.style
 - **対応状況**: ✅ 実装済
 

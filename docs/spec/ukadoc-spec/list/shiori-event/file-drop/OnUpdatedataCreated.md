@@ -1,6 +1,6 @@
 # OnUpdatedataCreated
 
-- **規格**: [OnUpdatedataCreated.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/file-drop/OnUpdatedataCreated/) (ukadoc-spec/list/shiori-event/file-drop/OnUpdatedataCreated.md)
+- **規格**: [OnUpdatedataCreated.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnUpdatedataCreated) (ukadoc-spec/list/shiori-event/file-drop/OnUpdatedataCreated.md)
 - **検索語**: OnUpdatedataCreated
 - **対応状況**: ⚠️ 一部対応
 

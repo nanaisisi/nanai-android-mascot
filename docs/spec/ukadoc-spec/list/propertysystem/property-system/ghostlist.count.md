@@ -1,6 +1,6 @@
 # ghostlist.count
 
-- **規格**: [ghostlist.count.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/ghostlist.count/) (ukadoc-spec/list/propertysystem/property-system/ghostlist.count.md)
+- **規格**: [ghostlist.count.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#ghostlist.count) (ukadoc-spec/list/propertysystem/property-system/ghostlist.count.md)
 - **検索語**: ghostlist.count
 - **対応状況**: ⚠️ 一部対応
 

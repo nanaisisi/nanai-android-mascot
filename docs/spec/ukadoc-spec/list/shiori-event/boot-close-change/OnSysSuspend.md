@@ -1,6 +1,6 @@
 # OnSysSuspend
 
-- **規格**: [OnSysSuspend.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/boot-close-change/OnSysSuspend/) (ukadoc-spec/list/shiori-event/boot-close-change/OnSysSuspend.md)
+- **規格**: [OnSysSuspend.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSysSuspend) (ukadoc-spec/list/shiori-event/boot-close-change/OnSysSuspend.md)
 - **検索語**: OnSysSuspend
 - **対応状況**: ✅ 実装済
 

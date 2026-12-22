@@ -1,6 +1,6 @@
 # menu.background.font.color.b
 
-- **規格**: [menu.background.font.color.b.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-color/menu.background.font.color.b/) (ukadoc-spec/list/shiori-resource/ownerdraw-color/menu.background.font.color.b.md)
+- **規格**: [menu.background.font.color.b.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#menu.background.font.color.b) (ukadoc-spec/list/shiori-resource/ownerdraw-color/menu.background.font.color.b.md)
 - **検索語**: menu.background.font.color.b
 - **対応状況**: ⚠️ 一部対応
 

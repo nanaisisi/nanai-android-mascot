@@ -1,6 +1,6 @@
 # OnVanishCancel
 
-- **規格**: [OnVanishCancel.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/vanish/OnVanishCancel/) (ukadoc-spec/list/shiori-event/vanish/OnVanishCancel.md)
+- **規格**: [OnVanishCancel.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnVanishCancel) (ukadoc-spec/list/shiori-event/vanish/OnVanishCancel.md)
 - **検索語**: OnVanishCancel
 - **対応状況**: ⚠️ 一部対応
 

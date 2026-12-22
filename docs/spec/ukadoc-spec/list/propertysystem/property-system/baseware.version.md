@@ -1,6 +1,6 @@
 # baseware.version
 
-- **規格**: [baseware.version.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/baseware.version/) (ukadoc-spec/list/propertysystem/property-system/baseware.version.md)
+- **規格**: [baseware.version.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#baseware.version) (ukadoc-spec/list/propertysystem/property-system/baseware.version.md)
 - **検索語**: baseware.version
 - **対応状況**: ⚠️ 一部対応
 

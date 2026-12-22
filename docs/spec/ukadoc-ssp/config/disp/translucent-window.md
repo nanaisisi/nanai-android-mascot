@@ -1,6 +1,6 @@
 # 半透明ウィンドウ
 
-- **規格**: [disp.md](../../../../ukadoc-ssp/config/disp.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config/disp/))
+- **規格**: [disp.md](../../../../ukadoc-ssp/config/disp.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config-disp.html))
 - **検索語**: disp, opacity, translucent
 - **対応状況**: ✅ 実装済
 

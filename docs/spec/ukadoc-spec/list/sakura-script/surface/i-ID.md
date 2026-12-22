@@ -1,6 +1,6 @@
 # \i[ID番号]
 
-- **規格**: [i-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/surface/i-ID/) (ukadoc-spec/list/sakura-script/surface/i-ID.md)
+- **規格**: [i-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#i-ID) (ukadoc-spec/list/sakura-script/surface/i-ID.md)
 - **検索語**: Animation
 - **対応状況**: ✅ 実装済
 

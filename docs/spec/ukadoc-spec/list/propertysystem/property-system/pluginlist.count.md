@@ -1,6 +1,6 @@
 # pluginlist.count
 
-- **規格**: [pluginlist.count.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/pluginlist.count/) (ukadoc-spec/list/propertysystem/property-system/pluginlist.count.md)
+- **規格**: [pluginlist.count.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#pluginlist.count) (ukadoc-spec/list/propertysystem/property-system/pluginlist.count.md)
 - **検索語**: pluginlist.count
 - **対応状況**: ⚠️ 一部対応
 

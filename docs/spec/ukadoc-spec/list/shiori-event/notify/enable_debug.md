@@ -1,6 +1,6 @@
 # enable_debug
 
-- **規格**: [enable_debug.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/enable_debug/) (ukadoc-spec/list/shiori-event/notify/enable_debug.md)
+- **規格**: [enable_debug.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#enable_debug) (ukadoc-spec/list/shiori-event/notify/enable_debug.md)
 - **検索語**: enable_debug
 - **対応状況**: ⚠️ 一部対応
 

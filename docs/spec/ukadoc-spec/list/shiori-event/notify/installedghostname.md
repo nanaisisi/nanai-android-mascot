@@ -1,6 +1,6 @@
 # installedghostname
 
-- **規格**: [installedghostname.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/installedghostname/) (ukadoc-spec/list/shiori-event/notify/installedghostname.md)
+- **規格**: [installedghostname.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#installedghostname) (ukadoc-spec/list/shiori-event/notify/installedghostname.md)
 - **検索語**: installedghostname
 - **対応状況**: ✅ 実装済
 

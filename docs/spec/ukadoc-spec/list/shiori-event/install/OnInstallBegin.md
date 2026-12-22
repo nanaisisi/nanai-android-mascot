@@ -1,6 +1,6 @@
 # OnInstallBegin
 
-- **規格**: [OnInstallBegin.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/install/OnInstallBegin/) (ukadoc-spec/list/shiori-event/install/OnInstallBegin.md)
+- **規格**: [OnInstallBegin.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnInstallBegin) (ukadoc-spec/list/shiori-event/install/OnInstallBegin.md)
 - **検索語**: OnInstallBegin
 - **対応状況**: ✅ 実装済
 

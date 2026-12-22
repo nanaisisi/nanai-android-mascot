@@ -1,6 +1,6 @@
 # craftmanurl,URL
 
-- **規格**: [craftmanurl.md](https://ukatech.shillest.net/ukadoc-spec/descript/headline/descript-txt/) (ukadoc-spec/descript/headline/descript-txt/craftmanurl.md)
+- **規格**: [craftmanurl.md](https://ukatech.shillest.net/ukadoc-spec/descript_headline.html#descript-txt) (ukadoc-spec/descript/headline/descript-txt/craftmanurl.md)
 - **検索語**: craftmanurl
 - **対応状況**: ⚠️ 一部対応
 

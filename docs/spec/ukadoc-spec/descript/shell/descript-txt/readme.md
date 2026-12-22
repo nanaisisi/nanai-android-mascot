@@ -1,6 +1,6 @@
 # readme,ファイル名
 
-- **規格**: [readme.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/) (ukadoc-spec/descript/shell/descript-txt/readme.md)
+- **規格**: [readme.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#descript-txt) (ukadoc-spec/descript/shell/descript-txt/readme.md)
 - **検索語**: readme
 - **対応状況**: ✅ 実装済
 

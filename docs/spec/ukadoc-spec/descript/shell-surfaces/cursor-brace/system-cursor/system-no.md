@@ -1,6 +1,6 @@
 # system:no
 
-- **規格**: [system-no.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-no/) (ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-no.md)
+- **規格**: [system-no.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#system-no) (ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-no.md)
 - **検索語**: system
 - **対応状況**: ✅ 実装済
 

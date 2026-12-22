@@ -1,6 +1,6 @@
 ﻿# collision-sort,種別
 
-- **規格**: [collision-sort.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/descript-brace/collision-sort/) (ukadoc-spec/descript/shell-surfaces/descript-brace/collision-sort.md)
+- **規格**: [collision-sort.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#collision-sort) (ukadoc-spec/descript/shell-surfaces/descript-brace/collision-sort.md)
 - **検索語**: collision-sort
 - **対応状況**: ✅ 実装済
 

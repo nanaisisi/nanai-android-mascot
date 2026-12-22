@@ -1,6 +1,6 @@
 # balloon.defaultsurface,数値
 
-- **規格**: [balloon.defaultsurface.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/balloon.defaultsurface.md)
+- **規格**: [balloon.defaultsurface.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/balloon.defaultsurface.md)
 - **検索語**: balloon.defaultsurface
 - **対応状況**: ⚠️ 一部対応
 

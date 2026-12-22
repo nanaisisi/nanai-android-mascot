@@ -1,6 +1,6 @@
 # %mc
 
-- **規格**: [pct-mc.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/pct-mc/) (ukadoc-spec/list/sakura-script/environment-variable/pct-mc.md)
+- **規格**: [pct-mc.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#pct-mc) (ukadoc-spec/list/sakura-script/environment-variable/pct-mc.md)
 - **検索語**: %mc
 - **対応状況**: ⚠️ 一部対応
 

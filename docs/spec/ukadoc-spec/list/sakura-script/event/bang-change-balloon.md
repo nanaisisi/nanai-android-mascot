@@ -1,6 +1,6 @@
 # \![change,balloon,バルーン名]
 
-- **規格**: [bang-change-balloon.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/bang-change-balloon/) (ukadoc-spec/list/sakura-script/event/bang-change-balloon.md)
+- **規格**: [bang-change-balloon.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-change-balloon) (ukadoc-spec/list/sakura-script/event/bang-change-balloon.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

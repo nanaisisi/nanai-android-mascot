@@ -1,6 +1,6 @@
 # calendarpluginpathlist
 
-- **規格**: [calendarpluginpathlist.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/notify/calendarpluginpathlist/) (ukadoc-spec/list/shiori-event/notify/calendarpluginpathlist.md)
+- **規格**: [calendarpluginpathlist.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#calendarpluginpathlist) (ukadoc-spec/list/shiori-event/notify/calendarpluginpathlist.md)
 - **検索語**: calendarpluginpathlist
 - **対応状況**: ⚠️ 一部対応
 

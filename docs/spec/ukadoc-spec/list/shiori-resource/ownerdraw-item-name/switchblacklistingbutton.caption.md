@@ -1,6 +1,6 @@
 # switchblacklistingbutton.caption
 
-- **規格**: [switchblacklistingbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchblacklistingbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchblacklistingbutton.caption.md)
+- **規格**: [switchblacklistingbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#switchblacklistingbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchblacklistingbutton.caption.md)
 - **検索語**: switchblacklistingbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

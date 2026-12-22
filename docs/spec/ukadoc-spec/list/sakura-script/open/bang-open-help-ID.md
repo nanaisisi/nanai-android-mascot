@@ -1,6 +1,6 @@
 # \![open,help,ダイアログID]
 
-- **規格**: [bang-open-help-ID.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/open/bang-open-help-ID/) (ukadoc-spec/list/sakura-script/open/bang-open-help-ID.md)
+- **規格**: [bang-open-help-ID.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-open-help-ID) (ukadoc-spec/list/sakura-script/open/bang-open-help-ID.md)
 - **検索語**: OpenDialog
 - **対応状況**: ⚠️ 一部対応
 

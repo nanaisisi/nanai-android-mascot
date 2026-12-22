@@ -1,6 +1,6 @@
 # OnSessionReconnect
 
-- **規格**: [OnSessionReconnect.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnSessionReconnect/) (ukadoc-spec/list/shiori-event/os-state/OnSessionReconnect.md)
+- **規格**: [OnSessionReconnect.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSessionReconnect) (ukadoc-spec/list/shiori-event/os-state/OnSessionReconnect.md)
 - **検索語**: OnSessionReconnect
 - **対応状況**: ⚠️ 一部対応
 

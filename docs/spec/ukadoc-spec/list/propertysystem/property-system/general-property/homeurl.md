@@ -1,6 +1,6 @@
 # homeurl
 
-- **規格**: [homeurl.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/general-property/homeurl/)
+- **規格**: [homeurl.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#homeurl)
 - **検索語**: homeurl
 - **対応状況**: ⚠️ 一部対応
 

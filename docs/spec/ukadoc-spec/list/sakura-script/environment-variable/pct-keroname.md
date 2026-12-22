@@ -1,6 +1,6 @@
 # %keroname
 
-- **規格**: [pct-keroname.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/pct-keroname/) (ukadoc-spec/list/sakura-script/environment-variable/pct-keroname.md)
+- **規格**: [pct-keroname.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#pct-keroname) (ukadoc-spec/list/sakura-script/environment-variable/pct-keroname.md)
 - **検索語**: keroname
 - **対応状況**: ✅ 実装済
 

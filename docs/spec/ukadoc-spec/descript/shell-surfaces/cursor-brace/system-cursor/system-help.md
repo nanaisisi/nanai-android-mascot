@@ -1,6 +1,6 @@
 # system:help
 
-- **規格**: [system-help.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-help/) (ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-help.md)
+- **規格**: [system-help.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#system-help) (ukadoc-spec/descript/shell-surfaces/cursor-brace/system-cursor/system-help.md)
 - **検索語**: system
 - **対応状況**: ✅ 実装済
 

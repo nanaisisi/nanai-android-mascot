@@ -1,6 +1,6 @@
 # \f[anchorvisitedstyle,形状]
 
-- **規格**: [f-anchorvisitedstyle.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice-marker/f-anchorvisitedstyle/) (ukadoc-spec/list/sakura-script/choice-marker/f-anchorvisitedstyle.md)
+- **規格**: [f-anchorvisitedstyle.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#f-anchorvisitedstyle) (ukadoc-spec/list/sakura-script/choice-marker/f-anchorvisitedstyle.md)
 - **検索語**: \f
 - **対応状況**: ✅ 実装済
 

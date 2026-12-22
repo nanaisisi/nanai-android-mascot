@@ -1,6 +1,6 @@
 ﻿# kero.bindgroup\*.default,数値
 
-- **規格**: [kero.bindgroup-star-.default.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/kero.bindgroup-star-.default/) (ukadoc-spec/descript/shell/descript-txt/kero.bindgroup-star-.default.md)
+- **規格**: [kero.bindgroup-star-.default.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#kero.bindgroup-star-.default) (ukadoc-spec/descript/shell/descript-txt/kero.bindgroup-star-.default.md)
 - **検索語**: kero.bindgroup
 - **対応状況**: ⚠️ 一部対応
 

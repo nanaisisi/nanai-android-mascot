@@ -1,6 +1,6 @@
 # switchactivatewhentalkbutton.caption
 
-- **規格**: [switchactivatewhentalkbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchactivatewhentalkbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchactivatewhentalkbutton.caption.md)
+- **規格**: [switchactivatewhentalkbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#switchactivatewhentalkbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchactivatewhentalkbutton.caption.md)
 - **検索語**: switchactivatewhentalkbutton.caption
 - **対応状況**: ⚠️ 一部対応
 

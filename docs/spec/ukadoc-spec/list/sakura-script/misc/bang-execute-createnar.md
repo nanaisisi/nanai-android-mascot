@@ -1,6 +1,6 @@
 # \![execute,createnar,出力先ファイル]
 
-- **規格**: [bang-execute-createnar.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-execute-createnar/) (ukadoc-spec/list/sakura-script/misc/bang-execute-createnar.md)
+- **規格**: [bang-execute-createnar.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-execute-createnar) (ukadoc-spec/list/sakura-script/misc/bang-execute-createnar.md)
 - **検索語**: ArchiveExec
 - **対応状況**: ⚠️ 一部対応
 

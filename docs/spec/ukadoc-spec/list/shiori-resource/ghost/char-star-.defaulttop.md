@@ -1,6 +1,6 @@
 # char\*.defaulttop
 
-- **規格**: [char-star-.defaulttop.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/char-star-.defaulttop/) (ukadoc-spec/list/shiori-resource/ghost/char-star-.defaulttop.md)
+- **規格**: [char-star-.defaulttop.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#char-star-.defaulttop) (ukadoc-spec/list/shiori-resource/ghost/char-star-.defaulttop.md)
 - **検索語**: char.defaulttop
 - **対応状況**: ⚠️ 一部対応
 

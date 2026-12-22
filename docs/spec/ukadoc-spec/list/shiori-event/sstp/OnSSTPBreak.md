@@ -1,6 +1,6 @@
 # OnSSTPBreak
 
-- **規格**: [OnSSTPBreak.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/sstp/OnSSTPBreak/) (ukadoc-spec/list/shiori-event/sstp/OnSSTPBreak.md)
+- **規格**: [OnSSTPBreak.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSSTPBreak) (ukadoc-spec/list/shiori-event/sstp/OnSSTPBreak.md)
 - **検索語**: OnSSTPBreak
 - **対応状況**: ✅ 実装済
 

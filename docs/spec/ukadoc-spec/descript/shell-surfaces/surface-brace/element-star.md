@@ -1,6 +1,6 @@
 ﻿# element\*,描画メソッド,ファイル名,X座標,Y座標(,オプション...)
 
-- **規格**: [element-star.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/element-star/) (ukadoc-spec/descript/shell-surfaces/surface-brace/element-star.md)
+- **規格**: [element-star.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#element-star) (ukadoc-spec/descript/shell-surfaces/surface-brace/element-star.md)
 - **検索語**: element
 - **対応状況**: ✅ 実装済
 

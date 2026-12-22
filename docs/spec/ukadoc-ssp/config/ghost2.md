@@ -1,6 +1,6 @@
 # 設定：ゴースト(2)
 
-- **規格**: [config/ghost2.md](https://ukatech.shillest.net/ukadoc-ssp/config/ghost2/) (ukadoc-ssp/config/ghost2.md)
+- **規格**: [config/ghost2.md](https://ukatech.shillest.net/ukadoc-ssp/config-ghost2.html) (ukadoc-ssp/config/ghost2.md)
 - **対応状況**: ✅ 実装済
 
 ## 突合結果

@@ -1,6 +1,6 @@
 # seriko.zorder,スコープID,スコープID,...
 
-- **規格**: [seriko.zorder.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/seriko.zorder/) (ukadoc-spec/descript/shell/descript-txt/seriko.zorder.md)
+- **規格**: [seriko.zorder.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#seriko.zorder) (ukadoc-spec/descript/shell/descript-txt/seriko.zorder.md)
 - **検索語**: seriko.zorder
 - **対応状況**: ✅ 実装済
 

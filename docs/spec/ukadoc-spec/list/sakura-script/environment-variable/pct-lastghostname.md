@@ -1,6 +1,6 @@
 # %lastghostname
 
-- **規格**: [pct-lastghostname.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/environment-variable/pct-lastghostname/) (ukadoc-spec/list/sakura-script/environment-variable/pct-lastghostname.md)
+- **規格**: [pct-lastghostname.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#pct-lastghostname) (ukadoc-spec/list/sakura-script/environment-variable/pct-lastghostname.md)
 - **検索語**: lastghostname
 - **対応状況**: ✅ 実装済
 

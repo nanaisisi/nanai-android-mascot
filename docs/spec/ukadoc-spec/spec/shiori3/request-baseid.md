@@ -1,6 +1,6 @@
 ﻿# SHIORI/3.0 request: BaseID [SSP拡張]
 
-- **規格**: [request.md](https://ukatech.shillest.net/ukadoc-spec/spec/shiori3/request/) (ukadoc-spec/spec/shiori3/request.md)
+- **規格**: [request.md](https://ukatech.shillest.net/ukadoc-spec/spec_shiori3.html#request) (ukadoc-spec/spec/shiori3/request.md)
 - **検索語**: BaseID
 - **対応状況**: ⚠️ 一部対応
 

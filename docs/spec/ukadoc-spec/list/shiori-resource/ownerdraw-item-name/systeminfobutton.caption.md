@@ -1,6 +1,6 @@
 # systeminfobutton.caption
 
-- **規格**: [systeminfobutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/systeminfobutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/systeminfobutton.caption.md)
+- **規格**: [systeminfobutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#systeminfobutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/systeminfobutton.caption.md)
 - **検索語**: systeminfobutton.caption
 - **対応状況**: ⚠️ 一部対応
 

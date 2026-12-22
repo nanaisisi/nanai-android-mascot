@@ -1,6 +1,6 @@
 ﻿# sakura.balloon.offsetx,座標
 
-- **規格**: [sakura.balloon.offsetx.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/sakura.balloon.offsetx/) (ukadoc-spec/descript/shell-surfaces/surface-brace/sakura.balloon.offsetx.md)
+- **規格**: [sakura.balloon.offsetx.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#sakura.balloon.offsetx) (ukadoc-spec/descript/shell-surfaces/surface-brace/sakura.balloon.offsetx.md)
 - **検索語**: sakura.balloon.offsetx
 - **対応状況**: ✅ 実装済
 

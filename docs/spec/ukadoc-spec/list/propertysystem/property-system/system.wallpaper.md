@@ -1,6 +1,6 @@
 # system.wallpaper.(キー)
 
-- **規格**: [system.wallpaper.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/system.wallpaper/) (ukadoc-spec/list/propertysystem/property-system/system.wallpaper.md)
+- **規格**: [system.wallpaper.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#system.wallpaper) (ukadoc-spec/list/propertysystem/property-system/system.wallpaper.md)
 - **検索語**: system.wallpaper.
 - **対応状況**: ❌ 未実装
 

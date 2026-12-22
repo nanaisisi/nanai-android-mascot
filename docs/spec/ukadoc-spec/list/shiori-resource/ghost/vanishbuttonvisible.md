@@ -1,6 +1,6 @@
 # vanishbuttonvisible
 
-- **規格**: [vanishbuttonvisible.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/vanishbuttonvisible/) (ukadoc-spec/list/shiori-resource/ghost/vanishbuttonvisible.md)
+- **規格**: [vanishbuttonvisible.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#vanishbuttonvisible) (ukadoc-spec/list/shiori-resource/ghost/vanishbuttonvisible.md)
 - **検索語**: vanishbuttonvisible
 - **対応状況**: ⚠️ 一部対応
 

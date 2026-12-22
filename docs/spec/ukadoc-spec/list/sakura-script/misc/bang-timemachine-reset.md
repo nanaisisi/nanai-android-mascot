@@ -1,6 +1,6 @@
 # \![timemachine,reset]
 
-- **規格**: [bang-timemachine-reset.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-timemachine-reset/) (ukadoc-spec/list/sakura-script/misc/bang-timemachine-reset.md)
+- **規格**: [bang-timemachine-reset.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-timemachine-reset) (ukadoc-spec/list/sakura-script/misc/bang-timemachine-reset.md)
 - **検索語**: timemachine
 - **対応状況**: ✅ 実装済
 - **保証レベル**: L3

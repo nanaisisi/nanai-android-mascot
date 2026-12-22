@@ -1,6 +1,6 @@
 # reloadinfobutton.caption
 
-- **規格**: [reloadinfobutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/reloadinfobutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/reloadinfobutton.caption.md)
+- **規格**: [reloadinfobutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#reloadinfobutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/reloadinfobutton.caption.md)
 - **検索語**: reloadinfobutton.caption
 - **対応状況**: ⚠️ 一部対応
 

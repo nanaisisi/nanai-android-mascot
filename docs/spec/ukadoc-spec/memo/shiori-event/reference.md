@@ -1,6 +1,6 @@
 # Reference（リファレンス）
 
-- **規格**: [shiori-event.md](../../../../ukadoc-spec/memo/shiori-event.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/memo/shiori-event/))
+- **規格**: [shiori-event.md](../../../../ukadoc-spec/memo/shiori-event.md) ([公式版](https://ukatech.shillest.net/ukadoc-spec/memo_shiorievent.html))
 - **検索語**: Reference0
 - **対応状況**: ✅ 実装済
 

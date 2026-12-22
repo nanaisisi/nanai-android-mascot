@@ -1,6 +1,6 @@
 # scaling
 
-- **規格**: [scaling.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/scaling/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/scaling.md)
+- **規格**: [scaling.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/scaling.md)
 - **検索語**: scaling
 - **対応状況**: ✅ 実装済
 

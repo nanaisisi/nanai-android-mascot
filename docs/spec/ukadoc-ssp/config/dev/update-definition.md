@@ -1,6 +1,6 @@
 # 更新定義ファイル
 
-- **規格**: [dev.md](../../../../ukadoc-ssp/config/dev.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config/dev/))
+- **規格**: [dev.md](../../../../ukadoc-ssp/config/dev.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/config-dev.html))
 - **検索語**: developer_options.txt, updates2.dau
 - **対応状況**: ⚠️ 一部対応
 

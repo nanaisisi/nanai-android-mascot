@@ -1,6 +1,6 @@
 # currentghost.sound(要素名).サウンドプロパティ名
 
-- **規格**: [currentghost.sound.md](https://ukatech.shillest.net/ukadoc-spec/list/propertysystem/property-system/currentghost.sound/) (ukadoc-spec/list/propertysystem/property-system/currentghost.sound.md)
+- **規格**: [currentghost.sound.md](https://ukatech.shillest.net/ukadoc-spec/list_propertysystem.html#currentghost.sound) (ukadoc-spec/list/propertysystem/property-system/currentghost.sound.md)
 - **検索語**: currentghost.sound
 - **対応状況**: ⚠️ 一部対応
 

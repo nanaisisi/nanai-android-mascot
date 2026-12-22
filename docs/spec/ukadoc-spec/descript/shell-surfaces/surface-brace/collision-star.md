@@ -1,6 +1,6 @@
 ﻿# collision\*,始点X,始点Y,終点X,終点Y,ID
 
-- **規格**: [collision-star.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/collision-star/) (ukadoc-spec/descript/shell-surfaces/surface-brace/collision-star.md)
+- **規格**: [collision-star.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#collision-star) (ukadoc-spec/descript/shell-surfaces/surface-brace/collision-star.md)
 - **検索語**: collision
 - **対応状況**: ✅ 実装済
 

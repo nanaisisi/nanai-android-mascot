@@ -1,6 +1,6 @@
 # \q[タイトル,script:実行内容]
 
-- **規格**: [q-script.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/choice/q-script/) (ukadoc-spec/list/sakura-script/choice/q-script.md)
+- **規格**: [q-script.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#q-script) (ukadoc-spec/list/sakura-script/choice/q-script.md)
 - **検索語**: \q
 - **対応状況**: ✅ 実装済
 

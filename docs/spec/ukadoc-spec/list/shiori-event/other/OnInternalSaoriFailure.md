@@ -1,6 +1,6 @@
 # OnInternalSaoriFailure
 
-- **規格**: [OnInternalSaoriFailure.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnInternalSaoriFailure/) (ukadoc-spec/list/shiori-event/other/OnInternalSaoriFailure.md)
+- **規格**: [OnInternalSaoriFailure.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnInternalSaoriFailure) (ukadoc-spec/list/shiori-event/other/OnInternalSaoriFailure.md)
 - **検索語**: OnInternalSaoriFailure
 - **対応状況**: ⚠️ 一部対応
 

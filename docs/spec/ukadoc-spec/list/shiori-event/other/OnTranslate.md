@@ -1,6 +1,6 @@
 # OnTranslate
 
-- **規格**: [OnTranslate.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/other/OnTranslate/) (ukadoc-spec/list/shiori-event/other/OnTranslate.md)
+- **規格**: [OnTranslate.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnTranslate) (ukadoc-spec/list/shiori-event/other/OnTranslate.md)
 - **検索語**: OnTranslate
 - **対応状況**: ⚠️ 一部対応
 

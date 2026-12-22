@@ -1,6 +1,6 @@
 # \![execute,install,path,ファイル名]
 
-- **規格**: [bang-execute-install-path.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-execute-install-path/) (ukadoc-spec/list/sakura-script/misc/bang-execute-install-path.md)
+- **規格**: [bang-execute-install-path.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-execute-install-path) (ukadoc-spec/list/sakura-script/misc/bang-execute-install-path.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

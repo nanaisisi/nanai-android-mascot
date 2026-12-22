@@ -1,6 +1,6 @@
 # OnSessionDisconnect
 
-- **規格**: [OnSessionDisconnect.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnSessionDisconnect/) (ukadoc-spec/list/shiori-event/os-state/OnSessionDisconnect.md)
+- **規格**: [OnSessionDisconnect.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnSessionDisconnect) (ukadoc-spec/list/shiori-event/os-state/OnSessionDisconnect.md)
 - **検索語**: OnSessionDisconnect
 - **対応状況**: ⚠️ 一部対応
 

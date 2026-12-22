@@ -1,6 +1,6 @@
 # shiori.logo.align,位置情報
 
-- **規格**: [shiori.logo.align.md](https://ukatech.shillest.net/ukadoc-spec/descript/ghost/descript-txt/) (ukadoc-spec/descript/ghost/descript-txt/shiori.logo.align.md)
+- **規格**: [shiori.logo.align.md](https://ukatech.shillest.net/ukadoc-spec/descript_ghost.html#descript-txt) (ukadoc-spec/descript/ghost/descript-txt/shiori.logo.align.md)
 - **検索語**: shiori.logo.align
 - **対応状況**: ⚠️ 一部対応
 

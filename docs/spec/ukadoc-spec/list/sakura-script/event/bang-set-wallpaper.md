@@ -1,6 +1,6 @@
 # \![set,wallpaper,ファイル名,オプション]
 
-- **規格**: [bang-set-wallpaper.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/event/bang-set-wallpaper/) (ukadoc-spec/list/sakura-script/event/bang-set-wallpaper.md)
+- **規格**: [bang-set-wallpaper.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-set-wallpaper) (ukadoc-spec/list/sakura-script/event/bang-set-wallpaper.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # blend-lighten
 
-- **規格**: [blend-lighten.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-lighten/) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-lighten.md)
+- **規格**: [blend-lighten.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html#h-animationinterval) (ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval/blend-lighten.md)
 - **検索語**: blend-lighten
 - **対応状況**: ✅ 実装済
 

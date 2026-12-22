@@ -1,6 +1,6 @@
 ﻿# char\*.bindgroup\*.addid,ID
 
-- **規格**: [char-star-.bindgroup-star-.addid.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/char-star-.bindgroup-star-.addid/) (ukadoc-spec/descript/shell/descript-txt/char-star-.bindgroup-star-.addid.md)
+- **規格**: [char-star-.bindgroup-star-.addid.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#char-star-.bindgroup-star-.addid) (ukadoc-spec/descript/shell/descript-txt/char-star-.bindgroup-star-.addid.md)
 - **検索語**: char
 - **対応状況**: ✅ 実装済
 

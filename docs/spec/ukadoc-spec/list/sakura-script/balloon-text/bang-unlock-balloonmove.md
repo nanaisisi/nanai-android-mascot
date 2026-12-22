@@ -1,6 +1,6 @@
 # \![unlock,balloonmove]
 
-- **規格**: [bang-unlock-balloonmove.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/balloon-text/bang-unlock-balloonmove/) (ukadoc-spec/list/sakura-script/balloon-text/bang-unlock-balloonmove.md)
+- **規格**: [bang-unlock-balloonmove.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-unlock-balloonmove) (ukadoc-spec/list/sakura-script/balloon-text/bang-unlock-balloonmove.md)
 - **検索語**: \!
 - **対応状況**: ✅ 実装済
 

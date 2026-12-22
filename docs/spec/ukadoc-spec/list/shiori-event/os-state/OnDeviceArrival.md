@@ -1,6 +1,6 @@
 # OnDeviceArrival
 
-- **規格**: [OnDeviceArrival.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-event/os-state/OnDeviceArrival/) (ukadoc-spec/list/shiori-event/os-state/OnDeviceArrival.md)
+- **規格**: [OnDeviceArrival.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_event.html#OnDeviceArrival) (ukadoc-spec/list/shiori-event/os-state/OnDeviceArrival.md)
 - **検索語**: OnDeviceArrival
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # フォルダを選択する
 
-- **規格**: [index.md](../../../../../docs/ukadoc-ssp/functions/index.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions/))
+- **規格**: [index.md](../../../../../docs/ukadoc-ssp/functions/index.md) ([公式版](https://ukatech.shillest.net/ukadoc-ssp/functions.html))
 - **対応状況**: ❌ 未実装
 
 ## 突合結果

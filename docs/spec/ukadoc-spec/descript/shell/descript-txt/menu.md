@@ -1,6 +1,6 @@
 # menu,hidden
 
-- **規格**: [menu.md](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/menu/) (ukadoc-spec/descript/shell/descript-txt/menu.md)
+- **規格**: [menu.md](https://ukatech.shillest.net/ukadoc-spec/descript_shell.html#menu) (ukadoc-spec/descript/shell/descript-txt/menu.md)
 - **検索語**: menu
 - **対応状況**: ✅ 実装済
 

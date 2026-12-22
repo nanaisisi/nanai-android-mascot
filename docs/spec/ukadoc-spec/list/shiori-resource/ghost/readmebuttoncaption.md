@@ -1,6 +1,6 @@
 # readmebuttoncaption
 
-- **規格**: [readmebuttoncaption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ghost/readmebuttoncaption/) (ukadoc-spec/list/shiori-resource/ghost/readmebuttoncaption.md)
+- **規格**: [readmebuttoncaption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#readmebuttoncaption) (ukadoc-spec/list/shiori-resource/ghost/readmebuttoncaption.md)
 - **検索語**: readmebuttoncaption
 - **対応状況**: ⚠️ 一部対応
 

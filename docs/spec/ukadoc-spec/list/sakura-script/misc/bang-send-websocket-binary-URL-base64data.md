@@ -1,6 +1,6 @@
 # \![send,websocket-binary,URL,base64data]
 
-- **規格**: [bang-send-websocket-binary-URL-base64data.md](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/misc/bang-send-websocket-binary-URL-base64data/) (ukadoc-spec/list/sakura-script/misc/bang-send-websocket-binary-URL-base64data.md)
+- **規格**: [bang-send-websocket-binary-URL-base64data.md](https://ukatech.shillest.net/ukadoc-spec/list_sakura_script.html#bang-send-websocket-binary-URL-base64data) (ukadoc-spec/list/sakura-script/misc/bang-send-websocket-binary-URL-base64data.md)
 - **検索語**: Command
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # callghosthistorybutton.caption
 
-- **規格**: [callghosthistorybutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/callghosthistorybutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/callghosthistorybutton.caption.md)
+- **規格**: [callghosthistorybutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#callghosthistorybutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/callghosthistorybutton.caption.md)
 - **検索語**: callghosthistorybutton.caption
 - **対応状況**: ⚠️ 一部対応
 

@@ -1,6 +1,6 @@
 # debugballoonbutton.caption
 
-- **規格**: [debugballoonbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/debugballoonbutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/debugballoonbutton.caption.md)
+- **規格**: [debugballoonbutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#debugballoonbutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/debugballoonbutton.caption.md)
 - **検索語**: debugballoonbutton.caption
 - **対応状況**: ✅ 実装済
 

@@ -1,6 +1,6 @@
 # switchproxybutton.caption
 
-- **規格**: [switchproxybutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchproxybutton.caption/) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchproxybutton.caption.md)
+- **規格**: [switchproxybutton.caption.md](https://ukatech.shillest.net/ukadoc-spec/list_shiori_resource.html#switchproxybutton.caption) (ukadoc-spec/list/shiori-resource/ownerdraw-item-name/switchproxybutton.caption.md)
 - **検索語**: switchproxybutton.caption
 - **対応状況**: ⚠️ 一部対応
 

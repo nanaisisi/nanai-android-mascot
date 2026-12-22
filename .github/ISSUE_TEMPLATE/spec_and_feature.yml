@@ -1,0 +1,53 @@
+name: Feature / Spec Compliance Request（機能提案・仕様適合）
+description: 新機能・UKADOC/SSP 仕様適合・仕様対応除外・Android 代替仕様を提案する
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        機能提案や UKADOC / SSP 仕様適合に関するご意見ありがとうございます。
+        既存の実装状況は `docs/spec/SUMMARY.md`、Windows / Android 差異は `docs/doc/compliance/ssp-platform/windows-android-parity/index.md` から確認できます。
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: 提案種別 / Request Type
+      options:
+        - UKADOC / SSP 仕様適合の追加・修正
+        - 仕様対応除外（➖ 対象外）の判定・見直し
+        - Windows / Android 実装差異の改善・Android 代替実装
+        - 新機能・独自拡張の提案
+        - ドキュメント・テスト・開発体験の改善
+    validations:
+      required: true
+
+  - type: input
+    id: spec_ref
+    attributes:
+      label: 関連仕様ファイルまたは公式 URL（任意）
+      placeholder: "例: docs/spec/ukadoc-spec/... または https://ukatech.shillest.net/ukadoc-spec/..."
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: 概要・解決したい課題 / Summary & Motivation
+      placeholder: "どのような課題があり、何を実現したいかを記載してください。"
+    validations:
+      required: true
+
+  - type: textarea
+    id: platform_impact
+    attributes:
+      label: Windows / Android への影響・制約（任意）
+      placeholder: "Windows のみ・Android のみ・共通のいずれか、OS 制約や代替案があれば記載してください。"
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 事前確認 / Checklist
+      options:
+        - label: 既存の Open Issue と重複していないことを可能な範囲で確認しました
+          required: false
+        - label: AI エージェントを利用して作成した場合、AGENTS.md のエージェント署名ルールに従います
+          required: false

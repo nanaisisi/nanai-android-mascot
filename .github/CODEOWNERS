@@ -1,0 +1,16 @@
+# Default repository owner for review assignment
+* @nanaisisi
+
+# Governance, CI, and licensing
+/.github/ @nanaisisi
+/AGENTS.md @nanaisisi
+/CONTRIBUTING.md @nanaisisi
+/CODE_OF_CONDUCT.md @nanaisisi
+/SECURITY.md @nanaisisi
+/THIRD-PARTY-NOTICES.md @nanaisisi
+/docs/credits-and-license.md @nanaisisi
+
+# Specifications and compliance tooling
+/docs/spec/ @nanaisisi
+/docs/doc/compliance/ @nanaisisi
+/scripts/compliance/ @nanaisisi

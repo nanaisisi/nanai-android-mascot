@@ -1,0 +1,82 @@
+# Automatic PR path-based labeling rules (matches existing repository labels)
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "docs/**"
+          - "*.md"
+          - ".github/ISSUE_TEMPLATE/**"
+          - ".github/PULL_REQUEST_TEMPLATE.md"
+
+rust:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "Cargo.toml"
+          - "Cargo.lock"
+          - "crates/**/*.rs"
+          - "crates/**/Cargo.toml"
+          - "src-tauri/**/*.rs"
+          - "src-tauri/Cargo.toml"
+
+rust wasm:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "crates/nam-wasm/**"
+
+backcnd:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src-tauri/**"
+
+typescript:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "ui/**/*.ts"
+          - "tests/**/*.ts"
+          - "scripts/**/*.ts"
+
+frontend:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "ui/**"
+
+css:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "ui/**/*.css"
+
+html:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "ui/**/*.html"
+
+kotlin:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src-tauri/gen/android/**/*.kt"
+          - "crates/tauri-plugin-android-overlay/**/*.kt"
+
+os android:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src-tauri/gen/android/**"
+          - "src-tauri/src/commands/android.rs"
+          - "src-tauri/src/invoke/android_overlay_ipc.rs"
+          - "crates/tauri-plugin-android-overlay/**"
+          - "ui/ts/ui/touch/**"
+
+os windows 11:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src-tauri/windows/**"
+          - "src-tauri/src/jumplist.rs"
+          - "src-tauri/src/commands/window/click_through/win32.rs"
+          - "src-tauri/src/commands/window/taskbar_preview.rs"
+          - "crates/nam-shiori-host/**"
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "package.json"
+          - "package-lock.json"
+          - "Cargo.lock"
+          - "deny.toml"

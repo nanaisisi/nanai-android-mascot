@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security Vulnerability Report / セキュリティ脆弱性の報告
+    url: https://github.com/nanaisisi/nanai-android-mascot/security/policy
+    about: 脆弱性は公開 Issue ではなく Security Policy に従って非公開でご報告ください。
+  - name: GitHub Discussions / 一般的な質問・議論
+    url: https://github.com/nanaisisi/nanai-android-mascot/discussions
+    about: 使い方・アイデア相談・雑談・仕様に関するオープンな議論はこちらをご利用ください。
+  - name: Contributing Guide / 貢献ガイド
+    url: https://github.com/nanaisisi/nanai-android-mascot/blob/dev/CONTRIBUTING.md
+    about: セットアップ手順・コーディング規約・PR 手順・AI 署名ルールを確認できます。

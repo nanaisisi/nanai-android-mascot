@@ -8,7 +8,7 @@
 | `ukadoc-spec/descript/balloon/descript-txt` |       155 |           9 |         1 |         0 |         0 |      165 |  165 |  93.9% |
 | `ukadoc-spec/descript/balloon/recommended-ghost` |         3 |           0 |         0 |         0 |         0 |        3 |    3 | 100.0% |
 | `ukadoc-spec/descript/ghost/descript-txt` |        25 |          49 |         3 |         0 |         0 |       77 |   77 |  32.5% |
-| `ukadoc-spec/descript/ghost/recommended-balloon` |         2 |           3 |         0 |         0 |         0 |        5 |    5 |  40.0% |
+| `ukadoc-spec/descript/ghost/recommended-balloon` |         2 |           3 |         1 |         0 |         0 |        6 |    6 |  33.3% |
 | `ukadoc-spec/descript/headline/descript-txt` |         8 |           6 |         0 |         0 |         0 |       14 |   14 |  57.1% |
 | `ukadoc-spec/descript/install` |         0 |           0 |         1 |         0 |         0 |        1 |    1 |   0.0% |
 | `ukadoc-spec/descript/install/delete.txt` |         1 |           1 |         0 |         0 |         0 |        2 |    2 |  50.0% |
@@ -38,9 +38,10 @@
 | `ukadoc-spec/dev/shell-error` |         1 |           0 |         2 |         0 |         0 |        3 |    3 |  33.3% |
 | `ukadoc-spec/dev/update` |         0 |           6 |         1 |         0 |         1 |        7 |    8 |   0.0% |
 | `ukadoc-spec/list/plugin-event/plugin-event` |         8 |          10 |         1 |         0 |         0 |       19 |   19 |  42.1% |
-| `ukadoc-spec/list/propertysystem/property-system` |        20 |         137 |        13 |         0 |         0 |      170 |  170 |  11.8% |
-| `ukadoc-spec/list/propertysystem/property-system/general-property` |         9 |          11 |         1 |         0 |         0 |       21 |   21 |  42.9% |
+| `ukadoc-spec/list/propertysystem/property-system` |        20 |         138 |        14 |         0 |         0 |      172 |  172 |  11.6% |
+| `ukadoc-spec/list/propertysystem/property-system/general-property` |        11 |          13 |         8 |         0 |         0 |       32 |   32 |  34.4% |
 | `ukadoc-spec/list/propertysystem/property-system/sound-property` |         0 |           0 |        20 |         0 |         0 |       20 |   20 |   0.0% |
+| `ukadoc-spec/list/propertysystem/property-system/type` |         0 |           0 |         0 |         0 |         7 |        0 |    7 |      - |
 | `ukadoc-spec/list/sakura-script` |         2 |           0 |         0 |         0 |         0 |        2 |    2 | 100.0% |
 | `ukadoc-spec/list/sakura-script/balloon-text` |        25 |          17 |         0 |         0 |         0 |       42 |   42 |  59.5% |
 | `ukadoc-spec/list/sakura-script/choice` |        10 |           3 |         0 |         0 |         0 |       13 |   13 |  76.9% |
@@ -209,4 +210,4 @@
 | `ukadoc-ssp/howto/rclick` |         0 |           0 |        22 |         0 |         0 |       22 |   22 |   0.0% |
 | `ukadoc-ssp/howto/use` |         0 |          12 |         0 |         0 |         0 |       12 |   12 |   0.0% |
 | `ukadoc-ssp/howto/verup` |         0 |           0 |         7 |         0 |         0 |        7 |    7 |   0.0% |
-| **合計** |      1125 |         879 |       392 |         1 |       186 |     2397 | 2583 |  46.9% |
+| **合計** |      1127 |         882 |       401 |         1 |       193 |     2411 | 2604 |  46.7% |

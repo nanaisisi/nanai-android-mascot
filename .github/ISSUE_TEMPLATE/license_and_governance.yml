@@ -1,0 +1,37 @@
+name: License / Attribution / Governance（権利表記・ライセンス・管理体制）
+description: 著作権表示・ライセンス遵守・管理体制に関する指摘や改善案を送る（特に歓迎）
+title: "[License/Governance]: "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        著作権・ライセンス表記・クレジットおよび管理体制に関するご指摘・ご意見は特に歓迎しています。
+        ※個人運営のためすべての確認・対応をお約束するものではありませんが、大切に拝読します。
+
+  - type: dropdown
+    id: topic
+    attributes:
+      label: 対象領域 / Area
+      options:
+        - サードパーティライセンス表記（THIRD-PARTY-NOTICES.md / アプリ内表示）
+        - 伺か仕様書・UKADOC / SSP クレジット・ライセンス帰属（docs/credits-and-license.md）
+        - 組み込み SHIORI / サブモジュール関連の権利表記
+        - リポジトリ構成・ドキュメント整理・開発/貢献管理体制
+        - その他
+    validations:
+      required: true
+
+  - type: input
+    id: target_path
+    attributes:
+      label: 対象ファイル・箇所（任意）
+      placeholder: "例: THIRD-PARTY-NOTICES.md, docs/credits-and-license.md, CONTRIBUTING.md"
+
+  - type: textarea
+    id: details
+    attributes:
+      label: ご指摘・ご提案の内容 / Details
+      placeholder: "不備の内容、根拠となるライセンス条文・URL、改善案などをご記載ください。"
+    validations:
+      required: true

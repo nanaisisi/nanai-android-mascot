@@ -4,7 +4,7 @@
   - **SSP 拡張仕様 / メニュー規格**: [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) / [SSP BUG-SLIK-PRACTICE](http://ssp.shillest.net/) - © UKADOC project (CC BY 4.0) / © PONapook 氏
   - **surfaces.txt / アニメーション合成 / 当たり判定**: [ukadoc-spec: surfaces.txt](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
 
-Nanai Android Mascot における「Windows」および「Android」プラットフォーム要件・OS規格への個別対応仕様です。
+Nanai Android Mascot における「Windows」および「Android」プラットフォーム要件・OS規格への個別対応仕様です。実装ディレクトリおよび仕様ディレクトリ単位の詳細な差異対照は [windows-android-parity/index.md](./windows-android-parity/index.md) を参照してください。
 
 ## 1. 概要と対応度
 

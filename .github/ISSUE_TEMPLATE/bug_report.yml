@@ -1,0 +1,83 @@
+name: Bug Report / バグ報告
+description: 再現可能な不具合を報告する / Report a reproducible bug
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        バグ報告ありがとうございます！
+        セキュリティ脆弱性は公開 Issue ではなく [SECURITY.md](../../SECURITY.md) からご報告ください。
+        **権利保護のお願い**: 第三者が配布しているゴースト・シェル・バルーンのファイル一式を本 Issue に添付・転載しないでください（名前・配布元・再現手順の記述、または自作の最小モック構成のみ記載してください）。
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 対象プラットフォーム / Platform
+      options:
+        - Windows 11
+        - Android
+        - Windows 11 & Android（共通）
+        - Linux / macOS（非サポート環境・参考報告）
+        - その他
+    validations:
+      required: true
+
+  - type: input
+    id: app_version
+    attributes:
+      label: アプリバージョン / App Version
+      placeholder: "例: v0.2.2 / dev (commit hash)"
+    validations:
+      required: true
+
+  - type: input
+    id: os_version
+    attributes:
+      label: OS バージョン・端末情報 / OS & Device Info
+      placeholder: "例: Windows 11 24H2 / Android 15 (Pixel 8)"
+    validations:
+      required: true
+
+  - type: input
+    id: ghost_info
+    attributes:
+      label: 使用ゴースト・シェル・バルーン（任意）
+      placeholder: "例: 付属モック (mock_nanai) / ゴースト名（ファイル添付不可）"
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 再現手順 / Steps to Reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_and_actual
+    attributes:
+      label: 期待する動作と実際の動作 / Expected vs Actual Behavior
+      placeholder: |
+        - 期待する動作:
+        - 実際の動作:
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: ログ・スクリーンショット・補足（任意）
+      placeholder: "個人情報・パス中のユーザー名等を伏せたログや画面キャプチャ"
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 事前確認 / Checklist
+      options:
+        - label: 第三者著作物（配布ゴースト・シェル・バルーン本体や辞書原文等）を添付・転載していないことを確認しました
+          required: true
+        - label: AI エージェントを利用して作成した場合、AGENTS.md のエージェント署名ルールに従います
+          required: false

@@ -178,17 +178,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Enforce cargo-deny (licenses, bans, sources)
-        uses: EmbarkStudios/cargo-deny-action@v2
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@v2
         with:
-          command-arguments: licenses bans sources
+          tool: cargo-deny
+
+      - name: Enforce cargo-deny (licenses, bans, sources)
+        run: cargo deny --log-level warn --manifest-path ./Cargo.toml --all-features check licenses bans sources
 
       # WIP: 上流クレートの新規セキュリティアドバイザリ監視用（非ブロッキング）
       - name: Check cargo-deny advisories (non-blocking)
         continue-on-error: true
-        uses: EmbarkStudios/cargo-deny-action@v2
-        with:
-          command-arguments: advisories
+        run: cargo deny --log-level warn --manifest-path ./Cargo.toml --all-features check advisories
 
   android-check:
     name: Android Debug APK Build (aarch64)

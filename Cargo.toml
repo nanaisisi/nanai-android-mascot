@@ -55,7 +55,15 @@ md-5 = "0.11.0"
 
 # Runtime, Async & System
 tokio = { version = "1.55.0", features = ["full"] }
-reqwest = { version = "0.13.5", features = ["blocking", "json", "http3"] }
+reqwest = { version = "0.13.5", features = ["blocking", "json"] }
+bytes = "1.12.2"
+http = "1.6.0"
+quinn = { version = "0.11.12", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs", "log"] }
+h3 = "0.0.9"
+h3-quinn = "0.0.12"
+rustls = { version = "0.23.49", default-features = false, features = ["aws-lc-rs", "std"] }
+rustls-pki-types = "1.16.0"
+webpki-roots = "1.0.12"
 jiff = "1.1.1"
 parking_lot = "0.13.0"
 thiserror = "2.0.24"
@@ -95,7 +103,7 @@ windows-sys = { version = "0.101.0", features = [
 # Web sys
 serde-wasm-bindgen = "0.6.5"
 tsify = "0.5.8"
-wasm-bindgen = "0.2.130"
+wasm-bindgen = "0.2.131"
 
 # Internal Workspace Crates
 nam-surface = { path = "crates/nam-surface", version = "0.1.0" }

@@ -1,0 +1,12 @@
+# Cargo configuration entry point (Git-tracked).
+#
+# Precedence (later overrides earlier; host file overrides all includes):
+#   1. config.open.toml  (Git-tracked, portable defaults for all environments)
+#   2. config.local.toml (optional, Git-ignored via `*.local.toml`, per-developer overrides)
+#
+# Keep this file limited to `include` so local overrides cleanly take precedence
+# over `config.open.toml`. See `.cargo/config.local.toml.example` for local examples.
+include = [
+    { path = "config.open.toml" },
+    { path = "config.local.toml", optional = true },
+]

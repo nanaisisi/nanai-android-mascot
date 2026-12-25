@@ -6,6 +6,7 @@
 | :------------------------------------------------------------------ | :----------------------- | :---------------------------: |
 | [arrow.filename,ファイル名](arrow.filename.md)                      | arrow.filename           |     ✅ 実装済 (assets.ts)     |
 | [balloons\*s.txt/balloonk\*s.txt](balloons-s-txt-balloonk-s-txt.md) | balloons                 | ✅ 実装済 (balloon-window.ts) |
+| [個別指定による上書き](caption_override.md)                         | 個別指定による上書き     |          ⚠️ 一部対応          |
 | [clickwaitmarker.filename,ファイル名](clickwaitmarker.filename.md)  | clickwaitmarker.filename |     ✅ 実装済 (assets.ts)     |
 | [marker.filename,ファイル名](marker.filename.md)                    | marker.filename          |     ✅ 実装済 (assets.ts)     |
 | [onlinemarker.filename,ファイル名](onlinemarker.filename.md)        | onlinemarker.filename    |     ✅ 実装済 (assets.ts)     |

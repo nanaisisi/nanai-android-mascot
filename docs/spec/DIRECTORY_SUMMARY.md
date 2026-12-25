@@ -4,18 +4,18 @@
 
 | ディレクトリ | ✅ 実装済 | ⚠️ 一部対応 | ❌ 未実装 | ❓ 未確認 | ➖ 対象外 | 対象合計 | 合計 | 実装率 |
 | :--- | --------: | ----------: | --------: | --------: | --------: | -------: | ---: | -----: |
-| `ukadoc-spec/descript/balloon/balloonsoption` |         5 |           1 |         0 |         0 |         0 |        6 |    6 |  83.3% |
+| `ukadoc-spec/descript/balloon/balloonsoption` |         5 |           2 |         0 |         0 |         0 |        7 |    7 |  71.4% |
 | `ukadoc-spec/descript/balloon/descript-txt` |       155 |           9 |         1 |         0 |         0 |      165 |  165 |  93.9% |
 | `ukadoc-spec/descript/balloon/recommended-ghost` |         3 |           0 |         0 |         0 |         0 |        3 |    3 | 100.0% |
 | `ukadoc-spec/descript/ghost/descript-txt` |        25 |          49 |         3 |         0 |         0 |       77 |   77 |  32.5% |
 | `ukadoc-spec/descript/ghost/recommended-balloon` |         2 |           3 |         1 |         0 |         0 |        6 |    6 |  33.3% |
-| `ukadoc-spec/descript/headline/descript-txt` |         8 |           6 |         0 |         0 |         0 |       14 |   14 |  57.1% |
+| `ukadoc-spec/descript/headline/descript-txt` |         9 |           7 |         1 |         0 |         0 |       17 |   17 |  52.9% |
 | `ukadoc-spec/descript/install` |         0 |           0 |         1 |         0 |         0 |        1 |    1 |   0.0% |
 | `ukadoc-spec/descript/install/delete.txt` |         1 |           1 |         0 |         0 |         0 |        2 |    2 |  50.0% |
 | `ukadoc-spec/descript/install/developer_options.txt` |         2 |           1 |         0 |         0 |         0 |        3 |    3 |  66.7% |
 | `ukadoc-spec/descript/install/install-txt` |         9 |           5 |         0 |         0 |         0 |       14 |   14 |  64.3% |
 | `ukadoc-spec/descript/install/updates_def-txt` |         1 |           1 |         0 |         0 |         0 |        2 |    2 |  50.0% |
-| `ukadoc-spec/descript/plugin/descript-txt` |         9 |           5 |         0 |         0 |         0 |       14 |   14 |  64.3% |
+| `ukadoc-spec/descript/plugin/descript-txt` |         9 |           6 |         1 |         0 |         0 |       16 |   16 |  56.2% |
 | `ukadoc-spec/descript/shell-surfaces` |         1 |           0 |         0 |         0 |         0 |        1 |    1 | 100.0% |
 | `ukadoc-spec/descript/shell-surfaces/collisionoption-brace` |         3 |           0 |         0 |         0 |         0 |        3 |    3 | 100.0% |
 | `ukadoc-spec/descript/shell-surfaces/cursor-brace` |         3 |           3 |         0 |         0 |         0 |        6 |    6 |  50.0% |
@@ -29,7 +29,7 @@
 | `ukadoc-spec/descript/shell-surfaces/tooltip-brace` |         2 |           0 |         0 |         0 |         0 |        2 |    2 | 100.0% |
 | `ukadoc-spec/descript/shell-surfacetable` |         0 |           1 |         0 |         0 |         0 |        1 |    1 |   0.0% |
 | `ukadoc-spec/descript/shell-surfacetable/surfacetable-txt` |         6 |           0 |         0 |         0 |         0 |        6 |    6 | 100.0% |
-| `ukadoc-spec/descript/shell/descript-txt` |        58 |          74 |        13 |         0 |         0 |      145 |  145 |  40.0% |
+| `ukadoc-spec/descript/shell/descript-txt` |        58 |          75 |        13 |         0 |         0 |      146 |  146 |  39.7% |
 | `ukadoc-spec/dev` |         5 |           0 |         2 |         0 |         0 |        7 |    7 |  71.4% |
 | `ukadoc-spec/dev/bind` |         0 |           5 |         1 |         0 |         0 |        6 |    6 |   0.0% |
 | `ukadoc-spec/dev/nar` |         5 |           4 |         1 |         0 |         1 |       10 |   11 |  50.0% |
@@ -37,12 +37,12 @@
 | `ukadoc-spec/dev/shell` |         5 |           4 |         4 |         0 |         0 |       13 |   13 |  38.5% |
 | `ukadoc-spec/dev/shell-error` |         1 |           0 |         2 |         0 |         0 |        3 |    3 |  33.3% |
 | `ukadoc-spec/dev/update` |         0 |           6 |         1 |         0 |         1 |        7 |    8 |   0.0% |
-| `ukadoc-spec/list/plugin-event/plugin-event` |         8 |          10 |         1 |         0 |         0 |       19 |   19 |  42.1% |
+| `ukadoc-spec/list/plugin-event/plugin-event` |         9 |          10 |         1 |         0 |         0 |       20 |   20 |  45.0% |
 | `ukadoc-spec/list/propertysystem/property-system` |        20 |         138 |        14 |         0 |         0 |      172 |  172 |  11.6% |
 | `ukadoc-spec/list/propertysystem/property-system/general-property` |        11 |          13 |         8 |         0 |         0 |       32 |   32 |  34.4% |
 | `ukadoc-spec/list/propertysystem/property-system/sound-property` |         0 |           0 |        18 |         0 |         2 |       18 |   20 |   0.0% |
 | `ukadoc-spec/list/propertysystem/property-system/type` |         0 |           0 |         0 |         0 |         7 |        0 |    7 |      - |
-| `ukadoc-spec/list/sakura-script` |         2 |           0 |         0 |         0 |         0 |        2 |    2 | 100.0% |
+| `ukadoc-spec/list/sakura-script` |         3 |           0 |         0 |         0 |         0 |        3 |    3 | 100.0% |
 | `ukadoc-spec/list/sakura-script/balloon-text` |        25 |          17 |         0 |         0 |         0 |       42 |   42 |  59.5% |
 | `ukadoc-spec/list/sakura-script/choice` |        10 |           3 |         0 |         0 |         0 |       13 |   13 |  76.9% |
 | `ukadoc-spec/list/sakura-script/choice-marker` |        26 |           0 |         0 |         0 |         0 |       26 |   26 | 100.0% |
@@ -210,4 +210,4 @@
 | `ukadoc-ssp/howto/rclick` |         0 |           0 |        22 |         0 |         0 |       22 |   22 |   0.0% |
 | `ukadoc-ssp/howto/use` |         0 |          12 |         0 |         0 |         0 |       12 |   12 |   0.0% |
 | `ukadoc-ssp/howto/verup` |         0 |           0 |         7 |         0 |         0 |        7 |    7 |   0.0% |
-| **合計** |      1127 |         882 |       384 |         1 |       210 |     2394 | 2604 |  47.1% |
+| **合計** |      1130 |         886 |       386 |         1 |       210 |     2403 | 2613 |  47.0% |

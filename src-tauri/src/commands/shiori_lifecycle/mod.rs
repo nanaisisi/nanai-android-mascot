@@ -161,6 +161,7 @@ pub(crate) fn resolve_and_load_shiori_engine(
 
     let engine_name = detect_shiori_engine_for_dir(ghost_master_dir, shiori_spec.as_deref());
 
+    #[cfg(not(target_os = "windows"))]
     if engine_name == "pasta" {
         let mut pasta_engine = crate::shiori::pasta::PastaShioriEngine::new();
         match pasta_engine.load(ghost_master_dir) {
@@ -180,20 +181,17 @@ pub(crate) fn resolve_and_load_shiori_engine(
         }
     }
 
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_os = "linux"))]
     if engine_name == "yaya" {
         let mut yaya_engine = crate::shiori::cpp::YayaStaticShioriEngine::new();
         match yaya_engine.load(ghost_master_dir) {
             Ok(()) => {
-                println!(
-                    "🎉 Android static YAYA SHIORI activated for {:?}",
-                    ghost_master_dir
-                );
+                println!("🎉 Static YAYA SHIORI activated for {:?}", ghost_master_dir);
                 return Ok((Box::new(yaya_engine), true));
             }
             Err(err) => {
                 eprintln!(
-                    "⚠️ Android static YAYA SHIORI load failed for {:?}: {} (falling back to stub)",
+                    "⚠️ Static YAYA SHIORI load failed for {:?}: {} (falling back to stub)",
                     ghost_master_dir, err
                 );
             }

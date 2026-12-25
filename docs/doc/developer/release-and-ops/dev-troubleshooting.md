@@ -28,26 +28,26 @@
 - **現象**:
   Windows x64 の `dev` ビルド起動時に `assertion failed: validate_scale_factor(scale_factor)` でクラッシュする。
 - **原因**:
-  [.cargo/config.toml](../../../../.cargo/config.toml) で自クレート側を `codegen-backend = "cranelift"`、依存クレート側を `codegen-backend = "llvm"` として混在させると、Windows x64 の Rust ABI（`LogicalSize<f32>` 戻り値や `f64` 引数レジスタ規約）が不整合になり、境界で `scale_factor = 0.0` が渡るため。
+  ローカルの `.cargo/config.local.toml`（[.cargo/config.toml](../../../../.cargo/config.toml) 経由で任意読込）等で自クレート側を `codegen-backend = "cranelift"`、依存クレート側を `codegen-backend = "llvm"` として混在させると、Windows x64 の Rust ABI（`LogicalSize<f32>` 戻り値や `f64` 引数レジスタ規約）が不整合になり、境界で `scale_factor = 0.0` が渡るため。
 - **対処**:
-  - `[profile.dev]` および `[profile.dev.package."*"]` の `codegen-backend` を `"llvm"` に統一する（現在 [.cargo/config.toml](../../../../.cargo/config.toml) で統一済み、`patches/dpi` は撤去済み）。
+  - `[profile.dev]` および `[profile.dev.package."*"]` の `codegen-backend` を `"llvm"` に統一する（[.cargo/config.local.toml.example](../../../../.cargo/config.local.toml.example) 参照、`patches/dpi` は撤去済み）。
   - Windows 環境で `cranelift` を試す場合でも、依存クレートだけ `llvm` にする混在構成は避ける。
   - 詳細は [dpi-patch-spec.md](../specs/dpi-patch-spec.md) を参照。
 
 ### 1.3 `sccache` (`rustc-wrapper`) が Android ビルド等で干渉する
 
 - **現象**:
-  [.cargo/config.toml](../../../../.cargo/config.toml) で `[build] rustc-wrapper = "sccache"` が有効になっている環境で、Android クロスコンパイルや特定コマンドがラッパー起因で失敗する。
+  ローカルの `.cargo/config.local.toml` で `[build] rustc-wrapper = "sccache"` が有効になっている環境で、Android クロスコンパイルや特定コマンドがラッパー起因で失敗する。
 - **対処**:
   - `npm run android:build` のように [run-cargo-with-env.mjs](../../../../scripts/run-cargo-with-env.mjs) 経由で `--clear-wrapper` を指定するか、`--config build.rustc-wrapper=""` を付与して実行する。
   - 手元で Nushell を利用している場合は、`with-env` で一時的に環境変数を上書きして実行する方法も有効です。
 
   ```nu
-  with-env { RUSTC_WRAPPER: "", RUSTFLAGS: "--cfg reqwest_unstable" } { cargo tauri android build }
+  with-env { RUSTC_WRAPPER: "" } { cargo tauri android build }
   ```
 
-- **補足 (`reqwest` `http3` feature エラーが出る場合)**:
-  `reqwest` の `http3` feature が有効なため、ビルドには `--cfg reqwest_unstable` が必要です。`RUSTFLAGS` を空文字などで上書きすると [.cargo/config.toml](../../../../.cargo/config.toml) の `rustflags` が無効化されるため、環境変数を指定する場合は `RUSTFLAGS: "--cfg reqwest_unstable"` を含めるか、`npm run android:build` を使用してください。
+- **補足（Cargo 設定の分離構成）**:
+  オープンな共有設定は [.cargo/config.open.toml](../../../../.cargo/config.open.toml)（[.cargo/config.toml](../../../../.cargo/config.toml) の `include` 経由）、個人向けの高速化設定（`sccache`・`mold-link.exe`・nightly フラグ等）は Git 管理外の `.cargo/config.local.toml`（テンプレート: [.cargo/config.local.toml.example](../../../../.cargo/config.local.toml.example)）へ分離しています。なお、HTTP/3 通信は `quinn` + `h3` 直接利用へ移行済みのため `--cfg reqwest_unstable` の指定は不要です。
 
 ### 1.4 WASM パッケージ未ビルド／古い状態での Vite・Vitest 失敗
 

@@ -32,7 +32,7 @@
 | **YAYA** (`yaya.dll`) | Tier 1（最優先） | DLL 直接＋内蔵検証 / 同梱 `libyaya.so` | `Emily/Phase4.5`、`紺野ややめ`、`とらふぃっく☆とれいん`、`Taromati` / `Taromati2`、`SHIORIES`、`ssp_doom` | 非同梱（ローカル手動配置） |
 | **里々** (`satori.dll`) | Tier 1（最優先） | DLL 直接＋内蔵検証 / 同梱 `libsatori.so`＋`ssu` シム | `mock_nanai`（同梱基準）、`ポストと狛犬`（`Ｒポストと狛犬` / `POST_and_KOMAINU_V2`）、`SHIORIES`（里々版） | `mock_nanai` のみ同梱、他は非同梱 |
 | **華和梨** (`shiori.dll`) | Tier 1（優先） | DLL 直接＋内蔵検証 / 同梱 `libkawari.so` | 華和梨公式サンプル、`OpenKEEPS` / `KLAFT` / `FUDS` 系テンプレート、`CLDSP2+` | 非同梱（ローカル手動配置） |
-| **Pasta** (`pasta_shiori`) | 対応済み（Rust 組込） | DLL 直接・Rust 組込 / Rust 組込 | `hello-pasta`（公式サンプル） | 非同梱（ローカル手動配置） |
+| **Pasta** (`pasta_shiori`) | 対応済み（非 Windows Rust 組込） | DLL 直接 / Rust 組込 | `hello-pasta`（公式サンプル） | 非同梱（ローカル手動配置） |
 | **湊 (`Minato`)** | Tier 2（Rust 統合候補） | DLL 直接・Rust 組込候補 / Rust 組込・`.so` | 公式サンプル・ベータ版ゴースト（`.mnt`） | 非同梱（ローカル手動配置） |
 | **蒼空 (`aosora-shiori`) / `powershiori`** | Windows のみ互換 | DLL 直接 / 非対応通知＋フォールバック | 蒼空公式デモ（`demo.nar`）、`ukatech/powershiori` サンプル | 非同梱（ローカル手動配置） |
 | **旧文 (`AYA4`/`AYA5`)・美坂・独自 DLL 等** | Windows のみ互換 / 互換代替 | `shiori-host32`・DLL 直接 / 非対応通知（AYA5 は YAYA 代替検討） | `さくら` / `まゆら` 系、`奈留`、`せりこ`、`毒子`、`木村屋安子` / `黒姉` 系などの歴史的定番作（配布版により採用 SHIORI が異なる） | 非同梱（ローカル手動配置） |

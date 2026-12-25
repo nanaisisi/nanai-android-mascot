@@ -1,6 +1,7 @@
 //! `\![execute,http-*]` Tauri コマンドモジュール。
 
 pub mod client;
+mod http3;
 pub mod info;
 pub mod options;
 

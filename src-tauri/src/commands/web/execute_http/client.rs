@@ -1,13 +1,16 @@
 //! `\![execute,http-*]` の HTTP 通信実行・レスポンス処理モジュール。
 
+use super::http3::{Http3Error, Http3Response, send_http3_request};
 use super::info::{HttpTransferMetrics, build_http_info_references};
 use super::options::{HttpMethod, ParsedHttpOptions, ResponseTarget, StreamingMode};
 use crate::common::state::AppState;
+use bytes::Bytes;
 use encoding_rs::Encoding;
 use parking_lot::Mutex;
 use serde::Serialize;
 use std::fs;
 use std::io::Write;
+use std::net::SocketAddr;
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -303,10 +306,79 @@ fn build_failure_event(
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum TransportKind {
-    Http3,
-    Tcp,
+enum TransportBody {
+    Reqwest(reqwest::Response),
+    Http3(Box<Http3Response>),
+}
+
+struct TransportResponse {
+    status: reqwest::StatusCode,
+    version: reqwest::Version,
+    url: reqwest::Url,
+    remote_addr: Option<SocketAddr>,
+    headers: reqwest::header::HeaderMap,
+    body: TransportBody,
+}
+
+impl TransportResponse {
+    fn from_reqwest(resp: reqwest::Response) -> Self {
+        Self {
+            status: resp.status(),
+            version: resp.version(),
+            url: resp.url().clone(),
+            remote_addr: resp.remote_addr(),
+            headers: resp.headers().clone(),
+            body: TransportBody::Reqwest(resp),
+        }
+    }
+
+    fn from_http3(resp: Http3Response) -> Self {
+        Self {
+            status: resp.status,
+            version: reqwest::Version::HTTP_3,
+            url: resp.url.clone(),
+            remote_addr: resp.remote_addr,
+            headers: resp.headers.clone(),
+            body: TransportBody::Http3(Box::new(resp)),
+        }
+    }
+
+    async fn chunk(&mut self) -> Result<Option<Bytes>, TransportError> {
+        match &mut self.body {
+            TransportBody::Reqwest(resp) => resp.chunk().await.map_err(TransportError::Reqwest),
+            TransportBody::Http3(resp) => resp.next_chunk().await.map_err(TransportError::Http3),
+        }
+    }
+}
+
+enum TransportError {
+    Reqwest(reqwest::Error),
+    Http3(Http3Error),
+}
+
+impl TransportError {
+    fn reason(&self) -> &'static str {
+        match self {
+            Self::Reqwest(err) => map_reqwest_error_reason(err),
+            Self::Http3(err) => err.reason(),
+        }
+    }
+
+    fn status(&self) -> Option<reqwest::StatusCode> {
+        match self {
+            Self::Reqwest(err) => err.status(),
+            Self::Http3(_) => None,
+        }
+    }
+}
+
+impl std::fmt::Display for TransportError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Reqwest(err) => err.fmt(f),
+            Self::Http3(err) => err.fmt(f),
+        }
+    }
 }
 
 fn extract_https_endpoint(url: &str) -> Option<(String, u16)> {
@@ -335,9 +407,8 @@ fn has_proxy_env() -> bool {
     })
 }
 
-fn build_http_client(
+fn build_tcp_client(
     opts: &ParsedHttpOptions,
-    transport: TransportKind,
     redirect_tracker: Arc<Mutex<Vec<String>>>,
 ) -> Result<reqwest::Client, reqwest::Error> {
     let redirect_policy = reqwest::redirect::Policy::custom(move |attempt| {
@@ -351,31 +422,22 @@ fn build_http_client(
         }
     });
 
-    let mut builder = reqwest::Client::builder()
+    reqwest::Client::builder()
         .user_agent("NanaiAndroidMascot/1.0 (SSP Compatible)")
         .timeout(Duration::from_secs(opts.timeout_secs))
         .danger_accept_invalid_certs(opts.insecure)
-        .redirect(redirect_policy);
-
-    if transport == TransportKind::Http3 {
-        builder = builder.http3_prior_knowledge();
-    }
-
-    builder.build()
+        .redirect(redirect_policy)
+        .build()
 }
 
-fn prepare_request(
+fn prepare_tcp_request(
     client: &reqwest::Client,
     method: HttpMethod,
     url: &str,
     opts: &ParsedHttpOptions,
     body_payload: Option<&(Vec<u8>, String)>,
-    transport: TransportKind,
 ) -> reqwest::RequestBuilder {
     let mut req_builder = client.request(method.to_reqwest(), url);
-    if transport == TransportKind::Http3 {
-        req_builder = req_builder.version(reqwest::Version::HTTP_3);
-    }
     if let Some((bytes, ct)) = body_payload {
         req_builder = req_builder
             .header(reqwest::header::CONTENT_TYPE, ct)
@@ -467,10 +529,39 @@ pub async fn execute_http_request(
         None
     };
 
-    let mut resp_result: Option<Result<reqwest::Response, reqwest::Error>> = None;
+    let mut resp_result: Option<Result<TransportResponse, TransportError>> = None;
     if let Some(ref endpoint) = http3_endpoint {
-        let client_h3 =
-            match build_http_client(opts, TransportKind::Http3, Arc::clone(&redirect_urls)) {
+        match send_http3_request(
+            method,
+            url,
+            opts,
+            body_payload.as_ref(),
+            Arc::clone(&redirect_urls),
+            MAX_REDIRECTS,
+        )
+        .await
+        {
+            Ok(r) => resp_result = Some(Ok(TransportResponse::from_http3(r))),
+            Err(err) if err.should_fallback_to_tcp() => {
+                // QUIC 接続確立前・タイムアウトによる失敗時は、終了まで当該サーバーへ HTTP/3 を試さず TCP へフォールバック
+                state
+                    .http3_blocked_endpoints
+                    .lock()
+                    .insert(endpoint.clone());
+                redirect_urls.lock().clear();
+                log_lines.push(format!(
+                    "[http3] QUIC connect failed ({err}); falling back to TCP for {}:{}",
+                    endpoint.0, endpoint.1
+                ));
+            }
+            Err(err) => resp_result = Some(Err(TransportError::Http3(err))),
+        }
+    }
+
+    let final_send = match resp_result {
+        Some(res) => res,
+        None => {
+            let client_tcp = match build_tcp_client(opts, Arc::clone(&redirect_urls)) {
                 Ok(c) => c,
                 Err(err) => {
                     metrics.time_total = started_at.elapsed();
@@ -489,65 +580,11 @@ pub async fn execute_http_request(
                     return events;
                 }
             };
-        let req_h3 = prepare_request(
-            &client_h3,
-            method,
-            url,
-            opts,
-            body_payload.as_ref(),
-            TransportKind::Http3,
-        );
-        match req_h3.send().await {
-            Ok(r) => resp_result = Some(Ok(r)),
-            Err(err) if err.is_connect() || err.is_timeout() => {
-                // QUIC 接続確立前・タイムアウトによる失敗時は、終了まで当該サーバーへ HTTP/3 を試さず TCP へフォールバック
-                state
-                    .http3_blocked_endpoints
-                    .lock()
-                    .insert(endpoint.clone());
-                redirect_urls.lock().clear();
-                log_lines.push(format!(
-                    "[http3] QUIC connect failed ({err}); falling back to TCP for {}:{}",
-                    endpoint.0, endpoint.1
-                ));
-            }
-            Err(err) => resp_result = Some(Err(err)),
-        }
-    }
-
-    let final_send = match resp_result {
-        Some(res) => res,
-        None => {
-            let client_tcp =
-                match build_http_client(opts, TransportKind::Tcp, Arc::clone(&redirect_urls)) {
-                    Ok(c) => c,
-                    Err(err) => {
-                        metrics.time_total = started_at.elapsed();
-                        metrics.errormsg = Some(err.to_string());
-                        let mut events = Vec::new();
-                        append_info_if_enabled(&mut events, opts, url, &metrics);
-                        events.push(build_failure_event(
-                            opts,
-                            method,
-                            url,
-                            ref3_target_str,
-                            "paramerror".to_string(),
-                            String::new(),
-                            String::new(),
-                        ));
-                        return events;
-                    }
-                };
-            prepare_request(
-                &client_tcp,
-                method,
-                url,
-                opts,
-                body_payload.as_ref(),
-                TransportKind::Tcp,
-            )
-            .send()
-            .await
+            prepare_tcp_request(&client_tcp, method, url, opts, body_payload.as_ref())
+                .send()
+                .await
+                .map(TransportResponse::from_reqwest)
+                .map_err(TransportError::Reqwest)
         }
     };
 
@@ -560,7 +597,7 @@ pub async fn execute_http_request(
             if let Some(status) = err.status() {
                 metrics.response_code = Some(status.as_u16());
             }
-            let reason = map_reqwest_error_reason(&err).to_string();
+            let reason = err.reason().to_string();
             log_lines.push(format!("[error] {reason}: {err}"));
             if let Some(ref log_file) = opts.log_file {
                 write_debug_log(ghost_dir, log_file, &log_lines);
@@ -582,26 +619,26 @@ pub async fn execute_http_request(
 
     metrics.time_starttransfer = Some(started_at.elapsed());
     metrics.redirect_urls = redirect_urls.lock().clone();
-    metrics.response_code = Some(resp.status().as_u16());
-    metrics.http_version = Some(http_version_str(resp.version()));
-    metrics.url_effective = Some(resp.url().as_str().to_string());
-    metrics.is_tls = resp.url().scheme().eq_ignore_ascii_case("https");
-    metrics.remote_addr = resp.remote_addr();
+    metrics.response_code = Some(resp.status.as_u16());
+    metrics.http_version = Some(http_version_str(resp.version));
+    metrics.url_effective = Some(resp.url.as_str().to_string());
+    metrics.is_tls = resp.url.scheme().eq_ignore_ascii_case("https");
+    metrics.remote_addr = resp.remote_addr;
     metrics.content_type = resp
-        .headers()
+        .headers
         .get(reqwest::header::CONTENT_TYPE)
         .and_then(|v| v.to_str().ok())
         .map(ToString::to_string);
     metrics.content_encoding = resp
-        .headers()
+        .headers
         .get(reqwest::header::CONTENT_ENCODING)
         .and_then(|v| v.to_str().ok())
         .map(ToString::to_string);
 
-    let status = resp.status();
+    let status = resp.status;
     let status_code = status.as_u16();
-    let headers_str = format_response_headers(resp.headers());
-    let cookies = extract_cookies(resp.headers());
+    let headers_str = format_response_headers(&resp.headers);
+    let cookies = extract_cookies(&resp.headers);
     let has_body = method != HttpMethod::Head && !matches!(status_code, 204 | 304);
     let is_success = status.is_success();
     let should_keep_body = has_body && (is_success || opts.keep_error_body);
@@ -682,7 +719,7 @@ pub async fn execute_http_request(
                     metrics.time_total = started_at.elapsed();
                     metrics.size_download = Some(total_downloaded);
                     metrics.errormsg = Some(err.to_string());
-                    let reason = map_reqwest_error_reason(&err).to_string();
+                    let reason = err.reason().to_string();
                     let mut events = Vec::new();
                     append_info_if_enabled(&mut events, opts, url, &metrics);
                     events.push(build_failure_event(

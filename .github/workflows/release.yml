@@ -28,10 +28,6 @@ env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
   RUSTC_WRAPPER: ""
-  # Ignore local .cargo/config.toml nightly/unstable flags on stable CI runners,
-  # while keeping --cfg reqwest_unstable required by reqwest's http3 feature.
-  RUSTFLAGS: "--cfg reqwest_unstable"
-  CARGO_BUILD_RUSTFLAGS: "--cfg reqwest_unstable"
   ACTIONS_RUNNER_FORCED_INTERNAL_NODE_VERSION: node24
 
 jobs:
@@ -41,10 +37,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
-
-      - name: Clean runner cargo config
-        shell: bash
-        run: rm -f .cargo/config.toml .cargo/config
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -203,7 +195,6 @@ jobs:
       - name: Clean runner cargo config and local Gradle JVM path
         shell: bash
         run: |
-          rm -f .cargo/config.toml .cargo/config
           sed -i '/^org\.gradle\.java\.home=/d' src-tauri/gen/android/gradle.properties
           chmod +x src-tauri/gen/android/gradlew
 

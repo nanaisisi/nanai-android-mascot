@@ -110,6 +110,7 @@
 | [type,種別](type.md)                                                                           | type                                  |       ✅ 実装済 (shell.rs)       |
 | [balloon.defaultsurface,数値](balloon.defaultsurface.md)                                       | balloon.defaultsurface                |           ⚠️ 一部対応            |
 | [balloon,バルーン名](balloon.md)                                                               | balloon                               |            ✅ 実装済             |
+| [シェルオーバーライド](caption_override.md)                                                    | シェルオーバーライド                  |           ⚠️ 一部対応            |
 | [char\*.balloon.alignment,位置情報](char-star-.balloon.alignment.md)                           | char\*.balloon.alignment              |            ❌ 未実装             |
 | [char\*.balloon.defaultsurface,数値](char-star-.balloon.defaultsurface.md)                     | char\*.balloon.defaultsurface         |            ❌ 未実装             |
 | [char\*.balloon.offsetx,座標](char-star-.balloon.offsetx.md)                                   | char\*.balloon.offsetx                |            ❌ 未実装             |

@@ -6,3 +6,4 @@
 | :--- | :----- | :------: |
 | [さくらスクリプトのエスケープ](notes_escape.md) | notes_escape.md | ✅ 実装済 |
 | [さくらスクリプトの寿命](notes_lifespan.md) | さくらスクリプトの寿命 | ✅ 実装済 |
+| [さくらスクリプトの引数](notes_parameter.md) | notes_parameter.md | ✅ 実装済 |

@@ -1,0 +1,7 @@
+# Project-wide portable Cargo defaults (Git-tracked).
+#
+# Only place settings here that work safely across all platforms
+# (Windows / Linux / macOS / Android) and stable Rust toolchains without
+# requiring optional external tools such as sccache or mold.
+#
+# Personal or nightly-only tuning belongs in `.cargo/config.local.toml` (Git-ignored).

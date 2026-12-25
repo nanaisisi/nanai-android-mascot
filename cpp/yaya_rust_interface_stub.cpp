@@ -94,6 +94,14 @@ char* yaya_request(HANDLE_TYPE h, LONG* length) {
     return nullptr;
 }
 
+const char* yaya_get_version() {
+    return "YAYA Rust Integration Stub v0.2.0";
+}
+
+const char* yaya_get_name() {
+    return "YAYA Integration Stub";
+}
+
 void yaya_free_string(char* str) {
     if (str) {
         free(str);

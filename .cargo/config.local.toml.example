@@ -1,0 +1,83 @@
+# Local developer Cargo overrides template.
+#
+# Copy this file to `.cargo/config.local.toml` and uncomment/adjust the sections
+# matching your local toolchain and installed tools.
+# `.cargo/config.local.toml` is automatically ignored by Git (`*.local.toml`)
+# and optionally loaded via `.cargo/config.toml`.
+#
+# Note on `rustflags` precedence:
+#   Cargo ignores `[build].rustflags` whenever `[target.<triple>].rustflags` is set.
+#   If `[build].rustflags` is ever added to `config.open.toml`, mirror it in any
+#   target-specific `rustflags` you enable here.
+#
+# Note on toolchain selection:
+#   `[toolchain]` belongs in `rust-toolchain.toml`, not in `.cargo/config*.toml`.
+
+# -----------------------------------------------------------------------------
+# Build cache wrapper (optional)
+# -----------------------------------------------------------------------------
+# Install: `scoop install sccache` or `cargo binstall sccache`
+# Note: Clear `RUSTC_WRAPPER=""` (or use `npm run android:build`) when building
+# Android targets if sccache interferes with NDK cross-compilation.
+#[build]
+#rustc-wrapper = "sccache"
+
+# -----------------------------------------------------------------------------
+# Nightly codegen-backend note
+# -----------------------------------------------------------------------------
+# WARNING (Windows x64): Mixing `cranelift` for workspace crates with `llvm`
+# for dependencies causes Rust ABI mismatches (`dpi::PhysicalSize::to_logical`
+# panicking with `scale_factor = 0.0`). If you enable `[unstable] codegen-backend`,
+# keep all profiles unified on `"llvm"`.
+#[unstable]
+#codegen-backend = true
+#
+#[profile.dev]
+#codegen-backend = "llvm"
+#
+#[profile.dev.package."*"]
+#codegen-backend = "llvm"
+
+# -----------------------------------------------------------------------------
+# Windows (x86_64-pc-windows-msvc) fast linkers
+# -----------------------------------------------------------------------------
+# Option 1: mold 3.1+ (`mold-link.exe`)
+#   If installed via Scoop and `mold-link.exe` is not on PATH yet:
+#     Nushell:    scoop shim add mold-link ($env.USERPROFILE | path join scoop apps mold current bin mold-link.exe)
+#     PowerShell: scoop shim add mold-link "$env:USERPROFILE\scoop\apps\mold\current\bin\mold-link.exe"
+#[target.x86_64-pc-windows-msvc]
+#linker = "mold-link.exe"
+#rustflags = [
+#    "-Zshare-generics=y", # nightly only
+#]
+
+# Option 2: LLVM `lld-link.exe` (works on stable and nightly)
+#[target.x86_64-pc-windows-msvc]
+#linker = "lld-link.exe"
+
+# Option 3: Rust-bundled `rust-lld` (nightly only, no external linker needed)
+#[target.x86_64-pc-windows-msvc]
+#rustflags = [
+#    "-Zshare-generics=y",
+#    "-Zunstable-options",
+#    "-Clinker-features=+lld",
+#]
+
+# -----------------------------------------------------------------------------
+# Linux (x86_64 / aarch64) fast linkers
+# -----------------------------------------------------------------------------
+# Install: `sudo apt install clang mold` (or `lld`)
+#[target.x86_64-unknown-linux-gnu]
+#linker = "clang"
+#rustflags = [
+#    "-Zshare-generics=y", # nightly only
+#    "-C",
+#    "link-arg=-fuse-ld=mold",
+#]
+#
+#[target.aarch64-unknown-linux-gnu]
+#linker = "clang"
+#rustflags = [
+#    "-C",
+#    "link-arg=-fuse-ld=mold",
+#]

@@ -57,7 +57,6 @@ assets/calendar/plugin/*
 # User & temporary import data
 userData/
 imported_ghosts/
-.cargo/config.toml
 
 # WASM compiled artifacts & generated binaries
 public/wasm/*.wasm

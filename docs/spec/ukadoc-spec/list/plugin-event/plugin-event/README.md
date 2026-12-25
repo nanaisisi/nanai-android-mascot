@@ -18,6 +18,7 @@
 | [OnInstallComplete](OnInstallComplete.md) | OnInstallComplete | ⚠️ 一部対応 |
 | [OnMenuExec](OnMenuExec.md) | OnMenuExec | ⚠️ 一部対応 |
 | [OnOtherGhostTalk](OnOtherGhostTalk.md) | OnOtherGhostTalk | ⚠️ 一部対応 |
+| [OnOtherSurfaceChange](OnOtherSurfaceChange.md) | OnOtherSurfaceChange | ✅ 実装済 |
 | [OnSecondChange](OnSecondChange.md) | OnSecondChange | ✅ 実装済 |
 | [pluginpathlist](pluginpathlist.md) | pluginpathlist | ⚠️ 一部対応 |
 | [property.get](property.get.md) | property.get | ✅ 実装済 |

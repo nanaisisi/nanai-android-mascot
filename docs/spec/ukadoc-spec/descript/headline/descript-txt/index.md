@@ -16,5 +16,8 @@
 | [readme.charset,文字コード](readme.charset.md)             | readme.charset | ✅ 実装済 (ext.rs) |
 | [alwaysdisplay,数値](alwaysdisplay.md)                     | alwaysdisplay  | ✅ 実装済 (ext.rs) |
 | [dllname,ファイル名](dllname.md)                           | dllname        | ✅ 実装済 (ext.rs) |
+| [feed,URL](feed.md)                                        | feed           |     ✅ 実装済      |
+| [lineperpage,数値](lineperpage.md)                         | lineperpage    |     ❌ 未実装      |
 | [openurl,URL](openurl.md)                                  | openurl        | ✅ 実装済 (ext.rs) |
+| [type,種別](type.md)                                       | type           |    ⚠️ 一部対応     |
 | [url,URL](url.md)                                          | url            | ✅ 実装済 (ext.rs) |

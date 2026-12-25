@@ -9,8 +9,8 @@ fn main() {
     tauri_build::build();
 
     let target = std::env::var("TARGET").unwrap_or_default();
-    if target.contains("android") {
-        build_yaya_shiori_android();
+    if target.contains("android") || target.contains("linux") {
+        build_yaya_shiori_posix(&target);
     } else {
         // YAYA C++統合スタブのビルド
         build_yaya_shiori_stub();
@@ -163,18 +163,21 @@ fn write_if_changed(path: &Path, content: &[u8]) {
     std::fs::write(path, content).expect("failed to write converted YAYA source");
 }
 
-fn build_yaya_shiori_android() {
+fn build_yaya_shiori_posix(target: &str) {
+    let is_android = target.contains("android");
     let yaya_dir = Path::new("../cpp/yaya-shiori");
     let cpp_dir = Path::new("../cpp");
     let shim_dir = Path::new("../cpp/android_iconv_shim");
     println!("cargo:rerun-if-changed=../cpp/yaya_rust_interface.cpp");
     println!("cargo:rerun-if-changed=../cpp/yaya_rust_interface.h");
-    println!("cargo:rerun-if-changed=../cpp/android_iconv_shim/iconv.h");
-    println!("cargo:rerun-if-changed=../cpp/android_iconv_shim/nanai_android_compat.h");
+    if is_android {
+        println!("cargo:rerun-if-changed=../cpp/android_iconv_shim/iconv.h");
+        println!("cargo:rerun-if-changed=../cpp/android_iconv_shim/nanai_android_compat.h");
+    }
 
-    if !yaya_dir.exists() {
+    if !yaya_dir.join("aya5.cpp").exists() {
         println!(
-            "cargo:warning=cpp/yaya-shiori が存在しないためスタブビルドへフォールバックします"
+            "cargo:warning=cpp/yaya-shiori が未初期化または存在しないためスタブビルドへフォールバックします"
         );
         build_yaya_shiori_stub();
         return;
@@ -238,23 +241,27 @@ fn build_yaya_shiori_android() {
         converted_cpp_paths.push(out_path);
     }
 
-    let compat_header = std::fs::canonicalize(shim_dir.join("nanai_android_compat.h"))
-        .unwrap_or_else(|_| shim_dir.join("nanai_android_compat.h"));
-    let compat_header_str = compat_header.to_string_lossy().replace('\\', "/");
-
     let mut cpp_build = cc::Build::new();
     cpp_build
         .cpp(true)
         .std("c++14")
         .define("POSIX", None)
-        .define("ANDROID", None)
         .define("_FILE_OFFSET_BITS", Some("64"))
-        .flag("-include")
-        .flag(&compat_header_str)
         .flag_if_supported("-fexceptions")
         .flag_if_supported("-frtti")
         .flag_if_supported("-Wno-everything")
-        .include(shim_dir)
+        .flag_if_supported("-w");
+    if is_android {
+        let compat_header = std::fs::canonicalize(shim_dir.join("nanai_android_compat.h"))
+            .unwrap_or_else(|_| shim_dir.join("nanai_android_compat.h"));
+        let compat_header_str = compat_header.to_string_lossy().replace('\\', "/");
+        cpp_build
+            .define("ANDROID", None)
+            .flag("-include")
+            .flag(&compat_header_str)
+            .include(shim_dir);
+    }
+    cpp_build
         .include(yaya_dir)
         .include(yaya_dir.join("tinyxml2"))
         .include(yaya_dir.join("uka_regexp"))
@@ -285,10 +292,13 @@ fn build_yaya_shiori_android() {
     c_build
         .cpp(false)
         .define("POSIX", None)
-        .define("ANDROID", None)
         .define("_FILE_OFFSET_BITS", Some("64"))
         .flag_if_supported("-Wno-everything")
+        .flag_if_supported("-w")
         .include(yaya_dir);
+    if is_android {
+        c_build.define("ANDROID", None);
+    }
     for rel in c_sources {
         let p = yaya_dir.join(rel);
         println!("cargo:rerun-if-changed={}", p.display());
@@ -298,4 +308,7 @@ fn build_yaya_shiori_android() {
 
     println!("cargo:rustc-link-lib=dl");
     println!("cargo:rustc-link-lib=m");
+    if !is_android {
+        println!("cargo:rustc-link-lib=pthread");
+    }
 }

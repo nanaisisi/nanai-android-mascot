@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 
 const args = process.argv.slice(2);
 const sepIdx = args.indexOf("--");
@@ -12,17 +13,18 @@ if (cmdArgs.length === 0) {
 	process.exit(2);
 }
 
-const existingRustflags = (process.env.RUSTFLAGS ?? "").trim();
-const rustflags = existingRustflags.includes("reqwest_unstable")
-	? existingRustflags
-	: [existingRustflags, "--cfg reqwest_unstable"].filter(Boolean).join(" ");
+const env = { ...process.env };
 
-const env = {
-	...process.env,
-	RUSTFLAGS: rustflags,
-	CARGO_UNSTABLE_CODEGEN_BACKEND: "true",
-	CARGO_PROFILE_DEV_CODEGEN_BACKEND: "llvm",
-};
+// Only override codegen-backend to LLVM when a local config enables cranelift,
+// avoiding unstable Cargo env vars on stable toolchains.
+const localConfigPath = ".cargo/config.local.toml";
+if (existsSync(localConfigPath)) {
+	const localConfig = readFileSync(localConfigPath, "utf8");
+	if (/^\s*codegen-backend\s*=\s*"cranelift"/m.test(localConfig)) {
+		env.CARGO_UNSTABLE_CODEGEN_BACKEND = "true";
+		env.CARGO_PROFILE_DEV_CODEGEN_BACKEND = "llvm";
+	}
+}
 
 if (flags.includes("--clear-wrapper")) {
 	env.RUSTC_WRAPPER = "";

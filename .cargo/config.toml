@@ -4,8 +4,9 @@
 #   1. config.open.toml  (Git-tracked, portable defaults for all environments)
 #   2. config.local.toml (optional, Git-ignored via `*.local.toml`, per-developer overrides)
 #
-# Keep this file limited to `include` so local overrides cleanly take precedence
-# over `config.open.toml`. See `.cargo/config.local.toml.example` for local examples.
+# Keep this file limited to `include` (requires Cargo 1.93+) so local overrides
+# cleanly take precedence over `config.open.toml`.
+# See `.cargo/config.local.example.toml` for a copy-ready local template.
 include = [
     { path = "config.open.toml" },
     { path = "config.local.toml", optional = true },

@@ -1,5 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
 const sepIdx = args.indexOf("--");
@@ -28,6 +30,106 @@ if (existsSync(localConfigPath)) {
 
 if (flags.includes("--clear-wrapper")) {
 	env.RUSTC_WRAPPER = "";
+}
+
+function toPosixPath(filePath) {
+	return filePath.replace(/\\/g, "/");
+}
+
+function resolveAndroidNdkBinDir(currentEnv) {
+	const directNdk = currentEnv.NDK_HOME || currentEnv.ANDROID_NDK_HOME;
+	let ndkDir = directNdk && existsSync(directNdk) ? directNdk : null;
+
+	if (!ndkDir) {
+		const sdkRoot = currentEnv.ANDROID_HOME || currentEnv.ANDROID_SDK_ROOT;
+		const ndkRoot = sdkRoot ? path.join(sdkRoot, "ndk") : null;
+		if (ndkRoot && existsSync(ndkRoot)) {
+			const versions = readdirSync(ndkRoot).sort();
+			if (versions.length > 0) {
+				ndkDir = path.join(ndkRoot, versions[versions.length - 1]);
+			}
+		}
+	}
+
+	if (!ndkDir) {
+		return null;
+	}
+
+	const binDir = path.join(
+		ndkDir,
+		"toolchains",
+		"llvm",
+		"prebuilt",
+		"windows-x86_64",
+		"bin",
+	);
+	return existsSync(binDir) ? binDir : null;
+}
+
+function escapeGnuMakeArg(value) {
+	return value.replace(/([ \\])/g, "\\$1");
+}
+
+const isAndroidCmd =
+	cmdArgs.includes("android") ||
+	cmdArgs.some((arg) => arg.includes("-linux-android"));
+
+// Work around `luajit-src` cross-compilation bugs on Windows hosts:
+// 1. `luajit-src` checks `llvm-strip` without `.exe`, so set `TARGET_STRIP`.
+// 2. `cargo tauri android` sets `TARGET_AR` to plain `llvm-ar.exe` (for `cc`),
+//    which fails LuaJIT's Makefile (`$(TARGET_AR) $@ ...`) without `rcus`.
+//    Pass `TARGET_AR=<llvm-ar.exe> rcus` via `GNUMAKEFLAGS` so only GNU `make`
+//    sees `rcus` while `cc` crate still receives plain `TARGET_AR`.
+// 3. `luajit-src` forwards `-fPIC` and `-lm` to `HOST_CC`, which MSVC-target
+//    `clang` rejects; wrap `clang` via `scripts/luajit-host-cc.mjs`.
+if (process.platform === "win32" && isAndroidCmd) {
+	const ndkBinDir = resolveAndroidNdkBinDir(env);
+	if (ndkBinDir) {
+		if (!env.TARGET_STRIP) {
+			const llvmStrip = path.join(ndkBinDir, "llvm-strip.exe");
+			if (existsSync(llvmStrip)) {
+				env.TARGET_STRIP = toPosixPath(llvmStrip);
+			}
+		}
+
+		const llvmAr = path.join(ndkBinDir, "llvm-ar.exe");
+		if (
+			existsSync(llvmAr) &&
+			!(env.GNUMAKEFLAGS || "").includes("TARGET_AR=")
+		) {
+			const arCmd = `${toPosixPath(llvmAr)} rcus`;
+			const override = `TARGET_AR=${escapeGnuMakeArg(arCmd)}`;
+			env.GNUMAKEFLAGS = env.GNUMAKEFLAGS
+				? `${env.GNUMAKEFLAGS} ${override}`
+				: override;
+		}
+	}
+
+	if (!env.HOST_CC) {
+		const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+		const hostCcScript = toPosixPath(
+			path.join(scriptDir, "luajit-host-cc.mjs"),
+		);
+		const quotedScript = hostCcScript.includes(" ")
+			? `"${hostCcScript}"`
+			: hostCcScript;
+		env.HOST_CC = `node ${quotedScript}`;
+	}
+
+	// Prevent LuaJIT's Makefile from failing `TARGET_TESTUNWIND` on Windows
+	// (`exec 2>/dev/null; ... grep ... eh_frame`), which causes `lj_err.c` to
+	// error out on x86_64-linux-android. Android NDK Clang always emits `.eh_frame`.
+	// Also pair `HOST_SYS=Windows` with `HOST_MSYS=mingw` when running under bash
+	// so `GIT_RELVER` stays POSIX shell syntax while host binaries use `.exe`.
+	if (!env.HOST_SYS) {
+		env.HOST_SYS = "Windows";
+	}
+	if (!env.HOST_MSYS) {
+		env.HOST_MSYS = "mingw";
+	}
+	if (!env.TARGET_TESTUNWIND) {
+		env.TARGET_TESTUNWIND = "E";
+	}
 }
 
 const [cmd, ...rest] = cmdArgs;

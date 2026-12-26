@@ -96,7 +96,7 @@
 - `.cargo/config.toml`（**Git 管理**・エントリーポイント専用）
 - `.cargo/config.open.toml`（**Git 管理**・全環境・stable で安全に動作するプロジェクト必須設定のみ）
 - `.cargo/config.local.toml`（**Git 管理外**・既存の `.gitignore` の `*.local.toml` / `config.local.toml` で無視）
-- `.cargo/config.local.toml.example`（**Git 管理・任意**・`sccache` / `mold` / nightly 高速化の参考テンプレート）
+- `.cargo/config.local.example.toml`（**Git 管理・任意**・`sccache` / `mold` / nightly 高速化の参考テンプレート。エディタの TOML 構文強調が効くよう `.toml` 拡張子とし、そのままコピーして使える形式で配置）
 
 ### 5.2 各ファイルの内容イメージ
 
@@ -139,8 +139,8 @@ QUIC 自体は必須要件として維持しつつ、将来的に `reqwest` の 
 
 ## 6. 導入確認状況
 
-- [x] 案 C-1 の 3 ファイル構成（`.cargo/config.toml` → `.cargo/config.open.toml` + `.cargo/config.local.toml`）および `.cargo/config.local.toml.example` を追加し、`.gitignore` から `.cargo/config.toml` を除外した（`*.local.toml` により `.cargo/config.local.toml` が無視されることを確認）
+- [x] 案 C-1 の 3 ファイル構成（`.cargo/config.toml` → `.cargo/config.open.toml` + `.cargo/config.local.toml`）および `.cargo/config.local.example.toml` を追加し、`.gitignore` から `.cargo/config.toml` を除外した（`*.local.toml` により `.cargo/config.local.toml` が無視され、`.example.toml` は Git 管理対象となることを確認）
 - [x] HTTP/3 通信を `quinn` + `h3` + `h3-quinn` 直接利用へ移行し、`--cfg reqwest_unstable` 依存を解消した（`.cargo/config.open.toml` の `rustflags` 定義自体が不要になった）
-- [x] [.github/workflows/ci.yml](../../../../.github/workflows/ci.yml) / [.github/workflows/release.yml](../../../../.github/workflows/release.yml) の `rm -f .cargo/config.toml` と `RUSTFLAGS` 上書きを撤去した
+- [x] [.github/workflows/ci.yml](../../../../.github/workflows/ci.yml) / [.github/workflows/release.yml](../../../../.github/workflows/release.yml) の `rm -f .cargo/config.toml` と `RUSTFLAGS` 上書きを撤去した（`cargo-deny` ジョブは Cargo `include` 対応版を使うよう `taiki-e/install-action` 経由へ切替済み）
 - [x] [scripts/run-cargo-with-env.mjs](../../../../scripts/run-cargo-with-env.mjs) が stable 環境へ `CARGO_UNSTABLE_CODEGEN_BACKEND` を無条件注入しないよう整理し、[dev-troubleshooting.md](../../developer/release-and-ops/dev-troubleshooting.md) の記述を整合させた
-- [ ] CI の `stable` ランナーおよび `cargo tauri android build` 実機経路での `include` 解決をプッシュ後の CI で最終確認する
+- [ ] `cargo tauri android build` 実機経路での `include` 解決を最終確認する

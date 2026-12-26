@@ -1,6 +1,9 @@
 //! `\![execute,http-*]` の HTTP 通信実行・レスポンス処理モジュール。
 
-use super::http3::{Http3Error, Http3Response, send_http3_request};
+use super::http3::{
+    Http3Error, Http3Outcome, Http3RequestParams, Http3Response, SensitiveHeaders,
+    send_http3_request,
+};
 use super::info::{HttpTransferMetrics, build_http_info_references};
 use super::options::{HttpMethod, ParsedHttpOptions, ResponseTarget, StreamingMode};
 use crate::common::state::AppState;
@@ -410,9 +413,11 @@ fn has_proxy_env() -> bool {
 fn build_tcp_client(
     opts: &ParsedHttpOptions,
     redirect_tracker: Arc<Mutex<Vec<String>>>,
+    max_redirects: usize,
+    timeout: Duration,
 ) -> Result<reqwest::Client, reqwest::Error> {
     let redirect_policy = reqwest::redirect::Policy::custom(move |attempt| {
-        if attempt.previous().len() >= MAX_REDIRECTS {
+        if attempt.previous().len() > max_redirects {
             attempt.error("too many redirects")
         } else {
             redirect_tracker
@@ -424,7 +429,7 @@ fn build_tcp_client(
 
     reqwest::Client::builder()
         .user_agent("NanaiAndroidMascot/1.0 (SSP Compatible)")
-        .timeout(Duration::from_secs(opts.timeout_secs))
+        .timeout(timeout)
         .danger_accept_invalid_certs(opts.insecure)
         .redirect(redirect_policy)
         .build()
@@ -432,18 +437,24 @@ fn build_tcp_client(
 
 fn prepare_tcp_request(
     client: &reqwest::Client,
-    method: HttpMethod,
+    method: reqwest::Method,
     url: &str,
     opts: &ParsedHttpOptions,
     body_payload: Option<&(Vec<u8>, String)>,
+    sensitive_headers: SensitiveHeaders,
 ) -> reqwest::RequestBuilder {
-    let mut req_builder = client.request(method.to_reqwest(), url);
+    let mut req_builder = client.request(method, url);
     if let Some((bytes, ct)) = body_payload {
         req_builder = req_builder
             .header(reqwest::header::CONTENT_TYPE, ct)
             .body(bytes.clone());
     }
     for (name, val) in &opts.headers {
+        if sensitive_headers == SensitiveHeaders::Strip
+            && (name.eq_ignore_ascii_case("authorization") || name.eq_ignore_ascii_case("cookie"))
+        {
+            continue;
+        }
         req_builder = req_builder.header(name.as_str(), val.as_str());
     }
     req_builder
@@ -529,30 +540,47 @@ pub async fn execute_http_request(
         None
     };
 
+    let mut tcp_url = url.to_string();
+    let mut tcp_method = method.to_reqwest();
+    let mut tcp_body = body_payload.as_ref();
+    let mut tcp_sensitive_headers = SensitiveHeaders::Keep;
+    let mut tcp_max_redirects = MAX_REDIRECTS;
+
     let mut resp_result: Option<Result<TransportResponse, TransportError>> = None;
-    if let Some(ref endpoint) = http3_endpoint {
-        match send_http3_request(
+    if http3_endpoint.is_some() {
+        let h3_params = Http3RequestParams {
             method,
             url,
             opts,
-            body_payload.as_ref(),
-            Arc::clone(&redirect_urls),
-            MAX_REDIRECTS,
-        )
-        .await
-        {
-            Ok(r) => resp_result = Some(Ok(TransportResponse::from_http3(r))),
-            Err(err) if err.should_fallback_to_tcp() => {
-                // QUIC 接続確立前・タイムアウトによる失敗時は、終了まで当該サーバーへ HTTP/3 を試さず TCP へフォールバック
-                state
-                    .http3_blocked_endpoints
-                    .lock()
-                    .insert(endpoint.clone());
-                redirect_urls.lock().clear();
-                log_lines.push(format!(
-                    "[http3] QUIC connect failed ({err}); falling back to TCP for {}:{}",
-                    endpoint.0, endpoint.1
-                ));
+            body_payload: body_payload.as_ref(),
+            redirect_urls: Arc::clone(&redirect_urls),
+            max_redirects: MAX_REDIRECTS,
+            blocked_endpoints: &state.http3_blocked_endpoints,
+        };
+        match send_http3_request(h3_params).await {
+            Ok(Http3Outcome::Response(r)) => {
+                resp_result = Some(Ok(TransportResponse::from_http3(*r)));
+            }
+            Ok(Http3Outcome::FallbackToTcp(fallback)) => {
+                if let Some(ref blocked) = fallback.blocked_endpoint {
+                    state.http3_blocked_endpoints.lock().insert(blocked.clone());
+                    log_lines.push(format!(
+                        "[http3] {} — falling back to TCP for {}:{} (url={})",
+                        fallback.reason, blocked.0, blocked.1, fallback.url
+                    ));
+                } else {
+                    log_lines.push(format!(
+                        "[http3] {} — continuing via TCP (url={})",
+                        fallback.reason, fallback.url
+                    ));
+                }
+                tcp_url = fallback.url;
+                tcp_method = fallback.method;
+                if !fallback.send_body {
+                    tcp_body = None;
+                }
+                tcp_sensitive_headers = fallback.sensitive_headers;
+                tcp_max_redirects = fallback.remaining_redirects;
             }
             Err(err) => resp_result = Some(Err(TransportError::Http3(err))),
         }
@@ -561,7 +589,15 @@ pub async fn execute_http_request(
     let final_send = match resp_result {
         Some(res) => res,
         None => {
-            let client_tcp = match build_tcp_client(opts, Arc::clone(&redirect_urls)) {
+            let tcp_timeout = Duration::from_secs(opts.timeout_secs)
+                .saturating_sub(started_at.elapsed())
+                .max(Duration::from_secs(1));
+            let client_tcp = match build_tcp_client(
+                opts,
+                Arc::clone(&redirect_urls),
+                tcp_max_redirects,
+                tcp_timeout,
+            ) {
                 Ok(c) => c,
                 Err(err) => {
                     metrics.time_total = started_at.elapsed();
@@ -580,11 +616,18 @@ pub async fn execute_http_request(
                     return events;
                 }
             };
-            prepare_tcp_request(&client_tcp, method, url, opts, body_payload.as_ref())
-                .send()
-                .await
-                .map(TransportResponse::from_reqwest)
-                .map_err(TransportError::Reqwest)
+            prepare_tcp_request(
+                &client_tcp,
+                tcp_method,
+                &tcp_url,
+                opts,
+                tcp_body,
+                tcp_sensitive_headers,
+            )
+            .send()
+            .await
+            .map(TransportResponse::from_reqwest)
+            .map_err(TransportError::Reqwest)
         }
     };
 

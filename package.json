@@ -6,6 +6,8 @@
 		"build:wasm:release": "wasm-pack build crates/nam-wasm --target web --out-dir ../../ui/ts/core/wasm/pkg --release",
 		"build": "npm run build:wasm:release && vite build",
 		"android:build": "node scripts/run-cargo-with-env.mjs --clear-wrapper -- cargo tauri android build",
+		"android:dev": "node scripts/run-cargo-with-env.mjs --clear-wrapper -- cargo tauri android dev",
+		"android:run": "node scripts/run-cargo-with-env.mjs --clear-wrapper -- cargo tauri android run",
 		"coverage:rust": "node scripts/run-cargo-with-env.mjs -- cargo llvm-cov --workspace --branch --show-missing-lines",
 		"preview": "vite preview",
 		"typecheck": "tsc --noEmit -p tsconfig.json",

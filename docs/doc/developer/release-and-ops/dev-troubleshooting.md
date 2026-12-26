@@ -30,7 +30,7 @@
 - **原因**:
   ローカルの `.cargo/config.local.toml`（[.cargo/config.toml](../../../../.cargo/config.toml) 経由で任意読込）等で自クレート側を `codegen-backend = "cranelift"`、依存クレート側を `codegen-backend = "llvm"` として混在させると、Windows x64 の Rust ABI（`LogicalSize<f32>` 戻り値や `f64` 引数レジスタ規約）が不整合になり、境界で `scale_factor = 0.0` が渡るため。
 - **対処**:
-  - `[profile.dev]` および `[profile.dev.package."*"]` の `codegen-backend` を `"llvm"` に統一する（[.cargo/config.local.toml.example](../../../../.cargo/config.local.toml.example) 参照、`patches/dpi` は撤去済み）。
+  - `codegen-backend` 指定を外して既定の `"llvm"` を使用するか、`[profile.dev]` および `[profile.dev.package."*"]` の `codegen-backend` を `"llvm"` に統一する（[.cargo/config.local.example.toml](../../../../.cargo/config.local.example.toml) 参照、`patches/dpi` は撤去済み）。
   - Windows 環境で `cranelift` を試す場合でも、依存クレートだけ `llvm` にする混在構成は避ける。
   - 詳細は [dpi-patch-spec.md](../specs/dpi-patch-spec.md) を参照。
 
@@ -47,7 +47,7 @@
   ```
 
 - **補足（Cargo 設定の分離構成）**:
-  オープンな共有設定は [.cargo/config.open.toml](../../../../.cargo/config.open.toml)（[.cargo/config.toml](../../../../.cargo/config.toml) の `include` 経由）、個人向けの高速化設定（`sccache`・`mold-link.exe`・nightly フラグ等）は Git 管理外の `.cargo/config.local.toml`（テンプレート: [.cargo/config.local.toml.example](../../../../.cargo/config.local.toml.example)）へ分離しています。なお、HTTP/3 通信は `quinn` + `h3` 直接利用へ移行済みのため `--cfg reqwest_unstable` の指定は不要です。
+  オープンな共有設定は [.cargo/config.open.toml](../../../../.cargo/config.open.toml)（[.cargo/config.toml](../../../../.cargo/config.toml) の `include` 経由）、個人向けの高速化設定（`sccache`・`mold-link.exe`・nightly フラグ等）は Git 管理外の `.cargo/config.local.toml`（テンプレート: [.cargo/config.local.example.toml](../../../../.cargo/config.local.example.toml)）へ分離しています。なお、HTTP/3 通信は `quinn` + `h3` 直接利用へ移行済みのため `--cfg reqwest_unstable` の指定は不要です。
 
 ### 1.4 WASM パッケージ未ビルド／古い状態での Vite・Vitest 失敗
 

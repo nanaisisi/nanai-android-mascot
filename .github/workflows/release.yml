@@ -464,16 +464,17 @@ jobs:
           (cd release_assets && sha256sum * > SHA256SUMS.txt)
           ls -la release_assets/
 
-      - name: Install cargo-audit
+      - name: Install cargo-audit & cargo-deny
         uses: taiki-e/install-action@v2
         with:
-          tool: cargo-audit
+          tool: cargo-audit,cargo-deny
 
-      - name: Run dependency audits (npm & cargo)
+      - name: Run dependency audits (npm, cargo-audit & cargo-deny)
         shell: bash
         run: |
           npm audit --package-lock-only --json > npm-audit.json || true
           cargo audit --json > cargo-audit.json || true
+          cargo deny --log-level warn --format json --manifest-path ./Cargo.toml --all-features check advisories bans licenses sources 2> cargo-deny.json || true
 
       - name: Generate release notes
         shell: bash
@@ -483,6 +484,7 @@ jobs:
           --assets-dir release_assets
           --npm-audit-json npm-audit.json
           --cargo-audit-json cargo-audit.json
+          --cargo-deny-json cargo-deny.json
           --highlights-file RELEASE_HIGHLIGHTS.md
           --out release_notes.md
 

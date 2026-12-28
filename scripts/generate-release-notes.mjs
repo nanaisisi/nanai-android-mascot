@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -267,6 +267,210 @@ export function parseCargoAuditJson(input) {
 		details.push(`...and ${vulnList.length - 10} more`);
 	}
 
+	const warningDetails = [];
+	if (data.warnings && typeof data.warnings === "object") {
+		for (const [kind, items] of Object.entries(data.warnings)) {
+			if (!Array.isArray(items) || items.length === 0) {
+				continue;
+			}
+			for (const item of items) {
+				if (!item || typeof item !== "object") {
+					continue;
+				}
+				const advId = item.advisory?.id ? String(item.advisory.id) : "";
+				const pkg = item.package?.name ? String(item.package.name) : "";
+				const ver = item.package?.version ? ` ${item.package.version}` : "";
+				const title = item.advisory?.title ? `: ${item.advisory.title}` : "";
+				if (advId) {
+					const pkgPart = pkg ? ` (\`${pkg}\`${ver})` : "";
+					warningDetails.push(`[${kind}] \`${advId}\`${pkgPart}${title}`);
+				} else if (pkg) {
+					warningDetails.push(`[${kind}] \`${pkg}\`${ver}${title}`);
+				}
+			}
+		}
+	}
+	for (const detail of warningDetails.slice(0, 15)) {
+		details.push(detail);
+	}
+	if (warningDetails.length > 15) {
+		details.push(`...and ${warningDetails.length - 15} more warnings`);
+	}
+
+	return { summary, details };
+}
+
+/**
+ * Parse `cargo deny --format json check ...` NDJSON output into a concise
+ * summary and grouped detail list.
+ *
+ * @param {string | Array<object> | null | undefined} input
+ * @returns {{ summary: string, details: string[] } | null}
+ */
+export function parseCargoDenyJson(input) {
+	if (!input) {
+		return null;
+	}
+	const records = [];
+	if (Array.isArray(input)) {
+		for (const item of input) {
+			if (item && typeof item === "object") {
+				records.push(item);
+			}
+		}
+	} else if (typeof input === "string") {
+		for (const rawLine of input.split(/\r?\n/)) {
+			const trimmed = rawLine.trim();
+			if (!trimmed.startsWith("{")) {
+				continue;
+			}
+			try {
+				const parsed = JSON.parse(trimmed);
+				if (parsed && typeof parsed === "object") {
+					records.push(parsed);
+				}
+			} catch {
+				// Ignore non-JSON lines (e.g., cargo lockfile progress output).
+			}
+		}
+	} else if (typeof input === "object") {
+		records.push(input);
+	}
+
+	if (records.length === 0) {
+		return null;
+	}
+
+	let summaryFields = null;
+	const diagnostics = [];
+	for (const rec of records) {
+		if (
+			rec.type === "summary" &&
+			rec.fields &&
+			typeof rec.fields === "object"
+		) {
+			summaryFields = rec.fields;
+		} else if (
+			rec.type === "diagnostic" &&
+			rec.fields &&
+			typeof rec.fields === "object"
+		) {
+			diagnostics.push(rec.fields);
+		}
+	}
+
+	if (!summaryFields && diagnostics.length === 0) {
+		return null;
+	}
+
+	const checkOrder = ["advisories", "bans", "licenses", "sources"];
+	const statusParts = [];
+	let totalErrors = 0;
+	let totalWarnings = 0;
+
+	if (summaryFields) {
+		for (const check of checkOrder) {
+			const stats = summaryFields[check];
+			if (!stats || typeof stats !== "object") {
+				continue;
+			}
+			const errs = Number(stats.errors ?? 0);
+			const warns = Number(stats.warnings ?? 0);
+			totalErrors += Number.isFinite(errs) ? errs : 0;
+			totalWarnings += Number.isFinite(warns) ? warns : 0;
+			statusParts.push(`${check} ${errs > 0 ? "FAILED" : "ok"}`);
+		}
+	} else {
+		for (const diag of diagnostics) {
+			if (diag.severity === "error" || diag.severity === "bug") {
+				totalErrors += 1;
+			} else if (diag.severity === "warning") {
+				totalWarnings += 1;
+			}
+		}
+	}
+
+	const countText = `${totalErrors} errors, ${totalWarnings} warnings`;
+	const summary =
+		statusParts.length > 0
+			? `${statusParts.join(", ")} (${countText})`
+			: countText;
+
+	const errorDetails = [];
+	const warningDetails = [];
+	const duplicateCrates = [];
+	let duplicateCount = 0;
+	const configHintCounts = new Map();
+
+	const formatDiag = (severityLabel, diag) => {
+		const code = diag.code ? `\`${diag.code}\`: ` : "";
+		const message = String(diag.message ?? "").trim() || "(no message)";
+		const advId = diag.advisory?.id ? String(diag.advisory.id) : "";
+		const advSuffix =
+			advId && !message.includes(advId) ? ` (\`${advId}\`)` : "";
+		return `[${severityLabel}] ${code}${message}${advSuffix}`;
+	};
+
+	for (const diag of diagnostics) {
+		const sev = String(diag.severity ?? "").toLowerCase();
+		const code = String(diag.code ?? "");
+		if (sev === "error" || sev === "bug") {
+			errorDetails.push(formatDiag("error", diag));
+			continue;
+		}
+		if (sev !== "warning") {
+			continue;
+		}
+		if (code === "duplicate") {
+			duplicateCount += 1;
+			const msg = String(diag.message ?? "");
+			const match = msg.match(/crate '([^']+)'/);
+			if (match?.[1] && !duplicateCrates.includes(match[1])) {
+				duplicateCrates.push(match[1]);
+			}
+			continue;
+		}
+		if (/(not-detected|not-encountered|^unmatched-|^unused-)/.test(code)) {
+			configHintCounts.set(code, (configHintCounts.get(code) ?? 0) + 1);
+			continue;
+		}
+		warningDetails.push(formatDiag("warning", diag));
+	}
+
+	const details = [];
+	for (const item of errorDetails.slice(0, 10)) {
+		details.push(item);
+	}
+	if (errorDetails.length > 10) {
+		details.push(`...and ${errorDetails.length - 10} more errors`);
+	}
+
+	for (const item of warningDetails.slice(0, 10)) {
+		details.push(item);
+	}
+	if (warningDetails.length > 10) {
+		details.push(`...and ${warningDetails.length - 10} more warnings`);
+	}
+
+	if (duplicateCount > 0) {
+		const shown = duplicateCrates.slice(0, 10).map((c) => `\`${c}\``);
+		const extraCount = duplicateCrates.length - shown.length;
+		const crateList =
+			shown.length > 0
+				? ` (${shown.join(", ")}${extraCount > 0 ? `, ...and ${extraCount} more` : ""})`
+				: "";
+		details.push(
+			`[warning] \`duplicate\`: ${duplicateCount} duplicate crate entries${crateList}`,
+		);
+	}
+
+	if (configHintCounts.size > 0) {
+		const hints = [...configHintCounts.entries()]
+			.sort((a, b) => a[0].localeCompare(b[0]))
+			.map(([code, count]) => `${count} \`${code}\``);
+		details.push(`[warning] config hints: ${hints.join(", ")}`);
+	}
+
 	return { summary, details };
 }
 
@@ -423,6 +627,7 @@ export function buildConciseSummary(options = {}) {
  * @param {string | null} [options.audit.specSummary]
  * @param {string | { summary: string, details?: string[] } | null} [options.audit.npmAudit]
  * @param {string | { summary: string, details?: string[] } | null} [options.audit.cargoAudit]
+ * @param {string | { summary: string, details?: string[] } | null} [options.audit.cargoDeny]
  * @param {string | null} [options.audit.cargoCoupling]
  * @param {boolean} [options.audit.hasThirdPartyNotices]
  * @param {boolean} [options.isPrerelease]
@@ -657,8 +862,11 @@ export function buildReleaseNotesMarkdown(options = {}) {
 	};
 	const npmAuditEntry = normalizeAuditEntry(audit.npmAudit);
 	const cargoAuditEntry = normalizeAuditEntry(audit.cargoAudit);
+	const cargoDenyEntry = normalizeAuditEntry(audit.cargoDeny);
 	const hasStructuredDependencyAudit =
-		cargoAuditEntry !== null || typeof audit.npmAudit === "object";
+		cargoAuditEntry !== null ||
+		cargoDenyEntry !== null ||
+		(npmAuditEntry !== null && typeof audit.npmAudit === "object");
 
 	if (hasStructuredDependencyAudit) {
 		lines.push("- **Dependency Audit**:");
@@ -674,9 +882,17 @@ export function buildReleaseNotesMarkdown(options = {}) {
 				lines.push(`    - ${detail}`);
 			}
 		}
+		if (cargoDenyEntry) {
+			lines.push(
+				`  - **Cargo Deny (\`cargo deny\`)**: ${cargoDenyEntry.summary}`,
+			);
+			for (const detail of cargoDenyEntry.details) {
+				lines.push(`    - ${detail}`);
+			}
+		}
 	} else {
 		lines.push(
-			`- **Dependency Audit**: ${npmAuditEntry?.summary || "Run `npm audit` and `cargo audit` to review dependency advisories before promotion."}`,
+			`- **Dependency Audit**: ${npmAuditEntry?.summary || "Run `npm audit`, `cargo audit`, and `cargo deny` to review dependency advisories before promotion."}`,
 		);
 	}
 	lines.push(
@@ -788,6 +1004,51 @@ export function collectReleaseCommitStats(tag, previousTag, cwd) {
 	};
 }
 
+/**
+ * Parse the `**合計**` row from `docs/spec/SUMMARY.md` into a concise one-line
+ * spec compliance summary. Supports both the current 9-column format (with
+ * `対象外` / `対象合計` / `合計`) and the legacy 6-column format.
+ *
+ * @param {string | null | undefined} content
+ * @returns {string | null}
+ */
+export function parseSpecSummaryMarkdown(content) {
+	if (!content) {
+		return null;
+	}
+	const totalRow = String(content)
+		.split(/\r?\n/)
+		.find((line) => line.includes("**合計**"));
+	if (!totalRow) {
+		return "Recorded in `docs/spec/SUMMARY.md`.";
+	}
+	const cols = totalRow
+		.split("|")
+		.map((c) => c.trim())
+		.filter(Boolean);
+	if (cols.length >= 8) {
+		const implNum = Number(cols[1].replace(/,/g, ""));
+		const targetTotalNum = Number(cols[6].replace(/,/g, ""));
+		const rate =
+			Number.isFinite(implNum) &&
+			Number.isFinite(targetTotalNum) &&
+			targetTotalNum > 0
+				? ` (${((implNum / targetTotalNum) * 100).toFixed(1)}%)`
+				: "";
+		return `Implemented: ${cols[1]} / ${cols[6]}${rate}, Partial: ${cols[2]}, Unimplemented: ${cols[3]}, Unknown: ${cols[4]}, Excluded: ${cols[5]} (Total: ${cols[7]}; source: \`docs/spec/SUMMARY.md\`)`;
+	}
+	if (cols.length >= 6) {
+		const implNum = Number(cols[1].replace(/,/g, ""));
+		const totalNum = Number(cols[5].replace(/,/g, ""));
+		const rate =
+			Number.isFinite(implNum) && Number.isFinite(totalNum) && totalNum > 0
+				? ` (${((implNum / totalNum) * 100).toFixed(1)}%)`
+				: "";
+		return `Implemented: ${cols[1]} / ${cols[5]}${rate}, Partial: ${cols[2]}, Unimplemented: ${cols[3]}, Unknown: ${cols[4]} (source: \`docs/spec/SUMMARY.md\`)`;
+	}
+	return "Recorded in `docs/spec/SUMMARY.md`.";
+}
+
 function readSpecSummary(projectRoot, runSpecCheck) {
 	if (runSpecCheck) {
 		try {
@@ -816,49 +1077,28 @@ function readSpecSummary(projectRoot, runSpecCheck) {
 		return null;
 	}
 	const content = fs.readFileSync(summaryPath, "utf8");
-	const totalRow = content
-		.split(/\r?\n/)
-		.find((line) => line.includes("**合計**"));
-	if (!totalRow) {
-		return "Recorded in `docs/spec/SUMMARY.md`.";
-	}
-	const cols = totalRow
-		.split("|")
-		.map((c) => c.trim())
-		.filter(Boolean);
-	if (cols.length >= 6) {
-		const implNum = Number(cols[1].replace(/,/g, ""));
-		const totalNum = Number(cols[5].replace(/,/g, ""));
-		const rate =
-			Number.isFinite(implNum) && Number.isFinite(totalNum) && totalNum > 0
-				? ` (${((implNum / totalNum) * 100).toFixed(1)}%)`
-				: "";
-		return `Implemented: ${cols[1]} / ${cols[5]}${rate}, Partial: ${cols[2]}, Unimplemented: ${cols[3]}, Unknown: ${cols[4]} (source: \`docs/spec/SUMMARY.md\`)`;
-	}
-	return "Recorded in `docs/spec/SUMMARY.md`.";
+	return parseSpecSummaryMarkdown(content);
 }
 
-function runCommandCapture(command, args, cwd) {
-	try {
-		return execFileSync(command, args, {
-			cwd,
-			encoding: "utf8",
-			shell: process.platform === "win32" && command.endsWith(".cmd"),
-			stdio: ["ignore", "pipe", "ignore"],
-		}).trim();
-	} catch (error) {
-		// `npm audit` and `cargo audit` exit non-zero when vulnerabilities exist,
-		// while still writing valid JSON to stdout.
-		const stdout = error?.stdout;
-		if (typeof stdout === "string" && stdout.trim()) {
-			return stdout.trim();
-		}
-		if (Buffer.isBuffer(stdout)) {
-			const text = stdout.toString("utf8").trim();
-			if (text) return text;
-		}
+function runCommandCapture(command, args, cwd, stream = "stdout") {
+	const result = spawnSync(command, args, {
+		cwd,
+		encoding: "utf8",
+		shell: process.platform === "win32" && command.endsWith(".cmd"),
+		stdio: ["ignore", "pipe", "pipe"],
+	});
+	if (result.error) {
 		return "";
 	}
+	const output = stream === "stderr" ? result.stderr : result.stdout;
+	if (typeof output === "string" && output.trim()) {
+		return output.trim();
+	}
+	if (Buffer.isBuffer(output)) {
+		const text = output.toString("utf8").trim();
+		if (text) return text;
+	}
+	return "";
 }
 
 function readAuditResult(
@@ -868,6 +1108,7 @@ function readAuditResult(
 	fallbackArgs,
 	projectRoot,
 	runAudit,
+	stream = "stdout",
 ) {
 	if (filePath) {
 		const resolved = path.resolve(projectRoot, filePath);
@@ -877,7 +1118,12 @@ function readAuditResult(
 		}
 	}
 	if (runAudit) {
-		const raw = runCommandCapture(fallbackCmd, fallbackArgs, projectRoot);
+		const raw = runCommandCapture(
+			fallbackCmd,
+			fallbackArgs,
+			projectRoot,
+			stream,
+		);
 		const parsed = parser(raw);
 		if (parsed) return parsed;
 	}
@@ -893,6 +1139,7 @@ function parseArgs(argv) {
 		repo: process.env.GITHUB_REPOSITORY || "",
 		npmAuditJson: "",
 		cargoAuditJson: "",
+		cargoDenyJson: "",
 		highlightsFile: "",
 		runSpecCheck: false,
 		runAudit: false,
@@ -920,6 +1167,9 @@ function parseArgs(argv) {
 			i += 1;
 		} else if (arg === "--cargo-audit-json" && next) {
 			parsed.cargoAuditJson = next;
+			i += 1;
+		} else if (arg === "--cargo-deny-json" && next) {
+			parsed.cargoDenyJson = next;
 			i += 1;
 		} else if (arg === "--highlights-file" && next) {
 			parsed.highlightsFile = next;
@@ -994,6 +1244,29 @@ function main() {
 		projectRoot,
 		args.runAudit,
 	);
+	const cargoDeny = readAuditResult(
+		args.cargoDenyJson,
+		parseCargoDenyJson,
+		"cargo",
+		[
+			"deny",
+			"--log-level",
+			"warn",
+			"--format",
+			"json",
+			"--manifest-path",
+			"./Cargo.toml",
+			"--all-features",
+			"check",
+			"advisories",
+			"bans",
+			"licenses",
+			"sources",
+		],
+		projectRoot,
+		args.runAudit,
+		"stderr",
+	);
 	const hasThirdPartyNotices = fs.existsSync(
 		path.join(projectRoot, "THIRD-PARTY-NOTICES.md"),
 	);
@@ -1016,6 +1289,7 @@ function main() {
 			specSummary,
 			npmAudit,
 			cargoAudit,
+			cargoDeny,
 			hasThirdPartyNotices,
 		},
 		hasUpdaterJson,

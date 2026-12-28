@@ -5,8 +5,10 @@ import {
 	categorizeCommit,
 	classifyArtifact,
 	parseCargoAuditJson,
+	parseCargoDenyJson,
 	parseNpmAuditJson,
 	parseSha256Sums,
+	parseSpecSummaryMarkdown,
 } from "../../scripts/generate-release-notes.mjs";
 
 const SAMPLE_HASH_A = "a".repeat(64);
@@ -328,6 +330,75 @@ describe("buildReleaseNotesMarkdown", () => {
 		);
 	});
 
+	it("falls back cleanly when npmAudit, cargoAudit, and cargoDeny are all null", () => {
+		const md = buildReleaseNotesMarkdown({
+			tag: "v1.0.2",
+			audit: {
+				npmAudit: null,
+				cargoAudit: null,
+				cargoDeny: null,
+			},
+		});
+
+		expect(md).toContain(
+			"- **Dependency Audit**: Run `npm audit`, `cargo audit`, and `cargo deny` to review dependency advisories before promotion.",
+		);
+		expect(md).not.toMatch(/^- \*\*Dependency Audit\*\*:\s*$/m);
+	});
+
+	it("renders cargo deny structured output alongside npm and cargo audit", () => {
+		const cargoDeny = parseCargoDenyJson(
+			[
+				JSON.stringify({
+					type: "diagnostic",
+					fields: {
+						severity: "warning",
+						code: "no-license-field",
+						message:
+							"license expression was not specified in manifest for crate 'seahorse = 2.2.0'",
+					},
+				}),
+				JSON.stringify({
+					type: "diagnostic",
+					fields: {
+						severity: "warning",
+						code: "duplicate",
+						message: "found 2 duplicate entries for crate 'base64'",
+					},
+				}),
+				JSON.stringify({
+					type: "summary",
+					fields: {
+						advisories: { errors: 0, warnings: 0, notes: 0, helps: 0 },
+						bans: { errors: 0, warnings: 1, notes: 0, helps: 0 },
+						licenses: { errors: 0, warnings: 1, notes: 0, helps: 0 },
+						sources: { errors: 0, warnings: 0, notes: 0, helps: 0 },
+					},
+				}),
+			].join("\n"),
+		);
+
+		const md = buildReleaseNotesMarkdown({
+			tag: "v1.0.3",
+			audit: {
+				npmAudit: null,
+				cargoAudit: null,
+				cargoDeny,
+			},
+		});
+
+		expect(md).toContain("- **Dependency Audit**:");
+		expect(md).toContain(
+			"  - **Cargo Deny (`cargo deny`)**: advisories ok, bans ok, licenses ok, sources ok (0 errors, 2 warnings)",
+		);
+		expect(md).toContain(
+			"    - [warning] `no-license-field`: license expression was not specified in manifest for crate 'seahorse = 2.2.0'",
+		);
+		expect(md).toContain(
+			"    - [warning] `duplicate`: 1 duplicate crate entries (`base64`)",
+		);
+	});
+
 	it("renders highlights section before artifacts when provided", () => {
 		const md = buildReleaseNotesMarkdown({
 			tag: "v0.3.0",
@@ -445,5 +516,141 @@ describe("parseCargoAuditJson", () => {
 		});
 		expect(parseCargoAuditJson("")).toBeNull();
 		expect(parseCargoAuditJson("{bad")).toBeNull();
+	});
+
+	it("extracts detailed lines for unmaintained and yanked cargo audit warnings", () => {
+		const parsed = parseCargoAuditJson({
+			lockfile: { "dependency-count": 751 },
+			vulnerabilities: { found: false, count: 0, list: [] },
+			warnings: {
+				unmaintained: [
+					{
+						kind: "unmaintained",
+						package: { name: "paste", version: "1.0.15" },
+						advisory: {
+							id: "RUSTSEC-2024-0436",
+							title: "paste - no longer maintained",
+						},
+					},
+				],
+				yanked: [
+					{
+						kind: "yanked",
+						package: { name: "async-executor", version: "1.14.0" },
+						advisory: null,
+					},
+				],
+			},
+		});
+
+		expect(parsed).toEqual({
+			summary:
+				"0 vulnerabilities (751 crates scanned; warnings: 1 unmaintained, 1 yanked)",
+			details: [
+				"[unmaintained] `RUSTSEC-2024-0436` (`paste` 1.0.15): paste - no longer maintained",
+				"[yanked] `async-executor` 1.14.0",
+			],
+		});
+	});
+});
+
+describe("parseCargoDenyJson", () => {
+	it("parses NDJSON output with errors, actionable warnings, duplicates, and config hints", () => {
+		const raw = [
+			"    Updating crates.io index",
+			JSON.stringify({
+				type: "diagnostic",
+				fields: {
+					severity: "error",
+					code: "vulnerability",
+					message: "security vulnerability detected",
+					advisory: { id: "RUSTSEC-2026-9999" },
+				},
+			}),
+			JSON.stringify({
+				type: "diagnostic",
+				fields: {
+					severity: "warning",
+					code: "no-license-field",
+					message:
+						"license expression was not specified in manifest for crate 'seahorse = 2.2.0'",
+				},
+			}),
+			JSON.stringify({
+				type: "diagnostic",
+				fields: {
+					severity: "warning",
+					code: "duplicate",
+					message: "found 2 duplicate entries for crate 'base64'",
+				},
+			}),
+			JSON.stringify({
+				type: "diagnostic",
+				fields: {
+					severity: "warning",
+					code: "duplicate",
+					message: "found 3 duplicate entries for crate 'getrandom'",
+				},
+			}),
+			JSON.stringify({
+				type: "diagnostic",
+				fields: {
+					severity: "warning",
+					code: "advisory-not-detected",
+					message: "advisory was not encountered",
+				},
+			}),
+			JSON.stringify({
+				type: "diagnostic",
+				fields: {
+					severity: "warning",
+					code: "yanked-not-detected",
+					message: "yanked crate was not encountered",
+				},
+			}),
+			JSON.stringify({
+				type: "summary",
+				fields: {
+					advisories: { errors: 1, warnings: 2, notes: 0, helps: 0 },
+					bans: { errors: 0, warnings: 2, notes: 0, helps: 0 },
+					licenses: { errors: 0, warnings: 1, notes: 0, helps: 0 },
+					sources: { errors: 0, warnings: 0, notes: 0, helps: 0 },
+				},
+			}),
+		].join("\n");
+
+		expect(parseCargoDenyJson(raw)).toEqual({
+			summary:
+				"advisories FAILED, bans ok, licenses ok, sources ok (1 errors, 5 warnings)",
+			details: [
+				"[error] `vulnerability`: security vulnerability detected (`RUSTSEC-2026-9999`)",
+				"[warning] `no-license-field`: license expression was not specified in manifest for crate 'seahorse = 2.2.0'",
+				"[warning] `duplicate`: 2 duplicate crate entries (`base64`, `getrandom`)",
+				"[warning] config hints: 1 `advisory-not-detected`, 1 `yanked-not-detected`",
+			],
+		});
+		expect(parseCargoDenyJson("")).toBeNull();
+		expect(parseCargoDenyJson("not-json-at-all")).toBeNull();
+	});
+});
+
+describe("parseSpecSummaryMarkdown", () => {
+	it("parses the current 9-column SUMMARY.md table without misreading excluded count as total", () => {
+		const md = [
+			"| 規格 | ✅ 実装済 | ⚠️ 一部対応 | ❌ 未実装 | ❓ 未確認 | ➖ 対象外 | 対象合計 | 合計 | 実装率 |",
+			"| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+			"| **合計** | 1130 | 886 | 392 | 1 | 210 | 2409 | 2619 | 46.9% |",
+		].join("\n");
+
+		expect(parseSpecSummaryMarkdown(md)).toBe(
+			"Implemented: 1130 / 2409 (46.9%), Partial: 886, Unimplemented: 392, Unknown: 1, Excluded: 210 (Total: 2619; source: `docs/spec/SUMMARY.md`)",
+		);
+	});
+
+	it("retains backwards compatibility with the legacy 6-column SUMMARY.md table", () => {
+		const legacy = "| **合計** | 1107 | 873 | 534 | 1 | 2515 |";
+		expect(parseSpecSummaryMarkdown(legacy)).toBe(
+			"Implemented: 1107 / 2515 (44.0%), Partial: 873, Unimplemented: 534, Unknown: 1 (source: `docs/spec/SUMMARY.md`)",
+		);
 	});
 });

@@ -18,7 +18,7 @@
 | 役割 | ファイル | 備考 |
 | :--- | :--- | :--- |
 | 生成スクリプト | [generate-release-notes.mjs](../../../../scripts/generate-release-notes.mjs) | Release 本文と `latest.json` 用 `notes` を生成 |
-| リリースワークフロー | [release.yml](../../../../.github/workflows/release.yml) | タグ push 時に `npm audit` / `cargo audit` 実行後に呼び出し |
+| リリースワークフロー | [release.yml](../../../../.github/workflows/release.yml) | タグ push 時に `npm audit` / `cargo audit` / `cargo deny` 実行後に呼び出し |
 | 単体テスト | [generate-release-notes.test.ts](../../../../tests/scripts/generate-release-notes.test.ts) | 書式・分類・SHA-256・Audit JSON パース・前回タグからのコミット数集計の検証 |
 | PR ラベル分類設定 | [release.yml (.github)](../../../../.github/release.yml) | GitHub 標準リリースノート参照用のラベル定義 |
 | バージョン間コミット数集計 | [version-commit-history.md](./version-commit-history.md) | 初回〜各タグおよび `HEAD` までのバージョン間コミット数スナップショット |
@@ -63,8 +63,8 @@
 
 ### 3.3 Release Audit セクション
 
-- **Spec Compliance**: `docs/spec/SUMMARY.md` の `**合計**` 行から実装数・総数・実装率（`%`）を抽出します。
-- **Dependency Audit**: CI 上で取得した `npm-audit.json`（`npm audit --package-lock-only --json`）および `cargo-audit.json`（`cargo audit --json`）を解析し、脆弱性件数・警告数・上位詳細を表示します。
+- **Spec Compliance**: `docs/spec/SUMMARY.md` の `**合計**` 行から実装数・対象合計・実装率（`%`）・一部対応・未実装・未確認・対象外・全体合計を抽出します（旧 6 列形式にも後方互換で対応）。
+- **Dependency Audit**: CI 上で取得した `npm-audit.json`（`npm audit --package-lock-only --json`）、`cargo-audit.json`（`cargo audit --json`）、および `cargo-deny.json`（`cargo deny --format json check advisories bans licenses sources` の標準エラー出力 NDJSON）を解析し、脆弱性件数・警告数（`unmaintained` / `unsound` / `yanked` / `notice` 等）・`cargo-deny` の各チェック結果（エラー・警告詳細・重複クレート集約・設定ヒント集約）を表示します。監査結果がすべて未取得の場合はフォールバック案内を 1 行表示します。
 - **Architecture / Coupling**: `npm run lint:rust`（`cargo-coupling` / `deslop-please`）による検証案内を表示します。
 - **Third-Party Notices**: [THIRD-PARTY-NOTICES.md](../../../../THIRD-PARTY-NOTICES.md) の同梱有無を確認します。
 - **Updater & Signing**: `latest.json` の生成有無を表示します。

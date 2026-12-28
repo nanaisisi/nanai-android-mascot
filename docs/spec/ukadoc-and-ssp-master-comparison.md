@@ -1,9 +1,9 @@
-# UKADOC Spec & SSP 標準仕様 総合対照マスター仕様書 (Master Comparison)
+# UKADOC Spec & SSP ヘルプ 総合対照マスター仕様書 (Master Comparison)
 
-- **参照公式規格**:
-  - [ukadoc-spec](https://github.com/ukatech/ukadoc-spec) (コア仕様・イベント・記述子・スクリプト)
-  - [ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) (SSP標準設定・機能・ハウツー)
-- **権利表記**: © UKADOC project / Ukagaka Tech Team (CC BY 4.0) / C.Ponapalt / DOIchan!
+- **参照公式ドキュメント**:
+  - [ukadoc-spec](https://ukatech.shillest.net/ukadoc-spec/) ([GitHub](https://github.com/ukatech/ukadoc-spec)) — 伺か公式仕様書（コア仕様・イベント・記述子・さくらスクリプト）
+  - [ukadoc-ssp](https://ukatech.shillest.net/ukadoc-ssp/) ([GitHub](https://github.com/ukatech/ukadoc-ssp)) — SSP の使い方ヘルプ（設定・機能・ハウツー・開発者向け情報）
+- **原著作者クレジット・ライセンス**: **UKADOC project**（[クリエイティブ・コモンズ 表示 4.0 国際（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/deed.ja)）。SSP 本体の著作権は C.Ponapalt / DOIchan!（フリーウェア、[SSP の基本情報](https://github.com/ukatech/ukadoc-ssp/blob/main/about/ssp.md)）。本ドキュメントは上記公式ドキュメントの項目を基に Nanai Android Mascot 側の実装状況を対照・追記したものです。
 - **管理・検証規定**: [厳密コード検証システム規定 (Strict Code Verification Protocol)](../doc/developer/release-and-ops/strict-code-verification-system.md)
 
 本ドキュメントは、公式 **ukadoc-spec** と標準ベースウェア **ukadoc-ssp** の双方の仕様項目を対照させ、Nanai Android Mascot における実装状況と対応方針を網羅的に比較・記録するマスター対照表である。

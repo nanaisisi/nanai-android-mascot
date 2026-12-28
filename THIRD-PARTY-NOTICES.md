@@ -3,11 +3,117 @@
 Nanai Android Mascot incorporates third-party open-source software components.
 The following notices and license texts are provided for the included dependencies.
 
-## Embedded SHIORI Engines (C++)
+## Embedded SHIORI Engines (C++) & Bundled SHIORI Binary
 
 - **YAYA (`yaya-shiori`)**: BSD 3-Clause License — Copyright (c) 2007-, 整備班 (SEIBIHAN)
-- **里々 (`satoriya-shiori`)**: BSD 2-Clause License — Copyright (c) 2001-2005, Kusigahama Yagi / Copyright (c) 2006-, SEIBIHAN
+- **里々 (`satoriya-shiori` / `satori.dll`)**: BSD 2-Clause License — Copyright (c) 2001-2005, Kusigahama Yagi. / Copyright (c) 2006-, SEIBIHAN.
 - **華和梨 (`kawari`)**: BSD 2-Clause License — Copyright (c) 2001-2015, KAWARI Development Team
+
+### YAYA (`yaya-shiori`) — BSD 3-Clause License
+
+```text
+BSD 3-Clause License
+
+Copyright (c) 2007-, 整備班(SEIBIHAN)
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+### 里々 (`satoriya-shiori`) — BSD 2-Clause License
+
+```text
+BSD 2-Clause License
+
+Copyright (c) 2001-2005, Kusigahama Yagi.
+Copyright (c) 2006-, SEIBIHAN.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+### 華和梨 (`kawari`) — BSD 2-Clause License
+
+```text
+BSD 2-Clause License
+
+Copyright (c) 2001-2015, KAWARI Development Team (Meister (original works) / Nie / Nise-Meister / Sato / Shino / Suikyo)
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+## Specification & Documentation Attributions
+
+- **UKADOC (`ukadoc-spec` / `ukadoc-ssp`)**:
+  - Credit: **UKADOC project** (https://ukatech.shillest.net/ukadoc-spec/ / https://ukatech.shillest.net/ukadoc-ssp/)
+  - Repositories: https://github.com/ukatech/ukadoc-spec / https://github.com/ukatech/ukadoc-ssp
+  - License: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/deed.ja
+  - SSP Baseware Notice: SSP itself is freeware copyrighted by C.Ponapalt / DOIchan! (https://github.com/ukatech/ukadoc-ssp/blob/main/about/ssp.md). Character illustrations in SSP Help (Emily & Teddy, shell FA-X) are copyrighted by Emily/Phase4.5 Project under CC BY-NC 4.0 and are NOT bundled in this application.
+- **YAYA Official Documentation (`YAYA-shiori/yaya-docs`)**: The Unlicense (https://yaya-shiori.github.io/yaya-docs/)
+- **SATORI Official Documentation (`ukatech/satori-docs`)**: BSD 2-Clause License — Copyright (c) 2001-2005, Kusigahama Yagi. / Copyright (c) 2006-, SEIBIHAN.
+- **KAWARI Official Documentation (`ukatech/kawari-docs`)**: BSD 2-Clause License — Copyright (c) 2001-2015, KAWARI Development Team
 
 ## Rust, Frontend & Android Dependencies
 
@@ -108,7 +214,7 @@ The following notices and license texts are provided for the included dependenci
 | cargo_metadata | 0.23.1 | rust | MIT License | https://github.com/oli-obk/cargo_metadata |
 | cargo_toml | 1.0.1 | rust | MIT License | https://gitlab.com/lib.rs/cargo_toml |
 | cargo-platform | 0.3.3 | rust | MIT License | https://github.com/rust-lang/cargo |
-| cc | 1.15.0 | rust | MIT License | https://github.com/rust-lang/cc-rs |
+| cc | 1.16.0 | rust | MIT License | https://github.com/rust-lang/cc-rs |
 | cesu8 | 1.1.0 | rust | MIT License | https://github.com/emk/cesu8-rs |
 | cfb | 0.14.0 | rust | MIT License | https://github.com/mdsteele/rust-cfb |
 | cfg_aliases | 0.2.2 | rust | MIT License | https://github.com/katharostech/cfg_aliases |
@@ -209,7 +315,6 @@ The following notices and license texts are provided for the included dependenci
 | foreign-types-macros | 0.2.4 | rust | MIT License | https://github.com/sfackler/foreign-types |
 | foreign-types-shared | 0.3.1 | rust | MIT License | https://github.com/sfackler/foreign-types |
 | form_urlencoded | 1.2.3 | rust | MIT License | https://github.com/servo/rust-url |
-| futures | 0.3.34 | rust | MIT License | https://github.com/rust-lang/futures-rs |
 | futures-channel | 0.3.34 | rust | MIT License | https://github.com/rust-lang/futures-rs |
 | futures-core | 0.3.34 | rust | MIT License | https://github.com/rust-lang/futures-rs |
 | futures-executor | 0.3.34 | rust | MIT License | https://github.com/rust-lang/futures-rs |
@@ -246,8 +351,8 @@ The following notices and license texts are provided for the included dependenci
 | gtk-sys | 0.19.0 | rust | MIT License | https://github.com/gtk-rs/gtk3-rs |
 | gtk3-macros | 0.19.0 | rust | MIT License | https://github.com/gtk-rs/gtk3-rs |
 | h2 | 0.4.21 | rust | MIT License | https://github.com/hyperium/h2 |
-| h3 | 0.0.8 | rust | MIT License | https://github.com/hyperium/h3 |
-| h3-quinn | 0.0.10 | rust | MIT License | https://github.com/hyperium/h3 |
+| h3 | 0.0.9 | rust | MIT License | https://github.com/hyperium/h3 |
+| h3-quinn | 0.0.12 | rust | MIT License | https://github.com/hyperium/h3 |
 | half | 2.7.1 | rust | MIT License | https://github.com/VoidStarKat/half-rs |
 | hashbrown | 0.12.3 | rust | MIT License | https://github.com/rust-lang/hashbrown |
 | hashbrown | 0.14.5 | rust | MIT License | https://github.com/rust-lang/hashbrown |
@@ -304,7 +409,7 @@ The following notices and license texts are provided for the included dependenci
 | jni-sys | 0.4.1 | rust | MIT License | https://github.com/jni-rs/jni-sys |
 | jni-sys-macros | 0.4.1 | rust | MIT License | https://github.com/jni-rs/jni-sys |
 | jobserver | 0.1.35 | rust | MIT License | https://github.com/rust-lang/jobserver-rs |
-| js-sys | 0.3.107 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys |
+| js-sys | 0.3.108 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys |
 | json-patch | 5.0.0 | rust | MIT License | https://github.com/idubrov/json-patch |
 | jsonptr | 0.8.2 | rust | MIT License | https://github.com/chanced/jsonptr |
 | keyboard-types | 0.8.3 | rust | MIT License | https://github.com/rust-windowing/keyboard-types |
@@ -417,10 +522,10 @@ The following notices and license texts are provided for the included dependenci
 | parking_lot | 0.13.0 | rust | MIT License | https://github.com/Amanieu/parking_lot |
 | parking_lot_core | 0.10.0 | rust | MIT License | https://github.com/Amanieu/parking_lot |
 | parking_lot_core | 0.9.12 | rust | MIT License | https://github.com/Amanieu/parking_lot |
-| pasta_core | 0.7.1 | rust | MIT License | https://github.com/ekicyou/pasta |
-| pasta_dsl | 0.7.1 | rust | MIT License | https://github.com/ekicyou/pasta |
-| pasta_lua | 0.7.1 | rust | MIT License | https://github.com/ekicyou/pasta |
-| pasta_shiori | 0.7.1 | rust | MIT License | https://github.com/ekicyou/pasta |
+| pasta_core | 0.7.5 | rust | MIT License | https://github.com/ekicyou/pasta |
+| pasta_dsl | 0.7.5 | rust | MIT License | https://github.com/ekicyou/pasta |
+| pasta_lua | 0.7.5 | rust | MIT License | https://github.com/ekicyou/pasta |
+| pasta_shiori | 0.7.5 | rust | MIT License | https://github.com/ekicyou/pasta |
 | paste | 1.0.15 | rust | MIT License | https://github.com/dtolnay/paste |
 | pastey | 0.1.1 | rust | MIT License | https://github.com/as1100k/pastey |
 | percent-encoding | 2.3.2 | rust | MIT License | https://github.com/servo/rust-url/ |
@@ -605,9 +710,9 @@ The following notices and license texts are provided for the included dependenci
 | template-quote-impl | 0.5.2 | rust | MIT License | https://github.com/yasuo-ozu/template_quote |
 | tendril | 0.5.1 | rust | MIT License | https://github.com/servo/html5ever |
 | thiserror | 1.0.69 | rust | MIT License | https://github.com/dtolnay/thiserror |
-| thiserror | 2.0.21 | rust | MIT License | https://github.com/dtolnay/thiserror |
+| thiserror | 2.0.24 | rust | MIT License | https://github.com/dtolnay/thiserror |
 | thiserror-impl | 1.0.69 | rust | MIT License | https://github.com/dtolnay/thiserror |
-| thiserror-impl | 2.0.21 | rust | MIT License | https://github.com/dtolnay/thiserror |
+| thiserror-impl | 2.0.24 | rust | MIT License | https://github.com/dtolnay/thiserror |
 | thread_local | 1.1.10 | rust | MIT License | https://github.com/Amanieu/thread_local-rs |
 | tiff | 0.11.3 | rust | MIT License | https://github.com/image-rs/image-tiff |
 | time | 0.3.55 | rust | MIT License | https://github.com/time-rs/time |
@@ -672,11 +777,11 @@ The following notices and license texts are provided for the included dependenci
 | want | 0.3.2 | rust | MIT License | https://github.com/seanmonstar/want |
 | wasi | 0.11.1+wasi-snapshot-preview1 | rust | MIT License | https://github.com/bytecodealliance/wasi |
 | wasip2 | 1.0.4+wasi-0.2.12 | rust | MIT License | https://github.com/bytecodealliance/wasi-rs |
-| wasm-bindgen | 0.2.130 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen |
-| wasm-bindgen-futures | 0.4.80 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures |
-| wasm-bindgen-macro | 0.2.130 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro |
-| wasm-bindgen-macro-support | 0.2.130 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support |
-| wasm-bindgen-shared | 0.2.130 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared |
+| wasm-bindgen | 0.2.131 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen |
+| wasm-bindgen-futures | 0.4.81 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures |
+| wasm-bindgen-macro | 0.2.131 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro |
+| wasm-bindgen-macro-support | 0.2.131 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support |
+| wasm-bindgen-shared | 0.2.131 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared |
 | wasm-streams | 0.5.0 | rust | MIT License | https://github.com/MattiasBuelens/wasm-streams/ |
 | wayland-backend | 0.3.17 | rust | MIT License | https://github.com/smithay/wayland-rs |
 | wayland-client | 0.31.15 | rust | MIT License | https://github.com/smithay/wayland-rs |
@@ -685,7 +790,7 @@ The following notices and license texts are provided for the included dependenci
 | wayland-scanner | 0.31.11 | rust | MIT License | https://github.com/smithay/wayland-rs |
 | wayland-sys | 0.31.11 | rust | MIT License | https://github.com/smithay/wayland-rs |
 | web_atoms | 0.3.0 | rust | MIT License | https://github.com/servo/html5ever |
-| web-sys | 0.3.107 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys |
+| web-sys | 0.3.108 | rust | MIT License | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys |
 | web-time | 1.1.0 | rust | MIT License | https://github.com/daxpedda/web-time |
 | webkit2gtk | 3.1.0 | rust | MIT License | https://github.com/tauri-apps/webkit2gtk-rs |
 | webkit2gtk-sys | 3.1.0 | rust | MIT License | https://github.com/tauri-apps/webkit2gtk-rs |
@@ -772,7 +877,7 @@ The following notices and license texts are provided for the included dependenci
 | zerotrie | 0.2.5 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
 | zerovec | 0.11.9 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
 | zerovec-derive | 0.11.7 | rust | Unicode License v3 | https://github.com/unicode-org/icu4x |
-| zip | 9.10.0 | rust | MIT License | https://github.com/zip-rs/zip2 |
+| zip | 9.10.1 | rust | MIT License | https://github.com/zip-rs/zip2 |
 | zlib-rs | 0.6.9 | rust | zlib License | https://github.com/trifectatechfoundation/zlib-rs |
 | zmij | 1.0.23 | rust | MIT License | https://github.com/dtolnay/zmij |
 | zocket | 0.2.1 | rust | MIT License | https://github.com/z-galaxy/zocket |
@@ -4371,7 +4476,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [62] pasta_lua 0.7.1
+### [62] pasta_lua 0.7.5
 
 ```text
 Copyright (c) 2013 Enrique García Cota, Eike Decker, Jeffrey Friedl
@@ -4482,7 +4587,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [66] cc 1.15.0, cfg-if 1.0.5, cmake 0.1.58, filetime 0.2.30, find-msvc-tools 0.1.18, jobserver 0.1.35, js-sys 0.3.107, openssl-probe 0.2.2, pkg-config 0.3.34, socket2 0.6.7, stacker 0.1.25, wasm-bindgen 0.2.130, wasm-bindgen-futures 0.4.80, wasm-bindgen-macro 0.2.130, wasm-bindgen-macro-support 0.2.130, wasm-bindgen-shared 0.2.130, web-sys 0.3.107
+### [66] cc 1.16.0, cfg-if 1.0.5, cmake 0.1.58, filetime 0.2.30, find-msvc-tools 0.1.18, jobserver 0.1.35, js-sys 0.3.108, openssl-probe 0.2.2, pkg-config 0.3.34, socket2 0.6.7, stacker 0.1.25, wasm-bindgen 0.2.131, wasm-bindgen-futures 0.4.81, wasm-bindgen-macro 0.2.131, wasm-bindgen-macro-support 0.2.131, wasm-bindgen-shared 0.2.131, web-sys 0.3.108
 
 ```text
 Copyright (c) 2014 Alex Crichton
@@ -5296,7 +5401,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### [97] futures 0.3.34, futures-channel 0.3.34, futures-core 0.3.34, futures-executor 0.3.34, futures-io 0.3.34, futures-macro 0.3.34, futures-sink 0.3.34, futures-task 0.3.34, futures-util 0.3.34
+### [97] futures-channel 0.3.34, futures-core 0.3.34, futures-executor 0.3.34, futures-io 0.3.34, futures-macro 0.3.34, futures-sink 0.3.34, futures-task 0.3.34, futures-util 0.3.34
 
 ```text
 Copyright (c) 2016 Alex Crichton
@@ -7075,7 +7180,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### [160] h3 0.0.8, h3-quinn 0.0.10
+### [160] h3 0.0.9, h3-quinn 0.0.12
 
 ```text
 Copyright (c) 2020 h3 authors
@@ -9568,7 +9673,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [257] block2 0.6.2, brotli-decompressor 6.4.2, cargo_toml 1.0.1, cesu8 1.1.0, dispatch2 0.3.1, dlopen2 0.8.2, dlopen2_derive 0.4.3, entype-macros 0.1.0, gloo-utils 0.2.0, granit-parser 1.3.0, jni 0.22.5, jni-macros 0.22.5, jni-sys-macros 0.4.1, libappindicator-sys 0.10.0, lua-src 551.1.1, mac-notification-sys 0.6.16, md5 0.8.1, minisign-verify 0.3.2, mlua-sys 0.14.0, nam-engine 0.1.0, nam-shiori-vm 0.1.0, nam-surface 0.1.0, nam-vfs 0.1.0, nanai-android-mascot 0.2.2, ndk 0.9.0, ndk-context 0.1.1, ndk-sys 0.6.0+11769913, objc2 0.6.5, objc2-app-kit 0.3.2, objc2-cloud-kit 0.3.2, objc2-core-data 0.3.2, objc2-core-foundation 0.3.2, objc2-core-graphics 0.3.2, objc2-core-image 0.3.2, objc2-core-location 0.3.2, objc2-core-text 0.3.2, objc2-encode 4.1.0, objc2-exception-helper 0.1.1, objc2-foundation 0.3.2, objc2-osa-kit 0.3.2, objc2-quartz-core 0.3.2, objc2-security 0.3.2, objc2-service-management 0.3.2, objc2-ui-kit 0.3.2, objc2-uniform-type-identifiers 0.3.2, objc2-user-notifications 0.3.2, objc2-web-kit 0.3.2, pasta_core 0.7.1, pasta_dsl 0.7.1, pasta_shiori 0.7.1, profiling 1.0.18, profiling-procmacros 1.0.18, r-efi 5.3.0, r-efi 7.2.0, rust-i18n-macro 4.2.4, rust-i18n-support 4.2.4, rustls-platform-verifier-android 0.2.0, simd_helpers 0.1.1, specta 2.0.0-rc.29, specta-macros 2.0.0-rc.29, specta-serde 0.0.16, specta-typescript 0.0.16, tauri-plugin 2.8.1, tauri-plugin-android-overlay 0.1.0, tauri-plugin-autostart 2.7.0, tauri-plugin-cli 2.5.0, tauri-plugin-clipboard-manager 2.5.0, tauri-plugin-deep-link 2.6.3, tauri-plugin-dialog 2.9.0, tauri-plugin-fs 2.8.0, tauri-plugin-log 2.10.2, tauri-plugin-notification 2.8.1, tauri-plugin-opener 2.7.3, tauri-plugin-os 2.4.0, tauri-plugin-persisted-scope 2.5.0, tauri-plugin-process 2.4.0, tauri-plugin-single-instance 2.5.5, tauri-plugin-store 2.5.1, tauri-plugin-updater 2.14.1, tauri-plugin-websocket 2.5.1, tauri-specta-macros 2.0.0-rc.30, tauri-specta-pin 0.1.1, tauri-winrt-notification 0.8.1, template-quote-impl 0.5.2, tsify 0.5.8, tsify-macros 0.5.8, webview2-com 0.39.1, webview2-com-macros 0.8.1, webview2-com-sys 0.39.1, winapi-i686-pc-windows-gnu 0.4.0, winapi-x86_64-pc-windows-gnu 0.4.0, windows 0.62.2, windows_aarch64_gnullvm 0.42.2, windows_aarch64_gnullvm 0.52.6, windows_aarch64_msvc 0.42.2, windows_aarch64_msvc 0.52.6, windows_i686_gnu 0.42.2, windows_i686_gnu 0.52.6, windows_i686_gnullvm 0.52.6, windows_i686_msvc 0.42.2, windows_i686_msvc 0.52.6, windows_x86_64_gnu 0.42.2, windows_x86_64_gnu 0.52.6, windows_x86_64_gnullvm 0.42.2, windows_x86_64_gnullvm 0.52.6, windows_x86_64_msvc 0.42.2, windows_x86_64_msvc 0.52.6, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.100.0, windows-link 0.101.0, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.101.0, windows-registry 0.6.1, windows-result 0.101.0, windows-result 0.4.1, windows-strings 0.101.0, windows-strings 0.5.1, windows-sys 0.101.0, windows-sys 0.45.0, windows-sys 0.52.0, windows-sys 0.61.2, windows-targets 0.42.2, windows-targets 0.52.6, windows-threading 0.2.1, windows-version 0.1.7, zune-inflate 0.2.54
+### [257] block2 0.6.2, brotli-decompressor 6.4.2, cargo_toml 1.0.1, cesu8 1.1.0, dispatch2 0.3.1, dlopen2 0.8.2, dlopen2_derive 0.4.3, entype-macros 0.1.0, gloo-utils 0.2.0, granit-parser 1.3.0, jni 0.22.5, jni-macros 0.22.5, jni-sys-macros 0.4.1, libappindicator-sys 0.10.0, lua-src 551.1.1, mac-notification-sys 0.6.16, md5 0.8.1, minisign-verify 0.3.2, mlua-sys 0.14.0, nam-engine 0.1.0, nam-shiori-vm 0.1.0, nam-surface 0.1.0, nam-vfs 0.1.0, nanai-android-mascot 0.2.2, ndk 0.9.0, ndk-context 0.1.1, ndk-sys 0.6.0+11769913, objc2 0.6.5, objc2-app-kit 0.3.2, objc2-cloud-kit 0.3.2, objc2-core-data 0.3.2, objc2-core-foundation 0.3.2, objc2-core-graphics 0.3.2, objc2-core-image 0.3.2, objc2-core-location 0.3.2, objc2-core-text 0.3.2, objc2-encode 4.1.0, objc2-exception-helper 0.1.1, objc2-foundation 0.3.2, objc2-osa-kit 0.3.2, objc2-quartz-core 0.3.2, objc2-security 0.3.2, objc2-service-management 0.3.2, objc2-ui-kit 0.3.2, objc2-uniform-type-identifiers 0.3.2, objc2-user-notifications 0.3.2, objc2-web-kit 0.3.2, pasta_core 0.7.5, pasta_dsl 0.7.5, pasta_shiori 0.7.5, profiling 1.0.18, profiling-procmacros 1.0.18, r-efi 5.3.0, r-efi 7.2.0, rust-i18n-macro 4.2.4, rust-i18n-support 4.2.4, rustls-platform-verifier-android 0.2.0, simd_helpers 0.1.1, specta 2.0.0-rc.29, specta-macros 2.0.0-rc.29, specta-serde 0.0.16, specta-typescript 0.0.16, tauri-plugin 2.8.1, tauri-plugin-android-overlay 0.1.0, tauri-plugin-autostart 2.7.0, tauri-plugin-cli 2.5.0, tauri-plugin-clipboard-manager 2.5.0, tauri-plugin-deep-link 2.6.3, tauri-plugin-dialog 2.9.0, tauri-plugin-fs 2.8.0, tauri-plugin-log 2.10.2, tauri-plugin-notification 2.8.1, tauri-plugin-opener 2.7.3, tauri-plugin-os 2.4.0, tauri-plugin-persisted-scope 2.5.0, tauri-plugin-process 2.4.0, tauri-plugin-single-instance 2.5.5, tauri-plugin-store 2.5.1, tauri-plugin-updater 2.14.1, tauri-plugin-websocket 2.5.1, tauri-specta-macros 2.0.0-rc.30, tauri-specta-pin 0.1.1, tauri-winrt-notification 0.8.1, template-quote-impl 0.5.2, tsify 0.5.8, tsify-macros 0.5.8, webview2-com 0.39.1, webview2-com-macros 0.8.1, webview2-com-sys 0.39.1, winapi-i686-pc-windows-gnu 0.4.0, winapi-x86_64-pc-windows-gnu 0.4.0, windows 0.62.2, windows_aarch64_gnullvm 0.42.2, windows_aarch64_gnullvm 0.52.6, windows_aarch64_msvc 0.42.2, windows_aarch64_msvc 0.52.6, windows_i686_gnu 0.42.2, windows_i686_gnu 0.52.6, windows_i686_gnullvm 0.52.6, windows_i686_msvc 0.42.2, windows_i686_msvc 0.52.6, windows_x86_64_gnu 0.42.2, windows_x86_64_gnu 0.52.6, windows_x86_64_gnullvm 0.42.2, windows_x86_64_gnullvm 0.52.6, windows_x86_64_msvc 0.42.2, windows_x86_64_msvc 0.52.6, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.100.0, windows-link 0.101.0, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.101.0, windows-registry 0.6.1, windows-result 0.101.0, windows-result 0.4.1, windows-strings 0.101.0, windows-strings 0.5.1, windows-sys 0.101.0, windows-sys 0.45.0, windows-sys 0.52.0, windows-sys 0.61.2, windows-targets 0.42.2, windows-targets 0.52.6, windows-threading 0.2.1, windows-version 0.1.7, zune-inflate 0.2.54
 
 ```text
 MIT License
@@ -9834,7 +9939,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [267] adler2 2.0.1, anyhow 1.0.105, async-channel 2.5.0, async-executor 1.14.1, async-io 2.6.0, async-lock 3.5.0, async-process 2.6.0, async-recursion 1.2.0, async-signal 0.2.15, async-task 4.8.0, async-trait 0.1.92, blocking 1.7.0, camino 1.2.6, cargo_metadata 0.23.1, cargo-platform 0.3.3, concurrent-queue 2.5.0, displaydoc 0.2.7, dtoa 1.0.11, dyn-clone 1.0.20, endi 1.1.1, erased-serde 0.4.11, event-listener 5.4.2, event-listener-strategy 0.5.4, fastrand 2.5.0, flume 0.12.0, hermit-abi 0.5.3, itoa 1.0.19, lazy_static 1.5.1, linux-raw-sys 0.12.1, num_enum 0.7.6, num_enum_derive 0.7.6, once_cell 1.21.4, ordered-stream 0.2.0, parking 2.2.1, paste 1.0.15, pastey 0.1.1, pest 2.9.7, pest_derive 2.9.7, pest_generator 2.9.7, pest_meta 2.9.7, pest_stack_guard 1.0.1, pin-project-lite 0.2.19, piper 0.2.5, polling 3.12.0, portable-atomic 1.15.0, portable-atomic-util 0.2.8, proc-macro-crate 3.5.0, proc-macro2 1.0.107, quote 1.0.47, rustc-hash 2.1.4, rustix 1.1.6, rustversion 1.0.23, semver 1.0.28, serde 1.0.230, serde_core 1.0.230, serde_derive 1.0.230, serde_derive_internals 0.29.1, serde_json 1.0.157, serde_repr 0.1.21, serde-saphyr 1.3.0, serde-untagged 0.1.9, servo_arc 0.5.0, simd_cesu8 1.2.1, syn 2.0.119, syn 3.0.10, system-deps 7.0.8, system-deps 9.0.1, thiserror 1.0.69, thiserror 2.0.21, thiserror-impl 1.0.69, thiserror-impl 2.0.21, typed-path 0.13.0, typeid 1.0.3, unicode-ident 1.0.27, wasi 0.11.1+wasi-snapshot-preview1, wasip2 1.0.4+wasi-0.2.12, wasm-streams 0.5.0, wit-bindgen 0.57.1, x11 2.21.0, x11-dl 2.21.0, zmij 1.0.23, zvariant_utils 4.2.0
+### [267] adler2 2.0.1, anyhow 1.0.105, async-channel 2.5.0, async-executor 1.14.1, async-io 2.6.0, async-lock 3.5.0, async-process 2.6.0, async-recursion 1.2.0, async-signal 0.2.15, async-task 4.8.0, async-trait 0.1.92, blocking 1.7.0, camino 1.2.6, cargo_metadata 0.23.1, cargo-platform 0.3.3, concurrent-queue 2.5.0, displaydoc 0.2.7, dtoa 1.0.11, dyn-clone 1.0.20, endi 1.1.1, erased-serde 0.4.11, event-listener 5.4.2, event-listener-strategy 0.5.4, fastrand 2.5.0, flume 0.12.0, hermit-abi 0.5.3, itoa 1.0.19, lazy_static 1.5.1, linux-raw-sys 0.12.1, num_enum 0.7.6, num_enum_derive 0.7.6, once_cell 1.21.4, ordered-stream 0.2.0, parking 2.2.1, paste 1.0.15, pastey 0.1.1, pest 2.9.7, pest_derive 2.9.7, pest_generator 2.9.7, pest_meta 2.9.7, pest_stack_guard 1.0.1, pin-project-lite 0.2.19, piper 0.2.5, polling 3.12.0, portable-atomic 1.15.0, portable-atomic-util 0.2.8, proc-macro-crate 3.5.0, proc-macro2 1.0.107, quote 1.0.47, rustc-hash 2.1.4, rustix 1.1.6, rustversion 1.0.23, semver 1.0.28, serde 1.0.230, serde_core 1.0.230, serde_derive 1.0.230, serde_derive_internals 0.29.1, serde_json 1.0.157, serde_repr 0.1.21, serde-saphyr 1.3.0, serde-untagged 0.1.9, servo_arc 0.5.0, simd_cesu8 1.2.1, syn 2.0.119, syn 3.0.10, system-deps 7.0.8, system-deps 9.0.1, thiserror 1.0.69, thiserror 2.0.24, thiserror-impl 1.0.69, thiserror-impl 2.0.24, typed-path 0.13.0, typeid 1.0.3, unicode-ident 1.0.27, wasi 0.11.1+wasi-snapshot-preview1, wasip2 1.0.4+wasi-0.2.12, wasm-streams 0.5.0, wit-bindgen 0.57.1, x11 2.21.0, x11-dl 2.21.0, zmij 1.0.23, zvariant_utils 4.2.0
 
 ```text
 Permission is hereby granted, free of charge, to any
@@ -9995,7 +10100,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### [274] spin 0.9.9, zip 9.10.0
+### [274] spin 0.9.9, zip 9.10.1
 
 ```text
 The MIT License (MIT)

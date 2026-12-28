@@ -369,6 +369,27 @@ function generate() {
 		`Generated ${path.relative(projectRoot, outJsonPath)} (${packages.length} packages, ${textPool.length} unique license texts, ${sizeKb} KB)`,
 	);
 
+	const shioriEngines = [
+		{
+			name: "YAYA (`yaya-shiori`)",
+			license: "BSD 3-Clause License",
+			copyright: "Copyright (c) 2007-, 整備班 (SEIBIHAN)",
+			licensePath: path.join(projectRoot, "cpp", "yaya-shiori", "LICENSE"),
+		},
+		{
+			name: "里々 (`satoriya-shiori`)",
+			license: "BSD 2-Clause License",
+			copyright: "Copyright (c) 2001-2005, Kusigahama Yagi. / Copyright (c) 2006-, SEIBIHAN.",
+			licensePath: path.join(projectRoot, "cpp", "satoriya-shiori", "LICENSE"),
+		},
+		{
+			name: "華和梨 (`kawari`)",
+			license: "BSD 2-Clause License",
+			copyright: "Copyright (c) 2001-2015, KAWARI Development Team",
+			licensePath: path.join(projectRoot, "cpp", "kawari", "LICENSE"),
+		},
+	];
+
 	// Generate THIRD-PARTY-NOTICES.md
 	const noticeLines = [
 		"# Third-Party Notices",
@@ -376,17 +397,45 @@ function generate() {
 		"Nanai Android Mascot incorporates third-party open-source software components.",
 		"The following notices and license texts are provided for the included dependencies.",
 		"",
-		"## Embedded SHIORI Engines (C++)",
+		"## Embedded SHIORI Engines (C++) & Bundled SHIORI Binary",
 		"",
 		"- **YAYA (`yaya-shiori`)**: BSD 3-Clause License — Copyright (c) 2007-, 整備班 (SEIBIHAN)",
-		"- **里々 (`satoriya-shiori`)**: BSD 2-Clause License — Copyright (c) 2001-2005, Kusigahama Yagi / Copyright (c) 2006-, SEIBIHAN",
+		"- **里々 (`satoriya-shiori` / `satori.dll`)**: BSD 2-Clause License — Copyright (c) 2001-2005, Kusigahama Yagi. / Copyright (c) 2006-, SEIBIHAN.",
 		"- **華和梨 (`kawari`)**: BSD 2-Clause License — Copyright (c) 2001-2015, KAWARI Development Team",
+		"",
+	];
+
+	for (const engine of shioriEngines) {
+		noticeLines.push(`### ${engine.name} — ${engine.license}`, "");
+		if (fs.existsSync(engine.licensePath)) {
+			noticeLines.push(
+				"```text",
+				fs.readFileSync(engine.licensePath, "utf8").trim(),
+				"```",
+				"",
+			);
+		} else {
+			noticeLines.push(`- ${engine.copyright} (${engine.license})`, "");
+		}
+	}
+
+	noticeLines.push(
+		"## Specification & Documentation Attributions",
+		"",
+		"- **UKADOC (`ukadoc-spec` / `ukadoc-ssp`)**:",
+		"  - Credit: **UKADOC project** (https://ukatech.shillest.net/ukadoc-spec/ / https://ukatech.shillest.net/ukadoc-ssp/)",
+		"  - Repositories: https://github.com/ukatech/ukadoc-spec / https://github.com/ukatech/ukadoc-ssp",
+		"  - License: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/deed.ja",
+		"  - SSP Baseware Notice: SSP itself is freeware copyrighted by C.Ponapalt / DOIchan! (https://github.com/ukatech/ukadoc-ssp/blob/main/about/ssp.md). Character illustrations in SSP Help (Emily & Teddy, shell FA-X) are copyrighted by Emily/Phase4.5 Project under CC BY-NC 4.0 and are NOT bundled in this application.",
+		"- **YAYA Official Documentation (`YAYA-shiori/yaya-docs`)**: The Unlicense (https://yaya-shiori.github.io/yaya-docs/)",
+		"- **SATORI Official Documentation (`ukatech/satori-docs`)**: BSD 2-Clause License — Copyright (c) 2001-2005, Kusigahama Yagi. / Copyright (c) 2006-, SEIBIHAN.",
+		"- **KAWARI Official Documentation (`ukatech/kawari-docs`)**: BSD 2-Clause License — Copyright (c) 2001-2015, KAWARI Development Team",
 		"",
 		"## Rust, Frontend & Android Dependencies",
 		"",
 		"| Package | Version | Category | License | Repository |",
 		"| :--- | :--- | :--- | :--- | :--- |",
-	];
+	);
 
 	for (const pkg of packages) {
 		noticeLines.push(

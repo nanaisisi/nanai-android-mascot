@@ -1,8 +1,8 @@
 # SSP 互換仕様体系リファレンス概要
 
-- **公式仕様書（伺か標準）**: [UKADOC Spec (`ukatech/ukadoc-spec`)](https://ukatech.shillest.net/ukadoc-spec/) — © UKADOC project (CC BY 4.0)
-- **公式ヘルプ（SSP 拡張仕様）**: [ukadoc-ssp (`ukatech/ukadoc-ssp`)](https://ukatech.shillest.net/ukadoc-ssp/) — © UKADOC project (CC BY 4.0)
-- **SSP 配布元**: [SSP BUGTRAQ](https://ssp.shillest.net/) — 著作権: C.Ponapalt / DOIchan!
+- **公式仕様書（伺か標準）**: [UKADOC Spec (`ukatech/ukadoc-spec`)](https://ukatech.shillest.net/ukadoc-spec/) — 原著作者クレジット: UKADOC project（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)）
+- **公式ヘルプ（SSP の使い方ヘルプ）**: [ukadoc-ssp (`ukatech/ukadoc-ssp`)](https://ukatech.shillest.net/ukadoc-ssp/) — 原著作者クレジット: UKADOC project（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)）
+- **SSP 配布元・本体扱い**: [SSP BUGTRAQ](https://ssp.shillest.net/) / [SSP の基本情報](https://github.com/ukatech/ukadoc-ssp/blob/main/about/ssp.md) — 著作権: C.Ponapalt / DOIchan!（フリーウェア）
 - **参照基準**: SSP 2.9.x 世代（`ukadoc-spec` / `ukadoc-ssp` 最新準拠）
 
 SSP (Sakura Script Player) の主要機能体系（右クリックメニュー・機能サブメニュー・本体設定・主要プロトコル）の全体マップと一次資料への参照をまとめる。
@@ -79,14 +79,14 @@ SSP の標準オーナードロー右クリックメニューにおける主要�
 
 | 規格 | 一次資料（公式） | ライセンス |
 | :--- | :--- | :--- |
-| **SHIORI/3.0** | [ukadoc-spec: SHIORI/3.0](https://ukatech.shillest.net/ukadoc-spec/spec/shiori3/) | CC BY 4.0 (UKADOC project) |
-| **DLL 仕様** | [ukadoc-spec: DLL](https://ukatech.shillest.net/ukadoc-spec/spec/dll/) | CC BY 4.0 (UKADOC project) |
-| **FMO / Mutex** | [ukadoc-spec: FMO・Mutex](https://ukatech.shillest.net/ukadoc-spec/spec/fmo-mutex/) | CC BY 4.0 (UKADOC project) |
-| **PLUGIN** | [ukadoc-spec: PLUGIN](https://ukatech.shillest.net/ukadoc-spec/spec/plugin/) | CC BY 4.0 (UKADOC project) |
-| **さくらスクリプト** | [ukadoc-spec: さくらスクリプト](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/) | CC BY 4.0 (UKADOC project) |
-| **surfaces.txt** | [ukadoc-spec: surfaces.txt](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/) | CC BY 4.0 (UKADOC project) |
-| **バルーン / シェル `descript.txt`** | [ukadoc-spec: descript](https://ukatech.shillest.net/ukadoc-spec/descript/) | CC BY 4.0 (UKADOC project) |
-| **SSP 起動オプション・機能ヘルプ** | [ukadoc-ssp](https://ukatech.shillest.net/ukadoc-ssp/) | CC BY 4.0 (UKADOC project) |
+| **SHIORI/3.0** | [ukadoc-spec: SHIORI/3.0](https://ukatech.shillest.net/ukadoc-spec/spec/shiori3/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) (UKADOC project) |
+| **DLL 仕様** | [ukadoc-spec: DLL](https://ukatech.shillest.net/ukadoc-spec/spec/dll/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) (UKADOC project) |
+| **FMO / Mutex** | [ukadoc-spec: FMO・Mutex](https://ukatech.shillest.net/ukadoc-spec/spec/fmo-mutex/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) (UKADOC project) |
+| **PLUGIN** | [ukadoc-spec: PLUGIN](https://ukatech.shillest.net/ukadoc-spec/spec/plugin/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) (UKADOC project) |
+| **さくらスクリプト** | [ukadoc-spec: さくらスクリプト](https://ukatech.shillest.net/ukadoc-spec/list/sakura-script/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) (UKADOC project) |
+| **surfaces.txt** | [ukadoc-spec: surfaces.txt](https://ukatech.shillest.net/ukadoc-spec/descript/shell-surfaces/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) (UKADOC project) |
+| **バルーン / シェル `descript.txt`** | [ukadoc-spec: descript](https://ukatech.shillest.net/ukadoc-spec/descript/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) (UKADOC project) |
+| **SSP の使い方ヘルプ（起動オプション・機能等）** | [ukadoc-ssp](https://ukatech.shillest.net/ukadoc-ssp/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) (UKADOC project) |
 | **里々 (SATORI)** | [ukatech/satori-docs](https://ukatech.shillest.net/satori-docs/) | BSD 2-Clause (Kusigahama Yagi / SEIBIHAN) |
 | **YAYA** | [YAYA-shiori/yaya-docs](https://yaya-shiori.github.io/yaya-docs/) | The Unlicense / Public Domain |
 | **華和梨 (KAWARI)** | [ukatech/kawari-docs](https://ukatech.shillest.net/kawari-docs/) | BSD 2-Clause (KAWARI Development Team) |

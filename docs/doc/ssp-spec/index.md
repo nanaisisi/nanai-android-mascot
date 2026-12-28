@@ -2,9 +2,9 @@
 
 > **位置づけ（非公式ノート）**: 本ドキュメント群は、伺かベースウェア **SSP (Sakura Script Player)** の公式ドキュメントに明記されていない挙動を実機検証・推測により整理した**非公式の互換・暗黙仕様メモ**です。公式仕様の正本は必ず下記の `ukatech/ukadoc-spec` および `ukatech/ukadoc-ssp` を参照してください。
 
-- **公式正本（伺か標準仕様）**: [UKADOC Spec (`ukatech/ukadoc-spec`)](https://ukatech.shillest.net/ukadoc-spec/) — © UKADOC project (CC BY 4.0)
-- **公式正本（SSP ヘルプ・拡張仕様）**: [ukadoc-ssp (`ukatech/ukadoc-ssp`)](https://ukatech.shillest.net/ukadoc-ssp/) — © UKADOC project (CC BY 4.0)
-- **SSP 公式配布元**: [SSP BUGTRAQ](https://ssp.shillest.net/) — 著作権: C.Ponapalt / DOIchan!
+- **公式正本（伺か標準仕様）**: [UKADOC Spec (`ukatech/ukadoc-spec`)](https://ukatech.shillest.net/ukadoc-spec/) — 原著作者クレジット: UKADOC project（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)）
+- **公式正本（SSP の使い方ヘルプ）**: [ukadoc-ssp (`ukatech/ukadoc-ssp`)](https://ukatech.shillest.net/ukadoc-ssp/) — 原著作者クレジット: UKADOC project（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)）
+- **SSP 公式配布元・本体扱い**: [SSP BUGTRAQ](https://ssp.shillest.net/) / [SSP の基本情報](https://github.com/ukatech/ukadoc-ssp/blob/main/about/ssp.md) — 著作権: C.Ponapalt / DOIchan!（フリーウェア）
 
 > **スコープ**: 本仕様群は特定の互換ベースウェア実装（コードパス・独自拡張・ローカル開発環境等）に依存せず、**SSP 自身の挙動・互換仕様のみ**を記述します。公式ドキュメントに明記されている項目は一次資料へのリンクを示し、実機検証や暗黙仕様の補足を明確に区別して記録します。
 

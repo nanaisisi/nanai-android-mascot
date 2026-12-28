@@ -11,8 +11,9 @@
 ## 1. 本プロジェクトのライセンス
 
 - **Nanai Android Mascot**
-  - ソースコードおよびドキュメント: デュアルライセンス（[MIT License](../LICENSE-MIT) / [Apache License 2.0](../LICENSE-APACHE)）
+  - オリジナルソースコードおよび独自ドキュメント: デュアルライセンス（[MIT License](../LICENSE-MIT) / [Apache License 2.0](../LICENSE-APACHE)）
   - © 2025-2026 nanaisisi / Nanai Android Mascot Project Contributors
+  - **例外**: Git サブモジュール（`cpp/*`, `docs/ukadoc-*`）、同梱 `satori.dll`（BSD 2-Clause）、および公式ドキュメント構成を基にした実装突合ドキュメント（`docs/spec/ukadoc-*`、CC BY 4.0 帰属維持）はそれぞれの原ライセンスに従います。
 
 ---
 
@@ -32,16 +33,17 @@
 
 | 用語・規格・ソフトウェア                      | 権利者 / 開発元 / 提唱者                     | ライセンス / 権利形態                                                                            | 概要・備考                                                                                                                 |
 | --------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| **伺か標準仕様 / SSP 拡張仕様**               | UKADOC project / Ukagaka Tech Team (ukatech) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)                                 | [ukatech/ukadoc-spec](https://github.com/ukatech/ukadoc-spec), [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) |
-| **さくらスクリプト (Sakura Script)**          | UKADOC project / Ukagaka Tech Team           | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)                                 | 発話・動作を制御する制御構文仕様                                                                                           |
-| **surfaces.txt / アニメーション・当たり判定** | UKADOC project / Ukagaka Tech Team           | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)                                 | サーフィス定義・アニメーション合成・当たり判定仕様                                                                         |
-| **バルーン仕様 (Balloon)**                    | UKADOC project / Ukagaka Tech Team           | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)                                 | `descript.txt` / 吹き出しスキン仕様                                                                                        |
-| **SSTP (Sakura Script Transfer Protocol)**    | UKADOC project / Ukagaka Tech Team           | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)                                 | プロトコル規格（1.1〜1.4, DirectSSTP）                                                                                     |
-| **SHIORI/3.0 / SAORI / PLUGIN**               | UKADOC project / Ukagaka Tech Team           | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)                                 | モジュール拡張・DLLインターフェース規格                                                                                    |
-| **里々 (SATORI) 公式マニュアル・仕様書**      | Kusigahama Yagi / SEIBIHAN                   | [BSD 2-Clause License](https://github.com/ukatech/satori-docs/blob/main/LICENSE)                 | [ukatech/satori-docs](https://github.com/ukatech/satori-docs)                                                              |
-| **YAYA 公式マニュアル・仕様書**               | YAYA-shiori / コミュニティ有志               | [The Unlicense](https://github.com/YAYA-shiori/yaya-docs/blob/main/LICENSE) (パブリックドメイン) | [YAYA-shiori/yaya-docs](https://github.com/YAYA-shiori/yaya-docs)                                                          |
-| **華和梨 (KAWARI) 公式マニュアル・仕様書**    | KAWARI Development Team                      | [BSD 2-Clause License](https://github.com/ukatech/kawari-docs/blob/main/LICENSE)                 | [ukatech/kawari-docs](https://github.com/ukatech/kawari-docs)                                                              |
-| **SSP (Sakura Script Player)**               | C.Ponapalt / DOIchan! / SSP開発チーム                  | フリーウェア公開仕様（開発参照自由）                                                             | Windows向け伺かベースウェア実装。拡張メニュー・機能の標準                                                                  |
+| **UKADOC（伺か仕様書 / SSP の使い方ヘルプ）** | UKADOC project | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) | [ukadoc-spec](https://ukatech.shillest.net/ukadoc-spec/) / [ukadoc-ssp](https://ukatech.shillest.net/ukadoc-ssp/)（文書と `scripts/` を含む） |
+| **さくらスクリプト (Sakura Script)** | UKADOC project | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) | 発話・動作を制御する制御構文仕様 |
+| **surfaces.txt / アニメーション・当たり判定** | UKADOC project | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) | サーフィス定義・アニメーション合成・当たり判定仕様 |
+| **バルーン仕様 (Balloon)** | UKADOC project | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) | `descript.txt` / 吹き出しスキン仕様 |
+| **SSTP (Sakura Script Transfer Protocol)** | UKADOC project | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) | プロトコル規格（1.1〜1.4, DirectSSTP） |
+| **SHIORI/3.0 / SAORI / PLUGIN** | UKADOC project | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) | モジュール拡張・DLLインターフェース規格 |
+| **里々 (SATORI) 公式マニュアル・仕様書** | Kusigahama Yagi / SEIBIHAN | [BSD 2-Clause License](https://github.com/ukatech/satori-docs/blob/main/LICENSE) | [ukatech/satori-docs](https://github.com/ukatech/satori-docs) |
+| **YAYA 公式マニュアル・仕様書** | YAYA-shiori / コミュニティ有志 | [The Unlicense](https://github.com/YAYA-shiori/yaya-docs/blob/main/LICENSE) (パブリックドメイン) | [YAYA-shiori/yaya-docs](https://github.com/YAYA-shiori/yaya-docs) |
+| **華和梨 (KAWARI) 公式マニュアル・仕様書** | KAWARI Development Team | [BSD 2-Clause License](https://github.com/ukatech/kawari-docs/blob/main/LICENSE) | [ukatech/kawari-docs](https://github.com/ukatech/kawari-docs) |
+| **SSP (Sakura Script Player) 本体** | C.Ponapalt / DOIchan! | フリーウェア（[SSP の基本情報](https://github.com/ukatech/ukadoc-ssp/blob/main/about/ssp.md)） | Windows 向け伺かベースウェア本体。雑誌収録等の二次配布時は事前連絡推奨。 |
+| **SSP ヘルプ図版（エミリとテディ / シェル FA-X）** | Emily/Phase4.5 Project | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.ja) | `ukadoc-ssp` のヘルプ図版のみ非営利条件あり（本リポジトリには未同梱）。 |
 
 ---
 

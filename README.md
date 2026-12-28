@@ -137,7 +137,7 @@ with-env { RUSTC_WRAPPER: "" } { cargo tauri android build }
 - **技術コミュニティ・公式仕様リポジトリ**:
   - [Ukagaka Tech Team (ukatech)](https://ukatech.shillest.net/) - 伺か周辺ツール・SHIORI を保守・開発するコミュニティ
   - [ukadoc-spec (GitHub)](https://github.com/ukatech/ukadoc-spec) - UKADOC 公式伺か仕様リポジトリ（プロトコル、さくらスクリプト等）
-  - [ukadoc-ssp (GitHub)](https://github.com/ukatech/ukadoc-ssp) - SSP 固有仕様・拡張機能リファレンス
+  - [ukadoc-ssp (GitHub)](https://github.com/ukatech/ukadoc-ssp) - SSP の使い方ヘルプ（[ukatech.shillest.net/ukadoc-ssp/](https://ukatech.shillest.net/ukadoc-ssp/)）
   - [SSP 公式サイト (BUGFIX)](http://ssp.shillest.net/) - Windows 向け代表的伺かベースウェア
 - **SHIORI 系ドキュメント・仕様リポジトリ**:
   - [YAYA Docs (GitHub: YAYA-shiori/yaya-docs)](https://github.com/YAYA-shiori/yaya-docs) - YAYA 公式マニュアル・仕様リポジトリ（Unlicense / パブリックドメイン）
@@ -157,10 +157,12 @@ with-env { RUSTC_WRAPPER: "" } { cargo tauri android build }
 
 ### 1. 本ソフトウェア本体 (Nanai Android Mascot)
 
-本プロジェクトのオリジナルコードおよびリポジトリ成果物は、以下のデュアルライセンスのもとで公開されています。利用者の要件に応じていずれかのライセンスを選択可能です。
+本プロジェクトのオリジナルコードおよび独自ドキュメントは、以下のデュアルライセンスのもとで公開されています。利用者の要件に応じていずれかのライセンスを選択可能です。
 
 - [Apache License, Version 2.0](LICENSE-APACHE)
 - [MIT License](LICENSE-MIT)
+
+> **適用範囲の例外**: Git サブモジュール（`cpp/*`, `docs/ukadoc-*`）、同梱 SHIORI バイナリ（`assets/ghost/mock_nanai/ghost/master/satori.dll`）、および公式仕様書・ヘルプの構成を基にした実装突合ドキュメント（`docs/spec/ukadoc-*`）は、それぞれの原ライセンス（BSD 2-Clause / BSD 3-Clause / CC BY 4.0 等）に従います。
 
 ---
 
@@ -168,11 +170,13 @@ with-env { RUSTC_WRAPPER: "" } { cargo tauri android build }
 
 本ソフトウェアの互換実装にあたり、コミュニティ有志によって策定・保守されている以下の仕様書・公式ドキュメントを広く参照・準拠しています。長年にわたり規格を整備・公開してこられた各執筆者・開発チームの皆様に深く感謝いたします。
 
-- **伺か標準仕様 / SSP 拡張仕様**:
+- **UKADOC（伺か仕様書 `ukadoc-spec` / SSP の使い方ヘルプ `ukadoc-ssp`）**:
+  - **原著作者クレジット**: **UKADOC project**（[UKADOC Spec](https://ukatech.shillest.net/ukadoc-spec/) / [SSP ヘルプ (`ukadoc-ssp`)](https://ukatech.shillest.net/ukadoc-ssp/)）
   - **リポジトリ**: [ukatech/ukadoc-spec](https://github.com/ukatech/ukadoc-spec) / [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp)
-  - **プロジェクト**: [UKADOC project](https://ukatech.shillest.net/ukadoc-spec/)
-  - **ライセンス**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.ja)
-  - **クレジット**: UKADOC project / Ukagaka Tech Team (ukatech)
+  - **ライセンス**: [クリエイティブ・コモンズ 表示 4.0 国際（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/deed.ja)（文書および `scripts/` のプログラムを含む）
+  - **SSP 本体およびヘルプ図版の扱い**:
+    - **SSP 本体**: 著作権は **C.Ponapalt** および元開発者 **DOIchan!** に帰属する**フリーウェア**（詳細: [SSP の基本情報](https://github.com/ukatech/ukadoc-ssp/blob/main/about/ssp.md)）。
+    - **SSP ヘルプ内のキャラクター図版（エミリとテディ / シェル FA-X）**: 著作権は **Emily/Phase4.5 Project** に帰属し、[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.ja) のもとで利用されています（本リポジトリには同梱していません）。
 - **YAYA 公式マニュアル・仕様書**:
   - **リポジトリ**: [YAYA-shiori/yaya-docs](https://github.com/YAYA-shiori/yaya-docs)
   - **公開サイト**: [YAYA マニュアル (GitHub Pages)](https://yaya-shiori.github.io/yaya-docs/)
@@ -219,5 +223,5 @@ with-env { RUSTC_WRAPPER: "" } { cargo tauri android build }
 
 ### 4. 同梱アセット & キャラクターデータ
 
-- 本リポジトリにテスト用・動作検証用として同梱されている公式モックキャラクター（`mock_nanai` 等）および各種グラフィック・音声等のアセットは、本リポジトリのデュアルライセンス（Apache 2.0 / MIT）または同梱ディレクトリ内で明示された個別利用規定に従います。
+- 本リポジトリにテスト用・動作検証用として同梱されている公式モックキャラクター（`mock_nanai` 等）のオリジナル辞書・シェル画像・既定バルーン等のアセットは、本リポジトリのデュアルライセンス（Apache 2.0 / MIT）または同梱ディレクトリ内で明示された個別利用規定に従います。ただし、`assets/ghost/mock_nanai/ghost/master/satori.dll` は里々（`satoriya-shiori`）のバイナリであり、同ディレクトリの `satori_license.txt`（BSD 2-Clause License）に従います。
 - サードパーティ製のゴースト・シェル・バルーンデータをインポートして使用する場合の著作権および使用許諾条件は、各コンテンツの原著作者・制作者の配布規定に準拠します。

@@ -181,7 +181,7 @@ export const licenseModalContent = `
       <section class="license-block">
         <h3>1. Nanai Android Mascot 本体</h3>
         <p><strong>Copyright &copy; 2025-2026 nanaisisi / Nanai Android Mascot Project Contributors</strong></p>
-        <p>本ソフトウェアは Apache License 2.0 または MIT License のデュアルライセンスのもとで公開されています（同梱サンプルゴースト <code>mock_nanai</code>・既定バルーン含む）。</p>
+        <p>本ソフトウェアのオリジナルコードおよびオリジナルアセット（同梱サンプルゴースト <code>mock_nanai</code> の辞書・シェル・既定バルーン含む）は Apache License 2.0 または MIT License のデュアルライセンスのもとで公開されています（ただし <code>mock_nanai</code> 同梱の <code>satori.dll</code> および組み込み SHIORI エンジンは各 BSD ライセンスに従います）。</p>
         <ul>
           <li>Apache License, Version 2.0 (<code>LICENSE-APACHE</code>)</li>
           <li>MIT License (<code>LICENSE-MIT</code>)</li>
@@ -329,8 +329,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
         <p>本ソフトウェアは、コミュニティ有志によって策定・保守されている以下の仕様書・公式ドキュメントを広く参照・準拠しています。</p>
         <ul>
           <li>
-            <strong>UKADOC project / Ukagaka Tech Team (ukatech)</strong>: <code>ukadoc-spec</code> / <code>ukadoc-ssp</code><br>
-            <small>ライセンス: CC BY 4.0 | 著作権: &copy; 2013- Ukagaka Tech Team / UKADOC Project contributors</small>
+            <strong>UKADOC project</strong>: <code>ukadoc-spec</code>（<a href="https://ukatech.shillest.net/ukadoc-spec/" target="_blank" rel="noopener noreferrer">ukatech.shillest.net/ukadoc-spec/</a>） / <code>ukadoc-ssp</code>（<a href="https://ukatech.shillest.net/ukadoc-ssp/" target="_blank" rel="noopener noreferrer">ukatech.shillest.net/ukadoc-ssp/</a>）<br>
+            <small>ライセンス: <a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>（文書および <code>scripts/</code> のプログラムを含む） | 原著作者クレジット: UKADOC project</small><br>
+            <small>SSP 本体: 著作権 C.Ponapalt / DOIchan!（フリーウェア、<a href="https://github.com/ukatech/ukadoc-ssp/blob/main/about/ssp.md" target="_blank" rel="noopener noreferrer">SSP の基本情報</a>） / ヘルプ図版（エミリとテディ）: Emily/Phase4.5 Project（CC BY-NC 4.0、本アプリには未同梱）</small>
           </li>
           <li>
             <strong>YAYA 公式マニュアル</strong>: <code>YAYA-shiori/yaya-docs</code><br>

@@ -1,6 +1,8 @@
 # ukadoc-ssp 項目別突合
 
-`docs/ukadoc-ssp/`（SSP 標準仕様）配下のカテゴリ一覧です。
+`docs/ukadoc-ssp/`（SSP の使い方ヘルプ）配下のカテゴリ一覧です。
+
+> **CC BY 4.0 帰属・改変表示**: 原著作者クレジットは **UKADOC project**（[SSP ヘルプ (`ukadoc-ssp`)](https://ukatech.shillest.net/ukadoc-ssp/) / [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp)）。本ディレクトリは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) のもとで公開されている同ヘルプの構成・項目見出しを基に、実装突合ステータスと実装箇所メモを追記した派生ドキュメントです（ヘルプ図版の転載はありません。SSP 本体の扱いは [SSP の基本情報](https://github.com/ukatech/ukadoc-ssp/blob/main/about/ssp.md) を参照）。
 
 | カテゴリ / 項目 | 内容 | 目次 |
 | :--- | :--- | :--- |

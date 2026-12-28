@@ -272,6 +272,33 @@ jobs:
           ' "$TAG_VER"
           echo "Synced tauri.conf.json version to $TAG_VER"
 
+      - name: Install 32-bit host C toolchain for LuaJIT (armv7 / i686)
+        if: contains(inputs.android_targets || '', 'armv7') || contains(inputs.android_targets || '', 'i686')
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib
+
+      - name: Configure llvm-ar wrapper for LuaJIT Android build
+        shell: bash
+        run: |
+          NDK_LLVM_AR="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar"
+          test -x "$NDK_LLVM_AR"
+          WRAPPER_DIR="$RUNNER_TEMP/ndk-ar-wrapper"
+          mkdir -p "$WRAPPER_DIR"
+          cat > "$WRAPPER_DIR/llvm-ar" <<EOF
+          #!/bin/sh
+          case "\$1" in
+            *.a) exec "$NDK_LLVM_AR" rcus "\$@" ;;
+            *)   exec "$NDK_LLVM_AR" "\$@" ;;
+          esac
+          EOF
+          chmod +x "$WRAPPER_DIR/llvm-ar"
+          cat > .cargo/config.local.toml <<EOF
+          [env]
+          TARGET_AR = { value = "$WRAPPER_DIR/llvm-ar", force = true }
+          EOF
+
       - name: Build Android Release APK & AAB
         shell: bash
         env:

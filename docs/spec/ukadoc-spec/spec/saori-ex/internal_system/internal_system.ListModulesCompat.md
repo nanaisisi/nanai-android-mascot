@@ -6,7 +6,7 @@
 
 ## 突合結果
 
-実装コード内に「ListModulesCompat」は検出されませんでした。
+実装コード内に「ListModulesCompat」は検出されませんでした。SSP 2.9.53 で返却対象に `freeze`・`bln` が追加されている。
 
 ## 実装箇所
 

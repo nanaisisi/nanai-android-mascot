@@ -26,7 +26,7 @@
 | `ukadoc-spec/descript/shell-surfaces/surface-brace` |        25 |           2 |         9 |         0 |         0 |       36 |   36 |  69.4% |
 | `ukadoc-spec/descript/shell-surfaces/surface-brace/h-animationinterval` |         6 |           5 |         2 |         0 |         0 |       13 |   13 |  46.2% |
 | `ukadoc-spec/descript/shell-surfaces/surface-brace/h-drowmethod` |        46 |           9 |        24 |         0 |         0 |       79 |   79 |  58.2% |
-| `ukadoc-spec/descript/shell-surfaces/tooltip-brace` |         2 |           0 |         0 |         0 |         0 |        2 |    2 | 100.0% |
+| `ukadoc-spec/descript/shell-surfaces/tooltip-brace` |         2 |           0 |         2 |         0 |         0 |        4 |    4 |  50.0% |
 | `ukadoc-spec/descript/shell-surfacetable` |         0 |           1 |         0 |         0 |         0 |        1 |    1 |   0.0% |
 | `ukadoc-spec/descript/shell-surfacetable/surfacetable-txt` |         6 |           0 |         0 |         0 |         0 |        6 |    6 | 100.0% |
 | `ukadoc-spec/descript/shell/descript-txt` |        58 |          75 |        13 |         0 |         0 |      146 |  146 |  39.7% |
@@ -127,7 +127,7 @@
 | `ukadoc-spec/list/shiori-resource/ownerdraw-image` |         1 |           2 |         0 |         0 |         0 |        3 |    3 |  33.3% |
 | `ukadoc-spec/list/shiori-resource/ownerdraw-item-name` |        13 |          79 |         1 |         1 |         0 |       94 |   94 |  13.8% |
 | `ukadoc-spec/list/shiori-resource/shiori` |         3 |           2 |         0 |         0 |         0 |        5 |    5 |  60.0% |
-| `ukadoc-spec/list/shiori-resource/tooltip` |         1 |           1 |         0 |         0 |         0 |        2 |    2 |  50.0% |
+| `ukadoc-spec/list/shiori-resource/tooltip` |         1 |           1 |         4 |         0 |         0 |        6 |    6 |  16.7% |
 | `ukadoc-spec/list/shiori-resource/update` |         0 |           1 |         0 |         0 |         0 |        1 |    1 |   0.0% |
 | `ukadoc-spec/manual` |         3 |           5 |         0 |         0 |         0 |        8 |    8 |  37.5% |
 | `ukadoc-spec/manual/balloon` |        22 |           0 |         0 |         0 |         0 |       22 |   22 | 100.0% |
@@ -210,4 +210,4 @@
 | `ukadoc-ssp/howto/rclick` |         0 |           0 |        22 |         0 |         0 |       22 |   22 |   0.0% |
 | `ukadoc-ssp/howto/use` |         0 |          12 |         0 |         0 |         0 |       12 |   12 |   0.0% |
 | `ukadoc-ssp/howto/verup` |         0 |           0 |         7 |         0 |         0 |        7 |    7 |   0.0% |
-| **合計** |      1130 |         886 |       386 |         1 |       210 |     2403 | 2613 |  47.0% |
+| **合計** |      1130 |         886 |       392 |         1 |       210 |     2409 | 2619 |  46.9% |

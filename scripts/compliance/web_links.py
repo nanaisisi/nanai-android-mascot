@@ -91,6 +91,7 @@ FALLBACK_SSP_PAGES = {
     "reference": "about/reference.md",
     "aboutssp": "about/ssp.md",
     "about-ssph": "about/ssph.md",
+    "about-mcp-exe": "about/mcp-exe.md",
     "dev": "dev/index.md",
     "dev-scriptlog": "dev/scriptlog.md",
     "dev-palette": "dev/palette.md",

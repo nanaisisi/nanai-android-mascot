@@ -9,6 +9,10 @@
 | 文書                                                                                                  | 区分                  | 概要                                                                               |
 | :---------------------------------------------------------------------------------------------------- | :-------------------- | :--------------------------------------------------------------------------------- |
 | [implementation-roadmap.md](../developer/roadmap/implementation-roadmap.md)                           | 現行計画              | Phase 1〜6 の全体開発ロードマップ                                                  |
+| [v0.3.0-release-plan.md](../developer/roadmap/v0.3.0-release-plan.md)                                 | 現行計画 (v0.3.0)     | v0.3.0 リリース計画・進捗チェックリスト（Issue リスク対応 4 Wave 統合）            |
+| [implementation-priority.md](../developer/roadmap/implementation-priority.md)                         | 現行計画 (優先度)     | P0〜P3 の実装優先度およびリスク対応ティア整理                                      |
+| [issue-exposed-risks.md](../developer/process/issue-exposed-risks.md)                                 | リスク棚卸し          | Open Issue から露呈したプロジェクトリスク一覧（R1〜R8）                            |
+| [issue-risk-mitigation-plan.md](../developer/process/issue-risk-mitigation-plan.md)                   | リスク対応計画        | R1〜R8 リスク対応案（Wave 0〜3・完了条件・意思決定ポイント）                       |
 | [documentation-reclassification-plan.md](../developer/roadmap/documentation-reclassification-plan.md) | 現行計画 (Phase 1)    | ドキュメント再分類・トピック整理の作業計画                                         |
 | [near-term-implementation-plan.md](../developer/roadmap/near-term-implementation-plan.md)             | 現行計画 (Phase 2)    | 当面の細かい実装手順（`#283`, `#282`, `#270` 等）                                  |
 | [deferred-implementation-plan.md](../developer/roadmap/deferred-implementation-plan.md)               | 現行計画 (Phase 3〜6) | 後回し・長期・センシティブ課題の段階計画（`#251`, `#284`, `#250`, `#248`, `#244`） |

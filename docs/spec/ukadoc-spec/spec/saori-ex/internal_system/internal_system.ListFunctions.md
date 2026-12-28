@@ -6,7 +6,7 @@
 
 ## 突合結果
 
-実装コード内に「ListFunctions」を確認。
+実装コード内に「ListFunctions」を確認（`internal_system` の基本返却のみ）。互換モジュールの命令名返却および `Argument0` 非命令名モジュール（SSP 2.9.53 で `freeze` 追加）に対する空 204 応答は未対応。
 
 ## 実装箇所
 

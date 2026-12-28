@@ -1,62 +1,68 @@
 # 実装の優先度（Implementation Priority）
 
-本文書では、[implementation-roadmap.md](./implementation-roadmap.md)・[v0.3.0-release-plan.md](./v0.3.0-release-plan.md)・[deferred-implementation-plan.md](./deferred-implementation-plan.md)・[spec-implementation-and-assurance-plan.md](../planning/spec-implementation-and-assurance-plan.md) を横断し、現在の開発フェーズ（Phase 4 実機 QA〜`v0.3.0` リリース、および長期トラック）における実装優先度を **P0〜P3** で整理します。
+本文書では、[implementation-roadmap.md](./implementation-roadmap.md)・[v0.3.0-release-plan.md](./v0.3.0-release-plan.md)・[deferred-implementation-plan.md](./deferred-implementation-plan.md)・[spec-implementation-and-assurance-plan.md](../planning/spec-implementation-and-assurance-plan.md) および Open Issue リスク棚卸し（[issue-exposed-risks.md](../process/issue-exposed-risks.md) / [issue-risk-mitigation-plan.md](../process/issue-risk-mitigation-plan.md)）を横断し、現在の開発フェーズ（Phase 4 実機 QA〜`v0.3.0` リリース、および長期トラック）における実装優先度を **P0〜P3** で整理します。
 
 ---
 
 ## 1. 優先度ティア一覧
 
-| 優先度 | 位置づけ | 主な対象 |
+| 優先度 | 位置づけ | 対応 Wave / リスク領域 | 主な対象 |
+| :--- | :--- | :--- | :--- |
+| **P0** | 最優先（不可逆・データ保全・リリース境界・品質ゲート） | Wave 0〜1（R5 / R6 / R8） | 自己更新・Scoop データ保全（`#363`/`#362`）、不可逆なクレート名・CLI 確定（`#376`–`#378`/`#387`）、ライセンス鮮度 CI・権利境界（`#379`/`#385`/`#337`）、Open Issue 状態整理・CI ソフトフェイル段階必須化、実装済み 35 件の実機 QA |
+| **P1** | 高優先（日常体験・基幹バグ・両 OS 安定化） | Wave 2（R2 / R3 / R4） | ゴースト実行系・描画/ライフサイクル基幹バグの回帰テスト付き修正、バルーン開閉状態機械と UI 崩れ解消（`#388`/`#326`/`#328`/`#338`/`#339`/`#370`/`#371`）、Android 実機 QA 定型化・差異管理（`#380`/`#381`/`#392`/`#295`/`#319`/`#324`/`#365`）、設計判断（`#308`/`#353`/`#361`） |
+| **P2** | 中優先（適合精度向上・配線解消・実験隔離・CI 自動化） | Wave 3（R1 / R7） | Tier 1 優先の `L2 → L3` 昇格、`⚠️ 一部対応` の UI 結線（`#372`–`#375`）、新規 `ukadoc-spec` 項目の即時分別（`#382`/`#393`）、実験的機能フラグ隔離（`#364`）、性能・非同期・CI `.nar` 生成（`#349`/`#356`/`#357`） |
+| **P3** | 長期・継続 / 将来検討 | Phase 5〜6（R5 段階配布 / R1 長期 / R7 構想） | Phase 6 規格対応（`#250`/`#284`/`#383`/`#384`）・高負荷ゴースト最適化・多言語拡充、Phase 5 署名・ストア段階展開（`#299`–`#306`）、`Consider ...` 構想系（`#347` 等）・別枠センシティブ領域 |
+
+---
+
+## 2. P0: 最優先（Wave 0〜1: 不可逆・データ保全・権利・品質ゲート）
+
+Phase 1〜3 は完了しており、Open Issue 棚卸し（全 88 件）で露呈した最重大リスクは **データ損失（R5）・不可逆公開（R5）・権利/ライセンス鮮度（R6）・Issue/CI ゲートの緩み（R8）** です。
+
+1. **データ保全と不可逆変更の先行確定（R5）**
+   - **データ損失防止（絶対ブロッカー）**: 自己更新時のセーブデータ・設定退避と更新後整合検証（`#363`）、Scoop 更新時の `userData` 永続化（`#362`）
+   - **不可逆公開の先行確定**: `nam-*` → `nam-ukagaka-*` リネーム・`publish = false` 確認（`#376`）、`cargo publish --dry-run` 検証（`#377`、公開時期はリネーム安定後の判断も可）、旧 `nanai` CLI エイリアス整理（`#378`）、CLI `--help-mode` 仕様確定（`#387`）
+2. **権利・ライセンス鮮度・ブランド境界の確立（R6）**
+   - `.github/workflows/license.yml` 等での `npm run generate:licenses` 鮮度チェック自動化（`#379`）
+   - ロゴ修正（`#385`）、名称整理（`#335`）、独自性確保（`#355`）、デフォルトゴースト分離（`#337`）
+   - 外部貢献時のテンプレート・権利ゲート運用（`#391` は適用済み・確認待ち）
+3. **Open Issue 整理と CI ソフトフェイルの段階的必須化（R8）**
+   - 実装済み・確認待ち 35 件（`#386`/`#391`/`#394` 含む）の最終確認・クローズと、`#390`・`Consider ...` 系のスコープ確定／Backlog 分離
+   - `.github/workflows/ci.yml` の `continue-on-error: true` を段階的に必須化（Step 1: `biome` → Step 2: `rustfmt` → Step 3: `vitest` → Step 4: `nam-engine` → Step 5: `android-check`）
+   - ラベル typo（`backcnd` → `backend`）は `.github/labeler.yml`・ポリシー文書で修正済み（未ラベル Issue の基本ラベル整理を継続）
+4. **実装済み 35 件の実機 QA と静的検証ゲート通過（Phase 4 QA）**
+   - **Windows（`#381`）**: NSIS 導入、`tauri-plugin-updater` 実更新（`#363`）、Scoop 更新（`#362`）、ポータブルモード、タスクバー連結プレビュー、`.nar` 関連付け、`#352`（アライメント）
+   - **Android（`#380`）**: Release APK（R8 難読化）でのオーバーレイ表示、`NanaiForegroundService`、Android 13–15 権限・省電力復帰、SD カード移動、SAF 経由 `.nar` 取り込み
+   - **必須コマンド**: `npm run verify:spec`、`cargo check --tests --manifest-path src-tauri/Cargo.toml`、`cargo fmt --check --manifest-path src-tauri/Cargo.toml`、`npm run lint:rust`、`npx @biomejs/biome check`、`npx vitest run`
+
+---
+
+## 3. P1: 高優先（Wave 2: 日常体験・基幹バグ・両 OS 安定化）
+
+新機能追加よりも、**ユーザーが初回体験で遭遇する基幹バグ・バルーン/メニュー UX 崩れ・Windows/Android 差異の解消と回帰テスト整備**を優先します。
+
+| 優先順 | 対象 | 関連リスク・理由 |
 | :--- | :--- | :--- |
-| **P0** | 最優先（リリースブロッカー・品質ゲート） | Phase 4 実機 QA（実装済み 31 件の確認）、静的検証・テストゲート、リリース準備 |
-| **P1** | 高優先（`v0.3.0` コア互換・UX 修正・設計判断） | 未実装 19 件のうち設計方針決定、表示・プラットフォーム不具合修正、Android 基本体験、規格基盤 |
-| **P2** | 中優先（性能・非同期・CI・動作保証引き上げ） | GPU / 非同期改善、CI での `.nar` 生成、既実装の未配線修正（L1→L3 引き上げ） |
-| **P3** | 長期・継続 / 将来検討 | Phase 6 規格対応・高負荷ゴースト最適化・多言語拡充、Phase 5 ストア・署名、別枠センシティブ領域 |
+| **1** | `#308` Consider any shiori、`#353` プラグイン方針、`#361` `v0.3.0` 計画確定、`#390` スコープ確定 | R7/R8: 設計方針とスコープ境界を先に決め、不要な実装・保守負債を防ぐ |
+| **2** | ゴースト実行系・描画/ライフサイクル基幹バグ（`#244`/`#248`/`#315`/`#317`/`#322`/`#325`/`#329`/`#331`/`#333`/`#334`/`#371`）の最小モック回帰テスト整備・修正 | R2: 外部配布ゴースト非依存の最小再現モックで描画・ライフサイクルの信頼性を担保する |
+| **3** | バルーン開閉状態機械の仕様固定と UI 崩れ解消（`#388`/`#326`/`#327`/`#328`/`#338`/`#339`/`#342`/`#370`） | R3: `#388`（誤閉じ防止）と `#326`（残留防止）を両立させ、日常 UX の破綻を防ぐ |
+| **4** | Windows/Android 差異管理と非 Windows 改善（`#392`/`#365`/`#295`/`#319`/`#324`/`#336`） | R4: `cfg` の 3 層分離と Android 実機 QA チェックリスト定型化・基本体験の安定化 |
+| **5** | `#311` `metainfo-standard`、`#345` 代替 SAORI、`#367` エクスプローラー・検索、`#369` 非規格機能整理、`#350`/`#351`/`#346` ファイル判定・SVG | R2/R3: ゴースト互換性とアセット読み込みの安全性・操作性を底上げする |
 
 ---
 
-## 2. P0: 最優先（リリースブロッカー・実機 QA・品質ゲート）
+## 4. P2: 中優先（Wave 3: 適合精度向上・配線解消・実験隔離・CI 自動化）
 
-Phase 1〜3 は完了しているため、直近のボトルネックは **実装済み機能の動作保証（Phase 4 QA）と `v0.3.0` 出荷準備** です。
+見かけ上の「実装済（L2）」を実動作保証（L3/L4）へ引き上げ、実験的テーマを安全に隔離する作業です。
 
-1. **実装済み 31 件の Windows / Android 実機確認（Phase 4 QA）**
-   - 破壊的変更・永続化・OS 連携が絡む項目を優先検証する（詳細は [v0.3.0-release-plan.md](./v0.3.0-release-plan.md) を参照）：
-     - **Windows**: NSIS 導入、`tauri-plugin-updater` 実更新（`#363`）、Scoop 更新時の `userData` 永続化（`#362`）、ポータブルモード、タスクバー連結プレビュー、`.nar` 関連付け、`#352`（`alignmenttodesktop` / `osuwari` / 軸ロック）
-     - **Android**: Release APK（R8 難読化）でのオーバーレイ表示確認（`#321` は修正済みとしてクローズ済み・`#380` で総合 QA）、`NanaiForegroundService`、SD カード移動、SAF 経由 `.nar` 取り込み
-2. **静的検証・テストゲートの通過**
-   - `npm run verify:spec`
-   - `cargo check --tests --manifest-path src-tauri/Cargo.toml` / `cargo fmt --check --manifest-path src-tauri/Cargo.toml` / `npm run lint:rust`
-   - `npx @biomejs/biome check` / `npx vitest run`
-3. **リリース準備**
-   - `Cargo.toml` / `tauri.conf.json` の `version` 更新、`RELEASE_HIGHLIGHTS.md` 整備、実装済み Issue（31 件）のクローズ
-
----
-
-## 3. P1: 高優先（`v0.3.0` 未実装 19 件のうちコア互換・UX 修正・設計判断）
-
-新機能追加よりも、**既存 UX の不具合修正・規格互換の土台・設計上の意思決定** を先に進めます。
-
-| 優先順 | 対象 | 理由 |
-| :--- | :--- | :--- |
-| **1** | `#308` Consider any shiori（各種 SHIORI エンジンの対応検討）、`#353` プラグイン機能の削除／再設計判断、`#361` `v0.3.0` 計画確定 | SHIORI 対応方針と設計方針を先に決めないと不要な実装・保守負債が増えるため |
-| **2** | `#328` メインキャラ・n キャラ・カレンダー間の縦幅差に伴うメニュー切替改善、`#365` `#[cfg(windows)]` の Linux / macOS 向け整理・改善 | ユーザー体感の不具合と Windows 依存条件分岐による非 Windows 制限を解消するため |
-| **3** | `#295` / `#319` / `#324` Android 常駐通知・オーバーレイ連続性・背景音声制御 | Android 版の基本体験（復帰導線・音声競合防止）に直結するため |
-| **4** | `#311` `metainfo-standard` 対応、`#345` 代替 SAORI、`#350` / `#351` / `#346` ファイル判定・SVG 対応 | ゴースト／バルーン互換性とアセット読み込みの安全性・表現力を底上げするため |
-| **5** | `#364` SSP 追随の実験的・詳細設定（`config/advanced.md`）、`#355` 独自性・非コピー改善 | SSP 本体設定の追随とオリジナリティ確保を進めるため |
-
----
-
-## 4. P2: 中優先（性能・非同期・CI・動作保証レベル引き上げ）
-
-機能が増えてきた後に効いてくる基盤改善と、見かけ上の「実装済」を実動作保証（L3/L4）へ引き上げる作業です。
-
-1. **性能・非同期・操作性（`v0.3.0` 残タスク）**
-   - `#356` GPU アクセラレーション改善、`#357` 非同期処理改善、`#336` pono-droid 風マルチタップ対応
-2. **CI・配布自動化**
-   - `#349` CI での `.nar` ファイル生成、ライセンス生成物の CI 鮮度検証
-3. **既実装機能の配線漏れ解消（[spec-implementation-and-assurance-plan.md](../planning/spec-implementation-and-assurance-plan.md) Phase A〜C）**
-   - Write-only に留まっている `--balloon-*` CSS 変数等の消費側接続
-   - 基準ゴースト（`assets/ghost/mock_nanai`）を用いた実 DOM / Canvas / IPC 通貫テスト（L3）構築
+1. **仕様適合の配線解消と Tier 1 優先 `L2 → L3` 昇格（R1）**
+   - `#393` 残存未実装仕様の除外監査・新規 `ukadoc-spec` 項目（RDAP/Whois/ネットワーク制御等）の即時 2 択分別（実装バックログ vs `➖ 対象外`）および `#382` 新規 `system.*` 9 件の確定
+   - `#372`（`manual` 17 件）→ `#373`（`descript` 182 件）→ `#374`（`list` 583 件）→ `#375` の順で `Core/Backend Only` の UI 結線・仕様明確化を進める
+   - [spec-implementation-and-assurance-plan.md](../planning/spec-implementation-and-assurance-plan.md) Phase A〜C に沿い、Tier 1 中核仕様から `L3` 通貫テストを付与
+2. **実験的機能フラグ隔離と保守負荷抑制（R7）**
+   - `#364` 実験的機能設定（`config/advanced.md`）を整備し、QUIC/HTTP3（`#354`）・GPU 最適化（`#356`）・非同期刷新（`#357`）・SVG 音声/RFC（`#346`/`#347`/`#350`）をデフォルト OFF 隔離または後続へ分離
+3. **CI・配布自動化**
+   - `#349` CI での `.nar` ファイル生成、`#366` 自動 QA の強化
 
 ---
 
@@ -65,19 +71,22 @@ Phase 1〜3 は完了しているため、直近のボトルネックは **実�
 スコープが大きく継続投資が必要なトラックです。`v0.3.0` の完了を待ってから段階的に進めます。
 
 1. **Phase 6: 規格対応・高負荷互換・多言語化（長期トラック）**
-   - `#244`（3 人目以降の複数シェル）、`#250`（規格サポート破損箇所）、`#284`（多様なゴースト／SHIORI 安定化）
+   - `#250`（規格サポート破損箇所）、`#284`（多様なゴースト／SHIORI 安定化）、`#383`（全仕様のテスト紐付け・`L2 → L3/L4` 向上）、`#384`（`ukadoc-ssp/functions` 未実装 139 件）
    - カレンダー専用ウィンドウ強化、高負荷ゴースト（`CLDSP2+` / `ssp_doom`）向け最適化、多言語ロケール拡充
-2. **Phase 5: 署名・アプリストア対応**
-   - Windows 商用/OSS 署名、Android Keystore 本番運用、Microsoft Store / Google Play / F-Droid / winget
-3. **別枠センシティブ領域（要 PoC・段階導入）**
-   - キャッシュシステム統合、TS/WASM/Rust 境界整理、外部クレート化、Android オーバーレイ完全ネイティブ化（詳細は [deferred-implementation-plan.md](./deferred-implementation-plan.md) を参照）
+2. **Phase 5: 署名・アプリストアの段階展開（R5）**
+   - 第 1 段階: GitHub Releases + Scoop 安定化・署名導入（`#305`/`#306`）
+   - 第 2 段階: winget（`#302`）・F-Droid（`#304`、再現ビルド重視）
+   - 第 3 段階: Microsoft Store（`#299`）・Google Play（`#301`、審査・権限ポリシー対応）
+3. **別枠センシティブ領域・未確定構想（R7）**
+   - `#347`（SVG Easing RFC）等の `Consider ...` 系、キャッシュ統合、TS/WASM/Rust 境界整理、外部クレート化、Android オーバーレイ完全ネイティブ化（詳細は [deferred-implementation-plan.md](./deferred-implementation-plan.md) を参照）
 4. **将来検討する非規格の基本動作（環境変化・堅牢性）**
-   - マルチモニタ構成変更・解像度変更時の画面外ウィンドウ位置救出、クラッシュ後の自動リカバリ・状態復元など、利用環境の広がりに応じて必要となるベースウェア基本機能
+   - マルチモニタ構成変更・解像度変更時の画面外ウィンドウ位置救出、クラッシュ後の自動リカバリ・状態復元
 
 ---
 
-## 6. 推奨の着手順
+## 6. 推奨の着手順（Wave 0 → 3 連動）
 
-1. **P0 の品質ゲート（静的検証・テスト）と主要 QA（Windows / Android）を通す**。
-2. **P1 の `#361`（スコープ確定）と `#353`（プラグイン方針）を決め**、`v0.3.0` に含める項目と `v0.3.1+` へ回す項目を切り分ける。
-3. **`v0.3.0` 対象に絞った P1 タスクを消化 → リリース** し、その後に P2（性能・非同期・L3 保証）と P3（長期規格対応）へ移行する。
+1. **Wave 0（P0 先行）**: Open Issue の状態棚卸し（実装済み 35 件の確認準備・`#390`/構想系の分離）と、データ損失リスク（`#363`/`#362`）の最優先枠確保。
+2. **Wave 1（P0 完了）**: 自己更新データ保全・不可逆変更（`#376`–`#378`/`#387`）・ライセンス鮮度 CI（`#379`）・権利境界（`#385`/`#337`）・主要 CI 必須化（Step 1〜2 先行）を固める。
+3. **Wave 2（P1 完了）**: `#361`/`#353`/`#308` の方針確定のうえ、ゴースト実行系・バルーン/メニュー基幹バグ（R2/R3）と Windows/Android 実機 QA（`#380`/`#381`/`#392`）を完走して `v0.3.0` をリリースする。
+4. **Wave 3（P2 → P3）**: Tier 1 優先の `L2 → L3` 昇格・配線解消・新規仕様分別（`#393`）と実験機能隔離（`#364`）を継続し、長期トラック（Phase 5〜6）へ移行する。

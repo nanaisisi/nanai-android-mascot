@@ -1,12 +1,12 @@
 # Nanai Android Mascot - 課題・残タスク一覧 (Open Issues)
 
-本ドキュメントは、GitHub Issues（Open 全 79 件 / 2026-12-19 時点・`#366`〜`#384` 反映済み、`#321` クローズ済み）を基準に、現在の課題・検討事項・残タスクを整理した一覧です。リリース対象ごとの進捗・確認チェックリストは [v0.3.0-release-plan.md](../../developer/roadmap/v0.3.0-release-plan.md)、長期・後回しトラックは [deferred-implementation-plan.md](../../developer/roadmap/deferred-implementation-plan.md) を参照してください。
+本ドキュメントは、GitHub Issues（Open 全 88 件 / 2026-12-28 時点・`#385`〜`#394` 反映済み、`#321` クローズ済み）を基準に、現在の課題・検討事項・残タスクを整理した一覧です。Open Issue 群から露呈したリスク分析と 4 Wave 対応計画は [issue-exposed-risks.md](../../developer/process/issue-exposed-risks.md) / [issue-risk-mitigation-plan.md](../../developer/process/issue-risk-mitigation-plan.md)、リリース対象ごとの進捗・確認チェックリストは [v0.3.0-release-plan.md](../../developer/roadmap/v0.3.0-release-plan.md)、長期・後回しトラックは [deferred-implementation-plan.md](../../developer/roadmap/deferred-implementation-plan.md) を参照してください。
 
 ---
 
-## 1. GitHub Open Issues 一覧（全 79 件）
+## 1. GitHub Open Issues 一覧（全 88 件）
 
-### 1.1 仕様互換・コア挙動・SHIORI / SAORI（22 件）
+### 1.1 仕様互換・コア挙動・SHIORI / SAORI（24 件）
 
 | Issue | タイトル | 区分・状態 | 関連ドキュメント / 補足 |
 | :--- | :--- | :--- | :--- |
@@ -30,10 +30,12 @@
 | `#374` | Wire ukadoc-spec/list partial items & resolve 1 unconfirmed (580) | v0.3.0（未実装・案 C Wave 3） | [v0.3-plan-c-detailed-scope-study.md](../studies/v0.3-plan-c-detailed-scope-study.md) |
 | `#375` | Wire remaining partial spec items (dev/spec/ssp config/howto) | v0.3.0（未実装・案 C Wave 4） | [v0.3-plan-c-detailed-scope-study.md](../studies/v0.3-plan-c-detailed-scope-study.md) |
 | `#382` | Implement or mark unsupported 9 new system.* properties | v0.3.0（未実装） | `docs/spec/ukadoc-spec/list/propertysystem/property-system/` |
-| `#383` | Raise spec test traceability & assurance levels (L2 -> L3/L4) | 長期 / v0.4.0 | `#250` から分離したテスト・保証レベル向上 |
-| `#384` | Implement ukadoc-ssp/functions unimplemented items (139) | 長期 / v0.4.0 | 案 C から分離した `ukadoc-ssp/functions` 未実装分 |
+| `#383` | Raise spec test traceability & assurance levels (L2 -> L3/L4) | 長期 / v0.4.0 | `#250` から分離したテスト・保証レベル向上（R1） |
+| `#384` | Implement ukadoc-ssp/functions unimplemented items (139) | 長期 / v0.4.0 | 案 C から分離した `ukadoc-ssp/functions` 未実装分（R1） |
+| `#390` | Add impl spec web | v0.3.0（未実装・スコープ要確定） | Web 仕様実装のスコープ確定・方針整理対象（R8） |
+| `#393` | Audit remaining unimplemented specs for exclusion and triage newly added ukadoc-spec items | v0.3.0（進行中・一部実装済み） | `582947fb` で `➖ 対象外` 210 件・プラットフォーム区分を導入済み。残存未実装仕様・新規 `ukadoc-spec` 項目（RDAP/Whois 等）の即時分別を継続（R1） |
 
-### 1.2 UI・シェル・バルーン・描画・メディア（22 件）
+### 1.2 UI・シェル・バルーン・描画・メディア（24 件）
 
 | Issue | タイトル | 区分・状態 | 関連ドキュメント / 補足 |
 | :--- | :--- | :--- | :--- |
@@ -57,10 +59,12 @@
 | `#351` | Add identify img lossless file | v0.3.0（未実装） | 可逆画像ファイルの種別判定 |
 | `#352` | Add alignment | v0.3.0（実装済み・確認待ち） | `alignmenttodesktop` / `osuwari` / 軸ロック / Win32 DWM / Android `visualViewport` 追従を実装済み（[alignment-support-study.md](../studies/alignment-support-study.md)） |
 | `#367` | Improve exproler, search etc | v0.3.0（進行中・一部実装済み） | エクスプローラー SSP スタイル改善済み（`ebf868b5` / `6b2e5773`）、検索等は継続 |
-| `#370` | Fix cursor | v0.3.0（一部実装済み・確認待ち） | 修正コミット済み（`e1ae76cd` / `32f39b58`）・残件確認待ち |
-| `#371` | Fix support animation | v0.3.0（未実装） | アニメーション対応修正 |
+| `#370` | Fix cursor | v0.3.0（一部実装済み・確認待ち） | 修正コミット済み（`e1ae76cd` / `32f39b58`）・残件確認待ち（R3） |
+| `#371` | Fix support animation | v0.3.0（未実装） | アニメーション対応修正（R2） |
+| `#385` | Fix logo | v0.3.0（未実装） | ロゴ修正・権利/ブランド境界整備（R6） |
+| `#388` | Strengthen balloon keep-open and anti-accidental-close behavior (SSP compatibility) | v0.3.0（未実装） | バルーン誤閉じ防止・開閉状態機械の仕様固定（`#326` と両立、R3） |
 
-### 1.3 Android・マルチプラットフォーム・性能（6 件）
+### 1.3 Android・マルチプラットフォーム・性能（7 件）
 
 | Issue | タイトル | 区分・状態 | 関連ドキュメント / 補足 |
 | :--- | :--- | :--- | :--- |
@@ -69,9 +73,10 @@
 | `#324` | Consider Android background sound | v0.3.0（未実装） | Android バックグラウンド音声制御 |
 | `#356` | Improve gpu accel | v0.3.0（未実装） | [gpu-acceleration-study.md](../studies/gpu-acceleration-study.md) |
 | `#357` | Improve async | v0.3.0（未実装） | [async-runtime-compio-study.md](../studies/async-runtime-compio-study.md) |
-| `#365` | Improve feature not windows | v0.3.0（未実装） | `#[cfg(windows)]` 分岐の Linux / macOS 向け整理・改善 |
+| `#365` | Improve feature not windows | v0.3.0（未実装） | `#[cfg(windows)]` 分岐の Linux / macOS 向け整理・改善（R4） |
+| `#392` | Track Windows vs Android implementation parity and close Android feature gaps | v0.3.0（進行中・一部実装済み） | `windows-android-parity/` 監査表を整備済み（`e3c73d41` / `582947fb`）。Android 固有ギャップ解消・差異同期を継続（R4） |
 
-### 1.4 配布・更新・署名・構成管理（19 件）
+### 1.4 配布・更新・署名・構成管理（21 件）
 
 | Issue | タイトル | 区分・状態 | 関連ドキュメント / 補足 |
 | :--- | :--- | :--- | :--- |
@@ -93,9 +98,11 @@
 | `#364` | Add support experimental settings | v0.3.0（未実装） | SSP 本家「設定：詳細設定（実験的な設定）」追随実装（`docs/ukadoc-ssp/config/advanced.md`） |
 | `#376` | Rename nam-* crates to nam-ukagaka-* and mark private crates publish = false | v0.3.0（未実装） | [v0.3.0-crates-publish-plan.md](../../developer/roadmap/v0.3.0-crates-publish-plan.md) |
 | `#377` | Prepare and publish initial crates to crates.io (vfs/surface/shiori-*) | v0.3.0（未実装） | [v0.3.0-crates-publish-plan.md](../../developer/roadmap/v0.3.0-crates-publish-plan.md) |
-| `#378` | Remove legacy nanai CLI alias from installers and Scoop manifest | v0.3.0（未実装） | [v0.3.0-crates-publish-plan.md](../../developer/roadmap/v0.3.0-crates-publish-plan.md) |
+| `#378` | Remove legacy nanai CLI alias from installers and Scoop manifest | v0.3.0（未実装） | [v0.3.0-crates-publish-plan.md](../../developer/roadmap/v0.3.0-crates-publish-plan.md)（R5） |
+| `#387` | Implement CLI --help-mode (ssp/standard), help grouping, and missing SSP startup modes | v0.3.0（未実装） | CLI `--help-mode`・ヘルプ分類・未対応 SSP 起動オプションの先行確定（R5） |
+| `#394` | Separate open and local Cargo configuration via .cargo/config.toml include | v0.3.0（実装済み・確認待ち） | `.cargo/config.local.example.toml` 分離・ドキュメント化済み（`1a29109d` / `a233cf1c` / `593ffde4`） |
 
-### 1.5 開発基盤・ドキュメント・QA（10 件）
+### 1.5 開発基盤・ドキュメント・QA（12 件）
 
 | Issue | タイトル | 区分・状態 | 関連ドキュメント / 補足 |
 | :--- | :--- | :--- | :--- |
@@ -107,12 +114,31 @@
 | `#366` | Improve auto qa | v0.3.0（一部実装済み・確認待ち） | `f1462e8a`（`Improve qa`）適用済み・残件確認待ち |
 | `#368` | Add doc guide refactoring | v0.3.0（実装済み・確認待ち） | `5c3b8451`（`Add doc guide slop refactoring`）作成済み |
 | `#379` | Decide & automate license notices freshness check in CI | v0.3.0（未実装） | [license-display-study.md](../studies/license-display-study.md) |
-| `#380` | v0.3.0 Android device QA | v0.3.0（未実装） | Android 実機総合動作確認 |
-| `#381` | v0.3.0 Windows release QA | v0.3.0（未実装） | Windows 実機総合動作確認 |
+| `#380` | v0.3.0 Android device QA | v0.3.0（未実装） | Android 実機総合動作確認（R4: チェックリスト定型化） |
+| `#381` | v0.3.0 Windows release QA | v0.3.0（未実装） | Windows 実機総合動作確認（R4） |
+| `#386` | Add version commit history doc and hereafter release notes | v0.3.0（実装済み・確認待ち） | `version-commit-history.md` 作成済み（`f1363ba1` / `1cb54329`）・クローズ確認待ち（R8） |
+| `#391` | Prepare contributor onboarding, GitHub templates, and fork-PR CI guardrails | v0.3.0（実装済み・確認待ち） | テンプレート・`CONTRIBUTING.md`・`labeler.yml`・`backcnd → backend` 修正適用済み（`e3c73d41` / `7586f1c4`）・クローズ確認待ち（R6 / R8） |
 
 ---
 
-## 2. 従来の技術課題メモの整理・現在地
+## 2. Open Issue 棚卸しで露呈したリスク領域（R1〜R8）と対応 Wave
+
+Open Issue 群の棚卸しから整理した 8 領域のリスク（[issue-exposed-risks.md](../../developer/process/issue-exposed-risks.md)）と 4 Wave 実行方針（[issue-risk-mitigation-plan.md](../../developer/process/issue-risk-mitigation-plan.md)）を、進捗管理・優先度判断の軸として統合しています。
+
+| リスク | 領域 | 深刻度 | 対応 Wave | 主な進捗・対処方針 |
+| :--- | :--- | :---: | :--- | :--- |
+| **R1** | 仕様適合の見かけ倒し・実配線ギャップ・保証レベル不足 | 高 | Wave 3 | `➖ 対象外`（210 件）と OS 区分を導入済み。Tier 1 優先の `L2 → L3` 昇格、`#372`–`#375` 配線、`#393` 即時分別を実施 |
+| **R2** | ゴースト実行系・SHIORI/SAORI 互換性と基幹バグ | 高 | Wave 2 | 最小モック回帰テスト整備、ライフサイクル/データ保持優先修正、32/64bit ホスト・組み込み VM/SAORI 強化 |
+| **R3** | バルーン・メニュー・ウィンドウ UX の SSP 互換ギャップ | 中〜高 | Wave 2 | `#388` / `#326` 両立のバルーン開閉状態機械を仕様固定し、描画崩れ・ヒットテストを UI 自動テスト付きで解消 |
+| **R4** | Windows / Android 実装差異と Android 実機検証ボトルネック | 高 | Wave 2 | `cfg` の 3 層分離、`windows-android-parity/` 同期（`#392`）、Android 実機 QA チェックリスト定型化（`#380`） |
+| **R5** | 配布・署名・自己更新・データ保全および不可逆公開 | 最高 | Wave 0〜1 | 自己更新/Scoop データ保全（`#363`/`#362`）と不可逆変更（`#376`–`#378`/`#387`）を最優先ブロッカー化、ストア配布は 3 段階展開 |
+| **R6** | 著作権・ライセンス鮮度・オリジナリティ・ブランディング | 高 | Wave 1 | ライセンス鮮度 CI 自動化（`#379`）、ロゴ/名称/デフォルトゴースト分離（`#385`/`#335`/`#337`/`#355`）、貢献権利ゲート運用（`#391` 適用済） |
+| **R7** | スコープ膨張・実験的機能混入による保守負荷増大 | 中 | Wave 3 | 実験的機能フラグ隔離（`#364`）、不安定フラグ依存の局所化、`Consider ...` 構想系の `v0.3.0` 分離 |
+| **R8** | Issue 滞留・状態混在・ソフトフェイル CI による回帰すり抜け | 中〜高 | Wave 0〜1 | `backcnd → backend` 修正済み。実装済み 35 件の棚卸しクローズ、非 Issue 原則徹底、CI ソフトフェイル 5 段階必須化 |
+
+---
+
+## 3. 従来の技術課題メモの整理・現在地
 
 初期段階から追跡されていた技術課題の現在の位置付けは以下の通りです。
 

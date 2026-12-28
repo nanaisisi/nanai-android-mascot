@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         バグ報告ありがとうございます！
-        セキュリティ脆弱性は公開 Issue ではなく [SECURITY.md](../../SECURITY.md) からご報告ください。
+        セキュリティ脆弱性は公開 Issue ではなく [SECURITY.md](https://github.com/nanaisisi/nanai-android-mascot/security/policy) からご報告ください。
         **権利保護のお願い**: 第三者が配布しているゴースト・シェル・バルーンのファイル一式を本 Issue に添付・転載しないでください（名前・配布元・再現手順の記述、または自作の最小モック構成のみ記載してください）。
 
   - type: dropdown

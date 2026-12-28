@@ -52,7 +52,7 @@ Issue 一覧の肥大化と二重管理を防ぐため、状態に応じて管�
 
 ### 4.2 自動ラベリング（`.github/labeler.yml`）
 
-PR 作成・更新時、`.github/workflows/labeler.yml` により変更パスに応じた既存ラベル（`documentation`, `rust`, `rust wasm`, `backcnd`, `typescript`, `frontend`, `css`, `html`, `kotlin`, `os android`, `os windows 11`, `dependencies`）が自動付与されます（フォーク PR の安全性確保のため、コードをチェックアウトせずメタデータのみで動作します）。
+PR 作成・更新時、`.github/workflows/labeler.yml` により変更パスに応じた既存ラベル（`documentation`, `rust`, `rust wasm`, `backend`, `typescript`, `frontend`, `css`, `html`, `kotlin`, `os android`, `os windows 11`, `dependencies`）が自動付与されます（フォーク PR の安全性確保のため、コードをチェックアウトせずメタデータのみで動作します）。
 
 ### 4.3 手動トリアージ時の優先判断基準
 

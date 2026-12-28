@@ -82,6 +82,7 @@ npx @biomejs/biome check
 - 追加ツール:
   - Windows 32bit SHIORI DLL 対応時: Rust ターゲット `i686-pc-windows-msvc`
   - Android ビルド時のみ: Android SDK / NDK（[Android Studio](https://developer.android.com/studio)）および Rust ターゲット `aarch64-linux-android`
+- 任意（ローカルビルド高速化）: `sccache` や高速リンカー（`mold` / `lld`）を使う場合は [`.cargo/config.local.example.toml`](.cargo/config.local.example.toml) を `.cargo/config.local.toml`（Git 管理外）へコピーして調整できます。Android ビルド時はラッパー干渉を避けるため `npm run android:build` の利用を推奨します。
 
 ```bash
 git submodule update --init
@@ -183,4 +184,4 @@ A: はい。ドキュメント・仕様適合確認・Windows デスクトップ
 ---
 
 _このプロジェクトは AI 主導開発の実践例として、継続的に改善していきます。皆様の貢献をお待ちしています。_  
-_最終更新: 2026 年 12 月 22 日_
+_最終更新: 2026 年 12 月 28 日_

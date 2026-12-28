@@ -126,6 +126,7 @@ with-env { RUSTC_WRAPPER: "" } { cargo tauri android build }
 - **[WASM / Rust 統合仕様](docs/doc/developer/design-cache-and-async/web-wasm-rust-integration-spec.md)**
 - **[SHIORI 実行環境・動的モジュール配信方針](docs/doc/developer/architecture/shiori-runtime-and-dynamic-module-policy.md)**
 - **[開発アプローチ](docs/doc/developer/process/development-approach.md)**
+- **[貢献ガイド (CONTRIBUTING.md)](CONTRIBUTING.md)** / **[貢献・トリアージ運用ポリシー](docs/doc/developer/process/contribution-and-triage-policy.md)**
 - **[全体実装ロードマップ](docs/doc/developer/roadmap/implementation-roadmap.md)**
 - **[技術仕様書一覧](docs/spec/)**
 

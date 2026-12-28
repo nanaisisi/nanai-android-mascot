@@ -7,5 +7,5 @@ contact_links:
     url: https://github.com/nanaisisi/nanai-android-mascot/discussions
     about: 使い方・アイデア相談・雑談・仕様に関するオープンな議論はこちらをご利用ください。
   - name: Contributing Guide / 貢献ガイド
-    url: https://github.com/nanaisisi/nanai-android-mascot/blob/dev/CONTRIBUTING.md
+    url: https://github.com/nanaisisi/nanai-android-mascot/blob/main/CONTRIBUTING.md
     about: セットアップ手順・コーディング規約・PR 手順・AI 署名ルールを確認できます。

@@ -22,7 +22,7 @@ rust wasm:
       - any-glob-to-any-file:
           - "crates/nam-wasm/**"
 
-backcnd:
+backend:
   - changed-files:
       - any-glob-to-any-file:
           - "src-tauri/**"

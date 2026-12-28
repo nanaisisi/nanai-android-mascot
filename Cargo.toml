@@ -54,7 +54,7 @@ urlencoding = "2.1.3"
 md-5 = "0.11.0"
 
 # Runtime, Async & System
-tokio = { version = "1.55.0", features = ["full"] }
+tokio = { version = "1.55.1", features = ["full"] }
 reqwest = { version = "0.13.5", features = ["blocking", "json"] }
 bytes = "1.12.2"
 http = "1.6.0"
@@ -66,9 +66,9 @@ rustls-pki-types = "1.16.0"
 webpki-roots = "1.0.12"
 jiff = "1.1.1"
 parking_lot = "0.13.0"
-thiserror = "2.0.24"
+thiserror = "2.0.27"
 anyhow = "1.0.105"
-entype = "0.1.1"
+entype = "0.2.0"
 clap = { version = "4.6.10", features = ["derive"] }
 log = "0.4.35"
 jni = "0.22.5"

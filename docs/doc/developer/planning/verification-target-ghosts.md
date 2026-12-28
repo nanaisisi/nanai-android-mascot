@@ -19,7 +19,7 @@
    - 将来的な実互換性検証（Phase 6 / `#284` / `v0.4.0` 以降）の対象として、各 SHIORI の**公式・標準テンプレート系ゴースト**および**著名・代表的な公開ゴースト**を系統的に位置づける。
 2. **第三者著作物の非同梱原則**:
    - 公式ゴースト・著名ゴースト・外部検証用ゴーストは第三者著作物であるため、**本リポジトリへコミット・配布同梱しない**。
-   - Git 管理およびアプリ同梱対象は引き続き `assets/ghost/mock_nanai/` のみとし、検証用の外部ゴーストは各配布元の利用規約に従ったうえで `.gitignore` 管理外のローカル環境（`assets/ghost/<ghost_dir>/` 等）へ開発者が手動配置して検証する（参照: [local-reference-and-test-spec](../../ssp-spec/external-specs/local-reference-and-test-spec/index.md)）。
+   - Git 管理およびアプリ同梱対象は引き続き `assets/ghost/mock_nanai/` のみとし、検証用の外部ゴーストは各配布元の利用規約に従ったうえで `.gitignore` 管理外のローカル環境（`assets/ghost/<ghost_dir>/` 等）へ開発者が手動配置して検証する（参照: [local-reference-and-test-spec](../../nam-spec/platform/local-reference-and-test-spec/index.md)）。
 3. **仕様への還元原則**:
    - 外部ゴースト検証で見つかった互換不具合は個別ワークアラウンドに留めず、UKADOC / SSP 仕様に照らして原因を一般化し、可能な限り `mock_nanai`・Conformance Ghost または単体／統合テスト（L2〜L3）へ回帰テストとして取り込む。
 

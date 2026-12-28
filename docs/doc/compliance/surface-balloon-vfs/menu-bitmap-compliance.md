@@ -1,7 +1,7 @@
 # メニュー画像・オーナードローメニュー規格適合レポート (Menu Bitmap & Owner-Draw Menu Compliance)
 
 - **言及規格の元ドキュメント・権利者・ライセンス**:
-  - **SSP 拡張仕様 / メニュー規格**: [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) / [SSP BUG-SLIK-PRACTICE](http://ssp.shillest.net/) - © UKADOC project (CC BY 4.0) / © PONapook 氏
+  - **SSP 拡張仕様 / メニュー規格**: [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) / [SSP BUGTRAQ](https://ssp.shillest.net/) - © UKADOC project (CC BY 4.0) / C.Ponapalt, DOIchan!
   - **シェルサーフィス仕様 (descript.txt)**: [ukadoc-spec: shell](https://ukatech.shillest.net/ukadoc-spec/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
 
 Nanai Android Mascot における「SSP オーナードローメニュー（カスタムメニュー背景・サイドバー画像対応）」の規格適合に関する計画・実装の総括レポートである。

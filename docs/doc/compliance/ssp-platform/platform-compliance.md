@@ -1,7 +1,7 @@
 # プラットフォーム規格対応仕様 (Platform Compliance)
 
 - **言及規格の元ドキュメント・権利者・ライセンス**:
-  - **SSP 拡張仕様 / メニュー規格**: [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) / [SSP BUG-SLIK-PRACTICE](http://ssp.shillest.net/) - © UKADOC project (CC BY 4.0) / © PONapook 氏
+  - **SSP 拡張仕様 / メニュー規格**: [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) / [SSP BUGTRAQ](https://ssp.shillest.net/) - © UKADOC project (CC BY 4.0) / C.Ponapalt, DOIchan!
   - **surfaces.txt / アニメーション合成 / 当たり判定**: [ukadoc-spec: surfaces.txt](https://ukatech.shillest.net/ukadoc-spec/descript_shell_surfaces.html) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
 
 Nanai Android Mascot における「Windows」および「Android」プラットフォーム要件・OS規格への個別対応仕様です。実装ディレクトリおよび仕様ディレクトリ単位の詳細な差異対照は [windows-android-parity/index.md](./windows-android-parity/index.md) を参照してください。
@@ -13,7 +13,7 @@ Nanai Android Mascot における「Windows」および「Android」プラット
 - **主要実装ファイル**:
   - `../../../src-tauri/tauri.conf.json`: ウィンドウ透過・リサイズ・セキュリティ権限
   - `ui/ts/surface/interaction.ts`: マウス/タッチハイブリッド操作制御
-  - `docs/doc/ssp-spec/external-specs/window-snap/index.md`: ウィンドウ・スナップおよび位置リセット仕様
+  - `docs/doc/ssp-spec/external-specs/window-snap.md`: ウィンドウ・スナップおよび位置リセット仕様
 
 ---
 

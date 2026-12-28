@@ -3,7 +3,7 @@
 # Android ウインドウアーキテクチャおよびオーバーレイ提供方式の検討・計画
 
 - **言及規格の元ドキュメント・権利者・ライセンス**:
-  - **SSP 拡張仕様 / メニュー規格**: [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) / [SSP BUG-SLIK-PRACTICE](http://ssp.shillest.net/) - © UKADOC project (CC BY 4.0) / © PONapook 氏
+  - **SSP 拡張仕様 / メニュー規格**: [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) / [SSP BUGTRAQ](https://ssp.shillest.net/) - © UKADOC project (CC BY 4.0) / C.Ponapalt, DOIchan!
   - **伺か標準仕様 / ゴースト / シェル / バルーン**: [ukatech/ukadoc-spec (UKADOC project)](https://ukatech.shillest.net/ukadoc-spec/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
 
 本ドキュメントは、**nanai-android-mascot** における Android 向けウインドウアーキテクチャおよびシステムオーバーレイ提供について、**採り得る全アーキテクチャ案（案 1〜案 5）を網羅的に整理・比較**し、**SSP 互換メニュー（オーナードロー含む）の維持**・**Android 独自仕様（`nam-spec`）**・**Tauri / Web UI 資産の保守性**のバランスから方針を決定するための計画仕様書である。
@@ -15,9 +15,9 @@
 - [native-architecture-study.md](./native-architecture-study.md) - ネイティブ化アーキテクチャ検討案（直近の局所対応と全面的な破壊的変更オプションの分離整理）
 - [window-design.md](../../developer/design-ui/window-design.md) - 従来の Single Container ウインドウ設計
 - [ui-and-menu-spec.md](../../developer/design-ui/ui-and-menu-spec.md) - 標準 UI & 拡張メニュー仕様
-- [右クリックメニュー（オーナードローメニュー）互換仕様.md](../../ssp-spec/implicit-specs/ssp-compatibility-reference/右クリックメニュー（オーナードローメニュー）互換仕様.md) - SSP 2.x 標準メニュー互換仕様
-- [menu-bitmap/index.md](../../ssp-spec/external-specs/menu-bitmap/index.md) - オーナードローメニュー背景・ビットマップ仕様
-- [window-snap/index.md](../../ssp-spec/external-specs/window-snap/index.md) - デスクトップ版スナップ・ボーダーコリジョン仕様
+- [右クリックメニュー（オーナードローメニュー）互換仕様.md](../../ssp-spec/implicit-specs/ssp-reference-overview.md) - SSP 2.x 標準メニュー互換仕様
+- [menu-bitmap/index.md](../../ssp-spec/external-specs/menu-bitmap.md) - オーナードローメニュー背景・ビットマップ仕様
+- [window-snap/index.md](../../ssp-spec/external-specs/window-snap.md) - デスクトップ版スナップ・ボーダーコリジョン仕様
 - [platform-compliance.md](../../compliance/ssp-platform/platform-compliance.md) - プラットフォーム規格対応状況
 
 ---

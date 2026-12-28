@@ -9,7 +9,7 @@
 
 - [toml-configuration.md](../../developer/release-and-ops/toml-configuration.md) - TOML 設定ファイル仕様（方針概要）
 - [windows-install-and-data-directory-study.md](./windows-install-and-data-directory-study.md) - Windows 版インストール先およびデータディレクトリ配置 検討書
-- [本体設定（configuration）体系.md](../../ssp-spec/implicit-specs/ssp-compatibility-reference/本体設定（configuration）体系.md) - SSP 本体設定ダイアログ体系（内部リファレンス）
+- [本体設定（configuration）体系.md](../../ssp-spec/implicit-specs/ssp-reference-overview.md) - SSP 本体設定ダイアログ体系（内部リファレンス）
 - [SSP 設定メニュー (ukadoc-ssp)](../../../ukadoc-ssp/config/index.md) / [フォルダ設定](../../../ukadoc-ssp/config/folder.md) / [セーブデータ共有](../../../ukadoc-ssp/config/saveshare.md) / [ゴーストごとの設定](../../../ukadoc-ssp/config/eachghost.md) - UKADOC / SSP 公式仕様リファレンス
 
 ---

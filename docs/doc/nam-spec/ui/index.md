@@ -10,4 +10,5 @@
 | [context-menu-spec/index.md](./context-menu-spec/index.md)                                 | コンテキストメニュー画面内収束・フライアウト展開仕様 |
 | [shell-menu-pictures-spec/index.md](./shell-menu-pictures-spec/index.md)                   | シェルメニュー画像・起動ステータスバナー仕様         |
 | [shell-thumbnail-spec/index.md](./shell-thumbnail-spec/index.md)                           | シェルサムネイル仕様                                 |
+| [ssp-compatibility-implementation-mapping.md](./ssp-compatibility-implementation-mapping.md) | SSP 互換仕様に対する NAM 実装マッピング・設計方針   |
 | [submenu-window-spec/index.md](./submenu-window-spec/index.md)                             | サブメニューウィンドウ仕様                           |

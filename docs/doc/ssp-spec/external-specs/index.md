@@ -1,11 +1,9 @@
-# 目次 (docs/doc/ssp-spec/external-specs/)
+# SSP 外部仕様・機能補足目次 (`external-specs/`)
 
-## サブディレクトリ
+SSP の外部仕様（公式ヘルプ・シェル/バルーン定義）に対する補足および実機挙動整理ドキュメントです。
 
-| ディレクトリ                                                                       | 内容                                                                                            |
-| :--------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------- |
-| [explorer/index.md](./explorer/index.md)                                           | エクスプローラ機能仕様 (Explorer Specification)                                                 |
-| [local-reference-and-test-spec/index.md](./local-reference-and-test-spec/index.md) | ローカル環境接続・外部参照アダプタ仕様書                                                        |
-| [menu-bitmap/index.md](./menu-bitmap/index.md)                                     | オーナードローメニュー・背景画像仕様 (Menu Bitmap Specification)                                |
-| [startup-options/index.md](./startup-options/index.md)                             | `nam` 起動オプション仕様 (`option.md` 互換)                                                     |
-| [window-snap/index.md](./window-snap/index.md)                                     | SSP ウィンドウ・スナップ機能および位置リセット仕様 (Window Snap & Position Reset Specification) |
+| ドキュメント | 概要 | 公式参照 |
+| :--- | :--- | :--- |
+| [explorer.md](./explorer.md) | エクスプローラの列構成・お気に入り・検索フィルタ・前回起動リスト仕様 | [ukadoc-ssp: explorer](https://ukatech.shillest.net/ukadoc-ssp/functions/explorer/) |
+| [menu-bitmap.md](./menu-bitmap.md) | オーナードローメニューの背景・前景・サイドバー画像および配色仕様 | [ukadoc-spec: shell descript.txt](https://ukatech.shillest.net/ukadoc-spec/descript/shell/descript-txt/) |
+| [window-snap.md](./window-snap.md) | ウィンドウ境界制御・スナップ・追随ポップアップ・位置リセット仕様 | [ukadoc-ssp: shortcut](https://ukatech.shillest.net/ukadoc-ssp/functions/shortcut/) |

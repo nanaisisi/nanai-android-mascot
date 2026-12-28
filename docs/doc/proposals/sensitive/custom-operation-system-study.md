@@ -14,10 +14,10 @@
 - [android-unified-overlay.md](../../nam-spec/android-unified-overlay.md) - Android 全キャラ単一ウインドウ統合表示（opt-in）
 - [ssp-extension-triage.md](./ssp-extension-triage.md) - Phase E: SSP 拡張機能（`ukadoc-ssp/functions`）仕分け・実装方針
 - [ui-and-menu-spec.md](../../developer/design-ui/ui-and-menu-spec.md) - 標準 UI & 拡張メニュー仕様書
-- [右クリックメニュー（オーナードローメニュー）互換仕様.md](../../ssp-spec/implicit-specs/ssp-compatibility-reference/右クリックメニュー（オーナードローメニュー）互換仕様.md) - SSP 2.x 標準コンテキストメニュー互換仕様
-- [機能（functions）サブメニュー仕様.md](../../ssp-spec/implicit-specs/ssp-compatibility-reference/機能（functions）サブメニュー仕様.md) - SSP「機能」サブメニュー互換・再実装仕様
+- [右クリックメニュー（オーナードローメニュー）互換仕様.md](../../ssp-spec/implicit-specs/ssp-reference-overview.md) - SSP 2.x 標準コンテキストメニュー互換仕様
+- [機能（functions）サブメニュー仕様.md](../../ssp-spec/implicit-specs/ssp-reference-overview.md) - SSP「機能」サブメニュー互換・再実装仕様
 - [ssp-menu-compliance.md](../../compliance/ssp-platform/ssp-menu-compliance.md) - SSP 操作系・メニュー規格対応仕様
-- [menu-bitmap/index.md](../../ssp-spec/external-specs/menu-bitmap/index.md) - オーナードローメニュー背景・ビットマップ仕様
+- [menu-bitmap/index.md](../../ssp-spec/external-specs/menu-bitmap.md) - オーナードローメニュー背景・ビットマップ仕様
 
 ---
 
@@ -52,7 +52,7 @@ Nanai Android Mascot（NAM）は「伺か」互換のベースウェアであり
 2. **既存スタブ項目の実機能化・代替挙動の未定義**
    - `機能(F)` や `設定(O)` 内の項目（[../../../ui/ts/core/actions/menu-action-system.ts](../../../../ui/ts/core/actions/menu-action-system.ts) でバルーン通知のみを行うスタブ項目や、無効状態の項目）について、項目自体を維持したまま実機能化・OS 標準連携・代替挙動のどれを割り当てるかの定義が未完了である。
 3. **仕様書と実装メニュー定義の記述ズレ**
-   - [右クリックメニュー（オーナードローメニュー）互換仕様.md](../../ssp-spec/implicit-specs/ssp-compatibility-reference/右クリックメニュー（オーナードローメニュー）互換仕様.md) の 16 項目一覧と、[../../../ui/menu-iframe.html](../../../../ui/menu-iframe.html) の実際のルートメニュー構成の記載にズレがある。
+   - [右クリックメニュー（オーナードローメニュー）互換仕様.md](../../ssp-spec/implicit-specs/ssp-reference-overview.md) の 16 項目一覧と、[../../../ui/menu-iframe.html](../../../../ui/menu-iframe.html) の実際のルートメニュー構成の記載にズレがある。
 4. **Desktop / Android の構造差がメニュー定義で分離されていない**
    - プラットフォームごとの対応状況（ネイティブ実行・代替動作・無効表示・配置グループ）や入力トリガー（右クリック／キーボード vs 長押し／ドッキングタブ／通知／Quick Settings タイル）を統一的に表現するレイヤーが未整備である。
 
@@ -201,4 +201,4 @@ flowchart TD
 4. **Android サブメニュー展開方式の最終選定**
    - 枠内ドリルダウン方式を標準としつつ、ほぼ互換型選択時の別枠展開や管理ハブ（ボトムシート等）との併用をどう扱うか。
 5. **既存互換仕様書との整合更新タイミング**
-   - [右クリックメニュー（オーナードローメニュー）互換仕様.md](../../ssp-spec/implicit-specs/ssp-compatibility-reference/右クリックメニュー（オーナードローメニュー）互換仕様.md) および [機能（functions）サブメニュー仕様.md](../../ssp-spec/implicit-specs/ssp-compatibility-reference/機能（functions）サブメニュー仕様.md) を、3 種プロファイル導入に合わせてどの段階で更新するか。
+   - [右クリックメニュー（オーナードローメニュー）互換仕様.md](../../ssp-spec/implicit-specs/ssp-reference-overview.md) および [機能（functions）サブメニュー仕様.md](../../ssp-spec/implicit-specs/ssp-reference-overview.md) を、3 種プロファイル導入に合わせてどの段階で更新するか。

@@ -51,6 +51,7 @@ SHIORI DLL/WASM の組み込み統合、読み込みフォールバック階層�
 | [submenu-window-spec](./ui/submenu-window-spec/index.md)                             | サブメニューウィンドウ仕様                       |
 | [shell-menu-pictures-spec](./ui/shell-menu-pictures-spec/index.md)                   | シェルメニュー画像および起動ステータスバナー仕様 |
 | [shell-thumbnail-spec](./ui/shell-thumbnail-spec/index.md)                           | シェルサムネイル仕様                             |
+| [ssp-compatibility-implementation-mapping.md](./ui/ssp-compatibility-implementation-mapping.md) | SSP 互換仕様に対する NAM 実装マッピング・設計方針 |
 | [composition-plan-integration-spec](./ui/composition-plan-integration-spec/index.md) | サーフェス合成計画統合仕様                       |
 
 ---
@@ -63,6 +64,8 @@ SHIORI DLL/WASM の組み込み統合、読み込みフォールバック階層�
 | :--------------------------------------------------------------------------------------- | :----------------------------------------------------------------------- |
 | [encoding-and-vfs-spec](./platform/encoding-and-vfs-spec/index.md)                       | 文字コード変換 (Shift_JIS ↔ UTF-8) および仮想ファイルシステム (VFS) 仕様 |
 | [android-overlay-and-service-spec](./platform/android-overlay-and-service-spec/index.md) | Android システムオーバーレイおよび ForegroundService 常駐生存仕様        |
+| [local-reference-and-test-spec](./platform/local-reference-and-test-spec/index.md)       | ローカル環境接続・外部参照アダプタ仕様（`local/`）                        |
+| [startup-options](./platform/startup-options/index.md)                                   | `nam` 起動オプション・CLI 設計仕様                                       |
 | [wasm-and-plugin-extensibility](./platform/wasm-and-plugin-extensibility/index.md)       | WASM 化指針および JavaScript 拡張システム仕様                            |
 
 ---

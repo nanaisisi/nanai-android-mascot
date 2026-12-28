@@ -38,7 +38,7 @@
 | 文書                                                                                                                             | 区分     | 概要                                                          |
 | :------------------------------------------------------------------------------------------------------------------------------- | :------- | :------------------------------------------------------------ |
 | [window-design.md](../developer/design-ui/window-design.md)                                                                      | 設計仕様 | Windows 検証・Android Single Container 設計                   |
-| [window-snap/index.md](../ssp-spec/external-specs/window-snap/index.md)                                                          | 詳細仕様 | ウィンドウ・スナップ、ボーダーコリジョン、位置リセット仕様    |
+| [window-snap/index.md](../ssp-spec/external-specs/window-snap.md)                                                          | 詳細仕様 | ウィンドウ・スナップ、ボーダーコリジョン、位置リセット仕様    |
 | [window-and-ghost-preloading-architecture.md](../developer/window-and-shell/window-and-ghost-preloading-architecture.md)         | 確定仕様 | ウィンドウ・ゴースト先行キャッシュ設計                        |
 | [android-overlay-and-service-spec/index.md](../nam-spec/platform/android-overlay-and-service-spec/index.md)                      | 確定仕様 | Android システムオーバーレイおよび ForegroundService 常駐仕様 |
 | [android-unified-overlay.md](../nam-spec/android-unified-overlay.md)                                                             | 機能仕様 | Android 全キャラ単一ウインドウ統合表示（opt-in）              |
@@ -73,8 +73,8 @@
 | [ssp-menu-exact-spec.md](../developer/balloon-and-menu/ssp-menu-exact-spec.md)           | 確定仕様         | SSP 互換メニュー構造仕様                   |
 | [context-menu-spec/index.md](../nam-spec/ui/context-menu-spec/index.md)                  | 確定仕様         | コンテキストメニュー・フライアウト展開仕様 |
 | [submenu-window-spec/index.md](../nam-spec/ui/submenu-window-spec/index.md)              | 確定仕様         | サブメニューウィンドウ仕様                 |
-| [menu-bitmap/index.md](../ssp-spec/external-specs/menu-bitmap/index.md)                  | 詳細仕様         | オーナードローメニュー・背景画像仕様       |
-| [explorer/index.md](../ssp-spec/external-specs/explorer/index.md)                        | 詳細仕様         | エクスプローラ機能仕様                     |
+| [menu-bitmap/index.md](../ssp-spec/external-specs/menu-bitmap.md)                  | 詳細仕様         | オーナードローメニュー・背景画像仕様       |
+| [explorer/index.md](../ssp-spec/external-specs/explorer.md)                        | 詳細仕様         | エクスプローラ機能仕様                     |
 | [balloon-dpi-scaling-spec.md](../developer/balloon-and-menu/balloon-dpi-scaling-spec.md) | 確定仕様         | バルーン DPI スケーリング仕様              |
 | [license-display-study.md](../proposals/studies/license-display-study.md)                | 検討案（未決定） | ライセンス表示モーダル・配布統合方針の検討 |
 | [calendar-enhancement-study.md](../proposals/studies/calendar-enhancement-study.md)      | 検討案（未決定） | カレンダー専用ウィンドウ化・機能強化の検討 |

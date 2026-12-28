@@ -16,7 +16,7 @@
 | 外部クレート化検討 | 外部化対象の `nanai-surface`・さくらスクリプト・SHIORI VM の相互運用検証 | [external-crate-sharing-study.md](../sensitive/external-crate-sharing-study.md) |
 | WASM プラグイン構想 | 将来的な WASM ベース拡張・ローダー検証時の比較対象（標準 SHIORI との対比） | [wasm-plan/index.md](./wasm-plan/index.md) |
 | 読み込み・負荷対策方針 | 大量サーフェス定義・画像キャッシュ・フレームコアレス挙動の実証 | [ghost-loading-and-animation-policy.md](../../developer/design-cache-and-async/ghost-loading-and-animation-policy.md) |
-| ローカル試験環境仕様 | `local/` を用いた外部 `.nar` の取り込み・比較検証ルール | [local-reference-and-test-spec](../../ssp-spec/external-specs/local-reference-and-test-spec/index.md) |
+| ローカル試験環境仕様 | `local/` を用いた外部 `.nar` の取り込み・比較検証ルール | [local-reference-and-test-spec](../../nam-spec/platform/local-reference-and-test-spec/index.md) |
 
 ---
 

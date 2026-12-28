@@ -2,7 +2,7 @@
 
 - **参照公式規格リファレンス**: [ukatech/ukadoc-ssp (GitHub)](https://github.com/ukatech/ukadoc-ssp) / [SSP ヘルプ Web版](https://ukatech.shillest.net/ukadoc-ssp/)
 - **対象バージョン**: SSP 2.6.x 互換仕様
-- **権利表記**: © UKADOC project / Ukagaka Tech Team / © PONapook 氏 (CC BY 4.0)
+- **権利表記**: © UKADOC project / Ukagaka Tech Team / C.Ponapalt / DOIchan! (CC BY 4.0)
 
 本書は、ローカルに取得した `ukadoc-ssp` の全 Markdown ページ構造（`howto/`, `functions/`, `config/`, `dev/`, `about/`）に基づき、Nanai Android Mascot における各機能の対応状況・実装方針をページ単位で突合した仕様ドキュメントです。
 

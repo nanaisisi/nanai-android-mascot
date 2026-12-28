@@ -41,7 +41,7 @@
 | **里々 (SATORI) 公式マニュアル・仕様書**      | Kusigahama Yagi / SEIBIHAN                   | [BSD 2-Clause License](https://github.com/ukatech/satori-docs/blob/main/LICENSE)                 | [ukatech/satori-docs](https://github.com/ukatech/satori-docs)                                                              |
 | **YAYA 公式マニュアル・仕様書**               | YAYA-shiori / コミュニティ有志               | [The Unlicense](https://github.com/YAYA-shiori/yaya-docs/blob/main/LICENSE) (パブリックドメイン) | [YAYA-shiori/yaya-docs](https://github.com/YAYA-shiori/yaya-docs)                                                          |
 | **華和梨 (KAWARI) 公式マニュアル・仕様書**    | KAWARI Development Team                      | [BSD 2-Clause License](https://github.com/ukatech/kawari-docs/blob/main/LICENSE)                 | [ukatech/kawari-docs](https://github.com/ukatech/kawari-docs)                                                              |
-| **SSP (SSP BUG-SLIK-PRACTICE)**               | PONapook 氏 / SSP開発チーム                  | フリーウェア公開仕様（開発参照自由）                                                             | Windows向け伺かベースウェア実装。拡張メニュー・機能の標準                                                                  |
+| **SSP (Sakura Script Player)**               | C.Ponapalt / DOIchan! / SSP開発チーム                  | フリーウェア公開仕様（開発参照自由）                                                             | Windows向け伺かベースウェア実装。拡張メニュー・機能の標準                                                                  |
 
 ---
 

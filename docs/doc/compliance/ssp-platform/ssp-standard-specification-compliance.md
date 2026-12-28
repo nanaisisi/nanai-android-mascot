@@ -1,7 +1,7 @@
 # 標準環境 SSP 仕様対応評価文書 (SSP Standard Specification Compliance)
 
 - **参照公式規格**: [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) (SSP 規格仕様)
-- **権利表記**: © UKADOC project / Ukagaka Tech Team (CC BY 4.0) / © PONapook 氏
+- **権利表記**: © UKADOC project / Ukagaka Tech Team (CC BY 4.0) / C.Ponapalt / DOIchan!
 - **管理・検証規定**: [厳密コード検証システム規定 (Strict Code Verification Protocol)](../../developer/release-and-ops/strict-code-verification-system.md)
 
 本ドキュメントは、伺かにおける事実上の標準ベースウェアである **SSP (System Service Program)** の仕様（`ukadoc-ssp/` 配下のカテゴリ別設定・機能・開発者ツール・拡張仕様）に対する Nanai Android Mascot の対応状況と互換性保証を正確に記録した公式文書である。

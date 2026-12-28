@@ -256,7 +256,7 @@ Android の `WindowManager` オーバーレイには Windows のような `WS_EX
 - 操作領域・優先度仕様: [character-interaction-area-coupling-spec.md](../../developer/window-and-shell/character-interaction-area-coupling-spec.md)
 - ウインドウ表示課題まとめ: [window-display-and-interaction-status-summary.md](../../developer/window-and-shell/window-display-and-interaction-status-summary.md)
 - シェルマウス・SHIORI 連携検討: [shell-mouse-shiori-integration-study.md](./shell-mouse-shiori-integration-study.md)
-- SSP サーフェスアルファ透過規格: [サーフェスアルファ透過・描画規格 (`seriko.use_self_alpha`)](../../ssp-spec/implicit-specs/ssp-master-compatibility-spec/サーフェスアルファ透過・描画規格-`seriko.use-self-alpha`.md)
+- SSP サーフェスアルファ透過規格: [サーフェス透過 (`seriko.use_self_alpha`)・バルーン矢印 (`arrow.filename`) 補足仕様](../../ssp-spec/implicit-specs/surface-and-balloon-assets.md)
 - Android 統合オーバーレイ仕様: [android-unified-overlay.md](../../nam-spec/android-unified-overlay.md)
 - フロントエンド判定実装: [character.ts](../../../../ui/ts/surface/character.ts), [transparency.ts](../../../../ui/ts/surface/interaction/transparency.ts), [collision.ts](../../../../ui/ts/core/events/mouse/collision.ts), [drag-handler.ts](../../../../ui/ts/surface/interaction/drag-handler.ts), [theme.ts](../../../../ui/ts/ghost/balloon-window/theme.ts)
 - ネイティブウィンドウ制御: [handlers.rs](../../../../src-tauri/src/commands/window/character_window/visibility/handlers.rs), [show.rs](../../../../src-tauri/src/commands/window/balloon_window/show/handlers/show.rs), [taskbar_preview.rs](../../../../src-tauri/src/commands/window/taskbar_preview.rs), [NanaiForegroundService.kt](../../../../src-tauri/gen/android/app/src/main/java/com/nanai_android_mascot/mascot/NanaiForegroundService.kt)

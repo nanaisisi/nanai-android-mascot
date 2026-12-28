@@ -4,7 +4,7 @@
 
 - **参照プロジェクト・権利表記**:
   - **pono-droid（pono どろいど）**: [ukagaka-irono/pono-droid](https://github.com/ukagaka-irono/pono-droid) / 解説記事・ドキュメント（[ukagaka-irono.github.io](https://ukagaka-irono.github.io/)） - 伺々 彩乃 氏
-  - **伺か標準仕様 / SSP 拡張仕様**: [ukatech/ukadoc-spec](https://ukatech.shillest.net/ukadoc-spec/) / [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) - © UKADOC project (CC BY 4.0) / © PONapook 氏
+  - **伺か標準仕様 / SSP 拡張仕様**: [ukatech/ukadoc-spec](https://ukatech.shillest.net/ukadoc-spec/) / [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) - © UKADOC project (CC BY 4.0) / C.Ponapalt / DOIchan!
 
 本ドキュメントは、Android 向け伺かベースウェアの先行実装である **pono-droid** が採用する「**全部オーバーレイスタイル**（マスコット表示・対話をシステムオーバーレイ全面へ集約する設計）」と、**Nanai Android Mascot (NAM)** の現行および検討中の Android アーキテクチャを比較し、NAM の設計判断へ還元すべき知見と差異を整理する。
 

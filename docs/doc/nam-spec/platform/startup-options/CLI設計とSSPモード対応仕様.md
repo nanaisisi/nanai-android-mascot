@@ -5,7 +5,7 @@
 関連ドキュメント:
 
 - [起動オプション仕様](./起動オプション仕様.md)（全オプションのリファレンス）
-- [SSP との仕様差異・`nam` 独自仕様一覧](../../../nam-spec/ssp-differences-and-custom-specs.md)（モード切替仕様と現実装の差分）
+- [SSP との仕様差異・`nam` 独自仕様一覧](../../ssp-differences-and-custom-specs.md)（モード切替仕様と現実装の差分）
 - [検証対象ゴースト一覧・方針](../../../developer/planning/verification-target-ghosts.md)（外部ゴースト互換検証で必要となる試験起動モード）
 
 ---

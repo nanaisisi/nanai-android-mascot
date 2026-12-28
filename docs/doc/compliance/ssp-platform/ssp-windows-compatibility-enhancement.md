@@ -1,10 +1,10 @@
-# SSP (SSP BUG-SLIK-PRACTICE) Windows互換性強化 仕様書
+# SSP (Sakura Script Player) Windows互換性強化 仕様書
 
 > **参照公式規格**: [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) / [SSP ヘルプ Web版](https://ukatech.shillest.net/ukadoc-ssp/) (SSP 2.7.x)
 > **プロジェクト基準**: nanai-android-mascot における Windows デスクトップ環境での SSP 同等操作感・互換性実現
 > **作成日**: 2026-10-28
 > **関連仕様**:
-> - [SSP統合互換リファレンス](../../ssp-spec/implicit-specs/ssp-compatibility-reference/index.md)
+> - [SSP統合互換リファレンス](../../ssp-spec/implicit-specs/ssp-reference-overview.md)
 > - [SSPヘルプページ突合表](./ssp-help-page-compliance.md)
 > - [互換実装計画](../../archive/compatibility-implementation-plan/index.md)
 > - [規格対応度マトリクス](../../../spec/ukadoc-and-ssp-master-comparison.md)

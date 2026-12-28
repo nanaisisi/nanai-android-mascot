@@ -5,7 +5,7 @@
     - **YAYA**: [YAYA-shiori/yaya-docs](https://yaya-shiori.github.io/yaya-docs/) - (The Unlicense / Public Domain)
     - **華和梨 (KAWARI)**: [ukatech/kawari-docs](https://ukatech.shillest.net/kawari-docs/) - © KAWARI Development Team (BSD 2-Clause License)
   - **PLUGIN 規格**: [ukadoc-spec: plugin](https://ukatech.shillest.net/ukadoc-spec/spec/plugin/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
-  - **SSP 拡張仕様 / メニュー規格**: [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) / [SSP BUG-SLIK-PRACTICE](http://ssp.shillest.net/) - © UKADOC project (CC BY 4.0) / © PONapook 氏
+  - **SSP 拡張仕様 / メニュー規格**: [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) / [SSP BUGTRAQ](https://ssp.shillest.net/) - © UKADOC project (CC BY 4.0) / C.Ponapalt, DOIchan!
   - **さくらスクリプト (Sakura Script)**: [ukadoc-spec: さくらスクリプト](https://ukatech.shillest.net/ukadoc-spec/spec/sakura-script/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
   - **バルーン仕様 (Balloon)**: [ukadoc-spec: balloon](https://ukatech.shillest.net/ukadoc-spec/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
   - **伺か標準仕様 / ゴースト / シェル**: [ukatech/ukadoc-spec (UKADOC project)](https://ukatech.shillest.net/ukadoc-spec/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
@@ -79,11 +79,11 @@
 
 - **[SUMMARY.md](./spec/SUMMARY.md)** - **規格別実装適合度自動集計マスタサマリ**
 - **[compliance/index.md](./doc/compliance/index.md)** - **仕様準拠・監査記録目次 (`doc/compliance/`)**
-- **[ssp-master-compatibility-spec](./doc/ssp-spec/implicit-specs/ssp-master-compatibility-spec/index.md)** - SSP 互換・暗黙規格統括マスター仕様書 (96 DPI換算, Mutex, DLL, `seriko.use_self_alpha`等)
-- **[ssp-font-and-ui-spec](./doc/ssp-spec/implicit-specs/ssp-font-and-ui-spec/index.md)** - SSP 暗黙仕様: フォントサイズ・インライン要素サイズフィット規格
-- **[explorer](./doc/ssp-spec/external-specs/explorer/index.md)** - エクスプローラ機能仕様
-- **[menu-bitmap](./doc/ssp-spec/external-specs/menu-bitmap/index.md)** - オーナードローメニュー・背景画像仕様
-- **[window-snap](./doc/ssp-spec/external-specs/window-snap/index.md)** - ウィンドウ・スナップ機能および位置リセット仕様
+- **[ssp-master-compatibility-spec](./doc/ssp-spec/implicit-specs/index.md)** - SSP 互換・暗黙規格統括マスター仕様書 (96 DPI換算, Mutex, DLL, `seriko.use_self_alpha`等)
+- **[ssp-font-and-ui-spec](./doc/ssp-spec/implicit-specs/font-and-dpi.md)** - SSP 暗黙仕様: フォントサイズ・インライン要素サイズフィット規格
+- **[explorer](./doc/ssp-spec/external-specs/explorer.md)** - エクスプローラ機能仕様
+- **[menu-bitmap](./doc/ssp-spec/external-specs/menu-bitmap.md)** - オーナードローメニュー・背景画像仕様
+- **[window-snap](./doc/ssp-spec/external-specs/window-snap.md)** - ウィンドウ・スナップ機能および位置リセット仕様
 
 ### 内部仕様ディレクトリ (`doc/nam-spec/` — [全目次](./doc/nam-spec/index.md), `doc/ssp-spec/` — [全目次](./doc/ssp-spec/index.md))
 
@@ -99,8 +99,8 @@
 - **[wasm-and-plugin-extensibility](./doc/nam-spec/platform/wasm-and-plugin-extensibility/index.md)** - WASM化指針 & JavaScript拡張システム仕様書
 - **[shiori-support-design.md](./doc/developer/architecture/shiori-support-design.md)** - SHIORI 対応検討・実行アーキテクチャ設計（単一ゴースト複数キャラクター前提）
 - **[shiori-integration](./doc/nam-spec/shiori-script/shiori-integration/index.md)** - SHIORI 組み込み統合技術仕様
-- **[ssp-compatibility-reference](./doc/ssp-spec/implicit-specs/ssp-compatibility-reference/index.md)** - SSP 仕様ベース 統合互換リファレンスマニュアル
-- **[local-reference-and-test-spec](./doc/ssp-spec/external-specs/local-reference-and-test-spec/index.md)** - ローカル外部仕様・試験環境（local/）連携仕様書
+- **[ssp-compatibility-reference](./doc/ssp-spec/implicit-specs/ssp-reference-overview.md)** - SSP 仕様ベース 統合互換リファレンスマニュアル
+- **[local-reference-and-test-spec](./doc/nam-spec/platform/local-reference-and-test-spec/index.md)** - ローカル外部仕様・試験環境（local/）連携仕様書
 - **[ghost-compatibility-gap-and-roadmap](./doc/nam-spec/ghost/ghost-compatibility-gap-and-roadmap/index.md)** - 伺かゴースト互換性ギャップ分析と実装改善ロードマップ仕様書
 - **[compatibility-implementation-plan](./doc/archive/compatibility-implementation-plan/index.md)** - 互換実装計画仕様書
 

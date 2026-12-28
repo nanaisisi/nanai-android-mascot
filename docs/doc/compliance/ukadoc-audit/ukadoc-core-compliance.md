@@ -2,7 +2,7 @@
 
 - **言及規格の元ドキュメント・権利者・ライセンス**:
   - **ukadoc-spec (ベース・基礎規格)**: [ukatech/ukadoc-spec](https://ukatech.shillest.net/ukadoc-spec/) - © UKADOC project / Ukagaka Tech Team (CC BY 4.0)
-  - **ukadoc-ssp (SSP拡張規格)**: [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) / [SSP BUG-SLIK-PRACTICE](http://ssp.shillest.net/) - © UKADOC project / © PONapook 氏
+  - **ukadoc-ssp (SSP拡張規格)**: [ukatech/ukadoc-ssp](https://github.com/ukatech/ukadoc-ssp) / [SSP BUGTRAQ](https://ssp.shillest.net/) - © UKADOC project (CC BY 4.0) / C.Ponapalt, DOIchan!
 
 Nanai Android Mascot における、SSP専用拡張（`ukadoc-ssp`）の枠を超えた、伺か標準基盤規格（`ukadoc-spec`）および開発者向け機能（`dev/`）の網羅的適合状況に関する総合リファレンス文書である。
 

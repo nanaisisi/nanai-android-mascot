@@ -1,6 +1,6 @@
-# SSP 互換仕様目次 (`doc-ssp-spec`)
+# SSP 推測・暗黙仕様目次 (`doc-ssp-inferred-spec`)
 
-伺かベースウェア **SSP (Sakura Script Player)** の外部仕様補足・暗黙仕様・実機検証に基づく挙動仕様の目次です。
+> **位置づけ（非公式ノート）**: 本ドキュメント群は、伺かベースウェア **SSP (Sakura Script Player)** の公式ドキュメントに明記されていない挙動を実機検証・推測により整理した**非公式の互換・暗黙仕様メモ**です。公式仕様の正本は必ず下記の `ukatech/ukadoc-spec` および `ukatech/ukadoc-ssp` を参照してください。
 
 - **公式正本（伺か標準仕様）**: [UKADOC Spec (`ukatech/ukadoc-spec`)](https://ukatech.shillest.net/ukadoc-spec/) — © UKADOC project (CC BY 4.0)
 - **公式正本（SSP ヘルプ・拡張仕様）**: [ukadoc-ssp (`ukatech/ukadoc-ssp`)](https://ukatech.shillest.net/ukadoc-ssp/) — © UKADOC project (CC BY 4.0)

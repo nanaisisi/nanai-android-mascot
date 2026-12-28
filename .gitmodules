@@ -16,6 +16,6 @@
 [submodule "docs/doc-nam-spec"]
 	path = docs/doc-nam-spec
 	url = https://github.com/nanaisisi/doc-nam-spec.git
-[submodule "docs/doc-ssp-spec"]
-	path = docs/doc-ssp-spec
-	url = https://github.com/nanaisisi/doc-ssp-spec.git
+[submodule "docs/doc-ssp-inferred-spec"]
+	path = docs/doc-ssp-inferred-spec
+	url = https://github.com/nanaisisi/doc-ssp-inferred-spec.git

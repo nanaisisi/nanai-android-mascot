@@ -152,7 +152,7 @@ flowchart TD
 | サブモジュール                                           | 種別                | 更新時の確認ゲート                                                                                                                                             |
 | :------------------------------------------------------- | :------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `docs/ukadoc-spec` / `docs/ukadoc-ssp`                   | 公式仕様正本        | `npm run verify:spec` で `ukadoc-spec Diff` / `ukadoc-ssp Diff` / `Heading Diff` を検出し、新規・変更ページを `docs/spec/` と `index.md` / `SUMMARY.md` へ反映 |
-| `docs/doc-nam-spec` / `docs/doc-ssp-spec`                | 独自・SSP 仕様群    | 参照リンク整合と `npm run verify:spec` を確認                                                                                                                  |
+| `docs/doc-nam-spec` / `docs/doc-ssp-inferred-spec`       | 独自・SSP 推測仕様群 | 参照リンク整合と `npm run verify:spec` を確認                                                                                                                 |
 | `cpp/yaya-shiori` / `cpp/satoriya-shiori` / `cpp/kawari` | SHIORI C++ エンジン | `npm run test:rust` および `cargo check --tests --manifest-path src-tauri/Cargo.toml` で `cc` 静的リンク・FFI 互換を検証                                       |
 
 ### 標準更新手順

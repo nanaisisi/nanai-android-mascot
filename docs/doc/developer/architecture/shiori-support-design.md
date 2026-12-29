@@ -58,6 +58,13 @@ Android 環境では Windows 向け x86/x64 `.dll`（SHIORI / SAORI）をその�
 | **Pasta (Rust 統合)**                | [pasta.rs](../../../../src-tauri/src/shiori/pasta.rs) / [mod.rs](../../../../src-tauri/src/commands/shiori_lifecycle/mod.rs)                       | **統合済み**（`pasta_shiori` の `ActorInstance` を `PastaShioriEngine` でラップし、非 Windows / Android 向け組込エンジンとして接続。Windows は `pasta.dll` を直接ロード） |
 | **Android 動的ロード**               | [engine.rs](../../../../src-tauri/src/shiori/dynamic/engine.rs)                                                                                    | **未実装**（`target_os = "android"` では `Err(LibraryLoadAndroid)` を返す）                                                                 |
 
+> [!NOTE]
+> **Pasta (`pasta_shiori`) 統合時の Android クロスビルド上の留意点**:
+> `pasta_shiori 0.7.5` は `crate-type = ["cdylib", "rlib"]` を持ち、依存先の `luajit-src`（`mlua-sys` 経由）および `embed-resource 3.0.12`（`build.rs` 経由）に起因するクロスコンパイル制約が存在します。
+> - **Windows ホスト → Android**: `embed-resource 3.0.12` が `TARGET` を見ずに COFF 形式の `pasta.lib` を生成して `ld.lld` リンクエラーを起こす問題と、`luajit-src` のツールチェーン差異（`TARGET_STRIP` / `TARGET_AR` / `HOST_CC` / `TARGET_TESTUNWIND`）に対し、[run-cargo-with-env.mjs](../../../../scripts/run-cargo-with-env.mjs)・[android-noop-rc.mjs](../../../../scripts/android-noop-rc.mjs)・[luajit-host-cc.mjs](../../../../scripts/luajit-host-cc.mjs) で回避しています。
+> - **Linux CI → Android**: `cargo-mobile2` の `TARGET_AR` 衝突に対して `llvm-ar` ラッパーを適用し、32bit ABI（`armv7` / `i686`）では `gcc-multilib` を導入しています。
+> - 詳細は [dev-troubleshooting.md](../release-and-ops/dev-troubleshooting.md) および [cargo-config-separation-study.md](../../proposals/studies/cargo-config-separation-study.md) を参照してください。上流（`pasta_shiori` の `build.rs` での `CARGO_CFG_TARGET_OS == "windows"` ガードまたは `embed-resource` の修正）が取り込まれ次第、RC ラッパーは撤去可能です。
+
 ---
 
 ## 3. 既存ベースウェアの SHIORI アプローチ比較

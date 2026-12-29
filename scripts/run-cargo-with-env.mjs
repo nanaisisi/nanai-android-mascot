@@ -130,6 +130,27 @@ if (process.platform === "win32" && isAndroidCmd) {
 	if (!env.TARGET_TESTUNWIND) {
 		env.TARGET_TESTUNWIND = "E";
 	}
+
+	// Work around `embed-resource 3.0.12` bug on Windows MSVC hosts:
+	// `windows_msvc::ResourceCompiler::is_supported()` ignores `TARGET`, causing
+	// `pasta_shiori`'s `build.rs` to run `rc.exe` and link a Windows COFF `.lib`
+	// into Android's `libpasta.so`. Point Android-specific `RC_<target>` vars to
+	// a wrapper that writes a valid empty UNIX archive (`!<arch>\n`) for `ld.lld`.
+	const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+	const noopRcCmd = path.join(scriptDir, "android-noop-rc.cmd");
+	if (existsSync(noopRcCmd)) {
+		for (const androidTarget of [
+			"aarch64_linux_android",
+			"armv7_linux_androideabi",
+			"i686_linux_android",
+			"x86_64_linux_android",
+		]) {
+			const rcVar = `RC_${androidTarget}`;
+			if (!env[rcVar]) {
+				env[rcVar] = noopRcCmd;
+			}
+		}
+	}
 }
 
 const [cmd, ...rest] = cmdArgs;

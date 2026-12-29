@@ -25,8 +25,8 @@
 | 領域 | `nanai-android-mascot`（本リポジトリ） | `nanai-ghost`（制作側リポジトリ） |
 | :--- | :--- | :--- |
 | **ゴースト制作・SSP 運用** | 対象外（アセット・変換スクリプト・専用辞書を持たない） | 変換パイプライン構築、YAYA 辞書、`surfaces.txt`、SSP 実動作確認、`.nar` 生成 |
-| **本体同梱境界（`#337` / `#349`）** | [release.yml](../../../../.github/workflows/release.yml) 等では同梱対象（`mock_nanai` 等）のみを取り込む | 本体同梱対象と非同梱の外部ゴースト（Bad Apple!!）を明確に分離して管理 |
-| **ベンチマーク・互換検証** | `local/` へ `.nar` を導入し、SSP との FPS・メモリ・音声遅延・描画欠けを比較計測 | 計測しやすい診断情報（消化フレーム数・音ズレ目安等）を標準さくらスクリプト／SHIORI 範囲で出力 |
+| **本体同梱境界（`#337` / `#349`）** | [bundled-ghosts.json](../../../../assets/ghost/bundled-ghosts.json) と [fetch-bundled-ghost.mjs](../../../../scripts/fetch-bundled-ghost.mjs) により、同梱対象（`mock_nanai` のみ、`.narignore` 除外適用・Windows は SHA-256 検証付き `satori.dll` 取得・Android は `--skip-shiori`）だけを CI / [release.yml](../../../../.github/workflows/release.yml) へ取り込む | 本体同梱対象（`mock_nanai`）と非同梱の外部ゴースト（Bad Apple!! / `simple2000` 等）を明確に分離して管理 |
+| **ベンチマーク・互換検証** | `local/` へ `.nar` を導入し、SSP との FPS・メモリ・音声遅延・描画欠けを比較計測（外部 `mock_nanai` 最新版取り込み時に発覚した `surfaces.txt` 範囲ブロック `surface0-6` ＋個別 `surface0` のマージ不具合も `nam-surface` 側で解消済み） | 計測しやすい診断情報（消化フレーム数・音ズレ目安等）を標準さくらスクリプト／SHIORI 範囲で出力 |
 
 ---
 

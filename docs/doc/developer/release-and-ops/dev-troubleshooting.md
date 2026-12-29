@@ -64,6 +64,32 @@
   - `npm run verify:submodules`（[check-submodules.mjs](../../../../scripts/check-submodules.mjs)）で各サブモジュールの状態（`clean` / `modified (+)` / `uninitialized (-)` / `conflict (U)`）を確認する。
   - 未初期化の場合は `git submodule update --init --recursive` で取得する。更新後は `docs/ukadoc-*` なら `npm run verify:spec`、`cpp/*` なら `npm run test:rust` を実行する。
 
+### 1.6 Windows ホストからの Android クロスビルド失敗 (`pasta.lib: unknown file type` / `luajit-src`)
+
+- **現象**:
+  1. Windows ホストから `aarch64-linux-android` 等の Android ビルドを行うと、`pasta_shiori` のリンク時に `ld.lld: error: .../pasta_shiori/.../out/pasta.lib: unknown file type` で失敗する。
+  2. `luajit-src`（`pasta_shiori` → `mlua-sys` 経由）のビルド時に `TARGET_AR`（`llvm-ar` への `rcus` 不足）、`TARGET_STRIP`（`.exe` 拡張子欠落）、`HOST_CC`（MSVC `clang` への `-fPIC` / `-lm` 転送）、または `TARGET_TESTUNWIND` 判定失敗でエラーになる。
+- **原因**:
+  1. `pasta_shiori 0.7.5` の `build.rs` が呼び出す `embed-resource 3.0.12` は、Windows MSVC ホスト上で `windows_msvc::ResourceCompiler::is_supported()` がターゲット OS（`TARGET`）を確認せず無条件で `rc.exe` を実行するため、Windows COFF 形式の `pasta.lib` が Android の `libpasta.so` へリンク引数として渡される。
+  2. `luajit-src` の `Makefile` が Unix ホスト前提の引数・シェル判定を行う一方、`cargo tauri android build` が `TARGET_AR` にフラグなしの `llvm-ar` を注入するため。
+- **対処**:
+  - Windows ホストでは素の `cargo tauri android build` ではなく、回避環境変数を自動注入する `npm run android:build`（[run-cargo-with-env.mjs](../../../../scripts/run-cargo-with-env.mjs)）を使用する。
+    - `embed-resource` 向けには Android 4 ABI の `RC_<target>` へ [android-noop-rc.cmd](../../../../scripts/android-noop-rc.cmd) / [android-noop-rc.mjs](../../../../scripts/android-noop-rc.mjs) を自動設定し、`ld.lld` が無害に受理する空 UNIX アーカイブ（`!<arch>\n`）を出力する。
+    - `luajit-src` 向けには `TARGET_STRIP`、`GNUMAKEFLAGS` 経由の `TARGET_AR`、`HOST_CC`（[luajit-host-cc.mjs](../../../../scripts/luajit-host-cc.mjs)）、`HOST_SYS`/`HOST_MSYS`、`TARGET_TESTUNWIND` を自動設定する。
+  - 過去に失敗した COFF 版 `pasta.lib` がビルドキャッシュに残っている場合は、対象 ABI の `target/<target>/release/build/pasta_shiori`（または `debug/build/pasta_shiori`）を削除してから再実行する。
+  - **注意**: `RC_<android_target>` を [.cargo/config.open.toml](../../../../.cargo/config.open.toml) へ書くと、Linux ホスト側の `embed-resource`（`non_windows.rs`）が誤作動するため、Windows ホスト限定ラッパー側でのみ設定すること（詳細は [cargo-config-separation-study.md](../../proposals/studies/cargo-config-separation-study.md) を参照）。
+
+### 1.7 外部同梱ゴースト (`mock_nanai`) 未取得によるテスト・ビルド失敗
+
+- **現象**:
+  新規クローン直後に `cargo test -p nam-engine` や `vitest`（`conformance-ghost.test.ts` / `verification-suite.test.ts`）を実行すると、`assets/ghost/mock_nanai/...` が見つからず失敗する。
+- **原因**:
+  `mock_nanai` は外部リポジトリ（`nanaisisi/nanai-ghost`）へ分離され、`assets/ghost/mock_nanai/` 自体は `.gitignore` 対象となったため。
+- **対処**:
+  - 事前に `npm run fetch:bundled-ghost`（[fetch-bundled-ghost.mjs](../../../../scripts/fetch-bundled-ghost.mjs)）を実行し、[bundled-ghosts.json](../../../../assets/ghost/bundled-ghosts.json) でピン留めされたリビジョンおよび `satori.dll`（SHA-256 検証付き）を取得する。
+  - 状態確認は `npm run check:bundled-ghost`、Android 向け（Windows DLL 除外）は `--skip-shiori`、オフライン環境でローカルの `nanai-ghost` チェックアウトを使う場合は `--local-repo <path>` または環境変数 `NAM_GHOST_REPO_DIR` を指定する。
+  - `npm run dev` / `npm run build` では `--ensure` により未取得時のみ自動補完される。
+
 ---
 
 ## 2. リンター・静的解析・仕様検証ゲート

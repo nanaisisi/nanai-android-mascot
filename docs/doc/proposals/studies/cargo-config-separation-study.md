@@ -143,4 +143,15 @@ QUIC 自体は必須要件として維持しつつ、将来的に `reqwest` の 
 - [x] HTTP/3 通信を `quinn` + `h3` + `h3-quinn` 直接利用へ移行し、`--cfg reqwest_unstable` 依存を解消した（`.cargo/config.open.toml` の `rustflags` 定義自体が不要になった）
 - [x] [.github/workflows/ci.yml](../../../../.github/workflows/ci.yml) / [.github/workflows/release.yml](../../../../.github/workflows/release.yml) の `rm -f .cargo/config.toml` と `RUSTFLAGS` 上書きを撤去した（`cargo-deny` ジョブは Cargo `include` 対応版を使うよう `taiki-e/install-action` 経由へ切替済み）
 - [x] [scripts/run-cargo-with-env.mjs](../../../../scripts/run-cargo-with-env.mjs) が stable 環境へ `CARGO_UNSTABLE_CODEGEN_BACKEND` を無条件注入しないよう整理し、[dev-troubleshooting.md](../../developer/release-and-ops/dev-troubleshooting.md) の記述を整合させた
-- [ ] `cargo tauri android build` 実機経路での `include` 解決を最終確認する
+- [x] `cargo tauri android build` 実機経路（Windows ホスト → `aarch64-linux-android` リリース APK）での `include` 解決およびビルド完走を確認した
+
+### 6.1 運用フィードバック：Android クロスビルド回避策と設定配置境界
+
+実機向け Android ビルド（Windows ホストおよび Linux CI）の検証を通じて、`.cargo/config.open.toml` に置くべき設定と、ラッパー／CI 側へ閉じるべき設定の境界について以下の重要な知見が得られた。
+
+1. **ホスト OS 固有のツール回避変数は `.cargo/config.open.toml` に置かない**:
+   - `pasta_shiori 0.7.5` がビルド依存する `embed-resource 3.0.12` は、Windows MSVC ホストで `TARGET` を確認せず `rc.exe` を実行して COFF 形式の `pasta.lib` を生成し、Android の `ld.lld` へ渡して `unknown file type` で失敗する不具合を持つ。
+   - 回避策として Android ターゲット別環境変数（`RC_aarch64_linux_android` 等）へ空 UNIX アーカイブ（`!<arch>\n`）を出力するラッパー（[android-noop-rc.cmd](../../../../scripts/android-noop-rc.cmd) / [android-noop-rc.mjs](../../../../scripts/android-noop-rc.mjs)）を指定する方式を採用したが、この `RC_*` を `.cargo/config.open.toml` の `[env]` に書くと、Linux ホスト側の `embed-resource`（`non_windows.rs`）が `RC_*` の存在を優先解釈して非 Windows ターゲットでもコンパイラ起動を試みてしまい CI を破壊する。
+   - したがって、ホスト OS 依存の回避変数（Windows ホスト向け `RC_*`、`TARGET_STRIP`、`GNUMAKEFLAGS` 経由の `TARGET_AR`、`HOST_CC`、`HOST_SYS`/`HOST_MSYS`、`TARGET_TESTUNWIND`）は `.cargo/config.open.toml` へ置かず、[scripts/run-cargo-with-env.mjs](../../../../scripts/run-cargo-with-env.mjs) の `process.platform === "win32" && isAndroidCmd` 分岐に完全に閉じ込める運用を原則とする。
+2. **Linux CI 側の `TARGET_AR` 注入は `.cargo/config.local.toml` の一時生成を活用する**:
+   - `cargo tauri android build`（`cargo-mobile2`）が `TARGET_AR=<ndk>/llvm-ar`（フラグなし）を注入して `luajit-src` の `Makefile` と衝突する問題については、Linux CI（[.github/workflows/ci.yml](../../../../.github/workflows/ci.yml) / [.github/workflows/release.yml](../../../../.github/workflows/release.yml)）上で一時的な `.cargo/config.local.toml`（`[env] TARGET_AR = { value = ".../llvm-ar", force = true }`）を生成する構成が、案 C-1 の 3 ファイル分離（`optional = true`）と衝突せず有効に機能することを確認した。

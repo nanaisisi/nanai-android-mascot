@@ -13,9 +13,3 @@
 [submodule "docs/ukadoc-spec"]
 	path = docs/ukadoc-spec
 	url = https://github.com/ukatech/ukadoc-spec.git
-[submodule "docs/doc-nam-spec"]
-	path = docs/doc-nam-spec
-	url = https://github.com/nanaisisi/doc-nam-spec.git
-[submodule "docs/doc-ssp-inferred-spec"]
-	path = docs/doc-ssp-inferred-spec
-	url = https://github.com/nanaisisi/doc-ssp-inferred-spec.git

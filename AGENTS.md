@@ -5,6 +5,7 @@
 - ウィンドウ位置制御・スナップ・ショートカット・SSP 互換動作・Android オーバーレイ仕様を変更する場合は、実装前に `docs/doc/ssp-spec/` または `docs/doc/nam-spec/` 配下の該当仕様書を確認・更新する。
 - `docs/` 更新時は `npm run verify:spec` を実行し、リンク切れ・未登録仕様・テーブル破損がないことを確認する。
 - リポジトリ内の Markdown では相対パスのみを使用し、テーブル内 `<br>` およびインライン HTML タグを使用しない。
+- **外部ナレッジ参照と SSOT 境界**: `nam` 単体の詳細仕様・実装契約の正本は引き続き本リポジトリの `docs/doc/`（公式一次仕様は `docs/ukadoc-spec/`・`docs/ukadoc-ssp/`）とし、外部ナレッジ側へ二重管理しない。互換実装の落とし穴・他ベースウェア事例・SHIORI IPC 知見・一次資料目録を補助参照する場合は [nanai-ukagaka-knowledge](https://github.com/nanaisisi/nanai-ukagaka-knowledge)、`nam` / `nanai-ghost` / 派生ベースウェア検証ライン間の横断設計を参照する場合は [nanai-ukagaka-dev-knowledge](https://github.com/nanaisisi/nanai-ukagaka-dev-knowledge) を参照する（ローカル環境での直接パスは `.gitignore` 対象の `local/REFERENCE_INDEX.md` を参照）。
 
 ## 2. Window Bounds, Snap, and Follow Popup Invariants
 

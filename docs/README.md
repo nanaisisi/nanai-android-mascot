@@ -135,6 +135,15 @@
 - **[compare_device_solution.md](./doc/proposals/research/compare_device_solution.md)** - 音声アシスタント・スマートデバイス比較
 - **[dependency-licenses.md](./doc/proposals/research/dependency-licenses.md)** - 依存ライセンス調査報告書（Rust/npm/伺か系SHIORI）
 
+## 🔗 関連ナレッジ・姉妹リポジトリ（外部参照）
+
+`nam` 単体の詳細仕様・実装契約の正本は本リポジトリの `doc/` 配下で管理します。エコシステム全般の資料目録・互換実装知見や、複数リポジトリ横断の設計方針は以下の公開リポジトリを参照してください（手元環境でのローカル参照パス解決規約は [ローカル環境接続・外部参照アダプタ仕様書](./doc/nam-spec/platform/local-reference-and-test-spec/index.md) を参照）。
+
+- **[nanai-ukagaka-knowledge](https://github.com/nanaisisi/nanai-ukagaka-knowledge)** - 伺かエコシステムの一次仕様・ベースウェア・SHIORI・ツール目録および汎用互換実装知見（OKF v0.3）
+- **[nanai-ukagaka-dev-knowledge](https://github.com/nanaisisi/nanai-ukagaka-dev-knowledge)** - `nam` / `nanai-ghost` / 派生ベースウェア検証ライン間の横断アーキテクチャ・仕様適合マップ（OKF v0.3）
+- **[doc-nam-spec](https://github.com/nanaisisi/doc-nam-spec)** - `nam` 独自仕様（`doc/nam-spec/`）のスタンドアロンミラー
+- **[doc-ssp-inferred-spec](https://github.com/nanaisisi/doc-ssp-inferred-spec)** - SSP 推測・暗黙仕様（`doc/ssp-spec/`）のスタンドアロンミラー
+
 ## 🚀 クイックスタート
 
 ### 初めて使う方

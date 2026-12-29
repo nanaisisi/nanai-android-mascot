@@ -135,6 +135,7 @@ pub fn get_invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool {
         commands::install::install_ghost_archive,
         commands::install::install_ghost_archive_bytes,
         commands::install::create_nar_archive,
+        commands::install::classify_dropped_paths,
         commands::file::load_surface_image,
         commands::file::load_surface_pna,
         commands::file::load_ghost_image,

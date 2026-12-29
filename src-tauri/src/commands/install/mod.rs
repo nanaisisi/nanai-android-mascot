@@ -145,10 +145,176 @@ pub async fn create_nar_archive(
     archive::create_nar_from_directory(src, dst)
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct DroppedPathInfo {
+    pub path: String,
+    pub name: String,
+    pub is_dir: bool,
+    pub is_archive: bool,
+    pub has_install_txt: bool,
+    pub install_type: Option<String>,
+    pub install_name: Option<String>,
+    pub default_nar_output_path: Option<String>,
+}
+
+fn has_archive_magic_header(path: &Path) -> bool {
+    use std::io::Read;
+    let Ok(mut file) = std::fs::File::open(path) else {
+        return false;
+    };
+    let mut header = [0u8; 4];
+    if file.read_exact(&mut header).is_err() {
+        return false;
+    }
+    // ZIP/NAR (PK\x03\x04 / PK\x05\x06) or CAB (MSCF)
+    header == [0x50, 0x4B, 0x03, 0x04]
+        || header == [0x50, 0x4B, 0x05, 0x06]
+        || header == [0x4D, 0x53, 0x43, 0x46]
+}
+
+fn read_install_txt_meta(dir: &Path) -> (bool, Option<String>, Option<String>) {
+    let install_txt = dir.join("install.txt");
+    let Ok(bytes) = std::fs::read(&install_txt) else {
+        return (false, None, None);
+    };
+    let text = String::from_utf8_lossy(&bytes);
+    let mut install_type = None;
+    let mut install_name = None;
+    for raw_line in text.lines() {
+        let line = raw_line.trim();
+        if let Some((k, v)) = line.split_once(',') {
+            let key = k.trim().to_ascii_lowercase();
+            let val = v.trim().to_string();
+            if val.is_empty() {
+                continue;
+            }
+            if key == "type" {
+                install_type = Some(val);
+            } else if key == "name" {
+                install_name = Some(val);
+            }
+        }
+    }
+    (true, install_type, install_name)
+}
+
+pub fn classify_dropped_paths_sync(paths: &[String]) -> Vec<DroppedPathInfo> {
+    paths
+        .iter()
+        .map(|raw| {
+            let clean = clean_verbatim_path(raw);
+            let p = Path::new(&clean);
+            let name = p
+                .file_name()
+                .map(|s| s.to_string_lossy().to_string())
+                .unwrap_or_else(|| clean.clone());
+            let is_dir = p.is_dir();
+            let is_archive = if is_dir {
+                false
+            } else {
+                let by_ext = p.extension().and_then(|e| e.to_str()).is_some_and(|ext| {
+                    ext.eq_ignore_ascii_case("nar")
+                        || ext.eq_ignore_ascii_case("zip")
+                        || ext.eq_ignore_ascii_case("cab")
+                });
+                by_ext || has_archive_magic_header(p)
+            };
+            let (has_install_txt, install_type, install_name) = if is_dir {
+                read_install_txt_meta(p)
+            } else {
+                (false, None, None)
+            };
+            let default_nar_output_path = if is_dir {
+                let base_name = p
+                    .file_name()
+                    .map(|s| s.to_string_lossy().to_string())
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or_else(|| "archive".to_string());
+                let out = match p.parent() {
+                    Some(parent) if !parent.as_os_str().is_empty() => {
+                        parent.join(format!("{base_name}.nar"))
+                    }
+                    _ => Path::new(&format!("{base_name}.nar")).to_path_buf(),
+                };
+                Some(out.to_string_lossy().to_string())
+            } else {
+                None
+            };
+
+            DroppedPathInfo {
+                path: clean,
+                name,
+                is_dir,
+                is_archive,
+                has_install_txt,
+                install_type,
+                install_name,
+                default_nar_output_path,
+            }
+        })
+        .collect()
+}
+
+/// D&D されたファイル・フォルダの種別（解凍対象アーカイブ / NAR作成対象フォルダ / 一般ファイル）を判定するコマンド
+#[tauri::command]
+pub async fn classify_dropped_paths(paths: Vec<String>) -> Result<Vec<DroppedPathInfo>, String> {
+    Ok(classify_dropped_paths_sync(&paths))
+}
+
 #[cfg(test)]
 mod tests {
+    use super::*;
+
     #[test]
-    fn test_install_module() {
-        // Module availability verification
+    fn test_classify_dropped_paths_dir_and_archive() {
+        let dir = std::env::temp_dir().join("nam_test_classify_dropped_paths");
+        let _ = std::fs::remove_dir_all(&dir);
+        let ghost_dir = dir.join("sample_ghost");
+        std::fs::create_dir_all(&ghost_dir).unwrap();
+        std::fs::write(
+            ghost_dir.join("install.txt"),
+            "charset,UTF-8\ntype,ghost\nname,SampleGhost\ndirectory,sample_ghost\n",
+        )
+        .unwrap();
+
+        let nar_path = dir.join("sample.nar");
+        std::fs::write(&nar_path, b"PK\x03\x04dummy").unwrap();
+
+        let magic_zip = dir.join("noext_archive");
+        std::fs::write(&magic_zip, b"PK\x03\x04dummy").unwrap();
+
+        let txt_path = dir.join("readme.txt");
+        std::fs::write(&txt_path, b"hello").unwrap();
+
+        let results = classify_dropped_paths_sync(&[
+            ghost_dir.to_string_lossy().to_string(),
+            nar_path.to_string_lossy().to_string(),
+            magic_zip.to_string_lossy().to_string(),
+            txt_path.to_string_lossy().to_string(),
+        ]);
+
+        assert_eq!(results.len(), 4);
+        assert!(results[0].is_dir);
+        assert!(!results[0].is_archive);
+        assert!(results[0].has_install_txt);
+        assert_eq!(results[0].install_type.as_deref(), Some("ghost"));
+        assert_eq!(results[0].install_name.as_deref(), Some("SampleGhost"));
+        assert!(
+            results[0]
+                .default_nar_output_path
+                .as_deref()
+                .is_some_and(|p| p.ends_with("sample_ghost.nar"))
+        );
+
+        assert!(!results[1].is_dir);
+        assert!(results[1].is_archive);
+
+        assert!(!results[2].is_dir);
+        assert!(results[2].is_archive);
+
+        assert!(!results[3].is_dir);
+        assert!(!results[3].is_archive);
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -2,7 +2,7 @@
 
 - **規格**: [OnInstallComplete.md](https://ukatech.shillest.net/ukadoc-spec/list_plugin_event.html#OnInstallComplete) (ukadoc-spec/list/plugin-event/plugin-event/OnInstallComplete.md)
 - **検索語**: OnInstallComplete
-- **対応状況**: ⚠️ 一部対応
+- **対応状況**: ✅ 実装済
 
 ## 突合結果
 
@@ -10,8 +10,9 @@
 
 ## 実装箇所
 
-- `crates/nanai-core/src/install_protocol.rs:51` `/// OnInstallComplete SHIORI 引数生成`
-- `ui/ts/core/actions/ghost-install-action.ts:81` `"OnInstallComplete",`
-- `ui/ts/core/actions/ghost-install-action.ts:103` `"OnInstallComplete",`
-- `ui/ts/core/actions/ghost-install-action.ts:115` `"OnInstallComplete",`
-- `ui/ts/core/actions/install-protocol.ts:7` `* - OnInstallComplete: Reference0=種別 ("ghost", "shell", "balloon", "plugin", "he`
+- `crates/nam-wasm/src/protocol/install_protocol/events.rs:31` `/// OnInstallComplete SHIORI 引数生成`
+- `ui/ts/core/actions/ghost-install-action.ts:235` `"OnInstallComplete",`
+- `tests/ghost/ssp-recent-updates-and-pacing.test.ts:266` `assert.ok(shioriEvents.some((e) => e.event === "OnInstallComplete"));`
+- `ui/ts/core/actions/ghost-install-action.ts:249` `"OnInstallComplete",`
+- `ui/ts/core/actions/ghost-install-action.ts:269` `"OnInstallComplete",`
+- `ui/ts/core/actions/ghost-install-action.ts:292` `"OnInstallComplete",`

@@ -85,6 +85,16 @@ pub async fn send_sstp_request_with_config(
     match method.as_str() {
         "SEND" | "NOTIFY" => {
             if let Some(ref script) = request.script {
+                let is_strict = request
+                    .options
+                    .iter()
+                    .any(|opt| opt.eq_ignore_ascii_case("strict"));
+                if is_strict {
+                    let issues = nam_engine::sstp::check_sakura_script_strict(script);
+                    for issue in &issues {
+                        eprintln!("⚠️ [SSTP Option: strict] {issue}");
+                    }
+                }
                 app_handle
                     .emit("sstp-execute-script", script)
                     .map_err(|e| e.to_string())?;

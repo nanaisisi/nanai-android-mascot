@@ -124,7 +124,12 @@ function readSavedBalloonScale(): number {
 	return 1;
 }
 let currentUserScale = readSavedBalloonScale();
+let _descriptBalloonDontMove = false;
+let _scriptBalloonMoveLocked = false;
 let _isBalloonDontMove = false;
+function syncStandaloneBalloonDontMove(): void {
+	_isBalloonDontMove = _descriptBalloonDontMove || _scriptBalloonMoveLocked;
+}
 let balloonHitSyncRafId: number | null = null;
 
 export function extractBalloonBgUrl(balloonBox: HTMLElement | null): string {
@@ -557,12 +562,16 @@ export async function applyBalloonDescript(
 				currentDpiScale = newDpiScale;
 			},
 			onDontMoveChange: (dontMove: boolean) => {
-				_isBalloonDontMove = dontMove;
+				_descriptBalloonDontMove = dontMove;
+				syncStandaloneBalloonDontMove();
 			},
 		})) as { dpiScale?: number; isBalloonDontMove?: boolean } | null;
 		if (result) {
 			currentDpiScale = result.dpiScale ?? currentDpiScale;
-			_isBalloonDontMove = result.isBalloonDontMove ?? _isBalloonDontMove;
+			if (typeof result.isBalloonDontMove === "boolean") {
+				_descriptBalloonDontMove = result.isBalloonDontMove;
+				syncStandaloneBalloonDontMove();
+			}
 			appliedTheme = theme;
 			appliedBalloonId = balloonId;
 			appliedSide = side;
@@ -986,6 +995,44 @@ export function initBalloonWindow() {
 			document.documentElement.setAttribute("data-balloon-theme", theme);
 			setProfileState("nanai_balloon_theme", theme);
 			void applyBalloonDescript(theme, currentBalloonId, currentSide);
+		}
+	});
+
+	void listen("balloon-state-override", (event: unknown) => {
+		const payload = (
+			event as {
+				payload?: {
+					scopeId?: number;
+					scriptBalloonMoveLocked?: boolean;
+					scriptBalloonAlignment?: string | null;
+				};
+			}
+		)?.payload;
+		if (!payload) return;
+		if (typeof payload.scopeId === "number" && payload.scopeId !== scopeId) {
+			return;
+		}
+		if (typeof payload.scriptBalloonMoveLocked === "boolean") {
+			_scriptBalloonMoveLocked = payload.scriptBalloonMoveLocked;
+			syncStandaloneBalloonDontMove();
+		}
+		if (payload.scriptBalloonAlignment !== undefined && balloonBox) {
+			if (payload.scriptBalloonAlignment) {
+				balloonBox.dataset.balloonAlignment = payload.scriptBalloonAlignment;
+				document.documentElement.style.setProperty(
+					"--balloon-alignment",
+					payload.scriptBalloonAlignment,
+				);
+			} else {
+				delete balloonBox.dataset.balloonAlignment;
+				if (appliedTheme) {
+					void applyBalloonDescript(
+						appliedTheme,
+						currentBalloonId,
+						currentSide,
+					);
+				}
+			}
 		}
 	});
 

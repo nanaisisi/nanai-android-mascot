@@ -1,7 +1,7 @@
 # update-file : フィールド詳細
 
 - **規格**: [fields.md](https://ukatech.shillest.net/ukadoc-spec/spec_update_file.html#fields) (ukadoc-spec/spec/update-file/fields.md)
-- **対応状況**: ⚠️ 一部対応
+- **対応状況**: ✅ 実装済
 
 ## 突合結果
 
@@ -9,6 +9,9 @@
 
 ## 実装箇所
 
-- `crates/ui/src/shiori/protocol/request/parser.rs:11` `let mut fields = first.split_whitespace();`
-- `crates/ui/src/shiori/protocol/request/parser.rs:12` `let method = fields.next().ok_or_else(|| "empty request".to_string())?;`
-- `crates/ui/src/shiori/protocol/request/parser.rs:13` `let version = fields`
+- `crates/nam-engine/src/shiori/protocol/request/parser.rs:77` `let mut fields = first.split_whitespace();`
+- `ui/assets/LICENSE-3RD-PARTY.html:307` `boilerplate notice, with the fields enclosed by brackets &quot;[]&quot;`
+- `ui/ts/ui/modal/modal-explorer.ts:65` `const fields = [`
+- `tests/scripts/generate-release-notes.test.ts:354` `fields: {`
+- `crates/nam-engine/src/shiori/protocol/request/parser.rs:78` `let method = fields.next().ok_or_else(|| "empty request".to_string())?;`
+- `ui/assets/LICENSE-3RD-PARTY.html:534` `boilerplate notice, with the fields enclosed by brackets &quot;[]&quot;`

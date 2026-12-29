@@ -238,6 +238,45 @@ export const settingsTemplates = {
         </fieldset>
       </div>
 
+      <!-- 喋り/バルーンタブコンテンツ (SSP準拠) -->
+      <div class="ssp-tab-content" id="ssp-tab-talk-balloon" style="display: none; padding: 12px; font-size: 11px; max-height: 420px; overflow-y: auto;">
+        <fieldset style="border: 1px solid #ccc; padding: 8px; margin-bottom: 8px;">
+          <legend style="font-weight: bold;">メッセージスピード・文字送り</legend>
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+            <label for="balloon-type-speed" style="min-width: 120px;">メッセージスピード:</label>
+            <span>速い</span>
+            <input type="range" id="balloon-type-speed" min="0" max="200" step="5" value="40" style="flex: 1;" />
+            <span>遅い</span>
+            <span id="balloon-type-speed-label" style="min-width: 78px; text-align: right;">40 ms/文字</span>
+          </div>
+          <div style="color: #555; font-size: 10px;">
+            1文字ごとの表示間隔を設定します（0 ms で即時一括表示）。ゴースト側の <code>_q</code> / <code>![set,balloonwait,...]</code> 指定にも連動します。
+          </div>
+        </fieldset>
+
+        <fieldset style="border: 1px solid #ccc; padding: 8px; margin-bottom: 8px;">
+          <legend style="font-weight: bold;">タイムアウト設定</legend>
+          <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center;">
+            <label>喋りタイムアウト (秒): <input type="number" id="balloon-timeout-sec" min="0" max="600" value="15" style="width: 64px; padding: 2px;" /></label>
+            <label>選択肢タイムアウト (秒): <input type="number" id="choice-timeout-sec" min="0" max="600" value="30" style="width: 64px; padding: 2px;" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset style="border: 1px solid #ccc; padding: 8px;">
+          <legend style="font-weight: bold;">早送りキー</legend>
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <label><input type="checkbox" id="fast-forward-enabled" checked /> 早送りキーを有効にする</label>
+            <label>キー:
+              <select id="fast-forward-key" style="padding: 2px 4px; font-size: 11px;">
+                <option value="Control" selected>Ctrl</option>
+                <option value="Shift">Shift</option>
+                <option value="Alt">Alt</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+
       <!-- 開発/その他タブコンテンツ (SSP本物互換) -->
       <div class="ssp-tab-content" id="ssp-tab-dev" style="display: none; padding: 12px; font-size: 11px; max-height: 420px; overflow-y: auto;">
         <div style="font-weight: bold; margin-bottom: 6px;">開発/その他: 開発用やその他細かい設定</div>

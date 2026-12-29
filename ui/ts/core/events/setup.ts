@@ -1,4 +1,8 @@
 import {
+	handleDomDropEvent,
+	handleDroppedPaths,
+} from "../actions/drag-drop-archive.js";
+import {
 	applyCharacterScaleToDom,
 	getProfileSetting,
 	getProfileState,
@@ -1592,5 +1596,35 @@ export const setupMethods = {
 			app.hideMenu();
 			app.handleMenuAction(action, event.data.payload);
 		});
+
+		// ファイル・フォルダ D&D 解凍（NAR/ZIP 展開）および凍結（フォルダ→NAR 作成）
+		if (isTauriAvailable()) {
+			void listen("tauri://drag-drop", (event: unknown) => {
+				const paths = (
+					event as {
+						payload?: { paths?: string[]; position?: { x: number; y: number } };
+					}
+				)?.payload?.paths;
+				if (!Array.isArray(paths) || paths.length === 0) return;
+				void handleDroppedPaths(
+					paths,
+					app as unknown as import("../actions/drag-drop-archive.js").DragDropArchiveContext,
+				);
+			});
+		}
+		if (typeof globalThis.addEventListener === "function") {
+			globalThis.addEventListener("dragover", (event) => {
+				event.preventDefault();
+			});
+			globalThis.addEventListener("drop", (event) => {
+				event.preventDefault();
+				if (!isTauriAvailable()) {
+					void handleDomDropEvent(
+						event as DragEvent,
+						app as unknown as import("../actions/drag-drop-archive.js").DragDropArchiveContext,
+					);
+				}
+			});
+		}
 	},
 };

@@ -106,6 +106,10 @@ fn test_property_evaluation() {
         "0,0,280,100"
     );
     assert_eq!(
+        evaluate_property_query("currentghost.balloon.scope(0).num"),
+        "-1"
+    );
+    assert_eq!(
         evaluate_property_query("currentghost.balloon.scope(0).validwidth"),
         "260"
     );

@@ -3,6 +3,7 @@
  */
 import type { NanaiAndroidMascotApp } from "../../main.js";
 import { applyBalloonImageDimensions } from "../core/actions/balloon-theme/balloon-theme-apply.js";
+import { AppConfig } from "../core/config.js";
 import { recordScriptLog } from "../core/diagnostics/script-log.js";
 import {
 	emit,
@@ -110,7 +111,121 @@ export interface StepOutputData {
 		duration_ms?: number;
 		command?: string;
 		args?: string[];
+		property?: string;
 	};
+}
+
+interface FontStyleState {
+	bold: boolean;
+	italic: boolean;
+	strike: boolean;
+	outline: boolean;
+	underline: boolean;
+	sub: boolean;
+	sup: boolean;
+	color?: string;
+	height?: string;
+	name?: string;
+}
+
+function createDefaultFontStyle(): FontStyleState {
+	return {
+		bold: false,
+		italic: false,
+		strike: false,
+		outline: false,
+		underline: false,
+		sub: false,
+		sup: false,
+	};
+}
+
+function hasActiveFontStyle(style: FontStyleState | undefined): boolean {
+	if (!style) return false;
+	return (
+		style.bold ||
+		style.italic ||
+		style.strike ||
+		style.outline ||
+		style.underline ||
+		style.sub ||
+		style.sup ||
+		Boolean(style.color) ||
+		Boolean(style.height) ||
+		Boolean(style.name)
+	);
+}
+
+function applyBooleanFontToggle(
+	current: boolean,
+	rawArg: string | undefined,
+): boolean {
+	const v = String(rawArg ?? "true")
+		.trim()
+		.toLowerCase();
+	if (v === "toggle") return !current;
+	if (v === "0" || v === "false" || v === "default" || v === "disable") {
+		return false;
+	}
+	return true;
+}
+
+function applyFontStyleCss(span: HTMLSpanElement, style: FontStyleState): void {
+	if (style.bold) span.style.fontWeight = "bold";
+	if (style.italic) span.style.fontStyle = "italic";
+	const decorations: string[] = [];
+	if (style.underline) decorations.push("underline");
+	if (style.strike) decorations.push("line-through");
+	if (decorations.length > 0) {
+		span.style.textDecoration = decorations.join(" ");
+	}
+	if (style.outline) {
+		span.style.textShadow =
+			"-1px 0 currentColor, 1px 0 currentColor, 0 -1px currentColor, 0 1px currentColor";
+		span.dataset.fontOutline = "1";
+	}
+	if (style.color) span.style.color = style.color;
+	if (style.height) span.style.fontSize = style.height;
+	if (style.name) span.style.fontFamily = style.name;
+	if (style.sub) {
+		span.style.verticalAlign = "sub";
+		if (!style.height) span.style.fontSize = "smaller";
+	} else if (style.sup) {
+		span.style.verticalAlign = "super";
+		if (!style.height) span.style.fontSize = "smaller";
+	}
+}
+
+const MAX_SYNC_STEPS_PER_TICK = 256;
+
+const activeModifierKeys = new Set<string>();
+let modifierListenersAttached = false;
+
+function ensureFastForwardKeyListeners(): void {
+	if (
+		modifierListenersAttached ||
+		typeof globalThis.addEventListener !== "function"
+	) {
+		return;
+	}
+	modifierListenersAttached = true;
+	globalThis.addEventListener("keydown", (e) => {
+		const ke = e as KeyboardEvent;
+		if (ke.key) activeModifierKeys.add(ke.key);
+		if (ke.ctrlKey) activeModifierKeys.add("Control");
+		if (ke.shiftKey) activeModifierKeys.add("Shift");
+		if (ke.altKey) activeModifierKeys.add("Alt");
+	});
+	globalThis.addEventListener("keyup", (e) => {
+		const ke = e as KeyboardEvent;
+		if (ke.key) activeModifierKeys.delete(ke.key);
+		if (!ke.ctrlKey) activeModifierKeys.delete("Control");
+		if (!ke.shiftKey) activeModifierKeys.delete("Shift");
+		if (!ke.altKey) activeModifierKeys.delete("Alt");
+	});
+	globalThis.addEventListener("blur", () => {
+		activeModifierKeys.clear();
+	});
 }
 
 export class SakuraScriptPlayer {
@@ -126,9 +241,14 @@ export class SakuraScriptPlayer {
 	private isWaitingForChoice = false;
 	private clickWaitScope = 0;
 	private scopeBalloonIds = new Map<number, number>();
+	private scopeFontStyles = new Map<number, FontStyleState>();
 	private pendingShioriMarker = "";
 	private activeShioriMarker = "";
 	private tagBalloonMarkers = new Map<number, string>();
+	private isQuickMode = false;
+	private balloonWaitMultiplier = 1.0;
+	private pendingTextChars: string[] = [];
+	private pendingTextScope = 0;
 	public app: CommandHandlerApp | null = null;
 	public choiceTimeout?: number;
 	public balloonTimeout?: number;
@@ -271,9 +391,160 @@ export class SakuraScriptPlayer {
 
 	constructor(script = "", app?: unknown) {
 		this.app = (app as CommandHandlerApp) ?? null;
+		ensureFastForwardKeyListeners();
+		this.playbackController = {
+			setBalloonWait: (param: string | undefined) => {
+				this.setBalloonWait(param);
+			},
+			setQuickMode: (enable: boolean) => {
+				this.setQuickMode(enable);
+			},
+		};
 		if (script) {
 			this.loadScript(script);
 		}
+	}
+
+	public setBalloonWait(param: string | undefined): void {
+		const raw = String(param ?? "")
+			.trim()
+			.toLowerCase();
+		if (!raw || raw === "default") {
+			this.balloonWaitMultiplier = 1.0;
+			return;
+		}
+		const parsed = Number.parseFloat(raw);
+		if (Number.isFinite(parsed) && parsed >= 0) {
+			this.balloonWaitMultiplier = Math.min(parsed, 10);
+		}
+	}
+
+	public getBalloonWaitMultiplier(): number {
+		return this.balloonWaitMultiplier;
+	}
+
+	public setQuickMode(enable: boolean): void {
+		this.isQuickMode = Boolean(enable);
+	}
+
+	public getQuickMode(): boolean {
+		return this.isQuickMode;
+	}
+
+	public getBaseCharIntervalMs(): number {
+		const app = this.getApp();
+		const settings = app?.settings as Record<string, unknown> | undefined;
+		const configured = settings?.balloonTypeSpeed;
+		if (
+			typeof configured === "number" &&
+			Number.isFinite(configured) &&
+			configured >= 0
+		) {
+			return Math.min(configured, 500);
+		}
+		if (typeof configured === "string" && configured.trim() !== "") {
+			const parsed = Number.parseFloat(configured);
+			if (Number.isFinite(parsed) && parsed >= 0) {
+				return Math.min(parsed, 500);
+			}
+		}
+		const configDefault = AppConfig.timing.balloonTypeSpeed;
+		return typeof configDefault === "number" &&
+			Number.isFinite(configDefault) &&
+			configDefault >= 0
+			? configDefault
+			: 40;
+	}
+
+	public isFastForwardActive(): boolean {
+		const app = this.getApp();
+		const settings = app?.settings as Record<string, unknown> | undefined;
+		const enabled = settings?.fastForwardEnabled ?? true;
+		if (!enabled) return false;
+		const key = String(settings?.fastForwardKey || "Control");
+		return activeModifierKeys.has(key);
+	}
+
+	public getEffectiveCharIntervalMs(): number {
+		if (this.isQuickMode || this.isFastForwardActive()) {
+			return 0;
+		}
+		const base = this.getBaseCharIntervalMs();
+		if (base <= 0 || this.balloonWaitMultiplier <= 0) {
+			return 0;
+		}
+		return Math.max(0, Math.round(base * this.balloonWaitMultiplier));
+	}
+
+	public applyFontTag(scope: number, property: string, args: string[]): void {
+		const prop = String(property || "")
+			.trim()
+			.toLowerCase();
+		if (!prop || prop === "default") {
+			this.scopeFontStyles.set(scope, createDefaultFontStyle());
+			return;
+		}
+		const style = this.scopeFontStyles.get(scope) ?? createDefaultFontStyle();
+		const firstArg = args[0];
+		switch (prop) {
+			case "bold":
+				style.bold = applyBooleanFontToggle(style.bold, firstArg);
+				break;
+			case "italic":
+				style.italic = applyBooleanFontToggle(style.italic, firstArg);
+				break;
+			case "strike":
+				style.strike = applyBooleanFontToggle(style.strike, firstArg);
+				break;
+			case "outline":
+				style.outline = applyBooleanFontToggle(style.outline, firstArg);
+				break;
+			case "underline":
+				style.underline = applyBooleanFontToggle(style.underline, firstArg);
+				break;
+			case "sub":
+				style.sub = applyBooleanFontToggle(style.sub, firstArg);
+				if (style.sub) style.sup = false;
+				break;
+			case "sup":
+				style.sup = applyBooleanFontToggle(style.sup, firstArg);
+				if (style.sup) style.sub = false;
+				break;
+			case "color": {
+				const raw = args.join(",").trim();
+				if (!raw || raw.toLowerCase() === "default") {
+					style.color = undefined;
+				} else if (/^\d+\s*,\s*\d+\s*,\s*\d+$/.test(raw)) {
+					style.color = `rgb(${raw})`;
+				} else {
+					style.color = raw;
+				}
+				break;
+			}
+			case "height": {
+				const raw = String(firstArg ?? "").trim();
+				if (!raw || raw.toLowerCase() === "default") {
+					style.height = undefined;
+				} else if (/^\d+$/.test(raw)) {
+					style.height = `${raw}px`;
+				} else {
+					style.height = raw;
+				}
+				break;
+			}
+			case "name": {
+				const raw = args.join(",").trim();
+				style.name = !raw || raw.toLowerCase() === "default" ? undefined : raw;
+				break;
+			}
+			default:
+				break;
+		}
+		this.scopeFontStyles.set(scope, style);
+	}
+
+	public getScopeFontStyle(scope: number): Readonly<FontStyleState> {
+		return this.scopeFontStyles.get(scope) ?? createDefaultFontStyle();
 	}
 
 	public loadScript(script: string): void {
@@ -285,7 +556,12 @@ export class SakuraScriptPlayer {
 			recordScriptLog("sakura", "SakuraScript", script);
 		}
 		this.currentScope = 0;
+		this.isQuickMode = false;
+		this.balloonWaitMultiplier = 1.0;
+		this.pendingTextChars = [];
+		this.pendingTextScope = 0;
 		this.scopeBalloonIds.clear();
+		this.scopeFontStyles.clear();
 		this.clearAllBalloons();
 		this.activeShioriMarker = this.pendingShioriMarker;
 		this.pendingShioriMarker = "";
@@ -331,8 +607,41 @@ export class SakuraScriptPlayer {
 				this.timerId = null;
 				this.processStep();
 			},
-			Math.max(delayMs, 10),
+			Math.max(0, Math.round(delayMs)),
 		);
+	}
+
+	private flushPendingText(app: CommandHandlerApp | null): void {
+		if (this.pendingTextChars.length === 0) return;
+		const rest = this.pendingTextChars.join("");
+		this.pendingTextChars = [];
+		this.ensureDefaultScopeSurface(app, this.pendingTextScope);
+		this.appendTextToBalloon(app, this.pendingTextScope, rest);
+	}
+
+	private consumeNextPendingTextChunk(
+		app: CommandHandlerApp | null,
+		charIntervalMs: number,
+	): number {
+		if (this.pendingTextChars.length === 0) return 0;
+		if (charIntervalMs <= 0) {
+			this.flushPendingText(app);
+			return 0;
+		}
+		// 連続する改行文字はウェイトを消費せず次の1文字とまとめて出力する (SSP準拠)
+		let batch = "";
+		while (this.pendingTextChars.length > 0) {
+			const nextCh = this.pendingTextChars.shift() ?? "";
+			batch += nextCh;
+			if (nextCh !== "\n" && nextCh !== "\r") {
+				break;
+			}
+		}
+		if (batch.length > 0) {
+			this.ensureDefaultScopeSurface(app, this.pendingTextScope);
+			this.appendTextToBalloon(app, this.pendingTextScope, batch);
+		}
+		return this.pendingTextChars.length > 0 ? charIntervalMs : 0;
 	}
 
 	public processStep(): void {
@@ -341,124 +650,190 @@ export class SakuraScriptPlayer {
 			return;
 		}
 
-		const stepRes = stepSakuraPlayerWasm(
-			this.playerInstance,
-		) as StepOutputData | null;
-		if (
-			!stepRes?.action ||
-			stepRes.action === "Halt" ||
-			stepRes.action === "None"
-		) {
-			const finishedScope = this.currentScope;
-			this.stop();
-			this.scheduleBalloonTimeoutIfConfigured(finishedScope);
-			return;
-		}
-
-		let nextDelayMs = 30;
-
-		const scope = stepRes.data?.scope ?? this.currentScope;
-		this.currentScope = scope;
 		const app = this.getApp();
+		let syncSteps = 0;
 
-		switch (stepRes.action) {
-			case "TextAppend": {
-				const text = stepRes.data?.text || "";
-				frontendLog(
-					`💬 [SakuraScript Player] TextAppend: scope=${scope}, text=${text}`,
+		while (this.isLoopRunning && this.playerInstance) {
+			const charIntervalMs = this.getEffectiveCharIntervalMs();
+
+			if (this.pendingTextChars.length > 0) {
+				const waitAfterChar = this.consumeNextPendingTextChunk(
+					app,
+					charIntervalMs,
 				);
-				this.ensureDefaultScopeSurface(app, scope);
-				this.appendTextToBalloon(app, scope, text);
-				break;
-			}
-			case "Clear": {
-				const keepSettings = stepRes.data?.keep_settings ?? false;
-				this.clearBalloon(app, scope, keepSettings);
-				break;
-			}
-			case "Voice": {
-				const path = stepRes.data?.path || "";
-				if (path && app?.sakuraCommandHandler?.runCommand) {
-					void app.sakuraCommandHandler.runCommand(["voice", path]);
+				if (waitAfterChar > 0) {
+					this.scheduleNextStep(waitAfterChar);
+					return;
 				}
-				break;
-			}
-			case "SurfaceChange": {
-				const surfaceId = stepRes.data?.surface_id ?? 0;
-				if (app?.ghostController?.updateSurface) {
-					void app.ghostController.updateSurface(surfaceId, scope);
+				syncSteps += 1;
+				if (syncSteps >= MAX_SYNC_STEPS_PER_TICK) {
+					this.scheduleNextStep(0);
+					return;
 				}
-				break;
+				continue;
 			}
-			case "BalloonChange": {
-				const balloonId = stepRes.data?.balloon_id ?? 0;
-				this.applyBalloonSurfaceChange(app, scope, balloonId);
-				break;
-			}
-			case "ScopeChange": {
-				this.applyScopeChange(app, scope);
-				break;
-			}
-			case "Choice": {
-				const title = stepRes.data?.title || "";
-				const id = stepRes.data?.id || "";
-				this.addChoiceToBalloon(app, scope, title, id);
-				break;
-			}
-			case "ChoiceWait": {
-				// Pause auto-stepping until user choice input
-				this.isLoopRunning = false;
-				this.isWaitingForChoice = true;
-				return;
-			}
-			case "ClickWait": {
-				this.isLoopRunning = false;
-				this.isWaitingForClick = true;
-				this.clickWaitScope = scope;
-				this.appendClickWaitMarker(app, scope);
-				return;
-			}
-			case "Anchor": {
-				const title = stepRes.data?.text || "";
-				const id = stepRes.data?.id || "";
-				this.addAnchorToBalloon(app, scope, title, id);
-				break;
-			}
-			case "Marker": {
-				this.appendMarkerToBalloon(app, scope);
-				break;
-			}
-			case "BalloonImage": {
-				this.appendBalloonImageToBalloon(app, scope, {
-					path: stepRes.data?.path || "",
-					x: stepRes.data?.x ?? 0,
-					y: stepRes.data?.y ?? 0,
-					inline: Boolean(stepRes.data?.inline),
-					options: stepRes.data?.options || [],
-				});
-				break;
-			}
-			case "Wait": {
-				nextDelayMs = stepRes.data?.duration_ms ?? 100;
-				break;
-			}
-			case "Command": {
-				const cmd = stepRes.data?.command;
-				const args = stepRes.data?.args || [];
-				if (cmd === "marker" || cmd === "*") {
-					this.appendMarkerToBalloon(app, scope);
-				} else if (cmd && app?.sakuraCommandHandler?.runCommand) {
-					const commandArgs = args[0] === cmd ? args : [cmd, ...args];
-					void app.sakuraCommandHandler.runCommand(commandArgs);
-				}
-				break;
-			}
-			default:
-				break;
-		}
 
-		if (this.isLoopRunning && this.playerInstance) {
-			this.scheduleNextStep(nextDelayMs);
+			const stepRes = stepSakuraPlayerWasm(
+				this.playerInstance,
+			) as StepOutputData | null;
+			if (
+				!stepRes?.action ||
+				stepRes.action === "Halt" ||
+				stepRes.action === "None"
+			) {
+				const finishedScope = this.currentScope;
+				this.stop();
+				this.scheduleBalloonTimeoutIfConfigured(finishedScope);
+				return;
+			}
+
+			let nextDelayMs = 0;
+			const scope = stepRes.data?.scope ?? this.currentScope;
+			this.currentScope = scope;
+
+			switch (stepRes.action) {
+				case "TextAppend": {
+					const text = stepRes.data?.text || "";
+					frontendLog(
+						`💬 [SakuraScript Player] TextAppend: scope=${scope}, text=${text}`,
+					);
+					if (charIntervalMs <= 0 || text.length === 0 || text === "\n") {
+						this.ensureDefaultScopeSurface(app, scope);
+						this.appendTextToBalloon(app, scope, text);
+					} else {
+						const chars = Array.from(text);
+						if (chars.length <= 1) {
+							this.ensureDefaultScopeSurface(app, scope);
+							this.appendTextToBalloon(app, scope, text);
+							nextDelayMs = charIntervalMs;
+						} else {
+							this.pendingTextScope = scope;
+							this.pendingTextChars = chars;
+							nextDelayMs = this.consumeNextPendingTextChunk(
+								app,
+								charIntervalMs,
+							);
+						}
+					}
+					break;
+				}
+				case "QuickToggle": {
+					this.isQuickMode = !this.isQuickMode;
+					break;
+				}
+				case "Font": {
+					this.applyFontTag(
+						scope,
+						stepRes.data?.property || "",
+						stepRes.data?.args || [],
+					);
+					break;
+				}
+				case "Clear": {
+					const keepSettings = stepRes.data?.keep_settings ?? false;
+					if (!keepSettings) {
+						this.scopeFontStyles.delete(scope);
+					}
+					this.clearBalloon(app, scope, keepSettings);
+					break;
+				}
+				case "Voice": {
+					const path = stepRes.data?.path || "";
+					if (path && app?.sakuraCommandHandler?.runCommand) {
+						void app.sakuraCommandHandler.runCommand(["voice", path]);
+					}
+					break;
+				}
+				case "SurfaceChange": {
+					const surfaceId = stepRes.data?.surface_id ?? 0;
+					if (app?.ghostController?.updateSurface) {
+						void app.ghostController.updateSurface(surfaceId, scope);
+					}
+					break;
+				}
+				case "BalloonChange": {
+					const balloonId = stepRes.data?.balloon_id ?? 0;
+					this.applyBalloonSurfaceChange(app, scope, balloonId);
+					break;
+				}
+				case "ScopeChange": {
+					this.applyScopeChange(app, scope);
+					break;
+				}
+				case "Choice": {
+					const title = stepRes.data?.title || "";
+					const id = stepRes.data?.id || "";
+					this.addChoiceToBalloon(app, scope, title, id);
+					break;
+				}
+				case "ChoiceWait": {
+					// Pause auto-stepping until user choice input
+					this.isLoopRunning = false;
+					this.isWaitingForChoice = true;
+					return;
+				}
+				case "ClickWait": {
+					this.isLoopRunning = false;
+					this.isWaitingForClick = true;
+					this.clickWaitScope = scope;
+					this.appendClickWaitMarker(app, scope);
+					return;
+				}
+				case "Anchor": {
+					const title = stepRes.data?.text || "";
+					const id = stepRes.data?.id || "";
+					this.addAnchorToBalloon(app, scope, title, id);
+					break;
+				}
+				case "Marker": {
+					this.appendMarkerToBalloon(app, scope);
+					break;
+				}
+				case "BalloonImage": {
+					this.appendBalloonImageToBalloon(app, scope, {
+						path: stepRes.data?.path || "",
+						x: stepRes.data?.x ?? 0,
+						y: stepRes.data?.y ?? 0,
+						inline: Boolean(stepRes.data?.inline),
+						options: stepRes.data?.options || [],
+					});
+					break;
+				}
+				case "Wait": {
+					const rawWait = stepRes.data?.duration_ms ?? 100;
+					nextDelayMs =
+						this.isQuickMode || this.isFastForwardActive() ? 0 : rawWait;
+					break;
+				}
+				case "Command": {
+					const cmd = stepRes.data?.command;
+					const args = stepRes.data?.args || [];
+					if (cmd === "marker" || cmd === "*") {
+						this.appendMarkerToBalloon(app, scope);
+					} else if (cmd && app?.sakuraCommandHandler?.runCommand) {
+						const commandArgs = args[0] === cmd ? args : [cmd, ...args];
+						void app.sakuraCommandHandler.runCommand(commandArgs);
+					}
+					break;
+				}
+				default:
+					break;
+			}
+
+			if (nextDelayMs > 0) {
+				if (this.isLoopRunning && this.playerInstance) {
+					this.scheduleNextStep(nextDelayMs);
+				}
+				return;
+			}
+
+			syncSteps += 1;
+			if (syncSteps >= MAX_SYNC_STEPS_PER_TICK) {
+				if (this.isLoopRunning && this.playerInstance) {
+					this.scheduleNextStep(0);
+				}
+				return;
+			}
 		}
 	}
 
@@ -633,7 +1008,20 @@ export class SakuraScriptPlayer {
 		}
 
 		if (textEl) {
-			if (textEl.appendChild) {
+			const activeStyle = this.scopeFontStyles.get(scope);
+			if (
+				hasActiveFontStyle(activeStyle) &&
+				activeStyle &&
+				textEl.appendChild &&
+				typeof document !== "undefined" &&
+				typeof document.createElement === "function"
+			) {
+				const span = document.createElement("span");
+				span.className = "balloon-styled-text";
+				applyFontStyleCss(span, activeStyle);
+				span.textContent = text;
+				textEl.appendChild(span);
+			} else if (textEl.appendChild) {
 				const textNode =
 					typeof document !== "undefined" &&
 					typeof document.createTextNode === "function"
@@ -1112,6 +1500,10 @@ export class SakuraScriptPlayer {
 			this.resume();
 			return;
 		}
+		const appForSkip = this.getApp();
+		if (this.pendingTextChars.length > 0) {
+			this.flushPendingText(appForSkip);
+		}
 		while (this.isLoopRunning && this.playerInstance) {
 			const stepRes = stepSakuraPlayerWasm(
 				this.playerInstance,
@@ -1130,8 +1522,20 @@ export class SakuraScriptPlayer {
 			if (stepRes.action === "TextAppend") {
 				this.ensureDefaultScopeSurface(app, scope);
 				this.appendTextToBalloon(app, scope, stepRes.data?.text || "");
+			} else if (stepRes.action === "QuickToggle") {
+				this.isQuickMode = !this.isQuickMode;
+			} else if (stepRes.action === "Font") {
+				this.applyFontTag(
+					scope,
+					stepRes.data?.property || "",
+					stepRes.data?.args || [],
+				);
 			} else if (stepRes.action === "Clear") {
-				this.clearBalloon(app, scope);
+				const keepSettings = stepRes.data?.keep_settings ?? false;
+				if (!keepSettings) {
+					this.scopeFontStyles.delete(scope);
+				}
+				this.clearBalloon(app, scope, keepSettings);
 			} else if (stepRes.action === "SurfaceChange") {
 				if (app?.ghostController?.updateSurface) {
 					void app.ghostController.updateSurface(
@@ -1185,6 +1589,7 @@ export class SakuraScriptPlayer {
 	public stop(): void {
 		this.isLoopRunning = false;
 		this.isWaitingForChoice = false;
+		this.pendingTextChars = [];
 		if (this.isWaitingForClick) {
 			this.clearClickWaitMarker(this.getApp(), this.clickWaitScope);
 			this.isWaitingForClick = false;

@@ -9,7 +9,7 @@ pub mod message;
 pub mod types;
 
 pub use builder::{SstpEventBuilder, handle_execute_command};
-pub use config::{SstpGhostConfig, SstpGhostContext};
+pub use config::{SstpGhostConfig, SstpGhostContext, check_sakura_script_strict};
 pub use message::{DIRECT_SSTP_DWDATA, IfGhostEntry, SstpMessage, SstpRequest, SstpResponse};
 pub use types::{SstpMethod, SstpStatusCode};
 

@@ -58,6 +58,14 @@ pub enum StepOutput {
         inline: bool,
         options: Vec<String>,
     },
+    /// クイックセクション切替 (\_q)
+    QuickToggle,
+    /// フォント装飾 (\f[property,args...])
+    Font {
+        scope: u32,
+        property: String,
+        args: Vec<String>,
+    },
     /// スクリプト再生終了 (\e)
     Halt,
     /// 終了/無効ステップ
@@ -209,9 +217,13 @@ impl SakuraPlayerEngine {
                 inline,
                 options,
             },
-            SakuraToken::Font { .. }
-            | SakuraToken::Sync(_)
-            | SakuraToken::Quick(_)
+            SakuraToken::Quick(_) => StepOutput::QuickToggle,
+            SakuraToken::Font { property, args } => StepOutput::Font {
+                scope: self.current_scope,
+                property,
+                args,
+            },
+            SakuraToken::Sync(_)
             | SakuraToken::ChoiceScopeBegin { .. }
             | SakuraToken::ChoiceScopeEnd
             | SakuraToken::NoAutoWrap
@@ -323,6 +335,39 @@ mod tests {
                 keep_settings: true
             }
         );
+        assert_eq!(engine.step_internal(), StepOutput::Halt);
+    }
+
+    #[test]
+    fn test_sakura_player_engine_quick_toggle_and_font() {
+        let script = "\\_q\\f[bold,toggle]Fast\\f[default]\\_q\\e";
+        let mut engine = SakuraPlayerEngine::new(script);
+
+        assert_eq!(engine.step_internal(), StepOutput::QuickToggle);
+        assert_eq!(
+            engine.step_internal(),
+            StepOutput::Font {
+                scope: 0,
+                property: "bold".to_string(),
+                args: vec!["toggle".to_string()],
+            }
+        );
+        assert_eq!(
+            engine.step_internal(),
+            StepOutput::TextAppend {
+                scope: 0,
+                text: "Fast".to_string(),
+            }
+        );
+        assert_eq!(
+            engine.step_internal(),
+            StepOutput::Font {
+                scope: 0,
+                property: "default".to_string(),
+                args: Vec::new(),
+            }
+        );
+        assert_eq!(engine.step_internal(), StepOutput::QuickToggle);
         assert_eq!(engine.step_internal(), StepOutput::Halt);
     }
 }

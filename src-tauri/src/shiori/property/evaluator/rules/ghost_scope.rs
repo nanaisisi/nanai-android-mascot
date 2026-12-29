@@ -28,7 +28,9 @@ pub fn evaluate_ghost_scope(q: &str) -> Option<String> {
         return Some(match subprop {
             "x" | "y" | "basepos.x" | "basepos.y" => "0".to_string(),
             "rect" => "0,0,280,100".to_string(),
-            "num" | "count" => "1".to_string(),
+            // SSP 2.9.53: バルーン非表示時は 4294967295 ではなく -1 を返す
+            "num" => "-1".to_string(),
+            "count" => "1".to_string(),
             "lines" | "lines.initial" => "4".to_string(),
             "validwidth" | "validwidth.initial" => "260".to_string(),
             "validheight" | "validheight.initial" => "80".to_string(),

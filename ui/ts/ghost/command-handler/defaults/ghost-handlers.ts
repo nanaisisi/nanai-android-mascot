@@ -1,4 +1,10 @@
 import {
+	type BalloonAlignmentStateInstance,
+	setScriptBalloonAlign,
+	setScriptBalloonMoveLock,
+} from "../../../core/actions/balloon-descript/layout/alignment.js";
+import { emit } from "../../../core/tauri-helper.js";
+import {
 	handleCallCommand,
 	handleChangeCommand,
 	handleEmbedCommand,
@@ -138,5 +144,70 @@ export function registerGhostCommandHandlers() {
 
 	registerCommandHandler("quicksection", async (handler, args) => {
 		handleQuickSection(handler, args);
+	});
+
+	// SSP 2.9.53: \![set,balloonalign,...] / \![lock,balloonmove] / \![unlock,balloonmove]
+	const applyBalloonAlignTag = (
+		handler: Parameters<Parameters<typeof registerCommandHandler>[1]>[0],
+		alignArg: string | undefined,
+	) => {
+		const root =
+			typeof document !== "undefined" ? document.documentElement : null;
+		const appState = handler.app as unknown as BalloonAlignmentStateInstance;
+		if (root) {
+			setScriptBalloonAlign(root, appState, alignArg);
+		} else {
+			const cleaned = String(alignArg ?? "")
+				.trim()
+				.toLowerCase();
+			appState.scriptBalloonAlignment =
+				!cleaned || cleaned === "default" ? undefined : cleaned;
+			appState.balloonAlignment =
+				appState.scriptBalloonAlignment ?? appState.descriptBalloonAlignment;
+		}
+		void emit("balloon-state-override", {
+			scopeId: handler.player?.currentScope ?? 0,
+			scriptBalloonAlignment: appState.scriptBalloonAlignment ?? null,
+		});
+	};
+
+	const applyBalloonMoveLockTag = (
+		handler: Parameters<Parameters<typeof registerCommandHandler>[1]>[0],
+		locked: boolean,
+	) => {
+		const root =
+			typeof document !== "undefined" ? document.documentElement : null;
+		const appState = handler.app as unknown as BalloonAlignmentStateInstance;
+		if (root) {
+			setScriptBalloonMoveLock(root, appState, locked);
+		} else {
+			appState.scriptBalloonMoveLocked = Boolean(locked);
+			appState.balloonDontMove = Boolean(
+				appState.descriptBalloonDontMove || appState.scriptBalloonMoveLocked,
+			);
+		}
+		void emit("balloon-state-override", {
+			scopeId: handler.player?.currentScope ?? 0,
+			scriptBalloonMoveLocked: Boolean(locked),
+		});
+	};
+
+	registerCommandHandler("set:balloonalign", async (handler, args) => {
+		applyBalloonAlignTag(handler, args[2]);
+	});
+	registerCommandHandler("setballoonalign", async (handler, args) => {
+		applyBalloonAlignTag(handler, args[1] ?? args[0]);
+	});
+	registerCommandHandler("lock:balloonmove", async (handler, _args) => {
+		applyBalloonMoveLockTag(handler, true);
+	});
+	registerCommandHandler("lockballoonmove", async (handler, _args) => {
+		applyBalloonMoveLockTag(handler, true);
+	});
+	registerCommandHandler("unlock:balloonmove", async (handler, _args) => {
+		applyBalloonMoveLockTag(handler, false);
+	});
+	registerCommandHandler("unlockballoonmove", async (handler, _args) => {
+		applyBalloonMoveLockTag(handler, false);
 	});
 }

@@ -199,6 +199,34 @@ export class ModalSettingsHandlers {
 		const userNickname = getText("user-nickname");
 		const userBirthday = getText("user-birthday");
 
+		// 喋り/バルーンタブエレメント参照 (SSP準拠)
+		const balloonTypeSpeedInput = getText("balloon-type-speed");
+		const balloonTypeSpeedLabel = document.getElementById(
+			"balloon-type-speed-label",
+		);
+		const balloonTimeoutSecInput = getText("balloon-timeout-sec");
+		const choiceTimeoutSecInput = getText("choice-timeout-sec");
+		const fastForwardEnabled = getCheck("fast-forward-enabled");
+		const fastForwardKeySelect = document.getElementById(
+			"fast-forward-key",
+		) as HTMLSelectElement | null;
+		const updateBalloonSpeedLabel = (val: string | number) => {
+			if (!balloonTypeSpeedLabel) return;
+			const ms = Number.parseInt(String(val), 10);
+			balloonTypeSpeedLabel.textContent =
+				Number.isFinite(ms) && ms <= 0
+					? "0 ms (最速)"
+					: `${Number.isFinite(ms) ? ms : 40} ms/文字`;
+		};
+		balloonTypeSpeedInput?.addEventListener("input", () => {
+			updateBalloonSpeedLabel(balloonTypeSpeedInput.value);
+		});
+		if (fastForwardEnabled && fastForwardKeySelect) {
+			fastForwardEnabled.addEventListener("change", () => {
+				fastForwardKeySelect.disabled = !fastForwardEnabled.checked;
+			});
+		}
+
 		// 開発/その他タブエレメント参照 (SSP本物互換)
 		const changeFmoName = getCheck("change-fmo-name");
 		const fmoNameInput = getText("fmo-name-input");
@@ -427,6 +455,39 @@ export class ModalSettingsHandlers {
 				userBirthday.value = String(s.userBirthday);
 			if (s.userGender) setRadio("user-gender", String(s.userGender));
 
+			// 喋り/バルーンタブ初期セット
+			const initialTypeSpeed =
+				typeof s.balloonTypeSpeed === "number" &&
+				Number.isFinite(s.balloonTypeSpeed)
+					? s.balloonTypeSpeed
+					: 40;
+			if (balloonTypeSpeedInput) {
+				balloonTypeSpeedInput.value = String(initialTypeSpeed);
+				updateBalloonSpeedLabel(initialTypeSpeed);
+			}
+			if (balloonTimeoutSecInput) {
+				const sec =
+					typeof s.balloonTimeoutSec === "number" &&
+					Number.isFinite(s.balloonTimeoutSec)
+						? s.balloonTimeoutSec
+						: 15;
+				balloonTimeoutSecInput.value = String(sec);
+			}
+			if (choiceTimeoutSecInput) {
+				const sec =
+					typeof s.choiceTimeoutSec === "number" &&
+					Number.isFinite(s.choiceTimeoutSec)
+						? s.choiceTimeoutSec
+						: 30;
+				choiceTimeoutSecInput.value = String(sec);
+			}
+			const ffEnabled = (s.fastForwardEnabled as boolean) ?? true;
+			if (fastForwardEnabled) fastForwardEnabled.checked = ffEnabled;
+			if (fastForwardKeySelect) {
+				fastForwardKeySelect.value = String(s.fastForwardKey || "Control");
+				fastForwardKeySelect.disabled = !ffEnabled;
+			}
+
 			// 開発/その他タブ初期セット
 			if (changeFmoName)
 				changeFmoName.checked = (s.changeFmoName as boolean) ?? false;
@@ -577,6 +638,32 @@ export class ModalSettingsHandlers {
 					androidOverlayUnified: resolvedAndroidOverlay,
 					allowBackgroundAudio: allowBackgroundAudio?.checked ?? true,
 					developerModeEnabled: developerModeEnabled?.checked ?? false,
+					// 喋り/バルーンタブ設定 (SSP準拠)
+					balloonTypeSpeed: (() => {
+						const parsed = Number.parseInt(
+							balloonTypeSpeedInput?.value ?? "40",
+							10,
+						);
+						return Number.isFinite(parsed)
+							? Math.max(0, Math.min(500, parsed))
+							: 40;
+					})(),
+					balloonTimeoutSec: (() => {
+						const parsed = Number.parseInt(
+							balloonTimeoutSecInput?.value ?? "15",
+							10,
+						);
+						return Number.isFinite(parsed) ? Math.max(0, parsed) : 15;
+					})(),
+					choiceTimeoutSec: (() => {
+						const parsed = Number.parseInt(
+							choiceTimeoutSecInput?.value ?? "30",
+							10,
+						);
+						return Number.isFinite(parsed) ? Math.max(0, parsed) : 30;
+					})(),
+					fastForwardEnabled: fastForwardEnabled?.checked ?? true,
+					fastForwardKey: fastForwardKeySelect?.value || "Control",
 					// 開発/その他タブ本物互換項目
 					changeFmoName: changeFmoName?.checked ?? false,
 					fmoNameInput: fmoNameInput?.value || "Sakura",

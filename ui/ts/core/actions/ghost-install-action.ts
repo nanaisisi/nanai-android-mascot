@@ -213,6 +213,142 @@ export async function pickAndInstallGhostArchive(
 	);
 }
 
+export async function finalizeGhostArchiveInstall(
+	result: GhostArchiveInstallResult,
+	context: GhostInstallContext,
+): Promise<void> {
+	const gc = context.ghostController;
+	await gc?.scanGhosts?.();
+	await context.scanBalloons?.();
+
+	const resultName = result.name || "";
+	const resultPath = result.path || "";
+	const installKind = result.install_kind || "";
+
+	if (installKind === "calendar.skin") {
+		await scanCalendarAssets(context);
+		await gc?.sendShioriEvent?.(
+			"OnInstallCompleteEx",
+			buildInstallCompleteExArgs("calendar skin", resultName, resultPath),
+		);
+		await gc?.sendShioriEvent?.(
+			"OnInstallComplete",
+			buildInstallCompleteArgs("calendar skin", resultName, resultPath),
+		);
+		context.showBalloon?.(`カレンダースキン「${resultName}」を導入しました`);
+		setTimeout(() => context.hideBalloon?.(), 2000);
+		return;
+	}
+	if (installKind === "calendar.plugin") {
+		await scanCalendarAssets(context);
+		await gc?.sendShioriEvent?.(
+			"OnInstallCompleteEx",
+			buildInstallCompleteExArgs("calendar plugin", resultName, resultPath),
+		);
+		await gc?.sendShioriEvent?.(
+			"OnInstallComplete",
+			buildInstallCompleteArgs("calendar plugin", resultName, resultPath),
+		);
+		context.showBalloon?.(`スケジュールセンサ「${resultName}」を導入しました`);
+		setTimeout(() => context.hideBalloon?.(), 2000);
+		return;
+	}
+
+	const importedGhost =
+		installKind === "ghost" || !installKind
+			? gc?.ghosts?.find((ghost) => ghost.name === resultName)
+			: undefined;
+	if (importedGhost) {
+		await gc?.sendShioriEvent?.(
+			"OnInstallCompleteEx",
+			buildInstallCompleteExArgs("ghost", resultName, resultPath),
+		);
+		await gc?.sendShioriEvent?.(
+			"OnInstallComplete",
+			buildInstallCompleteArgs("ghost", resultName, resultPath),
+		);
+		context.showBalloon?.(`ゴースト「${importedGhost.name}」を導入しました`);
+		setTimeout(() => context.hideBalloon?.(), 2000);
+		await gc?.selectGhost?.(importedGhost.name);
+		return;
+	}
+	const importedBalloon =
+		installKind === "balloon" || !installKind
+			? context.availableBalloons?.find(
+					(balloon) =>
+						balloon.name === resultName || balloon.dir_name === resultName,
+				)
+			: undefined;
+	if (importedBalloon) {
+		const balloonName = importedBalloon.name || resultName;
+		const balloonDir = importedBalloon.dir_name || resultName;
+		await gc?.sendShioriEvent?.(
+			"OnInstallCompleteEx",
+			buildInstallCompleteExArgs("balloon", balloonName, balloonDir),
+		);
+		await gc?.sendShioriEvent?.(
+			"OnInstallComplete",
+			buildInstallCompleteArgs("balloon", balloonName),
+		);
+		await context.setBalloonTheme?.(balloonDir);
+		context.showBalloon?.(`バルーン「${balloonName}」を導入しました`);
+		setTimeout(() => context.hideBalloon?.(), 2000);
+		return;
+	}
+
+	const completeType = installKind || "package";
+	await gc?.sendShioriEvent?.(
+		"OnInstallCompleteEx",
+		buildInstallCompleteExArgs(completeType, resultName, resultPath),
+	);
+	await gc?.sendShioriEvent?.(
+		"OnInstallComplete",
+		buildInstallCompleteArgs(completeType, resultName, resultPath),
+	);
+	context.showBalloon?.(`アーカイブ「${resultName}」を導入しました`);
+	setTimeout(() => context.hideBalloon?.(), 2000);
+}
+
+export async function installGhostArchiveByPath(
+	archivePath: string,
+	context: GhostInstallContext,
+	password?: string,
+): Promise<GhostArchiveInstallResult | null> {
+	const gc = context.ghostController;
+	try {
+		await gc?.sendShioriEvent?.(
+			"OnInstallBegin",
+			buildInstallBeginArgs("install"),
+		);
+		const targetBaseDir = await resolveTargetInstallFolder();
+		const result = await invoke<GhostArchiveInstallResult>(
+			"install_ghost_archive",
+			{
+				archivePath,
+				...(password ? { password } : {}),
+				...(targetBaseDir ? { targetBaseDir } : {}),
+			},
+		);
+		await finalizeGhostArchiveInstall(result, context);
+		return result;
+	} catch (error) {
+		console.error(
+			"ドラッグ＆ドロップによるアーカイブ展開に失敗しました:",
+			error,
+		);
+		await gc?.sendShioriEvent?.(
+			"OnInstallFailure",
+			buildInstallFailureArgs(error),
+		);
+		context.modalManager?.showNotification?.(
+			"アーカイブ展開失敗",
+			String(error),
+			true,
+		);
+		return null;
+	}
+}
+
 export async function installGhostFromMenuImpl(context: GhostInstallContext) {
 	if (!isTauriAvailable()) {
 		return context.modalManager?.show?.("install-modal-content");
@@ -233,97 +369,7 @@ export async function installGhostFromMenuImpl(context: GhostInstallContext) {
 			return;
 		}
 
-		await gc?.scanGhosts?.();
-		await context.scanBalloons?.();
-
-		const resultName = result.name || "";
-		const resultPath = result.path || "";
-		const installKind = result.install_kind || "";
-
-		if (installKind === "calendar.skin") {
-			await scanCalendarAssets(context);
-			await gc?.sendShioriEvent?.(
-				"OnInstallCompleteEx",
-				buildInstallCompleteExArgs("calendar skin", resultName, resultPath),
-			);
-			await gc?.sendShioriEvent?.(
-				"OnInstallComplete",
-				buildInstallCompleteArgs("calendar skin", resultName, resultPath),
-			);
-			context.showBalloon?.(`カレンダースキン「${resultName}」を導入しました`);
-			setTimeout(() => context.hideBalloon?.(), 2000);
-			return;
-		}
-		if (installKind === "calendar.plugin") {
-			await scanCalendarAssets(context);
-			await gc?.sendShioriEvent?.(
-				"OnInstallCompleteEx",
-				buildInstallCompleteExArgs("calendar plugin", resultName, resultPath),
-			);
-			await gc?.sendShioriEvent?.(
-				"OnInstallComplete",
-				buildInstallCompleteArgs("calendar plugin", resultName, resultPath),
-			);
-			context.showBalloon?.(
-				`スケジュールセンサ「${resultName}」を導入しました`,
-			);
-			setTimeout(() => context.hideBalloon?.(), 2000);
-			return;
-		}
-
-		const importedGhost =
-			installKind === "ghost" || !installKind
-				? gc?.ghosts?.find((ghost) => ghost.name === resultName)
-				: undefined;
-		if (importedGhost) {
-			await gc?.sendShioriEvent?.(
-				"OnInstallCompleteEx",
-				buildInstallCompleteExArgs("ghost", resultName, resultPath),
-			);
-			await gc?.sendShioriEvent?.(
-				"OnInstallComplete",
-				buildInstallCompleteArgs("ghost", resultName, resultPath),
-			);
-			context.showBalloon?.(`ゴースト「${importedGhost.name}」を導入しました`);
-			setTimeout(() => context.hideBalloon?.(), 2000);
-			await gc?.selectGhost?.(importedGhost.name);
-			return;
-		}
-		const importedBalloon =
-			installKind === "balloon" || !installKind
-				? context.availableBalloons?.find(
-						(balloon) =>
-							balloon.name === resultName || balloon.dir_name === resultName,
-					)
-				: undefined;
-		if (importedBalloon) {
-			const balloonName = importedBalloon.name || resultName;
-			const balloonDir = importedBalloon.dir_name || resultName;
-			await gc?.sendShioriEvent?.(
-				"OnInstallCompleteEx",
-				buildInstallCompleteExArgs("balloon", balloonName, balloonDir),
-			);
-			await gc?.sendShioriEvent?.(
-				"OnInstallComplete",
-				buildInstallCompleteArgs("balloon", balloonName),
-			);
-			await context.setBalloonTheme?.(balloonDir);
-			context.showBalloon?.(`バルーン「${balloonName}」を導入しました`);
-			setTimeout(() => context.hideBalloon?.(), 2000);
-			return;
-		}
-
-		const completeType = installKind || "package";
-		await gc?.sendShioriEvent?.(
-			"OnInstallCompleteEx",
-			buildInstallCompleteExArgs(completeType, resultName, resultPath),
-		);
-		await gc?.sendShioriEvent?.(
-			"OnInstallComplete",
-			buildInstallCompleteArgs(completeType, resultName, resultPath),
-		);
-		context.showBalloon?.(`アーカイブ「${resultName}」を導入しました`);
-		setTimeout(() => context.hideBalloon?.(), 2000);
+		await finalizeGhostArchiveInstall(result, context);
 	} catch (error) {
 		console.error("メニューからのゴースト取り込みに失敗しました:", error);
 		await gc?.sendShioriEvent?.(

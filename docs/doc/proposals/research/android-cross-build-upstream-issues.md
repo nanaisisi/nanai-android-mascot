@@ -22,7 +22,7 @@
 | :--- | :--- | :--- | :--- |
 | **`LuaJIT/LuaJIT`** | 最上流 `luajit2/src/Makefile` | Windows ホストのクロスビルドは公式非サポート（[#954](https://github.com/LuaJIT/LuaJIT/issues/954)）、`TARGET_TESTUNWIND` は `WONTFIX`（[#1241](https://github.com/LuaJIT/LuaJIT/issues/1241)） | **起票不要**（本家では今後も直らない） |
 | **`mlua-rs/luajit-src-rs`** | Rust ビルドスクリプト（`src/lib.rs`） | `main` (`15ffcae`) で未修正・重複 Issue なし。`.exe` 欠落・フラグなし `TARGET_AR` の `rcus` 欠落・`-fPIC` の `XCFLAGS` 漏れは 100% 当クレート自身の責務 | **出すならここが本命**（A 層＋`-fPIC` 移行が最有力） |
-| **`nabijaczleweli/rust-embed-resource`** | Windows リソース埋込（`src/windows_msvc.rs`） | 同一根因の [#85](https://github.com/nabijaczleweli/rust-embed-resource/issues/85) が OPEN・9 か月以上未応答、`master` (`84389de`) でも未修正 | **当面起票不要**（`android-noop-rc` で回避維持、出すとしても `#85` 補足程度） |
+| **`nabijaczleweli/rust-embed-resource`** | Windows リソース埋込（`src/windows_msvc.rs`） | 同一根因の [#85](https://github.com/nabijaczleweli/rust-embed-resource/issues/85) が OPEN・9 か月以上未応答、`master` (`84389de`) でも未修正 | **新規起票不要**（`#85` と同一根因・`android-noop-rc` で回避維持） |
 | **`ekicyou/pasta`** | `pasta_shiori/build.rs` 呼び出し側 | `embed-resource` のドキュメント通り「非 Windows では何もしない」前提で呼んだだけの被害者側 | **起票不要** |
 
 ---
@@ -119,9 +119,7 @@ PR / Issue 提出前の事前実証として、2 リポジトリをフォーク�
 
 ---
 
-## 7. 参考：上流 Issue 下書き案（未提出）
-
-### 7.1 `mlua-rs/luajit-src-rs` 向け（A 層＋`-fPIC` 中心の参考下書き）
+## 7. 参考：上流 Issue 下書き案（未提出・`mlua-rs/luajit-src-rs` 向け）
 
 - **Target**: https://github.com/mlua-rs/luajit-src-rs/issues/new
 - **Suggested title**: `build_unix(): missing .exe lookup for llvm-strip/llvm-ar on Windows hosts, TARGET_AR without rcus, and XCFLAGS -fPIC leaking into HOST_CC`
@@ -149,16 +147,4 @@ Cross-compiling `luajit-src` (`210.7.5+63c8f1a`, via `mlua-sys v0.14.0`) for And
 1. Check `bindir` with `std::env::consts::EXE_SUFFIX` for `ar` / `llvm-ar` / `strip` / `llvm-strip`.
 2. If `TARGET_AR` is already set in the environment as a plain binary path without flags, append `" rcus"` before passing `TARGET_AR` to `make -e`.
 3. Pass `-fPIC` via `TARGET_CFLAGS` instead of `XCFLAGS`.
-````
-
-### 7.2 `nabijaczleweli/rust-embed-resource` 向け（`#85` 補足用参考下書き）
-
-- **Target**: https://github.com/nabijaczleweli/rust-embed-resource/issues/85
-
-````markdown
-### Additional Case (Non-Windows Target from Windows MSVC Host)
-
-Related to #85: when cross-compiling a crate that calls `embed_resource::compile*()` from a **Windows MSVC host** (`x86_64-pc-windows-msvc`) to a **non-Windows target** (for example `aarch64-linux-android` via `cargo tauri android build`), `embed-resource 3.0.12` (and current `master` `84389de`) runs `rc.exe` unconditionally and passes a Windows COFF `.lib`/`.res` to `ld.lld`, causing the link to fail with `unknown file type`.
-
-In `src/windows_msvc.rs`, `ResourceCompiler::is_supported()` currently returns `None` unconditionally without inspecting `CARGO_CFG_TARGET_OS` or `TARGET`. Checking `CARGO_CFG_TARGET_OS != "windows"` (falling back to `TARGET`) and returning `Some(Cow::Borrowed(""))` (`CompilationResult::NotWindows`) resolves this cleanly.
 ````

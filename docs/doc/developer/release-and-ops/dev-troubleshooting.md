@@ -69,13 +69,16 @@
 - **現象**:
   1. Windows ホストから `aarch64-linux-android` 等の Android ビルドを行うと、`pasta_shiori` のリンク時に `ld.lld: error: .../pasta_shiori/.../out/pasta.lib: unknown file type` で失敗する。
   2. `luajit-src`（`pasta_shiori` → `mlua-sys` 経由）のビルド時に `TARGET_AR`（`llvm-ar` への `rcus` 不足）、`TARGET_STRIP`（`.exe` 拡張子欠落）、`HOST_CC`（MSVC `clang` への `-fPIC` / `-lm` 転送）、または `TARGET_TESTUNWIND` 判定失敗でエラーになる。
+  3. ビルドに成功しても、Android 実機（`arm64-v8a` 等）の起動時に `java.lang.UnsatisfiedLinkError: dlopen failed: cannot locate symbol "__clear_cache"` でクラッシュする。
 - **原因**:
   1. `pasta_shiori 0.7.5` の `build.rs` が呼び出す `embed-resource 3.0.12` は、Windows MSVC ホスト上で `windows_msvc::ResourceCompiler::is_supported()` がターゲット OS（`TARGET`）を確認せず無条件で `rc.exe` を実行するため、Windows COFF 形式の `pasta.lib` が Android の `libpasta.so` へリンク引数として渡される。
   2. `luajit-src` の `Makefile` が Unix ホスト前提の引数・シェル判定を行う一方、`cargo tauri android build` が `TARGET_AR` にフラグなしの `llvm-ar` を注入するため。
+  3. LuaJIT の ARM64 JIT コード生成（`lj_mcode.c`）が `__builtin___clear_cache`（`__clear_cache`）を参照する一方、Rust の `.so` リンクは `-nodefaultlibs` で NDK の `libclang_rt.builtins-<arch>-android.a` を自動リンクしないため未解決シンボルとして残る。
 - **対処**:
   - Windows ホストでは素の `cargo tauri android build` ではなく、回避環境変数を自動注入する `npm run android:build`（[run-cargo-with-env.mjs](../../../../scripts/run-cargo-with-env.mjs)）を使用する。
     - `embed-resource` 向けには Android 4 ABI の `RC_<target>` へ [android-noop-rc.cmd](../../../../scripts/android-noop-rc.cmd) / [android-noop-rc.mjs](../../../../scripts/android-noop-rc.mjs) を自動設定し、`ld.lld` が無害に受理する空 UNIX アーカイブ（`!<arch>\n`）を出力する。
     - `luajit-src` 向けには `TARGET_STRIP`、`GNUMAKEFLAGS` 経由の `TARGET_AR`、`HOST_CC`（[luajit-host-cc.mjs](../../../../scripts/luajit-host-cc.mjs)）、`HOST_SYS`/`HOST_MSYS`、`TARGET_TESTUNWIND` を自動設定する。
+  - `__clear_cache` については、[src-tauri/build.rs](../../../../src-tauri/build.rs) の `link_android_clang_rt_builtins()` が Android ターゲット時にコンパイラの `--print-libgcc-file-name` から `libclang_rt.builtins-<arch>-android.a` を解決して静的リンクする。
   - 過去に失敗した COFF 版 `pasta.lib` がビルドキャッシュに残っている場合は、対象 ABI の `target/<target>/release/build/pasta_shiori`（または `debug/build/pasta_shiori`）を削除してから再実行する。
   - **注意**: `RC_<android_target>` を [.cargo/config.open.toml](../../../../.cargo/config.open.toml) へ書くと、Linux ホスト側の `embed-resource`（`non_windows.rs`）が誤作動するため、Windows ホスト限定ラッパー側でのみ設定すること（詳細は [cargo-config-separation-study.md](../../proposals/studies/cargo-config-separation-study.md) および上流課題・切り分け記録 [android-cross-build-upstream-issues.md](../../proposals/research/android-cross-build-upstream-issues.md) を参照）。
 
@@ -189,3 +192,23 @@
 - **対処**:
   - オーバーレイ経由の通信は [android_overlay_ipc.rs](../../../../src-tauri/src/invoke/android_overlay_ipc.rs) および [tauri-helper.ts](../../../../ui/ts/core/tauri-helper.ts) の手動 IPC ディスパッチャ経路を確認する（`ghostPath` / `ghost_path` の命名揺れ吸収を含む）。
   - Rust 側コマンド追加時に Kotlin/Java 側ハンドラが未実装の場合は、未実装箇所と実機未検証である旨を明確に区別して記録・共有する。
+
+### 4.3 Android 設定アプリからのアンインストール後もパッケージ情報が残留する
+
+- **現象**:
+  Android 端末の設定アプリからアプリをアンインストールしてアイコンが消えた後も、署名違いの APK（debug ↔ release / CI 署名版など）の再インストール時に干渉・失敗し、`adb uninstall` が必要になる。またオーバーレイ常駐中はタップ保護により設定アプリの確認ボタンが反応しにくいことがある。
+- **原因**:
+  - マルチユーザー・ワークプロファイル・プライベートスペース等が有効な端末では、設定アプリの通常アンインストールが現在のユーザー（user 0）のみを削除し、別プロファイルや残留データに旧署名パッケージ情報が残るため。
+  - 本アプリの Android `applicationId` はアンダースコア区切りの `com.nanai_android_mascot.mascot`（`debug` / `release` 共通）。
+- **対処**:
+  - 端末側で完全削除する場合は、アプリ情報画面の右上メニュー（`⋮`）から「すべてのユーザー向けにアンインストール」を実行する（表示される場合）。
+  - PC 接続時は [qa-android.mjs](../../../../scripts/qa-android.mjs) または `adb` で全ユーザーから完全削除・クリーン再インストールする。
+
+  ```powershell
+  # 全ユーザーから完全アンインストール
+  node scripts/qa-android.mjs --uninstall
+  # または直接: adb uninstall com.nanai_android_mascot.mascot
+
+  # アンインストール後に最新ビルド済み APK をクリーン再インストール
+  node scripts/qa-android.mjs --clean-install
+  ```

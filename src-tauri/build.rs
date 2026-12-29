@@ -9,12 +9,50 @@ fn main() {
     tauri_build::build();
 
     let target = std::env::var("TARGET").unwrap_or_default();
+    if target.contains("android") {
+        link_android_clang_rt_builtins();
+    }
     if target.contains("android") || target.contains("linux") {
         build_yaya_shiori_posix(&target);
     } else {
         // YAYA C++統合スタブのビルド
         build_yaya_shiori_stub();
     }
+}
+
+/// Android ターゲット時、NDK の `libclang_rt.builtins-<arch>-android.a` を静的リンクする。
+/// LuaJIT (`pasta_shiori` 経由) の `__builtin___clear_cache` が Rust の `-nodefaultlibs` 下で
+/// 未解決 (`U __clear_cache`) となり、Android 実機での `dlopen` 時にクラッシュするのを防ぐ。
+fn link_android_clang_rt_builtins() {
+    let compiler = cc::Build::new().get_compiler();
+    let mut cmd = compiler.to_command();
+    cmd.arg("--print-libgcc-file-name");
+    let Ok(output) = cmd.output() else {
+        println!(
+            "cargo:warning=failed to run compiler --print-libgcc-file-name for Android builtins"
+        );
+        return;
+    };
+    if !output.status.success() {
+        println!("cargo:warning=compiler --print-libgcc-file-name failed for Android builtins");
+        return;
+    }
+    let path_str = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    let rt_path = Path::new(&path_str);
+    let Some(dir) = rt_path.parent() else {
+        return;
+    };
+    let Some(file_name) = rt_path.file_name().and_then(|s| s.to_str()) else {
+        return;
+    };
+    let Some(lib_name) = file_name
+        .strip_prefix("lib")
+        .and_then(|s| s.strip_suffix(".a"))
+    else {
+        return;
+    };
+    println!("cargo:rustc-link-search=native={}", dir.display());
+    println!("cargo:rustc-link-lib=static={lib_name}");
 }
 
 /// Windows x64 / ARM64 ターゲット時、SHIORI DLL 用ホスト nam-shiori-host.exe をビルドする（arm64 は本体が aarch64 の場合のみ）

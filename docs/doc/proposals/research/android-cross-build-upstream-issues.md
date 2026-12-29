@@ -104,18 +104,15 @@ clang: error: linker command failed with exit code 1
 
 ## 6. フォーク試作ブランチとクリーン実ビルド実証（2026-12-29）
 
-PR / Issue 提出前の事前実証として、2 リポジトリをフォークし計 3 ブランチを作成・プッシュ済みです。
+PR / Issue 提出前の事前実証として、`mlua-rs/luajit-src-rs` をフォークし 2 ブランチを作成・プッシュ済みです（`rust-embed-resource` 側の試作フォークは `#85` との重複により破棄済み）。
 
-1. **`nanaisisi/rust-embed-resource`**
-   - ブランチ: [`fix/windows-msvc-target-os-check`](https://github.com/nanaisisi/rust-embed-resource/tree/fix/windows-msvc-target-os-check)（`7080a3e`）
-   - `src/windows_msvc.rs` の `is_supported()` で `CARGO_CFG_TARGET_OS`（フォールバック `TARGET`）を判定し、非 Windows ターゲットでは `CompilationResult::NotWindows` を返す修正＋単体テスト 2 件（unit 3 / doctest 5 通過）。
-2. **`nanaisisi/luajit-src-rs`**
+1. **`nanaisisi/luajit-src-rs`**
    - ブランチ A（A 層のみ）: [`fix/windows-host-exe-suffix-and-target-ar`](https://github.com/nanaisisi/luajit-src-rs/tree/fix/windows-host-exe-suffix-and-target-ar)（`b102051`）
      - `find_tool_in_bindir`（`EXE_SUFFIX` 対応＋パス正規化）および `format_target_ar`（フラグなし `TARGET_AR` への `rcus` 自動付与）＋単体テスト 2 件。
    - ブランチ B（B 層、A 層上に積上げ）: [`fix/windows-msvc-host-android-cross`](https://github.com/nanaisisi/luajit-src-rs/tree/fix/windows-msvc-host-android-cross)（`457a02d`）
      - `-fPIC` を `XCFLAGS` から `TARGET_CFLAGS` へ移動、Windows ホスト向けに未設定時のみ `HOST_SYS` / `HOST_MSYS` / `MINILUA_LIBS=""` / `HOST_CFLAGS` / `HOST_CC=clang`（`gcc` 不在時） / `TARGET_TESTUNWIND=E`（Android 時）を補完＋単体テスト 1 件追加（計 3 件通過）。
-3. **実ビルド実証結果**:
-   - 独立した検証プロジェクトで両フォークを `[patch.crates-io]` 指定し、`TARGET_STRIP` / `GNUMAKEFLAGS` / `HOST_CC` / `HOST_SYS` / `TARGET_TESTUNWIND` / `RC_*` を一切設定しない素の Windows ホスト環境（あえて `TARGET_AR=<plain llvm-ar.exe>` を渡した状態）で `pasta_shiori 0.7.5` の `aarch64-linux-android` リリースビルドが一発完走することを確認。
+2. **実ビルド実証結果**:
+   - 独立した検証プロジェクトで `luajit-src`（ブランチ B）および `embed-resource` の `CARGO_CFG_TARGET_OS` 判定修正パッチを `[patch.crates-io]` 指定し、`TARGET_STRIP` / `GNUMAKEFLAGS` / `HOST_CC` / `HOST_SYS` / `TARGET_TESTUNWIND` / `RC_*` を一切設定しない素の Windows ホスト環境（あえて `TARGET_AR=<plain llvm-ar.exe>` を渡した状態）で `pasta_shiori 0.7.5` の `aarch64-linux-android` リリースビルドが一発完走することを確認。
 
 ---
 

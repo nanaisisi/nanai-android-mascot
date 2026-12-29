@@ -23,6 +23,111 @@ pub struct SystemMonitorInfo {
     pub is_primary: bool,
 }
 
+#[derive(Debug, Clone, Default)]
+pub struct PropertyBalloonInfo {
+    pub dir_name: String,
+    pub name: String,
+    pub path: String,
+    pub uuid: Option<String>,
+    pub craftman: Option<String>,
+    pub craftman_url: Option<String>,
+    pub is_private: bool,
+}
+
+fn evaluate_balloon_field(b: &PropertyBalloonInfo, prop: &str) -> String {
+    match prop {
+        "" | "name" => b.name.clone(),
+        "path" => b.path.clone(),
+        "dir" | "dirname" => b.dir_name.clone(),
+        "uuid" => b.uuid.clone().unwrap_or_default(),
+        "craftman" | "craftmanw" => b.craftman.clone().unwrap_or_default(),
+        "craftmanurl" => b.craftman_url.clone().unwrap_or_default(),
+        _ => String::new(),
+    }
+}
+
+/// Evaluate `balloonlist.*` / `balloonlist(KEY).*` queries (SSP 2.9.54: private balloons of current ghost come first, then shared balloons).
+fn evaluate_balloonlist_property(q: &str, balloons: &[PropertyBalloonInfo]) -> Option<String> {
+    if q == "balloonlist.count" {
+        return Some(balloons.len().to_string());
+    }
+    if let Some(rest) = q.strip_prefix("balloonlist.index(") {
+        let (idx_str, prop) = if let Some((i, p)) = rest.split_once(").") {
+            (i, p)
+        } else if let Some(i) = rest.strip_suffix(')') {
+            (i, "")
+        } else {
+            return Some(String::new());
+        };
+        let Ok(idx) = idx_str.trim().parse::<usize>() else {
+            return Some(String::new());
+        };
+        return Some(
+            balloons
+                .get(idx)
+                .map(|b| evaluate_balloon_field(b, prop))
+                .unwrap_or_default(),
+        );
+    }
+    if let Some(rest) = q.strip_prefix("balloonlist(") {
+        let (key_raw, prop) = if let Some((k, p)) = rest.split_once(").") {
+            (k, p)
+        } else if let Some(k) = rest.strip_suffix(')') {
+            (k, "")
+        } else {
+            return Some(String::new());
+        };
+        let key = key_raw.trim();
+        let leaf = key
+            .trim_end_matches(['/', '\\'])
+            .rsplit(['/', '\\'])
+            .next()
+            .unwrap_or(key);
+        // 優先順: ID・パス・フォルダ名・名前（先頭＝専用バルーン優先）、いずれにも一致しない場合 UUID 照合
+        let found = balloons
+            .iter()
+            .find(|b| {
+                b.path.trim().to_lowercase() == key
+                    || b.dir_name.trim().to_lowercase() == key
+                    || b.dir_name.trim().to_lowercase() == leaf
+                    || b.name.trim().to_lowercase() == key
+            })
+            .or_else(|| {
+                balloons.iter().find(|b| {
+                    b.uuid
+                        .as_deref()
+                        .is_some_and(|u| u.trim().eq_ignore_ascii_case(key))
+                })
+            });
+        return Some(
+            found
+                .map(|b| evaluate_balloon_field(b, prop))
+                .unwrap_or_default(),
+        );
+    }
+    None
+}
+
+/// Evaluate property system queries with optional active GhostInfo, app context, monitors, window_mode, and available balloons (private first, then shared)
+pub fn evaluate_property_query_with_balloons(
+    query: &str,
+    ghost: Option<&GhostInfo>,
+    active_ghost_count: Option<usize>,
+    monitors: &[SystemMonitorInfo],
+    window_mode: Option<&str>,
+    balloons: &[PropertyBalloonInfo],
+) -> String {
+    let q = query.trim().to_lowercase();
+
+    if !balloons.is_empty()
+        && let Some(val) = evaluate_balloonlist_property(&q, balloons)
+    {
+        return val;
+    }
+
+    evaluate_property_query_full(query, ghost, active_ghost_count, monitors, window_mode)
+}
+
 /// Evaluate property system queries with optional active GhostInfo, app context, monitors, and window_mode
 pub fn evaluate_property_query_full(
     query: &str,

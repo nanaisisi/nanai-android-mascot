@@ -4,6 +4,8 @@ import type { MenuRendererContext } from "./menu-ghost-shell-renderer.js";
 export interface BalloonMenuItem {
 	dir_name?: string;
 	name?: string;
+	is_private?: boolean;
+	path?: string;
 	[key: string]: unknown;
 }
 
@@ -86,29 +88,44 @@ export const menuBalloonDressupRenderer = {
 		}
 
 		if (balloons && balloons.length > 0) {
-			balloons.forEach((balloon) => {
-				const currentNorm = String(activeTheme || "")
-					.trim()
-					.toLowerCase();
-				const balloonDir = String(balloon.dir_name || "")
-					.trim()
-					.toLowerCase();
-				const balloonName = String(balloon.name || "")
-					.trim()
-					.toLowerCase();
-				const isCurrent =
-					currentNorm === balloonDir || currentNorm === balloonName;
+			// SSP 2.9.54: 専用バルーンを最上部に並べ、共有バルーンとの間に水平線区切りを入れる
+			const privateBalloons = balloons.filter((b) => Boolean(b.is_private));
+			const sharedBalloons = balloons.filter((b) => !b.is_private);
+			const orderedGroups =
+				privateBalloons.length > 0 && sharedBalloons.length > 0
+					? [privateBalloons, sharedBalloons]
+					: [balloons];
 
-				const btn = document.createElement("button");
-				btn.type = "button";
-				btn.className = `menu-item${isCurrent ? " is-current" : ""}`;
-				btn.dataset.action = `balloon-theme-${balloon.dir_name}`;
-				btn.innerHTML = `<span class="menu-item-indicator">${isCurrent ? "✓" : ""}</span><span class="menu-item-label">${balloon.name}</span>`;
+			orderedGroups.forEach((group, groupIndex) => {
+				if (groupIndex > 0) {
+					const sep = document.createElement("div");
+					sep.className = "menu-separator";
+					container.appendChild(sep);
+				}
+				group.forEach((balloon) => {
+					const currentNorm = String(activeTheme || "")
+						.trim()
+						.toLowerCase();
+					const balloonDir = String(balloon.dir_name || "")
+						.trim()
+						.toLowerCase();
+					const balloonName = String(balloon.name || "")
+						.trim()
+						.toLowerCase();
+					const isCurrent =
+						currentNorm === balloonDir || currentNorm === balloonName;
 
-				btn.addEventListener("click", () => {
-					this.dispatcher.dispatchAction(`balloon-theme-${balloon.dir_name}`);
+					const btn = document.createElement("button");
+					btn.type = "button";
+					btn.className = `menu-item${isCurrent ? " is-current" : ""}`;
+					btn.dataset.action = `balloon-theme-${balloon.dir_name}`;
+					btn.innerHTML = `<span class="menu-item-indicator">${isCurrent ? "✓" : ""}</span><span class="menu-item-label">${balloon.name}</span>`;
+
+					btn.addEventListener("click", () => {
+						this.dispatcher.dispatchAction(`balloon-theme-${balloon.dir_name}`);
+					});
+					container.appendChild(btn);
 				});
-				container.appendChild(btn);
 			});
 		} else {
 			const fallbackThemes = [

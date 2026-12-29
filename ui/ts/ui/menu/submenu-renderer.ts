@@ -25,8 +25,7 @@ export interface CalendarMenuState {
 
 export type PluginMenuItem = string | { name?: string; id?: string };
 export type HeadlineMenuItem =
-	| string
-	| { name?: string; title?: string; url?: string; id?: string };
+	string | { name?: string; title?: string; url?: string; id?: string };
 
 export interface SubmenuRenderOptions {
 	currentSubmenuType: string;
@@ -250,36 +249,56 @@ export function renderSubmenuContent({
 				.trim()
 				.toLowerCase();
 
-			(balloonsList.length > 0
-				? balloonsList
-				: [
-						{ dir_name: "nam", name: "NAMデフォルト+" },
-						{
-							dir_name: "nam_vertical",
-							name: "NAMデフォルト+(頭上)",
-						},
-					]
-			).forEach((balloonItem) => {
-				const dirName = String(
-					balloonItem.dir_name || balloonItem.name || "",
-				).trim();
-				const displayName = balloonItem.name || dirName;
-				const balloonNorm = dirName.toLowerCase();
-				const isCurrent =
-					currentNorm === balloonNorm ||
-					currentNorm ===
-						String(balloonItem.name || "")
-							.trim()
-							.toLowerCase();
+			const resolvedList =
+				balloonsList.length > 0
+					? balloonsList
+					: [
+							{ dir_name: "nam", name: "NAMデフォルト+" },
+							{
+								dir_name: "nam_vertical",
+								name: "NAMデフォルト+(頭上)",
+							},
+						];
+			// SSP 2.9.54: 専用バルーンを最上部に並べ、共有バルーンとの間に水平線区切りを入れる
+			const privateBalloons = resolvedList.filter((b) =>
+				Boolean((b as { is_private?: boolean }).is_private),
+			);
+			const sharedBalloons = resolvedList.filter(
+				(b) => !(b as { is_private?: boolean }).is_private,
+			);
+			const groups =
+				privateBalloons.length > 0 && sharedBalloons.length > 0
+					? [privateBalloons, sharedBalloons]
+					: [resolvedList];
 
-				const btn = document.createElement("button");
-				btn.type = "button";
-				btn.className = `menu-item${isCurrent ? " is-current" : ""}`;
-				btn.innerHTML = `<span class="menu-item-indicator">${isCurrent ? "✓" : ""}</span><span class="menu-item-label">${displayName}</span>`;
-				btn.addEventListener("click", () => {
-					dispatchSubmenuAction(`balloon-theme-${dirName}`);
+			groups.forEach((group, groupIndex) => {
+				if (groupIndex > 0) {
+					const sep = document.createElement("div");
+					sep.className = "menu-separator";
+					container.appendChild(sep);
+				}
+				group.forEach((balloonItem) => {
+					const dirName = String(
+						balloonItem.dir_name || balloonItem.name || "",
+					).trim();
+					const displayName = balloonItem.name || dirName;
+					const balloonNorm = dirName.toLowerCase();
+					const isCurrent =
+						currentNorm === balloonNorm ||
+						currentNorm ===
+							String(balloonItem.name || "")
+								.trim()
+								.toLowerCase();
+
+					const btn = document.createElement("button");
+					btn.type = "button";
+					btn.className = `menu-item${isCurrent ? " is-current" : ""}`;
+					btn.innerHTML = `<span class="menu-item-indicator">${isCurrent ? "✓" : ""}</span><span class="menu-item-label">${displayName}</span>`;
+					btn.addEventListener("click", () => {
+						dispatchSubmenuAction(`balloon-theme-${dirName}`);
+					});
+					container.appendChild(btn);
 				});
-				container.appendChild(btn);
 			});
 		};
 

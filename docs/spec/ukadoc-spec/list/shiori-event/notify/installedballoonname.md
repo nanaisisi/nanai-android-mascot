@@ -6,10 +6,10 @@
 
 ## 突合結果
 
-実装コードに「installedballoonname」が見つからない。
+`ui/ts/ghost/ghost.ts` (`selectGhost`) が `scan_balloons`（対象ゴーストの専用バルーン先頭・共有バルーン後続、他ゴースト専用バルーン除外）で一覧を同期し、`ui/ts/ghost/shiori-notify/ghost-lifecycle/boot.ts` が SHIORI `NOTIFY installedballoonname` を送信する（SSP 2.9.54 準拠）。
 
 ## 実装箇所
 
-- `ui/js/ghost/shiori-notify.js:14` `* - installedballoonname / balloonpathlist (バルーン情報一覧)`
-- `ui/js/ghost/shiori-notify.js:261` `// インストール済みバルーン情報 (installedballoonname / balloonpathlist)`
-- `ui/js/ghost/shiori-notify.js:264` `await this.sendShioriNotify("installedballoonname", balloonNames);`
+- `ui/ts/ghost/ghost.ts` `selectGhost`
+- `ui/ts/ghost/shiori-notify/ghost-lifecycle/boot.ts` `await this.sendShioriNotify("installedballoonname", balloonNames);`
+- `src-tauri/src/commands/shell/balloon/info.rs` `scan_balloons_for_ghost_dir`

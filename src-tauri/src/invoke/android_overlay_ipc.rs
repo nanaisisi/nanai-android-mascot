@@ -225,8 +225,22 @@ pub(crate) async fn dispatch_overlay_command(
             let path: String = parse_arg(&args, "path")?;
             to_json(commands::file::open_file(path, app_handle.clone()))
         }
-        "scan_balloons" => to_json(commands::shell::balloon::scan_balloons(app_handle.clone())),
-        "list_balloons" => to_json(commands::shell::balloon::list_balloons(app_handle.clone())),
+        "scan_balloons" => {
+            let ghost_name: Option<String> =
+                parse_opt_arg(&args, "ghostName").or_else(|| parse_opt_arg(&args, "ghost_name"));
+            to_json(commands::shell::balloon::scan_balloons(
+                ghost_name,
+                app_handle.clone(),
+            ))
+        }
+        "list_balloons" => {
+            let ghost_name: Option<String> =
+                parse_opt_arg(&args, "ghostName").or_else(|| parse_opt_arg(&args, "ghost_name"));
+            to_json(commands::shell::balloon::list_balloons(
+                ghost_name,
+                app_handle.clone(),
+            ))
+        }
         "get_balloon_identity" => {
             let balloon_name: String = parse_arg(&args, "balloonName")
                 .or_else(|_| parse_arg(&args, "balloon_name"))

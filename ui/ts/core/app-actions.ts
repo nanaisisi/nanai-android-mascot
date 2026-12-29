@@ -22,15 +22,24 @@ export const actionMethods = {
 	...ghostActions,
 	...networkActions,
 
-	async scanBalloons(this: {
-		availableBalloons?: unknown[];
-		balloonThemeManager?: { availableBalloons?: unknown[] };
-	}) {
+	async scanBalloons(
+		this: {
+			availableBalloons?: unknown[];
+			balloonThemeManager?: { availableBalloons?: unknown[] };
+			ghostController?: { currentGhost?: { name?: string } | null };
+		},
+		ghostName?: string,
+	) {
 		if (isTauriAvailable()) {
 			try {
-				let res = await invoke("scan_balloons").catch(() => null);
+				const resolvedGhost =
+					ghostName || this.ghostController?.currentGhost?.name || undefined;
+				const payload = resolvedGhost
+					? { ghostName: resolvedGhost }
+					: undefined;
+				let res = await invoke("scan_balloons", payload).catch(() => null);
 				if (!res) {
-					res = await invoke("list_balloons").catch(() => null);
+					res = await invoke("list_balloons", payload).catch(() => null);
 				}
 				if (Array.isArray(res)) {
 					this.availableBalloons = res;

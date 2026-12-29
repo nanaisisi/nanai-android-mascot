@@ -4,7 +4,7 @@ use crate::sstp::parser::parse_raw_sstp_request;
 use crate::sstp::types::{SstpRequest, SstpResponse};
 use crate::ui_adapter::sstp::{SstpGhostConfig, SstpGhostContext, handle_execute_command};
 use std::collections::HashMap;
-use tauri::Emitter;
+use tauri::{Emitter, Manager};
 
 #[tauri::command]
 pub async fn send_sstp_request(
@@ -137,10 +137,30 @@ pub async fn send_sstp_request_with_config(
                     env!("CARGO_PKG_VERSION").to_string(),
                 );
 
-                let ctx = SstpGhostContext::new("Nanai", request.sender.clone(), config.clone())
-                    .with_properties(properties)
-                    .with_security_level(request.security_level.clone())
-                    .with_references(request.references.clone());
+                let current_ghost_dir = app_handle
+                    .try_state::<crate::common::AppState>()
+                    .and_then(|st| st.current_ghost_name.lock().clone())
+                    .filter(|n| !n.trim().is_empty())
+                    .and_then(|n| {
+                        crate::common::paths::resolve_ghost_directory(&n, &app_handle).ok()
+                    });
+                let installed_balloons: Vec<String> =
+                    crate::commands::shell::balloon::scan_balloons_for_ghost_dir(
+                        current_ghost_dir.as_deref(),
+                        &app_handle,
+                    )
+                    .into_iter()
+                    .map(|b| b.name().to_string())
+                    .collect();
+
+                let mut ctx =
+                    SstpGhostContext::new("Nanai", request.sender.clone(), config.clone())
+                        .with_properties(properties)
+                        .with_security_level(request.security_level.clone())
+                        .with_references(request.references.clone());
+                if !installed_balloons.is_empty() {
+                    ctx = ctx.with_balloons(installed_balloons);
+                }
                 let resp = handle_execute_command(cmd, &ctx);
                 return Ok(SstpResponse {
                     status: format!("{} {}", resp.status().code(), resp.status().reason_phrase()),

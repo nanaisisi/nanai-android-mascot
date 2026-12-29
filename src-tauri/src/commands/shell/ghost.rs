@@ -71,24 +71,32 @@ pub async fn get_ghost_info(
 #[derive(Debug, Clone, Default, serde::Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct BalloonPolicy {
-    /// 切り替え先として決まったバルーンのディレクトリ名 (推奨 ＞ シェル標準 ＞ ゴースト標準)
+    /// 切り替え先として決まったバルーンのディレクトリ名 (推奨 ＞ シェル標準 ＞ ゴースト標準 ＞ ゴースト専用バルーン先頭)
     pub effective: Option<String>,
     /// ゴースト側「推奨」バルーンのディレクトリ名 (他へ切り替える際の警告判定に使う)
     pub recommended: Option<String>,
 }
 
-/// バルーン名または UUID を、インストール済みバルーンのディレクトリ名へ解決する。
+/// バルーン名・フォルダ名・UUID を、利用可能なバルーン一覧（専用バルーン先頭・共有後続）から解決する。
 fn resolve_balloon_ref(
     value: &str,
     balloons: &[crate::commands::shell::balloon::BalloonInfo],
 ) -> String {
     let wanted = value.trim();
+    let leaf = wanted
+        .trim_end_matches(['/', '\\'])
+        .rsplit(['/', '\\'])
+        .next()
+        .unwrap_or(wanted);
     balloons
         .iter()
         .find(|b| {
-            b.descript()
-                .get("uuid")
-                .is_some_and(|u| u.trim().eq_ignore_ascii_case(wanted))
+            b.dir_name().trim().eq_ignore_ascii_case(wanted)
+                || b.dir_name().trim().eq_ignore_ascii_case(leaf)
+                || b.name().trim().eq_ignore_ascii_case(wanted)
+                || b.descript()
+                    .get("uuid")
+                    .is_some_and(|u| u.trim().eq_ignore_ascii_case(wanted))
         })
         .map(|b| b.dir_name().to_string())
         .unwrap_or_else(|| wanted.to_string())
@@ -111,9 +119,22 @@ pub fn compute_balloon_policy(
     let shell_map = shell_name
         .filter(|s| !s.is_empty())
         .and_then(|s| read_descript_file(&ghost_dir.join("shell").join(s).join("descript.txt")));
+
+    let private_first = balloons
+        .iter()
+        .find(|b| b.is_private())
+        .map(|b| b.dir_name().to_string())
+        .or_else(|| {
+            crate::commands::shell::balloon::scan_private_balloons_in_ghost_dir(ghost_dir)
+                .into_iter()
+                .next()
+                .map(|b| b.dir_name().to_string())
+        });
+
     BalloonPolicy {
         effective: resolve_balloon_for_shell(&ghost_map, shell_map.as_ref())
-            .map(|v| resolve_balloon_ref(&v, balloons)),
+            .map(|v| resolve_balloon_ref(&v, balloons))
+            .or(private_first),
         recommended: resolve_recommended_balloon(&ghost_map)
             .map(|v| resolve_balloon_ref(&v, balloons)),
     }
@@ -128,7 +149,7 @@ pub async fn get_balloon_policy(
     let dir = resolve_ghost_dir_opt(&ghost_name, &app_handle)
         .ok_or_else(|| format!("Ghost not found: {}", ghost_name))?;
     let balloons =
-        crate::commands::shell::balloon::scan_balloons(app_handle.clone()).unwrap_or_default();
+        crate::commands::shell::balloon::scan_balloons_for_ghost_dir(Some(&dir), &app_handle);
     Ok(compute_balloon_policy(
         &dir,
         shell_name.as_deref(),

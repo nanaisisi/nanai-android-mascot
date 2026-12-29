@@ -10,8 +10,9 @@ mod tests;
 use crate::common::state::AppState;
 #[allow(unused_imports)]
 pub use evaluator::{
-    SystemMonitorInfo, evaluate_property_query, evaluate_property_query_full,
-    evaluate_property_query_with_context, evaluate_property_query_with_ghost_info,
+    PropertyBalloonInfo, SystemMonitorInfo, evaluate_property_query, evaluate_property_query_full,
+    evaluate_property_query_with_balloons, evaluate_property_query_with_context,
+    evaluate_property_query_with_ghost_info,
 };
 use serde::{Deserialize, Serialize};
 
@@ -83,21 +84,20 @@ fn query_win32_monitors() -> Vec<SystemMonitorInfo> {
 
 #[tauri::command]
 pub async fn get_system_property(
-    _app: tauri::AppHandle,
+    app: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
     query: String,
 ) -> Result<String, String> {
-    let active_ghosts_guard = state.active_ghosts.lock();
-    let active_count = active_ghosts_guard.len();
-    let win_mode_guard = state.window_mode.lock();
-    let window_mode = win_mode_guard.as_str();
+    let active_count = state.active_ghosts.lock().len();
+    let current_ghost_name = state.current_ghost_name.lock().clone();
+    let window_mode = state.window_mode.lock().clone();
 
     #[cfg(target_os = "windows")]
     let monitors = query_win32_monitors();
 
     #[cfg(not(target_os = "windows"))]
-    let monitors: Vec<SystemMonitorInfo> = if let Ok(mon_list) = _app.available_monitors() {
-        let primary_name = _app
+    let monitors: Vec<SystemMonitorInfo> = if let Ok(mon_list) = app.available_monitors() {
+        let primary_name = app
             .primary_monitor()
             .ok()
             .flatten()
@@ -128,11 +128,34 @@ pub async fn get_system_property(
         Vec::new()
     };
 
-    Ok(evaluate_property_query_full(
+    let balloons: Vec<PropertyBalloonInfo> =
+        if query.trim().to_lowercase().starts_with("balloonlist") {
+            let ghost_dir = current_ghost_name
+                .as_deref()
+                .filter(|n| !n.trim().is_empty())
+                .and_then(|n| crate::common::paths::resolve_ghost_directory(n, &app).ok());
+            crate::commands::shell::balloon::scan_balloons_for_ghost_dir(ghost_dir.as_deref(), &app)
+                .into_iter()
+                .map(|b| PropertyBalloonInfo {
+                    dir_name: b.dir_name().to_string(),
+                    name: b.name().to_string(),
+                    path: b.path().to_string(),
+                    uuid: b.descript().get("uuid").cloned(),
+                    craftman: b.descript().get("craftman").cloned(),
+                    craftman_url: b.descript().get("craftmanurl").cloned(),
+                    is_private: b.is_private(),
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+
+    Ok(evaluate_property_query_with_balloons(
         &query,
         None,
         Some(active_count),
         &monitors,
-        Some(window_mode),
+        Some(window_mode.as_str()),
+        &balloons,
     ))
 }

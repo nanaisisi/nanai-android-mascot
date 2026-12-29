@@ -1,4 +1,7 @@
-use super::evaluator::{evaluate_property_query, evaluate_property_query_with_context};
+use super::evaluator::{
+    PropertyBalloonInfo, evaluate_property_query, evaluate_property_query_with_balloons,
+    evaluate_property_query_with_context,
+};
 
 #[test]
 fn test_property_evaluation() {
@@ -225,5 +228,97 @@ fn test_property_evaluation() {
     assert_eq!(
         evaluate_property_query("unknown.prop"),
         "(unknown property: unknown.prop)"
+    );
+}
+
+#[test]
+fn test_balloonlist_properties_with_private_balloon_precedence() {
+    let balloons = vec![
+        PropertyBalloonInfo {
+            dir_name: "mybln".to_string(),
+            name: "Private First".to_string(),
+            path: "ghost/myghost/balloon/mybln".to_string(),
+            uuid: Some("aaaa-1111".to_string()),
+            craftman: Some("GhostAuthor".to_string()),
+            craftman_url: None,
+            is_private: true,
+        },
+        PropertyBalloonInfo {
+            dir_name: "mybln".to_string(),
+            name: "Shared Same Dir".to_string(),
+            path: "balloon/mybln".to_string(),
+            uuid: Some("bbbb-2222".to_string()),
+            craftman: Some("SharedAuthor".to_string()),
+            craftman_url: None,
+            is_private: false,
+        },
+        PropertyBalloonInfo {
+            dir_name: "nam".to_string(),
+            name: "NAM Default".to_string(),
+            path: "assets/balloon/nam".to_string(),
+            uuid: Some("cccc-3333".to_string()),
+            craftman: None,
+            craftman_url: None,
+            is_private: false,
+        },
+    ];
+
+    assert_eq!(
+        evaluate_property_query_with_balloons(
+            "balloonlist.count",
+            None,
+            None,
+            &[],
+            None,
+            &balloons
+        ),
+        "3"
+    );
+    // index(0) は専用バルーンが先頭
+    assert_eq!(
+        evaluate_property_query_with_balloons(
+            "balloonlist.index(0).name",
+            None,
+            None,
+            &[],
+            None,
+            &balloons
+        ),
+        "Private First"
+    );
+    assert_eq!(
+        evaluate_property_query_with_balloons(
+            "balloonlist.index(1).name",
+            None,
+            None,
+            &[],
+            None,
+            &balloons
+        ),
+        "Shared Same Dir"
+    );
+    // 同フォルダ名照合は専用バルーン優先
+    assert_eq!(
+        evaluate_property_query_with_balloons(
+            "balloonlist(mybln).name",
+            None,
+            None,
+            &[],
+            None,
+            &balloons
+        ),
+        "Private First"
+    );
+    // UUID 照合
+    assert_eq!(
+        evaluate_property_query_with_balloons(
+            "balloonlist(cccc-3333).name",
+            None,
+            None,
+            &[],
+            None,
+            &balloons
+        ),
+        "NAM Default"
     );
 }

@@ -168,3 +168,99 @@ fn test_balloon_descript_map_metainfo_overlay_and_fallback() {
 
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn scans_and_resolves_ghost_private_balloons_in_name_order() {
+    let base = std::env::temp_dir().join(format!("nam_private_balloon_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    let ghost_dir = base.join("ghost_a");
+    let bln_z = ghost_dir.join("balloon").join("z_folder");
+    let bln_a = ghost_dir.join("balloon").join("a_folder");
+    let nested = ghost_dir.join("balloon").join("group").join("nested_bln");
+    std::fs::create_dir_all(&bln_z).unwrap();
+    std::fs::create_dir_all(&bln_a).unwrap();
+    std::fs::create_dir_all(&nested).unwrap();
+
+    std::fs::write(
+        bln_z.join("descript.txt"),
+        "name,Alpha Private\nid,private-uuid-alpha\nuuid,11111111-1111-1111-1111-111111111111\n",
+    )
+    .unwrap();
+    std::fs::write(bln_a.join("descript.txt"), "name,Zeta Private\n").unwrap();
+    // 2階層下は仕様外（(myghost)/balloon/ の1階層下のみが専用バルーン）
+    std::fs::write(nested.join("descript.txt"), "name,Nested Ignored\n").unwrap();
+
+    let scanned = scan_private_balloons_in_ghost_dir(&ghost_dir);
+    assert_eq!(scanned.len(), 2);
+    assert!(scanned.iter().all(|b| b.is_private()));
+    // 名前順: Alpha Private が先頭、Zeta Private が2番目
+    assert_eq!(scanned[0].name(), "Alpha Private");
+    assert_eq!(scanned[0].dir_name(), "z_folder");
+    assert_eq!(scanned[1].name(), "Zeta Private");
+    assert_eq!(scanned[1].dir_name(), "a_folder");
+
+    // フォルダ名・名前・UUID すべてで専用バルーンを解決できる
+    assert_eq!(
+        resolve_private_balloon_dir_in_ghost(&ghost_dir, "z_folder").as_deref(),
+        Some(bln_z.as_path())
+    );
+    assert_eq!(
+        resolve_private_balloon_dir_in_ghost(&ghost_dir, "Alpha Private").as_deref(),
+        Some(bln_z.as_path())
+    );
+    assert_eq!(
+        resolve_private_balloon_dir_in_ghost(&ghost_dir, "11111111-1111-1111-1111-111111111111")
+            .as_deref(),
+        Some(bln_z.as_path())
+    );
+    assert!(resolve_private_balloon_dir_in_ghost(&ghost_dir, "nested_bln").is_none());
+
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
+fn compute_balloon_policy_falls_back_to_first_private_balloon_and_prefers_private() {
+    use super::super::ghost::compute_balloon_policy;
+
+    let base = std::env::temp_dir().join(format!("nam_policy_private_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    let ghost_dir = base.join("myghost");
+    let master = ghost_dir.join("ghost").join("master");
+    let priv1 = ghost_dir.join("balloon").join("mybln_b");
+    let priv2 = ghost_dir.join("balloon").join("mybln_a");
+    std::fs::create_dir_all(&master).unwrap();
+    std::fs::create_dir_all(&priv1).unwrap();
+    std::fs::create_dir_all(&priv2).unwrap();
+
+    std::fs::write(master.join("descript.txt"), "name,TestGhost\n").unwrap();
+    std::fs::write(priv1.join("descript.txt"), "name,Beta Balloon\n").unwrap();
+    std::fs::write(priv2.join("descript.txt"), "name,Alpha Balloon\n").unwrap();
+
+    let mut balloons = scan_private_balloons_in_ghost_dir(&ghost_dir);
+    // 同じフォルダ名の共有バルーンを後ろに追加（専用が優先されるべき）
+    balloons.push(BalloonInfo {
+        dir_name: "mybln_b".to_string(),
+        name: "Shared Duplicate".to_string(),
+        descript: std::collections::BTreeMap::new(),
+        thumbnail: None,
+        readme: None,
+        is_private: false,
+        path: "assets/balloon/mybln_b".to_string(),
+    });
+
+    // 標準・推奨未指定時は専用バルーン先頭（名前順: Alpha Balloon -> mybln_a）が標準になる
+    let policy_default = compute_balloon_policy(&ghost_dir, None, &balloons);
+    assert_eq!(policy_default.effective.as_deref(), Some("mybln_a"));
+    assert_eq!(policy_default.recommended, None);
+
+    // default.balloon.path で専用バルーンを明示指定した場合
+    std::fs::write(
+        master.join("descript.txt"),
+        "name,TestGhost\ndefault.balloon.path,mybln_b\n",
+    )
+    .unwrap();
+    let policy_explicit = compute_balloon_policy(&ghost_dir, None, &balloons);
+    assert_eq!(policy_explicit.effective.as_deref(), Some("mybln_b"));
+
+    let _ = std::fs::remove_dir_all(&base);
+}

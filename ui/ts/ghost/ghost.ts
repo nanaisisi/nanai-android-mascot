@@ -422,6 +422,30 @@ export class GhostController {
 								: String(s),
 						);
 					}
+					// SSP 2.9.54: ゴースト専用バルーンを先頭に含む対象ゴースト向けバルーン一覧を同期
+					const scannedBalloons = await invoke<
+						Array<{
+							dir_name?: string;
+							name?: string;
+							path?: string;
+							is_private?: boolean;
+						}>
+					>("scan_balloons", { ghostName: ghost.name }).catch(() => null);
+					if (Array.isArray(scannedBalloons) && scannedBalloons.length > 0) {
+						this.balloons = scannedBalloons
+							.map((b) => b.name || b.dir_name || "")
+							.filter(Boolean);
+						this.balloonPaths = scannedBalloons
+							.map(
+								(b) =>
+									b.path || (b.dir_name ? `assets/balloon/${b.dir_name}` : ""),
+							)
+							.filter(Boolean);
+						this.app.availableBalloons = scannedBalloons;
+						if (this.app.balloonThemeManager) {
+							this.app.balloonThemeManager.availableBalloons = scannedBalloons;
+						}
+					}
 					// 一旦、読み込んだゴーストのバルーンを使用する形にする
 					const initialShell =
 						this.shells[0] || AppConfig.paths.fallbackShellName;

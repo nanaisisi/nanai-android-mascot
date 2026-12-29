@@ -56,13 +56,19 @@ pub fn balloon_descript_map(dir: &Path) -> BTreeMap<String, String> {
     map
 }
 
-#[derive(serde::Serialize, Clone)]
+#[derive(serde::Serialize, Clone, Debug)]
 pub struct BalloonInfo {
     pub(crate) dir_name: String,
     pub(crate) name: String,
     pub(crate) descript: std::collections::BTreeMap<String, String>,
     pub(crate) thumbnail: Option<String>,
     pub(crate) readme: Option<String>,
+    /// ゴースト専用バルーン (`(myghost)/balloon/(private_balloon)/`) の場合 true (SSP 2.9.54)
+    #[serde(default)]
+    pub(crate) is_private: bool,
+    /// バルーン実体ディレクトリのパス
+    #[serde(default)]
+    pub(crate) path: String,
 }
 
 #[allow(dead_code)]
@@ -82,6 +88,12 @@ impl BalloonInfo {
     pub fn readme(&self) -> Option<&str> {
         self.readme.as_deref()
     }
+    pub fn is_private(&self) -> bool {
+        self.is_private
+    }
+    pub fn path(&self) -> &str {
+        &self.path
+    }
 }
 
 fn is_balloon_package_dir(path: &Path) -> bool {
@@ -91,12 +103,103 @@ fn is_balloon_package_dir(path: &Path) -> bool {
         || path.join("balloonk0.png").is_file()
 }
 
-#[tauri::command]
-pub fn scan_balloons(app_handle: tauri::AppHandle) -> Result<Vec<BalloonInfo>, String> {
+fn build_balloon_info(path: &Path, dir_name: String, is_private: bool) -> BalloonInfo {
+    let descript = balloon_descript_map(path);
+    let name = descript
+        .get("name")
+        .cloned()
+        .unwrap_or_else(|| dir_name.clone());
+    let thumbnail = read_balloon_thumbnail_from_dir(path);
+    let readme = read_balloon_readme_from_dir(path);
+    let path_str = crate::common::paths::clean_verbatim_path(&path.to_string_lossy());
+    BalloonInfo {
+        dir_name,
+        name,
+        descript,
+        thumbnail,
+        readme,
+        is_private,
+        path: path_str,
+    }
+}
+
+/// 対象ゴーストの `(myghost)/balloon/(private_balloon)/` 直下（1階層下）にある専用バルーンを走査する (SSP 2.9.54)
+pub fn scan_private_balloons_in_ghost_dir(ghost_dir: &Path) -> Vec<BalloonInfo> {
+    let private_root = ghost_dir.join("balloon");
+    let Ok(entries) = std::fs::read_dir(&private_root) else {
+        return Vec::new();
+    };
+    let mut result = Vec::new();
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if !path.is_dir() || !is_balloon_package_dir(&path) {
+            continue;
+        }
+        let dir_name = entry.file_name().to_string_lossy().into_owned();
+        if dir_name.starts_with('.') {
+            continue;
+        }
+        result.push(build_balloon_info(&path, dir_name, true));
+    }
+    result.sort_by(|a, b| {
+        a.name
+            .cmp(&b.name)
+            .then_with(|| a.dir_name.cmp(&b.dir_name))
+    });
+    result
+}
+
+/// 対象ゴーストの専用バルーン一覧からフォルダ名・バルーン名・UUID で一致する実体ディレクトリを解決する
+pub fn resolve_private_balloon_dir_in_ghost(ghost_dir: &Path, target: &str) -> Option<PathBuf> {
+    let wanted = target.trim();
+    if wanted.is_empty() {
+        return None;
+    }
+    let private_balloons = scan_private_balloons_in_ghost_dir(ghost_dir);
+    let wanted_lower = wanted.to_lowercase();
+    let leaf = wanted
+        .trim_end_matches(['/', '\\'])
+        .rsplit(['/', '\\'])
+        .next()
+        .unwrap_or(wanted)
+        .to_lowercase();
+
+    for b in &private_balloons {
+        if b.dir_name.trim().to_lowercase() == wanted_lower
+            || b.dir_name.trim().to_lowercase() == leaf
+            || b.name.trim().to_lowercase() == wanted_lower
+            || b.path.trim().to_lowercase() == wanted_lower
+            || b.descript
+                .get("uuid")
+                .is_some_and(|u| u.trim().eq_ignore_ascii_case(wanted))
+        {
+            let p = PathBuf::from(&b.path);
+            if p.is_dir() {
+                return Some(p);
+            }
+        }
+    }
+    None
+}
+
+fn current_ghost_dir_from_state(app_handle: &tauri::AppHandle) -> Option<PathBuf> {
+    use tauri::Manager;
+    let state = app_handle.try_state::<crate::common::AppState>()?;
+    let ghost_name = state.current_ghost_name.lock().clone()?;
+    if ghost_name.trim().is_empty() {
+        return None;
+    }
+    crate::common::paths::resolve_ghost_directory(&ghost_name, app_handle).ok()
+}
+
+/// 全ゴーストで共有管理されるバルーンのみを走査する（他ゴーストの専用バルーンは含めない）
+pub fn scan_shared_balloons(app_handle: &tauri::AppHandle) -> Vec<BalloonInfo> {
+    use tauri::Manager;
+
     let mut balloons = Vec::new();
     let mut search_paths = vec!["assets/balloon".to_string(), "balloon".to_string()];
 
-    for base in crate::common::paths::collect_user_data_roots(&app_handle) {
+    for base in crate::common::paths::collect_user_data_roots(app_handle) {
         search_paths.push(base.join("assets/balloon").to_string_lossy().into_owned());
         search_paths.push(base.join("balloon").to_string_lossy().into_owned());
         if !crate::common::paths::is_structured_data_root(&base) && base.is_dir() {
@@ -114,29 +217,10 @@ pub fn scan_balloons(app_handle: tauri::AppHandle) -> Result<Vec<BalloonInfo>, S
         search_paths.push(res_dir.join("balloon").to_string_lossy().into_owned());
     }
 
-    let ghosts_root = resolve_asset_path("assets/ghost", &app_handle)
-        .unwrap_or_else(|_| PathBuf::from("assets/ghost"));
-    if let Ok(ghosts) = std::fs::read_dir(&ghosts_root) {
-        for entry in ghosts.flatten() {
-            let path = entry.path();
-            if path.is_dir() {
-                search_paths.push(path.join("balloon").to_string_lossy().into_owned());
-                search_paths.push(
-                    path.join("ghost")
-                        .join("master")
-                        .join("balloon")
-                        .to_string_lossy()
-                        .into_owned(),
-                );
-            }
-        }
-    }
-
-    use tauri::Manager;
     let mut scanned_dirs = std::collections::HashSet::new();
 
     for base_dir in search_paths {
-        if let Ok(resolved) = resolve_asset_path(&base_dir, &app_handle)
+        if let Ok(resolved) = resolve_asset_path(&base_dir, app_handle)
             && resolved.exists()
             && resolved.is_dir()
         {
@@ -150,22 +234,7 @@ pub fn scan_balloons(app_handle: tauri::AppHandle) -> Result<Vec<BalloonInfo>, S
             );
             for (path, dir_name) in candidates {
                 if scanned_dirs.insert(dir_name.clone()) {
-                    let descript = balloon_descript_map(&path);
-                    let name = descript
-                        .get("name")
-                        .cloned()
-                        .unwrap_or_else(|| dir_name.clone());
-
-                    let thumbnail = read_balloon_thumbnail_from_dir(&path);
-                    let readme = read_balloon_readme_from_dir(&path);
-
-                    balloons.push(BalloonInfo {
-                        dir_name,
-                        name,
-                        descript,
-                        thumbnail,
-                        readme,
-                    });
+                    balloons.push(build_balloon_info(&path, dir_name, false));
                 }
             }
         }
@@ -176,10 +245,41 @@ pub fn scan_balloons(app_handle: tauri::AppHandle) -> Result<Vec<BalloonInfo>, S
         unique.entry(b.dir_name.clone()).or_insert(b);
     }
     let mut result: Vec<_> = unique.into_values().collect();
-    result.sort_by(|a, b| a.name.cmp(&b.name));
+    result.sort_by(|a, b| {
+        a.name
+            .cmp(&b.name)
+            .then_with(|| a.dir_name.cmp(&b.dir_name))
+    });
 
     update_balloon_scan_cache(&result);
+    result
+}
 
+/// 対象ゴースト向けのバルーン一覧を返す（自ゴーストの専用バルーンを先頭に並べ、共有バルーンが続く）
+pub fn scan_balloons_for_ghost_dir(
+    ghost_dir: Option<&Path>,
+    app_handle: &tauri::AppHandle,
+) -> Vec<BalloonInfo> {
+    let mut result = ghost_dir
+        .map(scan_private_balloons_in_ghost_dir)
+        .unwrap_or_default();
+    let shared = scan_shared_balloons(app_handle);
+    result.extend(shared);
+    result
+}
+
+#[tauri::command]
+pub fn scan_balloons(
+    ghost_name: Option<String>,
+    app_handle: tauri::AppHandle,
+) -> Result<Vec<BalloonInfo>, String> {
+    let ghost_dir = ghost_name
+        .as_deref()
+        .filter(|s| !s.trim().is_empty())
+        .and_then(|name| crate::common::paths::resolve_ghost_directory(name, &app_handle).ok())
+        .or_else(|| current_ghost_dir_from_state(&app_handle));
+
+    let result = scan_balloons_for_ghost_dir(ghost_dir.as_deref(), &app_handle);
     println!("🎉 [Balloon Scan] スキャン完了: 総数={}個", result.len());
     Ok(result)
 }
@@ -238,54 +338,14 @@ pub fn get_balloon_thumbnail(
     Ok(read_balloon_thumbnail_from_dir(&dir))
 }
 
-fn resolve_candidate_balloon_dir(dir_name: &str, app_handle: &tauri::AppHandle) -> Option<PathBuf> {
-    let mut bases = vec![
+fn resolve_shared_candidate_balloon_dir(
+    dir_name: &str,
+    app_handle: &tauri::AppHandle,
+) -> Option<PathBuf> {
+    let bases = vec![
         format!("assets/balloon/{}", dir_name),
         format!("balloon/{}", dir_name),
     ];
-    if let Ok(ghosts_root) = resolve_asset_path("assets/ghost", app_handle)
-        && let Ok(ghosts) = std::fs::read_dir(&ghosts_root)
-    {
-        for entry in ghosts.flatten() {
-            let path = entry.path();
-            if path.is_dir() {
-                bases.push(
-                    path.join("balloon")
-                        .join(dir_name)
-                        .to_string_lossy()
-                        .into_owned(),
-                );
-                bases.push(
-                    path.join("ghost")
-                        .join("master")
-                        .join("balloon")
-                        .join(dir_name)
-                        .to_string_lossy()
-                        .into_owned(),
-                );
-            }
-        }
-    } else if let Ok(ghosts) = std::fs::read_dir("assets/ghost") {
-        for entry in ghosts.flatten() {
-            let path = entry.path();
-            if path.is_dir() {
-                bases.push(
-                    path.join("balloon")
-                        .join(dir_name)
-                        .to_string_lossy()
-                        .into_owned(),
-                );
-                bases.push(
-                    path.join("ghost")
-                        .join("master")
-                        .join("balloon")
-                        .join(dir_name)
-                        .to_string_lossy()
-                        .into_owned(),
-                );
-            }
-        }
-    }
     for base in &bases {
         let direct = PathBuf::from(base);
         if direct.is_dir() {
@@ -298,7 +358,7 @@ fn resolve_candidate_balloon_dir(dir_name: &str, app_handle: &tauri::AppHandle) 
         }
     }
 
-    // 追加外部フォルダやカテゴリ用サブフォルダ (最大2階層) 配下のバルーンも探索
+    // 追加外部フォルダやカテゴリ用サブフォルダ (最大2階層) 配下の共有バルーンを探索
     let mut extra_roots = vec![];
     for root in crate::common::paths::collect_user_data_roots(app_handle) {
         extra_roots.push(root.join("userData").join("balloon"));
@@ -332,13 +392,27 @@ fn resolve_candidate_balloon_dir(dir_name: &str, app_handle: &tauri::AppHandle) 
     None
 }
 
-pub fn resolve_balloon_dir(name: &str, app_handle: &tauri::AppHandle) -> Result<PathBuf, String> {
+/// 対象ゴースト向けのバルーン実体ディレクトリを解決する。
+/// 1. 対象ゴーストの専用バルーン (`(myghost)/balloon/`) を最優先照合 (SSP 2.9.54)
+/// 2. 見つからなければ共有バルーンのみから解決（他ゴーストの専用バルーンは対象外）
+pub fn resolve_balloon_dir_for_ghost(
+    name: &str,
+    ghost_dir: Option<&Path>,
+    app_handle: &tauri::AppHandle,
+) -> Result<PathBuf, String> {
     let effective_name = if name.is_empty() || name.eq_ignore_ascii_case("default") {
         "nam"
     } else {
         name
     };
     let norm_target = effective_name.trim().to_lowercase();
+
+    // 1. 対象ゴーストの専用バルーンを最優先で照合（共有キャッシュとは分離して他ゴースト汚染を防ぐ）
+    if let Some(gdir) = ghost_dir
+        && let Some(private_dir) = resolve_private_balloon_dir_in_ghost(gdir, effective_name)
+    {
+        return Ok(private_dir);
+    }
 
     if let Ok(dir_cache) = BALLOON_DIR_CACHE.lock()
         && let Some(cached) = dir_cache.get(&norm_target)
@@ -354,7 +428,7 @@ pub fn resolve_balloon_dir(name: &str, app_handle: &tauri::AppHandle) -> Result<
         Ok(resolved)
     };
 
-    if let Some(resolved) = resolve_candidate_balloon_dir(effective_name, app_handle) {
+    if let Some(resolved) = resolve_shared_candidate_balloon_dir(effective_name, app_handle) {
         return cache_and_return(resolved);
     }
 
@@ -362,13 +436,18 @@ pub fn resolve_balloon_dir(name: &str, app_handle: &tauri::AppHandle) -> Result<
         .lock()
         .ok()
         .and_then(|guard| guard.clone());
-    let scanned_opt = cached_scan.or_else(|| scan_balloons(app_handle.clone()).ok());
+    let scanned_opt = cached_scan.or_else(|| Some(scan_shared_balloons(app_handle)));
     if let Some(ref scanned) = scanned_opt {
         for b in scanned {
             let b_dir = b.dir_name.trim().to_lowercase();
             let b_name = b.name.trim().to_lowercase();
-            if (b_dir == norm_target || b_name == norm_target)
-                && let Some(resolved) = resolve_candidate_balloon_dir(&b.dir_name, app_handle)
+            let b_uuid = b
+                .descript
+                .get("uuid")
+                .is_some_and(|u| u.trim().eq_ignore_ascii_case(effective_name.trim()));
+            if (b_dir == norm_target || b_name == norm_target || b_uuid)
+                && let Some(resolved) =
+                    resolve_shared_candidate_balloon_dir(&b.dir_name, app_handle)
             {
                 return cache_and_return(resolved);
             }
@@ -379,7 +458,8 @@ pub fn resolve_balloon_dir(name: &str, app_handle: &tauri::AppHandle) -> Result<
             if (b_dir.contains(&norm_target)
                 || norm_target.contains(&b_dir)
                 || b_name.contains(&norm_target))
-                && let Some(resolved) = resolve_candidate_balloon_dir(&b.dir_name, app_handle)
+                && let Some(resolved) =
+                    resolve_shared_candidate_balloon_dir(&b.dir_name, app_handle)
             {
                 return cache_and_return(resolved);
             }
@@ -393,33 +473,7 @@ pub fn resolve_balloon_dir(name: &str, app_handle: &tauri::AppHandle) -> Result<
         "assets/balloon/default".to_string(),
     ];
 
-    let mut all_search_bases = search_bases;
-
-    let ghosts_root = resolve_asset_path("assets/ghost", app_handle)
-        .unwrap_or_else(|_| PathBuf::from("assets/ghost"));
-    if let Ok(ghosts) = std::fs::read_dir(&ghosts_root) {
-        for entry in ghosts.flatten() {
-            let path = entry.path();
-            if path.is_dir() {
-                all_search_bases.push(
-                    path.join("balloon")
-                        .join(effective_name)
-                        .to_string_lossy()
-                        .into_owned(),
-                );
-                all_search_bases.push(
-                    path.join("ghost")
-                        .join("master")
-                        .join("balloon")
-                        .join(effective_name)
-                        .to_string_lossy()
-                        .into_owned(),
-                );
-            }
-        }
-    }
-
-    for base in &all_search_bases {
+    for base in &search_bases {
         if let Ok(resolved) = resolve_asset_path(base, app_handle)
             && resolved.is_dir()
         {
@@ -429,7 +483,7 @@ pub fn resolve_balloon_dir(name: &str, app_handle: &tauri::AppHandle) -> Result<
 
     if let Some(ref scanned) = scanned_opt
         && let Some(first) = scanned.first()
-        && let Some(resolved) = resolve_candidate_balloon_dir(&first.dir_name, app_handle)
+        && let Some(resolved) = resolve_shared_candidate_balloon_dir(&first.dir_name, app_handle)
     {
         return cache_and_return(resolved);
     }
@@ -449,7 +503,15 @@ pub fn resolve_balloon_dir(name: &str, app_handle: &tauri::AppHandle) -> Result<
     Err(format!("balloon directory not found: {}", name))
 }
 
+pub fn resolve_balloon_dir(name: &str, app_handle: &tauri::AppHandle) -> Result<PathBuf, String> {
+    let ghost_dir = current_ghost_dir_from_state(app_handle);
+    resolve_balloon_dir_for_ghost(name, ghost_dir.as_deref(), app_handle)
+}
+
 #[tauri::command]
-pub fn list_balloons(app_handle: tauri::AppHandle) -> Result<Vec<BalloonInfo>, String> {
-    scan_balloons(app_handle)
+pub fn list_balloons(
+    ghost_name: Option<String>,
+    app_handle: tauri::AppHandle,
+) -> Result<Vec<BalloonInfo>, String> {
+    scan_balloons(ghost_name, app_handle)
 }

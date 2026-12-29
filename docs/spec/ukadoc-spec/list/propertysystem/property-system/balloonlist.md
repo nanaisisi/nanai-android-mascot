@@ -6,12 +6,10 @@
 
 ## 突合結果
 
-実装コード内に「balloonlist」を確認。
+`evaluate_property_query_with_balloons` (`src-tauri/src/shiori/property/evaluator/mod.rs`) および `get_system_property` (`src-tauri/src/shiori/property/mod.rs`) にて、`balloonlist(KEY).name|path|uuid|craftman|craftmanurl` を動的評価する。SSP 2.9.54 に従い、呼び出し対象ゴーストの専用バルーンを先頭・共有バルーンを後続として照合し、パス・フォルダ名・名前一致後に UUID 照合を行う（同名時は専用バルーン優先、他ゴーストの専用バルーンは取得不可）。
 
 ## 実装箇所
 
-- `src-tauri/src/shiori/property/tests.rs:60` `assert_eq!(evaluate_property_query("balloonlist.count"), "1");`
-- `src-tauri/src/shiori/property/tests.rs:62` `evaluate_property_query("balloonlist.index(0).name"),`
-- `src-tauri/src/shiori/property/evaluator/static_rules.rs:8` `"balloonlist.count" => "1",`
-- `src-tauri/src/shiori/property/evaluator/static_rules.rs:9` `"balloonlist.index(0).name" | "balloonlist.index(0)" => "Default Balloon",`
-- `src-tauri/src/shiori/property/evaluator/static_rules.rs:10` `"balloonlist.index(0).path" => "default_balloon",`
+- `src-tauri/src/shiori/property/evaluator/mod.rs` `evaluate_balloonlist_property` / `evaluate_property_query_with_balloons`
+- `src-tauri/src/shiori/property/mod.rs` `get_system_property`
+- `src-tauri/src/shiori/property/tests.rs` `test_balloonlist_properties_with_private_balloon_precedence`

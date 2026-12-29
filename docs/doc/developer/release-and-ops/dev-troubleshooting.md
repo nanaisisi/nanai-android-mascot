@@ -77,7 +77,7 @@
     - `embed-resource` 向けには Android 4 ABI の `RC_<target>` へ [android-noop-rc.cmd](../../../../scripts/android-noop-rc.cmd) / [android-noop-rc.mjs](../../../../scripts/android-noop-rc.mjs) を自動設定し、`ld.lld` が無害に受理する空 UNIX アーカイブ（`!<arch>\n`）を出力する。
     - `luajit-src` 向けには `TARGET_STRIP`、`GNUMAKEFLAGS` 経由の `TARGET_AR`、`HOST_CC`（[luajit-host-cc.mjs](../../../../scripts/luajit-host-cc.mjs)）、`HOST_SYS`/`HOST_MSYS`、`TARGET_TESTUNWIND` を自動設定する。
   - 過去に失敗した COFF 版 `pasta.lib` がビルドキャッシュに残っている場合は、対象 ABI の `target/<target>/release/build/pasta_shiori`（または `debug/build/pasta_shiori`）を削除してから再実行する。
-  - **注意**: `RC_<android_target>` を [.cargo/config.open.toml](../../../../.cargo/config.open.toml) へ書くと、Linux ホスト側の `embed-resource`（`non_windows.rs`）が誤作動するため、Windows ホスト限定ラッパー側でのみ設定すること（詳細は [cargo-config-separation-study.md](../../proposals/studies/cargo-config-separation-study.md) を参照）。
+  - **注意**: `RC_<android_target>` を [.cargo/config.open.toml](../../../../.cargo/config.open.toml) へ書くと、Linux ホスト側の `embed-resource`（`non_windows.rs`）が誤作動するため、Windows ホスト限定ラッパー側でのみ設定すること（詳細は [cargo-config-separation-study.md](../../proposals/studies/cargo-config-separation-study.md) および上流課題・切り分け記録 [android-cross-build-upstream-issues.md](../../proposals/research/android-cross-build-upstream-issues.md) を参照）。
 
 ### 1.7 外部同梱ゴースト (`mock_nanai`) 未取得によるテスト・ビルド失敗
 

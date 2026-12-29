@@ -63,7 +63,8 @@ Android 環境では Windows 向け x86/x64 `.dll`（SHIORI / SAORI）をその�
 > `pasta_shiori 0.7.5` は `crate-type = ["cdylib", "rlib"]` を持ち、依存先の `luajit-src`（`mlua-sys` 経由）および `embed-resource 3.0.12`（`build.rs` 経由）に起因するクロスコンパイル制約が存在します。
 > - **Windows ホスト → Android**: `embed-resource 3.0.12` が `TARGET` を見ずに COFF 形式の `pasta.lib` を生成して `ld.lld` リンクエラーを起こす問題と、`luajit-src` のツールチェーン差異（`TARGET_STRIP` / `TARGET_AR` / `HOST_CC` / `TARGET_TESTUNWIND`）に対し、[run-cargo-with-env.mjs](../../../../scripts/run-cargo-with-env.mjs)・[android-noop-rc.mjs](../../../../scripts/android-noop-rc.mjs)・[luajit-host-cc.mjs](../../../../scripts/luajit-host-cc.mjs) で回避しています。
 > - **Linux CI → Android**: `cargo-mobile2` の `TARGET_AR` 衝突に対して `llvm-ar` ラッパーを適用し、32bit ABI（`armv7` / `i686`）では `gcc-multilib` を導入しています。
-> - 詳細は [dev-troubleshooting.md](../release-and-ops/dev-troubleshooting.md) および [cargo-config-separation-study.md](../../proposals/studies/cargo-config-separation-study.md) を参照してください。上流（`pasta_shiori` の `build.rs` での `CARGO_CFG_TARGET_OS == "windows"` ガードまたは `embed-resource` の修正）が取り込まれ次第、RC ラッパーは撤去可能です。
+> - **先行事例（`ukagaka-irono/pono-droid`）との比較**: `pono-droid` は `ekicyou/pasta` をサブモジュールとして取り込み、`prepareRustShioriSources` でワークスペースの `mlua` を `luajit52` から PUC Lua 5.4（`lua54` + `CFLAGS` の `-DLUA_UCID`、`std_jit`/`std_ffi`/`std_bit` → `StdLib::NONE`、`package.loaders` → `package.searchers` パッチ）へ差し替えて LuaJIT のクロスビルド課題と FFI サンドボックス逸脱リスクを同時回避し、さらに `pasta_shiori` を `staticlib` 化することで `compile_for_cdylib` 由来の `pasta.lib` リンクも回避しています。`nam` では当面 `crates.io` 版を無改変利用しつつ、将来的な `.so` 分離・サンドボックス強化や上流への `lua54` feature 選択提案時の設計指針として参照します。
+> - 詳細は [dev-troubleshooting.md](../release-and-ops/dev-troubleshooting.md)、[cargo-config-separation-study.md](../../proposals/studies/cargo-config-separation-study.md)、および上流課題・切り分け記録 [android-cross-build-upstream-issues.md](../../proposals/research/android-cross-build-upstream-issues.md) を参照してください。上流（`embed-resource` の修正等）が取り込まれ次第、RC ラッパーは撤去可能です。
 
 ---
 

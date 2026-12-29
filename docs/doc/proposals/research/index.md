@@ -5,6 +5,7 @@
 | 文書                                                                     | タイトル / 概要                                                                       |
 | :----------------------------------------------------------------------- | :------------------------------------------------------------------------------------ |
 | [all_desktopmascot.md](./all_desktopmascot.md)                           | デスクトップマスコット                                                                |
+| [android-cross-build-upstream-issues.md](./android-cross-build-upstream-issues.md) | Android クロスビルド上流課題調査・切り分け記録 (`luajit-src` / `embed-resource` / `pasta_shiori`) |
 | [baseware-comparison-plan.md](./baseware-comparison-plan.md)             | 既存ベースウェア比較検討 計画・目次                                                   |
 | [compare_chara_solution.md](./compare_chara_solution.md)                 | compare_chara_solution.md                                                             |
 | [compare_device_solution.md](./compare_device_solution.md)               | compare_device_solution.md                                                            |

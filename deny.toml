@@ -53,6 +53,15 @@ exceptions = [
     { allow = ["Zlib"], crate = "flate2" },
 ]
 
+# Upstream seahorse 2.2.0 only sets `license-file = "LICENSE"` (MIT) without `license`.
+# Remove once seahorse (or budouy's dependency on it) fixes the manifest.
+[[licenses.clarify]]
+crate = "seahorse"
+expression = "MIT"
+license-files = [
+    { path = "LICENSE", hash = 0xd03930a4 },
+]
+
 [licenses.private]
 ignore = false
 registries = []

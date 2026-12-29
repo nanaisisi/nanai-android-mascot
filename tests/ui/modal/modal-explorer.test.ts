@@ -542,3 +542,200 @@ test("setupExplorerListeners balances ♥only, search filter, and startup last-b
 		removeProfileState(EXPLORER_FAVORITES_ONLY_KEY);
 	}
 });
+
+test("setupExplorerListeners balloon tab renders private balloon icon and blocks folder move for private/in-use balloons (SSP 2.9.54)", async () => {
+	const { saveSspFolderConfig } = await import(
+		"../../../ui/ts/ui/modal/modal-settings-folder.js"
+	);
+	const origTauriInternals = (globalThis as unknown as Record<string, unknown>)
+		.__TAURI_INTERNALS__;
+	const origPrompt = globalThis.prompt;
+	const invokeCalls: Array<{ cmd: string; args?: Record<string, unknown> }> =
+		[];
+
+	await saveSspFolderConfig({
+		ghost: [{ path: "assets/ghost", displayName: "標準", enabled: true }],
+		balloon: [
+			{ path: "assets/balloon", displayName: "標準", enabled: true },
+			{ path: "extra/balloon", displayName: "追加", enabled: true },
+		],
+		headline: [],
+		plugin: [],
+		selectGhostFolderOnBoot: false,
+		selectBalloonFolderOnBoot: false,
+		selectInstallFolder: false,
+		tempDir: "temp",
+		narDir: "nar",
+	});
+
+	(globalThis as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = {
+		invoke: async (cmd: string, args?: Record<string, unknown>) => {
+			invokeCalls.push({ cmd, args });
+			if (cmd === "get_ssp_folder_config") {
+				return {
+					ghost: [{ path: "assets/ghost", displayName: "標準", enabled: true }],
+					balloon: [
+						{ path: "assets/balloon", displayName: "標準", enabled: true },
+						{ path: "extra/balloon", displayName: "追加", enabled: true },
+					],
+					headline: [],
+					plugin: [],
+					selectGhostFolderOnBoot: false,
+					selectBalloonFolderOnBoot: false,
+					selectInstallFolder: false,
+					tempDir: "temp",
+					narDir: "nar",
+				};
+			}
+			if (cmd === "scan_balloons") {
+				return [
+					{
+						dir_name: "my_private",
+						name: "専用バルーンA",
+						path: "ghost/CurrentGhost/balloon/my_private",
+						is_private: true,
+						descript: { craftman: "GhostAuthor" },
+					},
+					{
+						dir_name: "nam",
+						name: "NAM標準",
+						path: "assets/balloon/nam",
+						is_private: false,
+						descript: { craftman: "NAM" },
+					},
+					{
+						dir_name: "shared_other",
+						name: "共有サブ",
+						path: "assets/balloon/shared_other",
+						is_private: false,
+						descript: { craftman: "SharedAuthor" },
+					},
+				];
+			}
+			if (cmd === "get_balloon_policy") {
+				return { effective: null, recommended: null };
+			}
+			if (cmd === "move_balloon_to_folder") {
+				return "extra/balloon/shared_other";
+			}
+			return null;
+		},
+	};
+	globalThis.prompt = () => "2";
+
+	const elements: Record<
+		string,
+		MockExplorerElement & {
+			disabled?: boolean;
+			title?: string;
+			classList?: { toggle: () => void };
+			setAttribute?: () => void;
+		}
+	> = {};
+	const getEl = (id: string) => {
+		if (!elements[id]) {
+			elements[id] = {
+				value: "",
+				textContent: "",
+				innerHTML: "",
+				disabled: false,
+				title: "",
+				children: [],
+				classList: { toggle: () => {} },
+				setAttribute: () => {},
+				appendChild(child: MockExplorerRow) {
+					this.children.push(child);
+				},
+				addEventListener(type: string, cb: (event?: unknown) => void) {
+					this._listeners = this._listeners || {};
+					this._listeners[type] = cb;
+				},
+				querySelector: (sel: string) => getEl(sel.replace("#", "")),
+				querySelectorAll: () => [],
+			};
+		}
+		return elements[id];
+	};
+
+	let switchedTheme = "";
+	const mockModalManager = {
+		hidden: false,
+		content: {
+			querySelector: (sel: string) => getEl(sel.replace("#", "")),
+			querySelectorAll: () => [],
+			addEventListener: () => {},
+		},
+		hide() {
+			this.hidden = true;
+		},
+	};
+	const mockApp: AppModalTarget = {
+		currentBalloonTheme: "nam",
+		ghostController: {
+			currentGhost: { name: "CurrentGhost" },
+			scanGhosts: async () => [{ name: "CurrentGhost" }],
+		},
+		setBalloonTheme: (theme: string) => {
+			switchedTheme = theme;
+		},
+	};
+
+	try {
+		setupExplorerListeners(
+			mockModalManager as unknown as ModalManager,
+			mockApp,
+			{ initialKind: "balloon" },
+		);
+		// Flush async promises without using real-clock timers
+		for (let i = 0; i < 10; i++) {
+			await Promise.resolve();
+		}
+
+		// scan_balloons was called with the bound ghost name
+		const scanCall = invokeCalls.find((c) => c.cmd === "scan_balloons");
+		assert.deepEqual(scanCall?.args, { ghostName: "CurrentGhost" });
+
+		const rows = getEl("explorer-rows");
+		assert.equal(rows.children.length, 3);
+		// Private balloon is listed first with person-in-bubble SVG icon & badge
+		assert.ok(
+			rows.children[0].innerHTML.includes("explorer-private-balloon-icon"),
+		);
+		assert.ok(rows.children[0].innerHTML.includes("専用バルーンA"));
+		assert.ok(rows.children[0].innerHTML.includes("専用バルーン"));
+		assert.ok(getEl("explorer-status").textContent.includes("うち専用: 1 件"));
+
+		const moveBtn = getEl("explorer-move-folder-btn");
+		// Initially in-use balloon ("nam") is selected -> folder move disabled
+		assert.equal(moveBtn.disabled, true);
+
+		// Selecting private balloon -> folder move MUST stay disabled (SSP 2.9.54)
+		rows.children[0].click();
+		assert.equal(moveBtn.disabled, true);
+		assert.ok((moveBtn.title || "").includes("専用バルーン"));
+
+		// Selecting unused shared balloon -> folder move enabled and invokes move_balloon_to_folder
+		rows.children[2].click();
+		assert.equal(moveBtn.disabled, false);
+		await moveBtn._listeners?.click?.({});
+		for (let i = 0; i < 6; i++) {
+			await Promise.resolve();
+		}
+		const moveCall = invokeCalls.find(
+			(c) => c.cmd === "move_balloon_to_folder",
+		);
+		assert.equal(moveCall?.args?.balloonName, "shared_other");
+		assert.equal(moveCall?.args?.targetFolder, "extra/balloon");
+
+		// Double-clicking private balloon switches theme to it
+		rows.children[0].dblclick();
+		for (let i = 0; i < 6; i++) {
+			await Promise.resolve();
+		}
+		assert.equal(switchedTheme, "my_private");
+	} finally {
+		(globalThis as unknown as Record<string, unknown>).__TAURI_INTERNALS__ =
+			origTauriInternals;
+		globalThis.prompt = origPrompt;
+	}
+});

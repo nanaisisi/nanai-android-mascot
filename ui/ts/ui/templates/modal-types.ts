@@ -29,7 +29,15 @@ export interface AppModalTarget {
 	calendarPlugins?: string[];
 	calendarPluginPaths?: string[];
 	currentBalloonTheme?: string | null;
-	availableBalloons?: Array<{ name?: string; dir_name?: string }> | null;
+	availableBalloons?: Array<{
+		name?: string;
+		dir_name?: string;
+		path?: string;
+		is_private?: boolean;
+		descript?: Record<string, string>;
+		[key: string]: unknown;
+	}> | null;
+	scanBalloons?: (ghostName?: string) => Promise<unknown>;
 	settings?: {
 		autoLoadGhost?: boolean;
 		darkMode?: boolean;

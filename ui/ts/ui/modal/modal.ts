@@ -204,7 +204,7 @@ export class ModalManager implements ModalManagerHost {
 		}
 	}
 
-	show(contentId: string) {
+	show(contentId: string, options?: Record<string, unknown>) {
 		let html: string | undefined = (modalTemplates as Record<string, string>)[
 			contentId
 		];
@@ -224,7 +224,7 @@ export class ModalManager implements ModalManagerHost {
 			isCalendar ? 300 : undefined,
 			isCalendar ? 240 : undefined,
 		);
-		this.setupListeners(contentId);
+		this.setupListeners(contentId, options);
 		applyI18nToDom(this.content);
 	}
 
@@ -239,11 +239,11 @@ export class ModalManager implements ModalManagerHost {
 		}
 	}
 
-	setupListeners(contentId: string) {
+	setupListeners(contentId: string, options?: Record<string, unknown>) {
 		if (contentId === "ghost-modal-content") {
 			this.ghostHandlers.setupGhostListeners();
 		} else if (contentId === "explorer-modal-content") {
-			this.ghostHandlers.setupExplorerListeners();
+			this.ghostHandlers.setupExplorerListeners(options);
 		} else if (contentId === "install-modal-content") {
 			this.ghostHandlers.setupInstallListeners();
 		} else if (contentId === "balloon-modal-content") {

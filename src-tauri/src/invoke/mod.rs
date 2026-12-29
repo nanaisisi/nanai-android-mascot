@@ -47,6 +47,7 @@ pub fn get_invoke_handler() -> impl Fn(tauri::ipc::Invoke) -> bool {
         commands::shell::animation::animation_timeline,
         commands::shell::balloon::scan_balloons,
         commands::shell::balloon::list_balloons,
+        commands::shell::balloon::move_balloon_to_folder,
         commands::shell::balloon::balloon_manifest,
         commands::shell::balloon::get_balloon_identity,
         commands::shell::balloon::load_balloon_image,

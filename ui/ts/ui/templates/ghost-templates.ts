@@ -4,6 +4,10 @@
 export const ghostTemplates = {
 	"explorer-modal-content": `
     <h2 data-i18n="modal.explorer.title">🗂 エクスプローラ</h2>
+    <div class="explorer-kind-tabs" role="tablist" aria-label="エクスプローラ種類">
+      <button type="button" id="explorer-kind-ghost" class="explorer-kind-tab is-active" role="tab" aria-selected="true" data-kind="ghost">👻 ゴースト</button>
+      <button type="button" id="explorer-kind-balloon" class="explorer-kind-tab" role="tab" aria-selected="false" data-kind="balloon">💬 バルーン</button>
+    </div>
     <div class="explorer-toolbar">
       <button type="button" id="explorer-refresh-btn" data-i18n="modal.explorer.refresh">再読み込み</button>
       <label class="explorer-fav-only-label">

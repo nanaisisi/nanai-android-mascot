@@ -515,3 +515,140 @@ pub fn list_balloons(
 ) -> Result<Vec<BalloonInfo>, String> {
     scan_balloons(ghost_name, app_handle)
 }
+
+/// 指定ディレクトリがゴースト専用バルーン (`(myghost)/balloon/(private_balloon)/`) かを判定する (SSP 2.9.54)
+pub fn is_private_balloon_path(balloon_dir: &Path, ghost_dir: Option<&Path>) -> bool {
+    if let Some(gdir) = ghost_dir
+        && balloon_dir
+            .parent()
+            .is_some_and(|p| p == gdir.join("balloon"))
+    {
+        return true;
+    }
+    let Some(parent) = balloon_dir.parent() else {
+        return false;
+    };
+    let parent_is_balloon = parent
+        .file_name()
+        .and_then(|n| n.to_str())
+        .is_some_and(|n| n.eq_ignore_ascii_case("balloon"));
+    if !parent_is_balloon {
+        return false;
+    }
+    let Some(grandparent) = parent.parent() else {
+        return false;
+    };
+    grandparent.join("ghost").join("master").is_dir()
+        || grandparent.join("shell").join("master").is_dir()
+}
+
+fn copy_balloon_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
+    std::fs::create_dir_all(dst)
+        .map_err(|e| format!("移動先ディレクトリの作成に失敗しました: {e}"))?;
+    let entries = std::fs::read_dir(src)
+        .map_err(|e| format!("移動元ディレクトリの読み取りに失敗しました: {e}"))?;
+    for entry in entries {
+        let entry = entry.map_err(|e| format!("エントリ読み取り失敗: {e}"))?;
+        let src_path = entry.path();
+        let dst_path = dst.join(entry.file_name());
+        if src_path.is_dir() {
+            copy_balloon_dir_recursive(&src_path, &dst_path)?;
+        } else {
+            std::fs::copy(&src_path, &dst_path)
+                .map_err(|e| format!("ファイルコピー失敗 ({}): {e}", src_path.display()))?;
+        }
+    }
+    Ok(())
+}
+
+/// 共有バルーンを別の読み込みフォルダ（グループ）へ移動する。
+/// SSP 2.9.54 準拠: 使用中のバルーンおよびゴーストの専用バルーンは移動対象外として拒否する。
+#[tauri::command]
+pub async fn move_balloon_to_folder(
+    balloon_name: String,
+    target_folder: String,
+    current_balloon: Option<String>,
+    ghost_name: Option<String>,
+    app_handle: tauri::AppHandle,
+) -> Result<String, String> {
+    let ghost_dir = ghost_name
+        .as_deref()
+        .filter(|s| !s.trim().is_empty())
+        .and_then(|name| crate::common::paths::resolve_ghost_directory(name, &app_handle).ok())
+        .or_else(|| current_ghost_dir_from_state(&app_handle));
+
+    if let Some(ref gdir) = ghost_dir
+        && resolve_private_balloon_dir_in_ghost(gdir, &balloon_name).is_some()
+    {
+        return Err("ゴーストの専用バルーンは別のフォルダへ移動できません。".to_string());
+    }
+
+    let dir = resolve_balloon_dir_for_ghost(&balloon_name, ghost_dir.as_deref(), &app_handle)?;
+    if is_private_balloon_path(&dir, ghost_dir.as_deref()) {
+        return Err("ゴーストの専用バルーンは別のフォルダへ移動できません。".to_string());
+    }
+
+    if let Some(active) = current_balloon
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        let dir_leaf = dir.file_name().and_then(|n| n.to_str()).unwrap_or_default();
+        let descript = balloon_descript_map(&dir);
+        let disp_name = descript.get("name").map(String::as_str).unwrap_or_default();
+        if active.eq_ignore_ascii_case(&balloon_name)
+            || active.eq_ignore_ascii_case(dir_leaf)
+            || (!disp_name.is_empty() && active.eq_ignore_ascii_case(disp_name))
+        {
+            return Err("使用中のバルーンは別のフォルダへ移動できません。".to_string());
+        }
+    }
+
+    let dest_root = crate::common::paths::parse_user_supplied_path(target_folder.trim())?;
+    if !dest_root.exists() {
+        std::fs::create_dir_all(&dest_root)
+            .map_err(|e| format!("移動先フォルダの作成に失敗しました: {e}"))?;
+    }
+    if !dest_root.is_dir() {
+        return Err(format!(
+            "移動先がディレクトリではありません: {}",
+            dest_root.display()
+        ));
+    }
+
+    let src_folder_name = dir
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or_else(|| "移動元バルーンフォルダ名を解決できませんでした。".to_string())?
+        .to_string();
+
+    if dir.parent().is_some_and(|p| p == dest_root) {
+        return Ok(crate::common::paths::clean_verbatim_path(
+            &dir.to_string_lossy(),
+        ));
+    }
+
+    let mut dest_dir = dest_root.join(&src_folder_name);
+    if dest_dir.exists() {
+        let mut idx = 2usize;
+        loop {
+            let candidate = dest_root.join(format!("{src_folder_name} ({idx})"));
+            if !candidate.exists() {
+                dest_dir = candidate;
+                break;
+            }
+            idx += 1;
+        }
+    }
+
+    if std::fs::rename(&dir, &dest_dir).is_err() {
+        copy_balloon_dir_recursive(&dir, &dest_dir)?;
+        std::fs::remove_dir_all(&dir)
+            .map_err(|e| format!("移動元ディレクトリの削除に失敗しました: {e}"))?;
+    }
+
+    invalidate_balloon_cache();
+    Ok(crate::common::paths::clean_verbatim_path(
+        &dest_dir.to_string_lossy(),
+    ))
+}

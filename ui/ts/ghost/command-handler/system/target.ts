@@ -118,7 +118,16 @@ export async function handleOpenSystemTarget(
 		case "calendarskinexplorer": {
 			console.log(`📂 Open explorer requested: target=${target}`);
 			if (handler.app.modalManager) {
-				handler.app.modalManager.show("explorer-modal-content");
+				const explorerOptions =
+					target === "balloonexplorer"
+						? { initialKind: "balloon" as const }
+						: undefined;
+				(
+					handler.app.modalManager.show as (
+						id: string,
+						options?: Record<string, unknown>,
+					) => void
+				)("explorer-modal-content", explorerOptions);
 			}
 			handler.app.toggleMenu?.();
 			break;

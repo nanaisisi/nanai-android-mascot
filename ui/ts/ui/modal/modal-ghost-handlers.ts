@@ -19,7 +19,11 @@ import type {
 	AppModalTarget,
 	ModalManagerHost,
 } from "../templates/modal-types.js";
-import { setupExplorerListeners } from "./modal-explorer.js";
+import {
+	type ExplorerOptions,
+	PRIVATE_BALLOON_ICON_SVG,
+	setupExplorerListeners,
+} from "./modal-explorer.js";
 
 interface InstalledGhostInfo {
 	name?: string;
@@ -31,6 +35,7 @@ interface InstalledGhostInfo {
 interface BalloonInfo {
 	name?: string;
 	dir_name?: string;
+	is_private?: boolean;
 	[key: string]: unknown;
 }
 
@@ -43,8 +48,8 @@ export class ModalGhostHandlers {
 		this.app = manager.app;
 	}
 
-	setupExplorerListeners() {
-		setupExplorerListeners(this.manager, this.app);
+	setupExplorerListeners(options?: ExplorerOptions) {
+		setupExplorerListeners(this.manager, this.app, options);
 	}
 
 	setupGhostListeners() {
@@ -397,7 +402,13 @@ export class ModalGhostHandlers {
 			});
 
 			actionWrap.append(readmeBtn, selectBtn);
-			item.innerHTML = `<div style="display: flex; align-items: center;">${thumbHtml}<span><strong>${b.name ?? b.dir_name ?? ""}</strong> (${b.dir_name ?? ""})</span></div>`;
+			const privateIconHtml = b.is_private
+				? `<span class="explorer-balloon-icon explorer-private-balloon-icon" title="ゴースト専用バルーン" aria-label="ゴースト専用バルーン">${PRIVATE_BALLOON_ICON_SVG}</span>`
+				: "";
+			const privateBadgeHtml = b.is_private
+				? `<span class="explorer-private-badge" title="ゴースト専用バルーン">専用</span>`
+				: "";
+			item.innerHTML = `<div style="display: flex; align-items: center;">${thumbHtml}${privateIconHtml}<span><strong>${b.name ?? b.dir_name ?? ""}</strong> (${b.dir_name ?? ""})${privateBadgeHtml}</span></div>`;
 			item.appendChild(actionWrap);
 
 			if (!b.thumbnail && (b.dir_name || b.name) && isTauriAvailable()) {

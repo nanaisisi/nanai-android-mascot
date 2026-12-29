@@ -264,3 +264,22 @@ fn compute_balloon_policy_falls_back_to_first_private_balloon_and_prefers_privat
 
     let _ = std::fs::remove_dir_all(&base);
 }
+
+#[test]
+fn identifies_private_vs_shared_balloon_paths_for_folder_move_guard() {
+    let base = std::env::temp_dir().join(format!("nam_private_guard_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    let ghost_dir = base.join("ghost").join("myghost");
+    let private_bln = ghost_dir.join("balloon").join("my_private");
+    let shared_bln = base.join("balloon").join("my_shared");
+    std::fs::create_dir_all(ghost_dir.join("ghost").join("master")).unwrap();
+    std::fs::create_dir_all(&private_bln).unwrap();
+    std::fs::create_dir_all(&shared_bln).unwrap();
+
+    assert!(is_private_balloon_path(&private_bln, Some(&ghost_dir)));
+    assert!(is_private_balloon_path(&private_bln, None));
+    assert!(!is_private_balloon_path(&shared_bln, Some(&ghost_dir)));
+    assert!(!is_private_balloon_path(&shared_bln, None));
+
+    let _ = std::fs::remove_dir_all(&base);
+}

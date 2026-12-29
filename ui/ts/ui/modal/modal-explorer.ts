@@ -3,6 +3,7 @@
  * @brief ゴーストエクスプローラモーダルのリスナーおよびテーブル描画・操作ロジック
  */
 
+import { confirmBalloonSwitch } from "../../core/actions/balloon-recommend-guard.js";
 import { getProfileState, setProfileState } from "../../core/app-settings.js";
 import { AppConfig } from "../../core/config.js";
 import { invoke, isTauriAvailable } from "../../core/tauri-helper.js";
@@ -18,6 +19,14 @@ import {
 export const EXPLORER_FAVORITES_KEY = "explorer_favorites";
 export const EXPLORER_FAVORITES_ONLY_KEY = "explorer_favorites_only";
 
+export type ExplorerKind = "ghost" | "balloon";
+
+/** SSP 2.9.54: ゴースト専用バルーン用の「人影の入った吹き出し」アイコン */
+export const PRIVATE_BALLOON_ICON_SVG = `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7.2L4.2 14v-2.5H4.5a2 2 0 0 1-2-2v-6z"/><circle cx="8" cy="5.2" r="1.4" fill="currentColor" stroke="none"/><path d="M5.6 9.3c.4-1.3 1.3-2 2.4-2s2 .7 2.4 2" fill="currentColor" stroke="none"/></svg>`;
+
+/** 共有バルーン用の標準アイコン */
+export const SHARED_BALLOON_ICON_SVG = `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7.2L4.2 14v-2.5H4.5a2 2 0 0 1-2-2v-6z"/></svg>`;
+
 export interface ExplorerGhostInfo {
 	name: string;
 	craftman?: string;
@@ -31,9 +40,19 @@ export interface ExplorerGhostInfo {
 	[key: string]: unknown;
 }
 
+export interface ExplorerBalloonInfo {
+	dir_name: string;
+	name: string;
+	path?: string;
+	is_private?: boolean;
+	descript?: Record<string, string>;
+	[key: string]: unknown;
+}
+
 export interface ExplorerOptions {
 	startupSelectMode?: boolean;
 	lastGhosts?: string[];
+	initialKind?: ExplorerKind;
 }
 
 export function getGhostFavoriteKey(ghost: ExplorerGhostInfo): string {
@@ -138,17 +157,95 @@ export function setupExplorerListeners(
 	const moveFolderBtn = modalManager.content?.querySelector(
 		"#explorer-move-folder-btn",
 	) as HTMLButtonElement | null;
+	const kindGhostTab = modalManager.content?.querySelector(
+		"#explorer-kind-ghost",
+	) as HTMLButtonElement | null;
+	const kindBalloonTab = modalManager.content?.querySelector(
+		"#explorer-kind-balloon",
+	) as HTMLButtonElement | null;
 	const startupSelectMode = Boolean(options?.startupSelectMode);
 	const lastBootSet = resolveLastBootSet(options);
+	let activeKind: ExplorerKind =
+		options?.initialKind === "balloon" ? "balloon" : "ghost";
 	let ghosts: ExplorerGhostInfo[] = [];
+	let balloons: ExplorerBalloonInfo[] = [];
 	let ghostFolderEntries: SspFolderEntry[] = [];
+	let balloonFolderEntries: SspFolderEntry[] = [];
 	let selected: ExplorerGhostInfo | null = null;
+	let selectedBalloon: ExplorerBalloonInfo | null = null;
 	const selectedNames = new Set<string>();
+	const selectedBalloonKeys = new Set<string>();
 	let sortKey = "name";
 	let sortAsc = true;
 	let _searchIndex = -1;
 	const favoriteKeys = loadFavoriteKeys();
 	let favoritesOnly = getProfileState(EXPLORER_FAVORITES_ONLY_KEY) === "true";
+
+	const getBalloonKey = (b: ExplorerBalloonInfo): string =>
+		`${b.is_private ? "private:" : "shared:"}${b.path || b.dir_name || b.name}`;
+
+	const isBalloonInUse = (b: ExplorerBalloonInfo): boolean => {
+		const activeTheme = String(app?.currentBalloonTheme || "")
+			.trim()
+			.toLowerCase();
+		if (!activeTheme) return false;
+		return (
+			activeTheme ===
+				String(b.dir_name || "")
+					.trim()
+					.toLowerCase() ||
+			activeTheme ===
+				String(b.name || "")
+					.trim()
+					.toLowerCase()
+		);
+	};
+
+	const getSelectedBalloons = (): ExplorerBalloonInfo[] => {
+		if (selectedBalloonKeys.size > 0) {
+			return balloons.filter((b) => selectedBalloonKeys.has(getBalloonKey(b)));
+		}
+		return selectedBalloon ? [selectedBalloon] : [];
+	};
+
+	const updateKindTabUi = () => {
+		kindGhostTab?.classList?.toggle?.("is-active", activeKind === "ghost");
+		kindGhostTab?.setAttribute?.(
+			"aria-selected",
+			activeKind === "ghost" ? "true" : "false",
+		);
+		kindBalloonTab?.classList?.toggle?.("is-active", activeKind === "balloon");
+		kindBalloonTab?.setAttribute?.(
+			"aria-selected",
+			activeKind === "balloon" ? "true" : "false",
+		);
+	};
+
+	const updateMoveFolderButtonState = () => {
+		if (!moveFolderBtn) return;
+		if (activeKind === "ghost") {
+			moveFolderBtn.disabled = ghostFolderEntries.length <= 1;
+			moveFolderBtn.title =
+				ghostFolderEntries.length <= 1
+					? "移動先の読み込みフォルダが2つ以上必要です"
+					: "選択したゴーストを別のフォルダへ移動";
+			return;
+		}
+		const targets = getSelectedBalloons();
+		if (targets.some((b) => Boolean(b.is_private))) {
+			moveFolderBtn.disabled = true;
+			moveFolderBtn.title = "ゴーストの専用バルーンはフォルダ移動の対象外です";
+		} else if (targets.some((b) => isBalloonInUse(b))) {
+			moveFolderBtn.disabled = true;
+			moveFolderBtn.title = "使用中のバルーンはフォルダ移動できません";
+		} else if (balloonFolderEntries.length <= 1) {
+			moveFolderBtn.disabled = true;
+			moveFolderBtn.title = "移動先の読み込みフォルダが2つ以上必要です";
+		} else {
+			moveFolderBtn.disabled = targets.length === 0;
+			moveFolderBtn.title = "選択したバルーンを別のフォルダへ移動";
+		}
+	};
 
 	if (favOnlyCheckbox) {
 		favOnlyCheckbox.checked = favoritesOnly;
@@ -227,8 +324,166 @@ export function setupExplorerListeners(
 		return matched?.displayName || undefined;
 	};
 
-	const render = () => {
+	const resolveBalloonGroup = (
+		balloon: ExplorerBalloonInfo,
+	): string | undefined => {
+		if (balloon.is_private) return "専用バルーン";
+		const bPath = String(balloon.path || "")
+			.replaceAll("\\", "/")
+			.toLowerCase();
+		if (!bPath) return undefined;
+		const matched = balloonFolderEntries.find((entry) => {
+			const ePath = entry.path.replaceAll("\\", "/").toLowerCase();
+			return ePath && bPath.startsWith(ePath);
+		});
+		return matched?.displayName || undefined;
+	};
+
+	const renderBalloons = () => {
 		if (!rows) return;
+		updateKindTabUi();
+		updateSortHeaderIndicators();
+		const terms = normalizeSearchText(String(search?.value || "").trim())
+			.split(/\s+/)
+			.filter(Boolean);
+		const hasSearchQuery = terms.length > 0;
+		const list = balloons
+			.filter((balloon) => {
+				if (!hasSearchQuery) return true;
+				const craftman =
+					balloon.descript?.craftman || balloon.descript?.craftmanw || "";
+				const fields = [
+					balloon.name,
+					balloon.dir_name,
+					craftman,
+					balloon.path,
+					balloon.is_private ? "専用バルーン" : "",
+				].map((v) => normalizeSearchText(String(v || "")));
+				return terms.every((term) => fields.some((f) => f.includes(term)));
+			})
+			.sort((a, b) => {
+				// 専用バルーンを常に先頭ブロックへ寄せる (SSP 2.9.54)
+				const privDiff = (a.is_private ? 0 : 1) - (b.is_private ? 0 : 1);
+				if (privDiff !== 0) return privDiff;
+				const getVal = (item: ExplorerBalloonInfo): string => {
+					if (sortKey === "craftman") {
+						return String(
+							item.descript?.craftman || item.descript?.craftmanw || "",
+						);
+					}
+					if (sortKey === "path")
+						return String(item.path || item.dir_name || "");
+					if (sortKey === "group")
+						return String(resolveBalloonGroup(item) || "");
+					return String(item.name || item.dir_name || "");
+				};
+				return (
+					(getVal(a).localeCompare(getVal(b), "ja") ||
+						String(a.name || "").localeCompare(String(b.name || ""), "ja")) *
+					(sortAsc ? 1 : -1)
+				);
+			});
+
+		rows.innerHTML = "";
+		list.forEach((balloon, rowIdx) => {
+			const key = getBalloonKey(balloon);
+			const tr = document.createElement("tr");
+			const isSelected =
+				selectedBalloonKeys.size > 0
+					? selectedBalloonKeys.has(key)
+					: selectedBalloon !== null && getBalloonKey(selectedBalloon) === key;
+			tr.className = isSelected ? "is-selected" : "";
+
+			const iconHtml = balloon.is_private
+				? `<span class="explorer-balloon-icon explorer-private-balloon-icon" title="ゴースト専用バルーン (フォルダ移動対象外)" aria-label="ゴースト専用バルーン">${PRIVATE_BALLOON_ICON_SVG}</span>`
+				: `<span class="explorer-balloon-icon explorer-shared-balloon-icon" title="共有バルーン" aria-label="共有バルーン">${SHARED_BALLOON_ICON_SVG}</span>`;
+			const badgeHtml = balloon.is_private
+				? `<span class="explorer-private-badge" title="ゴースト専用バルーン">専用</span>`
+				: "";
+			const dispName = balloon.name || balloon.dir_name;
+			const craftman =
+				balloon.descript?.craftman || balloon.descript?.craftmanw || "";
+			const favCell = `<td class="explorer-fav-cell">${iconHtml}</td>`;
+			const nameCell = `<td title="${escapeHtml(dispName)}">${escapeHtml(format(dispName))}${badgeHtml}</td>`;
+			const restCells = [
+				craftman,
+				balloon.path || balloon.dir_name,
+				resolveBalloonGroup(balloon),
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+			]
+				.map(
+					(value) =>
+						`<td title="${escapeHtml(String(value || ""))}">${escapeHtml(format(value))}</td>`,
+				)
+				.join("");
+			tr.innerHTML = `${favCell}${nameCell}${restCells}`;
+
+			tr.addEventListener("click", (ev) => {
+				const mouseEv = ev as MouseEvent | undefined;
+				if (mouseEv?.ctrlKey || mouseEv?.metaKey) {
+					if (selectedBalloonKeys.has(key)) {
+						selectedBalloonKeys.delete(key);
+					} else {
+						selectedBalloonKeys.add(key);
+					}
+					selectedBalloon = balloon;
+				} else if (mouseEv?.shiftKey && selectedBalloon) {
+					const anchorKey = getBalloonKey(selectedBalloon);
+					const anchorIdx = list.findIndex(
+						(b) => getBalloonKey(b) === anchorKey,
+					);
+					if (anchorIdx >= 0) {
+						const [start, end] =
+							anchorIdx <= rowIdx ? [anchorIdx, rowIdx] : [rowIdx, anchorIdx];
+						selectedBalloonKeys.clear();
+						for (let i = start; i <= end; i++) {
+							selectedBalloonKeys.add(getBalloonKey(list[i]));
+						}
+					} else {
+						selectedBalloonKeys.clear();
+						selectedBalloonKeys.add(key);
+						selectedBalloon = balloon;
+					}
+				} else {
+					selectedBalloonKeys.clear();
+					selectedBalloonKeys.add(key);
+					selectedBalloon = balloon;
+				}
+				renderBalloons();
+			});
+
+			tr.addEventListener("dblclick", async (ev) => {
+				const mouseEv = ev as MouseEvent | undefined;
+				if (mouseEv?.ctrlKey || mouseEv?.shiftKey) return;
+				const currentGhostName = app?.ghostController?.currentGhost?.name;
+				if (await confirmBalloonSwitch(currentGhostName, balloon.dir_name)) {
+					await app?.setBalloonTheme?.(balloon.dir_name);
+					modalManager.hide();
+				}
+			});
+			rows.appendChild(tr);
+		});
+
+		updateMoveFolderButtonState();
+		if (status) {
+			const privateCount = list.filter((b) => Boolean(b.is_private)).length;
+			const suffix = privateCount > 0 ? `（うち専用: ${privateCount} 件）` : "";
+			status.textContent = `${list.length} 件${suffix}`;
+		}
+	};
+
+	const render = () => {
+		if (activeKind === "balloon") {
+			renderBalloons();
+			return;
+		}
+		if (!rows) return;
+		updateKindTabUi();
+		updateMoveFolderButtonState();
 		updateSortHeaderIndicators();
 		const terms = normalizeSearchText(String(search?.value || "").trim())
 			.split(/\s+/)
@@ -372,17 +627,38 @@ export function setupExplorerListeners(
 		}
 	};
 	const load = async () => {
-		const [loadedGhosts, folderCfg] = await Promise.all([
+		const currentGhostName = app?.ghostController?.currentGhost?.name;
+		const [loadedGhosts, loadedBalloons, folderCfg] = await Promise.all([
 			app?.ghostController?.scanGhosts?.() as Promise<
 				ExplorerGhostInfo[] | undefined
 			>,
+			isTauriAvailable()
+				? invoke<ExplorerBalloonInfo[]>(
+						"scan_balloons",
+						currentGhostName ? { ghostName: currentGhostName } : undefined,
+					).catch(() => null)
+				: Promise.resolve(null),
 			loadSspFolderConfig().catch(() => null),
 		]);
 		ghosts = loadedGhosts || [];
-		ghostFolderEntries = (folderCfg?.ghost || []).filter((e) => e.enabled);
-		if (moveFolderBtn) {
-			moveFolderBtn.disabled = ghostFolderEntries.length <= 1;
+		if (Array.isArray(loadedBalloons)) {
+			balloons = loadedBalloons;
+		} else if (Array.isArray(app?.availableBalloons)) {
+			balloons = app.availableBalloons.map((b) => ({
+				dir_name: String(b.dir_name || b.name || ""),
+				name: String(b.name || b.dir_name || ""),
+				path: typeof b.path === "string" ? b.path : undefined,
+				is_private: Boolean(b.is_private),
+				descript:
+					b.descript && typeof b.descript === "object"
+						? (b.descript as Record<string, string>)
+						: undefined,
+			}));
+		} else {
+			balloons = [];
 		}
+		ghostFolderEntries = (folderCfg?.ghost || []).filter((e) => e.enabled);
+		balloonFolderEntries = (folderCfg?.balloon || []).filter((e) => e.enabled);
 		selectedNames.clear();
 		if (startupSelectMode && lastBootSet.size > 0) {
 			for (const ghost of ghosts) {
@@ -403,8 +679,25 @@ export function setupExplorerListeners(
 				selectedNames.add(selected.name);
 			}
 		}
+		selectedBalloonKeys.clear();
+		selectedBalloon =
+			balloons.find((b) => isBalloonInUse(b)) || balloons[0] || null;
+		if (selectedBalloon) {
+			selectedBalloonKeys.add(getBalloonKey(selectedBalloon));
+		}
+		updateMoveFolderButtonState();
 		render();
 	};
+	kindGhostTab?.addEventListener("click", () => {
+		if (activeKind === "ghost") return;
+		activeKind = "ghost";
+		render();
+	});
+	kindBalloonTab?.addEventListener("click", () => {
+		if (activeKind === "balloon") return;
+		activeKind = "balloon";
+		render();
+	});
 	modalManager.content
 		?.querySelector("#explorer-refresh-btn")
 		?.addEventListener("click", load);
@@ -448,6 +741,17 @@ export function setupExplorerListeners(
 	modalManager.content
 		?.querySelector("#explorer-switch-btn")
 		?.addEventListener("click", async () => {
+			if (activeKind === "balloon") {
+				if (!selectedBalloon) return;
+				const currentGhostName = app?.ghostController?.currentGhost?.name;
+				if (
+					await confirmBalloonSwitch(currentGhostName, selectedBalloon.dir_name)
+				) {
+					await app?.setBalloonTheme?.(selectedBalloon.dir_name);
+					modalManager.hide();
+				}
+				return;
+			}
 			if (!selected) return;
 			await app?.ghostController?.selectGhost?.(selected.name);
 			modalManager.hide();
@@ -458,6 +762,56 @@ export function setupExplorerListeners(
 		?.addEventListener("click", () => modalManager.hide());
 
 	moveFolderBtn?.addEventListener("click", async () => {
+		if (activeKind === "balloon") {
+			if (balloonFolderEntries.length <= 1) return;
+			const targets = getSelectedBalloons();
+			if (targets.length === 0) return;
+			if (targets.some((b) => Boolean(b.is_private))) {
+				if (status) {
+					status.textContent = "ゴーストの専用バルーンはフォルダ移動できません";
+				}
+				return;
+			}
+			if (targets.some((b) => isBalloonInUse(b))) {
+				if (status) {
+					status.textContent = "使用中のバルーンはフォルダ移動できません";
+				}
+				return;
+			}
+			const listText = balloonFolderEntries
+				.map((e, i) => `${i + 1}: ${e.displayName || e.path} (${e.path})`)
+				.join("\n");
+			const picked = globalThis.prompt?.(
+				`移動先フォルダの番号を選択してください:\n${listText}`,
+				"1",
+			);
+			if (!picked) return;
+			const idx = Number.parseInt(picked.trim(), 10) - 1;
+			if (
+				!Number.isFinite(idx) ||
+				idx < 0 ||
+				idx >= balloonFolderEntries.length
+			) {
+				return;
+			}
+			const destFolder = balloonFolderEntries[idx].path;
+			if (!isTauriAvailable()) return;
+			try {
+				const currentGhostName = app?.ghostController?.currentGhost?.name;
+				for (const target of targets) {
+					await invoke("move_balloon_to_folder", {
+						balloonName: target.dir_name,
+						targetFolder: destFolder,
+						currentBalloon: app?.currentBalloonTheme || null,
+						ghostName: currentGhostName || null,
+					});
+				}
+				await load();
+			} catch (e) {
+				if (status) status.textContent = `フォルダ移動失敗: ${String(e)}`;
+			}
+			return;
+		}
 		if (ghostFolderEntries.length <= 1) return;
 		const targets =
 			selectedNames.size > 0

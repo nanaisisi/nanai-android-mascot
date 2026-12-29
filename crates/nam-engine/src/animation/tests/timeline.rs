@@ -90,7 +90,7 @@ fn test_mock_nanai_animation() {
         let content = nam_vfs::open_text_file(&path).unwrap();
         let txt = SurfacesTxt::parse(&content);
         let def0 = txt.surface(0).unwrap();
-        assert!(def0.animations().is_empty());
+        assert!(def0.animations().contains_key(&0));
     }
 
     let fixture = "\

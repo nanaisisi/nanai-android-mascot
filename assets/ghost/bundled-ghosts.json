@@ -1,0 +1,32 @@
+{
+	"schemaVersion": 1,
+	"ghosts": [
+		{
+			"id": "mock_nanai",
+			"repository": "nanaisisi/nanai-ghost",
+			"ref": "b04a95d542a47dce3e0ed884ad5d418a5c354f16",
+			"subpath": "mock_nanai",
+			"targetDir": "assets/ghost/mock_nanai",
+			"requiredFiles": [
+				"install.txt",
+				"ghost/master/descript.txt",
+				"ghost/master/satori_license.txt",
+				"shell/master/descript.txt",
+				"shell/master/surfaces.txt",
+				"shell/master/surfacetable.txt",
+				"shell/master/surface0.png",
+				"shell/master/surface10.png"
+			],
+			"shiori": {
+				"kind": "satori",
+				"repository": "ukatech/satoriya-shiori",
+				"tag": "Mc206-9",
+				"assetName": "satori.zip",
+				"sha256": "469ae75c64306f73027fa9f5fdf1c98e204da2bdc6dffc770b41f8f9ee4236d0",
+				"binaryName": "satori.dll",
+				"targetRelativePath": "ghost/master/satori.dll",
+				"licenseRelativePath": "ghost/master/satori_license.txt"
+			}
+		}
+	]
+}

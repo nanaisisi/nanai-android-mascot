@@ -161,7 +161,7 @@ fn test_parse_mock_nanai_file() {
         .map(|e| e.surface_id())
         .collect();
     ids.sort_unstable();
-    assert_eq!(ids, vec![0, 1, 2, 10]);
+    assert_eq!(ids, vec![0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 13]);
     assert_eq!(table.name_of(0), Some("通常"));
     assert_eq!(table.name_of(1), Some("笑顔"));
     assert_eq!(table.name_of(2), Some("驚き"));

@@ -37,7 +37,7 @@
 
 - **バックエンド / ワークスペース**: Rust 2024, Tauri v2 (`src-tauri`), ドメイン分割クレート群 (`crates/nam-engine`, `nam-wasm`, `nam-surface`, `nam-shiori-vm`, `nam-vfs`, `tauri-plugin-android-overlay`), 独立ビルドクレート (`crates/nam-shiori-host` [x86/x64/ARM64 アウトプロセス SHIORI DLL ホスト], `crates/nam-mcp-bridge` [MCP サーバー向け stdio-to-TCP ブリッジ]), `encoding_rs`, C++ (`cpp/` 配下 SHIORI 静的リンク)
 - **フロントエンド / WebView (V8) & WASM コア**: TypeScript, Vite, HTML5 Canvas 2D, CSS3, WebView (V8) 標準 `WebAssembly.instantiate`, `wasm-pack` (`wasm-bindgen` / `tsify`) による `nam-wasm` WASM バインディング (`ui/ts/core/wasm/pkg`)
-- **ゴーストデータ**: 公式モックキャラクター `mock_nanai` 同梱（`assets/ghost/mock_nanai`）
+- **ゴーストデータ**: 公式モックキャラクター `mock_nanai` を外部リポジトリ（[nanaisisi/nanai-ghost](https://github.com/nanaisisi/nanai-ghost)）で分離管理し、`assets/ghost/bundled-ghosts.json` と `npm run fetch:bundled-ghost` によりビルド・テスト時に `assets/ghost/mock_nanai` へ取得・同梱
 
 ---
 
@@ -57,9 +57,13 @@ Windows 向けインストーラー（`.exe` / `.msi`）・ポータブル ZIP�
 
 ### ビルド & 実行 (Windows)
 
-初回のみ `npm install` を実行してください。`cargo tauri dev` / `cargo tauri build` は `npm run dev` / `npm run build` 経由で `wasm-pack` と Vite ビルドを自動実行します。`cargo tauri dev` から `cargo run` を通して実行ファイルに引数を渡すために、`--` が2個必要です。
+初回のみ `npm install`（およびテスト実行前に `npm run fetch:bundled-ghost`）を実行してください。`cargo tauri dev` / `cargo tauri build` は `npm run dev` / `npm run build` 経由で外部同梱ゴーストの補完（未取得時）・`wasm-pack`・Vite ビルドを自動実行します。`cargo tauri dev` から `cargo run` を通して実行ファイルに引数を渡すために、`--` が2個必要です。
 
 ```bash
+# 外部同梱ゴースト (mock_nanai + satori.dll) の取得 / 整合確認
+npm run fetch:bundled-ghost
+npm run check:bundled-ghost
+
 # 開発モード起動 / リリースビルド
 cargo tauri dev
 cargo tauri build
@@ -162,7 +166,7 @@ with-env { RUSTC_WRAPPER: "" } { cargo tauri android build }
 - [Apache License, Version 2.0](LICENSE-APACHE)
 - [MIT License](LICENSE-MIT)
 
-> **適用範囲の例外**: Git サブモジュール（`cpp/*`, `docs/ukadoc-*`）、同梱 SHIORI バイナリ（`assets/ghost/mock_nanai/ghost/master/satori.dll`）、および公式仕様書・ヘルプの構成を基にした実装突合ドキュメント（`docs/spec/ukadoc-*`）は、それぞれの原ライセンス（BSD 2-Clause / BSD 3-Clause / CC BY 4.0 等）に従います。
+> **適用範囲の例外**: Git サブモジュール（`cpp/*`, `docs/ukadoc-*`）、配布ビルド時に取得・同梱される SHIORI バイナリ（`satori.dll`）、および公式仕様書・ヘルプの構成を基にした実装突合ドキュメント（`docs/spec/ukadoc-*`）は、それぞれの原ライセンス（BSD 2-Clause / BSD 3-Clause / CC BY 4.0 等）に従います。
 
 ---
 
@@ -223,5 +227,5 @@ with-env { RUSTC_WRAPPER: "" } { cargo tauri android build }
 
 ### 4. 同梱アセット & キャラクターデータ
 
-- 本リポジトリにテスト用・動作検証用として同梱されている公式モックキャラクター（`mock_nanai` 等）のオリジナル辞書・シェル画像・既定バルーン等のアセットは、本リポジトリのデュアルライセンス（Apache 2.0 / MIT）または同梱ディレクトリ内で明示された個別利用規定に従います。ただし、`assets/ghost/mock_nanai/ghost/master/satori.dll` は里々（`satoriya-shiori`）のバイナリであり、同ディレクトリの `satori_license.txt`（BSD 2-Clause License）に従います。
+- テスト用・動作検証用の標準同梱モックキャラクター（`mock_nanai`）は外部リポジトリ（[nanaisisi/nanai-ghost](https://github.com/nanaisisi/nanai-ghost)）で分離管理され、ビルド・配布時に `assets/ghost/bundled-ghosts.json` に基づき取得・同梱されます。`mock_nanai` のオリジナル辞書・シェル画像および本リポジトリの既定バルーン等のアセットはデュアルライセンス（Apache 2.0 / MIT）または各同梱ディレクトリ内の個別利用規定に従います。また、Windows 向け配布ビルド時に `ukatech/satoriya-shiori` 公式リリースから取得・同梱される `satori.dll` は里々（`satoriya-shiori`）のバイナリであり、同ディレクトリの `satori_license.txt`（BSD 2-Clause License）に従います。
 - サードパーティ製のゴースト・シェル・バルーンデータをインポートして使用する場合の著作権および使用許諾条件は、各コンテンツの原著作者・制作者の配布規定に準拠します。

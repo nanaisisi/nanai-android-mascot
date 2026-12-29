@@ -42,10 +42,11 @@ target_tauri
 /local/
 
 # Ghost & Balloon Assets separation
-# Only keep minimal mock_nanai and default balloon in git, ignore all other local/imported ghosts
+# Default bundled ghosts are fetched externally via `npm run fetch:bundled-ghost`
+# (see assets/ghost/bundled-ghosts.json); keep only manifest/.gitkeep and default balloons in git.
 assets/ghost/*
-!assets/ghost/mock_nanai/
 !assets/ghost/.gitkeep
+!assets/ghost/bundled-ghosts.json
 assets/balloon/*
 !assets/balloon/nam
 !assets/balloon/nam_vertical
@@ -71,8 +72,6 @@ coverage-run
 coverage-final/
 *.pyc
 lcov.info
-assets/ghost/mock_nanai/ghost/master/satori_savebackup.txt
-assets/ghost/mock_nanai/ghost/master/satori_savedata.txt
 src-tauri/gen/android/app/src/main/assets/
 
 # AI agent skills (local only)

@@ -20,7 +20,8 @@ fn test_load_mock_shell() {
     // surfaces.txt の基本定義
     let def0 = shell.surface(0).unwrap();
     assert!(def0.element(0).is_some());
-    assert!(def0.collisions().is_empty());
+    assert!(def0.collisions().iter().any(|c| c.name() == "head"));
+    assert!(def0.animations().contains_key(&0));
 
     let def10 = shell.surface(10).unwrap();
     assert!(def10.element(0).is_some());

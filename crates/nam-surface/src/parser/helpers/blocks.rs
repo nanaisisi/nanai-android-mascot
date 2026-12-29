@@ -1,7 +1,7 @@
 //! `surfaces.txt` パーサー補助関数・ブロック判定
 
 use crate::parser::handlers::expand_range;
-use crate::types::{SurfaceDefinition, SurfacesTxt};
+use crate::types::SurfacesTxt;
 
 /// ブロック種別
 #[derive(Clone, Debug)]
@@ -20,14 +20,14 @@ pub(crate) enum BlockKind {
     Tooltip { scope: String },
 }
 
-/// ブロックに入る際の初期化（surface の定義クリア / マージ準備）
+/// ブロックに入る際の初期化（surface のエントリ確保 / マージ準備）
 pub(crate) fn prepare_block(txt: &mut SurfacesTxt, kind: &BlockKind) {
     if let BlockKind::Surface { ids, append } = kind
         && !*append
     {
-        // surface ブロックは既存定義を上書き（append は追記）
+        // UKADOC version,1: 同名 surface ブロックは既存定義へマージし、未定義サーフェスを新規登録する
         for id in ids {
-            txt.surfaces.insert(*id, SurfaceDefinition::default());
+            txt.surfaces.entry(*id).or_default();
         }
     }
 }

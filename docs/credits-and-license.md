@@ -13,7 +13,7 @@
 - **Nanai Android Mascot**
   - オリジナルソースコードおよび独自ドキュメント: デュアルライセンス（[MIT License](../LICENSE-MIT) / [Apache License 2.0](../LICENSE-APACHE)）
   - © 2025-2026 nanaisisi / Nanai Android Mascot Project Contributors
-  - **例外**: Git サブモジュール（`cpp/*`, `docs/ukadoc-*`）、同梱 `satori.dll`（BSD 2-Clause）、および公式ドキュメント構成を基にした実装突合ドキュメント（`docs/spec/ukadoc-*`、CC BY 4.0 帰属維持）はそれぞれの原ライセンスに従います。
+  - **例外**: Git サブモジュール（`cpp/*`, `docs/ukadoc-*`）、配布ビルド時に取得・同梱される `satori.dll`（BSD 2-Clause）、および公式ドキュメント構成を基にした実装突合ドキュメント（`docs/spec/ukadoc-*`、CC BY 4.0 帰属維持）はそれぞれの原ライセンスに従います。
 
 ---
 

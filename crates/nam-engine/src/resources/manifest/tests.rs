@@ -63,8 +63,13 @@ fn test_manifest_json_roundtrip_mock_nanai() {
         .find(|s| s.number() == 0)
         .unwrap();
     assert!(s0.definition().element(0).is_some());
-    assert!(s0.definition().collisions().is_empty());
-    assert!(s0.definition().animations().is_empty());
+    assert!(
+        s0.definition()
+            .collisions()
+            .iter()
+            .any(|c| c.name() == "head")
+    );
+    assert!(s0.definition().animations().contains_key(&0));
 
     let s10 = manifest
         .surfaces()

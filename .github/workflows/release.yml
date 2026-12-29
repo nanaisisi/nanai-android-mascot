@@ -63,6 +63,11 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
+      - name: Fetch external bundled ghost (with satori.dll)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run fetch:bundled-ghost
+
       - name: Sync Tauri version from git tag
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
@@ -257,6 +262,11 @@ jobs:
 
       - name: Install npm dependencies
         run: npm ci
+
+      - name: Fetch external bundled ghost (Android, without Windows satori.dll)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run fetch:bundled-ghost -- --skip-shiori
 
       - name: Sync Tauri version from git tag
         if: startsWith(github.ref, 'refs/tags/v')

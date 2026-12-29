@@ -1,10 +1,12 @@
 {
 	"type": "module",
 	"scripts": {
-		"dev": "npm run build:wasm && vite",
+		"fetch:bundled-ghost": "node scripts/fetch-bundled-ghost.mjs",
+		"check:bundled-ghost": "node scripts/fetch-bundled-ghost.mjs --check",
+		"dev": "node scripts/fetch-bundled-ghost.mjs --ensure && npm run build:wasm && vite",
 		"build:wasm": "wasm-pack build crates/nam-wasm --target web --out-dir ../../ui/ts/core/wasm/pkg --dev",
 		"build:wasm:release": "wasm-pack build crates/nam-wasm --target web --out-dir ../../ui/ts/core/wasm/pkg --release",
-		"build": "npm run build:wasm:release && vite build",
+		"build": "node scripts/fetch-bundled-ghost.mjs --ensure && npm run build:wasm:release && vite build",
 		"android:build": "node scripts/run-cargo-with-env.mjs --clear-wrapper -- cargo tauri android build",
 		"android:dev": "node scripts/run-cargo-with-env.mjs --clear-wrapper -- cargo tauri android dev",
 		"android:run": "node scripts/run-cargo-with-env.mjs --clear-wrapper -- cargo tauri android run",

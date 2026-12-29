@@ -181,7 +181,7 @@ export const licenseModalContent = `
       <section class="license-block">
         <h3>1. Nanai Android Mascot 本体</h3>
         <p><strong>Copyright &copy; 2025-2026 nanaisisi / Nanai Android Mascot Project Contributors</strong></p>
-        <p>本ソフトウェアのオリジナルコードおよびオリジナルアセット（同梱サンプルゴースト <code>mock_nanai</code> の辞書・シェル・既定バルーン含む）は Apache License 2.0 または MIT License のデュアルライセンスのもとで公開されています（ただし <code>mock_nanai</code> 同梱の <code>satori.dll</code> および組み込み SHIORI エンジンは各 BSD ライセンスに従います）。</p>
+        <p>本ソフトウェアのオリジナルコードおよびオリジナルアセット（外部リポジトリ <code>nanaisisi/nanai-ghost</code> からビルド時に取得・同梱されるサンプルゴースト <code>mock_nanai</code> の辞書・シェル、および既定バルーン含む）は Apache License 2.0 または MIT License のデュアルライセンスのもとで公開されています（ただし Windows 配布時に <code>ukatech/satoriya-shiori</code> から取得・同梱される <code>satori.dll</code> および組み込み SHIORI エンジンは各 BSD ライセンスに従います）。</p>
         <ul>
           <li>Apache License, Version 2.0 (<code>LICENSE-APACHE</code>)</li>
           <li>MIT License (<code>LICENSE-MIT</code>)</li>

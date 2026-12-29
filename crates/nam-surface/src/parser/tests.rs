@@ -31,3 +31,17 @@ fn test_parse_surfaces_txt_blocks() {
     assert_eq!(def.balloon_offsets().get("*").unwrap().y(), Some(20));
     assert_eq!(def.properties().get("otherkey").unwrap(), "value");
 }
+
+#[test]
+fn test_parse_surface_range_merges_with_individual_surface_block() {
+    let text = "descript {\nversion,1\n}\n\
+        surface0-2 {\ncollisionex0,head,rect,10,10,50,50\n}\n\
+        surface0 {\nelement0,base,surface0.png,0,0\nanimation0.interval,random,4\n}\n";
+    let parsed = parse_surfaces_txt(text);
+    let def0 = parsed.surfaces.get(&0).unwrap();
+    assert!(def0.element(0).is_some());
+    assert!(def0.collisions().iter().any(|c| c.name() == "head"));
+    assert!(def0.animations().contains_key(&0));
+    let def2 = parsed.surfaces.get(&2).unwrap();
+    assert!(def2.collisions().iter().any(|c| c.name() == "head"));
+}
